@@ -81,6 +81,8 @@ jobs:
       APP_STORE_CREDENTIALS: ${{ secrets.APP_STORE_CREDENTIALS }}
       MATCH_GIT_BASIC_AUTHORIZATION: ${{ secrets.MATCH_GIT_BASIC_AUTHORIZATION }}
       MATCH_PASSWORD: ${{ secrets.MATCH_PASSWORD }}
+      # Xcode can need more than the default 3 seconds to list its settings here.
+      FASTLANE_XCODEBUILD_SETTINGS_TIMEOUT: 30
     steps:
       - name: Checkout Frosty repo
         uses: actions/checkout@v7
