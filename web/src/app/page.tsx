@@ -1,8 +1,8 @@
 'use client'
 
-import screenshotCategories from '@/assets/screenshot-categories.png'
-import screenshotFollowing from '@/assets/screenshot-following.png'
-import screenshotSettings from '@/assets/screenshot-settings.png'
+import screenshotCategories from '@/assets/screenshot-categories.webp'
+import screenshotFollowing from '@/assets/screenshot-following.webp'
+import screenshotSettings from '@/assets/screenshot-settings.webp'
 import { EmotePhysicsBackground } from '@/components/EmotePhysicsBackground'
 import { Footer } from '@/components/Footer'
 import { Header } from '@/components/Header'

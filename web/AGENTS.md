@@ -36,7 +36,7 @@ pnpm nuke         # Delete .next, .open-next, node_modules, and pnpm-lock.yaml
 - `src/app/` - App Router pages and layouts
 - `src/components/` - React components (`ui/` subdirectory for shadcn `base-vega` style — add with `pnpm dlx shadcn@latest add <component>`)
 - `src/lib/` - Utilities (`cn()` for className merging, `constants.ts` for external links)
-- `src/assets/` - Static images (screenshots)
+- `src/assets/` - Static images (screenshots). Nothing resizes them (`images.unoptimized`), so save new ones as WebP, 828px wide
 
 ## Key Configuration
 
