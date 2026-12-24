@@ -309,7 +309,7 @@ export function EmotePhysicsBackground() {
               const onLoad = () => {
                 if (!cancelled) revealEmote(el)
               }
-              // eslint-disable-next-line @eslint-react/web-api/no-leaked-event-listener -- cleaned up via loadCleanups array
+              // eslint-disable-next-line @eslint-react/web-api-no-leaked-event-listener -- cleaned up via loadCleanups array
               el.addEventListener('load', onLoad, { once: true })
               loadCleanups.push(() => {
                 el.removeEventListener('load', onLoad)

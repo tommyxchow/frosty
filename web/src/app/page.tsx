@@ -139,6 +139,7 @@ function PhoneMedia({
   const videoRef = useRef<HTMLVideoElement>(null)
 
   useEffect(() => {
+    // eslint-disable-next-line react-you-might-not-need-an-effect/no-event-handler -- syncs the video element, which only an effect can reach
     if (media.type !== 'video') return
     const video = videoRef.current
     if (!video) return

@@ -76,7 +76,7 @@ Notable strict rules enforced:
 - `@typescript-eslint/consistent-type-imports` - Use `import type` for types (`fixStyle: 'inline-type-imports'`)
 - `@typescript-eslint/no-unnecessary-condition` - No redundant conditions
 - `@typescript-eslint/no-misused-promises` - Prevent floating promises (`checksVoidReturn.attributes` disabled for JSX)
-- `@eslint-react/jsx-shorthand-boolean` - Use shorthand boolean JSX props
+- `react/jsx-boolean-value` - Use shorthand boolean JSX props
 - `@eslint-react/no-array-index-key` - Warn on array index as key
 - `react-you-might-not-need-an-effect` - Avoid unnecessary useEffect
 - Unused variables must be prefixed with `_`
