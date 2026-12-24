@@ -131,8 +131,7 @@ function PhoneMedia({
   isCurrent,
 }: {
   media:
-    | { type: 'video'; src: string }
-    | { type: 'image'; src: StaticImageData }
+    { type: 'video'; src: string } | { type: 'image'; src: StaticImageData }
   title: string
   isCurrent: boolean
 }) {
@@ -163,12 +162,12 @@ function PhoneMedia({
         />
       ) : (
         <Image
-            src={media.src}
-            alt={title}
-            fill
-            sizes='(min-width: 768px) 352px, 240px'
-            className='object-contain'
-          />
+          src={media.src}
+          alt={title}
+          fill
+          sizes='(min-width: 768px) 352px, 240px'
+          className='object-contain'
+        />
       )}
     </div>
   )
