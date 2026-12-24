@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'package:frosty/models/channel.dart';
 import 'package:frosty/models/stream.dart';
 import 'package:frosty/screens/home/top/categories/category_streams.dart';
@@ -9,6 +8,7 @@ import 'package:frosty/widgets/live_indicator.dart';
 import 'package:frosty/widgets/profile_picture.dart';
 import 'package:frosty/widgets/uptime.dart';
 import 'package:intl/intl.dart';
+import 'package:material_ui/material_ui.dart';
 
 class StreamInfoBar extends StatelessWidget {
   final StreamTwitch? streamInfo;

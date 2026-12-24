@@ -1,7 +1,7 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_mobx/flutter_mobx.dart';
 import 'package:frosty/screens/settings/stores/settings_store.dart';
 import 'package:frosty/widgets/accent_color_picker_dialog.dart';
+import 'package:material_ui/material_ui.dart';
 
 class AccentColorSetting extends StatelessWidget {
   final SettingsStore settingsStore;

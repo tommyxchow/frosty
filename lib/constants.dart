@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Twitch API client ID.
 const clientId = String.fromEnvironment('CLIENT_ID');

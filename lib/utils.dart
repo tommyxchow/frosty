@@ -2,8 +2,8 @@ import 'dart:io';
 import 'dart:math' as math;
 
 import 'package:device_info_plus/device_info_plus.dart';
-import 'package:flutter/material.dart';
 import 'package:frosty/constants.dart';
+import 'package:material_ui/material_ui.dart';
 
 // --- Contrast helpers ---
 double _linearize(double c) =>

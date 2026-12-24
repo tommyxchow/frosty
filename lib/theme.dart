@@ -1,6 +1,13 @@
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+
+// extended_text_field, flutter_colorpicker and flutter_markdown_plus still
+// look up Flutter's original Material theme and localizations.
+Widget buildWithLegacyMaterial(BuildContext context, Widget? child) {
+  // ignore: deprecated_member_use
+  return MaterialUiCompatibilityBridge(child: child!);
+}
 
 /// Shared shadow for overlay controls and text on top of video content.
 const kOverlayShadow = [

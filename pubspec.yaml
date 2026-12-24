@@ -23,7 +23,7 @@ environment:
   sdk: ^3.9.0
   # Exact Flutter pin, enforced by `flutter pub get` locally and read by CI via
   # `flutter-version-file: pubspec.yaml`. Single source of truth: bump here.
-  flutter: 3.47.6
+  flutter: 3.50.4
 
 # Dependencies specify other packages that your package needs in order to work.
 # To automatically upgrade your package dependencies to the latest versions
@@ -91,6 +91,7 @@ dependencies:
         git:
             url: https://github.com/tommyxchow/flutter-native-video-player.git
             ref: frosty-patches
+    material_ui: ^1.14.0
 
 dev_dependencies:
     flutter_test:

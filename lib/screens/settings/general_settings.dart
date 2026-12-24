@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 // import removed: flutter_colorpicker
 import 'package:flutter_mobx/flutter_mobx.dart';
 import 'package:frosty/screens/settings/stores/settings_store.dart';
@@ -9,6 +8,7 @@ import 'package:frosty/widgets/external_browser_setting.dart';
 import 'package:frosty/widgets/section_header.dart';
 import 'package:frosty/widgets/settings_page_layout.dart';
 import 'package:frosty/widgets/theme_selection_setting.dart';
+import 'package:material_ui/material_ui.dart';
 
 class GeneralSettings extends StatelessWidget {
   final SettingsStore settingsStore;

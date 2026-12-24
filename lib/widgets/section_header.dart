@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:frosty/utils/context_extensions.dart';
+import 'package:material_ui/material_ui.dart';
 
 class SectionHeader extends StatelessWidget {
   final String text;

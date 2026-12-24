@@ -1,7 +1,7 @@
 import 'package:better_native_video_player/better_native_video_player.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_mobx/flutter_mobx.dart';
 import 'package:frosty/screens/channel/video/native_video_store.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Native video player widget backed by AVPlayerViewController (iOS)
 /// and ExoPlayer (Android).

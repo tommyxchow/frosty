@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
 import 'package:frosty/utils/context_extensions.dart';
 import 'package:frosty/widgets/frosty_scrollbar.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A reusable layout for settings pages that handles common functionality:
 /// - Orientation detection

@@ -1,5 +1,3 @@
-import 'package:extended_text_field/extended_text_field.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_mobx/flutter_mobx.dart';
 import 'package:frosty/constants.dart';
@@ -9,9 +7,11 @@ import 'package:frosty/screens/channel/chat/stores/chat_store.dart';
 import 'package:frosty/utils/context_extensions.dart';
 import 'package:frosty/utils/modal_bottom_sheet.dart';
 import 'package:frosty/widgets/blurred_container.dart';
+import 'package:frosty/widgets/chat_input/chat_text_field.dart';
 import 'package:frosty/widgets/chat_input/emote_text_span_builder.dart';
 import 'package:frosty/widgets/frosty_cached_network_image.dart';
 import 'package:frosty/widgets/measure_size.dart';
+import 'package:material_ui/material_ui.dart';
 
 class ChatBottomBar extends StatelessWidget {
   final ChatStore chatStore;
@@ -265,13 +265,10 @@ class ChatBottomBar extends StatelessWidget {
                                     );
                                   }
                                 : null,
-                            child: ExtendedTextField(
-                              textInputAction: TextInputAction.send,
+                            child: ChatTextField(
                               focusNode: chatStore.textFieldFocusNode,
-                              minLines: 1,
-                              maxLines: 3,
                               enabled: isEnabled,
-                              specialTextSpanBuilder: EmoteTextSpanBuilder(
+                              emotes: EmoteTextSpanBuilder(
                                 emoteToObject:
                                     chatStore.assetsStore.emoteToObject,
                                 userEmoteToObject:
@@ -280,48 +277,42 @@ class ChatBottomBar extends StatelessWidget {
                                     chatStore.settings.emoteScale *
                                     defaultEmoteSize,
                               ),
-                              decoration: InputDecoration(
-                                prefixIcon:
-                                    chatStore.settings.emoteMenuButtonOnLeft
-                                    ? emoteMenuButton
-                                    : null,
-                                suffixIcon: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  spacing: 8,
-                                  children: [
-                                    if (!chatStore
-                                            .settings
-                                            .emoteMenuButtonOnLeft &&
-                                        emoteMenuButton != null)
-                                      emoteMenuButton,
-                                  ],
-                                ),
-                                hintMaxLines: 1,
-                                hintText: !isLoggedIn
-                                    ? loginTooltipMessage
-                                    : !isConnected
-                                    ? (hasConnected
-                                          ? 'Chat disconnected'
-                                          : 'Connecting...')
-                                    : isWaitingForAck
-                                    ? 'Sending...'
-                                    : chatStore.replyingToMessage != null
-                                    ? channelDisplayName != null
+                              prefixIcon:
+                                  chatStore.settings.emoteMenuButtonOnLeft
+                                  ? emoteMenuButton
+                                  : null,
+                              suffixIcon: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                spacing: 8,
+                                children: [
+                                  if (!chatStore
+                                          .settings
+                                          .emoteMenuButtonOnLeft &&
+                                      emoteMenuButton != null)
+                                    emoteMenuButton,
+                                ],
+                              ),
+                              hintText: !isLoggedIn
+                                  ? loginTooltipMessage
+                                  : !isConnected
+                                  ? (hasConnected
+                                        ? 'Chat disconnected'
+                                        : 'Connecting...')
+                                  : isWaitingForAck
+                                  ? 'Sending...'
+                                  : chatStore.replyingToMessage != null
+                                  ? channelDisplayName != null
                                         ? 'Reply in ${channelDisplayName!}'
                                         : 'Reply'
-                                    : hasChatDelay
-                                    ? channelDisplayName != null
+                                  : hasChatDelay
+                                  ? channelDisplayName != null
                                         ? 'Chat in ${channelDisplayName!} (${effectiveChatDelay.toInt()}s delay)'
                                         : 'Chat (${effectiveChatDelay.toInt()}s delay)'
-                                    : channelDisplayName != null
-                                    ? 'Chat in ${channelDisplayName!}'
-                                    : 'Chat',
-                              ),
+                                  : channelDisplayName != null
+                                  ? 'Chat in ${channelDisplayName!}'
+                                  : 'Chat',
                               controller: chatStore.textController,
                               onSubmitted: chatStore.sendMessage,
-                              onTapOutside: (_) {
-                                chatStore.textFieldFocusNode.unfocus();
-                              },
                             ),
                           );
                         },

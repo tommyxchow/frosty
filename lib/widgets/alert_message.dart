@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A simple widget that displays an alert message in the center.
 class AlertMessage extends StatelessWidget {

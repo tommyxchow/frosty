@@ -1,10 +1,10 @@
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_mobx/flutter_mobx.dart';
 import 'package:frosty/screens/settings/stores/auth_store.dart';
 import 'package:frosty/utils.dart';
 import 'package:frosty/widgets/alert_message.dart';
 import 'package:frosty/widgets/settings_page_layout.dart';
+import 'package:material_ui/material_ui.dart';
 
 class BlockedUsers extends StatelessWidget {
   final AuthStore authStore;

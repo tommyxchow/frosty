@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A live indicator widget that displays a red dot with a ping animation.
 /// Used to indicate when a channel or stream is currently live.

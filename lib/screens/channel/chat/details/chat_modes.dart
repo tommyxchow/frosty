@@ -1,7 +1,7 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_mobx/flutter_mobx.dart';
 import 'package:frosty/models/irc.dart';
 import 'package:frosty/utils/context_extensions.dart';
+import 'package:material_ui/material_ui.dart';
 
 class ChatModes extends StatelessWidget {
   final ROOMSTATE roomState;

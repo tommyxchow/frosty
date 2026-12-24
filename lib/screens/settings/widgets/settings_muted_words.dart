@@ -1,9 +1,9 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_mobx/flutter_mobx.dart';
 import 'package:frosty/screens/settings/stores/settings_store.dart';
 import 'package:frosty/utils/modal_bottom_sheet.dart';
 import 'package:frosty/widgets/alert_message.dart';
 import 'package:frosty/widgets/frosty_scrollbar.dart';
+import 'package:material_ui/material_ui.dart';
 
 class SettingsMutedWords extends StatefulWidget {
   final SettingsStore settingsStore;
