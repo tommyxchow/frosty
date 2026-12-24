@@ -12,6 +12,11 @@ const nextConfig: NextConfig = {
     unoptimized: true,
   },
   typedRoutes: true,
+  // AGENTS.md is written by hand; both default to `next dev` adding blocks to it
+  agentRules: false,
+  experimental: {
+    agentUpgrade: false,
+  },
   reactCompiler: true,
   logging: {
     fetches: {
