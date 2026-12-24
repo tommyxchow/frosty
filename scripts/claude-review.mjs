@@ -4,15 +4,26 @@ import { execFileSync } from 'node:child_process';
 import { appendFileSync, mkdirSync, writeFileSync } from 'node:fs';
 
 const MAX_FINDINGS = 7;
-const MARKER = '<!-- claude-review -->';
+const COMPARE_LIMIT = 300; // GitHub leaves out any files past this.
 const BOT = 'github-actions[bot]';
 
-// Docs, generated files, lockfiles, and binaries.
-const NOTHING_TO_REVIEW =
-  /(\.(md|txt|g\.dart|lock|resolved|png|jpe?g|gif|webp|webm|svg|ico|ttf|otf)|(^|\/)(LICENSE|pnpm-lock\.yaml))$/;
+const marker = (commit) => `<!-- claude-review ${commit} -->`;
+const MARKER = /^<!-- claude-review (\w+) -->/;
 
-export const reviewable = (files) =>
-  files.filter((file) => !NOTHING_TO_REVIEW.test(file.filename));
+const LOCKFILE = /(\.(lock|resolved)|(^|\/)pnpm-lock\.yaml)$/;
+// Docs, generated files, and images.
+const NOTHING_TO_REVIEW =
+  /(\.(md|txt|g\.dart|png|jpe?g|gif|webp|webm|svg|ico|ttf|otf)|(^|\/)LICENSE)$/;
+
+const isReviewable = ({ filename }) =>
+  !LOCKFILE.test(filename) && !NOTHING_TO_REVIEW.test(filename);
+export const reviewable = (files) => files.filter(isReviewable);
+
+// What could hide something and Claude never saw: lockfiles, and files GitHub
+// gives no diff for, like a binary.
+const isUnseen = (file) =>
+  LOCKFILE.test(file.filename) ||
+  (isReviewable(file) && !file.patch && file.status !== 'renamed');
 
 /** Splits a patch into its lines, with each one's number in the new file. */
 export function numberLines(patch = '') {
@@ -46,27 +57,40 @@ export function pickFiles({ files, asked, since }) {
     return asked ? reviewable(files) : [];
   }
   // A rebase makes the comparison include other people's work.
-  if (since?.status !== 'ahead') return reviewable(files);
+  if (since?.status !== 'ahead' || since.files.length >= COMPARE_LIMIT) {
+    return reviewable(files);
+  }
   const inPr = new Set(files.map((file) => file.filename));
   return reviewable(since.files).filter((file) => inPr.has(file.filename));
 }
 
-// An @ in code, like @observable, would notify whoever has that name.
-const withoutMentions = (text) =>
-  text.replace(/(`+)[\s\S]*?\1|@(?=\w)/g, (match) =>
-    match === '@' ? '@\u200b' : match,
-  );
+/** Finds what earlier reviews said, and the commit the last one was about. */
+export function earlierPoints({ reviews, comments }) {
+  const isOurs = ({ user }) => user?.login === BOT;
+  const past = reviews.filter((r) => isOurs(r) && MARKER.test(r.body));
+  return {
+    last: past.at(-1)?.body.match(MARKER)[1],
+    points: [
+      ...past.map(({ body }) => ({ body })),
+      ...comments
+        .filter(isOurs)
+        .map(({ path, line, body }) => ({ path, line, body })),
+    ],
+  };
+}
+
+// An annotation like @observable would notify whoever has that name. In code
+// too, since the text can be shaped so that GitHub doesn't see it as code.
+const withoutMentions = (text) => text.replace(/@(?=\w)/g, '@\u200b');
 
 /** Builds the review GitHub is sent. Lines it would refuse go in the body. */
-export function buildReview({ findings, files, head, isFirst }) {
+export function buildReview({ findings, files, head, isFirst, isWhole }) {
   const inDiff = new Set(
     files.flatMap((file) =>
       numberLines(file.patch).map(({ line }) => `${file.filename}:${line}`),
     ),
   );
-  const kept = findings
-    .slice(0, MAX_FINDINGS)
-    .map((finding) => ({ ...finding, body: withoutMentions(finding.problem) }));
+  const kept = findings.slice(0, MAX_FINDINGS);
   const isInline = ({ path, line }) => inDiff.has(`${path}:${line}`);
 
   const commit = head.slice(0, 7);
@@ -74,17 +98,25 @@ export function buildReview({ findings, files, head, isFirst }) {
   const summary = kept.length
     ? `Found ${count} in ${commit}${kept.length > 1 ? ', worst first' : ''}.`
     : `${isFirst ? 'No problems' : 'Nothing new'} found in ${commit}.`;
+  const unseen = isWhole
+    ? files.filter(isUnseen).map(({ filename }) => `\`${filename}\``)
+    : [];
+  const note = unseen.length ? ` Not looked at: ${unseen.join(', ')}.` : '';
   const rest = kept
     .filter((finding) => !isInline(finding))
-    .map(({ path, line, body }) => `- \`${path}:${line}\`: ${body}`);
+    .map(({ path, line, problem }) => `- \`${path}:${line}\`: ${problem}`);
+  const lines = [summary + note, ...(rest.length ? ['', ...rest] : [])];
 
   return {
     commit_id: head,
     event: 'COMMENT',
-    body: [MARKER, summary, ...(rest.length ? ['', ...rest] : [])].join('\n'),
-    comments: kept
-      .filter(isInline)
-      .map(({ path, line, body }) => ({ path, line, side: 'RIGHT', body })),
+    body: `${marker(head)}\n${withoutMentions(lines.join('\n'))}`,
+    comments: kept.filter(isInline).map(({ path, line, problem }) => ({
+      path,
+      line,
+      side: 'RIGHT',
+      body: withoutMentions(problem),
+    })),
   };
 }
 
@@ -101,10 +133,12 @@ function gh(path, { args = [], input } = {}) {
 const list = (path) =>
   gh(`${path}?per_page=100`, { args: ['--paginate', '--slurp'] }).flat();
 
-const pastReviews = (pr) =>
-  list(`${pr}/reviews`).filter(
-    ({ user, body }) => user?.login === BOT && body.includes(MARKER),
-  );
+const wasAsked = () => process.env.GITHUB_EVENT_NAME === 'issue_comment';
+const readEarlier = (pr) =>
+  earlierPoints({
+    reviews: list(`${pr}/reviews`),
+    comments: list(`${pr}/comments`),
+  });
 
 function compare(from, to) {
   try {
@@ -122,43 +156,42 @@ function prepare() {
 
   const pr = `pulls/${process.env.PR}`;
   const head = gh(pr).head.sha;
-  const last = pastReviews(pr).at(-1)?.commit_id;
+  const { last, points } = readEarlier(pr);
   const files = pickFiles({
     files: list(`${pr}/files`),
-    asked: process.env.GITHUB_EVENT_NAME === 'issue_comment',
+    asked: wasAsked(),
     since: last && compare(last, head),
   });
   if (!files.length) return skip('nothing to review in this change.');
 
-  const earlier = list(`${pr}/comments`)
-    .filter(({ user }) => user?.login === BOT)
-    .map(({ path, line, body }) => ({ path, line, body }));
   mkdirSync('review-input', { recursive: true });
   writeFileSync('review-input/diff.txt', formatDiff(files));
-  writeFileSync('review-input/earlier.json', JSON.stringify(earlier, null, 2));
+  writeFileSync('review-input/earlier.json', JSON.stringify(points, null, 2));
   appendFileSync(process.env.GITHUB_OUTPUT, `head=${head}\n`);
 }
 
 function post() {
   const pr = `pulls/${process.env.PR}`;
   const { findings } = JSON.parse(process.env.FINDINGS);
-  const send = (files) => {
-    const isFirst = !pastReviews(pr).length;
-    const review = buildReview({
+  const isFirst = !readEarlier(pr).last;
+  const build = (files) =>
+    buildReview({
       findings,
       files,
       head: process.env.HEAD,
       isFirst,
+      isWhole: isFirst || wasAsked(),
     });
+  const send = (review) =>
     gh(`${pr}/reviews`, {
       args: ['--input', '-'],
       input: JSON.stringify(review),
     });
-  };
   try {
-    send(list(`${pr}/files`));
+    send(build(list(`${pr}/files`)));
   } catch {
-    send([]); // The PR moved on, so GitHub refused a line. Keep the words.
+    // The PR moved on, so GitHub refused a line or the commit. Keep the words.
+    send({ ...build([]), commit_id: undefined });
   }
 }
 

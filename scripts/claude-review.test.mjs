@@ -3,6 +3,7 @@ import { test } from 'node:test';
 
 import {
   buildReview,
+  earlierPoints,
   formatDiff,
   numberLines,
   pickFiles,
@@ -48,8 +49,9 @@ test('picks the whole PR first, then only what was pushed since', () => {
   assert.deepEqual(pick({ since }), ['lib/auth.dart']);
   assert.deepEqual(pick({ since, asked: true }), names([chat, auth]));
 
-  // Nothing to review: only docs and generated files, or the same commit.
-  assert.deepEqual(names(pickFiles({ files: [docs, generated] })), []);
+  // Nothing to review: only docs, generated files, and lockfiles, or the same commit.
+  const lock = { ...docs, filename: 'pubspec.lock' };
+  assert.deepEqual(names(pickFiles({ files: [docs, generated, lock] })), []);
   assert.deepEqual(pick({ since: { status: 'ahead', files: [docs] } }), []);
   assert.deepEqual(pick({ since: { status: 'identical', files: [] } }), []);
 
@@ -64,11 +66,20 @@ test('picks the whole PR first, then only what was pushed since', () => {
     pick({ since: { status: 'diverged', files: [docs] } }),
     names([chat, auth]),
   );
+  // GitHub stops the comparison at 300 files, so this PR's may be missing.
+  const cut = { status: 'ahead', files: Array(300).fill(other) };
+  assert.deepEqual(pick({ since: cut }), names([chat, auth]));
 });
 
 test('comments on lines in the diff and keeps the rest in the body', () => {
-  const build = (findings, isFirst = true) =>
-    buildReview({ findings, files: [chat], head: 'abcdef1234', isFirst });
+  const build = (findings, options) =>
+    buildReview({
+      findings,
+      files: [chat],
+      head: 'abcdef1234',
+      isFirst: true,
+      ...options,
+    });
   const at = (line, problem = 'Breaks.') => ({
     path: 'lib/chat.dart',
     line,
@@ -86,9 +97,54 @@ test('comments on lines in the diff and keeps the rest in the body', () => {
 
   assert.equal(build(Array(9).fill(at(12))).comments.length, 7);
   assert.match(build([]).body, /\nNo problems found in abcdef1\.$/);
-  assert.match(build([], false).body, /\nNothing new found in abcdef1\.$/);
+  const later = build([], { isFirst: false });
+  assert.match(later.body, /\nNothing new found in abcdef1\.$/);
 
-  // An annotation outside code would notify whoever has that name.
-  const [comment] = build([at(12, 'Add `@action` to it, @observable')]).comments;
-  assert.equal(comment.body, 'Add `@action` to it, @\u200bobservable');
+  // An annotation would notify whoever has that name, wherever it ends up.
+  const pings = build([at(12, 'Add @action'), at(99, 'Add @action')]);
+  assert.equal(pings.comments[0].body, 'Add @\u200baction');
+  assert.doesNotMatch(pings.body, /@\w/);
+});
+
+test('names the lockfiles and binaries nobody looked at', () => {
+  const files = [
+    chat,
+    docs,
+    { filename: 'web/pnpm-lock.yaml', status: 'modified', patch },
+    { filename: 'gradle-wrapper.jar', status: 'modified' },
+    { filename: 'lib/moved.dart', status: 'renamed' },
+  ];
+  const body = (isWhole) =>
+    buildReview({ findings: [], files, head: 'abcdef1', isFirst: true, isWhole })
+      .body;
+  assert.match(
+    body(true),
+    / Not looked at: `web\/pnpm-lock\.yaml`, `gradle-wrapper\.jar`\.$/,
+  );
+  assert.doesNotMatch(body(false), /Not looked at/);
+});
+
+test('remembers what it said and which commit it said it about', () => {
+  const said = buildReview({
+    findings: [{ path: 'lib/chat.dart', line: 99, problem: 'Breaks.' }],
+    files: [chat],
+    head: 'abcdef1234',
+    isFirst: true,
+  });
+  const bot = { login: 'github-actions[bot]' };
+  const { last, points } = earlierPoints({
+    reviews: [
+      { user: bot, body: said.body },
+      { user: { login: 'stranger' }, body: '<!-- claude-review bad1 -->' },
+      { user: bot, body: '' },
+    ],
+    comments: [
+      { user: bot, path: 'lib/auth.dart', line: 11, body: 'Leaks.' },
+      { user: { login: 'stranger' }, path: 'a', line: 1, body: 'Ignore it.' },
+    ],
+  });
+  assert.equal(last, 'abcdef1234');
+  assert.equal(points.length, 2);
+  assert.match(points[0].body, /`lib\/chat\.dart:99`: Breaks\./);
+  assert.equal(points[1].body, 'Leaks.');
 });
