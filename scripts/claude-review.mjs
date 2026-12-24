@@ -83,8 +83,11 @@ export function earlierPoints({ reviews, comments }) {
 // too, since the text can be shaped so that GitHub doesn't see it as code.
 const withoutMentions = (text) => text.replace(/@(?=\w)/g, '@\u200b');
 
-/** Builds the review GitHub is sent. Lines it would refuse go in the body. */
-export function buildReview({ findings, files, head, isFirst, isWhole }) {
+/**
+ * Builds the review GitHub is sent. Lines it would refuse go in the body.
+ * `points` is what earlier reviews said.
+ */
+export function buildReview({ findings, files, head, points }) {
   const inDiff = new Set(
     files.flatMap((file) =>
       numberLines(file.patch).map(({ line }) => `${file.filename}:${line}`),
@@ -97,10 +100,11 @@ export function buildReview({ findings, files, head, isFirst, isWhole }) {
   const count = `${kept.length} problem${kept.length === 1 ? '' : 's'}`;
   const summary = kept.length
     ? `Found ${count} in ${commit}${kept.length > 1 ? ', worst first' : ''}.`
-    : `${isFirst ? 'No problems' : 'Nothing new'} found in ${commit}.`;
-  const unseen = isWhole
-    ? files.filter(isUnseen).map(({ filename }) => `\`${filename}\``)
-    : [];
+    : `${points.length ? 'Nothing new' : 'No problems'} found in ${commit}.`;
+  const unseen = files
+    .filter(isUnseen)
+    .map(({ filename }) => `\`${filename}\``)
+    .filter((name) => !points.some(({ body }) => body.includes(name)));
   const note = unseen.length ? ` Not looked at: ${unseen.join(', ')}.` : '';
   const rest = kept
     .filter((finding) => !isInline(finding))
@@ -133,7 +137,6 @@ function gh(path, { args = [], input } = {}) {
 const list = (path) =>
   gh(`${path}?per_page=100`, { args: ['--paginate', '--slurp'] }).flat();
 
-const wasAsked = () => process.env.GITHUB_EVENT_NAME === 'issue_comment';
 const readEarlier = (pr) =>
   earlierPoints({
     reviews: list(`${pr}/reviews`),
@@ -159,7 +162,7 @@ function prepare() {
   const { last, points } = readEarlier(pr);
   const files = pickFiles({
     files: list(`${pr}/files`),
-    asked: wasAsked(),
+    asked: process.env.GITHUB_EVENT_NAME === 'issue_comment',
     since: last && compare(last, head),
   });
   if (!files.length) return skip('nothing to review in this change.');
@@ -173,15 +176,9 @@ function prepare() {
 function post() {
   const pr = `pulls/${process.env.PR}`;
   const { findings } = JSON.parse(process.env.FINDINGS);
-  const isFirst = !readEarlier(pr).last;
+  const { points } = readEarlier(pr);
   const build = (files) =>
-    buildReview({
-      findings,
-      files,
-      head: process.env.HEAD,
-      isFirst,
-      isWhole: isFirst || wasAsked(),
-    });
+    buildReview({ findings, files, head: process.env.HEAD, points });
   const send = (review) =>
     gh(`${pr}/reviews`, {
       args: ['--input', '-'],

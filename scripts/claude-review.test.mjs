@@ -77,7 +77,7 @@ test('comments on lines in the diff and keeps the rest in the body', () => {
       findings,
       files: [chat],
       head: 'abcdef1234',
-      isFirst: true,
+      points: [],
       ...options,
     });
   const at = (line, problem = 'Breaks.') => ({
@@ -97,7 +97,7 @@ test('comments on lines in the diff and keeps the rest in the body', () => {
 
   assert.equal(build(Array(9).fill(at(12))).comments.length, 7);
   assert.match(build([]).body, /\nNo problems found in abcdef1\.$/);
-  const later = build([], { isFirst: false });
+  const later = build([], { points: [{ body: 'Breaks.' }] });
   assert.match(later.body, /\nNothing new found in abcdef1\.$/);
 
   // An annotation would notify whoever has that name, wherever it ends up.
@@ -106,7 +106,7 @@ test('comments on lines in the diff and keeps the rest in the body', () => {
   assert.doesNotMatch(pings.body, /@\w/);
 });
 
-test('names the lockfiles and binaries nobody looked at', () => {
+test('names each lockfile and binary nobody looked at once', () => {
   const files = [
     chat,
     docs,
@@ -114,14 +114,17 @@ test('names the lockfiles and binaries nobody looked at', () => {
     { filename: 'gradle-wrapper.jar', status: 'modified' },
     { filename: 'lib/moved.dart', status: 'renamed' },
   ];
-  const body = (isWhole) =>
-    buildReview({ findings: [], files, head: 'abcdef1', isFirst: true, isWhole })
-      .body;
+  const body = (points) =>
+    buildReview({ findings: [], files, head: 'abcdef1', points }).body;
   assert.match(
-    body(true),
+    body([]),
     / Not looked at: `web\/pnpm-lock\.yaml`, `gradle-wrapper\.jar`\.$/,
   );
-  assert.doesNotMatch(body(false), /Not looked at/);
+  // One pushed after the first review is still named.
+  assert.match(
+    body([{ body: 'Not looked at: `web/pnpm-lock.yaml`.' }]),
+    / Not looked at: `gradle-wrapper\.jar`\.$/,
+  );
 });
 
 test('remembers what it said and which commit it said it about', () => {
@@ -129,7 +132,7 @@ test('remembers what it said and which commit it said it about', () => {
     findings: [{ path: 'lib/chat.dart', line: 99, problem: 'Breaks.' }],
     files: [chat],
     head: 'abcdef1234',
-    isFirst: true,
+    points: [],
   });
   const bot = { login: 'github-actions[bot]' };
   const { last, points } = earlierPoints({

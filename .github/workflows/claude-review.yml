@@ -10,11 +10,13 @@ on:
     types: [created]
 permissions: {}
 concurrency:
-  # A new push replaces the review still running. The actor and the ask are in
-  # the name so that nobody else's comment, or an ordinary one, can cancel it.
+  # A new push replaces the review still running. The name holds the actor and
+  # whether this event starts a review, so that nothing else can cancel one.
   group: >-
     claude-review-${{ github.event.pull_request.number || github.event.issue.number }}-${{ github.actor }}-${{
-    github.event_name == 'pull_request' || startsWith(github.event.comment.body, '/review') }}
+    (github.event.pull_request.user.login == 'tommyxchow' &&
+    github.event.pull_request.head.repo.full_name == github.repository) ||
+    startsWith(github.event.comment.body, '/review') }}
   cancel-in-progress: true
 jobs:
   review:
