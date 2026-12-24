@@ -7,8 +7,10 @@ const MAX_FINDINGS = 7;
 const COMPARE_LIMIT = 300; // GitHub leaves out any files past this.
 const BOT = 'github-actions[bot]';
 
-const marker = (commit) => `<!-- claude-review ${commit} -->`;
-const MARKER = /^<!-- claude-review (\w+) -->/;
+// Hidden in each review: the commit it's about, then the contents it named as
+// not looked at.
+const marker = (ids) => `<!-- claude-review ${ids.join(' ')} -->`;
+const MARKER = /^<!-- claude-review (\w+)[\w ]* -->/;
 
 const LOCKFILE = /(\.(lock|resolved)|(^|\/)pnpm-lock\.yaml)$/;
 // Docs, generated files, and images.
@@ -103,9 +105,9 @@ export function buildReview({ findings, files, head, points }) {
     : `${points.length ? 'Nothing new' : 'No problems'} found in ${commit}.`;
   const unseen = files
     .filter(isUnseen)
-    .map(({ filename }) => `\`${filename}\``)
-    .filter((name) => !points.some(({ body }) => body.includes(name)));
-  const note = unseen.length ? ` Not looked at: ${unseen.join(', ')}.` : '';
+    .filter(({ sha }) => !points.some(({ body }) => body.includes(sha)));
+  const unseenNames = unseen.map(({ filename }) => `\`${filename}\``);
+  const note = unseen.length ? ` Not looked at: ${unseenNames.join(', ')}.` : '';
   const rest = kept
     .filter((finding) => !isInline(finding))
     .map(({ path, line, problem }) => `- \`${path}:${line}\`: ${problem}`);
@@ -114,7 +116,7 @@ export function buildReview({ findings, files, head, points }) {
   return {
     commit_id: head,
     event: 'COMMENT',
-    body: `${marker(head)}\n${withoutMentions(lines.join('\n'))}`,
+    body: `${marker([head, ...unseen.map(({ sha }) => sha)])}\n${withoutMentions(lines.join('\n'))}`,
     comments: kept.filter(isInline).map(({ path, line, problem }) => ({
       path,
       line,

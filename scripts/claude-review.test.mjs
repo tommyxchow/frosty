@@ -106,24 +106,26 @@ test('comments on lines in the diff and keeps the rest in the body', () => {
   assert.doesNotMatch(pings.body, /@\w/);
 });
 
-test('names each lockfile and binary nobody looked at once', () => {
+test('names a lockfile or binary nobody looked at, again if it changes', () => {
   const files = [
     chat,
     docs,
-    { filename: 'web/pnpm-lock.yaml', status: 'modified', patch },
-    { filename: 'gradle-wrapper.jar', status: 'modified' },
+    { filename: 'web/pnpm-lock.yaml', status: 'modified', patch, sha: 'aaa1' },
+    { filename: 'gradle-wrapper.jar', status: 'modified', sha: 'bbb1' },
     { filename: 'lib/moved.dart', status: 'renamed' },
   ];
-  const body = (points) =>
-    buildReview({ findings: [], files, head: 'abcdef1', points }).body;
+  const body = (points, changed = files) =>
+    buildReview({ findings: [], files: changed, head: 'abcdef1', points }).body;
+  const first = body([]);
   assert.match(
-    body([]),
+    first,
     / Not looked at: `web\/pnpm-lock\.yaml`, `gradle-wrapper\.jar`\.$/,
   );
-  // One pushed after the first review is still named.
+  assert.doesNotMatch(body([{ body: first }]), /Not looked at/);
+  const again = files.with(2, { ...files[2], sha: 'aaa2' });
   assert.match(
-    body([{ body: 'Not looked at: `web/pnpm-lock.yaml`.' }]),
-    / Not looked at: `gradle-wrapper\.jar`\.$/,
+    body([{ body: first }], again),
+    / Not looked at: `web\/pnpm-lock\.yaml`\.$/,
   );
 });
 
