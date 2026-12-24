@@ -65,7 +65,7 @@ Not yet enabled — `cacheComponents` is not set in `next.config.ts` and no `"us
 
 ## ESLint Rules
 
-Config: `eslint.config.mjs`. Ignores `src/components/ui/`.
+Config: `eslint.config.mjs`. Ignores `src/components/ui/` and the `.open-next/` build output.
 
 Notable strict rules enforced:
 
