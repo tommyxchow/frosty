@@ -55,14 +55,5 @@
     "typescript-eslint": "^8.77.0",
     "wrangler": "^4.177.0"
   },
-  "packageManager": "pnpm@10.34.10",
-  "pnpm": {
-    "onlyBuiltDependencies": [
-      "esbuild",
-      "msw",
-      "sharp",
-      "unrs-resolver",
-      "workerd"
-    ]
-  }
+  "packageManager": "pnpm@10.34.10"
 }
