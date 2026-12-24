@@ -21,7 +21,7 @@
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "lucide-react": "^0.574.0",
-    "motion": "^12.34.1",
+    "motion": "^15.0.3",
     "next": "^16.5.3",
     "next-themes": "^0.4.6",
     "react": "^19.3.1",
