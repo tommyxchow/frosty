@@ -44,11 +44,14 @@ abstract class AuthBase with Store {
   /// Timer used to retry authentication when offline or on transient failures.
   Timer? _reconnectTimer;
 
+  /// The reconnection attempt under way, if there is one.
+  Future<void>? _reconnectAttempt;
+
   /// Retry count for reconnection attempts.
   var _reconnectAttempts = 0;
 
-  /// Maximum number of reconnection attempts before giving up.
-  static const _maxReconnectAttempts = 5;
+  /// Attempts made 10 seconds apart before slowing down to one a minute.
+  static const _quickReconnectAttempts = 5;
 
   /// The MobX store containing information relevant to the current user.
   late final UserStore user;
@@ -386,12 +389,22 @@ abstract class AuthBase with Store {
     } catch (e) {
       debugPrint(e.toString());
       _error = e.toString();
+      // The connection can also drop after the token was checked. The loop ends
+      // by itself when there is no saved sign-in.
+      if (e is ApiException && e is! UnauthorizedException) {
+        _startReconnectLoop();
+      }
     }
   }
 
   /// Logs in the user with the provided [token] and updates fields accordingly upon successful login.
   @action
   Future<void> login({required String token}) async {
+    // An attempt to restore the old sign-in must not finish on top of this one.
+    final wasReconnecting = _reconnectTimer != null;
+    _stopReconnectLoop();
+    await _reconnectAttempt;
+
     try {
       // Validate the custom token.
       final info = await twitchApi.validateToken(token: token);
@@ -422,6 +435,8 @@ abstract class AuthBase with Store {
       }
     } catch (e) {
       debugPrint('Login failed due to $e');
+    } finally {
+      if (wasReconnecting && !_isLoggedIn) _startReconnectLoop();
     }
   }
 
@@ -540,48 +555,60 @@ abstract class AuthBase with Store {
     }
   }
 
+  /// Checks the saved sign-in again until Twitch answers. Not getting through
+  /// says nothing about the sign-in, so only a refusal removes it.
   void _startReconnectLoop() {
     if (_reconnectTimer != null) return;
     _reconnectAttempts = 0;
-    _reconnectTimer = Timer.periodic(const Duration(seconds: 10), (_) async {
-      try {
+    _scheduleReconnect();
+  }
+
+  void _scheduleReconnect() {
+    late final Timer timer;
+    timer = Timer(
+      _reconnectAttempts < _quickReconnectAttempts
+          ? const Duration(seconds: 10)
+          : const Duration(minutes: 1),
+      () async {
         _reconnectAttempts++;
-        if (_reconnectAttempts > _maxReconnectAttempts) {
-          FirebaseCrashlytics.instance.log(
-            'Auth reconnection exhausted after $_maxReconnectAttempts attempts',
-          );
-          await logout();
-          return;
-        }
+        await (_reconnectAttempt = _tryReconnect());
+        _reconnectAttempt = null;
+        // Unless this attempt or something else ended the loop meanwhile.
+        if (_reconnectTimer == timer) _scheduleReconnect();
+      },
+    );
+    _reconnectTimer = timer;
+  }
 
-        final stored = await _storage.read(key: _userTokenKey);
-        if (stored == null) {
-          _stopReconnectLoop();
-          return;
-        }
-
-        final info = await twitchApi.validateToken(token: stored);
-        if (info == null) {
-          await logout();
-          return;
-        }
-
-        // Token valid again — restore session.
-        _token = stored;
-        _setGrantedScopes(info.scopes);
-        await user.init();
-        if (user.details != null) {
-          _isLoggedIn = true;
-          await _persistLastUserId(user.details!.id);
-          _error = null;
-          _stopReconnectLoop();
-        }
-      } on ApiException catch (_) {
-        // Continue trying
-      } catch (e) {
-        debugPrint('Reconnect loop error: $e');
+  Future<void> _tryReconnect() async {
+    try {
+      final stored = await _storage.read(key: _userTokenKey);
+      if (stored == null) {
+        _stopReconnectLoop();
+        return;
       }
-    });
+
+      final info = await twitchApi.validateToken(token: stored);
+      if (info == null) {
+        await logout();
+        return;
+      }
+
+      // Token valid again — restore session.
+      _token = stored;
+      _setGrantedScopes(info.scopes);
+      await user.init();
+      if (user.details != null) {
+        _isLoggedIn = true;
+        await _persistLastUserId(user.details!.id);
+        _error = null;
+        _stopReconnectLoop();
+      }
+    } on ApiException catch (_) {
+      // Continue trying
+    } catch (e) {
+      debugPrint('Reconnect loop error: $e');
+    }
   }
 
   void _stopReconnectLoop() {
