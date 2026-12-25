@@ -1,0 +1,46 @@
+[
+  {
+    "name": "setting names are readable on the light theme",
+    "given": { "text": "setting name", "dark": false },
+    "then": { "readable": true },
+    "note": "Readable means a contrast of at least 4.5 to 1, for every accent color."
+  },
+  {
+    "name": "setting names are readable on the dark theme",
+    "given": { "text": "setting name", "dark": true },
+    "then": { "readable": true }
+  },
+  {
+    "name": "setting descriptions are readable on the light theme",
+    "given": { "text": "setting description", "dark": false },
+    "then": { "readable": false },
+    "bug": "They are too faint, at 3.9 to 1. They should reach 4.5 to 1."
+  },
+  {
+    "name": "setting descriptions are readable on the dark theme",
+    "given": { "text": "setting description", "dark": true },
+    "then": { "readable": true }
+  },
+  {
+    "name": "section titles are readable on the light theme",
+    "given": { "text": "section title", "dark": false },
+    "then": { "readable": false },
+    "bug": "They are too faint for such small letters, at 3.1 to 1. They should reach 4.5 to 1."
+  },
+  {
+    "name": "section titles are readable on the dark theme",
+    "given": { "text": "section title", "dark": true },
+    "then": { "readable": true }
+  },
+  {
+    "name": "links are readable on the light theme",
+    "given": { "text": "link", "dark": false },
+    "then": { "readable": true },
+    "note": "Links take the accent color, which is darkened or lightened until it can be read."
+  },
+  {
+    "name": "links are readable on the dark theme",
+    "given": { "text": "link", "dark": true },
+    "then": { "readable": true }
+  }
+]
