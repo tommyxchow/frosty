@@ -8,6 +8,8 @@ part 'settings_store.g.dart';
 class SettingsStore extends _SettingsStoreBase with _$SettingsStore {
   SettingsStore();
 
+  static const defaultAccentColor = _SettingsStoreBase.defaultAccentColor;
+
   factory SettingsStore.fromJson(Map<String, dynamic> json) {
     SettingsStore store;
     try {

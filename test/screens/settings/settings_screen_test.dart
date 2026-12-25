@@ -396,6 +396,39 @@ void main() {
       });
     });
 
+    testWidgets('Reset goes back to the color of a new install right away', (
+      tester,
+    ) async {
+      await withApp(tester, settings: {'accentColor': 0xff00aa55}, (app) async {
+        await openPicker(app);
+        final change = await changesFrom(
+          app,
+          () => tester.tap(find.text('Reset')),
+        );
+        expect(change, {'accentColor': 0xff9146ff});
+        expect(app.phone.system.haptics, ['lightImpact']);
+        await tester.pump();
+        expect(
+          tester.widget<ColorPicker>(find.byType(ColorPicker)).pickerColor,
+          const Color(0xff9146ff),
+        );
+      });
+    });
+
+    testWidgets('Cancel after Reset keeps the color from before', (
+      tester,
+    ) async {
+      await withApp(tester, settings: {'accentColor': 0xff00aa55}, (app) async {
+        await openPicker(app);
+        await tester.tap(find.text('Reset'));
+        await tester.pump();
+        await tester.tap(find.text('Cancel'));
+        await tester.pumpAndSettle();
+        expect(find.byType(AccentColorPickerDialog), findsNothing);
+        expect(app.settings.accentColor, 0xff00aa55);
+      });
+    });
+
     testWidgets('touching the color area picks a solid color right away', (
       tester,
     ) async {

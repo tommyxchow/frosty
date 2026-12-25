@@ -7,11 +7,15 @@ import 'package:material_ui/material_ui.dart';
 
 class AccentColorPickerDialog extends StatefulWidget {
   final Color initialColor;
+
+  /// What Reset goes back to.
+  final Color defaultColor;
   final ValueChanged<Color> onColorChanged;
 
   const AccentColorPickerDialog({
     super.key,
     required this.initialColor,
+    required this.defaultColor,
     required this.onColorChanged,
   });
 
@@ -22,7 +26,6 @@ class AccentColorPickerDialog extends StatefulWidget {
 
 class _AccentColorPickerDialogState extends State<AccentColorPickerDialog> {
   late Color currentColor;
-  static const Color defaultColor = Color(0xFF9246FE);
 
   /// The color from before. A new color rebuilds the whole app, and
   /// [AccentColorPickerDialog.initialColor] is the new one from then on.
@@ -47,10 +50,11 @@ class _AccentColorPickerDialogState extends State<AccentColorPickerDialog> {
     setState(() => currentColor = newColor);
     widget.onColorChanged(newColor);
   }
-  void _resetToDefaultColor() {
+
+  void _resetColor() {
     HapticFeedback.lightImpact();
-    setState(() => currentColor = defaultColor);
-    widget.onColorChanged(defaultColor);
+    setState(() => currentColor = widget.defaultColor);
+    widget.onColorChanged(widget.defaultColor);
   }
 
   @override
@@ -86,7 +90,7 @@ class _AccentColorPickerDialogState extends State<AccentColorPickerDialog> {
                 Expanded(
                   child: FilledButton.tonalIcon(
                     icon: const Icon(Icons.refresh_rounded),
-                    onPressed: _resetToDefaultColor,
+                    onPressed: _resetColor,
                     label: const Text('Reset'),
                   ),
                 ),
