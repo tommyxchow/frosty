@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/rendering.dart';
 import 'package:flutter_colorpicker/flutter_colorpicker.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frosty/screens/settings/settings.dart';
@@ -350,8 +351,12 @@ void main() {
   });
 
   group('the accent color', () {
-    Future<void> openPicker(TestApp app) async {
-      await openPage(app, 'General');
+    Future<void> openPicker(
+      TestApp app, {
+      Size size = longPhone,
+      double textScale = 1,
+    }) async {
+      await openPage(app, 'General', size: size, textScale: textScale);
       await app.tester.tap(find.byType(CircleAvatar));
       await app.tester.pumpAndSettle();
       expect(find.byType(AccentColorPickerDialog), findsOneWidget);
@@ -428,6 +433,30 @@ void main() {
         expect(app.settings.accentColor, 0xff00aa55);
       });
     });
+
+    for (final (width, textScale) in [
+      (390.0, 1.0),
+      (375.0, 1.0),
+      (360.0, 1.0),
+      (320.0, 1.0),
+      (320.0, 2.0),
+      (390.0, 3.1),
+    ]) {
+      testWidgets('on a phone $width wide with text ${textScale}x as large, no '
+          'button breaks its word', (tester) async {
+        await withApp(tester, (app) async {
+          await openPicker(app, size: Size(width, 844), textScale: textScale);
+          for (final word in ['Random', 'Reset']) {
+            final lines = tester
+                .renderObject<RenderParagraph>(find.text(word))
+                .getBoxesForSelection(
+                  TextSelection(baseOffset: 0, extentOffset: word.length),
+                );
+            expect(lines, hasLength(1), reason: word);
+          }
+        });
+      });
+    }
 
     testWidgets('touching the color area picks a solid color right away', (
       tester,

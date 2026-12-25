@@ -59,6 +59,11 @@ class _AccentColorPickerDialogState extends State<AccentColorPickerDialog> {
 
   @override
   Widget build(BuildContext context) {
+    // Narrow enough for both buttons to fit side by side on a small phone.
+    final buttonStyle = FilledButton.styleFrom(
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+    );
+
     return FrostyDialog(
       title: 'Accent color',
       content: SingleChildScrollView(
@@ -77,22 +82,24 @@ class _AccentColorPickerDialogState extends State<AccentColorPickerDialog> {
               ),
               labelTypes: const [],
             ),
-            Row(
+            // Large text on a small phone puts one below the other.
+            OverflowBar(
+              alignment: MainAxisAlignment.center,
+              overflowAlignment: OverflowBarAlignment.center,
+              spacing: 8,
+              overflowSpacing: 8,
               children: [
-                Expanded(
-                  child: FilledButton.tonalIcon(
-                    icon: const Icon(Icons.casino_rounded),
-                    onPressed: _generateRandomColor,
-                    label: const Text('Random'),
-                  ),
+                FilledButton.tonalIcon(
+                  style: buttonStyle,
+                  icon: const Icon(Icons.casino_rounded),
+                  onPressed: _generateRandomColor,
+                  label: const Text('Random'),
                 ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: FilledButton.tonalIcon(
-                    icon: const Icon(Icons.refresh_rounded),
-                    onPressed: _resetColor,
-                    label: const Text('Reset'),
-                  ),
+                FilledButton.tonalIcon(
+                  style: buttonStyle,
+                  icon: const Icon(Icons.refresh_rounded),
+                  onPressed: _resetColor,
+                  label: const Text('Reset'),
                 ),
               ],
             ),
