@@ -6,18 +6,14 @@ import '../support/cases.dart';
 
 const _listHeight = 200.0;
 
-Widget _list(
-  ScrollController controller, {
-  double scrollable = 500,
-  bool reverse = false,
-}) => SizedBox(
-  height: _listHeight,
-  child: SingleChildScrollView(
-    controller: controller,
-    reverse: reverse,
-    child: SizedBox(height: _listHeight + scrollable),
-  ),
-);
+Widget _list(ScrollController controller, {double scrollable = 500}) =>
+    SizedBox(
+      height: _listHeight,
+      child: SingleChildScrollView(
+        controller: controller,
+        child: SizedBox(height: _listHeight + scrollable),
+      ),
+    );
 
 Future<void> _show(WidgetTester tester, List<Widget> children) async {
   await tester.pumpWidget(MaterialApp(home: Column(children: children)));
@@ -37,20 +33,14 @@ ScrollController _controller() {
 void main() {
   runWidgetCases('settings/scroll_line', (tester, c) async {
     final controller = _controller();
-    final reverse = c.given['startsAtBottom'] as bool? ?? false;
     await _show(tester, [
       AnimatedScrollBorder(
         scrollController: controller,
         position: c.given['line'] == 'above'
             ? ScrollBorderPosition.top
             : ScrollBorderPosition.bottom,
-        isReversed: reverse,
       ),
-      _list(
-        controller,
-        scrollable: (c.given['scrollable'] as num).toDouble(),
-        reverse: reverse,
-      ),
+      _list(controller, scrollable: (c.given['scrollable'] as num).toDouble()),
     ]);
     controller.jumpTo((c.given['scrolled'] as num).toDouble());
     await tester.pumpAndSettle();

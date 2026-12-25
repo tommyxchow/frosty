@@ -88,13 +88,13 @@ Future<void> _doubleTap(WidgetTester tester) async {
 void main() {
   runWidgetCases('settings/photo_drag', (tester, c) async {
     await withImages(tester, (app, images) async {
-      const height = 1000.0;
-      await _open(tester, app, images, size: const Size(400, height));
+      final height = (c.given['screenHeight'] as num).toDouble();
+      await _open(tester, app, images, size: Size(400, height));
       final start = _center(tester);
 
       await _drag(
         tester,
-        (c.given['draggedShareOfHeight'] as num) * height,
+        (c.given['dragged'] as num).toDouble(),
         speed: (c.given['speed'] as num).toDouble(),
       );
       final released = _center(tester);
@@ -152,6 +152,31 @@ void main() {
       await _open(tester, app, images);
       final fitted = tester.getRect(FakeImages.shown).width;
       await _doubleTap(tester);
+      expect(tester.getRect(FakeImages.shown).width, greaterThan(fitted));
+
+      await _drag(tester, 400, speed: 2000);
+      await tester.pumpAndSettle();
+      expect(_photo, findsOneWidget);
+    });
+  });
+
+  testWidgets('two fingers zoom in, and then a drag no longer closes it', (
+    tester,
+  ) async {
+    await withImages(tester, (app, images) async {
+      await _open(tester, app, images);
+      final fitted = tester.getRect(FakeImages.shown).width;
+      final center = _center(tester);
+      final left = await tester.startGesture(center - const Offset(40, 0));
+      final right = await tester.startGesture(center + const Offset(40, 0));
+      for (var i = 0; i < 10; i++) {
+        await left.moveBy(const Offset(-10, 0));
+        await right.moveBy(const Offset(10, 0));
+        await tester.pump();
+      }
+      await left.up();
+      await right.up();
+      await tester.pumpAndSettle();
       expect(tester.getRect(FakeImages.shown).width, greaterThan(fitted));
 
       await _drag(tester, 400, speed: 2000);

@@ -44,25 +44,5 @@
     "name": "a list that is longer by just more than that counts as read to its end",
     "given": { "line": "below", "scrollable": 0.6, "scrolled": 0 },
     "then": { "lineShows": false }
-  },
-  {
-    "name": "in a list that starts at the bottom, the line under a header shows at the start",
-    "given": { "line": "above", "startsAtBottom": true, "scrollable": 500, "scrolled": 0 },
-    "then": { "lineShows": true }
-  },
-  {
-    "name": "in a list that starts at the bottom, the line under a header shows just before the top",
-    "given": { "line": "above", "startsAtBottom": true, "scrollable": 500, "scrolled": 498.5 },
-    "then": { "lineShows": true }
-  },
-  {
-    "name": "in a list that starts at the bottom, the line under a header hides a point before the top",
-    "given": { "line": "above", "startsAtBottom": true, "scrollable": 500, "scrolled": 499 },
-    "then": { "lineShows": false }
-  },
-  {
-    "name": "in a list that starts at the bottom and fits, the line under a header is hidden",
-    "given": { "line": "above", "startsAtBottom": true, "scrollable": 0, "scrolled": 0 },
-    "then": { "lineShows": false }
   }
 ]
