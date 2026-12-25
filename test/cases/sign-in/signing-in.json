@@ -427,5 +427,51 @@
       "connectionProblem": true
     },
     "bug": "The settings page keeps saying it can't connect to Twitch, and hides the account, until Reconnect is tapped. Signing in should clear the problem."
+  },
+  {
+    "name": "someone with moderator tools who signs in again is asked for them next time too",
+    "given": {
+      "saved": {
+        "user_token": "FAKE-WILLOW"
+      },
+      "tokens": {
+        "FAKE-WILLOW": {
+          "id": "9001",
+          "name": "Willow",
+          "permissions": [
+            "user:read:moderated_channels",
+            "moderator:manage:chat_messages",
+            "moderator:manage:banned_users"
+          ]
+        },
+        "FAKE-WILLOW-AGAIN": {
+          "id": "9001",
+          "name": "Willow",
+          "permissions": [
+            "user:read:moderated_channels",
+            "moderator:manage:chat_messages",
+            "moderator:manage:banned_users"
+          ]
+        }
+      }
+    },
+    "when": [
+      {
+        "app": "starts"
+      },
+      {
+        "person": "signs in",
+        "token": "FAKE-WILLOW-AGAIN"
+      }
+    ],
+    "then": {
+      "signedIn": true,
+      "moderatorTools": true,
+      "saved": {
+        "user_token": "FAKE-WILLOW-AGAIN",
+        "last_user_id": "9001",
+        "moderator_scopes_opt_in_user_id": "9001"
+      }
+    }
   }
 ]

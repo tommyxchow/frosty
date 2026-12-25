@@ -243,7 +243,8 @@
         "user_token": "FAKE-WILLOW",
         "last_user_id": "9001"
       }
-    }
+    },
+    "bug": "The person confirmed and is still signed in, without a word. It should sign out for now, or say that it failed."
   },
   {
     "name": "a block list that arrives after signing out is kept",
@@ -293,7 +294,7 @@
         "Bramble"
       ]
     },
-    "bug": "A guest, or the next person to sign in, then has Willow's blocked channels hidden. A list that arrives after signing out should be dropped."
+    "bug": "A guest then has Willow's blocked channels hidden, and so does the next person to sign in until their own list loads. A list that arrives after signing out should be dropped."
   },
   {
     "name": "signing out while a long block list is loading says the session expired",

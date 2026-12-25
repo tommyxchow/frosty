@@ -96,7 +96,7 @@
     "bug": "The new token is checked with the old one, so nobody can turn moderator tools on. It should check FAKE-WILLOW-MOD, save it and who chose it, load channel 2002, and close the page."
   },
   {
-    "name": "someone whose sign-in already has moderator tools can allow them again",
+    "name": "someone whose sign-in already has moderator tools can allow them again, which loads their channels",
     "given": {
       "saved": {
         "user_token": "FAKE-WILLOW"
@@ -130,6 +130,10 @@
         "app": "starts"
       },
       {
+        "twitch": "makes them a moderator of",
+        "channel": "2003"
+      },
+      {
         "person": "allows moderator tools",
         "token": "FAKE-WILLOW-MOD"
       }
@@ -140,7 +144,8 @@
       "token": "FAKE-WILLOW-MOD",
       "moderatorTools": true,
       "moderates": [
-        "2002"
+        "2002",
+        "2003"
       ],
       "saved": {
         "user_token": "FAKE-WILLOW-MOD",
@@ -196,6 +201,55 @@
       "dialog": []
     },
     "bug": "The new token is checked with the old one, so the check that it is the same person can't fail. It should keep FAKE-WILLOW and say: Log in with the same Twitch account to enable moderator tools. Your current session was kept."
+  },
+  {
+    "name": "after another account's token got in, moderator tools ask for the same account",
+    "given": {
+      "saved": {
+        "user_token": "FAKE-WILLOW"
+      },
+      "tokens": {
+        "FAKE-WILLOW": {
+          "id": "9001",
+          "name": "Willow",
+          "permissions": [
+            "user:read:moderated_channels",
+            "moderator:manage:chat_messages",
+            "moderator:manage:banned_users"
+          ]
+        },
+        "FAKE-HAZEL": {
+          "id": "9002",
+          "name": "Hazel",
+          "permissions": [
+            "chat:read"
+          ]
+        }
+      }
+    },
+    "when": [
+      {
+        "app": "starts"
+      },
+      {
+        "person": "allows moderator tools",
+        "token": "FAKE-HAZEL"
+      },
+      {
+        "person": "allows moderator tools",
+        "token": "FAKE-WILLOW-MOD"
+      }
+    ],
+    "then": {
+      "user": "9001",
+      "token": "FAKE-HAZEL",
+      "dialog": [
+        "Moderator tools not enabled",
+        "Log in with the same Twitch account to enable moderator tools. Your current session was kept.",
+        "OK"
+      ]
+    },
+    "bug": "This is the right message at the wrong time. It should have come for FAKE-HAZEL, and FAKE-WILLOW-MOD should be accepted."
   },
   {
     "name": "allowing moderator tools with a sign-in that ran out keeps things as they are",

@@ -38,7 +38,7 @@ Future<void> _playCase(WidgetTester tester, Case c) async {
               ),
           ],
       ],
-      moderates: [...given['moderates'] as List? ?? []],
+      moderates: given['moderates'] as List? ?? [],
     );
     app.phone.cookies.twitchToken = given['webCookie'] as String?;
     await app.show(const SizedBox());
@@ -62,9 +62,12 @@ Future<void> _playCase(WidgetTester tester, Case c) async {
       'webSession': auth.gqlToken,
       'connectionProblem': auth.error != null,
       'blocked': [for (final user in auth.user.blockedUsers) user.displayName],
+      'blockedLogins': [
+        for (final user in auth.user.blockedUsers) user.userLogin,
+      ],
       'moderates': [...auth.user.moderatedChannels],
-      'saved': app.phone.secureStorage.values,
-      'asked': twitch.asked,
+      'saved': {...app.phone.secureStorage.values},
+      'asked': [...twitch.asked],
       'crashLabels': {
         ...app.phone.firebase.keys,
         'user': app.phone.firebase.userId,
@@ -73,14 +76,13 @@ Future<void> _playCase(WidgetTester tester, Case c) async {
       'uncaught': [for (final error in uncaught) '$error'],
     };
     final then = {'uncaught': <String>[], ...c.then as Map<String, dynamic>};
-    expect(then.keys, everyElement(isIn(now.keys)));
-    expect({for (final key in then.keys) key: now[key]}, then);
-
     // The app shows one "session expired" at a time, and remembers that one
     // is open even in the next test.
     if (find.text('Cancel').evaluate().isNotEmpty) {
       await tester.tap(find.text('Cancel'));
     }
+    expect(then.keys, everyElement(isIn(now.keys)));
+    expect({for (final key in then.keys) key: now[key]}, then);
   });
 }
 
@@ -132,6 +134,8 @@ Future<void> _play(
       twitch.failing[path] = status;
     case {'twitch': 'is slow', 'at': final String path, 'by': final num by}:
       twitch.slow[path] = by;
+    case {'twitch': 'makes them a moderator of'}:
+      twitch.moderates.add(step['channel'] as String);
     case {'twitch': 'recovers'}:
       twitch.failing.clear();
     case {'phone': 'goes offline'}:

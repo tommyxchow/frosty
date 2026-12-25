@@ -21,9 +21,10 @@ class FakeTwitch implements HttpClientAdapter {
     Map<String, dynamic> accounts = const {},
     List<String> guestTokens = const ['FAKE-NEW-GUEST'],
     List<List<Json>> blockedPages = const [],
-    this.moderates = const [],
+    List<dynamic> moderates = const [],
     this.channels = const {},
   }) : _next = http.dio.httpClientAdapter,
+       moderates = [...moderates],
        _guestTokens = [...guestTokens],
        _blockedPages = [
          for (final page in blockedPages) [...page],
@@ -42,7 +43,7 @@ class FakeTwitch implements HttpClientAdapter {
   final List<List<Json>> _blockedPages;
 
   /// Channels the signed-in person moderates.
-  List<String> moderates;
+  final List<String> moderates;
 
   /// Everyone else on Twitch: the shown name of each login. While this is empty,
   /// `http.mock` answers for them.
@@ -106,8 +107,12 @@ class FakeTwitch implements HttpClientAdapter {
       return _next.fetch(options, requestStream, cancelFuture);
     }
 
+    final target = uri.queryParameters['target_user_id'];
     asked.add(
-      path == '/token' ? 'POST /token' : '${options.method} $path as $token',
+      path == '/token'
+          ? 'POST /token'
+          : '${options.method} $path'
+                '${target == null ? '' : '?target_user_id=$target'} as $token',
     );
     final (status, body) = switch (failing[path]) {
       final failure? => (failure, _error(failure)),

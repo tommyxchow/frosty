@@ -41,6 +41,11 @@
         "Bramble",
         "コケ",
         "Thistle"
+      ],
+      "blockedLogins": [
+        "bramble",
+        "moss",
+        "thistle"
       ]
     }
   },
@@ -240,10 +245,44 @@
         "GET /validate as FAKE-WILLOW",
         "GET /users as FAKE-WILLOW",
         "GET /users/blocks as FAKE-WILLOW",
-        "PUT /users/blocks as FAKE-WILLOW"
+        "PUT /users/blocks?target_user_id=3002 as FAKE-WILLOW"
       ]
     },
     "bug": "The list is sorted only when it is loaded. Moss belongs between the other two, where the next refresh puts them."
+  },
+  {
+    "name": "someone just blocked is kept under their shown name instead of their login",
+    "given": {
+      "saved": {
+        "user_token": "FAKE-WILLOW"
+      },
+      "tokens": {
+        "FAKE-WILLOW": {
+          "id": "9001",
+          "name": "Willow",
+          "permissions": []
+        }
+      }
+    },
+    "when": [
+      {
+        "app": "starts"
+      },
+      {
+        "person": "blocks",
+        "id": "3002",
+        "name": "Moss"
+      }
+    ],
+    "then": {
+      "blocked": [
+        "Moss"
+      ],
+      "blockedLogins": [
+        "Moss"
+      ]
+    },
+    "bug": "The login is moss. Chat hides messages by login, so what Moss writes keeps showing until the list is loaded again, though the app promised to hide it. A name in other letters, like コケ, fails the same way."
   },
   {
     "name": "a block Twitch refuses isn't added",
@@ -326,7 +365,7 @@
         "GET /validate as FAKE-WILLOW",
         "GET /users as FAKE-WILLOW",
         "GET /users/blocks as FAKE-WILLOW",
-        "DELETE /users/blocks as FAKE-WILLOW",
+        "DELETE /users/blocks?target_user_id=3002 as FAKE-WILLOW",
         "GET /users/blocks as FAKE-WILLOW"
       ]
     }
@@ -375,7 +414,7 @@
         "GET /validate as FAKE-WILLOW",
         "GET /users as FAKE-WILLOW",
         "GET /users/blocks as FAKE-WILLOW",
-        "DELETE /users/blocks as FAKE-WILLOW"
+        "DELETE /users/blocks?target_user_id=3002 as FAKE-WILLOW"
       ]
     }
   }

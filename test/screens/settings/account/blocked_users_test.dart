@@ -152,7 +152,9 @@ void main() {
           answer == 'Yes' ? findsOneWidget : findsNothing,
         );
       }
-      expect(twitch.asked, ['PUT /users/blocks as FAKE-WILLOW']);
+      expect(twitch.asked, [
+        'PUT /users/blocks?target_user_id=3002 as FAKE-WILLOW',
+      ]);
     });
   });
 }

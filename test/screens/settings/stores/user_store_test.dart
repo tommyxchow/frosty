@@ -66,6 +66,10 @@ void main() {
         if (result is bool) worked.add(result);
       }
 
+      expect(
+        c.then.keys,
+        everyElement(isIn(['isModerator', 'mayModerate', 'worked', 'asked'])),
+      );
       expect(user.isModerator(channel), c.then['isModerator']);
       expect(user.canModerate(channel), c.then['mayModerate']);
       if (c.then['worked'] case final expected?) expect(worked, expected);

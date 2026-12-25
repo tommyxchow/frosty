@@ -60,7 +60,7 @@
     }
   },
   {
-    "name": "a guest never gets a web session",
+    "name": "opening the app as a guest doesn't pick up a web session left on the phone",
     "given": {
       "saved": {},
       "webCookie": "FAKE-WEB"

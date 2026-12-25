@@ -135,7 +135,7 @@
     "note": "Twitch doesn't list a streamer among their own moderators."
   },
   {
-    "name": "a moderator who hasn't turned on moderator tools may moderate but nothing is sent",
+    "name": "a streamer who hasn't turned on moderator tools may moderate their channel but nothing is sent",
     "given": {
       "signedIn": true,
       "moderatorTools": false,
@@ -176,6 +176,49 @@
       "asked": []
     },
     "note": "The app offers to turn the tools on instead."
+  },
+  {
+    "name": "a moderator who hasn't turned on moderator tools doesn't count as one, and nothing is sent",
+    "given": {
+      "signedIn": true,
+      "moderatorTools": false,
+      "moderates": [
+        "2002"
+      ],
+      "channel": "2002"
+    },
+    "when": [
+      {
+        "person": "deletes",
+        "message": "message-1"
+      },
+      {
+        "person": "times out",
+        "user": "1001",
+        "for": 600,
+        "because": "Too much mud"
+      },
+      {
+        "person": "bans",
+        "user": "1001"
+      },
+      {
+        "person": "lifts the ban on",
+        "user": "1001"
+      }
+    ],
+    "then": {
+      "isModerator": false,
+      "mayModerate": false,
+      "worked": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "asked": []
+    },
+    "note": "Without the tools the app can't ask Twitch who moderates. The offer to turn them on comes from the chat server saying the person is a moderator."
   },
   {
     "name": "someone who doesn't moderate the channel sends nothing",
