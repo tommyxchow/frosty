@@ -426,11 +426,8 @@ void main() {
       });
     });
 
-    // Bug: only a row asks for the next page, and a page of nothing but
-    // blocked people has no rows. It should go on to the next page.
-    testWidgets('a first page of only blocked people ends the list', (
-      tester,
-    ) async {
+    testWidgets('a first page of only blocked people keeps the gray rows until '
+        'the next page is there', (tester) async {
       await withApp(tester, (app) async {
         await app.signIn(blocked: [blockedJson('Rowan')]);
         app.twitchAnswers([
@@ -439,11 +436,13 @@ void main() {
             'gives': {
               'streams': ['Maple'],
             },
+            'takes': 1,
           },
         ]);
         await _showTop(tester, app, ['Rowan'], next: 'page-2');
-        expect(tester.shownText, ['No top streams']);
-        expect(app.asked, ['/streams']);
+        expect(tester.showsLoadingRows, isTrue);
+        await tester.after(1);
+        expect(tester.shownText.where(_isNameOrHeader), ['Maple']);
       });
     });
   });
@@ -455,13 +454,14 @@ void main() {
       required List<Object> live,
       List<Object> pinned = const [],
       List<Object> offline = const [],
+      String? nextLive,
       String? nextOffline,
     }) async {
       await app.signIn();
       app.twitchAnswers([
         {
           'asked': _followed,
-          'gives': {'streams': live},
+          'gives': {'streams': live, 'next': nextLive},
         },
         {
           'asked': '/streams?user_id=maple&first=100',
@@ -639,10 +639,43 @@ void main() {
       });
     });
 
-    // Bug: only a row asks for the next page, and a page of nothing but live
-    // channels has no rows. It should go on to the next page.
-    testWidgets('a first page of only live channels leaves the offline '
-        'section empty', (tester) async {
+    testWidgets('a first page of only pinned channels goes on to the next', (
+      tester,
+    ) async {
+      await withApp(
+        tester,
+        settings: {
+          'pinnedChannelIds': ['maple'],
+        },
+        (app) async {
+          app.twitchAnswers([
+            {
+              'asked': '$_followed&after=page-2',
+              'gives': {
+                'streams': ['Rowan'],
+              },
+            },
+          ]);
+          await show(
+            tester,
+            app,
+            live: ['Maple'],
+            nextLive: 'page-2',
+            pinned: ['Maple'],
+          );
+          expect(tester.shownText.where(_isNameOrHeader), [
+            'PINNED',
+            'Maple',
+            'ALL',
+            'Rowan',
+            'OFFLINE',
+          ]);
+        },
+      );
+    });
+
+    testWidgets('a first page of only live channels goes on to the next page '
+        'of offline ones', (tester) async {
       await withApp(tester, (app) async {
         await show(
           tester,
@@ -651,9 +684,17 @@ void main() {
           offline: ['Rowan'],
           nextOffline: 'page-2',
         );
+        app.twitchAnswers([
+          {
+            'asked': '$_offline&after=page-2',
+            'gives': {
+              'followed': ['Hazel'],
+            },
+          },
+        ]);
         await tester.tapAndWait(find.text('OFFLINE'));
-        expect(app.asked.last, _offline);
-        expect(tester.shownText.last, 'OFFLINE');
+        expect(app.asked.last, '$_offline&after=page-2');
+        expect(find.text('Hazel'), findsOneWidget);
       });
     });
 

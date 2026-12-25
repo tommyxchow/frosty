@@ -1716,5 +1716,70 @@
         "/streams?game_id=gardening"
       ]
     }
+  },
+  {
+    "name": "a first page of only blocked people goes on to the next page",
+    "given": {
+      "list": "top",
+      "blocked": [
+        "Maple"
+      ],
+      "server": [
+        {
+          "asked": "/streams",
+          "gives": {
+            "streams": [
+              "Maple"
+            ],
+            "next": "page-2"
+          }
+        },
+        {
+          "asked": "/streams?after=page-2",
+          "gives": {
+            "streams": [
+              "Rowan"
+            ],
+            "next": "page-3"
+          }
+        }
+      ]
+    },
+    "then": {
+      "shown": [
+        "Rowan"
+      ],
+      "message": null,
+      "loading": false,
+      "more": true,
+      "asked": [
+        "/streams",
+        "/streams?after=page-2"
+      ]
+    }
+  },
+  {
+    "name": "an empty page is the last, whatever Twitch says",
+    "given": {
+      "list": "top",
+      "server": [
+        {
+          "asked": "/streams",
+          "gives": {
+            "streams": [],
+            "next": "page-2"
+          }
+        }
+      ]
+    },
+    "then": {
+      "shown": [],
+      "message": null,
+      "loading": false,
+      "more": false,
+      "asked": [
+        "/streams"
+      ]
+    }
   }
 ]

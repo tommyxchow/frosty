@@ -32,9 +32,11 @@ abstract class ListStoreBase with Store {
   final ScrollController? scrollController;
 
   /// The pagination cursor for the streams.
+  @observable
   String? _streamsCursor;
 
   /// The pagination cursor for the offline followed channels.
+  @observable
   String? _offlineChannelsCursor;
 
   /// The clock, which a test can set.
@@ -70,7 +72,7 @@ abstract class ListStoreBase with Store {
   bool _isAllStreamsLoading = false;
 
   /// Whether the streams have loaded before, even if nobody was live.
-  @readonly
+  @observable
   var _hasLoadedStreams = false;
 
   @readonly
@@ -91,6 +93,33 @@ abstract class ListStoreBase with Store {
 
   @readonly
   bool _isOfflineChannelsLoading = false;
+
+  /// Whether there is nothing to show yet, but there may be soon.
+  @computed
+  bool get isLoadingFirstStreams =>
+      _streamsError == null &&
+      (!_hasLoadedStreams ||
+          _streamsCursor != null &&
+              unpinnedStreams.isEmpty &&
+              allPinnedChannels.isEmpty);
+
+  /// Whether every live channel is known, or as many as could be loaded. Until
+  /// then a followed channel that is missing from them may still be live.
+  bool get _knowsLiveChannels => _streamsCursor == null || _nextPageFailed;
+
+  /// Whether to load the next page of streams without a row asking for it: when
+  /// all streams so far are filtered out, or to know who is offline.
+  bool get _needsMoreStreams =>
+      hasMore &&
+      !_nextPageFailed &&
+      (unpinnedStreams.isEmpty || isOfflineChannelsExpanded);
+
+  bool get _needsMoreOfflineChannels =>
+      isOfflineChannelsExpanded &&
+      _knowsLiveChannels &&
+      hasMoreOfflineChannels &&
+      _offlineChannelsError == null &&
+      offlineChannels.isEmpty;
 
   /// Whether or not there are more offline channels for pagination.
   @computed
@@ -152,6 +181,8 @@ abstract class ListStoreBase with Store {
   /// users filtered out and excluding channels that are currently live.
   @computed
   ObservableList<FollowedChannel> get offlineChannels {
+    if (!_knowsLiveChannels) return ObservableList();
+
     final liveChannelIds = {
       for (final stream in streams) stream.userId,
       for (final stream in allPinnedChannels) stream.userId,
@@ -194,6 +225,8 @@ abstract class ListStoreBase with Store {
 
   ReactionDisposer? _pinnedStreamsReactionDisposer;
   ReactionDisposer? _offlineChannelsExpansionDisposer;
+  late final ReactionDisposer _moreStreamsDisposer;
+  late final ReactionDisposer _moreOfflineChannelsDisposer;
 
   ListStoreBase({
     required this.authStore,
@@ -224,7 +257,10 @@ abstract class ListStoreBase with Store {
               getOfflineChannels();
             }
           } else {
-            // Clear offline channels when collapsed to save memory
+            // Clear offline channels when collapsed to save memory, along
+            // with any that are still on their way.
+            _offlineChannelsRequest++;
+            _isOfflineChannelsLoading = false;
             _allOfflineChannels.clear();
             _offlineChannelsCursor = null;
             _offlineChannelsError = null;
@@ -236,6 +272,15 @@ abstract class ListStoreBase with Store {
     if (listType == ListType.category) {
       _getCategoryDetails();
     }
+
+    _moreStreamsDisposer = reaction((_) => _needsMoreStreams, (needsMore) {
+      if (needsMore) getStreams();
+    });
+    _moreOfflineChannelsDisposer = reaction((_) => _needsMoreOfflineChannels, (
+      needsMore,
+    ) {
+      if (needsMore) getOfflineChannels();
+    });
 
     getStreams();
   }
@@ -276,7 +321,10 @@ abstract class ListStoreBase with Store {
         ...loaded,
         ...newStreams.data.where((stream) => ids.add(stream.userId)),
       ].asObservable();
-      _streamsCursor = newStreams.pagination['cursor'];
+      // An empty page is the last, or this could go on asking forever.
+      _streamsCursor = newStreams.data.isEmpty
+          ? null
+          : newStreams.pagination['cursor'];
 
       _hasLoadedStreams = true;
       _streamsError = null;
@@ -342,7 +390,9 @@ abstract class ListStoreBase with Store {
           (channel) => ids.add(channel.broadcasterId),
         ),
       ].asObservable();
-      _offlineChannelsCursor = followedChannels.pagination['cursor'];
+      _offlineChannelsCursor = followedChannels.data.isEmpty
+          ? null
+          : followedChannels.pagination['cursor'];
 
       _offlineChannelsError = null;
     } catch (e) {
@@ -420,6 +470,8 @@ abstract class ListStoreBase with Store {
     scrollController?.removeListener(_updateJumpButton);
     _pinnedStreamsReactionDisposer?.call();
     _offlineChannelsExpansionDisposer?.call();
+    _moreStreamsDisposer();
+    _moreOfflineChannelsDisposer();
   }
 }
 

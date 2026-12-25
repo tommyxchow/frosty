@@ -23,6 +23,14 @@ mixin _$ListStore on ListStoreBase, Store {
     () => super.isLoading,
     name: 'ListStoreBase.isLoading',
   )).value;
+  Computed<bool>? _$isLoadingFirstStreamsComputed;
+
+  @override
+  bool get isLoadingFirstStreams =>
+      (_$isLoadingFirstStreamsComputed ??= Computed<bool>(
+        () => super.isLoadingFirstStreams,
+        name: 'ListStoreBase.isLoadingFirstStreams',
+      )).value;
   Computed<bool>? _$hasMoreOfflineChannelsComputed;
 
   @override
@@ -70,6 +78,46 @@ mixin _$ListStore on ListStoreBase, Store {
     () => super.error,
     name: 'ListStoreBase.error',
   )).value;
+
+  late final _$_streamsCursorAtom = Atom(
+    name: 'ListStoreBase._streamsCursor',
+    context: context,
+  );
+
+  @override
+  String? get _streamsCursor {
+    _$_streamsCursorAtom.reportRead();
+    return super._streamsCursor;
+  }
+
+  @override
+  set _streamsCursor(String? value) {
+    _$_streamsCursorAtom.reportWrite(value, super._streamsCursor, () {
+      super._streamsCursor = value;
+    });
+  }
+
+  late final _$_offlineChannelsCursorAtom = Atom(
+    name: 'ListStoreBase._offlineChannelsCursor',
+    context: context,
+  );
+
+  @override
+  String? get _offlineChannelsCursor {
+    _$_offlineChannelsCursorAtom.reportRead();
+    return super._offlineChannelsCursor;
+  }
+
+  @override
+  set _offlineChannelsCursor(String? value) {
+    _$_offlineChannelsCursorAtom.reportWrite(
+      value,
+      super._offlineChannelsCursor,
+      () {
+        super._offlineChannelsCursor = value;
+      },
+    );
+  }
 
   late final _$_allStreamsAtom = Atom(
     name: 'ListStoreBase._allStreams',
@@ -120,13 +168,11 @@ mixin _$ListStore on ListStoreBase, Store {
     context: context,
   );
 
-  bool get hasLoadedStreams {
+  @override
+  bool get _hasLoadedStreams {
     _$_hasLoadedStreamsAtom.reportRead();
     return super._hasLoadedStreams;
   }
-
-  @override
-  bool get _hasLoadedStreams => hasLoadedStreams;
 
   @override
   set _hasLoadedStreams(bool value) {
@@ -454,6 +500,7 @@ showJumpButton: ${showJumpButton},
 isOfflineChannelsExpanded: ${isOfflineChannelsExpanded},
 hasMore: ${hasMore},
 isLoading: ${isLoading},
+isLoadingFirstStreams: ${isLoadingFirstStreams},
 hasMoreOfflineChannels: ${hasMoreOfflineChannels},
 streams: ${streams},
 unpinnedStreams: ${unpinnedStreams},

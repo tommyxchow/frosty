@@ -615,8 +615,7 @@
           "gives": {
             "streams": [
               "Aspen"
-            ],
-            "next": "page-3"
+            ]
           }
         },
         {
@@ -644,9 +643,6 @@
         "do": "open the offline channels"
       },
       {
-        "do": "load more"
-      },
-      {
         "do": "load more offline channels"
       },
       {
@@ -655,7 +651,8 @@
     ],
     "then": {
       "live": [
-        "Rowan"
+        "Rowan",
+        "Aspen"
       ],
       "pinned": [
         "Maple"
@@ -673,7 +670,8 @@
         "/channels/followed?user_id=9001&first=20&after=page-2",
         "/streams?user_id=maple&first=100",
         "/channels/followed?user_id=9001&first=20",
-        "/streams/followed?user_id=9001"
+        "/streams/followed?user_id=9001",
+        "/streams/followed?user_id=9001&after=page-2"
       ]
     }
   },
@@ -1426,7 +1424,7 @@
     }
   },
   {
-    "name": "a live channel on a page not loaded yet is listed as offline",
+    "name": "opening the offline section loads the rest of the live channels, so none is listed as offline",
     "given": {
       "pinned": [],
       "blocked": [],
@@ -1466,25 +1464,138 @@
     ],
     "then": {
       "live": [
-        "Rowan"
+        "Rowan",
+        "Hazel"
       ],
       "pinned": [],
       "offline": [
-        "Hazel",
         "Birch"
       ],
       "message": null,
       "loading": false,
       "asked": [
         "/streams/followed?user_id=9001",
-        "/channels/followed?user_id=9001&first=20"
+        "/channels/followed?user_id=9001&first=20",
+        "/streams/followed?user_id=9001&after=page-2"
       ]
-    },
-    "note": "Scrolling down to the section loads the next page, which usually hides this.",
-    "bug": "Hazel is live and should not be under Offline."
+    }
   },
   {
-    "name": "closing the offline section while its next page loads loses the first page",
+    "name": "nobody is listed as offline until every live channel is known",
+    "given": {
+      "pinned": [],
+      "blocked": [],
+      "server": [
+        {
+          "asked": "/streams/followed?user_id=9001",
+          "gives": {
+            "streams": [
+              "Rowan"
+            ],
+            "next": "page-2"
+          }
+        },
+        {
+          "asked": "/streams/followed?user_id=9001&after=page-2",
+          "gives": {
+            "streams": [
+              "Hazel"
+            ]
+          },
+          "takes": 3
+        },
+        {
+          "asked": "/channels/followed?user_id=9001&first=20",
+          "gives": {
+            "followed": [
+              "Hazel",
+              "Birch"
+            ],
+            "next": "page-2"
+          }
+        }
+      ]
+    },
+    "when": [
+      {
+        "do": "open the offline channels"
+      },
+      {
+        "after": 2
+      }
+    ],
+    "then": {
+      "live": [
+        "Rowan"
+      ],
+      "pinned": [],
+      "offline": [],
+      "message": null,
+      "loading": true,
+      "asked": [
+        "/streams/followed?user_id=9001",
+        "/channels/followed?user_id=9001&first=20",
+        "/streams/followed?user_id=9001&after=page-2"
+      ]
+    }
+  },
+  {
+    "name": "offline channels are listed even when the rest of the live ones fail to load",
+    "given": {
+      "pinned": [],
+      "blocked": [],
+      "server": [
+        {
+          "asked": "/streams/followed?user_id=9001",
+          "gives": {
+            "streams": [
+              "Rowan"
+            ],
+            "next": "page-2"
+          }
+        },
+        {
+          "asked": "/streams/followed?user_id=9001&after=page-2",
+          "status": 500
+        },
+        {
+          "asked": "/channels/followed?user_id=9001&first=20",
+          "gives": {
+            "followed": [
+              "Rowan",
+              "Birch"
+            ]
+          }
+        }
+      ]
+    },
+    "when": [
+      {
+        "do": "open the offline channels"
+      },
+      {
+        "after": 60
+      }
+    ],
+    "then": {
+      "live": [
+        "Rowan"
+      ],
+      "pinned": [],
+      "offline": [
+        "Birch"
+      ],
+      "message": "Server error. Please try again later",
+      "loading": false,
+      "asked": [
+        "/streams/followed?user_id=9001",
+        "/channels/followed?user_id=9001&first=20",
+        "/streams/followed?user_id=9001&after=page-2"
+      ]
+    }
+  },
+  {
+    "name": "closing the offline section while its next page loads forgets that page, too",
     "given": {
       "pinned": [],
       "blocked": [],
@@ -1539,16 +1650,16 @@
       ],
       "pinned": [],
       "offline": [
-        "Birch"
+        "Hazel"
       ],
       "message": null,
       "loading": false,
       "asked": [
         "/streams/followed?user_id=9001",
         "/channels/followed?user_id=9001&first=20",
-        "/channels/followed?user_id=9001&first=20&after=page-2"
+        "/channels/followed?user_id=9001&first=20&after=page-2",
+        "/channels/followed?user_id=9001&first=20"
       ]
-    },
-    "bug": "The late page fills the closed section, so opening it again doesn't ask from the start. It should show Hazel, then Birch."
+    }
   }
 ]

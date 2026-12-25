@@ -127,7 +127,7 @@ class _StreamsListState extends State<StreamsList>
       child: Observer(
         builder: (_) {
           final extraTopPadding = _extraTopPadding;
-          if (!_listStore.hasLoadedStreams && _listStore.streamsError == null) {
+          if (_listStore.isLoadingFirstStreams) {
             // Show skeleton loaders while loading
             final settingsStore = context.watch<SettingsStore>();
             final isLargeCard = settingsStore.largeStreamCard;
