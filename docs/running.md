@@ -8,7 +8,7 @@ Read this before running Frosty on an emulator or a phone. The commands are the 
 flutter emulators                    # what's installed
 flutter emulators --launch <id>
 flutter devices                      # the emulator's id, like emulator-5554
-flutter run -d <device> --dart-define-from-file=.env 2>&1 | sed -uE 's|(https?://[^ ?#]*)[?#][^ ]*|\1?hidden|g'
+ALLOW_DEBUG_SIGNED_RELEASE=1 flutter run -d <device> --dart-define-from-file=.env 2>&1 | sed -uE 's|(https?://[^ ?#]*)[?#][^ ]*|\1?hidden|g'
 flutter screenshot -d <device> -o build/screen.png
 adb -s <device> shell am start -a android.intent.action.VIEW -d https://twitch.tv/<channel> com.tommychow.frosty
 ```

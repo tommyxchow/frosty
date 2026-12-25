@@ -53,7 +53,7 @@ To test HTTP, use `DioAdapter` from `http_mock_adapter` with full addresses. For
 ## Gotchas
 
 - Changing the default of a setting that already shipped reaches only new installs, because all settings are saved each time the app opens. Migrate it, like `_migrateNativePlayerDefault`.
-- The `deleteAll()` in `main.dart` looks redundant, but sign-ins can outlive an uninstall. Don't remove it.
+- The `deleteAll()` in `main.dart` looks redundant, but sign-ins can outlive an uninstall. Don't remove it, and don't `await` it: that may freeze startup on slow Android phones.
 - Don't remove the `ALLOW_DEBUG_SIGNED_RELEASE` branch in `android/app/build.gradle.kts`. Real releases must still fail if `key.properties` is missing.
 
 ## iPhone without a Mac
@@ -66,6 +66,7 @@ gh run watch "$run" --exit-status >/dev/null; gh run download "$run" -D "build/i
 ```
 
 - `flow=home` saves the Top page, and `flow=tour` walks through eight screens and takes about three minutes longer. To check something else, add a flow to `.maestro/` on your branch and name it in `flow`. Start it like `home.yaml`: `start.yaml` gets past the first screens, and `both-looks.yaml` saves a screen in light and dark. After a tap that slides to another screen, add `waitForAnimationToEnd`, since a tap during the slide can do nothing. A flow finds things by the text on screen or a `Semantics` label, never by a widget `Key`, so it still works if the app is rewritten.
+- Every flow starts by erasing the app's data, so never run one where Tommy has signed in.
 - The repo is public, so anyone can see a run's logs, pictures, and videos. Never sign in to an account in a flow. To check something signed in, use the Android emulator or TestFlight, where Tommy signs in by hand.
 - It's a debug build on a simulator, so judge speed, video playback, and push on a real iPhone. Keep a flow off live channels unless the check needs one: a playing stream makes every step about ten times slower.
 - A change to only Dart code reuses the last native build. After a change to `pubspec.*` or `ios/`, a branch's first run takes about five minutes longer.
