@@ -219,7 +219,7 @@ jobs:
         run: |
           # Makes the recordings small.
           sudo apt-get install -y --no-install-recommends ffmpeg > /dev/null
-          bun pretend-twitch/report.ts --phone 'an Android phone' --expect "$WALKS" ${PRINT:+--print} walked/*
+          bun pretend-twitch/report.ts --phone 'an Android phone' --expect "$WALKS" ${PRINT:+--print} walked
           cat build/report/report.md >> "$GITHUB_STEP_SUMMARY"
         env:
           PRINT: ${{ inputs.print && '1' || '' }}

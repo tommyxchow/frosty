@@ -3,16 +3,16 @@
 // which change is in .maestro/changes.json.
 //
 //   bun pretend-twitch/report.ts build/walks               to build/report
-//   bun pretend-twitch/report.ts a b --phone iPhone --print
+//   bun pretend-twitch/report.ts walked --phone iPhone --print
 //
-// Give it a folder for each phone that took a part of the walks, and with
-// --expect the names of all of them, so none can go missing unseen. report.md and
+// Give it what one phone saved, or a folder with one for each phone. --expect has
+// the names of all the walks, so none can go missing unseen. report.md and
 // its files all lie next to each other, so the folder can go anywhere. --print
 // also writes the pictures to the log, small and as text, since not everybody who
 // can read a run's log can download its files. from-log.ts turns
 // them back.
 import { Glob } from 'bun';
-import { mkdirSync, rmSync } from 'node:fs';
+import { mkdirSync, readdirSync, rmSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import { parseArgs } from 'node:util';
 import plan from '../.maestro/changes.json';
@@ -105,6 +105,12 @@ export function writeReport({ plan, results: found, files, phone, expected = [] 
   return { page: `${page}\n`, shown };
 }
 
+/** The folder of each phone in [folder], as GitHub downloads them. For a single one it makes no folder. */
+export function phonesIn(folder: string): string[] {
+  const phones = readdirSync(folder).filter((it) => it.startsWith('walks'));
+  return phones.length ? phones.map((it) => join(folder, it)) : [folder];
+}
+
 /** What the walks in [folder] saved. A later time in a row counts, and never the older app's as the new one's. */
 export function filesIn(folder: string): Files {
   const found: Files = new Map();
@@ -127,7 +133,7 @@ export async function printFile(name: string, path: string) {
 }
 
 if (import.meta.main) {
-  const { values, positionals: folders } = parseArgs({
+  const { values, positionals } = parseArgs({
     args: Bun.argv.slice(2),
     options: {
       phone: { type: 'string', default: 'a phone' },
@@ -137,6 +143,7 @@ if (import.meta.main) {
     },
     allowPositionals: true,
   });
+  const folders = positionals.flatMap(phonesIn);
   const results: Result[] = [];
   const files: Files = new Map();
   for (const folder of folders) {

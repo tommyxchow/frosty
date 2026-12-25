@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import plan from '../.maestro/changes.json';
 import { filesInLog } from './from-log.ts';
 import { pointAt, realAddresses } from './point-at-server.ts';
-import { filesIn, writeReport, type Plan, type Result } from './report.ts';
+import { filesIn, phonesIn, writeReport, type Plan, type Result } from './report.ts';
 import { allWalks, forOlderApp, pathOf, root, touchedBy } from './walk-files.ts';
 
 describe('which walks a change touches', () => {
@@ -162,6 +162,15 @@ describe('the report', () => {
     const found = filesIn(folder);
     expect(await Bun.file(found.get('menu-old')!).text()).toBe('1');
     expect(await Bun.file(found.get('before/menu-old')!).text()).toBe('before');
+  });
+
+  test('the results are found for one phone and for more', async () => {
+    const one = mkdtempSync(join(tmpdir(), 'walks-'));
+    for (const file of ['results.json', '1/x', 'before/x']) await Bun.write(join(one, file), '');
+    expect(phonesIn(one)).toEqual([one]);
+    const more = mkdtempSync(join(tmpdir(), 'walks-'));
+    for (const phone of ['walks-1', 'walks-2']) await Bun.write(join(more, phone, 'results.json'), '');
+    expect(phonesIn(more).sort()).toEqual([join(more, 'walks-1'), join(more, 'walks-2')]);
   });
 
   test('a picture comes back out of a log', () => {

@@ -52,7 +52,8 @@ tags: [motion]
 - startRecording: watch-pause
 - runFlow: parts/show-controls.yaml
 - copyTextFrom:
-    text: .*How far the video is behind live.*
+    # The iPhone calls it by its name, and Android only says how many seconds.
+    text: .*\d+s|.*How far the video is behind live.*
 - evalScript: ${output.before = maestro.copiedText}
 - runFlow: parts/show-controls.yaml
 - tapOn:
@@ -74,7 +75,8 @@ tags: [motion]
 - stopRecording
 - takeScreenshot: watch-back-to-live
 - copyTextFrom:
-    text: .*How far the video is behind live.*
+    # The iPhone calls it by its name, and Android only says how many seconds.
+    text: .*\d+s|.*How far the video is behind live.*
 - runScript:
     file: parts/near-live.js
     env:
