@@ -1,0 +1,377 @@
+[
+  {
+    "name": "someone signed in joins with their own name and token",
+    "given": {
+      "signedInAs": "willow"
+    },
+    "then": {
+      "sent": [
+        "CAP REQ :twitch.tv/tags twitch.tv/commands",
+        "PASS oauth:FAKE-TOKEN",
+        "NICK willow",
+        "JOIN #mapletree"
+      ],
+      "connected": false,
+      "shown": [
+        "Connecting to chat..."
+      ]
+    }
+  },
+  {
+    "name": "someone signed out joins as a guest with the app token",
+    "given": {
+      "signedInAs": null
+    },
+    "then": {
+      "sent": [
+        "CAP REQ :twitch.tv/tags twitch.tv/commands",
+        "PASS oauth:FAKE-APP-TOKEN",
+        "NICK justinfan888",
+        "JOIN #mapletree"
+      ],
+      "connected": false,
+      "shown": [
+        "Connecting to chat..."
+      ]
+    }
+  },
+  {
+    "name": "chat is connected once the server says welcome",
+    "given": {
+      "signedInAs": "willow"
+    },
+    "when": [
+      {
+        "server": ":tmi.twitch.tv 001 willow :Welcome, GLHF!"
+      },
+      {
+        "after": 0.2
+      }
+    ],
+    "then": {
+      "sent": [
+        "CAP REQ :twitch.tv/tags twitch.tv/commands",
+        "PASS oauth:FAKE-TOKEN",
+        "NICK willow",
+        "JOIN #mapletree"
+      ],
+      "connected": true,
+      "shown": [
+        "Connecting to chat...",
+        "Welcome to MapleTree's chat!"
+      ]
+    }
+  },
+  {
+    "name": "a ping from the server gets a pong",
+    "given": {
+      "signedInAs": "willow"
+    },
+    "when": [
+      {
+        "server": ":tmi.twitch.tv 001 willow :Welcome, GLHF!"
+      },
+      {
+        "server": "PING :tmi.twitch.tv"
+      }
+    ],
+    "then": {
+      "sent": [
+        "CAP REQ :twitch.tv/tags twitch.tv/commands",
+        "PASS oauth:FAKE-TOKEN",
+        "NICK willow",
+        "JOIN #mapletree",
+        "PONG :tmi.twitch.tv"
+      ],
+      "connected": true,
+      "shown": [
+        "Connecting to chat..."
+      ]
+    }
+  },
+  {
+    "name": "messages sent together with a ping are lost",
+    "given": {
+      "signedInAs": "willow"
+    },
+    "when": [
+      {
+        "server": ":tmi.twitch.tv 001 willow :Welcome, GLHF!"
+      },
+      {
+        "server": [
+          "PING :tmi.twitch.tv",
+          "@display-name=Rowan;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Good morning"
+        ]
+      },
+      {
+        "after": 0.2
+      }
+    ],
+    "then": {
+      "sent": [
+        "CAP REQ :twitch.tv/tags twitch.tv/commands",
+        "PASS oauth:FAKE-TOKEN",
+        "NICK willow",
+        "JOIN #mapletree",
+        "PONG :tmi.twitch.tv"
+      ],
+      "connected": true,
+      "shown": [
+        "Connecting to chat...",
+        "Welcome to MapleTree's chat!"
+      ]
+    },
+    "bug": "The message after the ping should show too. Reading stops at the ping."
+  },
+  {
+    "name": "recent messages show above the new ones when that is on",
+    "given": {
+      "signedInAs": "willow",
+      "settings": {
+        "showRecentMessages": true
+      },
+      "history": [
+        "@display-name=Rowan;id=old-1;user-id=1001;historical=1 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Earlier today",
+        "@display-name=Hazel;id=old-2;user-id=1002;historical=1 :hazel!hazel@hazel.tmi.twitch.tv PRIVMSG #mapletree :And a bit later"
+      ]
+    },
+    "when": [
+      {
+        "server": ":tmi.twitch.tv 001 willow :Welcome, GLHF!"
+      },
+      {
+        "server": "@display-name=Aspen;user-id=1003 :aspen!aspen@aspen.tmi.twitch.tv PRIVMSG #mapletree :Just now"
+      },
+      {
+        "after": 0.2
+      }
+    ],
+    "then": {
+      "sent": [
+        "CAP REQ :twitch.tv/tags twitch.tv/commands",
+        "PASS oauth:FAKE-TOKEN",
+        "NICK willow",
+        "JOIN #mapletree"
+      ],
+      "connected": true,
+      "shown": [
+        "Connecting to chat...",
+        "Rowan: Earlier today",
+        "Hazel: And a bit later",
+        "Welcome to MapleTree's chat!",
+        "Aspen: Just now"
+      ]
+    }
+  },
+  {
+    "name": "recent messages are not asked for by default",
+    "given": {
+      "signedInAs": "willow",
+      "history": [
+        "@display-name=Rowan;id=old-1;user-id=1001;historical=1 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Earlier today",
+        "@display-name=Hazel;id=old-2;user-id=1002;historical=1 :hazel!hazel@hazel.tmi.twitch.tv PRIVMSG #mapletree :And a bit later"
+      ]
+    },
+    "when": [
+      {
+        "server": ":tmi.twitch.tv 001 willow :Welcome, GLHF!"
+      },
+      {
+        "after": 0.2
+      }
+    ],
+    "then": {
+      "sent": [
+        "CAP REQ :twitch.tv/tags twitch.tv/commands",
+        "PASS oauth:FAKE-TOKEN",
+        "NICK willow",
+        "JOIN #mapletree"
+      ],
+      "connected": true,
+      "shown": [
+        "Connecting to chat...",
+        "Welcome to MapleTree's chat!"
+      ]
+    }
+  },
+  {
+    "name": "chat still joins when recent messages fail to load",
+    "given": {
+      "signedInAs": "willow",
+      "settings": {
+        "showRecentMessages": true
+      },
+      "history": "fails"
+    },
+    "when": [
+      {
+        "server": ":tmi.twitch.tv 001 willow :Welcome, GLHF!"
+      },
+      {
+        "after": 0.2
+      }
+    ],
+    "then": {
+      "sent": [
+        "CAP REQ :twitch.tv/tags twitch.tv/commands",
+        "PASS oauth:FAKE-TOKEN",
+        "NICK willow",
+        "JOIN #mapletree"
+      ],
+      "connected": true,
+      "shown": [
+        "Connecting to chat...",
+        "Welcome to MapleTree's chat!"
+      ]
+    }
+  },
+  {
+    "name": "one broken recent message does not hide the others",
+    "given": {
+      "signedInAs": "willow",
+      "settings": {
+        "showRecentMessages": true
+      },
+      "history": [
+        "@display-name=Rowan;id=old-1;user-id=1001;historical=1 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Earlier today",
+        "@display-name=Aspen;id=old-3;user-id=1003;emotes=broken :aspen!aspen@aspen.tmi.twitch.tv PRIVMSG #mapletree :hi",
+        "@broken",
+        "@display-name=Hazel;id=old-2;user-id=1002;historical=1 :hazel!hazel@hazel.tmi.twitch.tv PRIVMSG #mapletree :And a bit later"
+      ]
+    },
+    "when": [
+      {
+        "server": ":tmi.twitch.tv 001 willow :Welcome, GLHF!"
+      },
+      {
+        "after": 0.2
+      }
+    ],
+    "then": {
+      "sent": [
+        "CAP REQ :twitch.tv/tags twitch.tv/commands",
+        "PASS oauth:FAKE-TOKEN",
+        "NICK willow",
+        "JOIN #mapletree"
+      ],
+      "connected": true,
+      "shown": [
+        "Connecting to chat...",
+        "Rowan: Earlier today",
+        "Hazel: And a bit later",
+        "Welcome to MapleTree's chat!"
+      ]
+    }
+  },
+  {
+    "name": "signing in while watching joins again as that person",
+    "given": {
+      "signedInAs": null
+    },
+    "when": [
+      {
+        "server": ":tmi.twitch.tv 001 willow :Welcome, GLHF!"
+      },
+      {
+        "userSignsIn": "willow"
+      },
+      {
+        "server": ":tmi.twitch.tv 001 willow :Welcome, GLHF!"
+      },
+      {
+        "after": 0.2
+      }
+    ],
+    "then": {
+      "sent": [
+        "CAP REQ :twitch.tv/tags twitch.tv/commands",
+        "PASS oauth:FAKE-APP-TOKEN",
+        "NICK justinfan888",
+        "JOIN #mapletree",
+        "CAP REQ :twitch.tv/tags twitch.tv/commands",
+        "PASS oauth:FAKE-TOKEN",
+        "NICK willow",
+        "JOIN #mapletree"
+      ],
+      "connected": true,
+      "shown": [
+        "Connecting to chat...",
+        "Reconnected (1 attempt, 0s)",
+        "Welcome to MapleTree's chat!",
+        "Welcome to MapleTree's chat!"
+      ]
+    }
+  },
+  {
+    "name": "signing out while watching joins again as a guest",
+    "given": {
+      "signedInAs": "willow"
+    },
+    "when": [
+      {
+        "server": ":tmi.twitch.tv 001 willow :Welcome, GLHF!"
+      },
+      {
+        "userSignsOut": true
+      },
+      {
+        "server": ":tmi.twitch.tv 001 willow :Welcome, GLHF!"
+      },
+      {
+        "after": 0.2
+      }
+    ],
+    "then": {
+      "sent": [
+        "CAP REQ :twitch.tv/tags twitch.tv/commands",
+        "PASS oauth:FAKE-TOKEN",
+        "NICK willow",
+        "JOIN #mapletree",
+        "CAP REQ :twitch.tv/tags twitch.tv/commands",
+        "PASS oauth:FAKE-APP-TOKEN",
+        "NICK justinfan888",
+        "JOIN #mapletree"
+      ],
+      "connected": true,
+      "shown": [
+        "Connecting to chat...",
+        "Reconnected (1 attempt, 0s)",
+        "Welcome to MapleTree's chat!",
+        "Welcome to MapleTree's chat!"
+      ]
+    }
+  },
+  {
+    "name": "a refused sign-in looks like a lost connection",
+    "given": {
+      "signedInAs": "willow"
+    },
+    "when": [
+      {
+        "server": ":tmi.twitch.tv NOTICE * :Login authentication failed"
+      },
+      {
+        "connection": "closes"
+      }
+    ],
+    "then": {
+      "sent": [
+        "CAP REQ :twitch.tv/tags twitch.tv/commands",
+        "PASS oauth:FAKE-TOKEN",
+        "NICK willow",
+        "JOIN #mapletree",
+        "CAP REQ :twitch.tv/tags twitch.tv/commands",
+        "PASS oauth:FAKE-TOKEN",
+        "NICK willow",
+        "JOIN #mapletree"
+      ],
+      "connected": false,
+      "shown": [
+        "Connecting to chat...",
+        "Reconnecting... (attempt 1 of 5)"
+      ]
+    },
+    "bug": "It should say that signing in failed. The notice is ignored, and the same token is tried five more times."
+  }
+]
