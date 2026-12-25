@@ -72,6 +72,11 @@ abstract class AuthBase with Store {
   @readonly
   var _isLoggedIn = false;
 
+  /// Goes up whenever someone gets through the login page, also when someone was
+  /// signed in already. An open chat has to connect again with the new token.
+  @readonly
+  var _signIns = 0;
+
   /// OAuth scopes granted to the current user token.
   @readonly
   var _grantedScopes = ObservableList<String>();
@@ -594,16 +599,18 @@ abstract class AuthBase with Store {
         if (_signOuts != signOuts) return user.dispose();
       } catch (_) {
         // The old account's profile must not stay on the new account's token.
+        // The same account's still counts.
         if (user.details?.id != info.userId) {
           user.dispose();
           _isLoggedIn = false;
+          rethrow;
         }
-        rethrow;
       }
 
       // Set the login status to logged in.
       if (user.details != null) {
         _isLoggedIn = true;
+        _signIns++;
         // Otherwise a failed start keeps hiding the account in settings.
         _error = null;
         await _persistLastUserId(user.details!.id);

@@ -581,10 +581,11 @@ abstract class ChatStoreBase with Store {
     SleepTimer? sleepTimer,
   }) : sleepTimer = sleepTimer ?? SleepTimer(),
        _ownsSleepTimer = sleepTimer == null {
-    // Create a reaction that will reconnect to chat when logging in or out.
-    // Closing the channel will trigger a reconnect with the new credentials.
+    // Create a reaction that will reconnect to chat when logging in or out, or
+    // in again. Closing the channel will trigger a reconnect with the new
+    // credentials.
     reactions.add(
-      reaction((_) => auth.isLoggedIn, (_) {
+      reaction((_) => (auth.isLoggedIn, auth.signIns), (_) {
         if (_isLoginRefused) {
           _reconnectNow();
         } else {

@@ -485,8 +485,8 @@ abstract class ChatTabsStoreBase with Store {
       _restoreSecondaryTabs(primaryChannelId: primaryChannelId);
     }
 
-    _disposeSignOut = reaction((_) => authStore.isLoggedIn, (isLoggedIn) {
-      if (isLoggedIn) return;
+    // Signing out, or in as someone else.
+    _disposeSignOut = reaction((_) => authStore.user.details?.id, (_) {
       for (final tab in _tabs) {
         tab.chatStore?.assetsStore.clearUserEmotes();
       }

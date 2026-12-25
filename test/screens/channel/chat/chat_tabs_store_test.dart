@@ -405,6 +405,36 @@ void main() {
     },
   );
 
+  testWidgets("signing in as someone else removes the user's own emotes too", (
+    tester,
+  ) async {
+    await withApp(tester, (app) async {
+      await app.signIn();
+      answerOwnedEmoteSets(
+        app.http,
+        {
+          '11': {
+            'type': 'globals',
+            'owner': '1001',
+            'emotes': ['rowanHi'],
+          },
+        },
+        {},
+      );
+      final tabs = await _Tabs.open(app, ['Maple']);
+      final chat = tabs._connectionOf('Maple')
+        ..send('@emote-sets=11 :tmi.twitch.tv GLOBALUSERSTATE\r\n');
+      await tester.pumpUntilCaughtUp(chat);
+      await tester.pump(const Duration(milliseconds: 100));
+      final assets = tabs.store.activeChatStore.assetsStore;
+      expect(assets.userEmoteToObject.keys, ['rowanHi']);
+
+      await app.signIn(user: userJson(id: '9002', name: 'Hazel'));
+      await tabs.settle();
+      expect(assets.userEmoteToObject, isEmpty);
+    });
+  });
+
   testWidgets('the screen stays awake until the channel is left', (
     tester,
   ) async {

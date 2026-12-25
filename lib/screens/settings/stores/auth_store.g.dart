@@ -83,6 +83,23 @@ mixin _$AuthStore on AuthBase, Store {
     });
   }
 
+  late final _$_signInsAtom = Atom(name: 'AuthBase._signIns', context: context);
+
+  int get signIns {
+    _$_signInsAtom.reportRead();
+    return super._signIns;
+  }
+
+  @override
+  int get _signIns => signIns;
+
+  @override
+  set _signIns(int value) {
+    _$_signInsAtom.reportWrite(value, super._signIns, () {
+      super._signIns = value;
+    });
+  }
+
   late final _$_grantedScopesAtom = Atom(
     name: 'AuthBase._grantedScopes',
     context: context,
