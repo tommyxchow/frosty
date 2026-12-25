@@ -89,6 +89,10 @@ abstract class VideoStoreBase with Store implements VideoPlayerInterface {
   /// The page plays by itself once it is ready, and has to be stopped then.
   var _wasClosedWhileLoading = false;
 
+  /// Whether the viewer closed Android's small window and hasn't been back.
+  /// Until then nothing may play, whatever the page was up to.
+  var _waitsForReturn = false;
+
   /// Whether the page has shown a picture since it was loaded.
   var _hasPlayed = false;
 
@@ -108,7 +112,9 @@ abstract class VideoStoreBase with Store implements VideoPlayerInterface {
             _latency = message.message;
             final seconds = _secondsIn(message.message);
             // A stopped video falls behind for as long as it is stopped.
-            if (seconds == null || _paused || _loading) return;
+            if (seconds == null || _paused || _loading || _waitsForReturn) {
+              return;
+            }
 
             if (seconds < VideoTimingConstants.highLatencyThresholdSeconds) {
               _highLatencyCount = 0;
@@ -187,7 +193,8 @@ abstract class VideoStoreBase with Store implements VideoPlayerInterface {
           onMessageReceived: (message) {
             // It was still loading when another channel opened on top, or when
             // the viewer closed the small window.
-            final mustStop = _isCovered || _wasClosedWhileLoading;
+            final mustStop =
+                _isCovered || _wasClosedWhileLoading || _waitsForReturn;
             _wasClosedWhileLoading = false;
             _hasPlayed = true;
             // It had stopped and plays again, so an earlier pause is over. A
@@ -714,10 +721,11 @@ abstract class VideoStoreBase with Store implements VideoPlayerInterface {
   @override
   @action
   void handleAndroidPipClosed() {
+    _waitsForReturn = true;
+    _tellVideoTo('pause');
     // One the page stopped by itself plays when the viewer comes back.
     if (_paused && (_hasPlayed || _offlineChannelInfo != null)) return;
     _userPaused = true;
-    _tellVideoTo('pause');
     // The page won't start in a window that small, so the first picture may
     // never come. Without the loading sign the viewer can press play.
     _wasClosedWhileLoading = !_hasPlayed;
@@ -804,6 +812,7 @@ abstract class VideoStoreBase with Store implements VideoPlayerInterface {
   @override
   @action
   void handleAppResume() {
+    _waitsForReturn = false;
     if (_isCovered) return;
     // The same as when Twitch's own controls come on.
     if (!settingsStore.showOverlay) _wasClosedWhileLoading = false;

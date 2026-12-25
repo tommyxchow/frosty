@@ -355,5 +355,114 @@
         "stop measuring latency"
       ]
     }
+  },
+  {
+    "name": "closing Android's small window right after pressing play stops what that press started",
+    "given": {
+      "phone": "Android"
+    },
+    "when": [
+      {
+        "phone": "enters picture-in-picture"
+      },
+      {
+        "page says": "the video is paused"
+      },
+      {
+        "person": "presses play or pause"
+      },
+      {
+        "phone": "closes picture-in-picture"
+      },
+      {
+        "page says": "the video is playing"
+      },
+      {
+        "page says": "the video is paused"
+      }
+    ],
+    "then": {
+      "asked of the page": [
+        "play",
+        "pause",
+        "pause"
+      ],
+      "paused": true
+    }
+  },
+  {
+    "name": "closing Android's small window on a video that Twitch says is over stops the page as well",
+    "note": "Twitch can be wrong, and the page plays on.",
+    "given": { "phone": "Android" },
+    "when": [
+      { "person": "taps the video" },
+      { "twitch": "offline" },
+      { "person": "taps the video" },
+      { "after": 3 },
+      { "phone": "enters picture-in-picture" },
+      { "phone": "closes picture-in-picture" }
+    ],
+    "then": { "offline title": "Planting a tree", "asked of the page": ["pause"] }
+  },
+  {
+    "name": "a video the phone had paused before Android's small window was closed goes on once the app is back",
+    "given": {
+      "phone": "Android"
+    },
+    "when": [
+      {
+        "phone": "enters picture-in-picture"
+      },
+      {
+        "page says": "the video is paused"
+      },
+      {
+        "phone": "closes picture-in-picture"
+      },
+      {
+        "phone": "brings the app back"
+      }
+    ],
+    "then": {
+      "asked of the page": [
+        "pause",
+        "play"
+      ]
+    }
+  },
+  {
+    "name": "closing Android's small window stops a page that is far behind instead of loading it again",
+    "given": {
+      "phone": "Android"
+    },
+    "when": [
+      {
+        "page says": {
+          "latency": "30s"
+        }
+      },
+      {
+        "phone": "enters picture-in-picture"
+      },
+      {
+        "phone": "closes picture-in-picture"
+      },
+      {
+        "page says": {
+          "latency": "31s"
+        }
+      },
+      {
+        "page says": "the video is paused"
+      }
+    ],
+    "then": {
+      "asked of the page": [
+        "jump to live",
+        "pause"
+      ],
+      "pages loaded": [],
+      "paused": true
+    }
   }
 ]
