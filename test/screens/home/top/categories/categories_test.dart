@@ -1,0 +1,294 @@
+import 'dart:async';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:frosty/screens/home/top/categories/categories.dart';
+import 'package:frosty/screens/home/top/categories/category_streams.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../../support/test_app.dart';
+import '../../home_support.dart';
+
+void main() {
+  group('the category list', () {
+    testWidgets('has gray rows until the names arrive', (tester) async {
+      await withApp(tester, (app) async {
+        await _showList(tester, app, ['Gardening', 'Baking'], takes: 2);
+        await tester.after(1);
+        expect(tester.showsLoadingRows, isTrue);
+        expect(tester.shownText, isEmpty);
+
+        await tester.after(1);
+        expect(tester.showsLoadingRows, isFalse);
+        expect(tester.shownText, ['Gardening', 'Baking']);
+      });
+    });
+
+    testWidgets('says so when there are none', (tester) async {
+      await withApp(tester, (app) async {
+        await _showList(tester, app, []);
+        expect(tester.shownText, ['No top categories']);
+      });
+    });
+
+    // Bug: it should say what went wrong, like "No internet connection."
+    testWidgets('looks empty when it fails to load', (tester) async {
+      await withApp(tester, (app) async {
+        app.twitchAnswers([
+          {'asked': '/games/top', 'offline': true},
+        ]);
+        await _openList(tester, app);
+        expect(tester.shownText, ['No top categories']);
+      });
+    });
+
+    testWidgets('reloads when pulled down, with a small vibration', (
+      tester,
+    ) async {
+      await withApp(tester, (app) async {
+        await _showList(tester, app, ['Gardening']);
+        _answerTop(app, ['Baking']);
+        await tester.pullDown();
+        expect(tester.shownText, ['Baking']);
+        expect(app.phone.system.haptics, ['lightImpact']);
+      });
+    });
+
+    // Bug: the names from before are still good. They should stay, with the
+    // message at the bottom.
+    testWidgets('is replaced by the message when a reload fails', (
+      tester,
+    ) async {
+      await withApp(tester, (app) async {
+        await _showList(tester, app, ['Gardening']);
+        app.twitchAnswers([
+          {'asked': '/games/top', 'status': 500},
+        ]);
+        await tester.pullDown();
+        expect(tester.shownText, [
+          'Server error. Please try again later',
+          'Server error. Please try again later',
+        ]);
+      });
+    });
+
+    testWidgets('loads the next page once, well before the end', (
+      tester,
+    ) async {
+      await withApp(tester, (app) async {
+        app.twitchAnswers([
+          {
+            'asked': '/games/top?after=page-2',
+            'gives': {
+              'categories': ['Last'],
+            },
+            'takes': 1,
+          },
+        ]);
+        await _showList(tester, app, [
+          for (var i = 1; i <= 30; i++) 'Category $i',
+        ], next: 'page-2');
+        expect(app.asked, ['/games/top'], reason: 'the end is far away');
+
+        await tester.scrollUntilVisible(find.text('Category 22'), 100);
+        await tester.settle();
+        expect(app.asked, ['/games/top', '/games/top?after=page-2']);
+        expect(find.text('Last'), findsNothing);
+
+        await tester.after(1);
+        await tester.scrollUntilVisible(find.text('Last'), 200);
+        expect(app.asked, hasLength(2));
+      });
+    });
+
+    testWidgets('fits a long name, and shows it without a picture', (
+      tester,
+    ) async {
+      await withApp(tester, (app) async {
+        final name = 'Gardening and Everything Else ' * 5;
+        await _showList(tester, app, [
+          {'name': name, 'picture': ''},
+        ]);
+        expect(tester.shownText, [name]);
+        expect(tester.takeException(), isNull);
+      });
+    });
+
+    testWidgets('opens a category on a tap, and Back returns', (tester) async {
+      await withApp(tester, (app) async {
+        _answerCategory(app, streams: ['Rowan']);
+        await _showList(tester, app, ['Gardening', 'Baking']);
+        await tester.tapAndWait(find.text('Gardening'));
+        expect(find.text('Rowan'), findsOneWidget);
+        expect(find.text('Baking'), findsNothing);
+
+        await tester.tapAndWait(find.byTooltip('Back'));
+        expect(tester.shownText, ['Gardening', 'Baking']);
+      });
+    });
+  });
+
+  group("a category's page", () {
+    testWidgets('has its name and its live streams', (tester) async {
+      await withApp(tester, (app) async {
+        _answerCategory(app, streams: ['Rowan', 'Maple']);
+        await _openCategory(tester, app);
+        expect(tester.shownText, [
+          'Rowan',
+          'Planting a tree',
+          '1,234 viewers',
+          'Maple',
+          'Planting a tree',
+          '1,234 viewers',
+          'Gardening',
+        ]);
+      });
+    });
+
+    // Bug: the page keeps two copies of the list, and each asks. Once is
+    // enough.
+    testWidgets('asks for everything twice', (tester) async {
+      await withApp(tester, (app) async {
+        _answerCategory(app, streams: ['Rowan']);
+        await _openCategory(tester, app);
+        expect(app.asked..sort(), [
+          '/games?id=gardening',
+          '/games?id=gardening',
+          '/streams?game_id=gardening',
+          '/streams?game_id=gardening',
+        ]);
+      });
+    });
+
+    testWidgets('shows its streams before its name has arrived', (
+      tester,
+    ) async {
+      await withApp(tester, (app) async {
+        _answerCategory(app, streams: ['Rowan'], nameTakes: 2);
+        await _openCategory(tester, app);
+        await tester.after(1);
+        expect(find.text('Rowan'), findsOneWidget);
+        expect(find.text('Gardening'), findsNothing);
+
+        await tester.after(1);
+        expect(find.text('Gardening'), findsOneWidget);
+      });
+    });
+
+    // Bug: nobody handles the failure, so the name stays a gray block for good
+    // and an error goes to the crash reports. It should show the streams alone.
+    testWidgets('waits for its name for good when that fails', (tester) async {
+      await withApp(tester, (app) async {
+        _answerCategory(app, streams: ['Rowan']);
+        app.twitchAnswers([
+          {'asked': '/games?id=gardening', 'status': 500},
+        ]);
+        final unhandled = <Object>[];
+        await runZonedGuarded(
+          () => _openCategory(tester, app),
+          (error, _) => unhandled.add(error),
+        );
+        await tester.after(60);
+        expect(unhandled, isNotEmpty);
+        expect(tester.shownText, ['Rowan', 'Planting a tree', '1,234 viewers']);
+      });
+    });
+
+    testWidgets('fits a long name in large text', (tester) async {
+      await withApp(tester, (app) async {
+        final name = 'Gardening and Everything Else ' * 5;
+        _answerCategory(app, name: name, streams: ['Rowan']);
+        await _openCategory(tester, app, textScale: 1.5);
+        expect(find.text(name), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      });
+    });
+
+    testWidgets('has a button to the top once someone has scrolled', (
+      tester,
+    ) async {
+      await withApp(tester, (app) async {
+        _answerCategory(app, streams: [for (var i = 1; i <= 30; i++) 'Name$i']);
+        await _openCategory(tester, app);
+        final toTop = find.byTooltip('Scroll to top');
+        expect(toTop, findsNothing);
+
+        await tester.scrollUntilVisible(find.text('Name20'), 200);
+        await tester.slideIn();
+        expect(toTop, findsOneWidget);
+
+        await tester.tapAndWait(toTop);
+        await tester.slideIn();
+        expect(find.text('Name1'), findsOneWidget);
+        expect(toTop, findsNothing);
+
+        await tester.scrollUntilVisible(find.text('Name30'), 200);
+        await tester.fling(find.text('Name30'), const Offset(0, -2000), 5000);
+        await tester.slideIn();
+        await tester.slideIn();
+        expect(toTop, findsNothing, reason: 'the end of the list hides it');
+      });
+    });
+  });
+}
+
+void _answerTop(
+  TestApp app,
+  List<Object> names, {
+  String? next,
+  num takes = 0,
+}) => app.twitchAnswers([
+  {
+    'asked': '/games/top',
+    'gives': {'categories': names, 'next': next},
+    'takes': takes,
+  },
+]);
+
+Future<void> _showList(
+  WidgetTester tester,
+  TestApp app,
+  List<Object> names, {
+  String? next,
+  num takes = 0,
+}) async {
+  _answerTop(app, names, next: next, takes: takes);
+  await _openList(tester, app);
+}
+
+Future<void> _openList(WidgetTester tester, TestApp app) async {
+  final scroll = ScrollController();
+  app.onClose(scroll.dispose);
+  await app.show(Scaffold(body: Categories(scrollController: scroll)));
+  await tester.settle();
+}
+
+void _answerCategory(
+  TestApp app, {
+  required List<Object> streams,
+  String name = 'Gardening',
+  num nameTakes = 0,
+}) => app.twitchAnswers([
+  {
+    'asked': '/games?id=gardening',
+    'gives': {
+      'categories': [name],
+    },
+    'takes': nameTakes,
+  },
+  {
+    'asked': '/streams?game_id=gardening',
+    'gives': {'streams': streams},
+  },
+]);
+
+Future<void> _openCategory(
+  WidgetTester tester,
+  TestApp app, {
+  double textScale = 1,
+}) async {
+  await app.show(
+    const CategoryStreams(categoryId: 'gardening'),
+    textScale: textScale,
+  );
+  await tester.settle();
+}
