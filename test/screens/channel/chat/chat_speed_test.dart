@@ -1,8 +1,12 @@
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:frosty/main.dart' show navigatorKey;
+import 'package:frosty/screens/channel/chat/chat.dart';
 import 'package:frosty/screens/channel/chat/widgets/chat_message.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'chat_screen.dart';
+
+typedef _Step = Future<void> Function(ChatScreen screen);
 
 const _count = 60;
 
@@ -86,6 +90,63 @@ void main() {
       }
 
       expect(built, isEmpty);
+    });
+  });
+
+  group('a chat nobody can see draws no messages', () {
+    for (final (where, hide, show) in <(String, _Step, _Step)>[
+      (
+        'in another tab',
+        (screen) => screen.addChat(),
+        (screen) => screen.tap(find.text('MapleTree')),
+      ),
+      (
+        'below another page',
+        (screen) async {
+          navigatorKey.currentState!
+              .push(MaterialPageRoute<void>(builder: (_) => const Scaffold()))
+              .ignore();
+          await screen.settle();
+        },
+        (screen) async {
+          navigatorKey.currentState!.pop();
+          await screen.settle();
+        },
+      ),
+    ]) {
+      testWidgets(where, (tester) async {
+        await withChat(tester, (screen) async {
+          await screen.receive(_lines(_count));
+          await hide(screen);
+
+          final drawn = await _drawnDuring(
+            () => screen.receive([_line('one more')]),
+          );
+          expect(drawn, 0);
+          // Off, animated emotes stop on their picture too.
+          final hidden = find.byType(ChatMessage, skipOffstage: false).first;
+          expect(TickerMode.valuesOf(tester.element(hidden)).enabled, isFalse);
+
+          await show(screen);
+          expect(linesIn(screen.messageFinders.last), ['Rowan: one more']);
+        });
+      });
+    }
+
+    testWidgets('and it stays where it was read', (tester) async {
+      await withChat(tester, (screen) async {
+        await screen.receive(_lines(_count));
+        await tester.drag(find.byType(Chat), const Offset(0, 300));
+        await screen.settle();
+        final before = screen.messages.last;
+
+        await screen.addChat();
+        await screen.receive([_line('one more')]);
+        await screen.tap(find.text('MapleTree'));
+
+        expect(screen.messages.last, before);
+        expect(find.text('1 new message'), findsOneWidget);
+      });
     });
   });
 }

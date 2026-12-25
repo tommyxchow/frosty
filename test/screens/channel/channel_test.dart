@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frosty/screens/channel/chat/widgets/chat_bottom_bar.dart';
+import 'package:frosty/screens/channel/chat/widgets/chat_message.dart';
 import 'package:frosty/screens/channel/video/stream_info_bar.dart';
 import 'package:frosty/widgets/chat_input/chat_text_field.dart';
 import 'package:material_ui/material_ui.dart';
@@ -215,6 +216,28 @@ void main() {
         await screen.openAnother(id: '1001', name: 'Rowan');
         expect(findWebView(), findsOneWidget);
       });
+    });
+
+    testWidgets('in full screen with chat hidden, its messages wait to be '
+        'drawn', (tester) async {
+      await _watching(
+        tester,
+        size: phoneLandscape,
+        settings: {'fullScreen': true},
+        (app, screen) async {
+          await screen.connectChat();
+          final server = app.sockets.chat.latest;
+          server.send('${chatLine('Good morning', channel: 'rowan')}\r\n');
+          await tester.pumpUntilCaughtUp(server);
+          await screen.settle();
+          final message = find.byType(ChatMessage, skipOffstage: false);
+          expect(message, findsNothing);
+
+          app.settings.fullScreenChatOverlay = true;
+          await screen.settle();
+          expect(screen.isSeen(find.textContaining('Good morning')), isTrue);
+        },
+      );
     });
 
     for (final (name, settings) in [
@@ -634,9 +657,7 @@ void main() {
         await screen.play();
         expect(tester.takeException(), isNull);
         final viewers = tester.getRect(find.text('1,234'));
-        final next = tester.getRect(
-          find.byTooltip('Enter picture-in-picture'),
-        );
+        final next = tester.getRect(find.byTooltip('Enter picture-in-picture'));
         expect(viewers.width, greaterThan(0));
         expect(viewers.right, lessThanOrEqualTo(next.left));
       });

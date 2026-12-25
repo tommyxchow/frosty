@@ -126,7 +126,7 @@ class Chat extends StatelessWidget {
                                   bottom:
                                       chatStore.bottomBarHeight + bottomPadding,
                                 ),
-                                child: Observer(
+                                child: _DrawnWhileShown(
                                   builder: (context) {
                                     return _isMerged
                                         ? _buildMergedList(
@@ -277,7 +277,7 @@ class Chat extends StatelessWidget {
                     ? 0
                     : MediaQuery.of(context).padding.bottom),
           ),
-          child: Observer(
+          child: _DrawnWhileShown(
             builder: (_) {
               final isAutoScrolling = _isMerged
                   ? chatTabsStore!.mergedAutoScroll
@@ -396,6 +396,32 @@ class Chat extends StatelessWidget {
               )
             : null,
       ),
+    );
+  }
+}
+
+/// Draws what [builder] gives, and leaves it as it was while nobody can see it:
+/// in another chat tab, below another page, or with chat hidden in full screen.
+/// Messages that arrive meanwhile are drawn once it shows again.
+class _DrawnWhileShown extends StatefulWidget {
+  final WidgetBuilder builder;
+
+  const _DrawnWhileShown({required this.builder});
+
+  @override
+  State<_DrawnWhileShown> createState() => _DrawnWhileShownState();
+}
+
+class _DrawnWhileShownState extends State<_DrawnWhileShown> {
+  Widget _drawn = const SizedBox.shrink();
+
+  @override
+  Widget build(BuildContext context) {
+    // Animations are off in everything that is hidden.
+    final isShown = TickerMode.valuesOf(context).enabled;
+    return Observer(
+      warnWhenNoObservables: false,
+      builder: (context) => isShown ? _drawn = widget.builder(context) : _drawn,
     );
   }
 }

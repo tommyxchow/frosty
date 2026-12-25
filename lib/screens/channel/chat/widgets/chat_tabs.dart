@@ -124,17 +124,23 @@ class ChatTabs extends StatelessWidget {
                       )
                     : IndexedStack(
                         index: activeIndex,
-                        children: tabs.map((tabInfo) {
-                          if (tabInfo.chatStore == null) {
-                            return const SizedBox.shrink();
-                          }
-                          return Chat(
-                            key: ValueKey(tabInfo.channelId),
-                            chatStore: tabInfo.chatStore!,
-                            listPadding: adjustedPadding,
-                            onAddChat: () => _handleAddChat(context),
-                          );
-                        }).toList(),
+                        children: [
+                          for (final (index, tabInfo) in tabs.indexed)
+                            if (tabInfo.chatStore case final store?)
+                              // Off, a hidden chat stops drawing its messages
+                              // and playing their emotes.
+                              TickerMode(
+                                key: ValueKey(tabInfo.channelId),
+                                enabled: index == activeIndex,
+                                child: Chat(
+                                  chatStore: store,
+                                  listPadding: adjustedPadding,
+                                  onAddChat: () => _handleAddChat(context),
+                                ),
+                              )
+                            else
+                              const SizedBox.shrink(),
+                        ],
                       ),
               ),
               if (showTabBar)
