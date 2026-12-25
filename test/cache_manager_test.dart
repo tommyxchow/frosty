@@ -2,6 +2,7 @@
 @TestOn('!windows')
 library;
 
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -41,6 +42,22 @@ void main() {
     await _savePicture();
     cache.deleteSync(recursive: true);
   }, timeout: const Timeout(Duration(seconds: 10)));
+
+  test('saved pictures are never listed all at once', () async {
+    _fakeDatabase();
+    final phone = await getTemporaryDirectory();
+    final cache = Directory('${phone.path}/libCachedImageData')
+      ..createSync(recursive: true);
+    File('${cache.path}/forgotten.webp').createSync();
+
+    await IOOverrides.runZoned(
+      CustomCacheManager.removeOrphanedCacheFiles,
+      createDirectory: (path) => path == cache.path
+          ? _SlowToList(cache)
+          : Zone.root.run(() => Directory(path)),
+    );
+    expect(cache.listSync(), isEmpty);
+  });
 
   runCases('api/image_cache', (c) async {
     final Json given = c.given;
@@ -85,6 +102,26 @@ void main() {
     // Reading the limits opens the database, so wait for that to end.
     await CustomCacheManager.instance.store.emptyCache();
   });
+}
+
+/// A folder with so many files that listing them in one go, with [listSync],
+/// would hold up the app.
+class _SlowToList extends Fake implements Directory {
+  _SlowToList(this._folder);
+
+  final Directory _folder;
+
+  @override
+  String get path => _folder.path;
+
+  @override
+  Future<bool> exists() => _folder.exists();
+
+  @override
+  Stream<FileSystemEntity> list({
+    bool recursive = false,
+    bool followLinks = true,
+  }) => _folder.list(recursive: recursive, followLinks: followLinks);
 }
 
 /// What showing a new picture ends with.

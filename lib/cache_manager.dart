@@ -26,7 +26,8 @@ class CustomCacheManager {
       return;
     }
 
-    final allFiles = cacheDir.listSync(recursive: true).toList();
+    // A few at a time, since listing thousands at once holds up the first page.
+    final allFiles = await cacheDir.list(recursive: true).toList();
 
     final repo = _repo;
     await repo.open();
