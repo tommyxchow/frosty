@@ -1154,6 +1154,9 @@ abstract class NativeVideoStoreBase
     // picture, so _paused alone would ask for a second pause.
     if (_paused || _userPaused) {
       _userPaused = false;
+      // Resuming in place would replay from where the pause began; media3
+      // then adopts that gap as its live target and never catches up.
+      _controller!.seekToLiveEdge();
       _controller!.play();
     } else {
       _userPaused = true;
@@ -1447,6 +1450,11 @@ abstract class NativeVideoStoreBase
     if (_needsReloadToPlay) {
       _reloadToPlay();
     } else if (!_initializing) {
+      // Backgrounding (screen off, app switch) pauses playback; jump back to
+      // live so the time away isn't added to latency for the rest of the
+      // session. Skip when still playing (e.g. background audio) to avoid a
+      // needless rebuffer.
+      if (_paused) _controller?.seekToLiveEdge();
       _controller?.play();
     }
   }
