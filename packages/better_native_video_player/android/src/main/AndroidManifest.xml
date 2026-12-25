@@ -1,0 +1,6 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Allows ExoPlayer to hold a partial wake lock during network playback so
+         live streams keep playing when the screen is off. Released automatically
+         when playback pauses or stops. -->
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+</manifest>
