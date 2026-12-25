@@ -1,0 +1,387 @@
+[
+  {
+    "name": "chat stands still while a finger rests on it",
+    "given": {},
+    "when": [
+      {
+        "userTouches": {
+          "at": [
+            0,
+            0
+          ],
+          "finger": 1
+        }
+      },
+      {
+        "server": "@display-name=Rowan;id=m1;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Good morning"
+      },
+      {
+        "after": 0.2
+      }
+    ],
+    "then": {
+      "shown": []
+    },
+    "note": "Otherwise the message under the finger moves away and a long press never lands."
+  },
+  {
+    "name": "chat moves again when the finger lifts",
+    "given": {},
+    "when": [
+      {
+        "userTouches": {
+          "at": [
+            0,
+            0
+          ],
+          "finger": 1
+        }
+      },
+      {
+        "userLifts": 1
+      },
+      {
+        "server": "@display-name=Rowan;id=m1;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Good morning"
+      },
+      {
+        "after": 0.2
+      }
+    ],
+    "then": {
+      "shown": [
+        "Rowan: Good morning"
+      ]
+    }
+  },
+  {
+    "name": "messages that came while holding show after the finger lifts",
+    "given": {},
+    "when": [
+      {
+        "userTouches": {
+          "at": [
+            0,
+            0
+          ],
+          "finger": 1
+        }
+      },
+      {
+        "server": "@display-name=Rowan;id=m1;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Good morning"
+      },
+      {
+        "after": 5
+      },
+      {
+        "userLifts": 1
+      },
+      {
+        "after": 0.2
+      }
+    ],
+    "then": {
+      "shown": [
+        "Rowan: Good morning"
+      ]
+    }
+  },
+  {
+    "name": "a finger that shakes up to 18 points is still holding",
+    "given": {},
+    "when": [
+      {
+        "userTouches": {
+          "at": [
+            10,
+            10
+          ],
+          "finger": 1
+        }
+      },
+      {
+        "userDrags": {
+          "at": [
+            10,
+            28
+          ],
+          "finger": 1
+        }
+      },
+      {
+        "server": "@display-name=Rowan;id=m1;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Good morning"
+      },
+      {
+        "after": 0.2
+      }
+    ],
+    "then": {
+      "shown": []
+    }
+  },
+  {
+    "name": "a finger that moves more than 18 points is scrolling",
+    "given": {},
+    "when": [
+      {
+        "userTouches": {
+          "at": [
+            10,
+            10
+          ],
+          "finger": 1
+        }
+      },
+      {
+        "userDrags": {
+          "at": [
+            10,
+            28.5
+          ],
+          "finger": 1
+        }
+      },
+      {
+        "server": "@display-name=Rowan;id=m1;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Good morning"
+      },
+      {
+        "after": 0.2
+      }
+    ],
+    "then": {
+      "shown": [
+        "Rowan: Good morning"
+      ]
+    }
+  },
+  {
+    "name": "distance counts in any direction",
+    "given": {},
+    "when": [
+      {
+        "userTouches": {
+          "at": [
+            0,
+            0
+          ],
+          "finger": 1
+        }
+      },
+      {
+        "userDrags": {
+          "at": [
+            -13,
+            -13
+          ],
+          "finger": 1
+        }
+      },
+      {
+        "server": "@display-name=Rowan;id=m1;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Good morning"
+      },
+      {
+        "after": 0.2
+      }
+    ],
+    "then": {
+      "shown": [
+        "Rowan: Good morning"
+      ]
+    }
+  },
+  {
+    "name": "a scroll that comes back to where it began is still a scroll",
+    "given": {},
+    "when": [
+      {
+        "userTouches": {
+          "at": [
+            0,
+            0
+          ],
+          "finger": 1
+        }
+      },
+      {
+        "userDrags": {
+          "at": [
+            0,
+            40
+          ],
+          "finger": 1
+        }
+      },
+      {
+        "userDrags": {
+          "at": [
+            0,
+            2
+          ],
+          "finger": 1
+        }
+      },
+      {
+        "server": "@display-name=Rowan;id=m1;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Good morning"
+      },
+      {
+        "after": 0.2
+      }
+    ],
+    "then": {
+      "shown": [
+        "Rowan: Good morning"
+      ]
+    }
+  },
+  {
+    "name": "the next touch after a scroll holds again",
+    "given": {},
+    "when": [
+      {
+        "userTouches": {
+          "at": [
+            0,
+            0
+          ],
+          "finger": 1
+        }
+      },
+      {
+        "userDrags": {
+          "at": [
+            0,
+            40
+          ],
+          "finger": 1
+        }
+      },
+      {
+        "userLifts": 1
+      },
+      {
+        "userTouches": {
+          "at": [
+            0,
+            0
+          ],
+          "finger": 1
+        }
+      },
+      {
+        "server": "@display-name=Rowan;id=m1;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Good morning"
+      },
+      {
+        "after": 0.2
+      }
+    ],
+    "then": {
+      "shown": []
+    }
+  },
+  {
+    "name": "a second finger keeps holding when the first lifts",
+    "given": {},
+    "when": [
+      {
+        "userTouches": {
+          "at": [
+            0,
+            0
+          ],
+          "finger": 1
+        }
+      },
+      {
+        "userTouches": {
+          "at": [
+            50,
+            50
+          ],
+          "finger": 2
+        }
+      },
+      {
+        "userLifts": 1
+      },
+      {
+        "server": "@display-name=Rowan;id=m1;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Good morning"
+      },
+      {
+        "after": 0.2
+      }
+    ],
+    "then": {
+      "shown": []
+    }
+  },
+  {
+    "name": "one finger scrolling does not end the hold of another",
+    "given": {},
+    "when": [
+      {
+        "userTouches": {
+          "at": [
+            0,
+            0
+          ],
+          "finger": 1
+        }
+      },
+      {
+        "userTouches": {
+          "at": [
+            50,
+            50
+          ],
+          "finger": 2
+        }
+      },
+      {
+        "userDrags": {
+          "at": [
+            0,
+            40
+          ],
+          "finger": 1
+        }
+      },
+      {
+        "server": "@display-name=Rowan;id=m1;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Good morning"
+      },
+      {
+        "after": 0.2
+      }
+    ],
+    "then": {
+      "shown": []
+    }
+  },
+  {
+    "name": "a finger that was never down changes nothing",
+    "given": {},
+    "when": [
+      {
+        "userDrags": {
+          "at": [
+            0,
+            40
+          ],
+          "finger": 9
+        }
+      },
+      {
+        "userLifts": 9
+      },
+      {
+        "server": "@display-name=Rowan;id=m1;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Good morning"
+      },
+      {
+        "after": 0.2
+      }
+    ],
+    "then": {
+      "shown": [
+        "Rowan: Good morning"
+      ]
+    }
+  }
+]
