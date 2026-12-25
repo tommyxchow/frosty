@@ -97,19 +97,17 @@ void main() {
     });
   });
 
-  runWidgetCase(
-    'chat-screen/known-bugs',
-    'the keyboard stays away when replying from the sheet about a person',
-    (tester, c) async {
-      await withChat(tester, (screen) async {
-        await screen.receive([chatLine('Good morning')]);
-        await screen.tapText('Rowan');
-        await screen.tap(find.byTooltip('Reply'));
-        expect(screen.typed, '@rowan ');
-        expect(screen.isTyping, isFalse);
-      });
-    },
-  );
+  testWidgets('replying from the sheet about a person opens the keyboard', (
+    tester,
+  ) async {
+    await withChat(tester, (screen) async {
+      await screen.receive([chatLine('Good morning')]);
+      await screen.tapText('Rowan');
+      await screen.tap(find.byTooltip('Reply'));
+      expect(screen.typed, '@rowan ');
+      expect(screen.isTyping, isTrue);
+    });
+  });
 
   testWidgets('signed out, a person can only be reported', (tester) async {
     await withChat(tester, signedIn: false, (screen) async {

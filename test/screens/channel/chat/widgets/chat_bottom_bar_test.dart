@@ -188,19 +188,15 @@ void main() {
     });
   });
 
-  runWidgetCase(
-    'chat-screen/known-bugs',
-    'the keyboard stays away when replying to a message',
-    (tester, c) async {
-      await withChat(tester, (screen) async {
-        await screen.receive([chatLine('How are you?')]);
-        await screen.longPress(screen.message('How are you?'));
-        await screen.tap(find.text('Reply to message'));
-        expect(find.byTooltip('Cancel reply'), findsOneWidget);
-        expect(screen.isTyping, isFalse);
-      });
-    },
-  );
+  testWidgets('replying to a message opens the keyboard', (tester) async {
+    await withChat(tester, (screen) async {
+      await screen.receive([chatLine('How are you?')]);
+      await screen.longPress(screen.message('How are you?'));
+      await screen.tap(find.text('Reply to message'));
+      expect(find.byTooltip('Cancel reply'), findsOneWidget);
+      expect(screen.isTyping, isTrue);
+    });
+  });
 
   testWidgets('a /me reply is shown whole', (tester) async {
     await withChat(tester, (screen) async {
