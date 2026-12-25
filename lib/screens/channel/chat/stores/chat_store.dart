@@ -506,10 +506,11 @@ abstract class ChatStoreBase with Store {
     return offset < 0 ? textController.text.length : offset;
   }
 
-  /// Emotes matching the current autocomplete search term.
+  /// Emotes matching the current autocomplete search term. None while a message
+  /// is on its way, since picking one would change the text being sent.
   @computed
   List<Emote> get matchingEmotes {
-    if (!_showEmoteAutocomplete) return const [];
+    if (!_showEmoteAutocomplete || _isWaitingForAck) return const [];
     final searchTerm = _emoteSearch.value.toLowerCase();
     if (searchTerm.isEmpty) return const [];
 
@@ -521,10 +522,11 @@ abstract class ChatStoreBase with Store {
     ].where((emote) => emote.name.toLowerCase().contains(searchTerm)).toList();
   }
 
-  /// Chatters matching the current mention autocomplete search term.
+  /// Chatters matching the current mention autocomplete search term. None while
+  /// a message is on its way, like [matchingEmotes].
   @computed
   List<String> get matchingChatters {
-    if (!_showMentionAutocomplete) return const [];
+    if (!_showMentionAutocomplete || _isWaitingForAck) return const [];
     final searchTerm = _inputText
         .split(' ')
         .last
@@ -1811,7 +1813,7 @@ abstract class ChatStoreBase with Store {
     var before = text.substring(0, cursor);
     final after = text.substring(cursor);
 
-    if (autocompleteMode && _showEmoteAutocomplete && !_isWaitingForAck) {
+    if (autocompleteMode && _showEmoteAutocomplete) {
       before = before.substring(0, before.length - _emoteSearch.value.length);
     } else if (before.isNotEmpty && !before.endsWith(' ')) {
       before += ' ';
