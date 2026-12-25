@@ -1,0 +1,101 @@
+# Builds a branch on a GitHub Mac, opens it in the iPhone simulator, and runs a
+# Maestro flow from .maestro/ in light and dark. The run's artifact holds the
+# pictures and a video of each. How to start it is in AGENTS.md.
+name: iOS simulator
+on:
+  # TEMPORARY, to try it before this file is on main.
+  push:
+    branches: [tommyxchow/ios-from-pc]
+  workflow_dispatch:
+    inputs:
+      flow:
+        description: The flow to run, a file name in .maestro without .yaml
+        default: tour
+permissions:
+  contents: read
+concurrency:
+  # A newer run of the same flow on the same branch replaces the older one.
+  group: ios-simulator-${{ github.ref }}-${{ inputs.flow }}
+  cancel-in-progress: true
+env:
+  FLOW: ${{ inputs.flow || 'tour' }}
+  MAESTRO_VERSION: 2.14.0
+  MAESTRO_SHA256: 8ec4d45b57d8fe1cabac5063fba93fe8badd1b0768a01918be2c192b28b96500
+  MAESTRO_CLI_NO_ANALYTICS: 1
+  # In milliseconds. The default two minutes can be too short on these Macs.
+  MAESTRO_DRIVER_STARTUP_TIMEOUT: 300000
+jobs:
+  simulator:
+    name: Run a flow in the simulator
+    runs-on: xcode-27
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check the flow exists
+        run: test -f ".maestro/$FLOW.yaml"
+      # Everything slow that doesn't need the build runs beside it.
+      - name: Start the simulator and download Maestro
+        run: |
+          # iOS 27.0, since Maestro reads the screen several times slower on 27.2.
+          device=$(xcrun simctl list devices available -j | jq -r '
+            .devices["com.apple.CoreSimulator.SimRuntime.iOS-27-0"][] | select(.name == "iPhone 17").udid')
+          echo "DEVICE=$device" >> "$GITHUB_ENV"
+          xcrun simctl boot "$device"
+          curl -fsSL -o "$RUNNER_TEMP/maestro.zip" "https://github.com/mobile-dev-inc/Maestro/releases/download/cli-$MAESTRO_VERSION/maestro.zip"
+          echo "$MAESTRO_SHA256  $RUNNER_TEMP/maestro.zip" | shasum -a 256 -c
+          unzip -q "$RUNNER_TEMP/maestro.zip" -d "$RUNNER_TEMP"
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
+        with:
+          flutter-version-file: pubspec.yaml
+          cache: true
+      # Never cache the built app or build/ as a whole: they hold the Twitch
+      # secret, and a pull request from a fork can read main's caches.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            build/ios/SourcePackages
+            ${{ runner.temp }}/xcode-cache
+          key: ios-simulator-${{ hashFiles('pubspec.lock', 'ios/**/Package.resolved', 'ios/Podfile.lock') }}
+          restore-keys: ios-simulator-
+      - run: flutter pub get
+      - name: Build for the simulator
+        run: |
+          # Flutter hands its defines to Xcode in base64, which GitHub doesn't hide by itself.
+          echo "::add-mask::$(printf 'SECRET=%s' "$SECRET" | base64)"
+          flutter build ios --simulator --debug --dart-define "CLIENT_ID=$CLIENT_ID" --dart-define "SECRET=$SECRET"
+        env:
+          CLIENT_ID: ${{ secrets.CLIENT_ID }}
+          SECRET: ${{ secrets.SECRET }}
+          # Flutter passes FLUTTER_XCODE_ variables to Xcode as build settings.
+          FLUTTER_XCODE_ARCHS: arm64
+          FLUTTER_XCODE_COMPILATION_CACHE_ENABLE_CACHING: 'YES'
+          FLUTTER_XCODE_COMPILATION_CACHE_CAS_PATH: ${{ runner.temp }}/xcode-cache
+      - name: Run the flow in light and dark
+        run: |
+          xcrun simctl bootstatus "$DEVICE"
+          xcrun simctl install "$DEVICE" build/ios/iphonesimulator/Runner.app
+          failed=0
+          for look in light dark; do
+            mkdir -p "pictures/$look"
+            xcrun simctl ui "$DEVICE" appearance "$look"
+            xcrun simctl io "$DEVICE" recordVideo --codec h264 "pictures/$look.mp4" &
+            video=$!
+            "$RUNNER_TEMP/maestro/bin/maestro" --device "$DEVICE" test \
+              --test-output-dir "$RUNNER_TEMP/output/$look" ".maestro/$FLOW.yaml" || failed=1
+            kill -INT $video
+            wait $video || true
+            find "$RUNNER_TEMP/output/$look" -name '*.png' -exec cp {} "pictures/$look/" \;
+          done
+          find "$RUNNER_TEMP/output" -type f; du -sh "$RUNNER_TEMP/xcode-cache" build/ios/SourcePackages; ls -lR pictures
+          exit $failed
+      # Pictures and videos only. Anyone can download a public repo's artifacts,
+      # and logs or the app itself could hold the Twitch secret.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: pictures
+          path: pictures
+          if-no-files-found: ignore
+          retention-days: 14
