@@ -70,7 +70,13 @@
       { "at": 5, "tap": "play or pause" },
       { "at": 10, "tap": "play or pause" }
     ],
-    "then": { "asks": [{ "at": 5, "ask": "pause" }, { "at": 10, "ask": "play" }] },
+    "then": {
+      "asks": [
+        { "at": 5, "ask": "pause" },
+        { "at": 10, "ask": "jump to live" },
+        { "at": 10, "ask": "play" }
+      ]
+    },
     "note": "An iPhone's player doesn't say that it paused while in picture in picture."
   },
   {
@@ -230,6 +236,7 @@
         { "at": 5, "ask": "pause" },
         { "at": 5, "ask": "window button", "to": "pause" },
         { "at": 5.1, "ask": "window button", "to": "play" },
+        { "at": 70, "ask": "jump to live" },
         { "at": 70, "ask": "play" }
       ],
       "shows": [{ "at": 4, "loading": false, "paused": true }],
@@ -454,6 +461,10 @@
           "at": 3,
           "ask": "window button",
           "to": "play"
+        },
+        {
+          "at": 4,
+          "ask": "jump to live"
         },
         {
           "at": 4,
