@@ -1455,6 +1455,10 @@ abstract class ChatStoreBase with Store {
     }
 
     var remainingSeconds = _chatDelay.inSeconds;
+    if (remainingSeconds == 0) {
+      _chatDelaySyncCompleted = true;
+      return;
+    }
 
     // Create and store reference to the countdown message
     _countdownMessage = IRCMessage.createNotice(
