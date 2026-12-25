@@ -240,7 +240,7 @@
           "method": "GET",
           "url": "https://id.twitch.tv/oauth2/validate",
           "headers": {
-            "authorization": "Bearer FAKE-APP-TOKEN",
+            "authorization": "Bearer FAKE-NEW-TOKEN",
             "client-id": "{client id}"
           }
         }
@@ -251,8 +251,7 @@
         ],
         "userId": "9001"
       }
-    },
-    "bug": "Twitch is asked about the token already in use, not the new one. The request should carry FAKE-NEW-TOKEN. So after signing in the app knows the anonymous token's permissions until it is restarted, and turning on moderator tools always fails."
+    }
   },
   {
     "name": "someone without an account gets an anonymous token",
