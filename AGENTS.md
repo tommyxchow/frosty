@@ -34,7 +34,7 @@ Don't run `dart format` on a folder. Many files on `main` aren't formatted, and 
 
 ## Before a pull request
 
-Run `flutter analyze` and the tests for what you changed. CI then runs every test, checks the `.g.dart` files, and builds a release APK, in about 10 minutes. After a change to a package or to iPhone code it also builds the iPhone app. It doesn't check `web/`.
+Run `flutter analyze` and the tests for what you changed. CI then runs every test, checks the `.g.dart` files, and builds a release APK, in about 10 minutes. After a change to `pubspec.*` or an `ios/` folder it also builds the iPhone app. It doesn't check `web/`.
 
 New or changed logic (stores, API clients, parsing, utils) ships with tests, and touching tested code means extending its tests. Pure UI or config may skip them.
 

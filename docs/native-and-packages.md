@@ -23,5 +23,5 @@ The native player is in `packages/better_native_video_player`. It began as [the 
 
 - **Keep its `LICENSE`.** It holds the original authors' notice, and Flutter puts it in the app.
 - **The Swift code is in `ios/Classes`.** The folders under `Sources` are links to it, which Windows may show as small text files. Leave those alone.
-- **`flutter test` alone skips its tests.** The Dart ones are `flutter test packages/better_native_video_player/test/native_video_player_method_channel_test.dart`. The other two files there failed before the move too, because they never fake the phone's video view. After a `flutter build apk`, the Kotlin ones are `cd android && ALLOW_DEBUG_SIGNED_RELEASE=1 ./gradlew :better_native_video_player:testDebugUnitTest`. The Swift code has none.
+- **`flutter test` alone skips its tests.** The Dart ones are `flutter test packages/better_native_video_player/test/native_video_player_method_channel_test.dart`. The other two files there no longer match the player, and failed before the move too. After a `flutter build apk`, the Kotlin ones are `cd android && ALLOW_DEBUG_SIGNED_RELEASE=1 ./gradlew :better_native_video_player:testDebugUnitTest`. The Swift code has none.
 - **Don't run `flutter pub get` inside it.** Flutter then rewrites its `analysis_options.yaml`. The one for the app covers it.

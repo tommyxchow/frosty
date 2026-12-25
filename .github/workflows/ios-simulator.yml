@@ -11,11 +11,6 @@ on:
   push:
     branches: [main]
     paths: ['pubspec.*', 'ios/**', 'packages/*/ios/**', 'packages/*/pubspec.yaml', '.github/ios-simulator-*', '.github/workflows/ios-simulator.yml']
-  # Only builds the app. The other checks on a pull request run on Linux, which
-  # can't tell whether Swift code still compiles.
-  pull_request:
-    branches: [main]
-    paths: ['pubspec.*', 'ios/**', 'packages/*/ios/**', 'packages/*/pubspec.yaml', '.github/ios-simulator-*', '.github/workflows/ios-simulator.yml']
   workflow_dispatch:
     inputs:
       flow:

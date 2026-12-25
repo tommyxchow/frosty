@@ -39,8 +39,8 @@ jobs:
           fi
       - run: flutter analyze
       - run: flutter test
-      # The player's own tests that pass. The other two files in its test folder
-      # failed before it moved here too, so they don't run.
+      # The player's own tests that pass. The other two files in its test folder no
+      # longer match the player, and failed before it moved here too.
       - run: flutter test packages/better_native_video_player/test/native_video_player_method_channel_test.dart
       - run: flutter build apk --release
         env:
