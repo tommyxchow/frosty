@@ -667,5 +667,46 @@
         "Chat will sync in 5s..."
       ]
     }
+  },
+  {
+    "name": "the countdown doesn't move someone reading back",
+    "given": {
+      "settings": {
+        "chatDelay": 2.0
+      }
+    },
+    "when": [
+      {
+        "after": 3
+      },
+      {
+        "server": "@display-name=Rowan;id=m1;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Good morning"
+      },
+      {
+        "after": 3
+      },
+      {
+        "userScrolls": "up"
+      },
+      {
+        "serverRepeats": {
+          "line": "@display-name=Rowan;id=m{n} :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Number {n}",
+          "times": 500
+        }
+      },
+      {
+        "after": 3
+      },
+      {
+        "userReconnects": true
+      },
+      {
+        "after": 0.2
+      }
+    ],
+    "then": {
+      "missed": 500,
+      "first": "Rowan: Good morning"
+    }
   }
 ]

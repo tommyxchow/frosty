@@ -1543,10 +1543,7 @@ abstract class ChatStoreBase with Store {
     _cancelChatDelayCountdown();
 
     // Flush any buffered messages first to ensure countdown is at the bottom
-    if (messageBuffer.isNotEmpty) {
-      _messages.addAll(messageBuffer);
-      messageBuffer.clear();
-    }
+    _showBufferedMessages();
 
     var remainingSeconds = _chatDelay.inSeconds;
     if (remainingSeconds == 0) {
