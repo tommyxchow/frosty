@@ -10,6 +10,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../support/cases.dart';
 import '../../support/fake_phone.dart';
 import '../../support/records.dart';
+import '../../support/status_bar.dart';
 import '../../support/test_app.dart';
 import 'home_support.dart';
 
@@ -67,6 +68,12 @@ void main() {
         expect(await _lastSeen(), version, reason: 'closing them counts');
       }
     });
+  });
+
+  testWidgets('the clock and battery stay readable when the phone turns dark', (
+    tester,
+  ) async {
+    await _withHome(tester, (_) => expectReadableStatusBar(tester));
   });
 
   group('signing in and out', () {

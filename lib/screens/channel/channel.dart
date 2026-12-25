@@ -574,13 +574,7 @@ class _VideoChatState extends State<VideoChat>
             elevation: 0,
             backgroundColor: Colors.transparent,
             surfaceTintColor: Colors.transparent,
-            systemOverlayStyle: SystemUiOverlayStyle(
-              statusBarColor: Colors.transparent,
-              statusBarIconBrightness:
-                  context.theme.brightness == Brightness.dark
-                  ? Brightness.light
-                  : Brightness.dark,
-            ),
+            systemOverlayStyle: statusBarOver(context.theme.brightness),
             title: StreamInfoBar(
               streamInfo: streamInfo,
               offlineChannelInfo: _videoStore.offlineChannelInfo,

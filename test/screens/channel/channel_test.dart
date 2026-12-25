@@ -9,6 +9,7 @@ import '../../support/cases.dart';
 import '../../support/fake_player.dart';
 import '../../support/fake_web_view.dart';
 import '../../support/records.dart';
+import '../../support/status_bar.dart';
 import '../../support/test_app.dart';
 import 'channel_screen.dart';
 
@@ -850,6 +851,16 @@ void main() {
 
   group('with the video off', () {
     const chatOnly = {'showVideo': false};
+
+    testWidgets('the clock and battery stay readable when the phone turns '
+        'dark', (tester) async {
+      await _opened(
+        tester,
+        settings: chatOnly,
+        (app, screen) => expectReadableStatusBar(tester),
+      );
+    });
+
 
     testWidgets('the top says who is live, with a way back', (tester) async {
       await _opened(tester, settings: chatOnly, (app, screen) async {
