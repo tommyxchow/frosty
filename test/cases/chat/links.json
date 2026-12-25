@@ -81,19 +81,127 @@
     }
   },
   {
-    "name": "an image name is a link",
+    "name": "a file name ending in png is a link",
     "given": {
-      "word": "my_image.PNG"
+      "word": "my_file.png"
     },
     "then": {
       "isLink": true
     },
-    "note": "File names people post in chat look like links on purpose. Only common image, video, archive, PDF and program endings count when the name has an underscore."
+    "note": "File names people post in chat look like links on purpose. When the name has an underscore, only these endings count."
   },
   {
-    "name": "a program name is a link",
+    "name": "a file name ending in jpg is a link",
     "given": {
-      "word": "my_program.exe"
+      "word": "my_file.jpg"
+    },
+    "then": {
+      "isLink": true
+    }
+  },
+  {
+    "name": "a file name ending in jpeg is a link",
+    "given": {
+      "word": "my_file.jpeg"
+    },
+    "then": {
+      "isLink": true
+    }
+  },
+  {
+    "name": "a file name ending in gif is a link",
+    "given": {
+      "word": "my_file.gif"
+    },
+    "then": {
+      "isLink": true
+    }
+  },
+  {
+    "name": "a file name ending in bmp is a link",
+    "given": {
+      "word": "my_file.bmp"
+    },
+    "then": {
+      "isLink": true
+    }
+  },
+  {
+    "name": "a file name ending in webp is a link",
+    "given": {
+      "word": "my_file.webp"
+    },
+    "then": {
+      "isLink": true
+    }
+  },
+  {
+    "name": "a file name ending in mp4 is a link",
+    "given": {
+      "word": "my_file.mp4"
+    },
+    "then": {
+      "isLink": true
+    }
+  },
+  {
+    "name": "a file name ending in avi is a link",
+    "given": {
+      "word": "my_file.avi"
+    },
+    "then": {
+      "isLink": true
+    }
+  },
+  {
+    "name": "a file name ending in zip is a link",
+    "given": {
+      "word": "my_file.zip"
+    },
+    "then": {
+      "isLink": true
+    }
+  },
+  {
+    "name": "a file name ending in rar is a link",
+    "given": {
+      "word": "my_file.rar"
+    },
+    "then": {
+      "isLink": true
+    }
+  },
+  {
+    "name": "a file name ending in pdf is a link",
+    "given": {
+      "word": "my_file.pdf"
+    },
+    "then": {
+      "isLink": true
+    }
+  },
+  {
+    "name": "a file name ending in exe is a link",
+    "given": {
+      "word": "my_file.exe"
+    },
+    "then": {
+      "isLink": true
+    }
+  },
+  {
+    "name": "a file name in capitals is a link",
+    "given": {
+      "word": "MY_FILE.PNG"
+    },
+    "then": {
+      "isLink": true
+    }
+  },
+  {
+    "name": "a file name with no underscore is a link",
+    "given": {
+      "word": "video.mp4"
     },
     "then": {
       "isLink": true

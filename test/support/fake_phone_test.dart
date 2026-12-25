@@ -1,9 +1,12 @@
+import 'package:app_links/app_links.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frosty/screens/channel/chat/stores/chat_tabs_store.dart';
 import 'package:frosty/screens/channel/video/native_video.dart';
 import 'package:frosty/screens/channel/video/native_video_store.dart';
+import 'package:frosty/screens/channel/video/video.dart';
+import 'package:frosty/screens/channel/video/video_store.dart';
 import 'package:frosty/screens/onboarding/login_webview.dart';
 import 'package:http_mock_adapter/http_mock_adapter.dart';
 import 'package:material_ui/material_ui.dart';
@@ -26,15 +29,10 @@ void main() {
       await app.signIn();
       expect(stored['user_token'], 'FAKE-TOKEN');
 
-      app.http.mock
-        ..onPost(
-          'https://id.twitch.tv/oauth2/revoke',
-          (server) => server.reply(200, null),
-        )
-        ..onPost(
-          'https://id.twitch.tv/oauth2/token',
-          (server) => server.reply(200, {'access_token': 'FAKE-APP-TOKEN'}),
-        );
+      app.http.mock.onPost(
+        'https://id.twitch.tv/oauth2/revoke',
+        (server) => server.reply(200, null),
+      );
       await tester.pumpThrough(app.auth.logout());
       expect(stored.containsKey('user_token'), isFalse);
       expect(stored['unrelated'], 'kept');
@@ -42,14 +40,17 @@ void main() {
   });
 
   testWidgets('a locked keystore leaves the app signed out', (tester) async {
-    await withApp(tester, secureStorage: {'user_token': 'FAKE-TOKEN'}, (
-      app,
-    ) async {
-      app.phone.secureStorage.failing = true;
-      await tester.pumpThrough(app.auth.init());
-      expect(app.auth.isLoggedIn, isFalse);
-      expect(app.auth.error, contains('FAKE-STORAGE-FAILURE'));
-    });
+    await withApp(
+      tester,
+      startUp: false,
+      secureStorage: {'user_token': 'FAKE-TOKEN'},
+      (app) async {
+        app.phone.secureStorage.failing = true;
+        await tester.pumpThrough(app.auth.init());
+        expect(app.auth.isLoggedIn, isFalse);
+        expect(app.auth.error, contains('FAKE-STORAGE-FAILURE'));
+      },
+    );
   });
 
   testWidgets('the sign-in page saves the token and the web cookie', (
@@ -68,6 +69,33 @@ void main() {
       );
       await tester.pump();
       expect(app.phone.secureStorage.values['gql_token'], 'FAKE-COOKIE');
+    });
+  });
+
+  testWidgets('the web player is set up again when its page reloads', (
+    tester,
+  ) async {
+    await withApp(tester, (app) async {
+      final video = VideoStore(
+        userLogin: 'rowan',
+        userId: '1001',
+        twitchApi: app.twitchApi,
+        authStore: app.auth,
+        settingsStore: app.settings,
+      );
+      app.onClose(video.dispose);
+      await app.show(Scaffold(body: Video(videoStore: video)));
+
+      final page = app.phone.webViews.latest;
+      final address = '${page.loaded.first}';
+      page.loadPage(address);
+      await tester.pump(const Duration(seconds: 1));
+      final once = page.scripts.length;
+      expect(once, isPositive);
+
+      page.loadPage(address);
+      await tester.pump(const Duration(seconds: 1));
+      expect(page.scripts.length, greaterThan(once));
     });
   });
 
@@ -153,6 +181,15 @@ void main() {
 
     await launchUrl(Uri.parse('https://example.com/'));
     expect(phone.links.opened.single.url, 'https://example.com/');
+
+    // Android and iOS both hand over the starting link twice.
+    phone.links.startedFrom = 'https://twitch.tv/rowan';
+    final links = AppLinks();
+    expect(
+      await links.uriLinkStream.first,
+      Uri.parse('https://twitch.tv/rowan'),
+    );
+    expect(await links.getInitialLink(), Uri.parse('https://twitch.tv/rowan'));
 
     await Clipboard.setData(const ClipboardData(text: 'copied'));
     expect(phone.system.clipboard, 'copied');

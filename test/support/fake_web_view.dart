@@ -75,7 +75,13 @@ class FakeWebView extends PlatformWebViewController {
     return decision == NavigationDecision.navigate;
   }
 
-  void finishPage(String url) => _navigation?.onFinished?.call(url);
+  void startPage(String url) => _navigation?.onStarted?.call(url);
+
+  /// Loads a page all the way, start included.
+  void loadPage(String url) {
+    startPage(url);
+    _navigation?.onFinished?.call(url);
+  }
 
   void failPage(String description) => _navigation?.onError?.call(
     WebResourceError(errorCode: -1, description: description),
@@ -118,6 +124,7 @@ class _Navigation extends PlatformNavigationDelegate {
   _Navigation(super.params) : super.implementation();
 
   NavigationRequestCallback? onRequest;
+  PageEventCallback? onStarted;
   PageEventCallback? onFinished;
   WebResourceErrorCallback? onError;
 
@@ -135,7 +142,8 @@ class _Navigation extends PlatformNavigationDelegate {
       onError = callback;
 
   @override
-  Future<void> setOnPageStarted(PageEventCallback callback) async {}
+  Future<void> setOnPageStarted(PageEventCallback callback) async =>
+      onStarted = callback;
 
   @override
   Future<void> setOnProgress(ProgressCallback callback) async {}

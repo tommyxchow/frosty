@@ -1,8 +1,10 @@
 /// The real app around one screen or store, with only its edges faked.
 library;
 
+import 'dart:async';
 import 'dart:io';
 
+import 'package:firebase_analytics/firebase_analytics.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -13,7 +15,7 @@ import 'package:frosty/apis/twitch_api.dart';
 import 'package:frosty/apis/twitch_auth_interceptor.dart';
 import 'package:frosty/apis/twitch_gql_api.dart';
 import 'package:frosty/apis/unauthorized_interceptor.dart';
-import 'package:frosty/main.dart' show navigatorKey;
+import 'package:frosty/main.dart' show MyApp, navigatorKey;
 import 'package:frosty/screens/channel/chat/details/chat_details_store.dart';
 import 'package:frosty/screens/channel/chat/stores/chat_assets_store.dart';
 import 'package:frosty/screens/channel/chat/stores/chat_store.dart';
@@ -24,6 +26,7 @@ import 'package:frosty/theme.dart';
 import 'package:frosty/utils/twitch_oauth_scopes.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
+import 'package:web_socket_channel/web_socket_channel.dart';
 
 import 'fake_http.dart';
 import 'fake_phone.dart';
@@ -34,17 +37,22 @@ import 'records.dart';
 const phonePortrait = Size(390, 844);
 const phoneLandscape = Size(844, 390);
 
-/// Runs [body] inside a fresh, signed-out app, then closes everything it
-/// opened. Works in `testWidgets` and in `runWidgetCases`.
+/// Runs [body] inside a signed-out app, then closes everything it opened. Works
+/// in `testWidgets` and in `runWidgetCases`.
 ///
 /// [settings] is saved settings as the app stores them, like
 /// `{'chatDelay': 5.0}`. Anything left out has its default.
+///
+/// The app has already fetched its guest token, as it does before the first
+/// screen. A test of that step passes `startUp: false` and calls
+/// `app.auth.init()` itself.
 Future<void> withApp(
   WidgetTester tester,
   Future<void> Function(TestApp app) body, {
   Map<String, dynamic> settings = const {},
   Map<String, String> secureStorage = const {},
   Map<String, Object> preferences = const {},
+  bool startUp = true,
 }) async {
   // The app's own logging only matters when a test fails.
   final log = debugPrint;
@@ -56,7 +64,11 @@ Future<void> withApp(
   final sockets = await tester.runAsync(FakeSockets.start);
   final app = TestApp._(tester, phone, sockets!, settings);
   try {
-    await body(app);
+    if (startUp) {
+      await tester.pumpThrough(app.auth.init());
+      app.http.requests.clear();
+    }
+    await _catchingSocketErrors(app, body);
     // Flutter looks for timers left running as soon as the test body ends, so
     // tearDown would be too late.
     await app._leave();
@@ -73,12 +85,35 @@ Future<void> withApp(
   }
 }
 
+/// Runs [body], keeping failed socket connections out of the test's result.
+///
+/// The app handles those, but the socket package reports each one a second
+/// time where nothing listens. On a phone that ends up in the crash reports.
+Future<void> _catchingSocketErrors(
+  TestApp app,
+  Future<void> Function(TestApp app) body,
+) {
+  final test = Zone.current;
+  final done = Completer<void>();
+  runZonedGuarded(
+    () => body(app).then(done.complete, onError: done.completeError),
+    (error, stack) => error is WebSocketChannelException
+        ? app.uncaught.add(error)
+        : test.handleUncaughtError(error, stack),
+  );
+  return done.future;
+}
+
 class TestApp {
   TestApp._(this.tester, this.phone, this.sockets, Map<String, dynamic> saved)
     : settings = SettingsStore.fromJson(saved) {
     http.dio.interceptors
       ..add(TwitchAuthInterceptor(auth))
       ..add(UnauthorizedInterceptor(auth));
+    http.mock.onPost(
+      'https://id.twitch.tv/oauth2/token',
+      (server) => server.reply(200, {'access_token': 'FAKE-GUEST-TOKEN'}),
+    );
     _answerWithNoEmotes();
   }
 
@@ -136,6 +171,9 @@ class TestApp {
     ffzApi: ffzApi,
     sevenTVApi: sevenTVApi,
   );
+
+  /// Failed socket connections that nothing in the app handled.
+  final uncaught = <WebSocketChannelException>[];
 
   final _closers = <void Function()>[];
 
@@ -210,9 +248,23 @@ class TestApp {
     return chat;
   }
 
+  /// Lets [time] go by with the chat connected. A plain `pump` of more than a
+  /// minute drops the line, since the server never gets to answer its pings.
+  Future<void> passTime(Duration time) async {
+    const step = Duration(seconds: 30);
+    for (var left = time; left > Duration.zero; left -= step) {
+      await tester.pump(left < step ? left : step);
+      for (final connection in [...sockets.chat.connections]) {
+        if (connection.isOpen) await tester.pumpUntilCaughtUp(connection);
+      }
+    }
+  }
+
   /// Shows [screen] in the app's real theme with its real stores.
   ///
   /// A piece of a screen needs a `Scaffold` around it, as it has in the app.
+  /// [dark] is the phone's setting, which the app follows unless its own theme
+  /// setting says otherwise.
   Future<void> show(
     Widget screen, {
     Size size = phonePortrait,
@@ -220,33 +272,22 @@ class TestApp {
     double textScale = 1,
     bool rightToLeft = false,
   }) async {
-    await tester.runAsync(_loadAppFont);
-    tester.view
-      ..devicePixelRatio = 1
-      ..physicalSize = size;
-    tester.platformDispatcher
-      ..platformBrightnessTestValue = dark ? Brightness.dark : Brightness.light
-      ..textScaleFactorTestValue = textScale;
-    addTearDown(tester.view.reset);
-    addTearDown(tester.platformDispatcher.clearAllTestValues);
-
+    await _setPhone(size: size, dark: dark, textScale: textScale);
     final themes = FrostyThemes(colorSchemeSeed: Color(settings.accentColor));
     await tester.pumpWidget(
-      MultiProvider(
-        providers: [
-          Provider<AuthStore>.value(value: auth),
-          Provider<SettingsStore>.value(value: settings),
-          Provider<TwitchApi>.value(value: twitchApi),
-          Provider<BTTVApi>.value(value: bttvApi),
-          Provider<FFZApi>.value(value: ffzApi),
-          Provider<SevenTVApi>.value(value: sevenTVApi),
-          Provider<TwitchGqlApi>.value(value: twitchGqlApi),
-          Provider<GlobalAssetsStore>.value(value: globalAssets),
-        ],
-        child: MaterialApp(
+      _withStores(
+        MaterialApp(
           theme: themes.light,
           darkTheme: themes.dark,
+          themeMode: switch (settings.themeType) {
+            ThemeType.system => ThemeMode.system,
+            ThemeType.light => ThemeMode.light,
+            _ => ThemeMode.dark,
+          },
           navigatorKey: navigatorKey,
+          navigatorObservers: [
+            FirebaseAnalyticsObserver(analytics: FirebaseAnalytics.instance),
+          ],
           builder: (context, child) => buildWithLegacyMaterial(
             context,
             Directionality(
@@ -262,7 +303,51 @@ class TestApp {
     );
   }
 
+  /// Shows the whole app from its first screen, deep links included.
+  Future<void> showWholeApp({
+    bool firstRun = false,
+    Size size = phonePortrait,
+    bool dark = false,
+    double textScale = 1,
+  }) async {
+    await _setPhone(size: size, dark: dark, textScale: textScale);
+    await tester.pumpWidget(_withStores(MyApp(firstRun: firstRun)));
+  }
+
+  Future<void> _setPhone({
+    required Size size,
+    required bool dark,
+    required double textScale,
+  }) async {
+    await tester.runAsync(_loadAppFont);
+    tester.view
+      ..devicePixelRatio = 1
+      ..physicalSize = size;
+    tester.platformDispatcher
+      ..platformBrightnessTestValue = dark ? Brightness.dark : Brightness.light
+      ..textScaleFactorTestValue = textScale;
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearAllTestValues);
+  }
+
+  Widget _withStores(Widget child) => MultiProvider(
+    providers: [
+      Provider<AuthStore>.value(value: auth),
+      Provider<SettingsStore>.value(value: settings),
+      Provider<TwitchApi>.value(value: twitchApi),
+      Provider<BTTVApi>.value(value: bttvApi),
+      Provider<FFZApi>.value(value: ffzApi),
+      Provider<SevenTVApi>.value(value: sevenTVApi),
+      Provider<TwitchGqlApi>.value(value: twitchGqlApi),
+      Provider<GlobalAssetsStore>.value(value: globalAssets),
+    ],
+    child: child,
+  );
+
   Future<void> _leave() async {
+    // The app remembers an open sign-in dialog across tests until it closes.
+    navigatorKey.currentState?.popUntil((route) => route.isFirst);
+    await tester.pump();
     await tester.pumpWidget(const SizedBox());
     while (_closers.isNotEmpty) {
       _closers.removeLast()();
@@ -320,7 +405,10 @@ extension Waiting on WidgetTester {
         chat.received.where((line) => line.startsWith('PONG')).length;
     final before = pongs();
     chat.send('PING :tmi.twitch.tv\r\n');
-    await pumpUntil(() => pongs() > before, waitingFor: 'the app to catch up');
+    await pumpUntil(
+      () => pongs() > before || !chat.isOpen,
+      waitingFor: 'the app to catch up',
+    );
   }
 }
 
