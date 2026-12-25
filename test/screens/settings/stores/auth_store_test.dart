@@ -41,6 +41,7 @@ Future<void> _playCase(WidgetTester tester, Case c) async {
             ],
         ],
         moderates: given['moderates'] as List? ?? [],
+        people: given['people'] as Map<String, dynamic>? ?? {},
       );
       app.phone.cookies.twitchToken = given['webCookie'] as String?;
       await app.show(const Scaffold());

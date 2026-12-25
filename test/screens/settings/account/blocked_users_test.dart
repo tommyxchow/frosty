@@ -26,6 +26,9 @@ void main() {
           },
         },
         blockedPages: pages,
+        people: {
+          '3002': {'name': 'Moss', 'login': 'moss'},
+        },
       );
       await tester.pumpThrough(app.auth.init());
       await app.show(Scaffold(body: BlockedUsers(authStore: app.auth)));
@@ -157,6 +160,7 @@ void main() {
       }
       expect(twitch.asked, [
         'PUT /users/blocks?target_user_id=3002 as FAKE-WILLOW',
+        'GET /users as FAKE-WILLOW',
       ]);
     });
   });

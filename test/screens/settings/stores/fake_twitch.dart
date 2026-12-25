@@ -23,6 +23,7 @@ class FakeTwitch implements HttpClientAdapter {
     List<List<Json>> blockedPages = const [],
     List<dynamic> moderates = const [],
     this.channels = const {},
+    this.people = const {},
   }) : _next = http.dio.httpClientAdapter,
        moderates = [...moderates],
        _guestTokens = [...guestTokens],
@@ -49,6 +50,9 @@ class FakeTwitch implements HttpClientAdapter {
   /// `http.mock` answers for them.
   final Map<String, dynamic> channels;
 
+  /// The same people by id, like `{"3002": {"name": "コケ", "login": "moss"}}`.
+  final Map<String, dynamic> people;
+
   /// While true nothing gets through, like in a tunnel.
   bool offline = false;
 
@@ -56,7 +60,7 @@ class FakeTwitch implements HttpClientAdapter {
   final failing = <String, int>{};
 
   /// Addresses that take a while to answer, like `{'/users/blocks': 2}` for two
-  /// seconds.
+  /// seconds. `GET /users/blocks` slows only the reading.
   final slow = <String, num>{};
 
   /// What the app asked, like `GET /validate as FAKE-WILLOW`.
@@ -118,7 +122,7 @@ class FakeTwitch implements HttpClientAdapter {
       final failure? => (failure, _error(failure)),
       null => answer,
     };
-    if (slow[path] case final seconds?) {
+    if (slow['${options.method} $path'] ?? slow[path] case final seconds?) {
       await Future<void>.delayed(
         Duration(milliseconds: (seconds * 1000).round()),
       );
@@ -164,6 +168,19 @@ class FakeTwitch implements HttpClientAdapter {
             ),
           ]),
         );
+      case 'GET /users' when people[uri.queryParameters['id']] != null:
+        final id = uri.queryParameters['id']!;
+        final person = people[id] as Json;
+        return (
+          200,
+          reply([
+            userJson(
+              id: id,
+              name: person['name'] as String,
+              login: person['login'] as String,
+            ),
+          ]),
+        );
       case 'GET /users' when channels.isNotEmpty:
         if (account == null) return (401, _error(401));
         final login = uri.queryParameters['login'];
@@ -186,7 +203,19 @@ class FakeTwitch implements HttpClientAdapter {
           ),
         );
       case 'PUT /users/blocks':
-        return isPerson ? (204, null) : (401, _error(401));
+        if (!isPerson) return (401, _error(401));
+        final id = uri.queryParameters['target_user_id']!;
+        if (people[id] case final Json person when failing[path] == null) {
+          if (_blockedPages.isEmpty) _blockedPages.add([]);
+          _blockedPages.first.add(
+            blocked(
+              id: id,
+              name: person['name'] as String,
+              login: person['login'] as String,
+            ),
+          );
+        }
+        return (204, null);
       case 'DELETE /users/blocks':
         if (!isPerson) return (401, _error(401));
         if (failing[path] == null) {
