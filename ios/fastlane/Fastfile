@@ -16,6 +16,48 @@
 default_platform(:ios)
 
 platform :ios do
+  desc 'Renew the distribution certificate when it is within 60 days of expiring'
+  lane :renew_signing do
+    setup_ci
+
+    # Obtain credentials from App Store Connect API. Will be automatically used for the rest of the lane.
+    app_store_connect_api_key(
+      key_id: ENV['APP_STORE_KEY_ID'],
+      issuer_id: ENV['APP_STORE_ISSUER_ID'],
+      key_content: ENV['APP_STORE_CREDENTIALS'],
+      is_key_content_base64: true
+    )
+
+    # The old certificate isn't revoked, so a release already in review isn't affected.
+    # force rebuilds the profile every time: after an early renewal the old profile is
+    # still valid, so match would keep it, and it doesn't include the new certificate.
+    sync_code_signing(
+      readonly: false, # setup_ci turns readonly on, which would skip the renewal.
+      renew_expired_certs: true,
+      renew_certs_days_before_expiry: 60, # Leaves two monthly runs, in case one fails.
+      force: true
+    )
+
+    # match only logs a failed push, so fetch a fresh copy and check the new profile is in it.
+    profile_uuid = ENV['sigh_com.tommychow.frosty_appstore']
+    sync_code_signing(readonly: true)
+    if profile_uuid.to_s.empty? || ENV['sigh_com.tommychow.frosty_appstore'] != profile_uuid
+      UI.user_error!('The new certificate or profile was not saved to the certificates repo')
+    end
+
+    # Apple keeps the old profile, so the new one can get a number added to its name.
+    # Remove the leftovers now that the new one is saved.
+    current = lane_context[SharedValues::MATCH_PROVISIONING_PROFILE_MAPPING]['com.tommychow.frosty']
+    UI.user_error!('match did not report a profile name') if current.to_s.empty?
+    Spaceship::ConnectAPI::Profile.all(filter: { profileType: 'IOS_APP_STORE' }).each do |profile|
+      next if profile.name == current
+      next unless profile.name.match?(/\Amatch AppStore com\.tommychow\.frosty( \d+)?\z/)
+
+      UI.message("Removing old profile '#{profile.name}'")
+      profile.delete!
+    end
+  end
+
   desc 'Push a new release build to the App Store'
   lane :release do |options|
     dry_run = options[:dry_run] || false
@@ -38,7 +80,8 @@ platform :ios do
     # Automatic signing is used during development, but fastlane needs to use manual signing.
     update_code_signing_settings(
       code_sign_identity: 'iPhone Distribution',
-      profile_name: 'match AppStore com.tommychow.frosty'
+      # match can add a number to the name, so use the one it installed.
+      profile_name: lane_context[SharedValues::MATCH_PROVISIONING_PROFILE_MAPPING]['com.tommychow.frosty']
     )
 
     # Build the app for release.
