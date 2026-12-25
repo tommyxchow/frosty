@@ -164,6 +164,9 @@ class _VideoChatState extends State<VideoChat>
     // Asking a phone without it for buttons closes the app on Android 7.
     if (!await SimplePip.isPipAvailable) return;
     await pip.setPipActionsLayout(PipActionsLayout.mediaOnlyPause);
+    // The button still shows what the last channel did.
+    if (!mounted || _open.lastOrNull != this) return;
+    await pip.setIsPlaying(!_videoStore.paused);
   }
 
   void _handleAndroidPipChanged(bool isInPip) {

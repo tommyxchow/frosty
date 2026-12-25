@@ -163,7 +163,7 @@ abstract class VideoStoreBase with Store implements VideoPlayerInterface {
           'VideoPause',
           onMessageReceived: (message) {
             _paused = true;
-            if (_isAndroid) pip.setIsPlaying(false);
+            _syncPipButton();
             // With Twitch's own controls the viewer pauses on the page. The
             // phone only stops a video while the app is in the background.
             final appState = WidgetsBinding.instance.lifecycleState;
@@ -764,6 +764,12 @@ abstract class VideoStoreBase with Store implements VideoPlayerInterface {
   void _resumeIfSuspended() {
     if (!settingsStore.showVideo || !_paused || _userPaused) return;
     _tellVideoTo('play');
+  }
+
+  /// Android's small window has one button for the whole app, which belongs to
+  /// the channel on top.
+  void _syncPipButton() {
+    if (_isAndroid && !_isCovered) pip.setIsPlaying(!_paused);
   }
 
   void _tellVideoTo(String action) {

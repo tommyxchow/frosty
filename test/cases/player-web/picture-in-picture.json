@@ -272,5 +272,11 @@
       ],
       "paused": true
     }
+  },
+  {
+    "name": "a covered channel leaves the small window's button to the one on top",
+    "given": { "phone": "Android" },
+    "when": [{ "person": "opens another channel on top" }, { "page says": "the video is paused" }],
+    "then": { "asked of Android": [] }
   }
 ]

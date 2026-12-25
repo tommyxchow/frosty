@@ -1149,6 +1149,28 @@ void main() {
         expect(app.phone.player.callsTo('pause'), hasLength(1));
       });
     });
+
+    testWidgets("on Android, the small window's button fits the first again", (
+      tester,
+    ) async {
+      await _watching(tester, phone: 'android', (app, screen) async {
+        app.phone.player.report('pause');
+        await tester.pump();
+        await openSage(app, screen);
+        // What the other channel left behind.
+        app.phone.pip.calls.clear();
+        await screen.goBack();
+        await screen.settle();
+        final button = app.phone.pip.calls.lastWhere(
+          (call) => call.method == 'setIsPlaying',
+        );
+        expect(button.arguments, {'isPlaying': false});
+        expect(
+          app.phone.pip.calls.map((call) => call.method).toList(),
+          containsAllInOrder(['setPipLayout', 'setIsPlaying']),
+        );
+      });
+    });
   });
 
   group("Android's small window", () {
