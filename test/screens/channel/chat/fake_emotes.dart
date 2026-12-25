@@ -161,7 +161,11 @@ void offer(
 
 /// Makes Twitch say that the channels with [channelIds] share one chat, or that
 /// nobody does when it is empty.
-void answerSharedChat(FakeHttp http, List<String> channelIds) {
+void answerSharedChat(
+  FakeHttp http,
+  List<String> channelIds, {
+  int seconds = 0,
+}) {
   http.mock.onGet(
     'https://api.twitch.tv/helix/shared_chat/session',
     (server) => server.reply(
@@ -178,6 +182,7 @@ void answerSharedChat(FakeHttp http, List<String> channelIds) {
             'updated_at': recordTime,
           },
       ]),
+      delay: Duration(seconds: seconds),
     ),
   );
 }

@@ -32,6 +32,9 @@ abstract class ChatAssetsStoreBase with Store {
   /// shared it is ignored.
   var _sharedChat = Object();
 
+  /// The shared chat that Twitch is being asked about, if it is.
+  Object? _sharedChatAskedFor;
+
   /// Contains any custom FFZ mod and vip badges for the channel.
   RoomFFZ? get ffzRoomInfo => _own.ffz.value.$1;
 
@@ -82,8 +85,9 @@ abstract class ChatAssetsStoreBase with Store {
   @observable
   var _userEmoteSets = <String, _UserEmoteSet>{};
 
-  /// Replaced on sign-out, so a late answer about that user's emotes is ignored.
-  var _signIn = Object();
+  /// The latest request for them. An answer to an older one is ignored, and so
+  /// is one that arrives after signing out.
+  var _userEmotesRequest = Object();
 
   /// The names of the channels behind the user's emotes, by user id.
   final _emoteOwnerNames = <String, Future<String>>{};
@@ -207,13 +211,15 @@ abstract class ChatAssetsStoreBase with Store {
     bool showFFZBadges = true,
     bool force = false,
   }) async {
-    final sharedChat = _sharedChat;
+    final sharedChat = _sharedChatAskedFor = _sharedChat;
     final SharedChatSession? session;
     try {
       session = await twitchApi.getSharedChatSession(broadcasterId: channelId);
     } catch (e) {
       onBadgeError(e);
       return;
+    } finally {
+      if (_sharedChatAskedFor == sharedChat) _sharedChatAskedFor = null;
     }
     if (sharedChat != _sharedChat) return;
 
@@ -249,7 +255,8 @@ abstract class ChatAssetsStoreBase with Store {
   }
 
   /// Whether any shared chat participant assets have been merged in.
-  bool get hasLoadedSharedChatAssets => _guests.isNotEmpty;
+  bool get hasLoadedSharedChatAssets =>
+      _guests.isNotEmpty || _sharedChatAskedFor == _sharedChat;
 
   /// Drops the assets of the other channels, for when a chat stops being shared.
   /// Must run within a MobX action.
@@ -316,7 +323,7 @@ abstract class ChatAssetsStoreBase with Store {
     required Map<String, String> headers,
     required Function onError,
   }) async {
-    final signIn = _signIn;
+    final request = _userEmotesRequest = Object();
     final loaded = await Future.wait(
       emoteSets.map((setId) async {
         final List<Emote> emotes;
@@ -331,7 +338,7 @@ abstract class ChatAssetsStoreBase with Store {
       }),
     );
 
-    if (signIn != _signIn) return;
+    if (request != _userEmotesRequest) return;
 
     _userEmoteSets = {
       for (final (index, setId) in emoteSets.indexed) setId: ?loaded[index],
@@ -341,7 +348,7 @@ abstract class ChatAssetsStoreBase with Store {
   /// Drops the user's own emotes, for when they sign out.
   @action
   void clearUserEmotes() {
-    _signIn = Object();
+    _userEmotesRequest = Object();
     _userEmoteSets = {};
   }
 

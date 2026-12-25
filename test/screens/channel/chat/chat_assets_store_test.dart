@@ -526,6 +526,74 @@ void main() {
       expect(assets.sevenTvEmoteSetId, 'emote-set-1');
     });
   });
+
+  testWidgets(
+    "an older answer about the user's emotes doesn't undo a newer one",
+    (tester) async {
+      await withApp(tester, (app) async {
+        void answer(String set, {int status = 200, int seconds = 0}) =>
+            app.http.mock.onGet(
+              'https://api.twitch.tv/helix/chat/emotes/set',
+              queryParameters: {'emote_set_id': set},
+              (server) => server.reply(
+                status,
+                reply([
+                  {'id': set, 'name': 'wave$set', 'emote_type': 'globals'},
+                ]),
+                delay: Duration(seconds: seconds),
+              ),
+            );
+        final assets = await app.openAssets();
+        void connect() => assets
+            .userEmotesFuture(
+              emoteSets: ['1', '2'],
+              headers: const {},
+              onError: _noEmotes,
+            )
+            .ignore();
+
+        answer('1', status: 500);
+        answer('2', seconds: 3);
+        connect();
+        await tester.pumpSeconds(1);
+        answer('1');
+        answer('2');
+        connect();
+        await tester.pumpSeconds(5);
+
+        expect(assets.userEmoteToObject.keys, ['wave1', 'wave2']);
+      });
+    },
+  );
+
+  testWidgets('a shared chat that ends before Twitch says who shares it brings '
+      'no emotes', (tester) async {
+    await withApp(tester, (app) async {
+      offer(app.http, {
+        'bttv channel': ['birchWave'],
+      }, channelId: _channelIds['Birch']!);
+      final chat = app.openChat(login: 'maple', name: 'Maple');
+      final server = app.sockets.chat;
+      await tester.pumpUntil(
+        () => server.received.contains('JOIN #maple'),
+        waitingFor: 'the app to join',
+      );
+      await tester.pumpSeconds(1);
+      answerSharedChat(app.http, [..._channelIds.values], seconds: 2);
+
+      for (final tags in [
+        {'source-room-id': _channelIds['Birch']!},
+        const <String, String>{},
+      ]) {
+        server.send('${chatLine('hi', channel: 'maple', tags: tags)}\r\n');
+        await tester.pumpUntilCaughtUp(server.latest);
+        await tester.pumpSeconds(0.5);
+      }
+      await tester.pumpSeconds(4);
+
+      expect(chat.assetsStore.emoteToObject, isEmpty);
+    });
+  });
 }
 
 List<Emote> _noEmotes(Object _) => [];
