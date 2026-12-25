@@ -44,16 +44,39 @@ class SevenTVEventUpdatedEmote {
       _$SevenTVEventUpdatedEmoteFromJson(json);
 }
 
+/// An emote that goes by another name in this channel now.
+class SevenTVEventRename {
+  final String from;
+  final String to;
+
+  const SevenTVEventRename({required this.from, required this.to});
+}
+
+/// The renames in the `updated` list of an emote set. It also holds other
+/// changes, like a new name for the set itself.
+List<SevenTVEventRename> _renamesFromJson(List<dynamic>? changes) => [
+  for (final change in changes ?? const [])
+    if (change case {
+      'key': 'emotes',
+      'old_value': {'name': final String from},
+      'value': {'name': final String to},
+    } when from != to)
+      SevenTVEventRename(from: from, to: to),
+];
+
 @JsonSerializable(createToJson: false)
 class SevenTVEventEmoteSetBody {
   final Owner7TV actor;
   final List<SevenTVEventUpdatedEmote>? pushed;
   final List<SevenTVEventUpdatedEmote>? pulled;
+  @JsonKey(name: 'updated', fromJson: _renamesFromJson)
+  final List<SevenTVEventRename> renamed;
 
   const SevenTVEventEmoteSetBody({
     required this.actor,
     this.pushed,
     this.pulled,
+    this.renamed = const [],
   });
 
   factory SevenTVEventEmoteSetBody.fromJson(Map<String, dynamic> json) =>
