@@ -1,0 +1,30 @@
+[
+  {
+    "name": "disconnecting a chat out of sight changes nothing on the screen",
+    "given": "Two chats are connected, and the first is shown.",
+    "when": ["The user disconnects the second chat."],
+    "then": "The second chat hangs up, but its tab still looks connected.",
+    "bug": "The tab bar isn't told. The tab should dim and the choice to merge chats should go away at once, not when something else changes."
+  },
+  {
+    "name": "signing out leaves your own emotes in an open chat",
+    "given": "Willow is signed in and has the subscriber emote rowanHi.",
+    "when": ["Willow opens a chat and her emotes load.", "She signs out, and chat joins again as a guest."],
+    "then": "rowanHi is still offered as one of the user's own emotes.",
+    "bug": "Her own emotes should go when she signs out, since a guest can't send any of them."
+  },
+  {
+    "name": "one unreadable recent emote loses all of them",
+    "given": "Two recent emotes are saved. The second is from a service this version of the app doesn't know.",
+    "when": ["A chat opens.", "The user leaves it."],
+    "then": "There are no recent emotes, and leaving ends in an error.",
+    "bug": "Only the unreadable one should be skipped. None load and nothing new is saved. The error stops the cleaning up halfway, so the screen stays awake and other open chats stay connected."
+  },
+  {
+    "name": "leaving a chat in the moment it opens ends in an error",
+    "given": "The app has just started.",
+    "when": ["A chat opens.", "The user leaves before the saved recent emotes are read."],
+    "then": "Leaving ends in an error.",
+    "bug": "Leaving should always work. The error stops the cleaning up halfway, so the screen stays awake."
+  }
+]
