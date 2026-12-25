@@ -57,6 +57,15 @@ final _regexMention = RegExp(r'^@([\p{L}\p{N}_]+)', unicode: true);
 /// The start of an address that says how to open it, like `https://`.
 final _regexScheme = RegExp('[A-Za-z][A-Za-z0-9+.-]*://');
 
+final _regexWebScheme = RegExp('https?://', caseSensitive: false);
+
+/// What ends the name of a site, so an address after it is only part of it.
+final _regexPathStart = RegExp('[/?#]');
+
+/// The rest of the name in an email address, like `+chat@` in
+/// `willow.tree+chat@example.com`.
+final _regexEmailRest = RegExp('[A-Za-z0-9._%+-]*@');
+
 /// The letters of an address right before the part [regexLink] matched, which
 /// has only English ones.
 final _regexAddressStart = RegExp(r'[\p{Script=Latin}0-9.-]*$', unicode: true);
@@ -75,13 +84,22 @@ Uri? _addressIn(String word) {
   final link = regexLink.firstMatch(word);
   if (link == null) return null;
 
+  // Somebody may forget the space in front, like in `wow.https://example.com`.
+  final web = _regexWebScheme.firstMatch(word);
+  if (web != null && !word.substring(0, web.start).contains(_regexPathStart)) {
+    return Uri.tryParse(_withoutPunctuation(word.substring(web.start)));
+  }
+
   final before = word.substring(0, link.start);
   final scheme = _regexScheme.firstMatch(before);
   if (scheme != null) {
     return Uri.tryParse(_withoutPunctuation(word.substring(scheme.start)));
   }
 
-  if (before.endsWith('@')) return null;
+  // An email address, where the match is either side of the `@`.
+  if (before.endsWith('@') || word.startsWith(_regexEmailRest, link.end)) {
+    return null;
+  }
   // The match leaves out a query right after the name, like `example.com?a=1`.
   final hasQuery = word.startsWith(RegExp('[?#]'), link.end);
   final address = _withoutPunctuation(
