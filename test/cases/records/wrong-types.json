@@ -91,7 +91,8 @@
     "then": {
       "readable": false
     },
-    "note": "So the screen shows an error rather than the other streams."
+    "note": "So the screen shows an error rather than the other streams.",
+    "bug": "One stream the app can't read replaces the whole page with an error. It should leave out that one and show the rest."
   },
   {
     "name": "a list that is not a list cannot be read",

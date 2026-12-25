@@ -65,7 +65,7 @@ Times are to the nearest tenth of a second. When something falls on the same ten
   - `allow automatic picture in picture`, `forbid automatic picture in picture`: whether the phone may open the small window by itself when the viewer goes to another app
   - `window button`: make the button in Android's small window `play` or `pause`
 - Four things are asked too but aren't listed: how far behind live the player is, the live setup, the lock screen's text, and the channel's picture. `shows` has them where they matter. Checks of the channel are in `checks`.
-- `checks`: when the app asks Twitch whether the channel is live. When the answer is no, it asks again 2 seconds later before it believes it. Refreshing, and every time the app loads the stream afresh, checks it too, unless the last check was less than 5 seconds ago.
+- `checks`: when the app asks Twitch whether the channel is live. When the answer is no, it asks again 2 seconds later before it believes it. A refresh checks too, also one the app does by itself, unless the last check started less than 5 seconds ago. Every other check is made no matter how recent the last one was.
 - `shows`: what the viewer sees at a time, in the table below.
 - `vibrations`, `reports`: vibrations and crash reports, over the whole case. The app also reports every request to Twitch that fails, which `reports` leaves out.
 - `stillWaiting`: how long each wait still running right after `leave` was set for, in seconds. Left out, there must be none. What is listed is Twitch being slow, or the 2 seconds before it is asked again whether a channel ended. At the end of the case nothing may be left.

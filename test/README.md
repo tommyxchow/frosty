@@ -47,7 +47,7 @@ Each case becomes a test with the same name, and a failure starts with the file 
 - Swift Testing: `@Test(arguments: try load("chat/names")) func names(_ c: Case) { #expect(readableName(c.given) == c.then.shown) }`
 - Kotlin with JUnit 5: `@TestFactory fun names() = load("chat/names").map { dynamicTest(it.name) { assertEquals(it.then.shown, readableName(it.given)) } }`
 
-`given` and `then` have the same shape through a whole file, so each file needs one small type. Treat `bug` cases as a choice: copy today's behavior or fix it.
+`given` and `then` keep the same fields through a file, so each file needs one small type. A few fields hold different kinds of values and need a type that takes any JSON: `result` and `everyFailure` in `api/`, `history` in `chat/connecting`, and `fontSize` in `sign-in/settings-reading`, where one save is broken on purpose. Treat `bug` cases as a choice: copy today's behavior or fix it.
 
 ## Helpers
 
