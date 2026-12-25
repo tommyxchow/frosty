@@ -1,0 +1,98 @@
+[
+  {
+    "name": "the qualities are read from Twitch's menu, which closes again",
+    "given": {},
+    "then": {
+      "page": { "settings menu open": false, "settings menu opened": 1, "quality": "Auto" },
+      "app": { "qualities": ["Auto", "1080p60 (Source)", "720p60", "480p"] }
+    }
+  },
+  {
+    "name": "odd spacing in the menu is tidied",
+    "given": { "page": { "qualities": [" Auto ", "1080p60\n      (Source)"] } },
+    "then": { "app": { "qualities": ["Auto", "1080p60 (Source)"] } }
+  },
+  {
+    "name": "picking a quality changes the video",
+    "given": {},
+    "when": [{ "person picks quality": "480p" }],
+    "then": {
+      "page": { "quality": "480p", "settings menu open": false },
+      "app": { "quality": "480p" }
+    }
+  },
+  {
+    "name": "always starting on the best quality changes the video by itself",
+    "given": { "settings": { "defaultToHighestQuality": true } },
+    "then": {
+      "page": { "quality": "1080p60 (Source)", "settings menu open": false },
+      "app": { "quality": "1080p60 (Source)" }
+    }
+  },
+  {
+    "name": "starting on the best quality with nothing but auto changes nothing",
+    "given": {
+      "settings": { "defaultToHighestQuality": true },
+      "page": { "qualities": ["Auto"] }
+    },
+    "then": {
+      "page": { "quality": "Auto", "settings menu open": false },
+      "app": { "quality": "Auto" }
+    }
+  },
+  {
+    "name": "a player without a settings button is given up on after ten seconds",
+    "given": { "page": { "menu": false } },
+    "when": [{ "after": 10 }],
+    "then": { "timers left on the page": 0, "app": { "qualities": [], "quality": "Auto" } }
+  },
+  {
+    "name": "a menu without a quality entry is closed after ten seconds",
+    "given": { "page": { "qualities": null } },
+    "when": [{ "after": 10 }],
+    "then": {
+      "page": { "settings menu open": false },
+      "timers left on the page": 0,
+      "app": { "qualities": [] }
+    }
+  },
+  {
+    "name": "picking a quality while latency is being read waits its turn, and both work",
+    "given": { "settings": { "showLatency": true } },
+    "when": [{ "after": 3 }, { "person picks quality": "720p60" }],
+    "then": {
+      "page": { "quality": "720p60", "settings menu open": false, "stats on": false },
+      "app": { "quality": "720p60", "latency": "5s" }
+    }
+  },
+  {
+    "name": "requests for the menu wait for each other on a page that hangs",
+    "given": { "page": { "menu": false } },
+    "when": [
+      { "person": "opens the quality menu" },
+      { "person": "opens the quality menu" },
+      { "person": "opens the quality menu" }
+    ],
+    "then": { "timers left on the page": 2 },
+    "note": "One timer is the first request giving up in ten seconds. The other waits for a content warning."
+  },
+  {
+    "name": "tidying the page after ten minutes leaves a request that is still waiting alone",
+    "given": {},
+    "when": [
+      { "after": 595 },
+      { "on the page": { "menu disappears": null } },
+      { "person": "opens the quality menu" },
+      { "after": 6 },
+      { "person": "opens the quality menu" }
+    ],
+    "then": { "timers left on the page": 1 },
+    "note": "The second request waits behind the first. Forgetting the first would let both click through Twitch's menu at once."
+  },
+  {
+    "name": "picking a quality still works after the page was tidied",
+    "given": {},
+    "when": [{ "after": 601 }, { "person picks quality": "480p" }],
+    "then": { "page": { "quality": "480p", "settings menu open": false } }
+  }
+]

@@ -1,0 +1,106 @@
+[
+  {
+    "name": "a video that is already playing is reported at once",
+    "given": {},
+    "then": {
+      "page says": ["0.0 playing", "0.0 qualities: [\"Auto\",\"1080p60 (Source)\",\"720p60\",\"480p\"]"],
+      "app": { "loading": false, "paused": false }
+    }
+  },
+  {
+    "name": "a video that loads paused is started, and reported once",
+    "given": { "page": { "video": "paused", "menu": false } },
+    "then": { "page": { "playing": true }, "page says": ["0.0 playing"], "app": { "loading": false } }
+  },
+  {
+    "name": "a video that won't start without a tap stays loading and breaks nothing",
+    "given": { "page": { "video": "blocked", "menu": false } },
+    "then": { "page": { "playing": false }, "page says": [], "app": { "loading": true } }
+  },
+  {
+    "name": "a video that starts muted is given its sound",
+    "given": { "page": { "muted": true } },
+    "then": { "page": { "muted": false, "volume": 1 } }
+  },
+  {
+    "name": "a muted video that has to be started is given its sound too",
+    "given": { "page": { "muted": true, "video": "paused" } },
+    "then": { "page": { "playing": true, "muted": false, "volume": 1 } }
+  },
+  {
+    "name": "captions are off from the start",
+    "given": { "page": { "captions": true } },
+    "then": { "page": { "captions": false } }
+  },
+  {
+    "name": "captions that come on are off again after a pause",
+    "given": { "page": { "captions": true } },
+    "when": [{ "on the page": { "captions turn on": null } }, { "on the page": { "video pauses": null } }],
+    "then": { "page": { "captions": false } }
+  },
+  {
+    "name": "captions that come on while paused are off again when it plays",
+    "given": { "page": { "captions": true } },
+    "when": [
+      { "on the page": { "video pauses": null } },
+      { "on the page": { "captions turn on": null } },
+      { "on the page": { "video plays": null } }
+    ],
+    "then": { "page": { "captions": false } }
+  },
+  {
+    "name": "a video muted with Twitch's button has sound again after a pause",
+    "given": { "settings": { "showOverlay": false } },
+    "when": [
+      { "on the page": { "person mutes": null } },
+      { "on the page": { "video pauses": null } },
+      { "on the page": { "video plays": null } }
+    ],
+    "then": { "page": { "muted": false, "volume": 1 } },
+    "bug": "The person muted it, so it should stay muted. The sound is only meant to be turned on when the page starts out muted."
+  },
+  {
+    "name": "a video that appears later is found",
+    "given": { "page": { "video": "missing", "menu": false } },
+    "when": [{ "after": 9.5 }, { "on the page": { "video appears": "paused" } }],
+    "then": { "page": { "playing": true }, "page says": ["9.5 playing"], "app": { "loading": false } }
+  },
+  {
+    "name": "a video that takes more than ten seconds to appear is never noticed",
+    "given": { "page": { "video": "missing", "menu": false } },
+    "when": [{ "after": 10 }, { "on the page": { "video appears": "playing" } }, { "after": 60 }],
+    "then": {
+      "page": { "playing": true, "warnings": ["Video element not found within timeout"] },
+      "page says": [],
+      "app": { "loading": true, "paused": true }
+    },
+    "bug": "The video plays, but Frosty shows it as loading until the person refreshes. It should keep looking."
+  },
+  {
+    "name": "making the same page ready twice does not report everything twice",
+    "given": { "page": { "menu": false } },
+    "when": [
+      { "page starts loading": null },
+      { "page finishes loading": null },
+      { "on the page": { "video pauses": null } }
+    ],
+    "then": { "page says": ["0.0 playing", "0.0 playing", "0.0 paused"] }
+  },
+  {
+    "name": "a content warning is accepted for the person",
+    "given": { "page": { "warning": true } },
+    "then": { "page": { "content warning": false } }
+  },
+  {
+    "name": "a content warning that comes up within ten seconds is accepted too",
+    "given": {},
+    "when": [{ "after": 9.5 }, { "on the page": { "warning appears": null } }],
+    "then": { "page": { "content warning": false } }
+  },
+  {
+    "name": "a content warning that comes up later is left for the person",
+    "given": {},
+    "when": [{ "after": 10 }, { "on the page": { "warning appears": null } }],
+    "then": { "page": { "content warning": true } }
+  }
+]
