@@ -240,6 +240,29 @@ void main() {
     });
   });
 
+  testWidgets('the original is downloaded again once its card has a new '
+      'picture', (tester) async {
+    await withImages(tester, (app, images) async {
+      await images.alreadyShown('https://example.com/1001.jpg');
+      for (final card in ['card-1001-9am', 'card-1001-3pm']) {
+        await images.alreadyShown(
+          'https://example.com/1001-130x73.jpg',
+          cacheKey: card,
+        );
+        await _open(tester, app, images, url: _streamUrl, cacheKey: card);
+        await tester.tap(find.text('View original'));
+        await tester.pump();
+        await images.waitFor(1);
+        await tester.tap(find.byIcon(Icons.close));
+        await tester.pumpAndSettle();
+      }
+      expect(images.downloads, [
+        'https://example.com/1001.jpg',
+        'https://example.com/1001.jpg',
+      ]);
+    });
+  });
+
   testWidgets('an emote has only one size, so there is no original to view', (
     tester,
   ) async {

@@ -71,9 +71,13 @@ class _FrostyPhotoViewDialogState extends State<FrostyPhotoViewDialog>
         _isFullResolution = false;
         _currentCacheKey = widget.cacheKey;
       } else {
-        // Load full resolution and clear cache key to force fresh fetch
+        // The address is the same for as long as the stream runs, so without a
+        // key of its own the picture from hours ago would come up again.
         _isFullResolution = true;
-        _currentCacheKey = null;
+        _currentCacheKey = switch (widget.cacheKey) {
+          final key? => '$key-original',
+          null => null,
+        };
       }
     });
   }
