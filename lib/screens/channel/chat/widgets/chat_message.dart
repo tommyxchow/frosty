@@ -235,8 +235,6 @@ class ChatMessage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final defaultTextStyle = DefaultTextStyle.of(context).style;
-    final messageHeaderIconSize =
-        defaultBadgeSize * chatStore.settings.badgeScale;
     final messageHeaderTextColor = defaultTextStyle.color?.withValues(
       alpha: 0.5,
     );
@@ -258,9 +256,10 @@ class ChatMessage extends StatelessWidget {
         overrideCurrentChannelId,
         inputChatStore,
         defaultTextStyle,
-        messageHeaderIconSize,
       ),
       builder: (context) {
+        final messageHeaderIconSize =
+            defaultBadgeSize * chatStore.settings.badgeScale;
         Color? highlightColor;
         final Widget renderMessage;
 

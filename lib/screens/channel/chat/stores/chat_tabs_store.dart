@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:collection';
 import 'dart:math';
 
 import 'package:collection/collection.dart';
@@ -323,8 +324,14 @@ abstract class ChatTabsStoreBase with Store {
   /// When scrolled up, returns a frozen snapshot.
   @computed
   List<MergedMessage> get mergedMessages {
-    if (!_mergedAutoScroll && _mergedSnapshot != null) {
-      return _mergedSnapshot!.messages;
+    final snapshot = _mergedSnapshot;
+    if (!_mergedAutoScroll && snapshot != null) {
+      // A chat gets a new list when a moderator removes something. A new view
+      // of the same messages shows that, and costs nothing.
+      for (final store in snapshot.counts.keys) {
+        store.messages;
+      }
+      return UnmodifiableListView(snapshot.messages);
     }
     return _mergedRenderedMessages;
   }

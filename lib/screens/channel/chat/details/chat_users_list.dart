@@ -35,8 +35,13 @@ class _ChattersListState extends State<ChattersList> {
   late int _chatterCount;
   late final ReactionDisposer _disposeFilter;
 
+  /// The name that takes the most room, so its row is tall enough for all.
+  /// Kept, since the list is built on every frame while the keyboard opens.
+  String? _widestName;
+
   void _updateNames() {
     _names = widget.chatDetailsStore.filteredUsers.toList();
+    _widestName = null;
     _chatterCount = widget.chatDetailsStore.chatUsers.length;
   }
 
@@ -48,6 +53,23 @@ class _ChattersListState extends State<ChattersList> {
       (_) => widget.chatDetailsStore.filterText,
       (_) => setState(_updateNames),
     );
+  }
+
+  String _findWidestName(BuildContext context) {
+    final style = DefaultTextStyle.of(context).style;
+    final widths = <int, double>{};
+    double widthOf(int letter) => widths[letter] ??= TextPainter.computeWidth(
+      text: TextSpan(text: String.fromCharCode(letter), style: style),
+      textDirection: Directionality.of(context),
+    );
+
+    var widest = '';
+    var most = 0.0;
+    for (final name in _names) {
+      final width = name.codeUnits.fold(0.0, (sum, c) => sum + widthOf(c));
+      if (width > most) (widest, most) = (name, width);
+    }
+    return widest;
   }
 
   Widget _buildName(String login) => InkWell(
@@ -172,7 +194,9 @@ class _ChattersListState extends State<ChattersList> {
                                 // One height for every row, so going far down
                                 // doesn't lay out all the names in between.
                                 sliver: SliverPrototypeExtentList.builder(
-                                  prototypeItem: _buildName(''),
+                                  prototypeItem: _buildName(
+                                    _widestName ??= _findWidestName(context),
+                                  ),
                                   itemBuilder: (context, index) =>
                                       _buildName(_names[index]),
                                   itemCount: _names.length,

@@ -239,9 +239,10 @@ void main() async {
   );
 }
 
-// Navigator key for sleep timer. Allows navigation popping without context.
+/// How long settings that keep changing wait for the next save.
 const _timeBetweenSaves = Duration(milliseconds: 500);
 
+// Navigator key for sleep timer. Allows navigation popping without context.
 final navigatorKey = GlobalKey<NavigatorState>();
 
 /// First parts of a Twitch address that are a page of its own and not a channel.
