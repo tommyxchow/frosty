@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:collection';
 import 'dart:convert';
 import 'dart:io' show HttpClient;
 import 'dart:math' show min;
@@ -267,10 +268,10 @@ abstract class ChatStoreBase with Store {
 
   /// Pending delayed IRC payloads waiting to be rendered. They outlive the
   /// connection they came from, since the video has yet to catch up with them.
-  final _pendingChatCallbacks = <_DelayedCallback>[];
+  final _pendingChatCallbacks = Queue<_DelayedCallback>();
 
   /// Pending delayed 7TV payloads waiting to be rendered.
-  final _pendingSevenTVCallbacks = <_DelayedCallback>[];
+  final _pendingSevenTVCallbacks = Queue<_DelayedCallback>();
 
   /// The set of message IDs that have been revealed by the user (for deleted messages).
   final revealedMessageIds = ObservableSet<String>();
@@ -632,12 +633,10 @@ abstract class ChatStoreBase with Store {
   }
 
   void _enqueueDelayedCallback(
-    List<_DelayedCallback> queue,
+    Queue<_DelayedCallback> queue,
     void Function() callback,
   ) {
-    queue.add(
-      _DelayedCallback(releaseAt: now().add(_chatDelay), callback: callback),
-    );
+    queue.add(_DelayedCallback(receivedAt: now(), callback: callback));
   }
 
   void _flushDueDelayedCallbacks() {
@@ -645,22 +644,12 @@ abstract class ChatStoreBase with Store {
     _flushDueDelayedCallbacksForQueue(_pendingSevenTVCallbacks);
   }
 
-  void _flushDueDelayedCallbacksForQueue(List<_DelayedCallback> queue) {
-    if (queue.isEmpty) return;
-
-    final currentTime = now();
-    final readyCallbacks = <_DelayedCallback>[];
-
-    queue.removeWhere((delayedCallback) {
-      final isReady = !delayedCallback.releaseAt.isAfter(currentTime);
-      if (isReady) {
-        readyCallbacks.add(delayedCallback);
-      }
-      return isReady;
-    });
-
-    for (final delayedCallback in readyCallbacks) {
-      delayedCallback.callback();
+  void _flushDueDelayedCallbacksForQueue(Queue<_DelayedCallback> queue) {
+    // Measured against the delay as it is now, not as it was on arrival, so a
+    // delay that changes meanwhile can't put newer messages before older ones.
+    final latest = now().subtract(_chatDelay);
+    while (queue.isNotEmpty && !queue.first.receivedAt.isAfter(latest)) {
+      queue.removeFirst().callback();
     }
   }
 
@@ -669,7 +658,7 @@ abstract class ChatStoreBase with Store {
     _flushPendingDelayedCallbacksForQueue(_pendingSevenTVCallbacks);
   }
 
-  void _flushPendingDelayedCallbacksForQueue(List<_DelayedCallback> queue) {
+  void _flushPendingDelayedCallbacksForQueue(Queue<_DelayedCallback> queue) {
     if (queue.isEmpty) return;
 
     final pendingCallbacks = List<_DelayedCallback>.from(queue);
@@ -1841,8 +1830,8 @@ abstract class ChatStoreBase with Store {
 }
 
 class _DelayedCallback {
-  _DelayedCallback({required this.releaseAt, required this.callback});
+  _DelayedCallback({required this.receivedAt, required this.callback});
 
-  final DateTime releaseAt;
+  final DateTime receivedAt;
   final void Function() callback;
 }
