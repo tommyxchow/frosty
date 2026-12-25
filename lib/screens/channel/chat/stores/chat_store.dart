@@ -1102,34 +1102,25 @@ abstract class ChatStoreBase with Store {
       final body = event.d.body;
       if (event.d.type != 'emote_set.update' || body == null) return;
 
-      if (body.pushed != null) {
-        final pushedEmote = body.pushed?.first.value;
+      final actor = getReadableName(
+        body.actor.displayName,
+        body.actor.username,
+      );
+      void say(String what) =>
+          messageBuffer.add(IRCMessage.createNotice(message: '$actor $what'));
 
-        if (pushedEmote == null) return;
-
-        final emote = Emote.from7TV(pushedEmote, EmoteType.sevenTVChannel);
-
+      // Removed ones go first, so one can make way for another with its name.
+      for (final pulled in body.pulled ?? const <SevenTVEventUpdatedEmote>[]) {
+        final emote = pulled.oldValue;
+        if (emote == null) continue;
+        assetsStore.removeChannelEmote(emote.name);
+        say('removed 7TV emote "${emote.name}" from chat');
+      }
+      for (final pushed in body.pushed ?? const <SevenTVEventUpdatedEmote>[]) {
+        if (pushed.value == null) continue;
+        final emote = Emote.from7TV(pushed.value!, EmoteType.sevenTVChannel);
         assetsStore.addChannelEmote(emote);
-
-        messageBuffer.add(
-          IRCMessage.createNotice(
-            message:
-                '${getReadableName(body.actor.displayName, body.actor.username)} added 7TV emote "${emote.name}" to chat',
-          ),
-        );
-      } else if (body.pulled != null) {
-        final pulledEmote = body.pulled?.first.oldValue;
-
-        if (pulledEmote == null) return;
-
-        assetsStore.removeChannelEmote(pulledEmote.name);
-
-        messageBuffer.add(
-          IRCMessage.createNotice(
-            message:
-                '${getReadableName(body.actor.displayName, body.actor.username)} removed 7TV emote "${pulledEmote.name}" from chat',
-          ),
-        );
+        say('added 7TV emote "${emote.name}" to chat');
       }
     }
 
