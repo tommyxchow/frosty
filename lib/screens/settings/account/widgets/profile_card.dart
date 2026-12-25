@@ -67,15 +67,17 @@ class ProfileCard extends StatelessWidget {
                             actions: hasToken
                                 ? [
                                     TextButton(
-                                      onPressed:
-                                          Navigator.of(dialogContext).pop,
+                                      onPressed: Navigator.of(
+                                        dialogContext,
+                                      ).pop,
                                       child: const Text('OK'),
                                     ),
                                   ]
                                 : [
                                     TextButton(
-                                      onPressed:
-                                          Navigator.of(dialogContext).pop,
+                                      onPressed: Navigator.of(
+                                        dialogContext,
+                                      ).pop,
                                       child: const Text('Cancel'),
                                     ),
                                     FilledButton(
