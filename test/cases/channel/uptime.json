@@ -1,0 +1,33 @@
+[
+  {
+    "name": "a stream that just started",
+    "given": { "started": "2026-01-01T12:00:00Z", "now": "2026-01-01T12:00:00Z" },
+    "then": { "shown": "0:00:00" }
+  },
+  {
+    "name": "minutes and seconds always have two digits, hours only when needed",
+    "given": { "started": "2026-01-01T12:00:00Z", "now": "2026-01-01T15:04:05Z" },
+    "then": { "shown": "3:04:05" }
+  },
+  {
+    "name": "a second counts only once it is over",
+    "given": { "started": "2026-01-01T12:00:00Z", "now": "2026-01-01T12:59:59.999Z" },
+    "then": { "shown": "0:59:59" }
+  },
+  {
+    "name": "a stream longer than a day keeps counting hours",
+    "given": { "started": "2026-01-01T12:00:00Z", "now": "2026-01-05T14:30:00Z" },
+    "then": { "shown": "98:30:00" }
+  },
+  {
+    "name": "a stream that started before midnight",
+    "given": { "started": "2025-12-31T23:59:30Z", "now": "2026-01-01T00:01:00Z" },
+    "then": { "shown": "0:01:30" }
+  },
+  {
+    "name": "a phone whose clock is behind shows a time below zero",
+    "given": { "started": "2026-01-01T12:00:05Z", "now": "2026-01-01T12:00:00Z" },
+    "then": { "shown": "-0:00:05" },
+    "bug": "It should show 0:00:00. A phone's clock is often a few seconds off, so this shows on a stream that just went live."
+  }
+]

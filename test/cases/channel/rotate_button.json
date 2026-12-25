@@ -1,0 +1,30 @@
+[
+  {
+    "name": "upright, held upright: turns sideways, either way round",
+    "given": { "screen": "upright", "heldAs": "PortraitUp" },
+    "then": { "allows": [["landscapeLeft", "landscapeRight"]] }
+  },
+  {
+    "name": "upright, already tilted left: turns to that side",
+    "given": { "screen": "upright", "heldAs": "LandscapeLeft" },
+    "then": { "allows": [["landscapeLeft"]] },
+    "note": "On an iPhone the two sides are named the other way round, so it asks for landscapeRight there."
+  },
+  {
+    "name": "upright, already tilted right: turns to that side",
+    "given": { "screen": "upright", "heldAs": "LandscapeRight" },
+    "then": { "allows": [["landscapeRight"]] },
+    "note": "On an iPhone it asks for landscapeLeft."
+  },
+  {
+    "name": "upright, lying flat: turns sideways, either way round",
+    "given": { "screen": "upright", "heldAs": "Unknown" },
+    "then": { "allows": [["landscapeLeft", "landscapeRight"]] }
+  },
+  {
+    "name": "sideways: turns upright, then follows the phone again",
+    "given": { "screen": "sideways", "heldAs": "LandscapeLeft" },
+    "then": { "allows": [["portraitUp"], []] },
+    "note": "An empty list allows any side."
+  }
+]
