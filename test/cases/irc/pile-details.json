@@ -114,7 +114,7 @@
     }
   },
   {
-    "name": "tapping a zero width emote beside a word names it and ends in a bare \"with\"",
+    "name": "tapping a zero width emote beside a word only names it",
     "given": {
       "message": "hi mask",
       "emotes": [
@@ -146,10 +146,9 @@
     },
     "then": {
       "title": "mask (BetterTTV global emote)",
-      "about": "with ",
+      "about": null,
       "copiedName": "mask",
       "copiedImage": "https://example.com/mask.webp"
-    },
-    "bug": "Nothing is on top of it, so the second line should not be there."
+    }
   }
 ]

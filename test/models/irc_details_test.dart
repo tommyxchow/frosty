@@ -228,13 +228,17 @@ void main() {
         ],
       );
       // An emoji is text too, so it can also be the picture of the sheet.
-      expect(_sheetText(tester).reversed.take(5).toList().reversed, [
+      final expected = [
         c.then['title'],
-        c.then['about'],
+        ?c.then['about'],
         _copyName,
         _copyUrl,
         _open,
-      ]);
+      ];
+      expect(
+        _sheetText(tester).reversed.take(expected.length).toList().reversed,
+        expected,
+      );
       await _tapRow(tester, _copyName);
       expect(app.phone.system.clipboard, c.then['copiedName']);
 

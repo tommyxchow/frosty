@@ -678,7 +678,8 @@ class IRCMessage {
     ];
 
     // Create the message for the tooltip
-    final message = emoteStack.reversed.map((emote) => emote.name);
+    final names = emoteStack.reversed.map((emote) => emote.name);
+    final namesOnTop = nextWordIsEmoji ? names : names.skip(1);
     final emoji = words[index];
 
     localSpan.add(
@@ -702,9 +703,9 @@ class IRCMessage {
             title: nextWordIsEmoji
                 ? emoji
                 : '${emoteStack.last.name} (${emoteStack.last.type})',
-            subtitle: Text(
-              'with ${nextWordIsEmoji ? message.join(' + ') : message.skip(1).join(' + ')}',
-            ),
+            subtitle: namesOnTop.isEmpty
+                ? null
+                : Text('with ${namesOnTop.join(' + ')}'),
             launchExternal: launchExternal,
           ),
           child: Stack(
@@ -981,7 +982,7 @@ class IRCMessage {
     required Widget leading,
     required String url,
     required String title,
-    required Widget subtitle,
+    required Widget? subtitle,
     required bool launchExternal,
     bool showCopyName = true,
   }) {
