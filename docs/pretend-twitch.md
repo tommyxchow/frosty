@@ -55,7 +55,7 @@ bun pretend-twitch/walks.ts read-chat        # or no name, for all of them
 `10.0.2.2` is how an emulator finds the computer it runs on. To look around by hand, start only the server with `bun pretend-twitch/server.ts` and open the app. In a second window you can tell it to misbehave:
 
 ```bash
-curl localhost:4000/pretend -d '{"do": "drop chat", "seconds": 20}'
+curl localhost:4001/pretend -d '{"do": "drop chat", "seconds": 20}'
 ```
 
 It also knows `lose a message`, `say`, `be slow`, `fail`, `expire sign-ins`, `wait for chat` and `reset`. They are in `orders` in `server.ts`.

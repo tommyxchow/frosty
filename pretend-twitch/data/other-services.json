@@ -28,6 +28,13 @@
           "imageType": "webp",
           "animated": false,
           "userId": "5b0000000000000000001001"
+        },
+        {
+          "id": "5b0000000000000000000103",
+          "code": "leafSpin",
+          "imageType": "gif",
+          "animated": true,
+          "userId": "5b0000000000000000001001"
         }
       ],
       "sharedEmotes": []
