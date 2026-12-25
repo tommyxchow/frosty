@@ -65,9 +65,7 @@ dependencies:
     device_info_plus: ^12.3.0
     wakelock_plus: ^1.1.2
     simple_icons: ^16.23.0
-    simple_pip_mode:
-        git:
-            url: https://github.com/tommyxchow/simple_pip_mode_flutter
+    simple_pip_mode: ^2.0.0
     firebase_core: ^5.3.0
     firebase_crashlytics: ^6.2.0
     firebase_performance: ^0.12.3
@@ -81,12 +79,7 @@ dependencies:
     path_provider: ^2.1.5
     dio: ^5.9.0
     app_links: ^7.0.0
-    # Fork pinned for Flutter 3.44 compatibility — upstream 16.0.2 is the latest
-    # pub release and references ExtendSelectionByPageIntent, removed in 3.44.
-    extended_text_field:
-        git:
-            url: https://github.com/tommyxchow/extended_text_field.git
-            ref: 76305e9b115f0b41dc0d23e7a4f651df454fea89
+    extended_text_field: ^17.0.0
     native_device_orientation: ^2.1.0
     better_native_video_player:
         git:
