@@ -296,7 +296,7 @@
     }
   },
   {
-    "name": "an emoji is drawn larger than the text",
+    "name": "an emoji is a piece of its own",
     "given": {
       "line": "@display-name=Rowan;id=m1 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :😀 hi",
       "emotes": []
@@ -316,7 +316,8 @@
           "text": " hi"
         }
       ]
-    }
+    },
+    "note": "It is drawn a little larger than the text."
   },
   {
     "name": "an emoji after a word has two spaces before it",
@@ -414,6 +415,44 @@
             "https://example.com/treeWave.webp",
             "https://example.com/mask.webp",
             "https://example.com/snow.webp"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "name": "a zero width emote sits on top of an emote only the sender has",
+    "given": {
+      "line": "@display-name=Rowan;id=m1;emotes=501:0-8 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :sproutHug mask",
+      "emotes": [
+        {
+          "name": "treeWave",
+          "image": "https://example.com/treeWave.webp"
+        },
+        {
+          "name": "mask",
+          "image": "https://example.com/mask.webp",
+          "zeroWidth": true
+        },
+        {
+          "name": "snow",
+          "image": "https://example.com/snow.webp",
+          "zeroWidth": true
+        }
+      ]
+    },
+    "then": {
+      "pieces": [
+        {
+          "tappable": "Rowan"
+        },
+        {
+          "text": ": "
+        },
+        {
+          "stack": [
+            "https://static-cdn.jtvnw.net/emoticons/v2/501/default/dark/3.0",
+            "https://example.com/mask.webp"
           ]
         }
       ]
@@ -837,6 +876,24 @@
         }
       ]
     }
+  },
+  {
+    "name": "my own message shows my name alone, even in other letters",
+    "given": {
+      "line": "@display-name=テスト;mod=0 :tmi.twitch.tv USERSTATE #mapletree :Hi",
+      "emotes": []
+    },
+    "then": {
+      "pieces": [
+        {
+          "tappable": "テスト"
+        },
+        {
+          "text": ": Hi"
+        }
+      ]
+    },
+    "note": "The line about me does not say my login, so there is none to show."
   },
   {
     "name": "a message without a display name cannot be shown",

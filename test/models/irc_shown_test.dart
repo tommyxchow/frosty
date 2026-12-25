@@ -102,7 +102,7 @@ class _Stage {
               },
           ],
           'users': {
-            for (final (id, _) in ffz.indexed) '$id': [1001],
+            for (final (id, badge) in ffz.indexed) '$id': [badge['userId']],
           },
         }),
       )
@@ -111,7 +111,7 @@ class _Stage {
         (server) => server.reply(200, [
           if (bttv != null)
             {
-              'providerId': '1001',
+              'providerId': bttv['userId'],
               'badge': {'description': bttv['name'], 'svg': bttv['image']},
             },
         ]),
@@ -126,7 +126,6 @@ class _Stage {
 
   Future<void> draw(
     IRCMessage message, {
-    TextStyle? style,
     bool deleted = false,
     bool openLinksInBrowser = false,
     TimestampType clock = TimestampType.disabled,
@@ -146,7 +145,6 @@ class _Stage {
           builder: (context) {
             spans = message.generateSpan(
               context,
-              style: style,
               assetsStore: assets,
               badgeScale: 1,
               emoteScale: 1,
@@ -197,7 +195,7 @@ class _Stage {
         switch (widget) {
           CachedNetworkImage(:final imageUrl) => {'image': imageUrl},
           SvgPicture(:final SvgNetworkLoader bytesLoader) => {
-            'image': bytesLoader.url,
+            'drawing': bytesLoader.url,
           },
           Text(:final data) => {'emoji': data},
           _ => throw StateError('Unknown picture $widget'),
@@ -333,9 +331,12 @@ void main() {
       await stage.draw(
         IRCMessage.fromString(c.given['line']),
         channels: {
-          for (final MapEntry(key: id, value: name)
+          for (final MapEntry(key: id, value: channel)
               in (c.given['channels'] as Json).entries)
-            id: UserTwitch.fromJson(userJson(id: id, name: name)),
+            id: UserTwitch.fromJson({
+              ...userJson(id: id, name: channel['name']),
+              'profile_image_url': channel['picture'],
+            }),
         },
         openChannel: c.given['openChannel'],
       );
@@ -356,14 +357,22 @@ void main() {
         onTapDeleted: () => opened.add({'message': true}),
       );
 
-      // Opening an address the phone can't open throws where nobody listens.
+      final text = find.textRange.ofSubstring(c.when.single['tap']);
+      expect(text, findsOne);
+
+      // An address the app can't open throws, and in the app nobody hears it.
+      // Any other error is a real failure, like a tap that hits nothing.
+      final errors = <Object?>[];
       await runZonedGuarded(
-        () =>
-            tester.tapOnText(find.textRange.ofSubstring(c.when.single['tap'])),
-        (_, _) {},
+        () => tester.tapOnText(text),
+        (error, _) => errors.add(error),
       );
       await tester.pump(kDoubleTapTimeout);
-      tester.takeException();
+      errors.add(tester.takeException());
+      expect(
+        errors.nonNulls,
+        everyElement(anyOf(isArgumentError, isFormatException)),
+      );
       opened.addAll([
         for (final link in app.phone.links.opened)
           {'link': link.url, 'in': link.inApp ? 'app' : 'browser'},

@@ -61,7 +61,7 @@ void main() {
     final emotes = IRCMessage.fromString(c.given['line']).localEmotes!;
     expect({
       for (final MapEntry(key: word, value: emote) in emotes.entries)
-        word: emote.url,
+        word: {'image': emote.url, 'kind': emote.type.name},
     }, c.then['emotes']);
   });
 

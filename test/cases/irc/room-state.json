@@ -29,8 +29,23 @@
     "name": "one changed mode leaves the others as they were",
     "given": {},
     "when": [
-      "@emote-only=1;slow=30 :tmi.twitch.tv ROOMSTATE #mapletree",
-      "@subs-only=0 :tmi.twitch.tv ROOMSTATE #mapletree"
+      "@emote-only=1;followers-only=10;r9k=1;slow=30;subs-only=1 :tmi.twitch.tv ROOMSTATE #mapletree",
+      "@slow=60 :tmi.twitch.tv ROOMSTATE #mapletree"
+    ],
+    "then": {
+      "emoteOnly": "1",
+      "followersOnly": "10",
+      "uniqueOnly": "1",
+      "slowSeconds": "60",
+      "subscribersOnly": "1"
+    }
+  },
+  {
+    "name": "a change of another mode leaves slow mode as it was",
+    "given": {},
+    "when": [
+      "@slow=30 :tmi.twitch.tv ROOMSTATE #mapletree",
+      "@emote-only=1 :tmi.twitch.tv ROOMSTATE #mapletree"
     ],
     "then": {
       "emoteOnly": "1",

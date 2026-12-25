@@ -349,6 +349,32 @@
     "bug": "A deletion without a target should change nothing."
   },
   {
+    "name": "deleting a message that is there twice marks only the first copy",
+    "given": {
+      "shown": [
+        "@id=m1 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Hi",
+        "@id=m1 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Hi"
+      ],
+      "waiting": []
+    },
+    "when": [
+      "@login=rowan;target-msg-id=m1 :tmi.twitch.tv CLEARMSG #mapletree :Hi"
+    ],
+    "then": {
+      "shown": [
+        {
+          "id": "m1",
+          "state": "deleted"
+        },
+        {
+          "id": "m1",
+          "state": "normal"
+        }
+      ],
+      "waiting": []
+    }
+  },
+  {
     "name": "a ban after a deletion marks the deleted message as banned",
     "given": {
       "shown": [

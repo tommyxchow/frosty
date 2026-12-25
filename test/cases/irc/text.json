@@ -131,6 +131,21 @@
     }
   },
   {
+    "name": "a message that only ends like an action is not one",
+    "given": {
+      "line": "@id=m1 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :waters the tree\u0001"
+    },
+    "then": {
+      "text": "waters the tree\u0001",
+      "words": [
+        "waters",
+        "the",
+        "tree\u0001"
+      ],
+      "action": false
+    }
+  },
+  {
     "name": "an emoji at the start is its own word",
     "given": {
       "line": "@id=m1 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :😀 morning"

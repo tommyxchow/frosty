@@ -246,6 +246,33 @@
     }
   },
   {
+    "name": "a preview keeps the chosen clock",
+    "given": {
+      "line": "@display-name=Rowan;id=m1;tmi-sent-ts=1767279840000 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Hi",
+      "clock": "12 hours",
+      "phoneUses24Hours": true,
+      "showTimesInHistory": false,
+      "preview": true
+    },
+    "then": {
+      "pieces": [
+        {
+          "time": "2026-01-01T15:04:00Z",
+          "clock": "12 hours"
+        },
+        {
+          "text": " "
+        },
+        {
+          "tappable": "Rowan"
+        },
+        {
+          "text": ": Hi"
+        }
+      ]
+    }
+  },
+  {
     "name": "a preview always shows a time",
     "given": {
       "line": "@display-name=Rowan;id=m1;tmi-sent-ts=1767279840000 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Hi",

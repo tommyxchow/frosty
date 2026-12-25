@@ -15,7 +15,10 @@
     },
     "then": {
       "emotes": {
-        "treeWave": "https://static-cdn.jtvnw.net/emoticons/v2/501/default/dark/3.0"
+        "treeWave": {
+          "image": "https://static-cdn.jtvnw.net/emoticons/v2/501/default/dark/3.0",
+          "kind": "twitchSub"
+        }
       }
     }
   },
@@ -26,7 +29,10 @@
     },
     "then": {
       "emotes": {
-        "treeWave": "https://static-cdn.jtvnw.net/emoticons/v2/501/default/dark/3.0"
+        "treeWave": {
+          "image": "https://static-cdn.jtvnw.net/emoticons/v2/501/default/dark/3.0",
+          "kind": "twitchSub"
+        }
       }
     }
   },
@@ -37,7 +43,10 @@
     },
     "then": {
       "emotes": {
-        "treeWave": "https://static-cdn.jtvnw.net/emoticons/v2/501/default/dark/3.0"
+        "treeWave": {
+          "image": "https://static-cdn.jtvnw.net/emoticons/v2/501/default/dark/3.0",
+          "kind": "twitchSub"
+        }
       }
     }
   },
@@ -48,7 +57,10 @@
     },
     "then": {
       "emotes": {
-        "b": "https://static-cdn.jtvnw.net/emoticons/v2/7/default/dark/3.0"
+        "b": {
+          "image": "https://static-cdn.jtvnw.net/emoticons/v2/7/default/dark/3.0",
+          "kind": "twitchSub"
+        }
       }
     }
   },
@@ -59,7 +71,10 @@
     },
     "then": {
       "emotes": {
-        "treeWave": "https://static-cdn.jtvnw.net/emoticons/v2/501/default/dark/3.0"
+        "treeWave": {
+          "image": "https://static-cdn.jtvnw.net/emoticons/v2/501/default/dark/3.0",
+          "kind": "twitchSub"
+        }
       }
     }
   },
@@ -70,8 +85,14 @@
     },
     "then": {
       "emotes": {
-        "treeWave": "https://static-cdn.jtvnw.net/emoticons/v2/501/default/dark/3.0",
-        "leafDance": "https://static-cdn.jtvnw.net/emoticons/v2/502/default/dark/3.0"
+        "treeWave": {
+          "image": "https://static-cdn.jtvnw.net/emoticons/v2/501/default/dark/3.0",
+          "kind": "twitchSub"
+        },
+        "leafDance": {
+          "image": "https://static-cdn.jtvnw.net/emoticons/v2/502/default/dark/3.0",
+          "kind": "twitchSub"
+        }
       }
     }
   },
@@ -82,8 +103,14 @@
     },
     "then": {
       "emotes": {
-        "treeWave": "https://static-cdn.jtvnw.net/emoticons/v2/501/default/dark/3.0",
-        "leafDance": "https://static-cdn.jtvnw.net/emoticons/v2/502/default/dark/3.0"
+        "treeWave": {
+          "image": "https://static-cdn.jtvnw.net/emoticons/v2/501/default/dark/3.0",
+          "kind": "twitchSub"
+        },
+        "leafDance": {
+          "image": "https://static-cdn.jtvnw.net/emoticons/v2/502/default/dark/3.0",
+          "kind": "twitchSub"
+        }
       }
     }
   },
@@ -94,7 +121,10 @@
     },
     "then": {
       "emotes": {
-        "treeWave": "https://static-cdn.jtvnw.net/emoticons/v2/emotesv2_abc123/default/dark/3.0"
+        "treeWave": {
+          "image": "https://static-cdn.jtvnw.net/emoticons/v2/emotesv2_abc123/default/dark/3.0",
+          "kind": "twitchSub"
+        }
       }
     }
   },
@@ -105,7 +135,10 @@
     },
     "then": {
       "emotes": {
-        ":)": "https://static-cdn.jtvnw.net/emoticons/v2/1/default/dark/3.0"
+        ":)": {
+          "image": "https://static-cdn.jtvnw.net/emoticons/v2/1/default/dark/3.0",
+          "kind": "twitchSub"
+        }
       }
     }
   },
@@ -116,8 +149,14 @@
     },
     "then": {
       "emotes": {
-        "treeWave": "https://static-cdn.jtvnw.net/emoticons/v2/501/default/dark/3.0",
-        "Wave": "https://static-cdn.jtvnw.net/emoticons/v2/502/default/dark/3.0"
+        "treeWave": {
+          "image": "https://static-cdn.jtvnw.net/emoticons/v2/501/default/dark/3.0",
+          "kind": "twitchSub"
+        },
+        "Wave": {
+          "image": "https://static-cdn.jtvnw.net/emoticons/v2/502/default/dark/3.0",
+          "kind": "twitchSub"
+        }
       }
     }
   },
@@ -128,7 +167,10 @@
     },
     "then": {
       "emotes": {
-        "treeWave": "https://static-cdn.jtvnw.net/emoticons/v2/501/default/dark/3.0"
+        "treeWave": {
+          "image": "https://static-cdn.jtvnw.net/emoticons/v2/501/default/dark/3.0",
+          "kind": "twitchSub"
+        }
       }
     }
   },
@@ -139,7 +181,10 @@
     },
     "then": {
       "emotes": {
-        " treeWav": "https://static-cdn.jtvnw.net/emoticons/v2/501/default/dark/3.0"
+        " treeWav": {
+          "image": "https://static-cdn.jtvnw.net/emoticons/v2/501/default/dark/3.0",
+          "kind": "twitchSub"
+        }
       }
     },
     "bug": "Twitch counts an emoji as one character and the app counts two. The emote should be \"treeWave\". It shows as plain text instead."
@@ -151,7 +196,10 @@
     },
     "then": {
       "emotes": {
-        "treeWave": "https://static-cdn.jtvnw.net/emoticons/v2/501/default/dark/3.0"
+        "treeWave": {
+          "image": "https://static-cdn.jtvnw.net/emoticons/v2/501/default/dark/3.0",
+          "kind": "twitchSub"
+        }
       }
     }
   },
@@ -162,7 +210,10 @@
     },
     "then": {
       "emotes": {
-        "\u0001ACTION ": "https://static-cdn.jtvnw.net/emoticons/v2/501/default/dark/3.0"
+        "\u0001ACTION ": {
+          "image": "https://static-cdn.jtvnw.net/emoticons/v2/501/default/dark/3.0",
+          "kind": "twitchSub"
+        }
       }
     },
     "bug": "Twitch counts from the first word after the /me marker and the app counts the marker too. The emote should be \"treeWave\". It shows as plain text instead."
@@ -174,7 +225,10 @@
     },
     "then": {
       "emotes": {
-        "treeWave": "https://static-cdn.jtvnw.net/emoticons/v2/501/default/dark/3.0"
+        "treeWave": {
+          "image": "https://static-cdn.jtvnw.net/emoticons/v2/501/default/dark/3.0",
+          "kind": "twitchSub"
+        }
       }
     }
   }

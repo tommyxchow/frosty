@@ -40,7 +40,8 @@
           "text": ": Hi"
         }
       ]
-    }
+    },
+    "note": "A picture is a bitmap. A drawing, which only BTTV badges are, is an SVG."
   },
   {
     "name": "a badge the app has no picture for is left out",
@@ -439,7 +440,8 @@
       "ffz": [
         {
           "name": "FFZ Supporter",
-          "image": "https://example.com/supporter.png"
+          "image": "https://example.com/supporter.png",
+          "userId": "1001"
         }
       ]
     },
@@ -487,7 +489,8 @@
       "ffz": [
         {
           "name": "Bot",
-          "image": "https://example.com/bot.png"
+          "image": "https://example.com/bot.png",
+          "userId": "1001"
         }
       ]
     },
@@ -535,7 +538,8 @@
       "ffz": [
         {
           "name": "Bot",
-          "image": "https://example.com/bot.png"
+          "image": "https://example.com/bot.png",
+          "userId": "1001"
         }
       ]
     },
@@ -577,7 +581,8 @@
       "ffz": [
         {
           "name": "Bot",
-          "image": "https://example.com/bot.png"
+          "image": "https://example.com/bot.png",
+          "userId": "1001"
         }
       ],
       "channel": {
@@ -626,7 +631,8 @@
       "ffz": [
         {
           "name": "FFZ Supporter",
-          "image": "https://example.com/supporter.png"
+          "image": "https://example.com/supporter.png",
+          "userId": "1001"
         }
       ]
     },
@@ -674,12 +680,14 @@
       "ffz": [
         {
           "name": "FFZ Supporter",
-          "image": "https://example.com/supporter.png"
+          "image": "https://example.com/supporter.png",
+          "userId": "1001"
         }
       ],
       "bttv": {
         "name": "BetterTTV Developer",
-        "image": "https://example.com/developer.svg"
+        "image": "https://example.com/developer.svg",
+        "userId": "1001"
       }
     },
     "then": {
@@ -697,7 +705,7 @@
           "text": " "
         },
         {
-          "image": "https://example.com/developer.svg"
+          "drawing": "https://example.com/developer.svg"
         },
         {
           "text": " "
@@ -732,12 +740,14 @@
       "ffz": [
         {
           "name": "FFZ Supporter",
-          "image": "https://example.com/supporter.png"
+          "image": "https://example.com/supporter.png",
+          "userId": "1001"
         }
       ],
       "bttv": {
         "name": "BetterTTV Developer",
-        "image": "https://example.com/developer.svg"
+        "image": "https://example.com/developer.svg",
+        "userId": "1001"
       }
     },
     "then": {
@@ -749,11 +759,53 @@
           "text": " "
         },
         {
-          "image": "https://example.com/developer.svg"
+          "drawing": "https://example.com/developer.svg"
         },
         {
           "text": " "
         },
+        {
+          "tappable": "Rowan"
+        },
+        {
+          "text": ": Hi"
+        }
+      ]
+    }
+  },
+  {
+    "name": "badges of someone else are not shown",
+    "given": {
+      "line": "@badges=;display-name=Rowan;id=m1;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Hi",
+      "twitch": {
+        "moderator/1": {
+          "name": "Moderator",
+          "image": "https://example.com/moderator.png"
+        },
+        "vip/1": {
+          "name": "VIP",
+          "image": "https://example.com/vip.png"
+        },
+        "subscriber/12": {
+          "name": "Subscriber",
+          "image": "https://example.com/subscriber.png"
+        }
+      },
+      "ffz": [
+        {
+          "name": "FFZ Supporter",
+          "image": "https://example.com/supporter.png",
+          "userId": "3003"
+        }
+      ],
+      "bttv": {
+        "name": "BetterTTV Developer",
+        "image": "https://example.com/developer.svg",
+        "userId": "3003"
+      }
+    },
+    "then": {
+      "pieces": [
         {
           "tappable": "Rowan"
         },
@@ -784,7 +836,8 @@
       "ffz": [
         {
           "name": "Bot",
-          "image": "https://example.com/bot.png"
+          "image": "https://example.com/bot.png",
+          "userId": "1001"
         }
       ]
     },
@@ -832,7 +885,8 @@
       "ffz": [
         {
           "name": "Bot",
-          "image": "https://example.com/bot.png"
+          "image": "https://example.com/bot.png",
+          "userId": "1001"
         }
       ],
       "clock": "24 hours"
@@ -883,7 +937,8 @@
       "ffz": [
         {
           "name": "Bot",
-          "image": "https://example.com/bot.png"
+          "image": "https://example.com/bot.png",
+          "userId": "1001"
         }
       ],
       "clock": "24 hours"

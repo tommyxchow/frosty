@@ -192,6 +192,19 @@
     }
   },
   {
+    "name": "my own message is built from the line about me and has no sender",
+    "given": {
+      "line": "@display-name=Willow;mod=0 :tmi.twitch.tv USERSTATE #mapletree :Good morning"
+    },
+    "then": {
+      "command": "USERSTATE",
+      "user": null,
+      "text": "Good morning",
+      "channelId": null
+    },
+    "note": "Twitch does not send my own messages back, so chat adds my words to the last line about me."
+  },
+  {
     "name": "what a person has everywhere arrives without a channel",
     "given": {
       "line": "@emote-sets=0,33;user-id=1001 :tmi.twitch.tv GLOBALUSERSTATE"

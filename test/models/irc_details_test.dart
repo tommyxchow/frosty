@@ -82,7 +82,16 @@ Future<void> _tapPicture(
       ),
     ),
   );
-  await tester.tap(find.byType(FrostyCachedNetworkImage).first);
+  await _tapFirstPicture(tester);
+}
+
+Future<void> _tapFirstPicture(WidgetTester tester) async {
+  await tester.tap(
+    find.ancestor(
+      of: find.byType(FrostyCachedNetworkImage).first,
+      matching: find.byType(InkWell),
+    ),
+  );
   await tester.pumpAndSettle();
 }
 
@@ -188,7 +197,6 @@ void main() {
             url: _picture,
             type: EmoteType.bttvShared,
             zeroWidth: false,
-            // Without a size there is nothing to tap until it has loaded.
             width: 28,
             height: 28,
           ),
@@ -208,7 +216,15 @@ void main() {
         chatLine(c.given['message']),
         emotes: [
           for (final each in c.given['emotes'])
-            emote(name: each['name'], zeroWidth: each['zeroWidth']),
+            Emote(
+              name: each['name'],
+              url: each['image'],
+              type: EmoteType.values.byName(each['kind']),
+              zeroWidth: each['zeroWidth'],
+              // Without a size there is nothing to tap until it has loaded.
+              width: each['width'],
+              height: each['height'],
+            ),
         ],
       );
       // An emoji is text too, so it can also be the picture of the sheet.
@@ -221,6 +237,10 @@ void main() {
       ]);
       await _tapRow(tester, _copyName);
       expect(app.phone.system.clipboard, c.then['copiedName']);
+
+      await _tapFirstPicture(tester);
+      await _tapRow(tester, _copyUrl);
+      expect(app.phone.system.clipboard, c.then['copiedImage']);
     });
   });
 

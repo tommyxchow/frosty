@@ -22,8 +22,14 @@
     "given": {
       "line": "@display-name=Rowan;id=m1;room-id=2002;source-room-id=2002 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Hi",
       "channels": {
-        "2002": "MapleTree",
-        "3003": "BirchTree"
+        "2002": {
+          "name": "MapleTree",
+          "picture": "https://example.com/2002.png"
+        },
+        "3003": {
+          "name": "BirchTree",
+          "picture": "https://example.com/3003.png"
+        }
       },
       "openChannel": "2002"
     },
@@ -50,8 +56,14 @@
     "given": {
       "line": "@display-name=Rowan;id=m1;room-id=2002;source-room-id=3003 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Hi",
       "channels": {
-        "2002": "MapleTree",
-        "3003": "BirchTree"
+        "2002": {
+          "name": "MapleTree",
+          "picture": "https://example.com/2002.png"
+        },
+        "3003": {
+          "name": "BirchTree",
+          "picture": "https://example.com/3003.png"
+        }
       },
       "openChannel": "2002"
     },
@@ -78,8 +90,14 @@
     "given": {
       "line": "@display-name=Rowan;id=m1;room-id=2002 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Hi",
       "channels": {
-        "2002": "MapleTree",
-        "3003": "BirchTree"
+        "2002": {
+          "name": "MapleTree",
+          "picture": "https://example.com/2002.png"
+        },
+        "3003": {
+          "name": "BirchTree",
+          "picture": "https://example.com/3003.png"
+        }
       },
       "openChannel": "2002"
     },
@@ -106,8 +124,14 @@
     "given": {
       "line": "@display-name=Rowan;id=m1;room-id=2002;source-room-id=4004 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Hi",
       "channels": {
-        "2002": "MapleTree",
-        "3003": "BirchTree"
+        "2002": {
+          "name": "MapleTree",
+          "picture": "https://example.com/2002.png"
+        },
+        "3003": {
+          "name": "BirchTree",
+          "picture": "https://example.com/3003.png"
+        }
       },
       "openChannel": "2002"
     },
@@ -127,8 +151,14 @@
     "given": {
       "line": "@display-name=Rowan;id=m1;historical=1;room-id=2002;source-room-id=3003 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Hi",
       "channels": {
-        "2002": "MapleTree",
-        "3003": "BirchTree"
+        "2002": {
+          "name": "MapleTree",
+          "picture": "https://example.com/2002.png"
+        },
+        "3003": {
+          "name": "BirchTree",
+          "picture": "https://example.com/3003.png"
+        }
       },
       "openChannel": "2002"
     },
