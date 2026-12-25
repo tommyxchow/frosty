@@ -121,7 +121,11 @@ class ChatMessage extends StatelessWidget {
   ChatStore get _effectiveInputStore => inputChatStore ?? chatStore;
 
   Future<void> copyMessage() async {
-    await Clipboard.setData(ClipboardData(text: ircMessage.message ?? ''));
+    // A sub alert may come without a message, but it always says what it is.
+    final text = ircMessage.message ?? ircMessage.tags['system-msg'];
+    if (text == null) return;
+
+    await Clipboard.setData(ClipboardData(text: text));
 
     _effectiveInputStore.updateNotification('Message copied');
   }
@@ -461,12 +465,12 @@ class ChatMessage extends StatelessWidget {
                 IconData? icon;
                 if (isGift) {
                   icon = Icons.card_giftcard_rounded;
+                } else if (isPrime) {
+                  icon = Icons.workspace_premium_rounded;
                 } else if (isSub) {
                   icon = Icons.star_rounded;
                 } else if (isRaid) {
                   icon = Icons.people_rounded;
-                } else if (isPrime) {
-                  icon = Icons.workspace_premium_rounded;
                 }
 
                 if (icon != null) {

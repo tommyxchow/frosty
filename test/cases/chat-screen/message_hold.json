@@ -92,7 +92,7 @@
     }
   },
   {
-    "name": "holding a sub alert without a message copies nothing",
+    "name": "holding a sub alert without a message copies what it says",
     "given": {
       "lines": [
         "@display-name=Fern;id=message-2;login=fern;msg-id=sub;system-msg=Fern\\ssubscribed\\sat\\sTier\\s1.;user-id=1002 :tmi.twitch.tv USERNOTICE #mapletree"
@@ -100,8 +100,7 @@
     },
     "then": {
       "menu": [],
-      "copied": ""
-    },
-    "bug": "It says \"Message copied\" but empties the clipboard. It should copy \"Fern subscribed at Tier 1.\""
+      "copied": "Fern subscribed at Tier 1."
+    }
   }
 ]
