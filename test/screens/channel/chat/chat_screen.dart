@@ -19,6 +19,7 @@ import '../../../support/test_app.dart';
 
 export '../../../support/cases.dart';
 export '../../../support/fake_sockets.dart';
+export '../../../support/fake_web_view.dart' show findWebView;
 export '../../../support/records.dart';
 export '../../../support/test_app.dart';
 
@@ -29,7 +30,8 @@ const _animation = Duration(milliseconds: 400);
 
 /// Runs [body] on the chat screen of MapleTree's channel, id 2002.
 ///
-/// Willow, id 9001, is signed in unless [signedIn] is false. [answers] sets up
+/// Willow, id 9001, is signed in unless [signedIn] is false or [signedInAs] is
+/// somebody else. [answers] sets up
 /// the servers before the app starts, like emotes and badges.
 Future<void> withChat(
   WidgetTester tester,
@@ -37,36 +39,43 @@ Future<void> withChat(
   Map<String, dynamic> settings = const {},
   Map<String, Object> preferences = const {},
   bool signedIn = true,
+  Json? signedInAs,
   bool moderator = false,
   List<String> moderates = const [],
   List<Json> blocked = const [],
   bool join = true,
   Size size = phonePortrait,
   void Function(TestApp app)? answers,
-}) => withApp(tester, settings: settings, preferences: preferences, (
-  app,
-) async {
-  // Every picture fails to download in a test, whenever the disk gets to it.
-  final report = FlutterError.onError;
-  FlutterError.onError = (details) {
-    if (details.library != 'image resource service') report!(details);
-  };
-  try {
+}) => ignoringPictures(
+  () => withApp(tester, settings: settings, preferences: preferences, (
+    app,
+  ) async {
     answers?.call(app);
     if (signedIn) {
       await app.signIn(
+        user: signedInAs,
         moderator: moderator,
         moderates: moderates,
         blocked: blocked,
       );
     }
     await body(await ChatScreen.open(app, join: join, size: size));
-    // Before the app closes, so that its last pictures are covered too.
-    await tester.pumpWidget(const SizedBox());
+  }),
+);
+
+/// Runs a test without failing it for its pictures. Every one fails to
+/// download, whenever the disk gets to it.
+Future<void> ignoringPictures(Future<void> Function() test) async {
+  final report = FlutterError.onError;
+  FlutterError.onError = (details) {
+    if (details.library != 'image resource service') report!(details);
+  };
+  try {
+    await test();
   } finally {
     FlutterError.onError = report;
   }
-});
+}
 
 /// Runs [body] and returns the errors nobody handled, which the app would
 /// report as crashes. A plain test stops at the first one.
@@ -182,10 +191,19 @@ class ChatScreen {
     await settle();
   }
 
-  /// Taps [text] inside a longer line, like a name or a link.
-  Future<void> tapText(String text) async {
-    await tester.tapOnText(find.textRange.ofSubstring(text));
+  /// Taps [text] inside a longer line, like a name or a link. When it is there
+  /// more than once, [within] says which one.
+  Future<void> tapText(String text, {Finder? within}) async {
+    await tester.tapOnText(
+      find.textRange.ofSubstring(text, descendentOf: within),
+    );
     await settle();
+  }
+
+  /// Opens the menu of the sheet about [name], who has written.
+  Future<void> openPersonMenu(String name) async {
+    await tapText(name);
+    await tap(find.byTooltip('More').hitTestable());
   }
 
   /// Taps beside an open menu or sheet, which closes it.
