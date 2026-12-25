@@ -260,5 +260,172 @@
       ],
       "chatterChoices": []
     }
+  },
+  {
+    "name": "the word at the cursor counts, not the last one",
+    "given": {
+      "signedInAs": "willow",
+      "emotes": [
+        "treeWave",
+        "leafDance"
+      ],
+      "chatters": [
+        "Rowan",
+        "Hazel"
+      ]
+    },
+    "when": [
+      {
+        "userTypes": "hi tree and bye"
+      },
+      {
+        "userMovesCursor": 7
+      }
+    ],
+    "then": {
+      "emoteChoices": [
+        "treeWave"
+      ],
+      "chatterChoices": []
+    }
+  },
+  {
+    "name": "picking a suggestion finishes the word at the cursor",
+    "given": {
+      "signedInAs": "willow",
+      "emotes": [
+        "treeWave",
+        "leafDance"
+      ],
+      "chatters": [
+        "Rowan",
+        "Hazel"
+      ]
+    },
+    "when": [
+      {
+        "userTypes": "hi tree and bye"
+      },
+      {
+        "userMovesCursor": 7
+      },
+      {
+        "userPicksSuggestion": "treeWave"
+      }
+    ],
+    "then": {
+      "typed": "hi treeWave and bye",
+      "cursor": 12
+    }
+  },
+  {
+    "name": "picking a suggestion inside a word keeps what follows the cursor",
+    "given": {
+      "signedInAs": "willow",
+      "emotes": [
+        "treeWave",
+        "leafDance"
+      ],
+      "chatters": [
+        "Rowan",
+        "Hazel"
+      ]
+    },
+    "when": [
+      {
+        "userTypes": "treebye"
+      },
+      {
+        "userMovesCursor": 4
+      },
+      {
+        "userPicksSuggestion": "treeWave"
+      }
+    ],
+    "then": {
+      "typed": "treeWave bye",
+      "cursor": 9
+    }
+  },
+  {
+    "name": "picking a suggestion for the last word adds a space",
+    "given": {
+      "signedInAs": "willow",
+      "emotes": [
+        "treeWave",
+        "leafDance"
+      ],
+      "chatters": [
+        "Rowan",
+        "Hazel"
+      ]
+    },
+    "when": [
+      {
+        "userTypes": "hi tree"
+      },
+      {
+        "userPicksSuggestion": "treeWave"
+      }
+    ],
+    "then": {
+      "typed": "hi treeWave ",
+      "cursor": 12
+    }
+  },
+  {
+    "name": "an emote from the menu goes where the cursor is",
+    "given": {
+      "signedInAs": "willow",
+      "emotes": [
+        "treeWave",
+        "leafDance"
+      ],
+      "chatters": [
+        "Rowan",
+        "Hazel"
+      ]
+    },
+    "when": [
+      {
+        "userTypes": "hi bye"
+      },
+      {
+        "userMovesCursor": 2
+      },
+      {
+        "userPicksEmote": "leafDance"
+      }
+    ],
+    "then": {
+      "typed": "hi leafDance bye",
+      "cursor": 13
+    }
+  },
+  {
+    "name": "an emote from the menu goes at the end of a word being typed",
+    "given": {
+      "signedInAs": "willow",
+      "emotes": [
+        "treeWave",
+        "leafDance"
+      ],
+      "chatters": [
+        "Rowan",
+        "Hazel"
+      ]
+    },
+    "when": [
+      {
+        "userTypes": "hi"
+      },
+      {
+        "userPicksEmote": "leafDance"
+      }
+    ],
+    "then": {
+      "typed": "hi leafDance ",
+      "cursor": 13
+    }
   }
 ]

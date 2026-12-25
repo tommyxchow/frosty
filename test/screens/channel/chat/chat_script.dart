@@ -461,6 +461,10 @@ class ChatScript {
         await tester.enterText(find.byType(TextField), '$value');
       case 'userReplacesText':
         chat.textController.text = '$value';
+      case 'userMovesCursor':
+        chat.textController.selection = TextSelection.collapsed(
+          offset: value as int,
+        );
       case 'userPicksEmote':
         chat.addEmote(emote(name: '$value'));
       case 'userPicksSuggestion':
@@ -793,6 +797,7 @@ class ChatScript {
     'openLines' => _openLines.length,
     'sending' => chat.isWaitingForAck,
     'typed' => chat.textController.text,
+    'cursor' => chat.textController.selection.baseOffset,
     'notification' => chat.notification,
     'vibrations' => app.phone.system.haptics,
     'replyingTo' => chat.replyingToMessage?.tags['id'],

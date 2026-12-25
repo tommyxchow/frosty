@@ -468,11 +468,21 @@ abstract class ChatStoreBase with Store {
   @observable
   IRCMessage? replyingToMessage;
 
+  /// The word being typed, up to the cursor.
+  final _emoteSearch = Observable('');
+
+  /// Where the cursor is in the text field. Before the first tap, and after the
+  /// app sets the text, there is none, and typing goes on at the end.
+  int get _cursor {
+    final offset = textController.selection.extentOffset;
+    return offset < 0 ? textController.text.length : offset;
+  }
+
   /// Emotes matching the current autocomplete search term.
   @computed
   List<Emote> get matchingEmotes {
     if (!_showEmoteAutocomplete) return const [];
-    final searchTerm = _inputText.split(' ').last.toLowerCase();
+    final searchTerm = _emoteSearch.value.toLowerCase();
     if (searchTerm.isEmpty) return const [];
 
     return [
@@ -658,6 +668,12 @@ abstract class ChatStoreBase with Store {
     // Will also rebuild the autocomplete bar when typing, refreshing the results as the user types.
     textController.addListener(() {
       _inputText = textController.text;
+      runInAction(
+        () => _emoteSearch.value = textController.text
+            .substring(0, _cursor)
+            .split(' ')
+            .last,
+      );
 
       _showMentionAutocomplete =
           textFieldFocusNode.hasFocus &&
@@ -665,7 +681,7 @@ abstract class ChatStoreBase with Store {
       _showEmoteAutocomplete =
           !_showMentionAutocomplete &&
           textFieldFocusNode.hasFocus &&
-          textController.text.split(' ').last.isNotEmpty;
+          _emoteSearch.value.isNotEmpty;
 
       _showSendButton = textController.text.isNotEmpty;
     });
@@ -1750,22 +1766,27 @@ abstract class ChatStoreBase with Store {
     return userChatMessage;
   }
 
-  /// Adds the given [emote] to the chat textfield.
+  /// Adds the given [emote] to the chat textfield at the cursor, in place of
+  /// the word being typed when it was picked from the suggestions.
   @action
   void addEmote(Emote emote, {bool autocompleteMode = false}) {
-    if (textController.text.isEmpty || textController.text.endsWith(' ')) {
-      textController.text += '${emote.name} ';
-    } else if (autocompleteMode &&
-        _showEmoteAutocomplete &&
-        textController.text.endsWith('')) {
-      final split = textController.text.split(' ')
-        ..removeLast()
-        ..add('${emote.name} ');
+    final text = textController.text;
+    // Behind a message on its way, which is taken out once it is confirmed.
+    final cursor = _isWaitingForAck ? text.length : _cursor;
+    var before = text.substring(0, cursor);
+    final after = text.substring(cursor);
 
-      textController.text = split.join(' ');
-    } else {
-      textController.text += ' ${emote.name} ';
+    if (autocompleteMode && _showEmoteAutocomplete) {
+      before = before.substring(0, before.length - _emoteSearch.value.length);
+    } else if (before.isNotEmpty && !before.endsWith(' ')) {
+      before += ' ';
     }
+    before += '${emote.name} ';
+
+    textController.value = TextEditingValue(
+      text: before + (after.startsWith(' ') ? after.substring(1) : after),
+      selection: TextSelection.collapsed(offset: before.length),
+    );
 
     assetsStore.recentEmotes
       ..removeWhere(
@@ -1773,10 +1794,6 @@ abstract class ChatStoreBase with Store {
             recentEmote.name == emote.name && recentEmote.type == emote.type,
       )
       ..insert(0, emote);
-
-    textController.selection = TextSelection.fromPosition(
-      TextPosition(offset: textController.text.length),
-    );
   }
 
   /// Cancels the previous notification/timer and creates a new one with the provided [notificationMessage].
