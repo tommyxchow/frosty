@@ -232,10 +232,15 @@ class Emote {
 
     final url = emoteData.host.url;
 
-    // TODO: Remove if/when Flutter natively supports AVIF.
-    final file = emoteData.host.files.lastWhereOrNull(
-      (file) => file.format != 'AVIF',
-    );
+    // Moving emotes also come as a GIF, which is about 2.5 times as large.
+    // TODO: Use AVIF too if/when Flutter natively supports it.
+    final files = emoteData.host.files;
+    final file =
+        maxBy(
+          files.where((file) => file.format == 'WEBP'),
+          (file) => file.width,
+        ) ??
+        files.lastWhereOrNull((file) => file.format != 'AVIF');
 
     // Its maker marks it with a 1 at the 8th bit, a channel at the first.
     final isZeroWidth =
