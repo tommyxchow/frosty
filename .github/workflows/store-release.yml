@@ -93,8 +93,9 @@ jobs:
   ios:
     name: Build and release Frosty on iOS
     runs-on: macos-latest
-    # Long, since it waits for Apple to process the build before it submits it.
-    timeout-minutes: 120
+    # Close to GitHub's own limit, since it waits for Apple to process the build. If
+    # it stopped early, the build would be uploaded but never submitted.
+    timeout-minutes: 350
     environment: release-ios
     steps:
       - name: Checkout Frosty repo
