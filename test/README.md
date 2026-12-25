@@ -54,7 +54,7 @@ Each case becomes a test with the same name, and a failure starts with the file 
 | one plugin | its own function in `fake_phone.dart`, like `fakeSecureStorage()` |
 | a timer on its own | `fakeAsync` from `fake_async.dart` |
 
-`withApp` starts a fresh, signed-out app with real stores and closes it afterwards. Only the edges are fake:
+`withApp` starts a signed-out app with real stores and closes it afterwards. Only the edges are fake:
 
 ```dart
 testWidgets('chat shows a message', (tester) async {
@@ -70,16 +70,20 @@ testWidgets('chat shows a message', (tester) async {
 });
 ```
 
-- **HTTP**: `app.http.mock.onGet('https://full.url', ...)`. Later answers win, unanswered requests fail, and `app.http.requests` has everything the app sent. Emotes and badges start out empty.
-- **Sockets**: `app.sockets.chat` and `.events` (live 7TV changes) can `send`, turn away new connections with `refusing = true`, and end an open one with `latest.close()` or `latest.drop()`.
+- **HTTP**: `app.http.mock.onGet('https://full.url', ...)`. The last answer to a URL wins, a request nobody answers fails, and `app.http.requests` has everything the app sent. Emotes and badges start out empty. `app.http.offline = true` cuts the network.
+- **Sockets**: `app.sockets.chat` and `.events` (live 7TV changes) can `send`, turn away new connections with `refusing = true`, and end an open one with `latest.close()` or `latest.drop()`. They also serve every picture, as one see-through pixel.
 - **Phone**: `app.phone` has storage, cookies, web views, the native player, picture-in-picture, links, clipboard, vibration, crash reports and the rest.
-- **Screens**: `app.show(screen, size:, dark:, textScale:, rightToLeft:)`.
+- **Screens**: `app.show(screen, size:, dark:, textScale:, rightToLeft:)`, or `app.showWholeApp()` for startup, onboarding and deep links.
 - **Records**: `userJson()`, `streamJson()`, `emote()`, `chatLine()` and others in `records.dart`.
 - **A store you make yourself**: pass its dispose to `app.onClose(...)`, or its timers fail the test.
 
+The app remembers a profile picture's address for the whole test file, so a test that counts those requests needs a login no other test uses.
+
 ## Time
 
-Inside `testWidgets` the clock stands still until you pump it. So `await tester.pump(const Duration(seconds: 8))` waits out a timer for free, and a plain `await` on a request hangs. Wrap those in `tester.pumpThrough(...)`. `pumpUntil` is only for the sockets, which are real.
+Inside `testWidgets` the clock stands still until you pump it. So `await tester.pump(const Duration(seconds: 8))` waits out a timer for free, and a plain `await` on a request hangs. Wrap those in `tester.pumpThrough(...)`. `pumpUntil` is only for sockets and pictures, which are real.
+
+With a chat open, use `app.passTime(...)` for anything over a minute. A long `pump` gives the server no chance to answer the app's pings, so the app hangs up.
 
 Two things stay real. `DateTime.now()` ignores the pumped clock, so code that compares it with a timer can't be sped up. `Platform.isIOS` and `Platform.isAndroid` are both false on a computer, so those branches don't run.
 
