@@ -3,6 +3,7 @@ import 'package:frosty/apis/twitch_api.dart';
 import 'package:frosty/constants.dart';
 import 'package:frosty/screens/home/stream_list/stream_list_store.dart';
 import 'package:frosty/screens/home/stream_list/streams_list.dart';
+import 'package:frosty/screens/home/top/categories/category_card.dart';
 import 'package:frosty/screens/settings/stores/auth_store.dart';
 import 'package:frosty/screens/settings/stores/settings_store.dart';
 import 'package:frosty/widgets/blurred_container.dart';
@@ -179,10 +180,10 @@ class _TransparentCategoryCard extends StatelessWidget {
               child: AspectRatio(
                 aspectRatio: 3 / 4,
                 child: FrostyCachedNetworkImage(
-                  imageUrl: category.boxArtUrl.replaceRange(
-                    category.boxArtUrl.lastIndexOf('-') + 1,
-                    null,
-                    '${artWidth}x$artHeight.jpg',
+                  imageUrl: boxArtInSize(
+                    category.boxArtUrl,
+                    width: artWidth,
+                    height: artHeight,
                   ),
                   placeholder: (context, url) =>
                       const SkeletonLoader(borderRadius: kCardBorderRadius),
