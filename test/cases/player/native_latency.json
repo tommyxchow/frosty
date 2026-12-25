@@ -103,7 +103,7 @@
     "then": { "asks": [{ "at": 5, "ask": "pause" }], "until": 20 }
   },
   {
-    "name": "a stream that stays far behind is loaded afresh 3 times before the app stops trying",
+    "name": "a stream that stays far behind is caught up 3 times before the app stops trying",
     "given": { "playing": true, "behind": 40 },
     "when": [
       { "at": 4, "player": "play" },
@@ -114,30 +114,22 @@
       "asks": [
         { "at": 3, "ask": "permission", "as": "guest" },
         { "at": 3, "ask": "load" },
-        { "at": 4, "ask": "jump to live" },
-        { "at": 4, "ask": "play" },
         { "at": 6, "ask": "permission", "as": "guest" },
-        { "at": 6, "ask": "load" },
-        { "at": 13, "ask": "jump to live" },
-        { "at": 13, "ask": "play" },
-        { "at": 15, "ask": "permission", "as": "guest" },
-        { "at": 15, "ask": "load" },
-        { "at": 20, "ask": "jump to live" },
-        { "at": 20, "ask": "play" }
+        { "at": 6, "ask": "load" }
       ],
       "until": 120
     },
-    "note": "The first jump came with the first picture, at 1.",
-    "bug": "The app means to stop after 3 tries of any kind, but makes 7 here. A reading taken while the stream loads counts as a good one, so each reload starts the count again."
+    "note": "The first try was the jump that came with the first picture, at 1. A reading taken while the stream loads doesn't start the count again."
   },
   {
-    "name": "when the player has no reading while it loads, the app stops after the third high one",
+    "name": "only a try counts towards the 3, not a reading that came too soon after a reload",
     "given": { "permissionTakes": 1, "behind": 40 },
     "when": [
       { "at": 2, "player": "play" },
       { "at": 4.5, "behind": null },
       { "at": 5.5, "behind": 40 },
-      { "at": 6, "player": "play" }
+      { "at": 6, "player": "play" },
+      { "at": 10, "player": "play" }
     ],
     "then": {
       "asks": [
@@ -146,25 +138,22 @@
         { "at": 2, "ask": "jump to live" },
         { "at": 2, "ask": "play" },
         { "at": 4, "ask": "permission", "as": "guest" },
-        { "at": 5, "ask": "load" }
+        { "at": 5, "ask": "load" },
+        { "at": 8, "ask": "permission", "as": "guest" },
+        { "at": 9, "ask": "load" }
       ],
       "until": 120
     },
-    "note": "The third high reading comes with the picture at 6, too soon after the last load for another, so the app does nothing more."
+    "note": "The reading that comes with the picture at 6 is less than 3 seconds after the reload at 4."
   },
   {
     "name": "the second reload for being behind waits until 3 seconds after the first",
     "given": { "playing": true, "behind": 40 },
-    "when": [
-      { "at": 4, "player": "play" },
-      { "at": 5.9, "player": "play" }
-    ],
+    "when": [{ "at": 4, "player": "play" }, { "at": 5.9, "player": "play" }],
     "then": {
       "asks": [
         { "at": 3, "ask": "permission", "as": "guest" },
         { "at": 3, "ask": "load" },
-        { "at": 4, "ask": "jump to live" },
-        { "at": 4, "ask": "play" },
         { "at": 6, "ask": "permission", "as": "guest" },
         { "at": 6, "ask": "load" }
       ]
@@ -172,50 +161,51 @@
     "note": "Each picture brings a reading too, so there is one at 5.9 as well as at 6."
   },
   {
-    "name": "the third reload for being behind can come once 8 seconds have passed since the second",
-    "given": { "playing": true, "behind": 40 },
+    "name": "a reload for being behind can come once 8 seconds have passed since 2 earlier ones",
+    "given": { "playing": true },
     "when": [
+      { "at": 2, "player": "error", "statusCode": 404 },
+      { "at": 3, "player": "error", "statusCode": 404 },
+      { "at": 3.5, "behind": 40 },
       { "at": 4, "player": "play" },
-      { "at": 10, "player": "play" },
-      { "at": 14.1, "player": "play" }
+      { "at": 11.1, "player": "play" }
     ],
     "then": {
       "asks": [
+        { "at": 2, "ask": "permission", "as": "guest" },
+        { "at": 2, "ask": "load" },
         { "at": 3, "ask": "permission", "as": "guest" },
         { "at": 3, "ask": "load" },
         { "at": 4, "ask": "jump to live" },
         { "at": 4, "ask": "play" },
-        { "at": 6, "ask": "permission", "as": "guest" },
-        { "at": 6, "ask": "load" },
-        { "at": 10, "ask": "jump to live" },
-        { "at": 10, "ask": "play" },
-        { "at": 14.1, "ask": "permission", "as": "guest" },
-        { "at": 14.1, "ask": "load" }
+        { "at": 11.1, "ask": "permission", "as": "guest" },
+        { "at": 11.1, "ask": "load" }
       ]
     }
   },
   {
-    "name": "the third reload for being behind doesn't come sooner than 8 seconds after the second",
-    "given": { "playing": true, "behind": 40 },
+    "name": "a reload for being behind doesn't come sooner than 8 seconds after 2 earlier ones",
+    "given": { "playing": true },
     "when": [
+      { "at": 2, "player": "error", "statusCode": 404 },
+      { "at": 3, "player": "error", "statusCode": 404 },
+      { "at": 3.5, "behind": 40 },
       { "at": 4, "player": "play" },
-      { "at": 10, "player": "play" },
-      { "at": 13.9, "player": "play" }
+      { "at": 10.9, "player": "play" }
     ],
     "then": {
       "asks": [
+        { "at": 2, "ask": "permission", "as": "guest" },
+        { "at": 2, "ask": "load" },
         { "at": 3, "ask": "permission", "as": "guest" },
         { "at": 3, "ask": "load" },
         { "at": 4, "ask": "jump to live" },
         { "at": 4, "ask": "play" },
-        { "at": 6, "ask": "permission", "as": "guest" },
-        { "at": 6, "ask": "load" },
-        { "at": 10, "ask": "jump to live" },
-        { "at": 10, "ask": "play" }
-      ],
-      "until": 60
+        { "at": 12, "ask": "permission", "as": "guest" },
+        { "at": 12, "ask": "load" }
+      ]
     },
-    "note": "The reading at 13.9 used up the last try, so nothing follows at 15."
+    "note": "Each picture brings a reading too, so there is one at 10.9 as well as at 9 and 12."
   },
   {
     "name": "during picture in picture the player only jumps to live, 3 times at most",

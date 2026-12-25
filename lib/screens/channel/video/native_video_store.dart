@@ -909,22 +909,22 @@ abstract class NativeVideoStoreBase
         !_paused &&
         !_loading &&
         !_userPaused) {
-      _highLatencyCount++;
       // Still high after several interventions — the reading can't be
       // trusted (device clock skew) or the device genuinely can't keep up.
       // Either way, looping seeks/refreshes forever makes playback worse.
       // The counter survives refreshes and only resets on a healthy
       // reading, so a persistent condition stops recovery permanently.
-      if (_highLatencyCount >
+      if (_highLatencyCount >=
           VideoTimingConstants.maxHighLatencyRecoveries) {
         return;
       }
-      if (_isInPipMode || _highLatencyCount == 1) {
+      if (_isInPipMode || _highLatencyCount == 0) {
         // During PiP, only seek to live edge — handleRefresh() disposes
         // the controller which kills PiP.
         debugPrint(
           'NativeVideoStore: high latency (${rounded}s), seeking to live edge',
         );
+        _highLatencyCount++;
         _controller?.seekToLiveEdge();
         _controller?.play();
       } else if (!_refreshCapReached() &&
@@ -933,13 +933,18 @@ abstract class NativeVideoStoreBase
           'NativeVideoStore: latency still high (${rounded}s), refreshing '
           '(attempt ${_totalRefreshAttempts + 1}/${VideoTimingConstants.maxRefreshAttempts})',
         );
+        _highLatencyCount++;
         _totalRefreshAttempts++;
         _handleRefresh(userInitiated: false);
       }
       // Within the refresh cap/backoff window — wait for the next poll.
       return;
     }
-    _highLatencyCount = 0;
+    // A high reading while paused or loading says nothing about whether the
+    // last recovery helped.
+    if (rounded < VideoTimingConstants.highLatencyThresholdSeconds) {
+      _highLatencyCount = 0;
+    }
 
     final newLatency = '${rounded}s';
     if (newLatency != _latency) {
