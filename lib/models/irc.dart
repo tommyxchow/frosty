@@ -403,7 +403,7 @@ class IRCMessage {
     }
   }
 
-  /// Adds all user badges (Twitch, FFZ, BTTV, 7TV) to the span
+  /// Adds all user badges (Twitch, FFZ, BTTV) to the span
   bool _addUserBadges(
     BuildContext context,
     List<InlineSpan> span,
@@ -415,7 +415,6 @@ class IRCMessage {
     final firstBadge = span.length;
     final twitchBadgeToObject = assetsStore.twitchBadgesToObject;
     final ffzUserToBadges = assetsStore.userToFFZBadges;
-    final sevenTVUserToBadges = assetsStore.userTo7TVBadges;
     final bttvUserToBadge = assetsStore.userToBTTVBadges;
     final ffzRoomInfo = assetsStore.ffzRoomInfo;
 
@@ -539,22 +538,6 @@ class IRCMessage {
         ),
       );
       span.add(const TextSpan(text: ' '));
-    }
-
-    // Add 7TV badges
-    final user7TVBadges = sevenTVUserToBadges[tags['user-id']];
-    if (user7TVBadges != null) {
-      for (final badge in user7TVBadges) {
-        span.add(
-          _createBadgeSpan(
-            context,
-            badge: badge,
-            size: badgeSize,
-            launchExternal: launchExternal,
-          ),
-        );
-        span.add(const TextSpan(text: ' '));
-      }
     }
 
     return skipBot;

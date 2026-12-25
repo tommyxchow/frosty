@@ -84,26 +84,6 @@ mixin _$ChatAssetsStore on ChatAssetsStoreBase, Store {
     });
   }
 
-  late final _$_userTo7TVBadgesAtom = Atom(
-    name: 'ChatAssetsStoreBase._userTo7TVBadges',
-    context: context,
-  );
-
-  Map<String, List<ChatBadge>> get userTo7TVBadges {
-    _$_userTo7TVBadgesAtom.reportRead();
-    return super._userTo7TVBadges;
-  }
-
-  @override
-  Map<String, List<ChatBadge>> get _userTo7TVBadges => userTo7TVBadges;
-
-  @override
-  set _userTo7TVBadges(Map<String, List<ChatBadge>> value) {
-    _$_userTo7TVBadgesAtom.reportWrite(value, super._userTo7TVBadges, () {
-      super._userTo7TVBadges = value;
-    });
-  }
-
   late final _$showEmoteMenuAtom = Atom(
     name: 'ChatAssetsStoreBase.showEmoteMenu',
     context: context,

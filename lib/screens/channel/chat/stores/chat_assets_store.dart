@@ -117,10 +117,6 @@ abstract class ChatAssetsStoreBase with Store {
   Map<String, List<ChatBadge>> get userToFFZBadges =>
       globalAssetsStore.ffzBadges;
 
-  /// The map of user IDs to their 7TV badges.
-  @readonly
-  var _userTo7TVBadges = <String, List<ChatBadge>>{};
-
   /// The map of user IDs to their BTTV badge (from global store).
   Map<String, ChatBadge> get userToBTTVBadges => globalAssetsStore.bttvBadges;
 
