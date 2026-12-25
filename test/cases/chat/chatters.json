@@ -1,0 +1,110 @@
+[
+  {
+    "name": "everyone who wrote is listed once, by name",
+    "given": {},
+    "when": [
+      {
+        "server": [
+          "@display-name=Rowan;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :a",
+          "@display-name=Hazel;user-id=1002 :hazel!hazel@hazel.tmi.twitch.tv PRIVMSG #mapletree :b",
+          "@display-name=Aspen;user-id=1003 :aspen!aspen@aspen.tmi.twitch.tv PRIVMSG #mapletree :c",
+          "@display-name=Rowan;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :d"
+        ]
+      }
+    ],
+    "then": {
+      "found": [
+        "aspen",
+        "hazel",
+        "rowan"
+      ]
+    }
+  },
+  {
+    "name": "searching keeps names with those letters",
+    "given": {},
+    "when": [
+      {
+        "server": [
+          "@display-name=Rowan;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :a",
+          "@display-name=Hazel;user-id=1002 :hazel!hazel@hazel.tmi.twitch.tv PRIVMSG #mapletree :b",
+          "@display-name=Aspen;user-id=1003 :aspen!aspen@aspen.tmi.twitch.tv PRIVMSG #mapletree :c",
+          "@display-name=Rowan;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :d"
+        ]
+      },
+      {
+        "userSearches": "a"
+      }
+    ],
+    "then": {
+      "found": [
+        "aspen",
+        "hazel",
+        "rowan"
+      ]
+    }
+  },
+  {
+    "name": "searching looks inside names",
+    "given": {},
+    "when": [
+      {
+        "server": [
+          "@display-name=Rowan;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :a",
+          "@display-name=Hazel;user-id=1002 :hazel!hazel@hazel.tmi.twitch.tv PRIVMSG #mapletree :b",
+          "@display-name=Aspen;user-id=1003 :aspen!aspen@aspen.tmi.twitch.tv PRIVMSG #mapletree :c",
+          "@display-name=Rowan;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :d"
+        ]
+      },
+      {
+        "userSearches": "ze"
+      }
+    ],
+    "then": {
+      "found": [
+        "hazel"
+      ]
+    }
+  },
+  {
+    "name": "searching with a capital letter finds nobody",
+    "given": {},
+    "when": [
+      {
+        "server": [
+          "@display-name=Rowan;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :a",
+          "@display-name=Hazel;user-id=1002 :hazel!hazel@hazel.tmi.twitch.tv PRIVMSG #mapletree :b",
+          "@display-name=Aspen;user-id=1003 :aspen!aspen@aspen.tmi.twitch.tv PRIVMSG #mapletree :c",
+          "@display-name=Rowan;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :d"
+        ]
+      },
+      {
+        "userSearches": "Hazel"
+      }
+    ],
+    "then": {
+      "found": []
+    },
+    "bug": "It should find hazel. Phones start with a capital letter by themselves."
+  },
+  {
+    "name": "someone whose message was hidden is still listed",
+    "given": {
+      "settings": {
+        "mutedWords": [
+          "spoiler"
+        ]
+      }
+    },
+    "when": [
+      {
+        "server": "@display-name=Rowan;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :a spoiler"
+      }
+    ],
+    "then": {
+      "found": [
+        "rowan"
+      ]
+    }
+  }
+]
