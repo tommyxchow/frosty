@@ -1,0 +1,262 @@
+[
+  {
+    "name": "typing part of an emote offers it",
+    "given": {
+      "signedInAs": "willow",
+      "emotes": [
+        "treeWave",
+        "leafDance"
+      ],
+      "chatters": [
+        "Rowan",
+        "Hazel"
+      ]
+    },
+    "when": [
+      {
+        "userTypes": "tree"
+      }
+    ],
+    "then": {
+      "emoteChoices": [
+        "treeWave"
+      ],
+      "chatterChoices": []
+    }
+  },
+  {
+    "name": "capital letters do not matter for emotes",
+    "given": {
+      "signedInAs": "willow",
+      "emotes": [
+        "treeWave",
+        "leafDance"
+      ],
+      "chatters": [
+        "Rowan",
+        "Hazel"
+      ]
+    },
+    "when": [
+      {
+        "userTypes": "WAVE"
+      }
+    ],
+    "then": {
+      "emoteChoices": [
+        "treeWave"
+      ],
+      "chatterChoices": []
+    }
+  },
+  {
+    "name": "only the last word counts",
+    "given": {
+      "signedInAs": "willow",
+      "emotes": [
+        "treeWave",
+        "leafDance"
+      ],
+      "chatters": [
+        "Rowan",
+        "Hazel"
+      ]
+    },
+    "when": [
+      {
+        "userTypes": "tree leaf"
+      }
+    ],
+    "then": {
+      "emoteChoices": [
+        "leafDance"
+      ],
+      "chatterChoices": []
+    }
+  },
+  {
+    "name": "a space after a word offers nothing",
+    "given": {
+      "signedInAs": "willow",
+      "emotes": [
+        "treeWave",
+        "leafDance"
+      ],
+      "chatters": [
+        "Rowan",
+        "Hazel"
+      ]
+    },
+    "when": [
+      {
+        "userTypes": "tree "
+      }
+    ],
+    "then": {
+      "emoteChoices": [],
+      "chatterChoices": []
+    }
+  },
+  {
+    "name": "an empty text field offers nothing",
+    "given": {
+      "signedInAs": "willow",
+      "emotes": [
+        "treeWave",
+        "leafDance"
+      ],
+      "chatters": [
+        "Rowan",
+        "Hazel"
+      ]
+    },
+    "when": [
+      {
+        "userTypes": "tree"
+      },
+      {
+        "userTypes": ""
+      }
+    ],
+    "then": {
+      "emoteChoices": [],
+      "chatterChoices": []
+    }
+  },
+  {
+    "name": "an at sign offers everyone who wrote",
+    "given": {
+      "signedInAs": "willow",
+      "emotes": [
+        "treeWave",
+        "leafDance"
+      ],
+      "chatters": [
+        "Rowan",
+        "Hazel"
+      ]
+    },
+    "when": [
+      {
+        "userTypes": "@"
+      }
+    ],
+    "then": {
+      "emoteChoices": [],
+      "chatterChoices": [
+        "hazel",
+        "rowan"
+      ]
+    }
+  },
+  {
+    "name": "letters after the at sign narrow it down",
+    "given": {
+      "signedInAs": "willow",
+      "emotes": [
+        "treeWave",
+        "leafDance"
+      ],
+      "chatters": [
+        "Rowan",
+        "Hazel"
+      ]
+    },
+    "when": [
+      {
+        "userTypes": "hey @RO"
+      }
+    ],
+    "then": {
+      "emoteChoices": [],
+      "chatterChoices": [
+        "rowan"
+      ]
+    }
+  },
+  {
+    "name": "an at sign inside a word offers nobody",
+    "given": {
+      "signedInAs": "willow",
+      "emotes": [
+        "treeWave",
+        "leafDance"
+      ],
+      "chatters": [
+        "Rowan",
+        "Hazel"
+      ]
+    },
+    "when": [
+      {
+        "userTypes": "row@an"
+      }
+    ],
+    "then": {
+      "emoteChoices": [],
+      "chatterChoices": []
+    }
+  },
+  {
+    "name": "an emote right after a name is offered one letter late",
+    "given": {
+      "signedInAs": "willow",
+      "emotes": [
+        "treeWave",
+        "leafDance"
+      ],
+      "chatters": [
+        "Rowan",
+        "Hazel"
+      ]
+    },
+    "when": [
+      {
+        "userTypes": "@rowan"
+      },
+      {
+        "userTypes": "t"
+      }
+    ],
+    "then": {
+      "emoteChoices": [],
+      "chatterChoices": []
+    },
+    "bug": "The emote should be offered at once. Picking a name and then replacing it all in one go hits this."
+  },
+  {
+    "name": "your own emotes come first, then BTTV, FFZ and 7TV",
+    "given": {
+      "signedInAs": "willow",
+      "ownEmotes": [
+        "treeOwn"
+      ],
+      "bttvEmotes": [
+        "treeBttv"
+      ],
+      "ffzEmotes": [
+        "treeFfz"
+      ],
+      "emotes": [
+        "treeSeven"
+      ]
+    },
+    "when": [
+      {
+        "server": "@display-name=Willow;emote-sets=0 :tmi.twitch.tv GLOBALUSERSTATE"
+      },
+      {
+        "userTypes": "tree"
+      }
+    ],
+    "then": {
+      "emoteChoices": [
+        "treeOwn",
+        "treeBttv",
+        "treeFfz",
+        "treeSeven"
+      ],
+      "chatterChoices": []
+    }
+  }
+]

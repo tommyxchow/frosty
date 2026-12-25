@@ -1,0 +1,1274 @@
+[
+  {
+    "name": "BetterTTV's emotes for everyone",
+    "given": {
+      "call": "BetterTTV global emotes",
+      "servers": [
+        {
+          "status": 200,
+          "body": [
+            {
+              "id": "b1",
+              "code": "leafSpin",
+              "imageType": "png",
+              "animated": false
+            },
+            {
+              "id": "b2",
+              "code": "SantaHat",
+              "imageType": "png",
+              "animated": false
+            }
+          ]
+        }
+      ]
+    },
+    "then": {
+      "requests": [
+        {
+          "method": "GET",
+          "url": "https://api.betterttv.net/3/cached/emotes/global"
+        }
+      ],
+      "result": [
+        {
+          "name": "leafSpin",
+          "type": "BetterTTV global emote",
+          "url": "https://cdn.betterttv.net/emote/b1/3x"
+        },
+        {
+          "name": "SantaHat",
+          "type": "BetterTTV global emote",
+          "url": "https://cdn.betterttv.net/emote/b2/3x",
+          "overlaid": true
+        }
+      ]
+    },
+    "note": "A few, like SantaHat, are drawn on top of the emote before them."
+  },
+  {
+    "name": "BetterTTV has no emotes today",
+    "given": {
+      "call": "BetterTTV global emotes",
+      "servers": [
+        {
+          "status": 200,
+          "body": []
+        }
+      ]
+    },
+    "then": {
+      "requests": [
+        {
+          "method": "GET",
+          "url": "https://api.betterttv.net/3/cached/emotes/global"
+        }
+      ],
+      "result": []
+    }
+  },
+  {
+    "name": "a channel's own BetterTTV emotes come before the ones it borrows",
+    "given": {
+      "call": "BetterTTV channel emotes",
+      "with": {
+        "userId": "1001"
+      },
+      "servers": [
+        {
+          "status": 200,
+          "body": {
+            "id": "FAKE-CHANNEL",
+            "bots": [],
+            "channelEmotes": [
+              {
+                "id": "b3",
+                "code": "rowanDig",
+                "imageType": "png",
+                "animated": false
+              }
+            ],
+            "sharedEmotes": [
+              {
+                "id": "b4",
+                "code": "mossy",
+                "imageType": "png",
+                "animated": false
+              },
+              {
+                "id": "b5",
+                "code": "pinecone",
+                "imageType": "png",
+                "animated": false
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "then": {
+      "requests": [
+        {
+          "method": "GET",
+          "url": "https://api.betterttv.net/3/cached/users/twitch/1001"
+        }
+      ],
+      "result": [
+        {
+          "name": "rowanDig",
+          "type": "BetterTTV channel emote",
+          "url": "https://cdn.betterttv.net/emote/b3/3x"
+        },
+        {
+          "name": "mossy",
+          "type": "BetterTTV shared emote",
+          "url": "https://cdn.betterttv.net/emote/b4/3x"
+        },
+        {
+          "name": "pinecone",
+          "type": "BetterTTV shared emote",
+          "url": "https://cdn.betterttv.net/emote/b5/3x"
+        }
+      ]
+    }
+  },
+  {
+    "name": "a channel on BetterTTV without emotes",
+    "given": {
+      "call": "BetterTTV channel emotes",
+      "with": {
+        "userId": "1001"
+      },
+      "servers": [
+        {
+          "status": 200,
+          "body": {
+            "channelEmotes": [],
+            "sharedEmotes": []
+          }
+        }
+      ]
+    },
+    "then": {
+      "requests": [
+        {
+          "method": "GET",
+          "url": "https://api.betterttv.net/3/cached/users/twitch/1001"
+        }
+      ],
+      "result": []
+    }
+  },
+  {
+    "name": "a channel that isn't on BetterTTV",
+    "given": {
+      "call": "BetterTTV channel emotes",
+      "with": {
+        "userId": "1001"
+      },
+      "servers": [
+        {
+          "status": 404,
+          "body": {
+            "message": "user not found"
+          }
+        }
+      ]
+    },
+    "then": {
+      "requests": [
+        {
+          "method": "GET",
+          "url": "https://api.betterttv.net/3/cached/users/twitch/1001"
+        }
+      ],
+      "error": {
+        "kind": "not found",
+        "message": "user not found",
+        "status": 404
+      }
+    }
+  },
+  {
+    "name": "BetterTTV's badges are found by the user's Twitch id",
+    "given": {
+      "call": "BetterTTV badges",
+      "servers": [
+        {
+          "status": 200,
+          "body": [
+            {
+              "id": "x1",
+              "name": "rowan",
+              "displayName": "Rowan",
+              "providerId": "1001",
+              "badge": {
+                "type": 1,
+                "description": "BetterTTV Developer",
+                "svg": "https://example.com/dev.svg"
+              }
+            },
+            {
+              "id": "x2",
+              "name": "willow",
+              "displayName": "Willow",
+              "providerId": "9001",
+              "badge": {
+                "type": 2,
+                "description": "BetterTTV Support",
+                "svg": "https://example.com/support.svg"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "then": {
+      "requests": [
+        {
+          "method": "GET",
+          "url": "https://api.betterttv.net/3/cached/badges"
+        }
+      ],
+      "result": {
+        "1001": {
+          "name": "BetterTTV Developer",
+          "type": "BetterTTV badge",
+          "url": "https://example.com/dev.svg"
+        },
+        "9001": {
+          "name": "BetterTTV Support",
+          "type": "BetterTTV badge",
+          "url": "https://example.com/support.svg"
+        }
+      }
+    }
+  },
+  {
+    "name": "nobody has a BetterTTV badge",
+    "given": {
+      "call": "BetterTTV badges",
+      "servers": [
+        {
+          "status": 200,
+          "body": []
+        }
+      ]
+    },
+    "then": {
+      "requests": [
+        {
+          "method": "GET",
+          "url": "https://api.betterttv.net/3/cached/badges"
+        }
+      ],
+      "result": {}
+    }
+  },
+  {
+    "name": "only FrankerFaceZ's default sets are for everyone",
+    "given": {
+      "call": "FrankerFaceZ global emotes",
+      "servers": [
+        {
+          "status": 200,
+          "body": {
+            "default_sets": [
+              4,
+              3
+            ],
+            "sets": {
+              "3": {
+                "id": 3,
+                "emoticons": [
+                  {
+                    "id": 7,
+                    "name": "acorn",
+                    "width": 28,
+                    "height": 32,
+                    "owner": {
+                      "_id": 5,
+                      "name": "willow",
+                      "display_name": "Willow"
+                    },
+                    "urls": {
+                      "1": "https://example.com/acorn-1.png",
+                      "2": "https://example.com/acorn-2.png",
+                      "4": "https://example.com/acorn-4.png"
+                    },
+                    "animated": null
+                  }
+                ]
+              },
+              "4": {
+                "id": 4,
+                "emoticons": [
+                  {
+                    "id": 7,
+                    "name": "birch",
+                    "width": 28,
+                    "height": 32,
+                    "owner": {
+                      "_id": 5,
+                      "name": "willow",
+                      "display_name": "Willow"
+                    },
+                    "urls": {
+                      "1": "https://example.com/birch-1.png",
+                      "2": "https://example.com/birch-2.png",
+                      "4": "https://example.com/birch-4.png"
+                    },
+                    "animated": {
+                      "1": "https://example.com/birch-1.webp",
+                      "2": "https://example.com/birch-2.webp",
+                      "4": "https://example.com/birch-4.webp"
+                    }
+                  }
+                ]
+              },
+              "5": {
+                "id": 5,
+                "emoticons": [
+                  {
+                    "id": 7,
+                    "name": "secret",
+                    "width": 28,
+                    "height": 32,
+                    "owner": {
+                      "_id": 5,
+                      "name": "willow",
+                      "display_name": "Willow"
+                    },
+                    "urls": {
+                      "1": "https://example.com/secret-1.png",
+                      "2": "https://example.com/secret-2.png",
+                      "4": "https://example.com/secret-4.png"
+                    },
+                    "animated": null
+                  }
+                ]
+              }
+            },
+            "users": {}
+          }
+        }
+      ]
+    },
+    "then": {
+      "requests": [
+        {
+          "method": "GET",
+          "url": "https://api.frankerfacez.com/v1/set/global"
+        }
+      ],
+      "result": [
+        {
+          "name": "birch",
+          "type": "FrankerFaceZ global emote",
+          "url": "https://example.com/birch-4.webp",
+          "width": 28,
+          "height": 32,
+          "ownerName": "Willow",
+          "ownerLogin": "willow"
+        },
+        {
+          "name": "acorn",
+          "type": "FrankerFaceZ global emote",
+          "url": "https://example.com/acorn-4.png",
+          "width": 28,
+          "height": 32,
+          "ownerName": "Willow",
+          "ownerLogin": "willow"
+        }
+      ]
+    },
+    "note": "The other sets in the answer belong to particular users. An emote that moves is shown moving."
+  },
+  {
+    "name": "FrankerFaceZ has no default sets",
+    "given": {
+      "call": "FrankerFaceZ global emotes",
+      "servers": [
+        {
+          "status": 200,
+          "body": {
+            "default_sets": [],
+            "sets": {}
+          }
+        }
+      ]
+    },
+    "then": {
+      "requests": [
+        {
+          "method": "GET",
+          "url": "https://api.frankerfacez.com/v1/set/global"
+        }
+      ],
+      "result": []
+    }
+  },
+  {
+    "name": "a FrankerFaceZ channel with its own badges",
+    "given": {
+      "call": "FrankerFaceZ channel",
+      "with": {
+        "userId": "1001"
+      },
+      "servers": [
+        {
+          "status": 200,
+          "body": {
+            "room": {
+              "twitch_id": 1001,
+              "set": 77,
+              "vip_badge": {
+                "1": "https://example.com/vip-1.png",
+                "2": "https://example.com/vip-2.png",
+                "4": "https://example.com/vip-4.png"
+              },
+              "mod_urls": {
+                "1": "https://example.com/mod-1.png"
+              }
+            },
+            "sets": {
+              "77": {
+                "id": 77,
+                "emoticons": [
+                  {
+                    "id": 7,
+                    "name": "rowanFig",
+                    "width": 28,
+                    "height": 32,
+                    "owner": {
+                      "_id": 5,
+                      "name": "willow",
+                      "display_name": "Willow"
+                    },
+                    "urls": {
+                      "1": "https://example.com/rowanFig-1.png",
+                      "2": "https://example.com/rowanFig-2.png",
+                      "4": "https://example.com/rowanFig-4.png"
+                    },
+                    "animated": null
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    "then": {
+      "requests": [
+        {
+          "method": "GET",
+          "url": "https://api.frankerfacez.com/v1/room/id/1001"
+        }
+      ],
+      "result": {
+        "vipBadge": {
+          "small": "https://example.com/vip-1.png",
+          "medium": "https://example.com/vip-2.png",
+          "large": "https://example.com/vip-4.png"
+        },
+        "moderatorBadge": {
+          "small": "https://example.com/mod-1.png"
+        },
+        "emotes": [
+          {
+            "name": "rowanFig",
+            "type": "FrankerFaceZ channel emote",
+            "url": "https://example.com/rowanFig-4.png",
+            "width": 28,
+            "height": 32,
+            "ownerName": "Willow",
+            "ownerLogin": "willow"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "name": "a FrankerFaceZ channel with nothing of its own",
+    "given": {
+      "call": "FrankerFaceZ channel",
+      "with": {
+        "userId": "1001"
+      },
+      "servers": [
+        {
+          "status": 200,
+          "body": {
+            "room": {
+              "twitch_id": 1001,
+              "set": 77,
+              "vip_badge": null,
+              "mod_urls": null
+            },
+            "sets": {
+              "77": {
+                "id": 77,
+                "emoticons": []
+              }
+            }
+          }
+        }
+      ]
+    },
+    "then": {
+      "requests": [
+        {
+          "method": "GET",
+          "url": "https://api.frankerfacez.com/v1/room/id/1001"
+        }
+      ],
+      "result": {
+        "emotes": []
+      }
+    }
+  },
+  {
+    "name": "a channel that isn't on FrankerFaceZ",
+    "given": {
+      "call": "FrankerFaceZ channel",
+      "with": {
+        "userId": "1001"
+      },
+      "servers": [
+        {
+          "status": 404,
+          "body": {
+            "status": 404,
+            "error": "Not Found",
+            "message": "No such room"
+          }
+        }
+      ]
+    },
+    "then": {
+      "requests": [
+        {
+          "method": "GET",
+          "url": "https://api.frankerfacez.com/v1/room/id/1001"
+        }
+      ],
+      "error": {
+        "kind": "not found",
+        "message": "No such room",
+        "status": 404
+      }
+    }
+  },
+  {
+    "name": "someone can have several FrankerFaceZ badges, the last listed first",
+    "given": {
+      "call": "FrankerFaceZ badges",
+      "servers": [
+        {
+          "status": 200,
+          "body": {
+            "badges": [
+              {
+                "id": 1,
+                "title": "Developer",
+                "color": "#FAAF19",
+                "urls": {
+                  "1": "https://example.com/badge-1-1.png",
+                  "2": "https://example.com/badge-1-2.png",
+                  "4": "https://example.com/badge-1-4.png"
+                }
+              },
+              {
+                "id": 3,
+                "title": "Supporter",
+                "color": "#755000",
+                "urls": {
+                  "1": "https://example.com/badge-3-1.png",
+                  "2": "https://example.com/badge-3-2.png",
+                  "4": "https://example.com/badge-3-4.png"
+                }
+              }
+            ],
+            "users": {
+              "1": [
+                1001,
+                9001
+              ],
+              "3": [
+                9001
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "then": {
+      "requests": [
+        {
+          "method": "GET",
+          "url": "https://api.frankerfacez.com/v1/badges/ids"
+        }
+      ],
+      "result": {
+        "9001": [
+          {
+            "name": "Supporter",
+            "type": "FrankerFaceZ badge",
+            "url": "https://example.com/badge-3-4.png",
+            "color": "#755000"
+          },
+          {
+            "name": "Developer",
+            "type": "FrankerFaceZ badge",
+            "url": "https://example.com/badge-1-4.png",
+            "color": "#FAAF19"
+          }
+        ],
+        "1001": [
+          {
+            "name": "Developer",
+            "type": "FrankerFaceZ badge",
+            "url": "https://example.com/badge-1-4.png",
+            "color": "#FAAF19"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "name": "a FrankerFaceZ badge that nobody is listed for",
+    "given": {
+      "call": "FrankerFaceZ badges",
+      "servers": [
+        {
+          "status": 200,
+          "body": {
+            "badges": [
+              {
+                "id": 1,
+                "title": "Developer",
+                "color": "#FAAF19",
+                "urls": {
+                  "1": "https://example.com/badge-1-1.png",
+                  "2": "https://example.com/badge-1-2.png",
+                  "4": "https://example.com/badge-1-4.png"
+                }
+              },
+              {
+                "id": 3,
+                "title": "Supporter",
+                "color": "#755000",
+                "urls": {
+                  "1": "https://example.com/badge-3-1.png",
+                  "2": "https://example.com/badge-3-2.png",
+                  "4": "https://example.com/badge-3-4.png"
+                }
+              }
+            ],
+            "users": {
+              "1": [
+                1001
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "then": {
+      "requests": [
+        {
+          "method": "GET",
+          "url": "https://api.frankerfacez.com/v1/badges/ids"
+        }
+      ],
+      "error": {
+        "kind": "unreadable reply"
+      }
+    },
+    "bug": "One such badge loses everyone's FrankerFaceZ badges. It should be skipped."
+  },
+  {
+    "name": "FrankerFaceZ has no badges",
+    "given": {
+      "call": "FrankerFaceZ badges",
+      "servers": [
+        {
+          "status": 200,
+          "body": {
+            "badges": [],
+            "users": {}
+          }
+        }
+      ]
+    },
+    "then": {
+      "requests": [
+        {
+          "method": "GET",
+          "url": "https://api.frankerfacez.com/v1/badges/ids"
+        }
+      ],
+      "result": {}
+    }
+  },
+  {
+    "name": "7TV's emotes for everyone",
+    "given": {
+      "call": "7TV global emotes",
+      "servers": [
+        {
+          "status": 200,
+          "body": {
+            "id": "global",
+            "name": "Global",
+            "emotes": [
+              {
+                "id": "v1",
+                "name": "sprout",
+                "data": {
+                  "id": "v1",
+                  "name": "sprout",
+                  "flags": 0,
+                  "host": {
+                    "url": "//example.com/v1",
+                    "files": [
+                      {
+                        "name": "1x.avif",
+                        "width": 32,
+                        "height": 32,
+                        "format": "AVIF"
+                      },
+                      {
+                        "name": "1x.webp",
+                        "width": 32,
+                        "height": 32,
+                        "format": "WEBP"
+                      },
+                      {
+                        "name": "4x.avif",
+                        "width": 128,
+                        "height": 128,
+                        "format": "AVIF"
+                      },
+                      {
+                        "name": "4x.webp",
+                        "width": 128,
+                        "height": 128,
+                        "format": "WEBP"
+                      }
+                    ]
+                  },
+                  "owner": {
+                    "id": "o1",
+                    "username": "willow",
+                    "display_name": "Willow"
+                  }
+                }
+              },
+              {
+                "id": "v2",
+                "name": "rainy",
+                "data": {
+                  "id": "v2",
+                  "name": "rainy",
+                  "flags": 256,
+                  "host": {
+                    "url": "//example.com/v2",
+                    "files": [
+                      {
+                        "name": "1x.avif",
+                        "width": 32,
+                        "height": 32,
+                        "format": "AVIF"
+                      },
+                      {
+                        "name": "1x.webp",
+                        "width": 32,
+                        "height": 32,
+                        "format": "WEBP"
+                      },
+                      {
+                        "name": "4x.avif",
+                        "width": 128,
+                        "height": 128,
+                        "format": "AVIF"
+                      },
+                      {
+                        "name": "4x.webp",
+                        "width": 128,
+                        "height": 128,
+                        "format": "WEBP"
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "then": {
+      "requests": [
+        {
+          "method": "GET",
+          "url": "https://7tv.io/v3/emote-sets/global"
+        }
+      ],
+      "result": [
+        {
+          "name": "sprout",
+          "type": "7TV global emote",
+          "url": "https://example.com/v1/4x.webp",
+          "width": 32,
+          "height": 32,
+          "ownerName": "Willow",
+          "ownerLogin": "willow"
+        },
+        {
+          "name": "rainy",
+          "type": "7TV global emote",
+          "url": "https://example.com/v2/4x.webp",
+          "width": 32,
+          "height": 32,
+          "overlaid": true
+        }
+      ]
+    },
+    "note": "The app can't show AVIF pictures, so it takes the last one that isn't."
+  },
+  {
+    "name": "7TV has no emotes today",
+    "given": {
+      "call": "7TV global emotes",
+      "servers": [
+        {
+          "status": 200,
+          "body": {
+            "id": "global",
+            "emotes": []
+          }
+        }
+      ]
+    },
+    "then": {
+      "requests": [
+        {
+          "method": "GET",
+          "url": "https://7tv.io/v3/emote-sets/global"
+        }
+      ],
+      "result": []
+    }
+  },
+  {
+    "name": "a global 7TV emote without a picture the app can show",
+    "given": {
+      "call": "7TV global emotes",
+      "servers": [
+        {
+          "status": 200,
+          "body": {
+            "id": "global",
+            "emotes": [
+              {
+                "id": "v5",
+                "name": "onlyNew",
+                "data": {
+                  "id": "v5",
+                  "name": "onlyNew",
+                  "flags": 0,
+                  "host": {
+                    "url": "//example.com/v5",
+                    "files": [
+                      {
+                        "name": "1x.avif",
+                        "width": 32,
+                        "height": 32,
+                        "format": "AVIF"
+                      }
+                    ]
+                  },
+                  "owner": {
+                    "id": "o1",
+                    "username": "willow",
+                    "display_name": "Willow"
+                  }
+                }
+              },
+              {
+                "id": "v1",
+                "name": "sprout",
+                "data": {
+                  "id": "v1",
+                  "name": "sprout",
+                  "flags": 0,
+                  "host": {
+                    "url": "//example.com/v1",
+                    "files": [
+                      {
+                        "name": "1x.avif",
+                        "width": 32,
+                        "height": 32,
+                        "format": "AVIF"
+                      },
+                      {
+                        "name": "1x.webp",
+                        "width": 32,
+                        "height": 32,
+                        "format": "WEBP"
+                      },
+                      {
+                        "name": "4x.avif",
+                        "width": 128,
+                        "height": 128,
+                        "format": "AVIF"
+                      },
+                      {
+                        "name": "4x.webp",
+                        "width": 128,
+                        "height": 128,
+                        "format": "WEBP"
+                      }
+                    ]
+                  },
+                  "owner": {
+                    "id": "o1",
+                    "username": "willow",
+                    "display_name": "Willow"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "then": {
+      "requests": [
+        {
+          "method": "GET",
+          "url": "https://7tv.io/v3/emote-sets/global"
+        }
+      ],
+      "result": [
+        {
+          "name": "onlyNew",
+          "type": "7TV global emote",
+          "url": "",
+          "width": 32,
+          "height": 32,
+          "ownerName": "Willow",
+          "ownerLogin": "willow"
+        },
+        {
+          "name": "sprout",
+          "type": "7TV global emote",
+          "url": "https://example.com/v1/4x.webp",
+          "width": 32,
+          "height": 32,
+          "ownerName": "Willow",
+          "ownerLogin": "willow"
+        }
+      ]
+    },
+    "bug": "It is kept without an address, so its name turns into an empty picture. It should be left out, like in a channel's emotes."
+  },
+  {
+    "name": "a channel's 7TV emotes and the set they are in",
+    "given": {
+      "call": "7TV channel emotes",
+      "with": {
+        "userId": "1001"
+      },
+      "servers": [
+        {
+          "status": 200,
+          "body": {
+            "id": "1001",
+            "platform": "TWITCH",
+            "emote_set": {
+              "id": "FAKE-SET",
+              "emotes": [
+                {
+                  "id": "v3",
+                  "name": "rowanRoot",
+                  "data": {
+                    "id": "v3",
+                    "name": "OldRoot",
+                    "flags": 0,
+                    "host": {
+                      "url": "//example.com/v3",
+                      "files": [
+                        {
+                          "name": "1x.avif",
+                          "width": 32,
+                          "height": 32,
+                          "format": "AVIF"
+                        },
+                        {
+                          "name": "1x.webp",
+                          "width": 32,
+                          "height": 32,
+                          "format": "WEBP"
+                        },
+                        {
+                          "name": "4x.avif",
+                          "width": 128,
+                          "height": 128,
+                          "format": "AVIF"
+                        },
+                        {
+                          "name": "4x.webp",
+                          "width": 128,
+                          "height": 128,
+                          "format": "WEBP"
+                        }
+                      ]
+                    },
+                    "owner": {
+                      "id": "o1",
+                      "username": "willow",
+                      "display_name": "Willow"
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "then": {
+      "requests": [
+        {
+          "method": "GET",
+          "url": "https://7tv.io/v3/users/twitch/1001"
+        }
+      ],
+      "result": {
+        "setId": "FAKE-SET",
+        "emotes": [
+          {
+            "name": "rowanRoot",
+            "originalName": "OldRoot",
+            "type": "7TV channel emote",
+            "url": "https://example.com/v3/4x.webp",
+            "width": 32,
+            "height": 32,
+            "ownerName": "Willow",
+            "ownerLogin": "willow"
+          }
+        ]
+      }
+    },
+    "note": "The set's id is what live changes are asked for with. A channel can rename an emote."
+  },
+  {
+    "name": "a channel's 7TV emote without a picture the app can show is left out",
+    "given": {
+      "call": "7TV channel emotes",
+      "with": {
+        "userId": "1001"
+      },
+      "servers": [
+        {
+          "status": 200,
+          "body": {
+            "emote_set": {
+              "id": "FAKE-SET",
+              "emotes": [
+                {
+                  "id": "v4",
+                  "name": "onlyNew",
+                  "data": {
+                    "id": "v4",
+                    "name": "onlyNew",
+                    "flags": 0,
+                    "host": {
+                      "url": "//example.com/v4",
+                      "files": [
+                        {
+                          "name": "1x.avif",
+                          "width": 32,
+                          "height": 32,
+                          "format": "AVIF"
+                        }
+                      ]
+                    },
+                    "owner": {
+                      "id": "o1",
+                      "username": "willow",
+                      "display_name": "Willow"
+                    }
+                  }
+                },
+                {
+                  "id": "v3",
+                  "name": "rowanRoot",
+                  "data": {
+                    "id": "v3",
+                    "name": "OldRoot",
+                    "flags": 0,
+                    "host": {
+                      "url": "//example.com/v3",
+                      "files": [
+                        {
+                          "name": "1x.avif",
+                          "width": 32,
+                          "height": 32,
+                          "format": "AVIF"
+                        },
+                        {
+                          "name": "1x.webp",
+                          "width": 32,
+                          "height": 32,
+                          "format": "WEBP"
+                        },
+                        {
+                          "name": "4x.avif",
+                          "width": 128,
+                          "height": 128,
+                          "format": "AVIF"
+                        },
+                        {
+                          "name": "4x.webp",
+                          "width": 128,
+                          "height": 128,
+                          "format": "WEBP"
+                        }
+                      ]
+                    },
+                    "owner": {
+                      "id": "o1",
+                      "username": "willow",
+                      "display_name": "Willow"
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "then": {
+      "requests": [
+        {
+          "method": "GET",
+          "url": "https://7tv.io/v3/users/twitch/1001"
+        }
+      ],
+      "result": {
+        "setId": "FAKE-SET",
+        "emotes": [
+          {
+            "name": "rowanRoot",
+            "originalName": "OldRoot",
+            "type": "7TV channel emote",
+            "url": "https://example.com/v3/4x.webp",
+            "width": 32,
+            "height": 32,
+            "ownerName": "Willow",
+            "ownerLogin": "willow"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "name": "a channel's 7TV set is empty",
+    "given": {
+      "call": "7TV channel emotes",
+      "with": {
+        "userId": "1001"
+      },
+      "servers": [
+        {
+          "status": 200,
+          "body": {
+            "emote_set": {
+              "id": "FAKE-SET",
+              "emotes": []
+            }
+          }
+        }
+      ]
+    },
+    "then": {
+      "requests": [
+        {
+          "method": "GET",
+          "url": "https://7tv.io/v3/users/twitch/1001"
+        }
+      ],
+      "result": {
+        "setId": "FAKE-SET",
+        "emotes": []
+      }
+    }
+  },
+  {
+    "name": "a channel on 7TV that uses no set",
+    "given": {
+      "call": "7TV channel emotes",
+      "with": {
+        "userId": "1001"
+      },
+      "servers": [
+        {
+          "status": 200,
+          "body": {
+            "id": "1001",
+            "emote_set": null
+          }
+        }
+      ]
+    },
+    "then": {
+      "requests": [
+        {
+          "method": "GET",
+          "url": "https://7tv.io/v3/users/twitch/1001"
+        }
+      ],
+      "error": {
+        "kind": "unreadable reply"
+      }
+    },
+    "bug": "It should be a channel without emotes, not a failure."
+  },
+  {
+    "name": "a channel that isn't on 7TV",
+    "given": {
+      "call": "7TV channel emotes",
+      "with": {
+        "userId": "1001"
+      },
+      "servers": [
+        {
+          "status": 404,
+          "body": {
+            "status_code": 404,
+            "status": "Not Found",
+            "error": "user not found"
+          }
+        }
+      ]
+    },
+    "then": {
+      "requests": [
+        {
+          "method": "GET",
+          "url": "https://7tv.io/v3/users/twitch/1001"
+        }
+      ],
+      "error": {
+        "kind": "not found",
+        "message": "user not found",
+        "status": 404
+      }
+    }
+  }
+]

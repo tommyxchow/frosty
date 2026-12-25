@@ -1,0 +1,203 @@
+[
+  {
+    "name": "opening a channel checks the stream and shows the controls while the video loads",
+    "given": { "so far": "the channel is opening" },
+    "then": {
+      "loading": true,
+      "paused": true,
+      "controls shown": true,
+      "in picture-in-picture": false,
+      "title": "Planting a tree",
+      "offline title": null,
+      "quality": "Auto",
+      "qualities": [],
+      "subscriber qualities": [],
+      "latency": null,
+      "stream checks": 1,
+      "channel checks": 0,
+      "asked of the page": []
+    }
+  },
+  {
+    "name": "the player page is Twitch's own for that channel, with sound",
+    "given": { "so far": "the channel is opening" },
+    "when": [{ "person": "refreshes" }],
+    "then": {
+      "pages loaded": ["https://player.twitch.tv/?channel=mapletree&muted=false&parent=frosty"]
+    },
+    "note": "Twitch refuses to play without a parent."
+  },
+  {
+    "name": "once the page has loaded it is made ready, in this order",
+    "given": { "so far": "the page has loaded" },
+    "then": {
+      "asked of the page": [
+        "get ready and play",
+        "hide the Twitch controls",
+        "list the qualities",
+        "accept the content warning"
+      ],
+      "loading": true,
+      "paused": true
+    },
+    "note": "Getting ready comes first because the others use helpers it leaves on the page."
+  },
+  {
+    "name": "latency is measured from the start when it is shown",
+    "given": { "so far": "the page has loaded", "settings": { "showLatency": true } },
+    "then": {
+      "asked of the page": [
+        "get ready and play",
+        "hide the Twitch controls",
+        "measure latency",
+        "keep measuring latency",
+        "list the qualities",
+        "accept the content warning"
+      ]
+    }
+  },
+  {
+    "name": "latency is measured from the start when chat follows the video",
+    "given": { "so far": "the page has loaded", "settings": { "autoSyncChatDelay": true } },
+    "then": {
+      "asked of the page": [
+        "get ready and play",
+        "hide the Twitch controls",
+        "measure latency",
+        "keep measuring latency",
+        "list the qualities",
+        "accept the content warning"
+      ]
+    }
+  },
+  {
+    "name": "with Frosty's controls off, Twitch's are left alone and nothing opens its menus",
+    "given": {
+      "so far": "the page has loaded",
+      "settings": { "showOverlay": false, "showLatency": true, "autoSyncChatDelay": true }
+    },
+    "then": {
+      "asked of the page": ["get ready and play", "accept the content warning"]
+    }
+  },
+  {
+    "name": "a page that finishes twice is only made ready once",
+    "given": { "so far": "the page has loaded" },
+    "when": [{ "page finishes loading": null }],
+    "then": {
+      "asked of the page": [
+        "get ready and play",
+        "hide the Twitch controls",
+        "list the qualities",
+        "accept the content warning"
+      ]
+    }
+  },
+  {
+    "name": "loading the player page again makes it ready again",
+    "given": {},
+    "when": [{ "page starts loading": null }, { "page finishes loading": null }],
+    "then": {
+      "asked of the page": [
+        "get ready and play",
+        "hide the Twitch controls",
+        "list the qualities",
+        "accept the content warning"
+      ]
+    },
+    "note": "The screen reloads the page whenever the video comes back, and a new page has forgotten everything."
+  },
+  {
+    "name": "a page other than the player is left alone",
+    "given": {},
+    "when": [
+      { "page starts loading": "about:blank" },
+      { "page finishes loading": "about:blank" }
+    ],
+    "then": { "asked of the page": [] }
+  },
+  {
+    "name": "the player is still made ready after a blank page came first",
+    "given": { "so far": "the channel is opening" },
+    "when": [
+      { "app loads": "about:blank" },
+      { "page starts loading": null },
+      { "page finishes loading": null },
+      { "app loads": "the player" },
+      { "page starts loading": null },
+      { "page finishes loading": null }
+    ],
+    "then": {
+      "asked of the page": [
+        "get ready and play",
+        "hide the Twitch controls",
+        "list the qualities",
+        "accept the content warning"
+      ]
+    }
+  },
+  {
+    "name": "a player page that finishes after the app moved on is not touched",
+    "given": { "so far": "the channel is opening" },
+    "when": [
+      { "app loads": "the player" },
+      { "page starts loading": null },
+      { "app loads": "about:blank" },
+      {
+        "page finishes loading": "https://player.twitch.tv/?channel=mapletree&muted=false&parent=frosty"
+      }
+    ],
+    "then": { "asked of the page": ["accept the content warning"] },
+    "note": "Only the click on a content warning still goes out, and a blank page has none."
+  },
+  {
+    "name": "a page that runs no scripts leaves the player loading",
+    "given": { "so far": "the channel is opening" },
+    "when": [
+      { "page breaks": true },
+      { "app loads": "the player" },
+      { "page starts loading": null },
+      { "page finishes loading": null }
+    ],
+    "then": { "loading": true, "paused": true, "asked of the page": [], "crashes": 0 }
+  },
+  {
+    "name": "opening a channel that is offline says so instead of loading",
+    "given": { "so far": "the channel is opening", "twitch": "offline" },
+    "when": [{ "after": 2 }],
+    "then": {
+      "loading": false,
+      "paused": true,
+      "title": null,
+      "offline title": "Planting a tree",
+      "stream checks": 2,
+      "channel checks": 1
+    }
+  },
+  {
+    "name": "an offline channel is only believed after a second look",
+    "given": { "so far": "the channel is opening", "twitch": "offline" },
+    "when": [{ "after": 1.999 }],
+    "then": {
+      "loading": true,
+      "offline title": null,
+      "stream checks": 1,
+      "channel checks": 0
+    },
+    "note": "Twitch now and then leaves a live channel out of its answer."
+  },
+  {
+    "name": "opening a channel starts chat without a delay left over from the last one",
+    "given": {
+      "so far": "the channel is opening",
+      "settings": { "autoSyncChatDelay": true },
+      "chat delay left over": 12
+    },
+    "then": { "chat delay": 0 }
+  },
+  {
+    "name": "opening a channel keeps the chat delay the person set by hand",
+    "given": { "so far": "the channel is opening", "settings": { "chatDelay": 7 } },
+    "then": { "chat delay": 7 }
+  }
+]

@@ -1,0 +1,119 @@
+[
+  {
+    "name": "messages from someone blocked are hidden",
+    "given": {
+      "signedInAs": "willow",
+      "blocked": [
+        "rowan"
+      ]
+    },
+    "when": [
+      {
+        "server": [
+          "@display-name=Rowan;id=m1;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Good morning",
+          "@display-name=Hazel;id=m2;user-id=1002 :hazel!hazel@hazel.tmi.twitch.tv PRIVMSG #mapletree :Hi"
+        ]
+      },
+      {
+        "after": 0.2
+      }
+    ],
+    "then": {
+      "shown": [
+        "Hazel: Hi"
+      ]
+    }
+  },
+  {
+    "name": "a subscription by someone blocked is hidden",
+    "given": {
+      "signedInAs": "willow",
+      "blocked": [
+        "rowan"
+      ]
+    },
+    "when": [
+      {
+        "server": "@display-name=Rowan;login=rowan;msg-id=sub;system-msg=Rowan\\ssubscribed. :tmi.twitch.tv USERNOTICE #mapletree"
+      },
+      {
+        "after": 0.2
+      }
+    ],
+    "then": {
+      "shown": []
+    }
+  },
+  {
+    "name": "a moderator sees messages from someone blocked",
+    "given": {
+      "signedInAs": "willow",
+      "blocked": [
+        "rowan"
+      ]
+    },
+    "when": [
+      {
+        "server": [
+          "@color=#1E90FF;display-name=Willow;mod=1 :tmi.twitch.tv USERSTATE #mapletree",
+          "@display-name=Rowan;id=m1;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Good morning"
+        ]
+      },
+      {
+        "after": 0.2
+      }
+    ],
+    "then": {
+      "shown": [
+        "Rowan: Good morning"
+      ]
+    },
+    "note": "They have to see what they moderate."
+  },
+  {
+    "name": "the owner of the channel sees messages from someone blocked",
+    "given": {
+      "signedInAs": "mapletree",
+      "blocked": [
+        "rowan"
+      ]
+    },
+    "when": [
+      {
+        "server": "@display-name=Rowan;id=m1;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Good morning"
+      },
+      {
+        "after": 0.2
+      }
+    ],
+    "then": {
+      "shown": [
+        "Rowan: Good morning"
+      ]
+    }
+  },
+  {
+    "name": "someone blocked while watching still shows",
+    "given": {
+      "signedInAs": "willow",
+      "blocked": []
+    },
+    "when": [
+      {
+        "userBlocks": "rowan"
+      },
+      {
+        "server": "@display-name=Rowan;id=m1;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Good morning"
+      },
+      {
+        "after": 0.2
+      }
+    ],
+    "then": {
+      "shown": [
+        "Rowan: Good morning"
+      ]
+    },
+    "bug": "They should be hidden at once. The block is stored under \"Rowan\", but messages come from \"rowan\". It works after the next start."
+  }
+]

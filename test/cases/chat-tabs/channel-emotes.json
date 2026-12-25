@@ -1,0 +1,602 @@
+[
+  {
+    "name": "a chat loads the channel's emotes and badges on top of the ones for every channel",
+    "given": {
+      "offered": {
+        "twitch channel": ["treeTwitch"],
+        "7tv channel": ["tree7TV"],
+        "bttv channel": ["treeBTTV"],
+        "bttv shared": ["treeShared"],
+        "ffz channel": ["treeFFZ"],
+        "twitch global": ["waveTwitch"],
+        "twitch global badges": ["moderator/1", "subscriber/0"],
+        "twitch channel badges": ["subscriber/0"]
+      }
+    },
+    "when": [{"do": "load"}],
+    "then": {
+      "asked": [
+        "7tv channel", "bttv channel", "ffz channel", "twitch channel",
+        "twitch channel badges"
+      ],
+      "emotes": {
+        "treeTwitch": "twitch channel",
+        "tree7TV": "7tv channel",
+        "treeBTTV": "bttv channel",
+        "treeShared": "bttv shared",
+        "treeFFZ": "ffz channel",
+        "waveTwitch": "twitch global"
+      },
+      "badges": {
+        "moderator/1": "twitch global badges",
+        "subscriber/0": "twitch channel badges"
+      }
+    },
+    "note": "Asked lists only what belongs to the channel, in name order. With 2002 as the channel, twitch channel is api.twitch.tv/helix/chat/emotes?broadcaster_id=2002, twitch channel badges is /helix/chat/badges?broadcaster_id=2002, 7tv channel is 7tv.io/v3/users/twitch/2002, ffz channel is api.frankerfacez.com/v1/room/id/2002, and api.betterttv.net/3/cached/users/twitch/2002 has both bttv channel (its channelEmotes) and bttv shared (its sharedEmotes). A channel's own badge replaces the general one, so its subscribers get the badge the streamer drew."
+  },
+  {
+    "name": "with Twitch emotes turned off, the channel's are not asked for",
+    "given": {
+      "offered": {
+        "twitch channel": ["treeTwitch"],
+        "7tv channel": ["tree7TV"],
+        "bttv channel": ["treeBTTV"],
+        "bttv shared": ["treeShared"],
+        "ffz channel": ["treeFFZ"],
+        "twitch global": ["waveTwitch"],
+        "twitch global badges": ["moderator/1", "subscriber/0"],
+        "twitch channel badges": ["subscriber/0"]
+      }
+    },
+    "when": [{"do": "load", "off": ["twitch emotes"]}],
+    "then": {
+      "asked": [
+        "7tv channel", "bttv channel", "ffz channel", "twitch channel badges"
+      ],
+      "emotes": {
+        "tree7TV": "7tv channel",
+        "treeBTTV": "bttv channel",
+        "treeShared": "bttv shared",
+        "treeFFZ": "ffz channel"
+      },
+      "badges": {
+        "moderator/1": "twitch global badges",
+        "subscriber/0": "twitch channel badges"
+      }
+    }
+  },
+  {
+    "name": "with 7TV emotes turned off, the channel's are not asked for",
+    "given": {
+      "offered": {
+        "twitch channel": ["treeTwitch"],
+        "7tv channel": ["tree7TV"],
+        "bttv channel": ["treeBTTV"],
+        "bttv shared": ["treeShared"],
+        "ffz channel": ["treeFFZ"],
+        "twitch global": ["waveTwitch"],
+        "twitch global badges": ["moderator/1", "subscriber/0"],
+        "twitch channel badges": ["subscriber/0"]
+      }
+    },
+    "when": [{"do": "load", "off": ["7tv emotes"]}],
+    "then": {
+      "asked": [
+        "bttv channel", "ffz channel", "twitch channel", "twitch channel badges"
+      ],
+      "emotes": {
+        "treeTwitch": "twitch channel",
+        "treeBTTV": "bttv channel",
+        "treeShared": "bttv shared",
+        "treeFFZ": "ffz channel",
+        "waveTwitch": "twitch global"
+      },
+      "badges": {
+        "moderator/1": "twitch global badges",
+        "subscriber/0": "twitch channel badges"
+      }
+    }
+  },
+  {
+    "name": "with BetterTTV emotes turned off, the channel's are not asked for",
+    "given": {
+      "offered": {
+        "twitch channel": ["treeTwitch"],
+        "7tv channel": ["tree7TV"],
+        "bttv channel": ["treeBTTV"],
+        "bttv shared": ["treeShared"],
+        "ffz channel": ["treeFFZ"],
+        "twitch global": ["waveTwitch"],
+        "twitch global badges": ["moderator/1", "subscriber/0"],
+        "twitch channel badges": ["subscriber/0"]
+      }
+    },
+    "when": [{"do": "load", "off": ["bttv emotes"]}],
+    "then": {
+      "asked": [
+        "7tv channel", "ffz channel", "twitch channel", "twitch channel badges"
+      ],
+      "emotes": {
+        "treeTwitch": "twitch channel",
+        "tree7TV": "7tv channel",
+        "treeFFZ": "ffz channel",
+        "waveTwitch": "twitch global"
+      },
+      "badges": {
+        "moderator/1": "twitch global badges",
+        "subscriber/0": "twitch channel badges"
+      }
+    }
+  },
+  {
+    "name": "with FrankerFaceZ emotes turned off, the channel's are not asked for",
+    "given": {
+      "offered": {
+        "twitch channel": ["treeTwitch"],
+        "7tv channel": ["tree7TV"],
+        "bttv channel": ["treeBTTV"],
+        "bttv shared": ["treeShared"],
+        "ffz channel": ["treeFFZ"],
+        "twitch global": ["waveTwitch"],
+        "twitch global badges": ["moderator/1", "subscriber/0"],
+        "twitch channel badges": ["subscriber/0"]
+      }
+    },
+    "when": [{"do": "load", "off": ["ffz emotes"]}],
+    "then": {
+      "asked": [
+        "7tv channel", "bttv channel", "twitch channel", "twitch channel badges"
+      ],
+      "emotes": {
+        "treeTwitch": "twitch channel",
+        "tree7TV": "7tv channel",
+        "treeBTTV": "bttv channel",
+        "treeShared": "bttv shared",
+        "waveTwitch": "twitch global"
+      },
+      "badges": {
+        "moderator/1": "twitch global badges",
+        "subscriber/0": "twitch channel badges"
+      }
+    }
+  },
+  {
+    "name": "with Twitch badges turned off, none are asked for",
+    "given": {
+      "offered": {
+        "twitch channel": ["treeTwitch"],
+        "7tv channel": ["tree7TV"],
+        "bttv channel": ["treeBTTV"],
+        "bttv shared": ["treeShared"],
+        "ffz channel": ["treeFFZ"],
+        "twitch global": ["waveTwitch"],
+        "twitch global badges": ["moderator/1", "subscriber/0"],
+        "twitch channel badges": ["subscriber/0"]
+      }
+    },
+    "when": [{"do": "load", "off": ["twitch badges"]}],
+    "then": {
+      "asked": ["7tv channel", "bttv channel", "ffz channel", "twitch channel"],
+      "emotes": {
+        "treeTwitch": "twitch channel",
+        "tree7TV": "7tv channel",
+        "treeBTTV": "bttv channel",
+        "treeShared": "bttv shared",
+        "treeFFZ": "ffz channel",
+        "waveTwitch": "twitch global"
+      },
+      "badges": {}
+    }
+  },
+  {
+    "name": "when Twitch can't give the channel's emotes, the other services still show",
+    "given": {
+      "offered": {
+        "twitch channel": ["treeTwitch"],
+        "7tv channel": ["tree7TV"],
+        "bttv channel": ["treeBTTV"],
+        "bttv shared": ["treeShared"],
+        "ffz channel": ["treeFFZ"],
+        "twitch global": ["waveTwitch"],
+        "twitch global badges": ["moderator/1", "subscriber/0"],
+        "twitch channel badges": ["subscriber/0"]
+      }
+    },
+    "when": [{"do": "load", "down": ["twitch channel"]}],
+    "then": {
+      "asked": [
+        "7tv channel", "bttv channel", "ffz channel", "twitch channel",
+        "twitch channel badges"
+      ],
+      "emotes": {
+        "tree7TV": "7tv channel",
+        "treeBTTV": "bttv channel",
+        "treeShared": "bttv shared",
+        "treeFFZ": "ffz channel",
+        "waveTwitch": "twitch global"
+      },
+      "badges": {
+        "moderator/1": "twitch global badges",
+        "subscriber/0": "twitch channel badges"
+      }
+    }
+  },
+  {
+    "name": "when 7TV can't give the channel's emotes, the other services still show",
+    "given": {
+      "offered": {
+        "twitch channel": ["treeTwitch"],
+        "7tv channel": ["tree7TV"],
+        "bttv channel": ["treeBTTV"],
+        "bttv shared": ["treeShared"],
+        "ffz channel": ["treeFFZ"],
+        "twitch global": ["waveTwitch"],
+        "twitch global badges": ["moderator/1", "subscriber/0"],
+        "twitch channel badges": ["subscriber/0"]
+      }
+    },
+    "when": [{"do": "load", "down": ["7tv channel"]}],
+    "then": {
+      "asked": [
+        "7tv channel", "bttv channel", "ffz channel", "twitch channel",
+        "twitch channel badges"
+      ],
+      "emotes": {
+        "treeTwitch": "twitch channel",
+        "treeBTTV": "bttv channel",
+        "treeShared": "bttv shared",
+        "treeFFZ": "ffz channel",
+        "waveTwitch": "twitch global"
+      },
+      "badges": {
+        "moderator/1": "twitch global badges",
+        "subscriber/0": "twitch channel badges"
+      }
+    },
+    "note": "This is also what happens for a channel that never signed up there."
+  },
+  {
+    "name": "when BetterTTV can't give the channel's emotes, the other services still show",
+    "given": {
+      "offered": {
+        "twitch channel": ["treeTwitch"],
+        "7tv channel": ["tree7TV"],
+        "bttv channel": ["treeBTTV"],
+        "bttv shared": ["treeShared"],
+        "ffz channel": ["treeFFZ"],
+        "twitch global": ["waveTwitch"],
+        "twitch global badges": ["moderator/1", "subscriber/0"],
+        "twitch channel badges": ["subscriber/0"]
+      }
+    },
+    "when": [{"do": "load", "down": ["bttv channel"]}],
+    "then": {
+      "asked": [
+        "7tv channel", "bttv channel", "ffz channel", "twitch channel",
+        "twitch channel badges"
+      ],
+      "emotes": {
+        "treeTwitch": "twitch channel",
+        "tree7TV": "7tv channel",
+        "treeFFZ": "ffz channel",
+        "waveTwitch": "twitch global"
+      },
+      "badges": {
+        "moderator/1": "twitch global badges",
+        "subscriber/0": "twitch channel badges"
+      }
+    },
+    "note": "This is also what happens for a channel that never signed up there."
+  },
+  {
+    "name": "when FrankerFaceZ can't give the channel's emotes, the other services still show",
+    "given": {
+      "offered": {
+        "twitch channel": ["treeTwitch"],
+        "7tv channel": ["tree7TV"],
+        "bttv channel": ["treeBTTV"],
+        "bttv shared": ["treeShared"],
+        "ffz channel": ["treeFFZ"],
+        "twitch global": ["waveTwitch"],
+        "twitch global badges": ["moderator/1", "subscriber/0"],
+        "twitch channel badges": ["subscriber/0"]
+      }
+    },
+    "when": [{"do": "load", "down": ["ffz channel"]}],
+    "then": {
+      "asked": [
+        "7tv channel", "bttv channel", "ffz channel", "twitch channel",
+        "twitch channel badges"
+      ],
+      "emotes": {
+        "treeTwitch": "twitch channel",
+        "tree7TV": "7tv channel",
+        "treeBTTV": "bttv channel",
+        "treeShared": "bttv shared",
+        "waveTwitch": "twitch global"
+      },
+      "badges": {
+        "moderator/1": "twitch global badges",
+        "subscriber/0": "twitch channel badges"
+      }
+    },
+    "note": "This is also what happens for a channel that never signed up there."
+  },
+  {
+    "name": "when the channel's badges fail to load, the general ones show",
+    "given": {
+      "offered": {
+        "twitch channel": ["treeTwitch"],
+        "7tv channel": ["tree7TV"],
+        "bttv channel": ["treeBTTV"],
+        "bttv shared": ["treeShared"],
+        "ffz channel": ["treeFFZ"],
+        "twitch global": ["waveTwitch"],
+        "twitch global badges": ["moderator/1", "subscriber/0"],
+        "twitch channel badges": ["subscriber/0"]
+      }
+    },
+    "when": [{"do": "load", "down": ["twitch channel badges"]}],
+    "then": {
+      "asked": [
+        "7tv channel", "bttv channel", "ffz channel", "twitch channel",
+        "twitch channel badges"
+      ],
+      "emotes": {
+        "treeTwitch": "twitch channel",
+        "tree7TV": "7tv channel",
+        "treeBTTV": "bttv channel",
+        "treeShared": "bttv shared",
+        "treeFFZ": "ffz channel",
+        "waveTwitch": "twitch global"
+      },
+      "badges": {
+        "moderator/1": "twitch global badges",
+        "subscriber/0": "twitch global badges"
+      }
+    }
+  },
+  {
+    "name": "one slow service holds back every channel emote but not the badges",
+    "given": {
+      "offered": {
+        "twitch channel": ["treeTwitch"],
+        "7tv channel": ["tree7TV"],
+        "bttv channel": ["treeBTTV"],
+        "bttv shared": ["treeShared"],
+        "ffz channel": ["treeFFZ"],
+        "twitch global": ["waveTwitch"],
+        "twitch global badges": ["moderator/1", "subscriber/0"],
+        "twitch channel badges": ["subscriber/0"]
+      }
+    },
+    "when": [
+      { "do": "load", "slow": {"bttv channel": 5} },
+      { "do": "wait", "seconds": 4.9 }
+    ],
+    "then": {
+      "asked": [
+        "7tv channel", "bttv channel", "ffz channel", "twitch channel",
+        "twitch channel badges"
+      ],
+      "emotes": { "waveTwitch": "twitch global" },
+      "badges": {
+        "moderator/1": "twitch global badges",
+        "subscriber/0": "twitch channel badges"
+      }
+    },
+    "bug": "Emotes that have arrived should show right away. They wait for the slowest service, up to its time limit."
+  },
+  {
+    "name": "the channel emotes show together once the slowest service answers",
+    "given": {
+      "offered": {
+        "twitch channel": ["treeTwitch"],
+        "7tv channel": ["tree7TV"],
+        "bttv channel": ["treeBTTV"],
+        "bttv shared": ["treeShared"],
+        "ffz channel": ["treeFFZ"],
+        "twitch global": ["waveTwitch"],
+        "twitch global badges": ["moderator/1", "subscriber/0"],
+        "twitch channel badges": ["subscriber/0"]
+      }
+    },
+    "when": [
+      { "do": "load", "slow": {"bttv channel": 5} },
+      { "do": "wait", "seconds": 5.1 }
+    ],
+    "then": {
+      "asked": [
+        "7tv channel", "bttv channel", "ffz channel", "twitch channel",
+        "twitch channel badges"
+      ],
+      "emotes": {
+        "treeTwitch": "twitch channel",
+        "tree7TV": "7tv channel",
+        "treeBTTV": "bttv channel",
+        "treeShared": "bttv shared",
+        "treeFFZ": "ffz channel",
+        "waveTwitch": "twitch global"
+      },
+      "badges": {
+        "moderator/1": "twitch global badges",
+        "subscriber/0": "twitch channel badges"
+      }
+    }
+  },
+  {
+    "name": "loading again asks for everything of the channel again",
+    "given": {
+      "offered": {
+        "twitch channel": ["treeTwitch"],
+        "7tv channel": ["tree7TV"],
+        "bttv channel": ["treeBTTV"],
+        "bttv shared": ["treeShared"],
+        "ffz channel": ["treeFFZ"],
+        "twitch global": ["waveTwitch"],
+        "twitch global badges": ["moderator/1", "subscriber/0"],
+        "twitch channel badges": ["subscriber/0"]
+      }
+    },
+    "when": [{"do": "load"}, {"do": "load"}],
+    "then": {
+      "asked": [
+        "7tv channel", "7tv channel", "bttv channel", "bttv channel",
+        "ffz channel", "ffz channel", "twitch channel", "twitch channel",
+        "twitch channel badges", "twitch channel badges"
+      ],
+      "emotes": {
+        "treeTwitch": "twitch channel",
+        "tree7TV": "7tv channel",
+        "treeBTTV": "bttv channel",
+        "treeShared": "bttv shared",
+        "treeFFZ": "ffz channel",
+        "waveTwitch": "twitch global"
+      },
+      "badges": {
+        "moderator/1": "twitch global badges",
+        "subscriber/0": "twitch channel badges"
+      }
+    }
+  },
+  {
+    "name": "turning a service off and loading again removes its channel emotes",
+    "given": {
+      "offered": {
+        "twitch channel": ["treeTwitch"],
+        "7tv channel": ["tree7TV"],
+        "bttv channel": ["treeBTTV"],
+        "bttv shared": ["treeShared"],
+        "ffz channel": ["treeFFZ"],
+        "twitch global": ["waveTwitch"],
+        "twitch global badges": ["moderator/1", "subscriber/0"],
+        "twitch channel badges": ["subscriber/0"]
+      }
+    },
+    "when": [{"do": "load"}, {"do": "load", "off": ["7tv emotes"]}],
+    "then": {
+      "asked": [
+        "7tv channel", "bttv channel", "bttv channel", "ffz channel",
+        "ffz channel", "twitch channel", "twitch channel",
+        "twitch channel badges", "twitch channel badges"
+      ],
+      "emotes": {
+        "treeTwitch": "twitch channel",
+        "treeBTTV": "bttv channel",
+        "treeShared": "bttv shared",
+        "treeFFZ": "ffz channel",
+        "waveTwitch": "twitch global"
+      },
+      "badges": {
+        "moderator/1": "twitch global badges",
+        "subscriber/0": "twitch channel badges"
+      }
+    }
+  },
+  {
+    "name": "loading again while a service is down loses the emotes it gave before",
+    "given": {
+      "offered": {
+        "twitch channel": ["treeTwitch"],
+        "7tv channel": ["tree7TV"],
+        "bttv channel": ["treeBTTV"],
+        "bttv shared": ["treeShared"],
+        "ffz channel": ["treeFFZ"],
+        "twitch global": ["waveTwitch"],
+        "twitch global badges": ["moderator/1", "subscriber/0"],
+        "twitch channel badges": ["subscriber/0"]
+      }
+    },
+    "when": [{"do": "load"}, {"do": "load", "down": ["7tv channel"]}],
+    "then": {
+      "asked": [
+        "7tv channel", "7tv channel", "bttv channel", "bttv channel",
+        "ffz channel", "ffz channel", "twitch channel", "twitch channel",
+        "twitch channel badges", "twitch channel badges"
+      ],
+      "emotes": {
+        "treeTwitch": "twitch channel",
+        "treeBTTV": "bttv channel",
+        "treeShared": "bttv shared",
+        "treeFFZ": "ffz channel",
+        "waveTwitch": "twitch global"
+      },
+      "badges": {
+        "moderator/1": "twitch global badges",
+        "subscriber/0": "twitch channel badges"
+      }
+    },
+    "bug": "A reconnect on a bad network should keep what is already there. Those emotes turn into plain text until a later load works."
+  },
+  {
+    "name": "turning Twitch badges off and loading again keeps showing them",
+    "given": {
+      "offered": {
+        "twitch channel": ["treeTwitch"],
+        "7tv channel": ["tree7TV"],
+        "bttv channel": ["treeBTTV"],
+        "bttv shared": ["treeShared"],
+        "ffz channel": ["treeFFZ"],
+        "twitch global": ["waveTwitch"],
+        "twitch global badges": ["moderator/1", "subscriber/0"],
+        "twitch channel badges": ["subscriber/0"]
+      }
+    },
+    "when": [{"do": "load"}, {"do": "load", "off": ["twitch badges"]}],
+    "then": {
+      "asked": [
+        "7tv channel", "7tv channel", "bttv channel", "bttv channel",
+        "ffz channel", "ffz channel", "twitch channel", "twitch channel",
+        "twitch channel badges"
+      ],
+      "emotes": {
+        "treeTwitch": "twitch channel",
+        "tree7TV": "7tv channel",
+        "treeBTTV": "bttv channel",
+        "treeShared": "bttv shared",
+        "treeFFZ": "ffz channel",
+        "waveTwitch": "twitch global"
+      },
+      "badges": {
+        "moderator/1": "twitch global badges",
+        "subscriber/0": "twitch channel badges"
+      }
+    },
+    "bug": "Badges that are turned off should go, the way emotes do."
+  },
+  {
+    "name": "loading again while the channel's badges are down keeps the ones it had",
+    "given": {
+      "offered": {
+        "twitch channel": ["treeTwitch"],
+        "7tv channel": ["tree7TV"],
+        "bttv channel": ["treeBTTV"],
+        "bttv shared": ["treeShared"],
+        "ffz channel": ["treeFFZ"],
+        "twitch global": ["waveTwitch"],
+        "twitch global badges": ["moderator/1", "subscriber/0"],
+        "twitch channel badges": ["subscriber/0"]
+      }
+    },
+    "when": [{"do": "load"}, {"do": "load", "down": ["twitch channel badges"]}],
+    "then": {
+      "asked": [
+        "7tv channel", "7tv channel", "bttv channel", "bttv channel",
+        "ffz channel", "ffz channel", "twitch channel", "twitch channel",
+        "twitch channel badges", "twitch channel badges"
+      ],
+      "emotes": {
+        "treeTwitch": "twitch channel",
+        "tree7TV": "7tv channel",
+        "treeBTTV": "bttv channel",
+        "treeShared": "bttv shared",
+        "treeFFZ": "ffz channel",
+        "waveTwitch": "twitch global"
+      },
+      "badges": {
+        "moderator/1": "twitch global badges",
+        "subscriber/0": "twitch channel badges"
+      }
+    }
+  }
+]

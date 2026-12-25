@@ -39,8 +39,11 @@ abstract class ListStoreBase with Store {
   /// The pagination cursor for the offline followed channels.
   String? _offlineChannelsCursor;
 
+  /// The clock, which a test can set.
+  final DateTime Function() now;
+
   /// The last time the streams were refreshed/updated.
-  var lastTimeRefreshed = DateTime.now();
+  DateTime lastTimeRefreshed;
 
   /// Returns whether or not there are more streams and loading status for pagination.
   @computed
@@ -153,7 +156,8 @@ abstract class ListStoreBase with Store {
     required this.listType,
     this.categoryId,
     this.scrollController,
-  }) {
+    this.now = DateTime.now,
+  }) : lastTimeRefreshed = now() {
     if (scrollController != null) {
       scrollController!.addListener(() {
         if (scrollController!.position.atEdge ||
@@ -338,7 +342,7 @@ abstract class ListStoreBase with Store {
 
   /// Checks the last time the streams were refreshed and updates them if it has been more than 5 minutes.
   void checkLastTimeRefreshedAndUpdate() {
-    final now = DateTime.now();
+    final now = this.now();
     final difference = now.difference(lastTimeRefreshed);
 
     if (difference.inMinutes >= 5) refreshStreams();

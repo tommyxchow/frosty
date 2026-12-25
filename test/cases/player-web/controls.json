@@ -1,0 +1,185 @@
+[
+  {
+    "name": "the controls stay up for five seconds after opening",
+    "given": {},
+    "when": [{ "after": 4.999 }],
+    "then": { "controls shown": true }
+  },
+  {
+    "name": "the controls hide by themselves after five seconds",
+    "given": {},
+    "when": [{ "after": 5 }],
+    "then": { "controls shown": false }
+  },
+  {
+    "name": "tapping the video hides the controls without asking Twitch anything",
+    "given": {},
+    "when": [{ "person": "taps the video" }],
+    "then": { "controls shown": false, "stream checks": 0, "asked of the page": [] }
+  },
+  {
+    "name": "tapping again brings the controls back with fresh stream info",
+    "given": {},
+    "when": [
+      { "person": "taps the video" },
+      { "twitch": "live as Watering the tree" },
+      { "person": "taps the video" }
+    ],
+    "then": { "controls shown": true, "stream checks": 1, "title": "Watering the tree" }
+  },
+  {
+    "name": "controls brought back by a tap stay for five seconds of their own",
+    "given": {},
+    "when": [
+      { "after": 3 },
+      { "person": "taps the video" },
+      { "person": "taps the video" },
+      { "after": 4.999 }
+    ],
+    "then": { "controls shown": true }
+  },
+  {
+    "name": "controls brought back by a tap hide after five seconds",
+    "given": {},
+    "when": [
+      { "after": 3 },
+      { "person": "taps the video" },
+      { "person": "taps the video" },
+      { "after": 5 }
+    ],
+    "then": { "controls shown": false }
+  },
+  {
+    "name": "a long press does nothing unless switching controls that way is turned on",
+    "given": {},
+    "when": [{ "person": "long-presses the video" }],
+    "then": { "frosty controls on": true, "asked of the page": [], "vibrations": [] }
+  },
+  {
+    "name": "a long press swaps Frosty's controls for Twitch's",
+    "given": { "settings": { "toggleableOverlay": true } },
+    "when": [{ "person": "long-presses the video" }],
+    "then": {
+      "frosty controls on": false,
+      "asked of the page": ["show the Twitch controls", "stop measuring latency"],
+      "vibrations": ["mediumImpact"]
+    }
+  },
+  {
+    "name": "another long press swaps them back and shows them",
+    "given": { "settings": { "toggleableOverlay": true, "showOverlay": false } },
+    "when": [{ "after": 10 }, { "person": "long-presses the video" }, { "after": 2.999 }],
+    "then": {
+      "frosty controls on": true,
+      "controls shown": true,
+      "asked of the page": ["hide the Twitch controls", "list the qualities"],
+      "vibrations": ["mediumImpact"]
+    }
+  },
+  {
+    "name": "controls swapped back by a long press hide after three seconds, not five",
+    "given": { "settings": { "toggleableOverlay": true, "showOverlay": false } },
+    "when": [{ "after": 10 }, { "person": "long-presses the video" }, { "after": 3 }],
+    "then": { "controls shown": false }
+  },
+  {
+    "name": "swapping Frosty's controls back measures latency again when it is shown",
+    "given": {
+      "settings": { "toggleableOverlay": true, "showOverlay": false, "showLatency": true }
+    },
+    "when": [{ "person": "long-presses the video" }],
+    "then": {
+      "asked of the page": [
+        "hide the Twitch controls",
+        "measure latency",
+        "keep measuring latency",
+        "list the qualities"
+      ]
+    }
+  },
+  {
+    "name": "swapping Frosty's controls back measures latency again when chat follows the video",
+    "given": {
+      "settings": {
+        "toggleableOverlay": true,
+        "showOverlay": false,
+        "autoSyncChatDelay": true
+      }
+    },
+    "when": [{ "person": "long-presses the video" }],
+    "then": {
+      "asked of the page": [
+        "hide the Twitch controls",
+        "measure latency",
+        "keep measuring latency",
+        "list the qualities"
+      ]
+    }
+  },
+  {
+    "name": "when the stream ends the controls stay up",
+    "given": {},
+    "when": [
+      { "person": "taps the video" },
+      { "twitch": "offline" },
+      { "person": "taps the video" },
+      { "after": 60 }
+    ],
+    "then": {
+      "controls shown": true,
+      "loading": false,
+      "paused": true,
+      "title": null,
+      "offline title": "Planting a tree"
+    }
+  },
+  {
+    "name": "when the stream is back the offline notice goes",
+    "given": {},
+    "when": [
+      { "person": "taps the video" },
+      { "twitch": "offline" },
+      { "person": "taps the video" },
+      { "after": 2 },
+      { "twitch": "live as Back again" },
+      { "person": "taps the video" },
+      { "person": "taps the video" }
+    ],
+    "then": { "title": "Back again", "offline title": null }
+  },
+  {
+    "name": "when Twitch can't be reached the playing video is shown as paused and its title goes",
+    "given": {},
+    "when": [
+      { "person": "taps the video" },
+      { "twitch": "unreachable" },
+      { "person": "taps the video" },
+      { "after": 60 }
+    ],
+    "then": {
+      "paused": true,
+      "title": null,
+      "offline title": null,
+      "controls shown": true,
+      "stream checks": 2,
+      "channel checks": 1
+    },
+    "bug": "The video is still playing. A failed check should change nothing, as in the native player: the button should still pause, the title should stay, and the controls should hide after five seconds."
+  },
+  {
+    "name": "when Twitch can be reached again the title is back but the video still counts as paused",
+    "given": {},
+    "when": [
+      { "person": "taps the video" },
+      { "twitch": "unreachable" },
+      { "person": "taps the video" },
+      { "after": 2 },
+      { "twitch": "live" },
+      { "person": "taps the video" },
+      { "person": "taps the video" },
+      { "person": "presses play or pause" }
+    ],
+    "then": { "title": "Planting a tree", "paused": true, "asked of the page": ["play"] },
+    "bug": "The video never stopped, so the button should pause it. A video wrongly counted as paused is also not moved when it falls far behind."
+  }
+]

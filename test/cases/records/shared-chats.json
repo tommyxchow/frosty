@@ -1,0 +1,31 @@
+[
+  {
+    "name": "a shared chat names its host and everyone in it",
+    "given": {
+      "reply": {
+        "session_id": "FAKE-SESSION",
+        "host_broadcaster_id": "2002",
+        "participants": [
+          {
+            "broadcaster_id": "2002"
+          },
+          {
+            "broadcaster_id": "3003"
+          }
+        ],
+        "created_at": "2026-01-01T12:00:00Z",
+        "updated_at": "2026-01-01T13:00:00Z"
+      }
+    },
+    "then": {
+      "id": "FAKE-SESSION",
+      "hostId": "2002",
+      "channelIds": [
+        "2002",
+        "3003"
+      ],
+      "createdAt": "2026-01-01T12:00:00Z",
+      "updatedAt": "2026-01-01T13:00:00Z"
+    }
+  }
+]

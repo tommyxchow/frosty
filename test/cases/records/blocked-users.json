@@ -1,0 +1,17 @@
+[
+  {
+    "name": "a blocked user is read",
+    "given": {
+      "reply": {
+        "user_id": "3003",
+        "user_login": "birch",
+        "display_name": "Birch"
+      }
+    },
+    "then": {
+      "id": "3003",
+      "login": "birch",
+      "displayName": "Birch"
+    }
+  }
+]

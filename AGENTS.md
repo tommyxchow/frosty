@@ -22,7 +22,7 @@ dart run build_runner build   # after MobX / @JsonSerializable changes
 - `lib/models/` — data models; `@JsonSerializable` ones commit `.g.dart`
 - `lib/screens/{feature}/` — screens; feature stores in co-located `stores/`
 - `lib/stores/` — global stores only (`global_assets_store.dart`)
-- `test/` mirrors `lib/`; shared fixtures in `test/fixtures/`
+- `test/` mirrors `lib/`; what the app does is JSON in `test/cases/`, and the fakes are in `test/support/`. Read `test/README.md` before writing a test
 
 Don't add top-level store files or standalone API classes. Canonical MobX store: `lib/screens/settings/stores/auth_store.dart`. Extract state, reactions, and actions into stores when it keeps widgets on rendering.
 
