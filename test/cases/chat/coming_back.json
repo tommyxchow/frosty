@@ -23,7 +23,7 @@
     }
   },
   {
-    "name": "messages that arrived just before the loss still show",
+    "name": "messages that arrived just before the loss stand above the line about it",
     "given": {
       "signedInAs": "willow"
     },
@@ -46,12 +46,11 @@
         "JOIN #mapletree"
       ],
       "shown": [
-        "Reconnecting... (attempt 1 of 5)",
-        "Rowan: Last words"
+        "Rowan: Last words",
+        "Reconnecting... (attempt 1 of 5)"
       ],
       "typed": ""
-    },
-    "bug": "The message came before the loss, so it should stand above the line about it."
+    }
   },
   {
     "name": "chat flows again after coming back",
@@ -123,5 +122,30 @@
       "typed": "Hello"
     },
     "note": "Nothing came back after it was sent, so nobody knows whether the server got it."
+  },
+  {
+    "name": "messages that arrived just before the loss still wait while scrolled up",
+    "given": {
+      "signedInAs": "willow"
+    },
+    "when": [
+      {
+        "userScrolls": "up"
+      },
+      {
+        "server": "@display-name=Rowan;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Last words"
+      },
+      {
+        "connection": "drops"
+      },
+      {
+        "after": 0.2
+      }
+    ],
+    "then": {
+      "shown": [
+        "Reconnecting... (attempt 1 of 5)"
+      ]
+    }
   }
 ]

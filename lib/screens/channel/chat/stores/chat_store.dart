@@ -1455,6 +1455,8 @@ abstract class ChatStoreBase with Store {
   void _updateReconnectMessage(String text) {
     final msg = IRCMessage.createNotice(message: text);
     _reconnectStartTime ??= now(); // Record when reconnection started
+    // What came before the loss belongs above the line about it.
+    _showBufferedMessages();
     final index = _reconnectMessage == null
         ? -1
         : _messages.indexOf(_reconnectMessage!);
@@ -1484,7 +1486,10 @@ abstract class ChatStoreBase with Store {
   @action
   void addMessages() {
     _flushDueDelayedCallbacks();
+    _showBufferedMessages();
+  }
 
+  void _showBufferedMessages() {
     // Hold messages back while the user is touching the list so the pressed
     // message stays put (and alive) for the duration of a long-press.
     if (!_autoScroll || _interactionPause.isPaused || messageBuffer.isEmpty) {
