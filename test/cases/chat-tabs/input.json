@@ -68,7 +68,7 @@
     "when": [{"do": "type", "text": "hello"}, {"do": "open", "chat": "Cedar"}],
     "then": {
       "active": "Cedar",
-      "drafts": { "Maple": "", "Birch": "" },
+      "drafts": { "Maple": "", "Birch": "", "Cedar": "" },
       "answering": [],
       "keyboard": [],
       "emoteMenu": [],
@@ -117,13 +117,85 @@
     ],
     "then": {
       "active": "Birch",
-      "drafts": { "Maple": "hello", "Birch": "" },
+      "drafts": { "Maple": "", "Birch": "hello" },
       "answering": ["Maple"],
-      "keyboard": [],
+      "keyboard": ["Birch"],
       "emoteMenu": [],
       "sent": ["PRIVMSG #birch :hi"]
     },
-    "bug": "While merged, choosing a chat picks where to send, so what is typed should come along. Each chat has its own text box, so the box looks empty and the keyboard closes until Maple is chosen again."
+    "note": "What is typed comes along, and a reply stays with the chat it answers. The draft is still there after sending because the chat server didn't confirm it."
+  },
+  {
+    "name": "with merged chats, a draft the chosen chat already has is kept",
+    "given": { "chats": ["Maple", "Birch"] },
+    "when": [
+      { "do": "merge" },
+      { "do": "type", "text": "hello" },
+      { "do": "answer", "chat": "Birch", "text": "Good morning" },
+      { "do": "type", "text": "bye" },
+      { "do": "choose", "chat": "Maple" }
+    ],
+    "then": {
+      "active": "Maple",
+      "drafts": { "Maple": "hello", "Birch": "bye" },
+      "answering": ["Birch"],
+      "keyboard": ["Maple"],
+      "emoteMenu": [],
+      "sent": []
+    }
+  },
+  {
+    "name": "with merged chats, the emote menu stays open when another chat is chosen",
+    "given": { "chats": ["Maple", "Birch"] },
+    "when": [
+      { "do": "merge" },
+      { "do": "open emote menu" },
+      { "do": "choose", "chat": "Birch" }
+    ],
+    "then": {
+      "active": "Birch",
+      "drafts": { "Maple": "", "Birch": "" },
+      "answering": [],
+      "keyboard": [],
+      "emoteMenu": ["Birch"],
+      "sent": []
+    }
+  },
+  {
+    "name": "with merged chats, disconnecting the chosen chat keeps the draft",
+    "given": { "chats": ["Maple", "Birch"] },
+    "when": [
+      { "do": "merge" },
+      { "do": "choose", "chat": "Birch" },
+      { "do": "type", "text": "hello" },
+      { "do": "disconnect", "chat": "Birch" }
+    ],
+    "then": {
+      "active": "Maple",
+      "drafts": { "Maple": "hello" },
+      "answering": [],
+      "keyboard": ["Maple"],
+      "emoteMenu": [],
+      "sent": []
+    }
+  },
+  {
+    "name": "with merged chats, closing the chosen chat keeps the draft",
+    "given": { "chats": ["Maple", "Birch"] },
+    "when": [
+      { "do": "merge" },
+      { "do": "choose", "chat": "Birch" },
+      { "do": "type", "text": "hello" },
+      { "do": "close", "chat": "Birch" }
+    ],
+    "then": {
+      "active": "Maple",
+      "drafts": { "Maple": "hello" },
+      "answering": [],
+      "keyboard": ["Maple"],
+      "emoteMenu": [],
+      "sent": []
+    }
   },
   {
     "name": "replying to a merged message sends to the chat it came from",

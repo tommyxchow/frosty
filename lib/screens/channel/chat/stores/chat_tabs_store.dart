@@ -690,6 +690,7 @@ abstract class ChatTabsStoreBase with Store {
 
     // If this is the active tab, switch to primary
     if (index == activeTabIndex) {
+      if (mergedMode) _moveInput(from: tab.chatStore, to: _tabs[0].chatStore);
       activeTabIndex = 0;
     }
 
@@ -724,11 +725,9 @@ abstract class ChatTabsStoreBase with Store {
     _tabChannelProfiles.remove(_tabs[index].channelId);
     _removeFromMerged(_tabs[index].chatStore);
 
-    // Dispose the ChatStore before removing (if activated)
-    _tabs[index].chatStore?.dispose();
-
     // Remove the tab
-    _tabs.removeAt(index);
+    final wasActive = index == activeTabIndex;
+    final removedStore = _tabs.removeAt(index).chatStore;
 
     // Adjust active index if necessary
     if (activeTabIndex >= _tabs.length) {
@@ -739,6 +738,11 @@ abstract class ChatTabsStoreBase with Store {
 
     // Ensure the new active tab is activated (in case it was lazy)
     activateTab(activeTabIndex);
+    if (mergedMode && wasActive) {
+      _moveInput(from: removedStore, to: activeChatStore);
+    }
+
+    removedStore?.dispose();
     _endMergedModeIfAlone();
     if (mergedMode) _fetchTabChannelProfile(activeTab);
 
@@ -806,20 +810,21 @@ abstract class ChatTabsStoreBase with Store {
         }
       }
 
+      final outgoingStore = _tabs[activeTabIndex].chatStore;
+
       // Clear text input and emote menu when switching tabs.
       // Skip in merged mode — tabs act as send-target selectors, not
       // view switches, so draft/reply state should be preserved.
       if (index != activeTabIndex && !silent && !mergedMode) {
-        final currentStore = _tabs[activeTabIndex].chatStore;
-        if (currentStore != null) {
+        if (outgoingStore != null) {
           // Close emote menu if open
-          currentStore.assetsStore.showEmoteMenu = false;
+          outgoingStore.assetsStore.showEmoteMenu = false;
           // Unfocus input
-          currentStore.unfocusInput();
+          outgoingStore.unfocusInput();
           // Clear text input
-          currentStore.textController.clear();
+          outgoingStore.textController.clear();
           // Clear reply state
-          currentStore.replyingToMessage = null;
+          outgoingStore.replyingToMessage = null;
         }
       }
 
@@ -828,9 +833,30 @@ abstract class ChatTabsStoreBase with Store {
 
       if (mergedMode) {
         _fetchTabChannelProfile(_tabs[index]);
+        if (!silent) {
+          _moveInput(from: outgoingStore, to: _tabs[index].chatStore);
+        }
       }
 
       activeTabIndex = index;
+    }
+  }
+
+  /// Takes what the user is typing along to another chat, for merged mode, where
+  /// all chats look like one but each has its own text box. A reply stays, since
+  /// it answers a message in its own chat.
+  void _moveInput({required ChatStore? from, required ChatStore? to}) {
+    if (from == null || to == null || from == to) return;
+
+    if (to.textController.text.isEmpty) {
+      to.textController.value = from.textController.value;
+      from.textController.clear();
+    }
+    if (from.textFieldFocusNode.hasFocus) {
+      to.safeRequestFocus();
+    } else if (from.assetsStore.showEmoteMenu) {
+      from.assetsStore.showEmoteMenu = false;
+      to.assetsStore.showEmoteMenu = true;
     }
   }
 

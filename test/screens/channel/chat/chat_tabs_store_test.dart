@@ -154,8 +154,8 @@ void main() {
     await withApp(tester, (app) async {
       await app.signIn();
       final tabs = await _Tabs.open(app, c.given['chats']);
-      final chats = {
-        for (final tab in tabs.store.tabs) tab.displayName: tab.chatStore!,
+      Map<String, ChatStore> chats() => {
+        for (final tab in tabs.store.tabs) tab.displayName: ?tab.chatStore,
       };
       // As on the chat screen: a text box per chat, or one while merged.
       await app.show(
@@ -166,7 +166,7 @@ void main() {
                 for (final chat
                     in tabs.store.mergedMode
                         ? [tabs.store.activeChatStore]
-                        : chats.values)
+                        : chats().values)
                   TextField(
                     controller: chat.textController,
                     focusNode: chat.textFieldFocusNode,
@@ -180,12 +180,12 @@ void main() {
       await tester.pump();
 
       List<String> where(bool Function(ChatStore chat) test) => [
-        for (final MapEntry(key: name, value: chat) in chats.entries)
+        for (final MapEntry(key: name, value: chat) in chats().entries)
           if (test(chat)) name,
       ];
       expect({
         'active': tabs.store.activeTab.displayName,
-        'drafts': chats.map(
+        'drafts': chats().map(
           (name, chat) => MapEntry(name, chat.textController.text),
         ),
         'answering': where((chat) => chat.replyingToMessage != null),
