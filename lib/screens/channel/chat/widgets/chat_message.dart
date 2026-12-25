@@ -167,53 +167,56 @@ class ChatMessage extends StatelessWidget {
             leading: const Icon(Icons.copy),
             title: const Text('Copy message'),
           ),
-          ListTile(
-            onTap: () async {
-              await copyMessage();
+          if (chatStore.auth.isLoggedIn) ...[
+            ListTile(
+              onTap: () async {
+                await copyMessage();
 
-              final effectiveChatDelay = chatStore.settings.effectiveChatDelay;
+                final effectiveChatDelay =
+                    chatStore.settings.effectiveChatDelay;
 
-              final hasChatDelay =
-                  chatStore.settings.showVideo && effectiveChatDelay > 0;
+                final hasChatDelay =
+                    chatStore.settings.showVideo && effectiveChatDelay > 0;
 
-              if (hasChatDelay) {
-                _effectiveInputStore.updateNotification(
-                  'Chatting is disabled due to message delay (${effectiveChatDelay.toInt()}s)',
-                );
+                if (hasChatDelay) {
+                  _effectiveInputStore.updateNotification(
+                    'Chatting is disabled due to message delay (${effectiveChatDelay.toInt()}s)',
+                  );
+                  if (context.mounted) {
+                    Navigator.pop(context);
+                  }
+                  return;
+                }
+
+                // In merged mode, switch to the source tab so the paste
+                // targets the correct channel's composer.
+                onActivateSourceTab?.call();
+
+                // Paste the copied message into the text controller
+                chatStore.textController.text = ircMessage.message ?? '';
+                chatStore.safeRequestFocus();
                 if (context.mounted) {
                   Navigator.pop(context);
                 }
-                return;
-              }
+              },
+              leading: const Icon(Icons.content_paste),
+              title: const Text('Copy message and paste'),
+            ),
+            ListTile(
+              onTap: () {
+                // In merged mode, switch to the source tab so the reply
+                // targets the correct channel (reply-parent-msg-id is
+                // channel-scoped).
+                onActivateSourceTab?.call();
 
-              // In merged mode, switch to the source tab so the paste
-              // targets the correct channel's composer.
-              onActivateSourceTab?.call();
-
-              // Paste the copied message into the text controller
-              chatStore.textController.text = ircMessage.message ?? '';
-              chatStore.safeRequestFocus();
-              if (context.mounted) {
+                chatStore.replyingToMessage = ircMessage;
+                chatStore.safeRequestFocus();
                 Navigator.pop(context);
-              }
-            },
-            leading: const Icon(Icons.content_paste),
-            title: const Text('Copy message and paste'),
-          ),
-          ListTile(
-            onTap: () {
-              // In merged mode, switch to the source tab so the reply
-              // targets the correct channel (reply-parent-msg-id is
-              // channel-scoped).
-              onActivateSourceTab?.call();
-
-              chatStore.replyingToMessage = ircMessage;
-              chatStore.safeRequestFocus();
-              Navigator.pop(context);
-            },
-            leading: const Icon(Icons.reply),
-            title: const Text('Reply to message'),
-          ),
+              },
+              leading: const Icon(Icons.reply),
+              title: const Text('Reply to message'),
+            ),
+          ],
           if (ircMessage.tags['user-id'] != null)
             ModerationActions(
               chatStore: chatStore,

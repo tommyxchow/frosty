@@ -50,7 +50,7 @@
     }
   },
   {
-    "name": "holding a message while signed out offers to reply too",
+    "name": "holding a message while signed out only offers to copy it",
     "given": {
       "signedIn": false,
       "lines": [
@@ -59,13 +59,10 @@
     },
     "then": {
       "menu": [
-        "Copy message",
-        "Copy message and paste",
-        "Reply to message"
+        "Copy message"
       ],
       "copied": null
-    },
-    "bug": "Nobody can write while signed out, and the sheet about a person hides Reply then. It should offer only \"Copy message\"."
+    }
   },
   {
     "name": "holding a notice from Twitch copies it",
