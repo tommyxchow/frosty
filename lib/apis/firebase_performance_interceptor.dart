@@ -36,12 +36,13 @@ class FirebasePerformanceInterceptor extends Interceptor {
     metric.stop();
   }
 
-  static HttpMethod _getHttpMethod(String method) => switch (method.toUpperCase()) {
-    'GET' => HttpMethod.Get,
-    'POST' => HttpMethod.Post,
-    'PUT' => HttpMethod.Put,
-    'DELETE' => HttpMethod.Delete,
-    'PATCH' => HttpMethod.Patch,
-    _ => HttpMethod.Get,
-  };
+  static HttpMethod _getHttpMethod(String method) =>
+      switch (method.toUpperCase()) {
+        'GET' => HttpMethod.Get,
+        'POST' => HttpMethod.Post,
+        'PUT' => HttpMethod.Put,
+        'DELETE' => HttpMethod.Delete,
+        'PATCH' => HttpMethod.Patch,
+        _ => HttpMethod.Get,
+      };
 }

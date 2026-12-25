@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
+import 'package:flutter/foundation.dart';
 
 /// Common type aliases to reduce repetition
 typedef JsonMap = Map<String, dynamic>;
@@ -85,7 +86,7 @@ abstract class BaseApiClient {
         options: Options(headers: headers),
         cancelToken: cancelToken,
       );
-      return response.data as T;
+      return readReply<T>(() => response.data as T);
     } on DioException catch (e) {
       throw _handleError(e);
     }
@@ -108,7 +109,7 @@ abstract class BaseApiClient {
         options: Options(headers: headers),
         cancelToken: cancelToken,
       );
-      return response.data as T;
+      return readReply<T>(() => response.data as T);
     } on DioException catch (e) {
       throw _handleError(e);
     }
@@ -131,7 +132,7 @@ abstract class BaseApiClient {
         options: Options(headers: headers),
         cancelToken: cancelToken,
       );
-      return response.data as T;
+      return readReply<T>(() => response.data as T);
     } on DioException catch (e) {
       throw _handleError(e);
     }
@@ -152,9 +153,28 @@ abstract class BaseApiClient {
         options: Options(headers: headers),
         cancelToken: cancelToken,
       );
-      return response.data as T;
+      return readReply<T>(() => response.data as T);
     } on DioException catch (e) {
       throw _handleError(e);
+    }
+  }
+
+  /// Runs [read] on a reply. One that isn't what [read] expects, like the
+  /// sign-in page of a hotel network, becomes an [ApiException] that callers
+  /// can handle like any other failure.
+  R readReply<R>(R Function() read) {
+    try {
+      return read();
+    } on ApiException {
+      rethrow;
+    } catch (e, stack) {
+      if (kDebugMode) debugPrint('Unreadable reply: $e');
+      Error.throwWithStackTrace(
+        const ApiException(
+          'Unexpected reply from the server. Please try again later',
+        ),
+        stack,
+      );
     }
   }
 
@@ -171,17 +191,20 @@ abstract class BaseApiClient {
       DioExceptionType.connectionTimeout ||
       DioExceptionType.sendTimeout ||
       DioExceptionType.receiveTimeout ||
-      DioExceptionType.transformTimeout =>
-        TimeoutException(_getTimeoutMessage(error.type)),
+      DioExceptionType.transformTimeout => TimeoutException(
+        _getTimeoutMessage(error.type),
+      ),
       DioExceptionType.connectionError => NetworkException(
         'No internet connection. Please check your network.',
       ),
       DioExceptionType.badResponse => _handleHttpError(error),
       DioExceptionType.cancel => ApiException('Request was cancelled'),
-      DioExceptionType.badCertificate =>
-        ApiException('Security certificate error'),
-      DioExceptionType.unknown =>
-        ApiException(error.message ?? 'An unexpected error occurred'),
+      DioExceptionType.badCertificate => ApiException(
+        'Security certificate error',
+      ),
+      DioExceptionType.unknown => ApiException(
+        error.message ?? 'An unexpected error occurred',
+      ),
     };
 
     // Record server errors and unexpected failures to Crashlytics.
@@ -193,7 +216,8 @@ abstract class BaseApiClient {
         FirebaseCrashlytics.instance.recordError(
           exception,
           error.stackTrace,
-          reason: '${error.requestOptions.method} '
+          reason:
+              '${error.requestOptions.method} '
               '${withoutQuery(error.requestOptions.uri)}',
         );
       } catch (_) {
@@ -228,10 +252,11 @@ abstract class BaseApiClient {
     // Extract error message from server response
     String? serverMessage;
     if (responseData is JsonMap) {
-      serverMessage =
-          responseData['message'] as String? ??
-          responseData['error'] as String? ??
-          responseData['error_description'] as String?;
+      serverMessage = [
+        responseData['message'],
+        responseData['error'],
+        responseData['error_description'],
+      ].whereType<String>().firstOrNull;
     }
 
     switch (statusCode) {

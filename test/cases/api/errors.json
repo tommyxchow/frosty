@@ -843,10 +843,11 @@
         }
       ],
       "error": {
-        "kind": "unreadable reply"
+        "kind": "other",
+        "message": "Unexpected reply from the server. Please try again later"
       }
     },
-    "bug": "It should be an ordinary API error with a message for the user."
+    "note": "Hotel and airport networks answer like this until someone signs in to them."
   },
   {
     "name": "the reply is empty",
@@ -870,10 +871,10 @@
         }
       ],
       "error": {
-        "kind": "unreadable reply"
+        "kind": "other",
+        "message": "Unexpected reply from the server. Please try again later"
       }
-    },
-    "bug": "It should be an ordinary API error with a message for the user."
+    }
   },
   {
     "name": "the reply is JSON of another shape",
@@ -904,10 +905,10 @@
         }
       ],
       "error": {
-        "kind": "unreadable reply"
+        "kind": "other",
+        "message": "Unexpected reply from the server. Please try again later"
       }
-    },
-    "bug": "It should be an ordinary API error with a message for the user."
+    }
   },
   {
     "name": "the server's reason is not text",
@@ -936,9 +937,9 @@
         }
       ],
       "error": {
-        "kind": "unreadable reply"
+        "kind": "other",
+        "message": "Invalid request data"
       }
-    },
-    "bug": "It should fall back to the usual words for a 400, like when there is no reason."
+    }
   }
 ]
