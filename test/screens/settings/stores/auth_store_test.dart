@@ -152,6 +152,8 @@ Future<void> _play(
       await tester.pump(Duration(milliseconds: (seconds * 1000).round()));
     case {'person': 'refreshes the block list'}:
       await run(() => app.auth.user.refreshBlockedUsers());
+    case {'person': 'opens a chat'}:
+      await run(() => app.auth.user.refreshModeratedChannels());
     case {'phone': 'fails to read cookies'}:
       app.phone.cookies.failing = true;
     case {'twitch': 'rejects the web session'}:

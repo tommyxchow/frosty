@@ -566,42 +566,32 @@ class TwitchApi extends BaseApiClient {
     required String id,
     String? cursor,
   }) async {
-    try {
-      // Default page size is 20; request the max to keep the request count low.
-      final queryParams = {'user_id': id, 'first': '100'};
-      if (cursor != null) queryParams['after'] = cursor;
+    // Default page size is 20; request the max to keep the request count low.
+    final data = await get<JsonMap>(
+      '/moderation/channels',
+      queryParameters: {'user_id': id, 'first': '100', 'after': ?cursor},
+    );
 
-      final data = await get<JsonMap>(
-        '/moderation/channels',
-        queryParameters: queryParams,
+    final (result, paginationCursor) = readReply(
+      () => (
+        (data['data'] as JsonList)
+            .map((channel) => (channel as JsonMap)['broadcaster_id'])
+            .whereType<String>()
+            .toList(),
+        data['pagination']['cursor'] as String?,
+      ),
+    );
+
+    if (paginationCursor != null && result.isNotEmpty) {
+      // Throttle between pages to stay under Twitch's rate limit, matching
+      // getUserBlockedList above.
+      await Future.delayed(const Duration(milliseconds: 150));
+      result.addAll(
+        await getModeratedChannels(id: id, cursor: paginationCursor),
       );
-
-      final (result, paginationCursor) = readReply(
-        () => (
-          (data['data'] as JsonList)
-              .map((channel) => (channel as JsonMap)['broadcaster_id'])
-              .whereType<String>()
-              .toList(),
-          data['pagination']['cursor'] as String?,
-        ),
-      );
-
-      if (paginationCursor != null && result.isNotEmpty) {
-        // Throttle between pages to stay under Twitch's rate limit, matching
-        // getUserBlockedList above.
-        await Future.delayed(const Duration(milliseconds: 150));
-        result.addAll(
-          await getModeratedChannels(id: id, cursor: paginationCursor),
-        );
-      }
-
-      return result;
-    } on ApiException catch (e) {
-      // Backstop: callers should skip this without moderator scopes, but a
-      // stale/partial token must not take down chat.
-      debugPrint('Failed to get moderated channels: $e');
-      return [];
     }
+
+    return result;
   }
 
   /// Deletes a specific chat message.
