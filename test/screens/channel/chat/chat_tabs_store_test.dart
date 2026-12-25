@@ -78,12 +78,16 @@ void main() {
   runWidgetCases('chat-tabs/unread', (tester, c) async {
     await withApp(tester, (app) async {
       final tabs = await _Tabs.open(app, c.given['chats']);
+      late List<String> onScreen;
+      app.watch(
+        () => onScreen = [
+          for (final (index, name) in tabs.names.indexed)
+            if (tabs.store.hasUnreadMessages(index)) name,
+        ],
+      );
       await tabs.playAll(c.when);
 
-      expect([
-        for (final (index, name) in tabs.names.indexed)
-          if (tabs.store.hasUnreadMessages(index)) name,
-      ], c.then['unread']);
+      expect(onScreen, c.then['unread']);
     });
   });
 
@@ -252,9 +256,7 @@ void main() {
     });
   });
 
-  // Bug: the tab bar should dim the tab and hide the merge menu right away. It
-  // isn't told, so it keeps both until something else changes.
-  testWidgets("disconnecting a chat that isn't shown doesn't tell the screen", (
+  testWidgets("disconnecting a chat that isn't shown tells the screen", (
     tester,
   ) async {
     await withApp(tester, (app) async {
@@ -264,8 +266,29 @@ void main() {
 
       await tabs.play({'do': 'disconnect', 'chat': 'Birch'});
 
-      expect(tabs.connected, ['Maple']);
-      expect(onScreen, ['Maple', 'Birch']);
+      expect(onScreen, ['Maple']);
+    });
+  });
+
+  testWidgets('a busy chat in the background redraws its tab only once', (
+    tester,
+  ) async {
+    await withApp(tester, (app) async {
+      final tabs = await _Tabs.open(app, ['Maple', 'Birch']);
+      final drawn = <bool>[];
+      app.watch(() => drawn.add(tabs.store.hasUnreadMessages(1)));
+
+      for (var second = 1; second <= 3; second++) {
+        await tabs.play({
+          'do': 'message',
+          'chat': 'Birch',
+          'text': '$second',
+          'at': second,
+        });
+        await tabs.play({'do': 'wait', 'seconds': 0.2});
+      }
+
+      expect(drawn, [false, true]);
     });
   });
 

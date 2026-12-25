@@ -53,12 +53,27 @@ class ChatTabInfo {
   final String channelLogin;
   final String displayName;
 
+  final Observable<ChatStore?> _chatStore;
+
   /// The ChatStore for this tab. Null until the tab is activated (lazy loading).
-  ChatStore? chatStore;
+  ChatStore? get chatStore => _chatStore.value;
+  set chatStore(ChatStore? store) => _chatStore.value = store;
+
+  final _lastSeenMessageId = Observable<String?>(null);
 
   /// The id of the most recent message visible the last time the user viewed
   /// this tab. Used to compute unread state — null means "no baseline yet".
-  String? lastSeenMessageId;
+  String? get lastSeenMessageId => _lastSeenMessageId.value;
+  set lastSeenMessageId(String? id) => _lastSeenMessageId.value = id;
+
+  /// Whether there are messages the user hasn't seen. Computed, so the tab bar
+  /// rebuilds when this changes and not on every message.
+  late final hasUnseenMessages = Computed(() {
+    final store = chatStore;
+    if (store == null) return false;
+    final latest = latestMessageId(store);
+    return latest != null && latest != lastSeenMessageId;
+  });
 
   /// Whether this is the primary tab (first tab, cannot be removed).
   final bool isPrimary;
@@ -70,9 +85,29 @@ class ChatTabInfo {
     required this.channelId,
     required this.channelLogin,
     required this.displayName,
-    this.chatStore,
+    ChatStore? chatStore,
     required this.isPrimary,
-  });
+  }) : _chatStore = Observable(chatStore);
+}
+
+/// The id of the last message in [store], or null if there is none. Skips
+/// system messages, which have no id.
+///
+/// While a chat is scrolled up, new messages wait in its buffer. They count
+/// unless [shownOnly] is set.
+String? latestMessageId(ChatStore store, {bool shownOnly = false}) {
+  String? latestIn(List<IRCMessage> messages) {
+    for (var i = messages.length - 1; i >= 0; i--) {
+      final id = messages[i].tags['id'];
+      if (id != null) return id;
+    }
+    return null;
+  }
+
+  final waiting = !shownOnly && !store.autoScroll
+      ? latestIn(store.messageBuffer)
+      : null;
+  return waiting ?? latestIn(store.messages);
 }
 
 /// A message paired with its source ChatStore for merged view rendering.
@@ -676,28 +711,13 @@ abstract class ChatTabsStoreBase with Store {
     _syncSecondaryTabsToSettings();
   }
 
-  /// Returns the last message id in [messages] that has a non-null tag id,
-  /// or null if no such message exists. Skips system messages without ids.
-  String? _latestMessageId(List<IRCMessage> messages) {
-    for (var i = messages.length - 1; i >= 0; i--) {
-      final id = messages[i].tags['id'];
-      if (id != null) return id;
-    }
-    return null;
-  }
-
   /// True if [index] has unread messages since the user last viewed it.
   /// Always false for the active tab and in merged mode.
   bool hasUnreadMessages(int index) {
     if (mergedMode) return false;
     if (index == activeTabIndex) return false;
     if (index < 0 || index >= _tabs.length) return false;
-    final tab = _tabs[index];
-    final store = tab.chatStore;
-    if (store == null) return false;
-    final latest = _latestMessageId(store.messages);
-    if (latest == null) return false;
-    return latest != tab.lastSeenMessageId;
+    return _tabs[index].hasUnseenMessages.value;
   }
 
   /// Sets the active tab to the given index.
@@ -716,7 +736,10 @@ abstract class ChatTabsStoreBase with Store {
         final outgoing = _tabs[activeTabIndex];
         final outStore = outgoing.chatStore;
         if (outStore != null) {
-          outgoing.lastSeenMessageId = _latestMessageId(outStore.messages);
+          outgoing.lastSeenMessageId = latestMessageId(
+            outStore,
+            shownOnly: true,
+          );
         }
       }
 
