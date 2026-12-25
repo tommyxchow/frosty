@@ -147,6 +147,9 @@ class ChatScript {
   /// meets the server at the moment the app makes it.
   var _hasBeenLost = false;
 
+  /// The same for the 7TV line.
+  var _hasLostSevenTv = false;
+
   DateTime _now() => tester.binding.clock.now();
 
   // ── Setting up ──
@@ -422,7 +425,10 @@ class ChatScript {
           await _catchUpSevenTv();
         case 'sevenTvConnection' when value == 'is refused':
           app.sockets.events.refusing = true;
+        case 'sevenTvConnection' when value == 'is accepted':
+          app.sockets.events.refusing = false;
         case 'sevenTvConnection':
+          _hasLostSevenTv = true;
           final connection = app.sockets.events.latest;
           value == 'closes' ? connection.close() : connection.drop();
           await tester.pumpUntil(
@@ -733,7 +739,7 @@ class ChatScript {
     while (left > Duration.zero) {
       var slice = left;
       if (!_silent) {
-        final most = _hasBeenLost || !chat.isConnected
+        final most = _hasBeenLost || _hasLostSevenTv || !chat.isConnected
             ? const Duration(milliseconds: 100)
             : const Duration(seconds: 30);
         if (slice > most) slice = most;
@@ -751,6 +757,7 @@ class ChatScript {
         _hasBeenLost = true;
         await _waitForTry(tries, connections, statuses);
       }
+      if (_hasLostSevenTv) await _catchUpSevenTv();
       if (left > Duration.zero) await _settle();
     }
   }
@@ -816,6 +823,7 @@ class ChatScript {
     'sentToSevenTv' => [
       for (final line in app.sockets.events.received) jsonDecode(line),
     ],
+    'sevenTvTries' => app.sockets.events.attempts,
     'emotes' => chat.assetsStore.emoteToObject.keys.toList()..sort(),
     'asksWhatYouModerate' =>
       app.http.requestsTo(_moderated).length - _askedWhatYouModerate,

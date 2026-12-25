@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io' show HttpClient;
+import 'dart:math' show min;
 
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter/services.dart';
@@ -160,6 +161,12 @@ abstract class ChatStoreBase with Store {
 
   /// The subscription that handles the 7TV WebSocket connection.
   StreamSubscription? _sevenTVChannelListener;
+
+  /// The wait before the 7TV line is opened again, and how many tries have
+  /// failed since it last said something.
+  Timer? _sevenTVRetryTimer;
+  var _sevenTVRetries = 0;
+  var _isSevenTVOutageReported = false;
 
   static const _maxRetries = 5;
 
@@ -1049,6 +1056,18 @@ abstract class ChatStoreBase with Store {
     listenToSevenTVEmoteSet(emoteSetId: emoteSetId);
   }
 
+  /// Opens the 7TV line again after 1, 2, 4 and up to 256 seconds. 7TV closes
+  /// every line when it restarts. While chat itself is away nothing is tried,
+  /// since its welcome opens the line anyway.
+  void _retrySevenTV() {
+    if (_shouldDisconnect || !settings.show7TVEmotes) return;
+    final wait = Duration(seconds: 1 << min(_sevenTVRetries, 8));
+    _sevenTVRetries++;
+    _sevenTVRetryTimer = Timer(wait, () {
+      if (_isConnected) _listenToSevenTV();
+    });
+  }
+
   @action
   void listenToSevenTVEmoteSet({required String emoteSetId}) {
     final subscribePayload = SevenTVEvent(
@@ -1059,6 +1078,9 @@ abstract class ChatStoreBase with Store {
       ),
     );
 
+    // Closing the old line must not look like losing it.
+    _sevenTVChannelListener?.cancel();
+    _sevenTVRetryTimer?.cancel();
     _sevenTVChannel?.sink.close(1000);
     _clearPendingDelayedCallbacks(clearChat: false);
     _sevenTVChannel = IOWebSocketChannel.connect(
@@ -1108,10 +1130,10 @@ abstract class ChatStoreBase with Store {
       }
     }
 
-    // Cancel previous subscription if exists
-    _sevenTVChannelListener?.cancel();
     _sevenTVChannelListener = _sevenTVChannel?.stream.listen(
       (data) {
+        _sevenTVRetries = 0;
+        _isSevenTVOutageReported = false;
         if (!_hasActiveChatDelay) {
           listener(data);
         } else {
@@ -1123,6 +1145,9 @@ abstract class ChatStoreBase with Store {
       },
       onError: (error) {
         debugPrint('7TV events error: ${error.toString()}');
+        // An outage is reported once, not on every try.
+        if (_isSevenTVOutageReported) return;
+        _isSevenTVOutageReported = true;
         FirebaseCrashlytics.instance.recordError(
           error,
           StackTrace.current,
@@ -1132,6 +1157,7 @@ abstract class ChatStoreBase with Store {
       onDone: () {
         _clearPendingDelayedCallbacks(clearChat: false);
         debugPrint('7TV events done');
+        _retrySevenTV();
       },
     );
 
@@ -1770,6 +1796,7 @@ abstract class ChatStoreBase with Store {
     _retryTimer?.cancel();
     _welcomeTimer?.cancel();
     _returnPingTimer?.cancel();
+    _sevenTVRetryTimer?.cancel();
     _lifecycleListener.dispose();
     _cancelChatDelayCountdown();
     sleepTimer?.cancel();

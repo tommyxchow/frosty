@@ -905,14 +905,14 @@
     }
   },
   {
-    "name": "live changes stop for good when the 7TV line is lost",
+    "name": "a lost 7TV line is opened again",
     "given": {},
     "when": [
       {
         "sevenTvConnection": "drops"
       },
       {
-        "after": 60
+        "after": 2
       }
     ],
     "then": {
@@ -927,10 +927,135 @@
               "object_id": "emote-set-1"
             }
           }
+        },
+        {
+          "op": 35,
+          "d": {
+            "type": "emote_set.update",
+            "condition": {
+              "object_id": "emote-set-1"
+            }
+          }
         }
       ]
+    }
+  },
+  {
+    "name": "asking again leaves one 7TV line open",
+    "given": {},
+    "when": [
+      {
+        "userChanges": {
+          "showBTTVEmotes": false
+        }
+      },
+      {
+        "after": 5
+      }
+    ],
+    "then": {
+      "sentToSevenTv": [
+        {
+          "op": 35,
+          "d": {
+            "type": "emote_set.update",
+            "condition": {
+              "object_id": "emote-set-1"
+            }
+          }
+        },
+        {
+          "op": 35,
+          "d": {
+            "type": "emote_set.update",
+            "condition": {
+              "object_id": "emote-set-1"
+            }
+          }
+        }
+      ],
+      "sevenTvTries": 2,
+      "openLines": 2
+    }
+  },
+  {
+    "name": "a lost 7TV line stays closed when 7TV emotes are turned off",
+    "given": {},
+    "when": [
+      {
+        "sevenTvConnection": "drops"
+      },
+      {
+        "userChanges": {
+          "show7TVEmotes": false
+        }
+      },
+      {
+        "after": 5
+      }
+    ],
+    "then": {
+      "sentToSevenTv": [
+        {
+          "op": 35,
+          "d": {
+            "type": "emote_set.update",
+            "condition": {
+              "object_id": "emote-set-1"
+            }
+          }
+        }
+      ],
+      "sevenTvTries": 1
+    }
+  },
+  {
+    "name": "a 7TV line that is turned away is tried again, later each time",
+    "given": {},
+    "when": [
+      {
+        "sevenTvConnection": "is refused"
+      },
+      {
+        "sevenTvConnection": "drops"
+      },
+      {
+        "after": 6
+      },
+      {
+        "sevenTvConnection": "is accepted"
+      },
+      {
+        "after": 1.5
+      }
+    ],
+    "then": {
+      "sentToSevenTv": [
+        {
+          "op": 35,
+          "d": {
+            "type": "emote_set.update",
+            "condition": {
+              "object_id": "emote-set-1"
+            }
+          }
+        },
+        {
+          "op": 35,
+          "d": {
+            "type": "emote_set.update",
+            "condition": {
+              "object_id": "emote-set-1"
+            }
+          }
+        }
+      ],
+      "sevenTvTries": 4,
+      "reports": [
+        "7TV WebSocket error, channel=mapletree"
+      ]
     },
-    "bug": "It should connect again. Nothing does until chat itself reconnects, and 7TV closes lines for every restart."
+    "note": "The tries come 1, 3 and 7 seconds after the loss. Only the first one that fails is reported."
   },
   {
     "name": "turning 7TV emotes off asks for nothing more, even after coming back",
