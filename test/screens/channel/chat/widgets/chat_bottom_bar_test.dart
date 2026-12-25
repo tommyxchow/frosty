@@ -191,7 +191,7 @@ void main() {
     });
   });
 
-  testWidgets('a /me reply is shown without its first word', (tester) async {
+  testWidgets('a /me reply is shown whole', (tester) async {
     await withChat(tester, (screen) async {
       await screen.receive([userState(), chatLine('How are you?')]);
       await screen.longPress(screen.message('How are you?'));
@@ -199,10 +199,10 @@ void main() {
       await screen.type('/me waves back');
       await screen.tap(find.byTooltip('Send'));
       await screen.receive([userState(id: 'message-9')]);
-      // Known bug, pinned as is: a reply starts with the name it answers, and
-      // that word is always hidden, but a /me reply is kept without the name.
-      // It should read "Willow waves back".
-      expect(screen.messages.last, ['Rowan: How are you?', 'Willow back']);
+      expect(screen.messages.last, [
+        'Rowan: How are you?',
+        'Willow waves back',
+      ]);
     });
   });
 

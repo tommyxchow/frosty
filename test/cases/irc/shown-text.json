@@ -804,6 +804,81 @@
     "note": "The name is shown above the message instead."
   },
   {
+    "name": "a reply leaves out the login too when that is what it starts with",
+    "given": {
+      "line": "@display-name=Rowan;id=m1;reply-parent-display-name=テスト;reply-parent-user-login=willow :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :@willow good morning",
+      "emotes": []
+    },
+    "then": {
+      "pieces": [
+        {
+          "tappable": "Rowan"
+        },
+        {
+          "text": ": good morning"
+        }
+      ]
+    }
+  },
+  {
+    "name": "a reply that does not start with the name is shown whole",
+    "given": {
+      "line": "@display-name=Rowan;id=m1;reply-parent-display-name=Willow :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :\u0001ACTION waves back\u0001",
+      "emotes": []
+    },
+    "then": {
+      "pieces": [
+        {
+          "tappable": "Rowan"
+        },
+        {
+          "text": " waves back"
+        }
+      ]
+    },
+    "note": "Your own /me reply is one."
+  },
+  {
+    "name": "a reply that starts with another name keeps it",
+    "given": {
+      "line": "@display-name=Rowan;id=m1;reply-parent-display-name=Willow :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :\u0001ACTION @fern waves\u0001",
+      "emotes": []
+    },
+    "then": {
+      "pieces": [
+        {
+          "tappable": "Rowan"
+        },
+        {
+          "text": " "
+        },
+        {
+          "tappable": "@fern"
+        },
+        {
+          "text": " waves"
+        }
+      ]
+    }
+  },
+  {
+    "name": "a reply without words shows only its sender",
+    "given": {
+      "line": "@display-name=Rowan;id=m1;reply-parent-display-name=Willow :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :󠀀",
+      "emotes": []
+    },
+    "then": {
+      "pieces": [
+        {
+          "tappable": "Rowan"
+        },
+        {
+          "text": ":"
+        }
+      ]
+    }
+  },
+  {
     "name": "a zero width emote does not sit on the hidden name of a reply",
     "given": {
       "line": "@display-name=Rowan;id=m1;reply-parent-display-name=Willow :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :@Willow mask hi",

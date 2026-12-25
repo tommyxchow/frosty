@@ -512,6 +512,15 @@ class IRCMessage {
     if (action == false) span.add(const TextSpan(text: ':'));
   }
 
+  /// Whether the first word is the name of the person this message answers.
+  bool get _startsWithReplyName {
+    final displayName = tags['reply-parent-display-name'];
+    final first = split?.firstOrNull?.toLowerCase();
+    if (displayName == null || first == null) return false;
+    return first == '@${displayName.toLowerCase()}' ||
+        first == '@${tags['reply-parent-user-login']}';
+  }
+
   /// Adds message content with emotes, emojis and text processing
   void _addMessageContent(
     BuildContext context,
@@ -545,10 +554,9 @@ class IRCMessage {
       return;
     }
 
-    // Check if the message is a reply. If it is, remove the reply username from the message.
-    final words = tags.containsKey('reply-parent-display-name')
-        ? split?.sublist(1)
-        : split;
+    // Twitch starts a reply with the name it answers, which is shown above the
+    // message instead. Your own /me reply doesn't start with it.
+    final words = _startsWithReplyName ? split!.sublist(1) : split;
 
     if (words != null) {
       // Keep a local span which will be reversed and added to the final span.
