@@ -1,0 +1,133 @@
+[
+  {
+    "name": "a viewer with Turbo or a subscription sees no ads",
+    "given": {
+      "token": "{\"hide_ads\":true}"
+    },
+    "then": {
+      "hidesAds": true,
+      "subscriberOnlyQualities": []
+    }
+  },
+  {
+    "name": "a viewer without either sees ads",
+    "given": {
+      "token": "{\"hide_ads\":false}"
+    },
+    "then": {
+      "hidesAds": false,
+      "subscriberOnlyQualities": []
+    }
+  },
+  {
+    "name": "a token that does not mention ads means ads",
+    "given": {
+      "token": "{}"
+    },
+    "then": {
+      "hidesAds": false,
+      "subscriberOnlyQualities": []
+    }
+  },
+  {
+    "name": "qualities for subscribers are listed",
+    "given": {
+      "token": "{\"chansub\":{\"restricted_bitrates\":[\"1080p60\",\"720p60\"]},\"hide_ads\":true}"
+    },
+    "then": {
+      "hidesAds": true,
+      "subscriberOnlyQualities": [
+        "1080p60",
+        "720p60"
+      ]
+    }
+  },
+  {
+    "name": "names that are not qualities are left out",
+    "given": {
+      "token": "{\"chansub\":{\"restricted_bitrates\":[\"chunked\",\"archives\",\"source_archives\",\"live\",\"live_hd\",\"audio_only\"]}}"
+    },
+    "then": {
+      "hidesAds": false,
+      "subscriberOnlyQualities": [
+        "audio_only"
+      ]
+    }
+  },
+  {
+    "name": "qualities that only contain such a name are kept",
+    "given": {
+      "token": "{\"chansub\":{\"restricted_bitrates\":[\"1080p60_live\",\"olive\",\"rearchives\"]}}"
+    },
+    "then": {
+      "hidesAds": false,
+      "subscriberOnlyQualities": [
+        "1080p60_live",
+        "olive",
+        "rearchives"
+      ]
+    }
+  },
+  {
+    "name": "an entry that is not text is left out",
+    "given": {
+      "token": "{\"chansub\":{\"restricted_bitrates\":[1080,null,\"720p60\"]}}"
+    },
+    "then": {
+      "hidesAds": false,
+      "subscriberOnlyQualities": [
+        "720p60"
+      ]
+    }
+  },
+  {
+    "name": "a viewer with every quality has none listed",
+    "given": {
+      "token": "{\"chansub\":{\"restricted_bitrates\":[]}}"
+    },
+    "then": {
+      "hidesAds": false,
+      "subscriberOnlyQualities": []
+    }
+  },
+  {
+    "name": "a token about nobody in particular has no list",
+    "given": {
+      "token": "{\"chansub\":null}"
+    },
+    "then": {
+      "hidesAds": false,
+      "subscriberOnlyQualities": []
+    }
+  },
+  {
+    "name": "a token the app cannot read still plays, with ads",
+    "given": {
+      "token": "not JSON"
+    },
+    "then": {
+      "hidesAds": false,
+      "subscriberOnlyQualities": []
+    }
+  },
+  {
+    "name": "a token of another shape still plays, with ads",
+    "given": {
+      "token": "[]"
+    },
+    "then": {
+      "hidesAds": false,
+      "subscriberOnlyQualities": []
+    }
+  },
+  {
+    "name": "a list the app cannot read keeps what it knows about ads",
+    "given": {
+      "token": "{\"hide_ads\":true,\"chansub\":\"none\"}"
+    },
+    "then": {
+      "hidesAds": true,
+      "subscriberOnlyQualities": []
+    }
+  }
+]

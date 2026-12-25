@@ -1,0 +1,228 @@
+[
+  {
+    "name": "with no rules, nothing is shown",
+    "given": {
+      "rooms": [
+        "emote-only=0;followers-only=-1;r9k=0;slow=0;subs-only=0"
+      ]
+    },
+    "then": {
+      "shown": []
+    },
+    "note": "\"rooms\" is what Twitch sends about the room, in order. The first has every rule, and later ones only what changed."
+  },
+  {
+    "name": "emote-only mode",
+    "given": {
+      "rooms": [
+        "emote-only=1;followers-only=-1;r9k=0;slow=0;subs-only=0"
+      ]
+    },
+    "then": {
+      "shown": [
+        "Emote only"
+      ]
+    }
+  },
+  {
+    "name": "subscribers-only mode",
+    "given": {
+      "rooms": [
+        "emote-only=0;followers-only=-1;r9k=0;slow=0;subs-only=1"
+      ]
+    },
+    "then": {
+      "shown": [
+        "Sub only"
+      ]
+    }
+  },
+  {
+    "name": "unique-chat mode",
+    "given": {
+      "rooms": [
+        "emote-only=0;followers-only=-1;r9k=1;slow=0;subs-only=0"
+      ]
+    },
+    "then": {
+      "shown": [
+        "Unique mode"
+      ]
+    }
+  },
+  {
+    "name": "followers-only mode with no waiting has no time",
+    "given": {
+      "rooms": [
+        "emote-only=0;followers-only=0;r9k=0;slow=0;subs-only=0"
+      ]
+    },
+    "then": {
+      "shown": [
+        "Follower only"
+      ]
+    }
+  },
+  {
+    "name": "followers-only mode for 1 minutes",
+    "given": {
+      "rooms": [
+        "emote-only=0;followers-only=1;r9k=0;slow=0;subs-only=0"
+      ]
+    },
+    "then": {
+      "shown": [
+        "Follower only 1m"
+      ]
+    }
+  },
+  {
+    "name": "followers-only mode for 59 minutes",
+    "given": {
+      "rooms": [
+        "emote-only=0;followers-only=59;r9k=0;slow=0;subs-only=0"
+      ]
+    },
+    "then": {
+      "shown": [
+        "Follower only 59m"
+      ]
+    }
+  },
+  {
+    "name": "followers-only mode for 60 minutes",
+    "given": {
+      "rooms": [
+        "emote-only=0;followers-only=60;r9k=0;slow=0;subs-only=0"
+      ]
+    },
+    "then": {
+      "shown": [
+        "Follower only 1h"
+      ]
+    }
+  },
+  {
+    "name": "followers-only mode for 90 minutes",
+    "given": {
+      "rooms": [
+        "emote-only=0;followers-only=90;r9k=0;slow=0;subs-only=0"
+      ]
+    },
+    "then": {
+      "shown": [
+        "Follower only 1h 30m"
+      ]
+    }
+  },
+  {
+    "name": "followers-only mode for three months",
+    "given": {
+      "rooms": [
+        "emote-only=0;followers-only=129600;r9k=0;slow=0;subs-only=0"
+      ]
+    },
+    "then": {
+      "shown": [
+        "Follower only 2160h"
+      ]
+    },
+    "bug": "Nobody counts in thousands of hours. It should say \"90d\" or \"3mo\", as Twitch does."
+  },
+  {
+    "name": "slow mode of 1 second",
+    "given": {
+      "rooms": [
+        "emote-only=0;followers-only=-1;r9k=0;slow=1;subs-only=0"
+      ]
+    },
+    "then": {
+      "shown": [
+        "Slow mode 1s"
+      ]
+    }
+  },
+  {
+    "name": "slow mode of 59 seconds",
+    "given": {
+      "rooms": [
+        "emote-only=0;followers-only=-1;r9k=0;slow=59;subs-only=0"
+      ]
+    },
+    "then": {
+      "shown": [
+        "Slow mode 59s"
+      ]
+    }
+  },
+  {
+    "name": "slow mode of 60 seconds",
+    "given": {
+      "rooms": [
+        "emote-only=0;followers-only=-1;r9k=0;slow=60;subs-only=0"
+      ]
+    },
+    "then": {
+      "shown": [
+        "Slow mode 1m"
+      ]
+    }
+  },
+  {
+    "name": "slow mode of 90 seconds",
+    "given": {
+      "rooms": [
+        "emote-only=0;followers-only=-1;r9k=0;slow=90;subs-only=0"
+      ]
+    },
+    "then": {
+      "shown": [
+        "Slow mode 1m 30s"
+      ]
+    }
+  },
+  {
+    "name": "several rules are in alphabetical order",
+    "given": {
+      "rooms": [
+        "emote-only=1;followers-only=10;r9k=1;slow=30;subs-only=1"
+      ]
+    },
+    "then": {
+      "shown": [
+        "Emote only",
+        "Follower only 10m",
+        "Slow mode 30s",
+        "Sub only",
+        "Unique mode"
+      ]
+    }
+  },
+  {
+    "name": "a change leaves the other rules alone",
+    "given": {
+      "rooms": [
+        "emote-only=0;followers-only=-1;r9k=0;slow=30;subs-only=0",
+        "emote-only=1"
+      ]
+    },
+    "then": {
+      "shown": [
+        "Emote only",
+        "Slow mode 30s"
+      ]
+    }
+  },
+  {
+    "name": "a rule that ends goes away",
+    "given": {
+      "rooms": [
+        "emote-only=0;followers-only=-1;r9k=0;slow=30;subs-only=0",
+        "slow=0"
+      ]
+    },
+    "then": {
+      "shown": []
+    }
+  }
+]

@@ -1,0 +1,191 @@
+[
+  {
+    "name": "turning latency on starts measuring it",
+    "given": {},
+    "when": [{ "settings": { "showLatency": true } }],
+    "then": { "asked of the page": ["measure latency", "keep measuring latency"] }
+  },
+  {
+    "name": "turning latency on with the controls hidden rests until they are back",
+    "given": {},
+    "when": [{ "after": 5 }, { "settings": { "showLatency": true } }],
+    "then": { "asked of the page": ["measure latency", "rest from measuring latency"] }
+  },
+  {
+    "name": "turning latency off stops measuring it",
+    "given": { "settings": { "showLatency": true } },
+    "when": [{ "settings": { "showLatency": false } }],
+    "then": { "asked of the page": ["stop measuring latency"] }
+  },
+  {
+    "name": "latency is still measured for chat after it is no longer shown",
+    "given": { "settings": { "showLatency": true, "autoSyncChatDelay": true } },
+    "when": [{ "settings": { "showLatency": false } }],
+    "then": { "asked of the page": ["measure latency", "keep measuring latency"] },
+    "note": "Asking again is harmless, since the page only measures once at a time."
+  },
+  {
+    "name": "making chat follow the video uses the latency already known",
+    "given": { "settings": { "showLatency": true } },
+    "when": [
+      { "page says": { "latency": "8s" } },
+      { "settings": { "autoSyncChatDelay": true } }
+    ],
+    "then": { "chat delay": 8 },
+    "note": "The next reading can be a minute away."
+  },
+  {
+    "name": "making chat follow the video with no reading yet leaves it without delay",
+    "given": { "settings": { "showLatency": true } },
+    "when": [{ "settings": { "autoSyncChatDelay": true } }],
+    "then": { "chat delay": 0 }
+  },
+  {
+    "name": "making chat follow the video while latency is a word leaves it without delay",
+    "given": { "settings": { "showLatency": true } },
+    "when": [
+      { "page says": { "latency": "N/A" } },
+      { "settings": { "autoSyncChatDelay": true } }
+    ],
+    "then": { "chat delay": 0 }
+  },
+  {
+    "name": "when chat stops following the video the delay set by hand is back",
+    "given": { "settings": { "autoSyncChatDelay": true, "chatDelay": 3 } },
+    "when": [
+      { "page says": { "latency": "8s" } },
+      { "settings": { "autoSyncChatDelay": false } }
+    ],
+    "then": { "chat delay": 3, "asked of the page": ["stop measuring latency"] }
+  },
+  {
+    "name": "latency settings do not reach the page while Twitch's controls are on",
+    "given": { "settings": { "showOverlay": false } },
+    "when": [{ "settings": { "showLatency": true } }, { "settings": { "showLatency": false } }],
+    "then": { "asked of the page": [] }
+  },
+  {
+    "name": "latency settings do not reach the page in chat only",
+    "given": { "settings": { "showVideo": false } },
+    "when": [{ "settings": { "showLatency": true } }, { "settings": { "showLatency": false } }],
+    "then": { "asked of the page": [] }
+  },
+  {
+    "name": "switching to Twitch's controls in settings shows them without reloading the video",
+    "given": { "settings": { "showLatency": true } },
+    "when": [{ "settings": { "showOverlay": false } }],
+    "then": {
+      "asked of the page": ["show the Twitch controls", "stop measuring latency"],
+      "pages loaded": [],
+      "loading": false
+    }
+  },
+  {
+    "name": "switching to Frosty's controls in settings hides Twitch's without reloading the video",
+    "given": { "settings": { "showOverlay": false } },
+    "when": [{ "settings": { "showOverlay": true } }],
+    "then": {
+      "asked of the page": ["hide the Twitch controls", "list the qualities"],
+      "pages loaded": [],
+      "loading": false
+    }
+  },
+  {
+    "name": "switching to Frosty's controls in chat only starts measuring a video nobody sees",
+    "given": { "settings": { "showVideo": false, "showOverlay": false, "showLatency": true } },
+    "when": [{ "settings": { "showOverlay": true } }],
+    "then": {
+      "asked of the page": [
+        "hide the Twitch controls",
+        "measure latency",
+        "keep measuring latency",
+        "list the qualities"
+      ]
+    },
+    "bug": "Nothing should be measured until the video is back. The page is blank by then: most of these scripts fail on it, and the latency one keeps trying."
+  },
+  {
+    "name": "switching to chat only stops measuring latency",
+    "given": { "settings": { "showLatency": true } },
+    "when": [{ "settings": { "showVideo": false } }],
+    "then": { "asked of the page": ["stop measuring latency"] }
+  },
+  {
+    "name": "switching to chat only starts the five seconds of the controls over",
+    "given": {},
+    "when": [{ "after": 3 }, { "settings": { "showVideo": false } }, { "after": 4.999 }],
+    "then": { "controls shown": true }
+  },
+  {
+    "name": "in chat only the controls count as hidden after five seconds",
+    "given": {},
+    "when": [{ "after": 3 }, { "settings": { "showVideo": false } }, { "after": 5 }],
+    "then": { "controls shown": false }
+  },
+  {
+    "name": "bringing the video back from chat only still shows the quality of the old page",
+    "given": {},
+    "when": [
+      { "page says": { "qualities": ["Auto", "1080p60 (Source)", "720p60"] } },
+      { "person picks quality": "720p60" },
+      { "settings": { "showVideo": false } },
+      { "settings": { "showVideo": true } },
+      { "app loads": "the player" },
+      { "page starts loading": null },
+      { "page finishes loading": null },
+      { "page says": { "qualities": ["Auto", "1080p60 (Source)", "720p60"] } }
+    ],
+    "then": {
+      "quality": "720p60",
+      "asked of the page": [
+        "choose quality number 2",
+        "stop measuring latency",
+        "get ready and play",
+        "hide the Twitch controls",
+        "list the qualities",
+        "accept the content warning"
+      ]
+    },
+    "bug": "A new page plays on auto, so 720p60 should be chosen on it again, as after a refresh."
+  },
+  {
+    "name": "bringing the video back from chat only does not show it as loading",
+    "given": {},
+    "when": [
+      { "settings": { "showVideo": false } },
+      { "settings": { "showVideo": true } },
+      { "app loads": "the player" },
+      { "page starts loading": null },
+      { "page finishes loading": null }
+    ],
+    "then": { "loading": false, "paused": false },
+    "bug": "It is a new page, so it should show as loading until the first frame, as after a refresh."
+  },
+  {
+    "name": "bringing the video back from chat only remembers a pause from before",
+    "given": {},
+    "when": [
+      { "person": "presses play or pause" },
+      { "page says": "the video is paused" },
+      { "settings": { "showVideo": false } },
+      { "settings": { "showVideo": true } },
+      { "app loads": "the player" },
+      { "page starts loading": null },
+      { "page finishes loading": null },
+      { "page says": "the video is playing" },
+      { "page says": "the video is paused" },
+      { "phone": "brings the app back" }
+    ],
+    "then": {
+      "asked of the page": [
+        "pause",
+        "stop measuring latency",
+        "get ready and play",
+        "hide the Twitch controls",
+        "list the qualities",
+        "accept the content warning"
+      ]
+    },
+    "bug": "The new page plays by itself, so the phone's pause should be undone with a play, as after a refresh."
+  }
+]

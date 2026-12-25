@@ -1,0 +1,1628 @@
+[
+  {
+    "name": "the front page asks for the most watched streams",
+    "given": {
+      "call": "top streams",
+      "servers": [
+        {
+          "status": 200,
+          "body": {
+            "data": [
+              {
+                "id": "s1001",
+                "user_id": "1001",
+                "user_login": "rowan",
+                "user_name": "Rowan",
+                "game_id": "501",
+                "game_name": "Gardening",
+                "type": "live",
+                "title": "Planting a tree",
+                "viewer_count": 1234,
+                "started_at": "2026-01-01T12:00:00Z",
+                "thumbnail_url": "https://example.com/1001-{width}x{height}.jpg"
+              },
+              {
+                "id": "s1002",
+                "user_id": "1002",
+                "user_login": "mapletree",
+                "user_name": "MapleTree",
+                "game_id": "502",
+                "game_name": "Chores",
+                "type": "live",
+                "title": "Raking leaves",
+                "viewer_count": 87,
+                "started_at": "2026-01-01T12:00:00Z",
+                "thumbnail_url": "https://example.com/1002-{width}x{height}.jpg"
+              }
+            ],
+            "pagination": {
+              "cursor": "FAKE-CURSOR-2"
+            }
+          }
+        }
+      ]
+    },
+    "then": {
+      "requests": [
+        {
+          "method": "GET",
+          "url": "https://api.twitch.tv/helix/streams",
+          "headers": {
+            "authorization": "Bearer FAKE-APP-TOKEN",
+            "client-id": "{client id}"
+          }
+        }
+      ],
+      "result": {
+        "streams": [
+          {
+            "userId": "1001",
+            "login": "rowan",
+            "name": "Rowan",
+            "categoryId": "501",
+            "category": "Gardening",
+            "title": "Planting a tree",
+            "viewers": 1234,
+            "startedAt": "2026-01-01T12:00:00Z",
+            "thumbnail": "https://example.com/1001-{width}x{height}.jpg"
+          },
+          {
+            "userId": "1002",
+            "login": "mapletree",
+            "name": "MapleTree",
+            "categoryId": "502",
+            "category": "Chores",
+            "title": "Raking leaves",
+            "viewers": 87,
+            "startedAt": "2026-01-01T12:00:00Z",
+            "thumbnail": "https://example.com/1002-{width}x{height}.jpg"
+          }
+        ],
+        "next": "FAKE-CURSOR-2"
+      }
+    },
+    "note": "Without a page size Twitch sends 20."
+  },
+  {
+    "name": "scrolling down asks for the streams after the last page",
+    "given": {
+      "call": "top streams",
+      "with": {
+        "cursor": "FAKE-CURSOR-2"
+      },
+      "servers": [
+        {
+          "status": 200,
+          "body": {
+            "data": [
+              {
+                "id": "s1002",
+                "user_id": "1002",
+                "user_login": "mapletree",
+                "user_name": "MapleTree",
+                "game_id": "502",
+                "game_name": "Chores",
+                "type": "live",
+                "title": "Raking leaves",
+                "viewer_count": 87,
+                "started_at": "2026-01-01T12:00:00Z",
+                "thumbnail_url": "https://example.com/1002-{width}x{height}.jpg"
+              }
+            ],
+            "pagination": {}
+          }
+        }
+      ]
+    },
+    "then": {
+      "requests": [
+        {
+          "method": "GET",
+          "url": "https://api.twitch.tv/helix/streams",
+          "query": {
+            "after": "FAKE-CURSOR-2"
+          },
+          "headers": {
+            "authorization": "Bearer FAKE-APP-TOKEN",
+            "client-id": "{client id}"
+          }
+        }
+      ],
+      "result": {
+        "streams": [
+          {
+            "userId": "1002",
+            "login": "mapletree",
+            "name": "MapleTree",
+            "categoryId": "502",
+            "category": "Chores",
+            "title": "Raking leaves",
+            "viewers": 87,
+            "startedAt": "2026-01-01T12:00:00Z",
+            "thumbnail": "https://example.com/1002-{width}x{height}.jpg"
+          }
+        ]
+      }
+    },
+    "note": "The last page has no cursor, so there is no next one."
+  },
+  {
+    "name": "a cursor full of symbols arrives as it was given",
+    "given": {
+      "call": "top streams",
+      "with": {
+        "cursor": "eyJ+a/b=&c"
+      },
+      "servers": [
+        {
+          "status": 200,
+          "body": {
+            "data": [],
+            "pagination": {}
+          }
+        }
+      ]
+    },
+    "then": {
+      "requests": [
+        {
+          "method": "GET",
+          "url": "https://api.twitch.tv/helix/streams",
+          "query": {
+            "after": "eyJ+a/b=&c"
+          },
+          "headers": {
+            "authorization": "Bearer FAKE-APP-TOKEN",
+            "client-id": "{client id}"
+          }
+        }
+      ],
+      "result": {
+        "streams": []
+      }
+    }
+  },
+  {
+    "name": "signed out, the front page still works",
+    "given": {
+      "session": "signed out",
+      "call": "top streams",
+      "servers": [
+        {
+          "status": 200,
+          "body": {
+            "data": [
+              {
+                "id": "s1001",
+                "user_id": "1001",
+                "user_login": "rowan",
+                "user_name": "Rowan",
+                "game_id": "501",
+                "game_name": "Gardening",
+                "type": "live",
+                "title": "Planting a tree",
+                "viewer_count": 1234,
+                "started_at": "2026-01-01T12:00:00Z",
+                "thumbnail_url": "https://example.com/1001-{width}x{height}.jpg"
+              }
+            ],
+            "pagination": {}
+          }
+        }
+      ]
+    },
+    "then": {
+      "requests": [
+        {
+          "method": "GET",
+          "url": "https://api.twitch.tv/helix/streams",
+          "headers": {
+            "authorization": "Bearer FAKE-ANONYMOUS-TOKEN",
+            "client-id": "{client id}"
+          }
+        }
+      ],
+      "result": {
+        "streams": [
+          {
+            "userId": "1001",
+            "login": "rowan",
+            "name": "Rowan",
+            "categoryId": "501",
+            "category": "Gardening",
+            "title": "Planting a tree",
+            "viewers": 1234,
+            "startedAt": "2026-01-01T12:00:00Z",
+            "thumbnail": "https://example.com/1001-{width}x{height}.jpg"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "name": "the following tab asks for live channels the user follows",
+    "given": {
+      "call": "followed streams",
+      "with": {
+        "userId": "9001"
+      },
+      "servers": [
+        {
+          "status": 200,
+          "body": {
+            "data": [
+              {
+                "id": "s1001",
+                "user_id": "1001",
+                "user_login": "rowan",
+                "user_name": "Rowan",
+                "game_id": "501",
+                "game_name": "Gardening",
+                "type": "live",
+                "title": "Planting a tree",
+                "viewer_count": 1234,
+                "started_at": "2026-01-01T12:00:00Z",
+                "thumbnail_url": "https://example.com/1001-{width}x{height}.jpg"
+              }
+            ],
+            "pagination": {
+              "cursor": "FAKE-CURSOR-2"
+            }
+          }
+        }
+      ]
+    },
+    "then": {
+      "requests": [
+        {
+          "method": "GET",
+          "url": "https://api.twitch.tv/helix/streams/followed",
+          "query": {
+            "user_id": "9001"
+          },
+          "headers": {
+            "authorization": "Bearer FAKE-APP-TOKEN",
+            "client-id": "{client id}"
+          }
+        }
+      ],
+      "result": {
+        "streams": [
+          {
+            "userId": "1001",
+            "login": "rowan",
+            "name": "Rowan",
+            "categoryId": "501",
+            "category": "Gardening",
+            "title": "Planting a tree",
+            "viewers": 1234,
+            "startedAt": "2026-01-01T12:00:00Z",
+            "thumbnail": "https://example.com/1001-{width}x{height}.jpg"
+          }
+        ],
+        "next": "FAKE-CURSOR-2"
+      }
+    }
+  },
+  {
+    "name": "the next page of followed live channels",
+    "given": {
+      "call": "followed streams",
+      "with": {
+        "userId": "9001",
+        "cursor": "FAKE-CURSOR-2"
+      },
+      "servers": [
+        {
+          "status": 200,
+          "body": {
+            "data": [
+              {
+                "id": "s1002",
+                "user_id": "1002",
+                "user_login": "mapletree",
+                "user_name": "MapleTree",
+                "game_id": "502",
+                "game_name": "Chores",
+                "type": "live",
+                "title": "Raking leaves",
+                "viewer_count": 87,
+                "started_at": "2026-01-01T12:00:00Z",
+                "thumbnail_url": "https://example.com/1002-{width}x{height}.jpg"
+              }
+            ],
+            "pagination": {}
+          }
+        }
+      ]
+    },
+    "then": {
+      "requests": [
+        {
+          "method": "GET",
+          "url": "https://api.twitch.tv/helix/streams/followed",
+          "query": {
+            "user_id": "9001",
+            "after": "FAKE-CURSOR-2"
+          },
+          "headers": {
+            "authorization": "Bearer FAKE-APP-TOKEN",
+            "client-id": "{client id}"
+          }
+        }
+      ],
+      "result": {
+        "streams": [
+          {
+            "userId": "1002",
+            "login": "mapletree",
+            "name": "MapleTree",
+            "categoryId": "502",
+            "category": "Chores",
+            "title": "Raking leaves",
+            "viewers": 87,
+            "startedAt": "2026-01-01T12:00:00Z",
+            "thumbnail": "https://example.com/1002-{width}x{height}.jpg"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "name": "nobody the user follows is live",
+    "given": {
+      "call": "followed streams",
+      "with": {
+        "userId": "9001"
+      },
+      "servers": [
+        {
+          "status": 200,
+          "body": {
+            "data": [],
+            "pagination": {}
+          }
+        }
+      ]
+    },
+    "then": {
+      "requests": [
+        {
+          "method": "GET",
+          "url": "https://api.twitch.tv/helix/streams/followed",
+          "query": {
+            "user_id": "9001"
+          },
+          "headers": {
+            "authorization": "Bearer FAKE-APP-TOKEN",
+            "client-id": "{client id}"
+          }
+        }
+      ],
+      "result": {
+        "streams": []
+      }
+    }
+  },
+  {
+    "name": "every followed channel, live or not, 20 at a time",
+    "given": {
+      "call": "followed channels",
+      "with": {
+        "userId": "9001"
+      },
+      "servers": [
+        {
+          "status": 200,
+          "body": {
+            "data": [
+              {
+                "broadcaster_id": "1001",
+                "broadcaster_login": "rowan",
+                "broadcaster_name": "Rowan",
+                "followed_at": "2025-03-04T05:06:07Z"
+              }
+            ],
+            "pagination": {
+              "cursor": "FAKE-CURSOR-2"
+            },
+            "total": 21
+          }
+        }
+      ]
+    },
+    "then": {
+      "requests": [
+        {
+          "method": "GET",
+          "url": "https://api.twitch.tv/helix/channels/followed",
+          "query": {
+            "user_id": "9001",
+            "first": "20"
+          },
+          "headers": {
+            "authorization": "Bearer FAKE-APP-TOKEN",
+            "client-id": "{client id}"
+          }
+        }
+      ],
+      "result": {
+        "channels": [
+          {
+            "userId": "1001",
+            "login": "rowan",
+            "name": "Rowan",
+            "followedAt": "2025-03-04T05:06:07.000Z"
+          }
+        ],
+        "total": 21,
+        "next": "FAKE-CURSOR-2"
+      }
+    }
+  },
+  {
+    "name": "the next page of followed channels",
+    "given": {
+      "call": "followed channels",
+      "with": {
+        "userId": "9001",
+        "cursor": "FAKE-CURSOR-2"
+      },
+      "servers": [
+        {
+          "status": 200,
+          "body": {
+            "data": [
+              {
+                "broadcaster_id": "1002",
+                "broadcaster_login": "mapletree",
+                "broadcaster_name": "MapleTree",
+                "followed_at": "2025-01-01T00:00:00Z"
+              }
+            ],
+            "pagination": {},
+            "total": 21
+          }
+        }
+      ]
+    },
+    "then": {
+      "requests": [
+        {
+          "method": "GET",
+          "url": "https://api.twitch.tv/helix/channels/followed",
+          "query": {
+            "user_id": "9001",
+            "first": "20",
+            "after": "FAKE-CURSOR-2"
+          },
+          "headers": {
+            "authorization": "Bearer FAKE-APP-TOKEN",
+            "client-id": "{client id}"
+          }
+        }
+      ],
+      "result": {
+        "channels": [
+          {
+            "userId": "1002",
+            "login": "mapletree",
+            "name": "MapleTree",
+            "followedAt": "2025-01-01T00:00:00.000Z"
+          }
+        ],
+        "total": 21
+      }
+    }
+  },
+  {
+    "name": "someone who follows nobody",
+    "given": {
+      "call": "followed channels",
+      "with": {
+        "userId": "9001"
+      },
+      "servers": [
+        {
+          "status": 200,
+          "body": {
+            "data": [],
+            "pagination": {},
+            "total": 0
+          }
+        }
+      ]
+    },
+    "then": {
+      "requests": [
+        {
+          "method": "GET",
+          "url": "https://api.twitch.tv/helix/channels/followed",
+          "query": {
+            "user_id": "9001",
+            "first": "20"
+          },
+          "headers": {
+            "authorization": "Bearer FAKE-APP-TOKEN",
+            "client-id": "{client id}"
+          }
+        }
+      ],
+      "result": {
+        "channels": [],
+        "total": 0
+      }
+    }
+  },
+  {
+    "name": "a category lists its streams",
+    "given": {
+      "call": "streams in a category",
+      "with": {
+        "categoryId": "501"
+      },
+      "servers": [
+        {
+          "status": 200,
+          "body": {
+            "data": [
+              {
+                "id": "s1001",
+                "user_id": "1001",
+                "user_login": "rowan",
+                "user_name": "Rowan",
+                "game_id": "501",
+                "game_name": "Gardening",
+                "type": "live",
+                "title": "Planting a tree",
+                "viewer_count": 1234,
+                "started_at": "2026-01-01T12:00:00Z",
+                "thumbnail_url": "https://example.com/1001-{width}x{height}.jpg"
+              }
+            ],
+            "pagination": {
+              "cursor": "FAKE-CURSOR-2"
+            }
+          }
+        }
+      ]
+    },
+    "then": {
+      "requests": [
+        {
+          "method": "GET",
+          "url": "https://api.twitch.tv/helix/streams",
+          "query": {
+            "game_id": "501"
+          },
+          "headers": {
+            "authorization": "Bearer FAKE-APP-TOKEN",
+            "client-id": "{client id}"
+          }
+        }
+      ],
+      "result": {
+        "streams": [
+          {
+            "userId": "1001",
+            "login": "rowan",
+            "name": "Rowan",
+            "categoryId": "501",
+            "category": "Gardening",
+            "title": "Planting a tree",
+            "viewers": 1234,
+            "startedAt": "2026-01-01T12:00:00Z",
+            "thumbnail": "https://example.com/1001-{width}x{height}.jpg"
+          }
+        ],
+        "next": "FAKE-CURSOR-2"
+      }
+    }
+  },
+  {
+    "name": "the next page of a category",
+    "given": {
+      "call": "streams in a category",
+      "with": {
+        "categoryId": "501",
+        "cursor": "FAKE-CURSOR-2"
+      },
+      "servers": [
+        {
+          "status": 200,
+          "body": {
+            "data": [],
+            "pagination": {}
+          }
+        }
+      ]
+    },
+    "then": {
+      "requests": [
+        {
+          "method": "GET",
+          "url": "https://api.twitch.tv/helix/streams",
+          "query": {
+            "game_id": "501",
+            "after": "FAKE-CURSOR-2"
+          },
+          "headers": {
+            "authorization": "Bearer FAKE-APP-TOKEN",
+            "client-id": "{client id}"
+          }
+        }
+      ],
+      "result": {
+        "streams": []
+      }
+    }
+  },
+  {
+    "name": "a channel that is live",
+    "given": {
+      "call": "stream of a channel",
+      "with": {
+        "login": "rowan"
+      },
+      "servers": [
+        {
+          "status": 200,
+          "body": {
+            "data": [
+              {
+                "id": "s1001",
+                "user_id": "1001",
+                "user_login": "rowan",
+                "user_name": "Rowan",
+                "game_id": "501",
+                "game_name": "Gardening",
+                "type": "live",
+                "title": "Planting a tree",
+                "viewer_count": 1234,
+                "started_at": "2026-01-01T12:00:00Z",
+                "thumbnail_url": "https://example.com/1001-{width}x{height}.jpg"
+              }
+            ],
+            "pagination": {}
+          }
+        }
+      ]
+    },
+    "then": {
+      "requests": [
+        {
+          "method": "GET",
+          "url": "https://api.twitch.tv/helix/streams",
+          "query": {
+            "user_login": "rowan"
+          },
+          "headers": {
+            "authorization": "Bearer FAKE-APP-TOKEN",
+            "client-id": "{client id}"
+          }
+        }
+      ],
+      "result": {
+        "userId": "1001",
+        "login": "rowan",
+        "name": "Rowan",
+        "categoryId": "501",
+        "category": "Gardening",
+        "title": "Planting a tree",
+        "viewers": 1234,
+        "startedAt": "2026-01-01T12:00:00Z",
+        "thumbnail": "https://example.com/1001-{width}x{height}.jpg"
+      }
+    }
+  },
+  {
+    "name": "a channel that is offline is an error, not an empty answer",
+    "given": {
+      "call": "stream of a channel",
+      "with": {
+        "login": "rowan"
+      },
+      "servers": [
+        {
+          "status": 200,
+          "body": {
+            "data": [],
+            "pagination": {}
+          }
+        }
+      ]
+    },
+    "then": {
+      "requests": [
+        {
+          "method": "GET",
+          "url": "https://api.twitch.tv/helix/streams",
+          "query": {
+            "user_login": "rowan"
+          },
+          "headers": {
+            "authorization": "Bearer FAKE-APP-TOKEN",
+            "client-id": "{client id}"
+          }
+        }
+      ],
+      "error": {
+        "kind": "other",
+        "message": "rowan is offline",
+        "status": 404
+      }
+    },
+    "note": "Twitch answers an offline channel with an empty list. The message is shown to the user."
+  },
+  {
+    "name": "pinned channels are looked up together",
+    "given": {
+      "call": "streams of some channels",
+      "with": {
+        "userIds": [
+          "1001",
+          "1002"
+        ]
+      },
+      "servers": [
+        {
+          "status": 200,
+          "body": {
+            "data": [
+              {
+                "id": "s1001",
+                "user_id": "1001",
+                "user_login": "rowan",
+                "user_name": "Rowan",
+                "game_id": "501",
+                "game_name": "Gardening",
+                "type": "live",
+                "title": "Planting a tree",
+                "viewer_count": 1234,
+                "started_at": "2026-01-01T12:00:00Z",
+                "thumbnail_url": "https://example.com/1001-{width}x{height}.jpg"
+              },
+              {
+                "id": "s1002",
+                "user_id": "1002",
+                "user_login": "mapletree",
+                "user_name": "MapleTree",
+                "game_id": "502",
+                "game_name": "Chores",
+                "type": "live",
+                "title": "Raking leaves",
+                "viewer_count": 87,
+                "started_at": "2026-01-01T12:00:00Z",
+                "thumbnail_url": "https://example.com/1002-{width}x{height}.jpg"
+              }
+            ],
+            "pagination": {}
+          }
+        }
+      ]
+    },
+    "then": {
+      "requests": [
+        {
+          "method": "GET",
+          "url": "https://api.twitch.tv/helix/streams",
+          "query": {
+            "user_id": [
+              "1001",
+              "1002"
+            ],
+            "first": "100"
+          },
+          "headers": {
+            "authorization": "Bearer FAKE-APP-TOKEN",
+            "client-id": "{client id}"
+          }
+        }
+      ],
+      "result": {
+        "streams": [
+          {
+            "userId": "1001",
+            "login": "rowan",
+            "name": "Rowan",
+            "categoryId": "501",
+            "category": "Gardening",
+            "title": "Planting a tree",
+            "viewers": 1234,
+            "startedAt": "2026-01-01T12:00:00Z",
+            "thumbnail": "https://example.com/1001-{width}x{height}.jpg"
+          },
+          {
+            "userId": "1002",
+            "login": "mapletree",
+            "name": "MapleTree",
+            "categoryId": "502",
+            "category": "Chores",
+            "title": "Raking leaves",
+            "viewers": 87,
+            "startedAt": "2026-01-01T12:00:00Z",
+            "thumbnail": "https://example.com/1002-{width}x{height}.jpg"
+          }
+        ]
+      }
+    },
+    "note": "Offline ones are left out by Twitch."
+  },
+  {
+    "name": "one pinned channel",
+    "given": {
+      "call": "streams of some channels",
+      "with": {
+        "userIds": [
+          "1001"
+        ]
+      },
+      "servers": [
+        {
+          "status": 200,
+          "body": {
+            "data": [
+              {
+                "id": "s1001",
+                "user_id": "1001",
+                "user_login": "rowan",
+                "user_name": "Rowan",
+                "game_id": "501",
+                "game_name": "Gardening",
+                "type": "live",
+                "title": "Planting a tree",
+                "viewer_count": 1234,
+                "started_at": "2026-01-01T12:00:00Z",
+                "thumbnail_url": "https://example.com/1001-{width}x{height}.jpg"
+              }
+            ],
+            "pagination": {}
+          }
+        }
+      ]
+    },
+    "then": {
+      "requests": [
+        {
+          "method": "GET",
+          "url": "https://api.twitch.tv/helix/streams",
+          "query": {
+            "user_id": "1001",
+            "first": "100"
+          },
+          "headers": {
+            "authorization": "Bearer FAKE-APP-TOKEN",
+            "client-id": "{client id}"
+          }
+        }
+      ],
+      "result": {
+        "streams": [
+          {
+            "userId": "1001",
+            "login": "rowan",
+            "name": "Rowan",
+            "categoryId": "501",
+            "category": "Gardening",
+            "title": "Planting a tree",
+            "viewers": 1234,
+            "startedAt": "2026-01-01T12:00:00Z",
+            "thumbnail": "https://example.com/1001-{width}x{height}.jpg"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "name": "no pinned channels",
+    "given": {
+      "call": "streams of some channels",
+      "with": {
+        "userIds": []
+      },
+      "servers": [
+        {
+          "status": 200,
+          "body": {
+            "data": [
+              {
+                "id": "s1001",
+                "user_id": "1001",
+                "user_login": "rowan",
+                "user_name": "Rowan",
+                "game_id": "501",
+                "game_name": "Gardening",
+                "type": "live",
+                "title": "Planting a tree",
+                "viewer_count": 1234,
+                "started_at": "2026-01-01T12:00:00Z",
+                "thumbnail_url": "https://example.com/1001-{width}x{height}.jpg"
+              }
+            ],
+            "pagination": {}
+          }
+        }
+      ]
+    },
+    "then": {
+      "requests": [
+        {
+          "method": "GET",
+          "url": "https://api.twitch.tv/helix/streams",
+          "query": {
+            "first": "100"
+          },
+          "headers": {
+            "authorization": "Bearer FAKE-APP-TOKEN",
+            "client-id": "{client id}"
+          }
+        }
+      ],
+      "result": {
+        "streams": [
+          {
+            "userId": "1001",
+            "login": "rowan",
+            "name": "Rowan",
+            "categoryId": "501",
+            "category": "Gardening",
+            "title": "Planting a tree",
+            "viewers": 1234,
+            "startedAt": "2026-01-01T12:00:00Z",
+            "thumbnail": "https://example.com/1001-{width}x{height}.jpg"
+          }
+        ]
+      }
+    },
+    "bug": "With no ids Twitch answers with the 100 most watched streams, as if they were pinned. It should return nothing without asking. The pinned list checks for this itself, so nobody sees it today."
+  },
+  {
+    "name": "more than 100 pinned channels",
+    "given": {
+      "call": "streams of some channels",
+      "with": {
+        "userIds": [
+          "1000",
+          "1001",
+          "1002",
+          "1003",
+          "1004",
+          "1005",
+          "1006",
+          "1007",
+          "1008",
+          "1009",
+          "1010",
+          "1011",
+          "1012",
+          "1013",
+          "1014",
+          "1015",
+          "1016",
+          "1017",
+          "1018",
+          "1019",
+          "1020",
+          "1021",
+          "1022",
+          "1023",
+          "1024",
+          "1025",
+          "1026",
+          "1027",
+          "1028",
+          "1029",
+          "1030",
+          "1031",
+          "1032",
+          "1033",
+          "1034",
+          "1035",
+          "1036",
+          "1037",
+          "1038",
+          "1039",
+          "1040",
+          "1041",
+          "1042",
+          "1043",
+          "1044",
+          "1045",
+          "1046",
+          "1047",
+          "1048",
+          "1049",
+          "1050",
+          "1051",
+          "1052",
+          "1053",
+          "1054",
+          "1055",
+          "1056",
+          "1057",
+          "1058",
+          "1059",
+          "1060",
+          "1061",
+          "1062",
+          "1063",
+          "1064",
+          "1065",
+          "1066",
+          "1067",
+          "1068",
+          "1069",
+          "1070",
+          "1071",
+          "1072",
+          "1073",
+          "1074",
+          "1075",
+          "1076",
+          "1077",
+          "1078",
+          "1079",
+          "1080",
+          "1081",
+          "1082",
+          "1083",
+          "1084",
+          "1085",
+          "1086",
+          "1087",
+          "1088",
+          "1089",
+          "1090",
+          "1091",
+          "1092",
+          "1093",
+          "1094",
+          "1095",
+          "1096",
+          "1097",
+          "1098",
+          "1099",
+          "1100"
+        ]
+      },
+      "servers": [
+        {
+          "status": 400,
+          "body": {
+            "error": "Bad Request",
+            "status": 400,
+            "message": "The parameter \"user_id\" is over the limit"
+          }
+        }
+      ]
+    },
+    "then": {
+      "requests": [
+        {
+          "method": "GET",
+          "url": "https://api.twitch.tv/helix/streams",
+          "query": {
+            "user_id": [
+              "1000",
+              "1001",
+              "1002",
+              "1003",
+              "1004",
+              "1005",
+              "1006",
+              "1007",
+              "1008",
+              "1009",
+              "1010",
+              "1011",
+              "1012",
+              "1013",
+              "1014",
+              "1015",
+              "1016",
+              "1017",
+              "1018",
+              "1019",
+              "1020",
+              "1021",
+              "1022",
+              "1023",
+              "1024",
+              "1025",
+              "1026",
+              "1027",
+              "1028",
+              "1029",
+              "1030",
+              "1031",
+              "1032",
+              "1033",
+              "1034",
+              "1035",
+              "1036",
+              "1037",
+              "1038",
+              "1039",
+              "1040",
+              "1041",
+              "1042",
+              "1043",
+              "1044",
+              "1045",
+              "1046",
+              "1047",
+              "1048",
+              "1049",
+              "1050",
+              "1051",
+              "1052",
+              "1053",
+              "1054",
+              "1055",
+              "1056",
+              "1057",
+              "1058",
+              "1059",
+              "1060",
+              "1061",
+              "1062",
+              "1063",
+              "1064",
+              "1065",
+              "1066",
+              "1067",
+              "1068",
+              "1069",
+              "1070",
+              "1071",
+              "1072",
+              "1073",
+              "1074",
+              "1075",
+              "1076",
+              "1077",
+              "1078",
+              "1079",
+              "1080",
+              "1081",
+              "1082",
+              "1083",
+              "1084",
+              "1085",
+              "1086",
+              "1087",
+              "1088",
+              "1089",
+              "1090",
+              "1091",
+              "1092",
+              "1093",
+              "1094",
+              "1095",
+              "1096",
+              "1097",
+              "1098",
+              "1099",
+              "1100"
+            ],
+            "first": "100"
+          },
+          "headers": {
+            "authorization": "Bearer FAKE-APP-TOKEN",
+            "client-id": "{client id}"
+          }
+        }
+      ],
+      "error": {
+        "kind": "other",
+        "message": "The parameter \"user_id\" is over the limit"
+      }
+    },
+    "bug": "Twitch takes at most 100 ids, so with 101 pinned channels none of them load. It should ask in groups of 100."
+  },
+  {
+    "name": "the category tab asks for the most watched categories",
+    "given": {
+      "call": "top categories",
+      "servers": [
+        {
+          "status": 200,
+          "body": {
+            "data": [
+              {
+                "id": "501",
+                "name": "Gardening",
+                "box_art_url": "https://example.com/501-{width}x{height}.jpg"
+              },
+              {
+                "id": "502",
+                "name": "Chores",
+                "box_art_url": "https://example.com/502-{width}x{height}.jpg"
+              }
+            ],
+            "pagination": {
+              "cursor": "FAKE-CURSOR-2"
+            }
+          }
+        }
+      ]
+    },
+    "then": {
+      "requests": [
+        {
+          "method": "GET",
+          "url": "https://api.twitch.tv/helix/games/top",
+          "headers": {
+            "authorization": "Bearer FAKE-APP-TOKEN",
+            "client-id": "{client id}"
+          }
+        }
+      ],
+      "result": {
+        "categories": [
+          {
+            "id": "501",
+            "name": "Gardening",
+            "boxArt": "https://example.com/501-{width}x{height}.jpg"
+          },
+          {
+            "id": "502",
+            "name": "Chores",
+            "boxArt": "https://example.com/502-{width}x{height}.jpg"
+          }
+        ],
+        "next": "FAKE-CURSOR-2"
+      }
+    }
+  },
+  {
+    "name": "the next page of categories",
+    "given": {
+      "call": "top categories",
+      "with": {
+        "cursor": "FAKE-CURSOR-2"
+      },
+      "servers": [
+        {
+          "status": 200,
+          "body": {
+            "data": [],
+            "pagination": {}
+          }
+        }
+      ]
+    },
+    "then": {
+      "requests": [
+        {
+          "method": "GET",
+          "url": "https://api.twitch.tv/helix/games/top",
+          "query": {
+            "after": "FAKE-CURSOR-2"
+          },
+          "headers": {
+            "authorization": "Bearer FAKE-APP-TOKEN",
+            "client-id": "{client id}"
+          }
+        }
+      ],
+      "result": {
+        "categories": []
+      }
+    }
+  },
+  {
+    "name": "one category by its id",
+    "given": {
+      "call": "category",
+      "with": {
+        "categoryId": "501"
+      },
+      "servers": [
+        {
+          "status": 200,
+          "body": {
+            "data": [
+              {
+                "id": "501",
+                "name": "Gardening",
+                "box_art_url": "https://example.com/501-{width}x{height}.jpg"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "then": {
+      "requests": [
+        {
+          "method": "GET",
+          "url": "https://api.twitch.tv/helix/games",
+          "query": {
+            "id": "501"
+          },
+          "headers": {
+            "authorization": "Bearer FAKE-APP-TOKEN",
+            "client-id": "{client id}"
+          }
+        }
+      ],
+      "result": {
+        "categories": [
+          {
+            "id": "501",
+            "name": "Gardening",
+            "boxArt": "https://example.com/501-{width}x{height}.jpg"
+          }
+        ]
+      }
+    },
+    "note": "Twitch sends no paging part here."
+  },
+  {
+    "name": "a category that doesn't exist",
+    "given": {
+      "call": "category",
+      "with": {
+        "categoryId": "599"
+      },
+      "servers": [
+        {
+          "status": 200,
+          "body": {
+            "data": []
+          }
+        }
+      ]
+    },
+    "then": {
+      "requests": [
+        {
+          "method": "GET",
+          "url": "https://api.twitch.tv/helix/games",
+          "query": {
+            "id": "599"
+          },
+          "headers": {
+            "authorization": "Bearer FAKE-APP-TOKEN",
+            "client-id": "{client id}"
+          }
+        }
+      ],
+      "result": {
+        "categories": []
+      }
+    }
+  },
+  {
+    "name": "searching categories shows 8 at a time",
+    "given": {
+      "call": "search categories",
+      "with": {
+        "text": "garden"
+      },
+      "servers": [
+        {
+          "status": 200,
+          "body": {
+            "data": [
+              {
+                "id": "501",
+                "name": "Gardening",
+                "box_art_url": "https://example.com/501-{width}x{height}.jpg"
+              }
+            ],
+            "pagination": {
+              "cursor": "FAKE-CURSOR-2"
+            }
+          }
+        }
+      ]
+    },
+    "then": {
+      "requests": [
+        {
+          "method": "GET",
+          "url": "https://api.twitch.tv/helix/search/categories",
+          "query": {
+            "first": "8",
+            "query": "garden"
+          },
+          "headers": {
+            "authorization": "Bearer FAKE-APP-TOKEN",
+            "client-id": "{client id}"
+          }
+        }
+      ],
+      "result": {
+        "categories": [
+          {
+            "id": "501",
+            "name": "Gardening",
+            "boxArt": "https://example.com/501-{width}x{height}.jpg"
+          }
+        ],
+        "next": "FAKE-CURSOR-2"
+      }
+    }
+  },
+  {
+    "name": "the next page of found categories",
+    "given": {
+      "call": "search categories",
+      "with": {
+        "text": "garden",
+        "cursor": "FAKE-CURSOR-2"
+      },
+      "servers": [
+        {
+          "status": 200,
+          "body": {
+            "data": [],
+            "pagination": {}
+          }
+        }
+      ]
+    },
+    "then": {
+      "requests": [
+        {
+          "method": "GET",
+          "url": "https://api.twitch.tv/helix/search/categories",
+          "query": {
+            "first": "8",
+            "query": "garden",
+            "after": "FAKE-CURSOR-2"
+          },
+          "headers": {
+            "authorization": "Bearer FAKE-APP-TOKEN",
+            "client-id": "{client id}"
+          }
+        }
+      ],
+      "result": {
+        "categories": []
+      }
+    }
+  },
+  {
+    "name": "a search with symbols and other letters arrives as typed",
+    "given": {
+      "call": "search categories",
+      "with": {
+        "text": "Tea & Cake = 100% + ケーキ?"
+      },
+      "servers": [
+        {
+          "status": 200,
+          "body": {
+            "data": [],
+            "pagination": {}
+          }
+        }
+      ]
+    },
+    "then": {
+      "requests": [
+        {
+          "method": "GET",
+          "url": "https://api.twitch.tv/helix/search/categories",
+          "query": {
+            "first": "8",
+            "query": "Tea & Cake = 100% + ケーキ?"
+          },
+          "headers": {
+            "authorization": "Bearer FAKE-APP-TOKEN",
+            "client-id": "{client id}"
+          }
+        }
+      ],
+      "result": {
+        "categories": []
+      }
+    }
+  },
+  {
+    "name": "searching channels shows the 8 best matches",
+    "given": {
+      "call": "search channels",
+      "with": {
+        "text": "rowan"
+      },
+      "servers": [
+        {
+          "status": 200,
+          "body": {
+            "data": [
+              {
+                "id": "1001",
+                "broadcaster_login": "rowan",
+                "display_name": "Rowan",
+                "is_live": true,
+                "started_at": "2026-01-01T12:00:00Z"
+              },
+              {
+                "id": "1003",
+                "broadcaster_login": "rowanberry",
+                "display_name": "Rowanberry",
+                "is_live": false,
+                "started_at": ""
+              }
+            ],
+            "pagination": {
+              "cursor": "FAKE-CURSOR-2"
+            }
+          }
+        }
+      ]
+    },
+    "then": {
+      "requests": [
+        {
+          "method": "GET",
+          "url": "https://api.twitch.tv/helix/search/channels",
+          "query": {
+            "first": "8",
+            "query": "rowan"
+          },
+          "headers": {
+            "authorization": "Bearer FAKE-APP-TOKEN",
+            "client-id": "{client id}"
+          }
+        }
+      ],
+      "result": [
+        {
+          "userId": "1001",
+          "login": "rowan",
+          "name": "Rowan",
+          "live": true,
+          "startedAt": "2026-01-01T12:00:00Z"
+        },
+        {
+          "userId": "1003",
+          "login": "rowanberry",
+          "name": "Rowanberry",
+          "live": false,
+          "startedAt": ""
+        }
+      ]
+    },
+    "note": "Offline channels are included. There is no way to get a second page."
+  },
+  {
+    "name": "a channel search that finds nothing",
+    "given": {
+      "call": "search channels",
+      "with": {
+        "text": "nobody here"
+      },
+      "servers": [
+        {
+          "status": 200,
+          "body": {
+            "data": [],
+            "pagination": {}
+          }
+        }
+      ]
+    },
+    "then": {
+      "requests": [
+        {
+          "method": "GET",
+          "url": "https://api.twitch.tv/helix/search/channels",
+          "query": {
+            "first": "8",
+            "query": "nobody here"
+          },
+          "headers": {
+            "authorization": "Bearer FAKE-APP-TOKEN",
+            "client-id": "{client id}"
+          }
+        }
+      ],
+      "result": []
+    }
+  }
+]

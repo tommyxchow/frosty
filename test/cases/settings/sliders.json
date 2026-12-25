@@ -1,0 +1,290 @@
+[
+  {
+    "name": "\"Badge scale\" goes from 0.25x to 3.00x in steps of 0.25x",
+    "given": {
+      "page": "Chat",
+      "row": "Badge scale",
+      "saved": {
+        "badgeScale": 1.0
+      }
+    },
+    "when": [
+      "drag to the start",
+      "one step up",
+      "drag to the end",
+      "one step down"
+    ],
+    "then": {
+      "setting": "badgeScale",
+      "opens": {
+        "value": 1.0,
+        "shown": "1.00x"
+      },
+      "steps": [
+        {
+          "value": 0.25,
+          "shown": "0.25x"
+        },
+        {
+          "value": 0.5,
+          "shown": "0.50x"
+        },
+        {
+          "value": 3.0,
+          "shown": "3.00x"
+        },
+        {
+          "value": 2.75,
+          "shown": "2.75x"
+        }
+      ]
+    }
+  },
+  {
+    "name": "\"Emote scale\" goes from 0.25x to 3.00x in steps of 0.25x",
+    "given": {
+      "page": "Chat",
+      "row": "Emote scale",
+      "saved": {
+        "emoteScale": 1.0
+      }
+    },
+    "when": [
+      "drag to the start",
+      "one step up",
+      "drag to the end",
+      "one step down"
+    ],
+    "then": {
+      "setting": "emoteScale",
+      "opens": {
+        "value": 1.0,
+        "shown": "1.00x"
+      },
+      "steps": [
+        {
+          "value": 0.25,
+          "shown": "0.25x"
+        },
+        {
+          "value": 0.5,
+          "shown": "0.50x"
+        },
+        {
+          "value": 3.0,
+          "shown": "3.00x"
+        },
+        {
+          "value": 2.75,
+          "shown": "2.75x"
+        }
+      ]
+    }
+  },
+  {
+    "name": "\"Message scale\" goes from 0.50x to 2.00x in steps of 0.25x",
+    "given": {
+      "page": "Chat",
+      "row": "Message scale",
+      "saved": {
+        "messageScale": 1.0
+      }
+    },
+    "when": [
+      "drag to the start",
+      "one step up",
+      "drag to the end",
+      "one step down"
+    ],
+    "then": {
+      "setting": "messageScale",
+      "opens": {
+        "value": 1.0,
+        "shown": "1.00x"
+      },
+      "steps": [
+        {
+          "value": 0.5,
+          "shown": "0.50x"
+        },
+        {
+          "value": 0.75,
+          "shown": "0.75x"
+        },
+        {
+          "value": 2.0,
+          "shown": "2.00x"
+        },
+        {
+          "value": 1.75,
+          "shown": "1.75x"
+        }
+      ]
+    }
+  },
+  {
+    "name": "\"Message spacing\" goes from 0px to 30px in steps of 2px",
+    "given": {
+      "page": "Chat",
+      "row": "Message spacing",
+      "saved": {
+        "messageSpacing": 8.0
+      }
+    },
+    "when": [
+      "drag to the start",
+      "one step up",
+      "drag to the end",
+      "one step down"
+    ],
+    "then": {
+      "setting": "messageSpacing",
+      "opens": {
+        "value": 8.0,
+        "shown": "8px"
+      },
+      "steps": [
+        {
+          "value": 0.0,
+          "shown": "0px"
+        },
+        {
+          "value": 2.0,
+          "shown": "2px"
+        },
+        {
+          "value": 30.0,
+          "shown": "30px"
+        },
+        {
+          "value": 28.0,
+          "shown": "28px"
+        }
+      ]
+    }
+  },
+  {
+    "name": "\"Font size\" goes from 5 to 20 in steps of 1",
+    "given": {
+      "page": "Chat",
+      "row": "Font size",
+      "saved": {
+        "fontSize": 12.0
+      }
+    },
+    "when": [
+      "drag to the start",
+      "one step up",
+      "drag to the end",
+      "one step down"
+    ],
+    "then": {
+      "setting": "fontSize",
+      "opens": {
+        "value": 12.0,
+        "shown": "12"
+      },
+      "steps": [
+        {
+          "value": 5.0,
+          "shown": "5"
+        },
+        {
+          "value": 6.0,
+          "shown": "6"
+        },
+        {
+          "value": 20.0,
+          "shown": "20"
+        },
+        {
+          "value": 19.0,
+          "shown": "19"
+        }
+      ]
+    }
+  },
+  {
+    "name": "\"Chat delay\" goes from 0 seconds to 30 seconds in steps of 1 seconds",
+    "given": {
+      "page": "Chat",
+      "row": "Chat delay",
+      "saved": {
+        "chatDelay": 5.0
+      }
+    },
+    "when": [
+      "drag to the start",
+      "one step up",
+      "drag to the end",
+      "one step down"
+    ],
+    "then": {
+      "setting": "chatDelay",
+      "opens": {
+        "value": 5.0,
+        "shown": "5 seconds"
+      },
+      "steps": [
+        {
+          "value": 0.0,
+          "shown": "0 seconds"
+        },
+        {
+          "value": 1.0,
+          "shown": "1 seconds"
+        },
+        {
+          "value": 30.0,
+          "shown": "30 seconds"
+        },
+        {
+          "value": 29.0,
+          "shown": "29 seconds"
+        }
+      ]
+    },
+    "bug": "One second reads \"1 seconds\". It should be \"1 second\"."
+  },
+  {
+    "name": "\"Overlay chat opacity\" goes from 0% to 100% in steps of 10%",
+    "given": {
+      "page": "Chat",
+      "row": "Overlay chat opacity",
+      "saved": {
+        "fullScreenChatOverlayOpacity": 0.5
+      }
+    },
+    "when": [
+      "drag to the start",
+      "one step up",
+      "drag to the end",
+      "one step down"
+    ],
+    "then": {
+      "setting": "fullScreenChatOverlayOpacity",
+      "opens": {
+        "value": 0.5,
+        "shown": "50%"
+      },
+      "steps": [
+        {
+          "value": 0.0,
+          "shown": "0%"
+        },
+        {
+          "value": 0.1,
+          "shown": "10%"
+        },
+        {
+          "value": 1.0,
+          "shown": "100%"
+        },
+        {
+          "value": 0.9,
+          "shown": "90%"
+        }
+      ]
+    }
+  }
+]

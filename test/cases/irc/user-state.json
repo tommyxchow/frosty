@@ -1,0 +1,67 @@
+[
+  {
+    "name": "a person is nobody special until the server says otherwise",
+    "given": {},
+    "when": [],
+    "then": {
+      "color": "",
+      "displayName": "",
+      "moderator": false,
+      "subscriber": false
+    }
+  },
+  {
+    "name": "joining says who the person is",
+    "given": {},
+    "when": [
+      "@color=#1E90FF;display-name=Willow;mod=1;subscriber=1 :tmi.twitch.tv USERSTATE #mapletree"
+    ],
+    "then": {
+      "color": "#1E90FF",
+      "displayName": "Willow",
+      "moderator": true,
+      "subscriber": true
+    }
+  },
+  {
+    "name": "mod 0 and subscriber 0 mean neither",
+    "given": {},
+    "when": [
+      "@display-name=Willow;mod=0;subscriber=0 :tmi.twitch.tv USERSTATE #mapletree"
+    ],
+    "then": {
+      "color": "",
+      "displayName": "Willow",
+      "moderator": false,
+      "subscriber": false
+    }
+  },
+  {
+    "name": "leaving out the moderator tag means not a moderator, even after being one",
+    "given": {},
+    "when": [
+      "@display-name=Willow;mod=1;subscriber=1 :tmi.twitch.tv USERSTATE #mapletree",
+      "@display-name=Willow :tmi.twitch.tv USERSTATE #mapletree"
+    ],
+    "then": {
+      "color": "",
+      "displayName": "Willow",
+      "moderator": false,
+      "subscriber": false
+    }
+  },
+  {
+    "name": "leaving out the name and color keeps the earlier ones",
+    "given": {},
+    "when": [
+      "@color=#1E90FF;display-name=Willow;mod=0 :tmi.twitch.tv USERSTATE #mapletree",
+      "@mod=0 :tmi.twitch.tv USERSTATE #mapletree"
+    ],
+    "then": {
+      "color": "#1E90FF",
+      "displayName": "Willow",
+      "moderator": false,
+      "subscriber": false
+    }
+  }
+]

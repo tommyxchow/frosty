@@ -1,0 +1,73 @@
+[
+  {
+    "name": "a recent emote is saved with everything known about it",
+    "given": {
+      "saved": {
+        "name": "treeWave",
+        "realName": "TreeWaveHD",
+        "width": 30,
+        "height": 32,
+        "zeroWidth": true,
+        "url": "https://example.com/treeWave.webp",
+        "type": "sevenTVChannel",
+        "ownerDisplayName": "Birch",
+        "ownerUsername": "birch",
+        "ownerId": "3003"
+      }
+    },
+    "then": {
+      "savedAgain": {
+        "name": "treeWave",
+        "realName": "TreeWaveHD",
+        "width": 30,
+        "height": 32,
+        "zeroWidth": true,
+        "url": "https://example.com/treeWave.webp",
+        "type": "sevenTVChannel",
+        "ownerDisplayName": "Birch",
+        "ownerUsername": "birch",
+        "ownerId": "3003"
+      }
+    },
+    "note": "Recent emotes stay on the phone in this form, so an update has to keep reading it."
+  },
+  {
+    "name": "a recent emote with only what the app needs is read and saved again",
+    "given": {
+      "saved": {
+        "name": "treeWave",
+        "zeroWidth": false,
+        "url": "https://example.com/treeWave.webp",
+        "type": "twitchGlobal"
+      }
+    },
+    "then": {
+      "savedAgain": {
+        "name": "treeWave",
+        "zeroWidth": false,
+        "url": "https://example.com/treeWave.webp",
+        "type": "twitchGlobal",
+        "realName": null,
+        "width": null,
+        "height": null,
+        "ownerDisplayName": null,
+        "ownerUsername": null,
+        "ownerId": null
+      }
+    }
+  },
+  {
+    "name": "a recent emote of an unknown kind cannot be read",
+    "given": {
+      "saved": {
+        "name": "treeWave",
+        "zeroWidth": false,
+        "url": "https://example.com/treeWave.webp",
+        "type": "kickGlobal"
+      }
+    },
+    "then": {
+      "savedAgain": null
+    }
+  }
+]

@@ -1,0 +1,169 @@
+[
+  {
+    "name": "tapping the button pauses, and tapping it again plays on from the same spot",
+    "given": { "playing": true },
+    "when": [
+      { "at": 5, "tap": "play or pause" },
+      { "at": 5.1, "player": "pause" },
+      { "at": 20, "tap": "play or pause" },
+      { "at": 20.1, "player": "play" }
+    ],
+    "then": {
+      "asks": [
+        { "at": 5, "ask": "pause" },
+        { "at": 20, "ask": "play" }
+      ],
+      "shows": [
+        { "at": 5, "paused": false },
+        { "at": 5.1, "paused": true, "loading": false, "covered": false },
+        { "at": 20, "paused": true },
+        { "at": 20.1, "paused": false }
+      ],
+      "until": 29.9
+    },
+    "note": "The button follows what the player reports, not the tap. Nothing jumps to live."
+  },
+  {
+    "name": "a paused stream is never caught up to live, and a long pause is caught up after play",
+    "given": { "playing": true, "behind": 10 },
+    "when": [
+      { "at": 5, "tap": "play or pause" },
+      { "at": 5.1, "player": "pause" },
+      { "at": 5.2, "behind": 90 },
+      { "at": 40, "tap": "play or pause" },
+      { "at": 40.1, "player": "play" },
+      { "at": 40.2, "behind": 10 }
+    ],
+    "then": {
+      "asks": [
+        { "at": 5, "ask": "pause" },
+        { "at": 40, "ask": "play" },
+        { "at": 40.1, "ask": "jump to live" },
+        { "at": 40.1, "ask": "play" }
+      ],
+      "shows": [{ "at": 39, "latency": "90s" }],
+      "until": 60
+    }
+  },
+  {
+    "name": "tapping the button before the first picture asks for play",
+    "given": {},
+    "when": [{ "at": 1, "tap": "play or pause" }],
+    "then": {
+      "asks": [
+        { "at": 0, "ask": "permission", "as": "guest" },
+        { "at": 0, "ask": "load" },
+        { "at": 1, "ask": "play" }
+      ]
+    },
+    "note": "Until something plays, the button shows play."
+  },
+  {
+    "name": "coming back to the app plays a stream the phone had paused",
+    "given": { "playing": true },
+    "when": [
+      { "at": 5, "player": "pause" },
+      { "at": 10, "app": "comes back" }
+    ],
+    "then": { "asks": [{ "at": 10, "ask": "play" }], "checks": [10] }
+  },
+  {
+    "name": "coming back to the app leaves a stream paused if the viewer paused it",
+    "given": { "playing": true },
+    "when": [
+      { "at": 5, "tap": "play or pause" },
+      { "at": 5.1, "player": "pause" },
+      { "at": 10, "app": "comes back" }
+    ],
+    "then": { "asks": [{ "at": 5, "ask": "pause" }], "checks": [10], "until": 25 }
+  },
+  {
+    "name": "coming back to the app after pausing from the lock screen plays the stream",
+    "given": { "playing": true },
+    "when": [{ "at": 5, "lockScreen": "pause" }, { "at": 60, "app": "comes back" }],
+    "then": { "asks": [{ "at": 60, "ask": "play" }] },
+    "bug": "The viewer paused it, so it should stay paused. To the app, the lock screen's pause looks the same as one by the phone, like a call, because the player doesn't say which it was."
+  },
+  {
+    "name": "coming back to the app before the first picture only checks the channel",
+    "given": {},
+    "when": [{ "at": 10, "app": "comes back" }],
+    "then": {
+      "asks": [
+        { "at": 0, "ask": "permission", "as": "guest" },
+        { "at": 0, "ask": "load" }
+      ],
+      "checks": [0, 10],
+      "until": 20
+    }
+  },
+  {
+    "name": "coming back to the app while the stream loads afresh only checks the channel",
+    "given": { "playing": true },
+    "when": [{ "at": 5, "tap": "refresh" }, { "at": 6, "app": "comes back" }],
+    "then": {
+      "asks": [{ "at": 5, "ask": "permission", "as": "guest" }, { "at": 5, "ask": "load" }],
+      "until": 20
+    }
+  },
+  {
+    "name": "coming back to the app right after turning the video on again only checks the channel",
+    "given": { "playing": true },
+    "when": [{ "at": 3, "videoOn": false }, { "at": 5, "videoOn": true }, { "at": 6, "app": "comes back" }],
+    "then": {
+      "asks": [
+        { "at": 3, "ask": "pause" },
+        { "at": 3.1, "ask": "shut down" },
+        { "at": 5, "ask": "permission", "as": "guest" },
+        { "at": 5, "ask": "load" }
+      ],
+      "until": 20
+    }
+  },
+  {
+    "name": "coming back to the app while a refused stream waits for its next try asks for play",
+    "given": { "permission": "refused" },
+    "when": [{ "at": 1, "app": "comes back" }],
+    "then": {
+      "asks": [{ "at": 0, "ask": "permission", "as": "guest" }, { "at": 1, "ask": "play" }],
+      "until": 2.9
+    }
+  },
+  {
+    "name": "coming back to the app with the video off only checks the channel",
+    "given": { "settings": { "showVideo": false } },
+    "when": [{ "at": 10, "app": "comes back" }],
+    "then": { "asks": [], "checks": [0, 10], "until": 20 }
+  },
+  {
+    "name": "tapping the button with the video off does nothing",
+    "given": { "settings": { "showVideo": false } },
+    "when": [{ "at": 5, "tap": "play or pause" }],
+    "then": { "asks": [], "until": 20 }
+  },
+  {
+    "name": "coming back to the app during picture in picture changes nothing",
+    "given": { "playing": true },
+    "when": [
+      { "at": 5, "player": "picture in picture starts" },
+      { "at": 6, "player": "pause" },
+      { "at": 10, "app": "comes back" }
+    ],
+    "then": { "asks": [], "checks": [], "until": 20 }
+  },
+  {
+    "name": "after pausing in the app and playing from the lock screen, stalls are never dealt with",
+    "given": { "playing": true },
+    "when": [
+      { "at": 5, "tap": "play or pause" },
+      { "at": 5.1, "player": "pause" },
+      { "at": 10, "lockScreen": "play" },
+      { "at": 12, "player": "buffering" }
+    ],
+    "then": {
+      "asks": [{ "at": 5, "ask": "pause" }],
+      "shows": [{ "at": 60, "paused": false, "error": null }]
+    },
+    "bug": "The stream is playing again, so a stall should be dealt with as usual. The app still thinks the viewer wants it paused, which also stops catching up to live, chat sync and loading a channel that comes back."
+  }
+]

@@ -1,0 +1,121 @@
+[
+  {
+    "name": "Twitch's API gets the app's token",
+    "given": {
+      "call": "top streams"
+    },
+    "then": {
+      "url": "https://api.twitch.tv/helix/streams",
+      "token": "Bearer FAKE-APP-TOKEN"
+    }
+  },
+  {
+    "name": "Twitch's API gets the anonymous token when nobody is signed in",
+    "given": {
+      "session": "signed out",
+      "call": "top streams"
+    },
+    "then": {
+      "url": "https://api.twitch.tv/helix/streams",
+      "token": "Bearer FAKE-ANONYMOUS-TOKEN"
+    }
+  },
+  {
+    "name": "Twitch's sign-in server gets the app's token",
+    "given": {
+      "call": "check a token",
+      "with": {
+        "token": "FAKE-APP-TOKEN"
+      }
+    },
+    "then": {
+      "url": "https://id.twitch.tv/oauth2/validate",
+      "token": "Bearer FAKE-APP-TOKEN"
+    }
+  },
+  {
+    "name": "asking to watch gets the web cookie",
+    "given": {
+      "call": "playback token",
+      "with": {
+        "login": "mapletree",
+        "webCookie": "FAKE-WEB-COOKIE"
+      }
+    },
+    "then": {
+      "url": "https://gql.twitch.tv/gql",
+      "token": "OAuth FAKE-WEB-COOKIE"
+    },
+    "note": "Twitch only takes the app's token on its official API, and the web cookie only here."
+  },
+  {
+    "name": "asking to watch without a web cookie gets no token",
+    "given": {
+      "call": "playback token",
+      "with": {
+        "login": "mapletree"
+      }
+    },
+    "then": {
+      "url": "https://gql.twitch.tv/gql",
+      "token": null
+    }
+  },
+  {
+    "name": "asking to watch gets no token when nobody is signed in",
+    "given": {
+      "session": "signed out",
+      "call": "playback token",
+      "with": {
+        "login": "mapletree"
+      }
+    },
+    "then": {
+      "url": "https://gql.twitch.tv/gql",
+      "token": null
+    }
+  },
+  {
+    "name": "the service with recent messages gets no token",
+    "given": {
+      "call": "recent messages",
+      "with": {
+        "login": "mapletree"
+      }
+    },
+    "then": {
+      "url": "https://recent-messages.robotty.de/api/v2/recent-messages/mapletree",
+      "token": null
+    }
+  },
+  {
+    "name": "BetterTTV gets no token",
+    "given": {
+      "call": "BetterTTV global emotes"
+    },
+    "then": {
+      "url": "https://api.betterttv.net/3/cached/emotes/global",
+      "token": null
+    }
+  },
+  {
+    "name": "FrankerFaceZ gets no token",
+    "given": {
+      "call": "FrankerFaceZ global emotes"
+    },
+    "then": {
+      "url": "https://api.frankerfacez.com/v1/set/global",
+      "token": null
+    }
+  },
+  {
+    "name": "7TV gets no token",
+    "given": {
+      "call": "7TV global emotes"
+    },
+    "then": {
+      "url": "https://7tv.io/v3/emote-sets/global",
+      "token": null
+    }
+  }
+]

@@ -1,0 +1,606 @@
+[
+  {
+    "name": "a channel opens with only its own chat",
+    "given": { "channel": "Maple", "saved": [] },
+    "then": {
+      "tabs": ["Maple"],
+      "active": "Maple",
+      "connected": ["Maple"],
+      "saved": [],
+      "refused": []
+    },
+    "note": "Channel is the one being watched, and its chat is always first. Saved is the extra chats kept for next time. Connected chats are joined on Twitch, and the others only have a tab."
+  },
+  {
+    "name": "an added chat goes last, is shown, connects and is saved",
+    "given": { "channel": "Maple", "saved": [] },
+    "when": [{"do": "open", "chat": "Birch"}, {"do": "open", "chat": "Cedar"}],
+    "then": {
+      "tabs": ["Maple", "Birch", "Cedar"],
+      "active": "Cedar",
+      "connected": ["Maple", "Birch", "Cedar"],
+      "saved": ["Birch", "Cedar"],
+      "refused": []
+    }
+  },
+  {
+    "name": "adding a chat that is already open goes to it instead",
+    "given": { "channel": "Maple", "saved": [] },
+    "when": [
+      { "do": "open", "chat": "Birch" },
+      { "do": "open", "chat": "Cedar" },
+      { "do": "open", "chat": "Birch" }
+    ],
+    "then": {
+      "tabs": ["Maple", "Birch", "Cedar"],
+      "active": "Birch",
+      "connected": ["Maple", "Birch", "Cedar"],
+      "saved": ["Birch", "Cedar"],
+      "refused": ["open Birch"]
+    }
+  },
+  {
+    "name": "adding the channel being watched goes back to its chat",
+    "given": { "channel": "Maple", "saved": [] },
+    "when": [{"do": "open", "chat": "Birch"}, {"do": "open", "chat": "Maple"}],
+    "then": {
+      "tabs": ["Maple", "Birch"],
+      "active": "Maple",
+      "connected": ["Maple", "Birch"],
+      "saved": ["Birch"],
+      "refused": ["open Maple"]
+    }
+  },
+  {
+    "name": "ten chats fit",
+    "given": {
+      "channel": "Maple",
+      "saved": [
+        "Birch", "Cedar", "Aspen", "Elm", "Fir", "Hazel", "Larch", "Oak"
+      ]
+    },
+    "when": [{"do": "open", "chat": "Pine"}],
+    "then": {
+      "tabs": [
+        "Maple", "Birch", "Cedar", "Aspen", "Elm", "Fir", "Hazel", "Larch",
+        "Oak", "Pine"
+      ],
+      "active": "Pine",
+      "connected": ["Maple", "Pine"],
+      "saved": [
+        "Birch", "Cedar", "Aspen", "Elm", "Fir", "Hazel", "Larch", "Oak", "Pine"
+      ],
+      "refused": []
+    }
+  },
+  {
+    "name": "an eleventh chat is refused",
+    "given": {
+      "channel": "Maple",
+      "saved": [
+        "Birch", "Cedar", "Aspen", "Elm", "Fir", "Hazel", "Larch", "Oak", "Pine"
+      ]
+    },
+    "when": [{"do": "open", "chat": "Willow"}],
+    "then": {
+      "tabs": [
+        "Maple", "Birch", "Cedar", "Aspen", "Elm", "Fir", "Hazel", "Larch",
+        "Oak", "Pine"
+      ],
+      "active": "Maple",
+      "connected": ["Maple"],
+      "saved": [
+        "Birch", "Cedar", "Aspen", "Elm", "Fir", "Hazel", "Larch", "Oak", "Pine"
+      ],
+      "refused": ["open Willow"]
+    }
+  },
+  {
+    "name": "with ten chats open, adding one of them stays put",
+    "given": {
+      "channel": "Maple",
+      "saved": [
+        "Birch", "Cedar", "Aspen", "Elm", "Fir", "Hazel", "Larch", "Oak", "Pine"
+      ]
+    },
+    "when": [{"do": "open", "chat": "Birch"}],
+    "then": {
+      "tabs": [
+        "Maple", "Birch", "Cedar", "Aspen", "Elm", "Fir", "Hazel", "Larch",
+        "Oak", "Pine"
+      ],
+      "active": "Maple",
+      "connected": ["Maple"],
+      "saved": [
+        "Birch", "Cedar", "Aspen", "Elm", "Fir", "Hazel", "Larch", "Oak", "Pine"
+      ],
+      "refused": ["open Birch"]
+    },
+    "note": "The screen says ten is the most before it asks which channel."
+  },
+  {
+    "name": "closing one of ten chats makes room",
+    "given": {
+      "channel": "Maple",
+      "saved": [
+        "Birch", "Cedar", "Aspen", "Elm", "Fir", "Hazel", "Larch", "Oak", "Pine"
+      ]
+    },
+    "when": [{"do": "close", "chat": "Pine"}, {"do": "open", "chat": "Willow"}],
+    "then": {
+      "tabs": [
+        "Maple", "Birch", "Cedar", "Aspen", "Elm", "Fir", "Hazel", "Larch",
+        "Oak", "Willow"
+      ],
+      "active": "Willow",
+      "connected": ["Maple", "Willow"],
+      "saved": [
+        "Birch", "Cedar", "Aspen", "Elm", "Fir", "Hazel", "Larch", "Oak",
+        "Willow"
+      ],
+      "refused": []
+    }
+  },
+  {
+    "name": "saved chats come back in order without connecting",
+    "given": { "channel": "Maple", "saved": ["Cedar", "Birch"] },
+    "then": {
+      "tabs": ["Maple", "Cedar", "Birch"],
+      "active": "Maple",
+      "connected": ["Maple"],
+      "saved": ["Cedar", "Birch"],
+      "refused": []
+    },
+    "note": "Ten connections at once would be slow, so each waits until it is wanted."
+  },
+  {
+    "name": "a saved chat connects when it is chosen",
+    "given": { "channel": "Maple", "saved": ["Cedar", "Birch"] },
+    "when": [{"do": "choose", "chat": "Birch"}],
+    "then": {
+      "tabs": ["Maple", "Cedar", "Birch"],
+      "active": "Birch",
+      "connected": ["Maple", "Birch"],
+      "saved": ["Cedar", "Birch"],
+      "refused": []
+    }
+  },
+  {
+    "name": "a chat stays connected after going to another",
+    "given": { "channel": "Maple", "saved": ["Birch"] },
+    "when": [
+      { "do": "choose", "chat": "Birch" },
+      { "do": "choose", "chat": "Maple" }
+    ],
+    "then": {
+      "tabs": ["Maple", "Birch"],
+      "active": "Maple",
+      "connected": ["Maple", "Birch"],
+      "saved": ["Birch"],
+      "refused": []
+    }
+  },
+  {
+    "name": "watching a channel that is also a saved chat shows it once",
+    "given": { "channel": "Birch", "saved": ["Birch", "Cedar"] },
+    "then": {
+      "tabs": ["Birch", "Cedar"],
+      "active": "Birch",
+      "connected": ["Birch"],
+      "saved": ["Birch", "Cedar"],
+      "refused": []
+    }
+  },
+  {
+    "name": "changing the chats while watching a saved one drops it from the saved list",
+    "given": { "channel": "Birch", "saved": ["Birch", "Cedar"] },
+    "when": [{"do": "open", "chat": "Aspen"}],
+    "then": {
+      "tabs": ["Birch", "Cedar", "Aspen"],
+      "active": "Aspen",
+      "connected": ["Birch", "Aspen"],
+      "saved": ["Cedar", "Aspen"],
+      "refused": []
+    },
+    "bug": "Nobody closed Birch, so it should still be saved. It is gone the next time another channel is watched."
+  },
+  {
+    "name": "a saved list that is too long fills the ten places",
+    "given": {
+      "channel": "Maple",
+      "saved": [
+        "Birch", "Cedar", "Aspen", "Elm", "Fir", "Hazel", "Larch", "Oak",
+        "Pine", "Willow"
+      ]
+    },
+    "then": {
+      "tabs": [
+        "Maple", "Birch", "Cedar", "Aspen", "Elm", "Fir", "Hazel", "Larch",
+        "Oak", "Pine"
+      ],
+      "active": "Maple",
+      "connected": ["Maple"],
+      "saved": [
+        "Birch", "Cedar", "Aspen", "Elm", "Fir", "Hazel", "Larch", "Oak",
+        "Pine", "Willow"
+      ],
+      "refused": []
+    }
+  },
+  {
+    "name": "with remembering chats turned off, saved ones stay away and new ones aren't saved",
+    "given": { "channel": "Maple", "saved": ["Cedar"], "remember": false },
+    "when": [{"do": "open", "chat": "Birch"}],
+    "then": {
+      "tabs": ["Maple", "Birch"],
+      "active": "Birch",
+      "connected": ["Maple", "Birch"],
+      "saved": ["Cedar"],
+      "refused": []
+    }
+  },
+  {
+    "name": "closing a chat hangs up, forgets it and stays in the current one",
+    "given": { "channel": "Maple", "saved": [] },
+    "when": [
+      { "do": "open", "chat": "Birch" },
+      { "do": "open", "chat": "Cedar" },
+      { "do": "close", "chat": "Birch" }
+    ],
+    "then": {
+      "tabs": ["Maple", "Cedar"],
+      "active": "Cedar",
+      "connected": ["Maple", "Cedar"],
+      "saved": ["Cedar"],
+      "refused": []
+    }
+  },
+  {
+    "name": "closing a chat before the current one stays in the current one when others follow",
+    "given": { "channel": "Maple", "saved": [] },
+    "when": [
+      { "do": "open", "chat": "Birch" },
+      { "do": "open", "chat": "Cedar" },
+      { "do": "open", "chat": "Aspen" },
+      { "do": "choose", "chat": "Cedar" },
+      { "do": "close", "chat": "Birch" }
+    ],
+    "then": {
+      "tabs": ["Maple", "Cedar", "Aspen"],
+      "active": "Cedar",
+      "connected": ["Maple", "Cedar", "Aspen"],
+      "saved": ["Cedar", "Aspen"],
+      "refused": []
+    }
+  },
+  {
+    "name": "closing a chat further on stays in the current one",
+    "given": { "channel": "Maple", "saved": [] },
+    "when": [
+      { "do": "open", "chat": "Birch" },
+      { "do": "open", "chat": "Cedar" },
+      { "do": "open", "chat": "Aspen" },
+      { "do": "choose", "chat": "Birch" },
+      { "do": "close", "chat": "Aspen" }
+    ],
+    "then": {
+      "tabs": ["Maple", "Birch", "Cedar"],
+      "active": "Birch",
+      "connected": ["Maple", "Birch", "Cedar"],
+      "saved": ["Birch", "Cedar"],
+      "refused": []
+    }
+  },
+  {
+    "name": "closing the current chat shows the next one",
+    "given": { "channel": "Maple", "saved": [] },
+    "when": [
+      { "do": "open", "chat": "Birch" },
+      { "do": "open", "chat": "Cedar" },
+      { "do": "choose", "chat": "Birch" },
+      { "do": "close", "chat": "Birch" }
+    ],
+    "then": {
+      "tabs": ["Maple", "Cedar"],
+      "active": "Cedar",
+      "connected": ["Maple", "Cedar"],
+      "saved": ["Cedar"],
+      "refused": []
+    }
+  },
+  {
+    "name": "closing the current chat connects the next one if it wasn't yet",
+    "given": { "channel": "Maple", "saved": ["Birch", "Cedar"] },
+    "when": [
+      { "do": "choose", "chat": "Birch" },
+      { "do": "close", "chat": "Birch" }
+    ],
+    "then": {
+      "tabs": ["Maple", "Cedar"],
+      "active": "Cedar",
+      "connected": ["Maple", "Cedar"],
+      "saved": ["Cedar"],
+      "refused": []
+    }
+  },
+  {
+    "name": "closing the current chat when it is last shows the one before",
+    "given": { "channel": "Maple", "saved": [] },
+    "when": [
+      { "do": "open", "chat": "Birch" },
+      { "do": "open", "chat": "Cedar" },
+      { "do": "close", "chat": "Cedar" }
+    ],
+    "then": {
+      "tabs": ["Maple", "Birch"],
+      "active": "Birch",
+      "connected": ["Maple", "Birch"],
+      "saved": ["Birch"],
+      "refused": []
+    }
+  },
+  {
+    "name": "the chat of the channel being watched can't be closed",
+    "given": { "channel": "Maple", "saved": [] },
+    "when": [{"do": "open", "chat": "Birch"}, {"do": "close", "chat": "Maple"}],
+    "then": {
+      "tabs": ["Maple", "Birch"],
+      "active": "Birch",
+      "connected": ["Maple", "Birch"],
+      "saved": ["Birch"],
+      "refused": ["close Maple"]
+    }
+  },
+  {
+    "name": "a closed chat can be added again",
+    "given": { "channel": "Maple", "saved": [] },
+    "when": [
+      { "do": "open", "chat": "Birch" },
+      { "do": "close", "chat": "Birch" },
+      { "do": "open", "chat": "Birch" }
+    ],
+    "then": {
+      "tabs": ["Maple", "Birch"],
+      "active": "Birch",
+      "connected": ["Maple", "Birch"],
+      "saved": ["Birch"],
+      "refused": []
+    }
+  },
+  {
+    "name": "disconnecting a chat keeps its tab and its place in the saved list",
+    "given": { "channel": "Maple", "saved": [] },
+    "when": [
+      { "do": "open", "chat": "Birch" },
+      { "do": "open", "chat": "Cedar" },
+      { "do": "disconnect", "chat": "Birch" }
+    ],
+    "then": {
+      "tabs": ["Maple", "Birch", "Cedar"],
+      "active": "Cedar",
+      "connected": ["Maple", "Cedar"],
+      "saved": ["Birch", "Cedar"],
+      "refused": []
+    }
+  },
+  {
+    "name": "disconnecting the current chat goes back to the channel being watched",
+    "given": { "channel": "Maple", "saved": [] },
+    "when": [
+      { "do": "open", "chat": "Birch" },
+      { "do": "open", "chat": "Cedar" },
+      { "do": "disconnect", "chat": "Cedar" }
+    ],
+    "then": {
+      "tabs": ["Maple", "Birch", "Cedar"],
+      "active": "Maple",
+      "connected": ["Maple", "Birch"],
+      "saved": ["Birch", "Cedar"],
+      "refused": []
+    }
+  },
+  {
+    "name": "choosing a disconnected chat connects it again",
+    "given": { "channel": "Maple", "saved": [] },
+    "when": [
+      { "do": "open", "chat": "Birch" },
+      { "do": "disconnect", "chat": "Birch" },
+      { "do": "choose", "chat": "Birch" }
+    ],
+    "then": {
+      "tabs": ["Maple", "Birch"],
+      "active": "Birch",
+      "connected": ["Maple", "Birch"],
+      "saved": ["Birch"],
+      "refused": []
+    }
+  },
+  {
+    "name": "disconnecting twice does nothing more",
+    "given": { "channel": "Maple", "saved": [] },
+    "when": [
+      { "do": "open", "chat": "Birch" },
+      { "do": "disconnect", "chat": "Birch" },
+      { "do": "disconnect", "chat": "Birch" }
+    ],
+    "then": {
+      "tabs": ["Maple", "Birch"],
+      "active": "Maple",
+      "connected": ["Maple"],
+      "saved": ["Birch"],
+      "refused": []
+    }
+  },
+  {
+    "name": "the chat of the channel being watched can't be disconnected",
+    "given": { "channel": "Maple", "saved": [] },
+    "when": [
+      { "do": "open", "chat": "Birch" },
+      { "do": "disconnect", "chat": "Maple" }
+    ],
+    "then": {
+      "tabs": ["Maple", "Birch"],
+      "active": "Birch",
+      "connected": ["Maple", "Birch"],
+      "saved": ["Birch"],
+      "refused": []
+    }
+  },
+  {
+    "name": "moving the current chat keeps it current",
+    "given": { "channel": "Maple", "saved": [] },
+    "when": [
+      { "do": "open", "chat": "Birch" },
+      { "do": "open", "chat": "Cedar" },
+      { "do": "open", "chat": "Aspen" },
+      { "do": "move", "chat": "Aspen", "to": 1 }
+    ],
+    "then": {
+      "tabs": ["Maple", "Aspen", "Birch", "Cedar"],
+      "active": "Aspen",
+      "connected": ["Maple", "Aspen", "Birch", "Cedar"],
+      "saved": ["Aspen", "Birch", "Cedar"],
+      "refused": []
+    },
+    "note": "A place counts from 0, where 0 is the channel being watched."
+  },
+  {
+    "name": "moving a chat from before the current one to after it keeps the current one",
+    "given": { "channel": "Maple", "saved": [] },
+    "when": [
+      { "do": "open", "chat": "Birch" },
+      { "do": "open", "chat": "Cedar" },
+      { "do": "open", "chat": "Aspen" },
+      { "do": "choose", "chat": "Cedar" },
+      { "do": "move", "chat": "Birch", "to": 3 }
+    ],
+    "then": {
+      "tabs": ["Maple", "Cedar", "Aspen", "Birch"],
+      "active": "Cedar",
+      "connected": ["Maple", "Cedar", "Aspen", "Birch"],
+      "saved": ["Cedar", "Aspen", "Birch"],
+      "refused": []
+    }
+  },
+  {
+    "name": "moving a chat from before the current one into its place keeps the current one",
+    "given": { "channel": "Maple", "saved": [] },
+    "when": [
+      { "do": "open", "chat": "Birch" },
+      { "do": "open", "chat": "Cedar" },
+      { "do": "open", "chat": "Aspen" },
+      { "do": "choose", "chat": "Cedar" },
+      { "do": "move", "chat": "Birch", "to": 2 }
+    ],
+    "then": {
+      "tabs": ["Maple", "Cedar", "Birch", "Aspen"],
+      "active": "Cedar",
+      "connected": ["Maple", "Cedar", "Birch", "Aspen"],
+      "saved": ["Cedar", "Birch", "Aspen"],
+      "refused": []
+    }
+  },
+  {
+    "name": "moving a chat from after the current one to before it keeps the current one",
+    "given": { "channel": "Maple", "saved": [] },
+    "when": [
+      { "do": "open", "chat": "Birch" },
+      { "do": "open", "chat": "Cedar" },
+      { "do": "open", "chat": "Aspen" },
+      { "do": "choose", "chat": "Cedar" },
+      { "do": "move", "chat": "Aspen", "to": 1 }
+    ],
+    "then": {
+      "tabs": ["Maple", "Aspen", "Birch", "Cedar"],
+      "active": "Cedar",
+      "connected": ["Maple", "Aspen", "Birch", "Cedar"],
+      "saved": ["Aspen", "Birch", "Cedar"],
+      "refused": []
+    }
+  },
+  {
+    "name": "moving a chat from after the current one into its place keeps the current one",
+    "given": { "channel": "Maple", "saved": [] },
+    "when": [
+      { "do": "open", "chat": "Birch" },
+      { "do": "open", "chat": "Cedar" },
+      { "do": "open", "chat": "Aspen" },
+      { "do": "choose", "chat": "Cedar" },
+      { "do": "move", "chat": "Aspen", "to": 2 }
+    ],
+    "then": {
+      "tabs": ["Maple", "Birch", "Aspen", "Cedar"],
+      "active": "Cedar",
+      "connected": ["Maple", "Birch", "Aspen", "Cedar"],
+      "saved": ["Birch", "Aspen", "Cedar"],
+      "refused": []
+    }
+  },
+  {
+    "name": "moving chats that are both after the current one keeps the current one",
+    "given": { "channel": "Maple", "saved": [] },
+    "when": [
+      { "do": "open", "chat": "Birch" },
+      { "do": "open", "chat": "Cedar" },
+      { "do": "open", "chat": "Aspen" },
+      { "do": "choose", "chat": "Birch" },
+      { "do": "move", "chat": "Aspen", "to": 2 }
+    ],
+    "then": {
+      "tabs": ["Maple", "Birch", "Aspen", "Cedar"],
+      "active": "Birch",
+      "connected": ["Maple", "Birch", "Aspen", "Cedar"],
+      "saved": ["Birch", "Aspen", "Cedar"],
+      "refused": []
+    }
+  },
+  {
+    "name": "moving chats that are both before the current one keeps the current one",
+    "given": { "channel": "Maple", "saved": [] },
+    "when": [
+      { "do": "open", "chat": "Birch" },
+      { "do": "open", "chat": "Cedar" },
+      { "do": "open", "chat": "Aspen" },
+      { "do": "move", "chat": "Birch", "to": 2 }
+    ],
+    "then": {
+      "tabs": ["Maple", "Cedar", "Birch", "Aspen"],
+      "active": "Aspen",
+      "connected": ["Maple", "Cedar", "Birch", "Aspen"],
+      "saved": ["Cedar", "Birch", "Aspen"],
+      "refused": []
+    }
+  },
+  {
+    "name": "the channel being watched can't be moved",
+    "given": { "channel": "Maple", "saved": [] },
+    "when": [
+      { "do": "open", "chat": "Birch" },
+      { "do": "open", "chat": "Cedar" },
+      { "do": "move", "chat": "Maple", "to": 2 }
+    ],
+    "then": {
+      "tabs": ["Maple", "Birch", "Cedar"],
+      "active": "Cedar",
+      "connected": ["Maple", "Birch", "Cedar"],
+      "saved": ["Birch", "Cedar"],
+      "refused": []
+    }
+  },
+  {
+    "name": "no chat can be moved before the channel being watched",
+    "given": { "channel": "Maple", "saved": [] },
+    "when": [
+      { "do": "open", "chat": "Birch" },
+      { "do": "open", "chat": "Cedar" },
+      { "do": "move", "chat": "Cedar", "to": 0 }
+    ],
+    "then": {
+      "tabs": ["Maple", "Birch", "Cedar"],
+      "active": "Cedar",
+      "connected": ["Maple", "Birch", "Cedar"],
+      "saved": ["Birch", "Cedar"],
+      "refused": []
+    }
+  }
+]
