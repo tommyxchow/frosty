@@ -471,6 +471,64 @@ void main() {
     });
   });
 
+  group('a channel opened on top of another', () {
+    List<String> saved(TestApp app) => [
+      for (final tab in app.settings.secondaryTabs) tab.displayName,
+    ];
+
+    testWidgets('keeps the chats added there', (tester) async {
+      await withApp(tester, (app) async {
+        final below = await _Tabs.open(app, ['Maple', 'Birch']);
+        final above = _Tabs(app, 'Willow');
+        for (final (tabs, chat) in [(above, 'Cedar'), (below, 'Aspen')]) {
+          tabs.store.addTab(
+            channelId: _idOf(chat),
+            channelLogin: chat.toLowerCase(),
+            displayName: chat,
+          );
+        }
+        expect(saved(app), ['Birch', 'Cedar', 'Aspen']);
+      });
+    });
+
+    testWidgets("doesn't bring back a chat closed there", (tester) async {
+      await withApp(tester, (app) async {
+        final below = await _Tabs.open(app, ['Maple', 'Birch', 'Cedar']);
+        final above = _Tabs(app, 'Willow');
+        above.store.removeTab(1);
+        expect(saved(app), ['Cedar']);
+
+        below.store.reorderTab(1, 2);
+        expect(below.names, ['Maple', 'Cedar', 'Birch']);
+        expect(saved(app), ['Cedar']);
+
+        // Until someone opens it again.
+        above.store.addTab(
+          channelId: _idOf('Birch'),
+          channelLogin: 'birch',
+          displayName: 'Birch',
+        );
+        below.store.removeTab(1);
+        expect(saved(app), ['Birch']);
+      });
+    });
+
+    testWidgets('saves every open chat again once that is turned back on', (
+      tester,
+    ) async {
+      await withApp(tester, (app) async {
+        final tabs = await _Tabs.open(app, ['Maple', 'Birch', 'Cedar']);
+        // What the setting does.
+        app.settings
+          ..persistChatTabs = false
+          ..secondaryTabs = []
+          ..persistChatTabs = true;
+        tabs.store.reorderTab(1, 2);
+        expect(saved(app), ['Cedar', 'Birch']);
+      });
+    });
+  });
+
   testWidgets('the screen may sleep when that setting is off', (tester) async {
     await withApp(tester, settings: {'keepScreenAwake': false}, (app) async {
       await _Tabs.open(app, ['Maple']);

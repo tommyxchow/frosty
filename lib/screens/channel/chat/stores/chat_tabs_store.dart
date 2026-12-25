@@ -190,9 +190,9 @@ abstract class ChatTabsStoreBase with Store {
   @observable
   var mergedMode = false;
 
-  /// Saved chats that have no tab here, because the channel is the one being
-  /// watched or there was no room. Nobody closed them, so they stay saved.
-  final _savedWithoutTab = <String>{};
+  /// The chats here that were saved. One that is no longer in the saved list was
+  /// closed in another open channel, so it isn't saved again.
+  final _saved = <String>{};
 
   /// Channel profiles for badge rendering in merged view.
   final _tabChannelProfiles = ObservableMap<String, UserTwitch>();
@@ -454,6 +454,7 @@ abstract class ChatTabsStoreBase with Store {
   /// Drops the user's emotes from every open chat when they sign out, since a
   /// guest can't send any of them.
   late final ReactionDisposer _disposeSignOut;
+  late final ReactionDisposer _disposeRemembering;
 
   /// Public getter for the tabs list.
   List<ChatTabInfo> get tabs => _tabs;
@@ -484,6 +485,12 @@ abstract class ChatTabsStoreBase with Store {
     if (settingsStore.persistChatTabs) {
       _restoreSecondaryTabs(primaryChannelId: primaryChannelId);
     }
+
+    // Turning it off empties the saved list, which closes nothing.
+    _disposeRemembering = reaction(
+      (_) => settingsStore.persistChatTabs,
+      (_) => _saved.clear(),
+    );
 
     // Signing out, or in as someone else.
     _disposeSignOut = reaction((_) => authStore.user.details?.id, (_) {
@@ -651,7 +658,6 @@ abstract class ChatTabsStoreBase with Store {
       // Skip if this is the same as the primary tab (already added), or if at
       // max capacity
       if (persisted.channelId == primaryChannelId || _tabs.length >= maxTabs) {
-        _savedWithoutTab.add(persisted.channelId);
         continue;
       }
 
@@ -664,32 +670,45 @@ abstract class ChatTabsStoreBase with Store {
           isPrimary: false,
         ),
       );
+      _saved.add(persisted.channelId);
     }
   }
 
   /// Syncs current secondary tabs to settings for persistence.
-  void _syncSecondaryTabsToSettings() {
+  ///
+  /// Saved chats without a tab here stay, unless it is the one just [closed].
+  /// They are the channel being watched, had no room, or were added in another
+  /// open channel.
+  void _syncSecondaryTabsToSettings({String? closed}) {
     if (!settingsStore.persistChatTabs) return;
 
-    // Get all non-primary tabs and convert to PersistedChatTab
-    final secondaryTabs = _tabs
-        .where((tab) => !tab.isPrimary)
-        .map(PersistedChatTab.fromChatTabInfo)
-        .toList();
+    final saved = settingsStore.secondaryTabs;
+    bool isSaved(String id) => saved.any((tab) => tab.channelId == id);
 
-    // Put the saved chats without a tab back behind the one they came after.
-    _savedWithoutTab.removeAll(secondaryTabs.map((tab) => tab.channelId));
+    _saved.remove(closed);
+    final ownIds = {
+      for (final tab in _tabs)
+        if (!tab.isPrimary) tab.channelId,
+    };
+    final secondaryTabs = [
+      for (final tab in _tabs)
+        if (!tab.isPrimary &&
+            (isSaved(tab.channelId) || !_saved.contains(tab.channelId)))
+          PersistedChatTab.fromChatTabInfo(tab),
+    ];
+    _saved.addAll(ownIds);
+
+    // Put the others back behind the one they came after.
     String? previousId;
-    for (final saved in settingsStore.secondaryTabs) {
-      if (_savedWithoutTab.contains(saved.channelId)) {
+    for (final other in saved) {
+      if (other.channelId == closed) continue;
+      if (!ownIds.contains(other.channelId)) {
         final previous = secondaryTabs.indexWhere(
           (tab) => tab.channelId == previousId,
         );
-        secondaryTabs.insert(previous + 1, saved);
+        secondaryTabs.insert(previous + 1, other);
       }
-      if (secondaryTabs.any((tab) => tab.channelId == saved.channelId)) {
-        previousId = saved.channelId;
-      }
+      previousId = other.channelId;
     }
 
     // Update settings (autorun will handle persistence)
@@ -784,7 +803,8 @@ abstract class ChatTabsStoreBase with Store {
 
     // Remove the tab
     final wasActive = index == activeTabIndex;
-    final removedStore = _tabs.removeAt(index).chatStore;
+    final removed = _tabs.removeAt(index);
+    final removedStore = removed.chatStore;
 
     // Adjust active index if necessary
     if (activeTabIndex >= _tabs.length) {
@@ -804,7 +824,7 @@ abstract class ChatTabsStoreBase with Store {
     if (mergedMode) _fetchTabChannelProfile(activeTab);
 
     // Sync to settings for persistence
-    _syncSecondaryTabsToSettings();
+    _syncSecondaryTabsToSettings(closed: removed.channelId);
 
     return true;
   }
@@ -928,6 +948,7 @@ abstract class ChatTabsStoreBase with Store {
     _mergedRenderTimer = null;
     _interactionPause.reset();
     _disposeSignOut();
+    _disposeRemembering();
     _forgetMerged();
     _sleepTimer.dispose();
     for (final tab in _tabs) {
