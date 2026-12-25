@@ -20,6 +20,18 @@ part 'auth_store.g.dart';
 
 class AuthStore = AuthBase with _$AuthStore;
 
+/// What Twitch says about the token in use.
+enum SignInCheck {
+  /// It works, so a refusal was about something else.
+  good,
+
+  /// It ran out or was taken back, and the person is signed out now.
+  ended,
+
+  /// Twitch couldn't be asked, or it no longer matters.
+  unknown,
+}
+
 abstract class AuthBase with Store {
   /// Secure storage to store tokens.
   static const _storage = FlutterSecureStorage();
@@ -110,6 +122,26 @@ abstract class AuthBase with Store {
   /// The latest [login] and [logout], for a new sign-in to wait for.
   Future<void>? _loginAttempt;
   Future<void>? _logoutAttempt;
+
+  /// How many logins are going on.
+  var _logins = 0;
+
+  /// The [checkSignIn] under way, if there is one.
+  Future<SignInCheck>? _signInCheck;
+
+  final DateTime Function() _now;
+
+  /// When Twitch was last asked about a token.
+  DateTime? _checkedAt;
+
+  /// Whether it is time to ask Twitch about the token again. It wants every app
+  /// to do that once an hour.
+  bool get isSignInCheckDue {
+    final checkedAt = _checkedAt;
+    return _isLoggedIn &&
+        checkedAt != null &&
+        _now().difference(checkedAt) >= const Duration(hours: 1);
+  }
 
   /// How many times the token is being checked or replaced right now.
   var _tokenChecks = 0;
@@ -330,7 +362,10 @@ abstract class AuthBase with Store {
     );
   }
 
-  AuthBase({required this.twitchApi}) {
+  AuthBase({
+    required this.twitchApi,
+    @visibleForTesting DateTime Function() now = DateTime.now,
+  }) : _now = now {
     user = UserStore(
       twitchApi: twitchApi,
       hasModeratorScopes: () => hasModeratorScopes,
@@ -453,7 +488,7 @@ abstract class AuthBase with Store {
         _token = null;
       }
       if (_token == null ||
-          await twitchApi.validateToken(token: _token!) == null) {
+          await _validateToken(token: _token!) == null) {
         _token = null;
         _token = await twitchApi.getDefaultToken();
         await _save(_defaultTokenKey, _token);
@@ -518,7 +553,7 @@ abstract class AuthBase with Store {
         // Validate the existing token. If it fails, start reconnect loop.
         final TwitchTokenInfo info;
         try {
-          final validated = await twitchApi.validateToken(token: _token!);
+          final validated = await _validateToken(token: _token!);
           if (_signOuts != signOuts) return;
           if (validated == null) {
             await _signOut();
@@ -571,8 +606,14 @@ abstract class AuthBase with Store {
   /// Logs in the user with the provided [token] and updates fields accordingly upon successful login.
   /// A token that [isPasted] didn't come from Twitch's login page.
   @action
-  Future<void> login({required String token, bool isPasted = false}) =>
-      _loginAttempt = _login(token, isPasted: isPasted, after: _loginAttempt);
+  Future<void> login({required String token, bool isPasted = false}) {
+    _logins++;
+    return _loginAttempt = _login(
+      token,
+      isPasted: isPasted,
+      after: _loginAttempt,
+    ).whenComplete(() => _logins--);
+  }
 
   @action
   Future<void> _login(
@@ -584,6 +625,7 @@ abstract class AuthBase with Store {
     // Nothing that is still going on may finish on top of this sign-in.
     await after;
     await _logoutAttempt;
+    await _signInCheck;
     await _initAttempt;
     final wasReconnecting = _reconnectTimer != null;
     _stopReconnectLoop();
@@ -592,7 +634,7 @@ abstract class AuthBase with Store {
     var isSaved = false;
     try {
       // Validate the custom token.
-      final info = await twitchApi.validateToken(token: token);
+      final info = await _validateToken(token: token);
       if (_signOuts != signOuts) return;
       // A token without a user belongs to an app, so nobody can sign in with it.
       if (info == null || info.userId == null) {
@@ -684,6 +726,7 @@ abstract class AuthBase with Store {
   /// session is left untouched.
   @action
   Future<bool> completeModeratorUpgrade({required String token}) async {
+    await _signInCheck;
     final currentUserId = user.details?.id;
     if (currentUserId == null || !_isLoggedIn) {
       _showModeratorUpgradeFailed(
@@ -701,7 +744,7 @@ abstract class AuthBase with Store {
     });
 
     try {
-      final info = await twitchApi.validateToken(token: token);
+      final info = await _validateToken(token: token);
       if (_signOuts != signOuts) return false;
       if (info == null) {
         _showModeratorUpgradeFailed(
@@ -794,6 +837,48 @@ abstract class AuthBase with Store {
     }
   }
 
+  /// Asks Twitch about the token in use, after it refused something or because
+  /// it [isSignInCheckDue]. A sign-in that ended is forgotten, and a guest's
+  /// token that ran out is replaced.
+  Future<SignInCheck> checkSignIn() =>
+      _signInCheck ??= _checkSignIn().whenComplete(() => _signInCheck = null);
+
+  Future<SignInCheck> _checkSignIn() async {
+    final token = _token;
+    final signOuts = _signOuts;
+    // Starting, logging in and reconnecting check the token by themselves.
+    bool isTokenInUse() =>
+        token != null &&
+        _token == token &&
+        _signOuts == signOuts &&
+        _logins == 0 &&
+        _tokenCheck == null &&
+        _reconnectTimer == null;
+    if (!isTokenInUse()) return SignInCheck.unknown;
+
+    try {
+      final info = await _validateToken(token: token!);
+      if (!isTokenInUse()) return SignInCheck.unknown;
+      if (info != null) return SignInCheck.good;
+
+      if (!_isLoggedIn) {
+        await _useGuestToken();
+        return SignInCheck.unknown;
+      }
+      _signOuts++;
+      await _signOut();
+      return SignInCheck.ended;
+    } on ApiException catch (e) {
+      debugPrint('Checking the token failed: $e');
+      return SignInCheck.unknown;
+    }
+  }
+
+  Future<TwitchTokenInfo?> _validateToken({required String token}) {
+    _checkedAt = _now();
+    return twitchApi.validateToken(token: token);
+  }
+
   /// Forgets the current user and goes on as a guest. False when the phone
   /// couldn't delete the saved sign-in.
   @action
@@ -871,7 +956,7 @@ abstract class AuthBase with Store {
         return;
       }
 
-      final info = await twitchApi.validateToken(token: stored);
+      final info = await _validateToken(token: stored);
       if (_signOuts != signOuts) return;
       if (info == null) {
         await _signOut();

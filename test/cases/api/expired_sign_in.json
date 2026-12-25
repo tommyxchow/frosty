@@ -28,7 +28,8 @@
           "Log in"
         ]
       },
-      "page": null
+      "page": null,
+      "signedIn": false
     }
   },
   {
@@ -41,7 +42,8 @@
         "user:read:blocked_users",
         "user:manage:blocked_users"
       ],
-      "everyServerAnswers": 401
+      "everyServerAnswers": 401,
+      "theSignInStillWorks": true
     },
     "when": [
       {
@@ -59,11 +61,39 @@
           "Log in"
         ]
       },
-      "page": null
+      "page": null,
+      "signedIn": true
     }
   },
   {
-    "name": "someone who isn't signed in is asked to as well",
+    "name": "a refusal that isn't about the sign-in doesn't ask",
+    "given": {
+      "permissions": [
+        "chat:read",
+        "chat:edit",
+        "user:read:follows",
+        "user:read:blocked_users",
+        "user:manage:blocked_users",
+        "user:manage:chat_color"
+      ],
+      "everyServerAnswers": 401,
+      "theSignInStillWorks": true
+    },
+    "when": [
+      {
+        "theAppAsksFor": [
+          "followed streams"
+        ]
+      }
+    ],
+    "then": {
+      "dialog": null,
+      "page": null,
+      "signedIn": true
+    }
+  },
+  {
+    "name": "a refusal doesn't ask a guest to log in",
     "given": {
       "permissions": null,
       "everyServerAnswers": 401
@@ -76,14 +106,7 @@
       }
     ],
     "then": {
-      "dialog": {
-        "title": "Session expired",
-        "message": "Your session has expired. Please log in again to continue.",
-        "buttons": [
-          "Cancel",
-          "Log in"
-        ]
-      },
+      "dialog": null,
       "page": null
     }
   },
@@ -154,7 +177,7 @@
     }
   },
   {
-    "name": "after Cancel, the next failure asks again",
+    "name": "after Cancel, the next failure doesn't ask again",
     "given": {
       "permissions": [
         "chat:read",
@@ -182,19 +205,12 @@
       }
     ],
     "then": {
-      "dialog": {
-        "title": "Session expired",
-        "message": "Your session has expired. Please log in again to continue.",
-        "buttons": [
-          "Cancel",
-          "Log in"
-        ]
-      },
+      "dialog": null,
       "page": null
     }
   },
   {
-    "name": "after going back, the next failure asks again",
+    "name": "after going back, the next failure doesn't ask again",
     "given": {
       "permissions": [
         "chat:read",
@@ -222,14 +238,7 @@
       }
     ],
     "then": {
-      "dialog": {
-        "title": "Session expired",
-        "message": "Your session has expired. Please log in again to continue.",
-        "buttons": [
-          "Cancel",
-          "Log in"
-        ]
-      },
+      "dialog": null,
       "page": null
     }
   },
@@ -307,7 +316,7 @@
     }
   },
   {
-    "name": "another failure while the user is signing in asks on top of the page",
+    "name": "another failure while the user is signing in stays quiet",
     "given": {
       "permissions": [
         "chat:read",
@@ -335,14 +344,7 @@
       }
     ],
     "then": {
-      "dialog": {
-        "title": "Session expired",
-        "message": "Your session has expired. Please log in again to continue.",
-        "buttons": [
-          "Cancel",
-          "Log in"
-        ]
-      },
+      "dialog": null,
       "page": {
         "title": "Connect with Twitch",
         "asksFor": [
@@ -354,8 +356,51 @@
           "user:manage:chat_color"
         ]
       }
+    }
+  },
+  {
+    "name": "another failure while the user is allowing more stays quiet",
+    "given": {
+      "permissions": [
+        "chat:read",
+        "chat:edit",
+        "user:read:follows",
+        "user:read:blocked_users",
+        "user:manage:blocked_users"
+      ],
+      "everyServerAnswers": 401,
+      "theSignInStillWorks": true
     },
-    "bug": "The user is already signing in, so it should stay quiet until they are done."
+    "when": [
+      {
+        "theAppAsksFor": [
+          "followed streams"
+        ]
+      },
+      {
+        "tap": "Log in"
+      },
+      {
+        "theAppAsksFor": [
+          "followed streams"
+        ]
+      }
+    ],
+    "then": {
+      "dialog": null,
+      "page": {
+        "title": "Connect with Twitch",
+        "asksFor": [
+          "chat:read",
+          "chat:edit",
+          "user:read:follows",
+          "user:read:blocked_users",
+          "user:manage:blocked_users",
+          "user:manage:chat_color"
+        ]
+      },
+      "signedIn": true
+    }
   },
   {
     "name": "banning without the permission offers to turn on moderator tools",
@@ -654,7 +699,7 @@
     }
   },
   {
-    "name": "being refused an anonymous token asks the user to sign in",
+    "name": "being refused an anonymous token doesn't ask to log in",
     "given": {
       "permissions": null,
       "everyServerAnswers": 401
@@ -667,14 +712,7 @@
       }
     ],
     "then": {
-      "dialog": {
-        "title": "Session expired",
-        "message": "Your session has expired. Please log in again to continue.",
-        "buttons": [
-          "Cancel",
-          "Log in"
-        ]
-      },
+      "dialog": null,
       "page": null
     }
   },

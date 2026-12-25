@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
@@ -31,6 +32,9 @@ void main() {
 
         app.http.dio.httpClientAdapter = _SameAnswer(
           given['everyServerAnswers'] as int,
+          validPermissions: given['theSignInStillWorks'] == true
+              ? permissions
+              : null,
         );
         final apis = Apis(app.http.dio);
         for (final step in c.when.cast<Json>()) {
@@ -57,6 +61,9 @@ void main() {
         }
 
         final then = c.then as Json;
+        if (then['signedIn'] case final bool signedIn) {
+          expect(app.auth.isLoggedIn, signedIn);
+        }
         _expectDialog(then['dialog'] as Json?);
         _expectPage(app, then['page'] as Json?);
 
@@ -151,16 +158,30 @@ void _answerSigningIn(TestApp app, List<dynamic>? permissions) {
 }
 
 class _SameAnswer implements HttpClientAdapter {
-  _SameAnswer(this._status);
+  _SameAnswer(this._status, {this.validPermissions});
 
   final int _status;
+
+  /// What Twitch says the sign-in may do, while it still works.
+  final List<dynamic>? validPermissions;
 
   @override
   Future<ResponseBody> fetch(
     RequestOptions options,
     Stream<Uint8List>? requestStream,
     Future<void>? cancelFuture,
-  ) async => ResponseBody.fromString('', _status);
+  ) async {
+    if (validPermissions != null && options.uri.path == '/oauth2/validate') {
+      return ResponseBody.fromString(
+        jsonEncode({'user_id': '9001', 'scopes': validPermissions}),
+        200,
+        headers: {
+          Headers.contentTypeHeader: [Headers.jsonContentType],
+        },
+      );
+    }
+    return ResponseBody.fromString('', _status);
+  }
 
   @override
   void close({bool force = false}) {}

@@ -6,12 +6,15 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
-/// Pushes the atomic moderator-scopes upgrade WebView.
-void openEnableModeratorTools(AuthStore authStore, {BuildContext? context}) {
+/// Pushes the atomic moderator-scopes upgrade WebView. Ends when it is closed.
+Future<void> openEnableModeratorTools(
+  AuthStore authStore, {
+  BuildContext? context,
+}) async {
   final navContext = context ?? navigatorKey.currentContext;
   if (navContext == null) return;
-  Navigator.of(navContext).push(
-    MaterialPageRoute(
+  await Navigator.of(navContext).push(
+    MaterialPageRoute<void>(
       builder: (context) => Provider<AuthStore>.value(
         value: authStore,
         child: const LoginWebView(upgradeModeratorScopes: true),

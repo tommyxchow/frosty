@@ -263,6 +263,7 @@ class ScriptedServers implements HttpClientAdapter {
   final FakeAsync _time;
   List<Json>? _answers;
   var _started = Duration.zero;
+  var _wasRefused = false;
   final sent = <SentRequest>[];
 
   void startScript(List<Json> answers) {
@@ -282,6 +283,14 @@ class ScriptedServers implements HttpClientAdapter {
     final answers = _answers;
     if (answers == null) return _answer(options, _whileSigningIn(options));
 
+    // After a refusal the app asks whether its token still works. That isn't
+    // part of the call.
+    if (answers.isEmpty &&
+        _wasRefused &&
+        options.uri.path == '/oauth2/validate') {
+      return _answer(options, _whileSigningIn(options));
+    }
+
     final at = _time.elapsed - _started;
     final body = [
       if (requestStream != null)
@@ -289,7 +298,9 @@ class ScriptedServers implements HttpClientAdapter {
     ];
     sent.add(SentRequest(options, utf8.decode(body), at));
     if (answers.isEmpty) throw StateError('One request too many');
-    return _answer(options, answers.removeAt(0));
+    final answer = answers.removeAt(0);
+    _wasRefused = answer['status'] == 401;
+    return _answer(options, answer);
   }
 
   static Json _whileSigningIn(RequestOptions options) => {
