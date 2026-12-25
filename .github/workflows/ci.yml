@@ -55,5 +55,16 @@ jobs:
         with:
           flutter-version-file: pubspec.yaml
           cache: true
+      # Swift packages, and native code compiled from the same sources before.
+      - uses: actions/cache@v6
+        with:
+          path: |
+            build/ios/SourcePackages
+            ${{ runner.temp }}/xcode-cache
+          key: ios-release-${{ hashFiles('pubspec.lock', 'ios/**/Package.resolved') }}
       - run: flutter pub get
       - run: flutter build ios --release --no-codesign
+        env:
+          # Flutter passes FLUTTER_XCODE_ variables to Xcode as build settings.
+          FLUTTER_XCODE_COMPILATION_CACHE_ENABLE_CACHING: 'YES'
+          FLUTTER_XCODE_COMPILATION_CACHE_CAS_PATH: ${{ runner.temp }}/xcode-cache

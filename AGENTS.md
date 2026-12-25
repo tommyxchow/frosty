@@ -43,14 +43,14 @@ New or changed logic (stores, API clients, parsing, utils) ships with tests; ext
 
 ## iPhone without a Mac
 
-`ios-simulator.yml` builds a pushed branch on a GitHub Mac, runs a Maestro flow from `.maestro/` in the iPhone simulator in light and dark, and returns a picture per `takeScreenshot` and a video of each. In Bash, on macOS or Windows:
+`ios-simulator.yml` builds a pushed branch on a GitHub Mac, runs a Maestro flow from `.maestro/` in the iPhone simulator, and returns the flow's pictures and a video. In Bash, on macOS or Windows:
 
 ```bash
 run=$(gh workflow run ios-simulator.yml --ref "$(git branch --show-current)" -f flow=tour | grep -oE '[0-9]+$')
 gh run watch "$run" --exit-status >/dev/null; gh run download "$run" -D "build/ios-simulator/$run"
 ```
 
-- To check something else, add a flow to `.maestro/` on your branch and name it in `flow`. A flow finds things by the text on screen or a `Semantics` label, never by a widget `Key`, so it still works if the app is rewritten.
+- To check something else, add a flow to `.maestro/` on your branch and name it in `flow`. Run `both-looks.yaml` in it, the way `tour.yaml` does, to save a screen in light and dark. A flow finds things by the text on screen or a `Semantics` label, never by a widget `Key`, so it still works if the app is rewritten.
 - The repo is public, so anyone can see a run's logs, pictures, and videos. Never sign in to a real account in a flow.
 - It's a debug build on a simulator, so judge speed, video playback, and push on a real iPhone.
 
