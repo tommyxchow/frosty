@@ -5,6 +5,7 @@ import 'package:frosty/screens/home/top/categories/categories.dart';
 import 'package:frosty/screens/home/top/categories/category_streams.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../support/cases.dart';
 import '../../../../support/test_app.dart';
 import '../../home_support.dart';
 
@@ -30,16 +31,19 @@ void main() {
       });
     });
 
-    // Bug: it should say what went wrong, like "No internet connection."
-    testWidgets('looks empty when it fails to load', (tester) async {
-      await withApp(tester, (app) async {
-        app.twitchAnswers([
-          {'asked': '/games/top', 'offline': true},
-        ]);
-        await _openList(tester, app);
-        expect(tester.shownText, ['No top categories']);
-      });
-    });
+    runWidgetCase(
+      'home/known-bugs',
+      'categories that fail to load look like there are none',
+      (tester, c) async {
+        await withApp(tester, (app) async {
+          app.twitchAnswers([
+            {'asked': '/games/top', 'offline': true},
+          ]);
+          await _openList(tester, app);
+          expect(tester.shownText, ['No top categories']);
+        });
+      },
+    );
 
     testWidgets('reloads when pulled down, with a small vibration', (
       tester,
@@ -67,23 +71,23 @@ void main() {
       });
     });
 
-    // Bug: the names from before are still good. They should stay, with the
-    // message at the bottom.
-    testWidgets('is replaced by the message when a reload fails', (
-      tester,
-    ) async {
-      await withApp(tester, (app) async {
-        await _showList(tester, app, ['Gardening']);
-        app.twitchAnswers([
-          {'asked': '/games/top', 'status': 500},
-        ]);
-        await tester.pullDown();
-        expect(tester.shownText, [
-          'Server error. Please try again later',
-          'Server error. Please try again later',
-        ]);
-      });
-    });
+    runWidgetCase(
+      'home/known-bugs',
+      'a failed refresh of categories hides the ones from before',
+      (tester, c) async {
+        await withApp(tester, (app) async {
+          await _showList(tester, app, ['Gardening']);
+          app.twitchAnswers([
+            {'asked': '/games/top', 'status': 500},
+          ]);
+          await tester.pullDown();
+          expect(tester.shownText, [
+            'Server error. Please try again later',
+            'Server error. Please try again later',
+          ]);
+        });
+      },
+    );
 
     testWidgets('loads the next page once, well before the end', (
       tester,
@@ -159,20 +163,22 @@ void main() {
       });
     });
 
-    // Bug: the page keeps two copies of the list, and each asks. Once is
-    // enough.
-    testWidgets('asks for everything twice', (tester) async {
-      await withApp(tester, (app) async {
-        _answerCategory(app, streams: ['Rowan']);
-        await _openCategory(tester, app);
-        expect(app.asked..sort(), [
-          '/games?id=gardening',
-          '/games?id=gardening',
-          '/streams?game_id=gardening',
-          '/streams?game_id=gardening',
-        ]);
-      });
-    });
+    runWidgetCase(
+      'home/known-bugs',
+      'opening a category asks Twitch for everything twice',
+      (tester, c) async {
+        await withApp(tester, (app) async {
+          _answerCategory(app, streams: ['Rowan']);
+          await _openCategory(tester, app);
+          expect(app.asked..sort(), [
+            '/games?id=gardening',
+            '/games?id=gardening',
+            '/streams?game_id=gardening',
+            '/streams?game_id=gardening',
+          ]);
+        });
+      },
+    );
 
     testWidgets('shows its streams before its name has arrived', (
       tester,
@@ -189,39 +195,50 @@ void main() {
       });
     });
 
-    // Bug: nobody handles the failure, so the name stays a gray block for good
-    // and an error goes to the crash reports. It should show the streams alone.
-    testWidgets('waits for its name for good when that fails', (tester) async {
-      await withApp(tester, (app) async {
-        _answerCategory(app, streams: ['Rowan']);
-        app.twitchAnswers([
-          {'asked': '/games?id=gardening', 'status': 500},
-        ]);
-        final unhandled = <Object>[];
-        await runZonedGuarded(
-          () => _openCategory(tester, app),
-          (error, _) => unhandled.add(error),
-        );
-        await tester.after(60);
-        expect(unhandled, isNotEmpty);
-        expect(tester.shownText, ['Rowan', 'Planting a tree', '1,234 viewers']);
-      });
-    });
+    runWidgetCase(
+      'home/known-bugs',
+      'a category whose name fails to load has a gray block for good',
+      (tester, c) async {
+        await withApp(tester, (app) async {
+          _answerCategory(app, streams: ['Rowan']);
+          app.twitchAnswers([
+            {'asked': '/games?id=gardening', 'status': 500},
+          ]);
+          final unhandled = <Object>[];
+          await runZonedGuarded(
+            () => _openCategory(tester, app),
+            (error, _) => unhandled.add(error),
+          );
+          await tester.after(60);
+          expect(unhandled, isNotEmpty);
+          expect(tester.shownText, [
+            'Rowan',
+            'Planting a tree',
+            '1,234 viewers',
+          ]);
+        });
+      },
+    );
 
-    // Bug: it should say that nobody is live.
-    testWidgets('has gray rows for good when Twitch knows neither the category '
-        'nor a stream in it', (tester) async {
-      await withApp(tester, (app) async {
-        app.twitchAnswers([
-          {'asked': '/games?id=gardening', 'gives': <String, Object>{}},
-          {'asked': '/streams?game_id=gardening', 'gives': <String, Object>{}},
-        ]);
-        await runZonedGuarded(() => _openCategory(tester, app), (_, _) {});
-        await tester.after(60);
-        expect(tester.showsLoadingRows, isTrue);
-        expect(tester.shownText, isEmpty);
-      });
-    });
+    runWidgetCase(
+      'home/known-bugs',
+      'a category Twitch doesn\'t know, with nobody live, looks like it loads for good',
+      (tester, c) async {
+        await withApp(tester, (app) async {
+          app.twitchAnswers([
+            {'asked': '/games?id=gardening', 'gives': <String, Object>{}},
+            {
+              'asked': '/streams?game_id=gardening',
+              'gives': <String, Object>{},
+            },
+          ]);
+          await runZonedGuarded(() => _openCategory(tester, app), (_, _) {});
+          await tester.after(60);
+          expect(tester.showsLoadingRows, isTrue);
+          expect(tester.shownText, isEmpty);
+        });
+      },
+    );
 
     testWidgets('fits a long name in large text', (tester) async {
       await withApp(tester, (app) async {
