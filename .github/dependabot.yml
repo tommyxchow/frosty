@@ -31,3 +31,16 @@ updates:
     ignore:
       - dependency-name: "*"
         update-types: ["version-update:semver-major"]
+
+  # Keep the video player's ExoPlayer up to date. A new version changes playback
+  # for every Android viewer, so try it on a phone before merging.
+  - package-ecosystem: "gradle"
+    directory: "/packages/better_native_video_player/android"
+    schedule:
+      interval: "monthly"
+    allow:
+      - dependency-name: "androidx.media3:*"
+    groups:
+      media3:
+        patterns:
+          - "androidx.media3:*"

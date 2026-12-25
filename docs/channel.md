@@ -14,7 +14,7 @@ channel.dart (VideoChat)
 
 ## The two players
 
-- `useNativePlayer` picks one when the channel opens. The native player is the default (AVPlayer on iOS, ExoPlayer on Android). `VideoStore` drives Twitch's web player by running JavaScript in a web view.
+- `useNativePlayer` picks one when the channel opens. The native player is the default (AVPlayer on iOS, ExoPlayer on Android), and its code is in `packages/better_native_video_player`. `VideoStore` drives Twitch's web player by running JavaScript in a web view.
 - A fix in one is often needed in the other. Look at both before you call it done, and say so when only one has the problem.
 - What both can do goes in `VideoPlayerInterface`. What only the native one can do goes in `NativeVideoPlayerInterface`.
 - `showVideo` off is chat-only mode. The player goes away: no sound, no picture-in-picture, and no chat delay.

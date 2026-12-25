@@ -10,7 +10,12 @@ on:
     - cron: '0 9 * * 1,4'
   push:
     branches: [main]
-    paths: ['pubspec.*', 'ios/**', '.github/ios-simulator-*', '.github/workflows/ios-simulator.yml']
+    paths: ['pubspec.*', 'ios/**', 'packages/*/ios/**', 'packages/*/pubspec.yaml', '.github/ios-simulator-*', '.github/workflows/ios-simulator.yml']
+  # Only builds the app. The other checks on a pull request run on Linux, which
+  # can't tell whether Swift code still compiles.
+  pull_request:
+    branches: [main]
+    paths: ['pubspec.*', 'ios/**', 'packages/*/ios/**', 'packages/*/pubspec.yaml', '.github/ios-simulator-*', '.github/workflows/ios-simulator.yml']
   workflow_dispatch:
     inputs:
       flow:
@@ -55,7 +60,7 @@ jobs:
           find artifacts/engine/{android-*,ios-profile,ios-release,darwin-x64-profile,darwin-x64-release} -mindepth 1 -delete
           rm -rf flutter_web_sdk
       # The app without its Dart code, which all sits in App.framework. It only
-      # changes with the packages, the ios folder, this workflow, or Xcode.
+      # changes with the packages, the ios folders, this workflow, or Xcode.
       # Never cache App.framework or the finished app: they hold the Twitch
       # secret, and a pull request from a fork can read main's caches.
       - name: Name the native build after what goes into it
@@ -65,7 +70,7 @@ jobs:
           echo "PACKAGES_KEY=ios-simulator-packages-$xcode-$PACKAGES" >> "$GITHUB_ENV"
           echo "DEVICE_KEY=ios-simulator-device-$xcode-$DEVICE_FILES" >> "$GITHUB_ENV"
         env:
-          FILES: ${{ hashFiles('pubspec.*', 'ios/**', '.github/workflows/ios-simulator.yml') }}
+          FILES: ${{ hashFiles('pubspec.*', 'ios/**', 'packages/*/ios/**', 'packages/*/pubspec.yaml', '.github/workflows/ios-simulator.yml') }}
           PACKAGES: ${{ hashFiles('pubspec.lock', 'ios/**/Package.resolved') }}
           DEVICE_FILES: ${{ hashFiles('.github/ios-simulator-*', '.github/workflows/ios-simulator.yml') }}
       - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0

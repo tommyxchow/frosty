@@ -39,7 +39,15 @@ jobs:
           fi
       - run: flutter analyze
       - run: flutter test
+      # The player's own tests that pass. The other two files in its test folder
+      # failed before it moved here too, so they don't run.
+      - run: flutter test packages/better_native_video_player/test/native_video_player_method_channel_test.dart
       - run: flutter build apk --release
+        env:
+          ALLOW_DEBUG_SIGNED_RELEASE: '1'
+      # After the build, which is what writes gradlew.
+      - name: Test the player's Android code
+        run: cd android && ./gradlew :better_native_video_player:testDebugUnitTest
         env:
           ALLOW_DEBUG_SIGNED_RELEASE: '1'
   # macOS runner: release-compile iOS (no codesign, no secrets) — the only thing
