@@ -8,6 +8,7 @@
 //
 // Reads CLIENT_ID from the environment or .env, or asks for it. It never prints
 // the token.
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -31,7 +32,7 @@ Future<void> main() async {
     // The link is printed above.
   }
 
-  final token = _askForToken();
+  final token = await _askForToken();
   final info = await _validate(token, clientId);
   await _copy(token);
 
@@ -71,7 +72,7 @@ Uri authorizeUrl(String clientId) =>
 String? tokenFromAddress(String address) =>
     RegExp('[#&]access_token=([A-Za-z0-9]+)').firstMatch(address)?.group(1);
 
-String _askForToken() {
+Future<String> _askForToken() async {
   stdout.writeln(
     '\nAfter you press Authorize, copy the whole address of the page you land '
     'on. It starts with https://www.twitch.tv/login#access_token=. If Twitch '
@@ -83,17 +84,25 @@ String _askForToken() {
   stdout.write(
     'Paste it here and press Enter${hide ? ' (it stays hidden)' : ''}: ',
   );
-  if (hide) stdin.echoMode = false;
-  final String? address;
-  try {
-    // latin1 takes any byte, so a paste that's cut off can't throw.
-    address = stdin.readLineSync(encoding: latin1);
-  } finally {
+  // Ctrl+C would end the script with typing still hidden in the terminal. This
+  // needs the read below to be async, since a sync one blocks the signal.
+  final interrupt = ProcessSignal.sigint.watch().listen((_) {
     if (hide) stdin.echoMode = true;
-  }
+    exit(130);
+  });
+  if (hide) stdin.echoMode = false;
+  // latin1 takes any byte, so a paste that's cut off can't throw.
+  final lines = StreamIterator(
+    stdin.transform(latin1.decoder).transform(const LineSplitter()),
+  );
+  final address = await lines.moveNext() ? lines.current : '';
+  // Before the cancel, which closes stdin.
+  if (hide) stdin.echoMode = true;
+  await lines.cancel();
+  await interrupt.cancel();
   stdout.writeln();
 
-  final token = tokenFromAddress(address ?? '');
+  final token = tokenFromAddress(address);
   if (token == null) {
     _fail('That address has no #access_token= part. Run this again to retry.');
   }
@@ -157,20 +166,33 @@ String _day(DateTime date) =>
     '${'${date.day}'.padLeft(2, '0')}';
 
 Future<void> _copy(String text) async {
-  final (command, arguments) = switch (Platform.operatingSystem) {
-    'windows' => ('clip', <String>[]),
-    'macos' => ('pbcopy', <String>[]),
-    _ => ('xclip', ['-selection', 'clipboard']),
+  final commands = switch (Platform.operatingSystem) {
+    'windows' => [
+      ['clip'],
+    ],
+    'macos' => [
+      ['pbcopy'],
+    ],
+    // X11, then Wayland.
+    _ => [
+      ['xclip', '-selection', 'clipboard'],
+      ['wl-copy'],
+    ],
   };
-  try {
-    final process = await Process.start(command, arguments);
-    process.stdin.write(text);
-    await process.stdin.close();
-    if (await process.exitCode == 0) return;
-  } on IOException {
-    // Handled below, like a command that fails.
+  for (final [command, ...arguments] in commands) {
+    try {
+      final process = await Process.start(command, arguments);
+      process.stdin.write(text);
+      await process.stdin.close();
+      if (await process.exitCode == 0) return;
+    } on IOException {
+      // Not installed, or it stopped early. Try the next one.
+    }
   }
-  _fail('The token could not be put on the clipboard with $command.');
+  _fail(
+    'The token could not be put on the clipboard. This needs '
+    '${commands.map((command) => command.first).join(' or ')}.',
+  );
 }
 
 /// Reads a value from the environment, then .env, then asks for it.
