@@ -429,6 +429,30 @@ mixin _$ChatStore on ChatStoreBase, Store {
   }
 
   @override
+  void _handleDisconnect() {
+    final _$actionInfo = _$ChatStoreBaseActionController.startAction(
+      name: 'ChatStoreBase._handleDisconnect',
+    );
+    try {
+      return super._handleDisconnect();
+    } finally {
+      _$ChatStoreBaseActionController.endAction(_$actionInfo);
+    }
+  }
+
+  @override
+  void _reconnectNow() {
+    final _$actionInfo = _$ChatStoreBaseActionController.startAction(
+      name: 'ChatStoreBase._reconnectNow',
+    );
+    try {
+      return super._reconnectNow();
+    } finally {
+      _$ChatStoreBaseActionController.endAction(_$actionInfo);
+    }
+  }
+
+  @override
   void addMessages() {
     final _$actionInfo = _$ChatStoreBaseActionController.startAction(
       name: 'ChatStoreBase.addMessages',

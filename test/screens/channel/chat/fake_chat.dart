@@ -15,6 +15,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_core_platform_interface/test.dart'
     show CoreInitializeResponse, MockFirebaseApp, TestFirebaseCoreHostApi;
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart' show AppLifecycleState;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frosty/apis/bttv_api.dart';
 import 'package:frosty/apis/ffz_api.dart';
@@ -62,7 +63,10 @@ Future<void> withChat(
         : test.handleUncaughtError(error, stack),
     // The app's own logging only matters when a test fails.
     zoneSpecification: ZoneSpecification(
-      print: (_, _, _, line) => printOnFailure(line),
+      print: (_, _, _, line) {
+        if (line.startsWith('Chat error:')) chat._failures++;
+        printOnFailure(line);
+      },
     ),
   );
   try {
@@ -81,6 +85,12 @@ class FakeChat {
   final WidgetTester tester;
   final SettingsStore settings;
   final isLoggedIn = Observable(true);
+  UserTwitch? details = const UserTwitch(
+    '9001',
+    'willow',
+    'Willow',
+    'https://example.com/w.png',
+  );
   final offline = _Offline();
 
   late final HttpServer _server;
@@ -96,8 +106,16 @@ class FakeChat {
   /// like a line that died without a goodbye.
   bool answersPings = true;
 
+  /// How many times the app asked 7TV for live emote changes.
+  int sevenTVTries = 0;
+
   /// How many times the app tried to connect.
   int tries = 0;
+  var _refused = 0;
+  var _stalls = 0;
+
+  /// Failed tries the app has noticed, by its own log.
+  var _failures = 0;
 
   /// What the app has sent over each line, oldest line first.
   final lines = <List<String>>[];
@@ -109,6 +127,9 @@ class FakeChat {
       for (final command in line)
         if (command.contains('PRIVMSG')) command,
   ];
+
+  /// How many lines are open.
+  int get open => _webSockets.where((line) => line.closeCode == null).length;
 
   late final store = _openStore();
   var _hasLeft = false;
@@ -125,8 +146,14 @@ class FakeChat {
     await welcomeLine(1);
   }
 
-  /// Waits for the app's line number [count], then lets it in.
-  Future<void> welcomeLine(int count) async {
+  /// Waits for the app's line number [count], then lets it in. The app gets
+  /// [within] on its own clock to open it.
+  Future<void> welcomeLine(int count, {Duration within = Duration.zero}) async {
+    const step = Duration(seconds: 1);
+    for (var left = within; left > Duration.zero; left -= step) {
+      if (lines.length >= count) break;
+      await wait(step);
+    }
     await until(
       () => lines.length >= count && lines[count - 1].length >= 4,
       'line $count',
@@ -151,6 +178,49 @@ class FakeChat {
     await until(() => !store.isConnected, 'the app to notice');
   }
 
+  /// Cuts the line and turns away every try to come back.
+  Future<void> goOffline() async {
+    refusing = true;
+    await drop();
+    await _settle();
+  }
+
+  /// Lets [time] go by, with every try answered at the moment it is made.
+  Future<void> wait(Duration time) async {
+    const step = Duration(seconds: 1);
+    for (var left = time; left > Duration.zero; left -= step) {
+      await tester.pump(step);
+      await _settle();
+    }
+  }
+
+  Future<void> _settle() => until(
+    () =>
+        tries == _opened &&
+        _failures >= _refused &&
+        // The app's clock must not run ahead of a line that is opening.
+        lines.length >= tries - _refused - _stalls &&
+        (lines.isEmpty || lines.last.any((line) => line.startsWith('JOIN'))),
+    'the app to hear back',
+  );
+
+  /// Puts the app in the background and opens it again.
+  Future<void> leaveAppAndReturn() async {
+    for (final state in [
+      AppLifecycleState.inactive,
+      AppLifecycleState.hidden,
+      AppLifecycleState.paused,
+      AppLifecycleState.hidden,
+      AppLifecycleState.inactive,
+      AppLifecycleState.resumed,
+    ]) {
+      tester.binding.handleAppLifecycleStateChanged(state);
+    }
+    await _settle();
+  }
+
+  void logOut() => runInAction(() => isLoggedIn.value = false);
+
   void leave() {
     if (_hasLeft) return;
     _hasLeft = true;
@@ -169,7 +239,7 @@ class FakeChat {
   Future<void> until(bool Function() done, String what) async {
     final patience = Stopwatch()..start();
     while (!done()) {
-      if (patience.elapsed > const Duration(seconds: 10)) {
+      if (patience.elapsed > const Duration(seconds: 5)) {
         throw TestFailure('Gave up waiting for $what');
       }
       await tester.runAsync(
@@ -185,18 +255,24 @@ class FakeChat {
     // Dart keeps one client for every WebSocket, so it has to ask each time
     // which server is up.
     _port = _server.port;
+    _opened = 0;
     HttpOverrides.global = _Redirect();
     _server.listen((request) async {
       if (request.uri.path != '/irc-ws.chat.twitch.tv') {
+        sevenTVTries++;
         request.response.statusCode = HttpStatus.notFound;
         return unawaited(request.response.close());
       }
       tries++;
       if (refusing) {
+        _refused++;
         request.response.statusCode = HttpStatus.serviceUnavailable;
         return unawaited(request.response.close());
       }
-      await stalled?.future;
+      if (stalled case final stalled?) {
+        _stalls++;
+        await stalled.future;
+      }
       final socket = await WebSocketTransformer.upgrade(request);
       final received = <String>[];
       _webSockets.add(socket);
@@ -227,9 +303,7 @@ class FakeChat {
     final ffzApi = FFZApi(dio);
     final sevenTVApi = SevenTVApi(dio);
     final user = _User();
-    when(() => user.details).thenReturn(
-      const UserTwitch('9001', 'willow', 'Willow', 'https://example.com/w.png'),
-    );
+    when(() => user.details).thenAnswer((_) => details);
     when(() => user.blockedUsers).thenReturn(ObservableList());
     when(user.refreshModeratedChannels).thenAnswer((_) async {});
     final auth = _Auth();
@@ -272,6 +346,9 @@ class _Auth extends Mock implements AuthStore {}
 class _Offline implements HttpClientAdapter {
   final asked = <Uri>[];
 
+  /// Set this to keep every request waiting until it completes.
+  Completer<void>? hold;
+
   @override
   Future<ResponseBody> fetch(
     RequestOptions options,
@@ -279,6 +356,7 @@ class _Offline implements HttpClientAdapter {
     Future<void>? cancelFuture,
   ) async {
     asked.add(options.uri);
+    await hold?.future;
     throw DioException.connectionError(
       requestOptions: options,
       reason: 'offline',
@@ -289,8 +367,9 @@ class _Offline implements HttpClientAdapter {
   void close({bool force = false}) {}
 }
 
-/// The port of the server that is up now.
+/// The port of the server that is up now, and how often the app went to it.
 late int _port;
+var _opened = 0;
 
 class _Redirect extends HttpOverrides {
   @override
@@ -306,8 +385,13 @@ class _RedirectClient extends Fake implements HttpClient {
   final HttpClient _client;
 
   @override
-  Future<HttpClientRequest> openUrl(String method, Uri url) =>
-      _client.openUrl(method, Uri.parse('http://127.0.0.1:$_port/${url.host}'));
+  Future<HttpClientRequest> openUrl(String method, Uri url) {
+    if (url.host == 'irc-ws.chat.twitch.tv') _opened++;
+    return _client.openUrl(
+      method,
+      Uri.parse('http://127.0.0.1:$_port/${url.host}'),
+    );
+  }
 
   @override
   set autoUncompress(bool value) {}
@@ -351,6 +435,9 @@ class _Keeper extends Stream<Socket> implements ServerSocket {
       );
 }
 
+/// How many errors the app has reported.
+int crashReports = 0;
+
 /// Crash reports go nowhere.
 Future<void> _fakeFirebase() async {
   TestFirebaseCoreHostApi.setUp(_FirebaseCore());
@@ -361,7 +448,10 @@ Future<void> _fakeFirebase() async {
     messenger.setMockMessageHandler(
       'dev.flutter.pigeon.firebase_crashlytics_platform_interface.'
       'FirebaseCrashlyticsHostApi.$method',
-      (_) async => const StandardMessageCodec().encodeMessage([null]),
+      (_) async {
+        if (method == 'recordError') crashReports++;
+        return const StandardMessageCodec().encodeMessage([null]);
+      },
     );
   }
 }
