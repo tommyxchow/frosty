@@ -89,6 +89,9 @@ abstract class VideoStoreBase with Store implements VideoPlayerInterface {
   /// The page plays by itself once it is ready, and has to be stopped then.
   var _wasClosedWhileLoading = false;
 
+  /// Whether the page has shown a picture since it was loaded.
+  var _hasPlayed = false;
+
   /// The video web view params used for enabling auto play.
   late final PlatformWebViewControllerCreationParams _videoWebViewParams;
 
@@ -186,6 +189,7 @@ abstract class VideoStoreBase with Store implements VideoPlayerInterface {
             // the viewer closed the small window.
             final mustStop = _isCovered || _wasClosedWhileLoading;
             _wasClosedWhileLoading = false;
+            _hasPlayed = true;
             // It had stopped and plays again, so an earlier pause is over. A
             // video that hadn't stopped yet is about to do as the viewer asked.
             if (_paused && !mustStop) _userPaused = false;
@@ -335,6 +339,8 @@ abstract class VideoStoreBase with Store implements VideoPlayerInterface {
     _disposeOverlayReaction = reaction((_) => settingsStore.showOverlay, (
       showOverlay,
     ) async {
+      // What plays from here on, the viewer started with a button on the page.
+      if (!showOverlay) _wasClosedWhileLoading = false;
       // There is no page in chat only. The next one is set up as it loads.
       if (!settingsStore.showVideo) return;
       if (showOverlay) {
@@ -709,12 +715,12 @@ abstract class VideoStoreBase with Store implements VideoPlayerInterface {
   @action
   void handleAndroidPipClosed() {
     // One the page stopped by itself plays when the viewer comes back.
-    if (_paused && !_loading) return;
+    if (_paused && (_hasPlayed || _offlineChannelInfo != null)) return;
     _userPaused = true;
     _tellVideoTo('pause');
     // The page won't start in a window that small, so the first picture may
     // never come. Without the loading sign the viewer can press play.
-    _wasClosedWhileLoading = _loading;
+    _wasClosedWhileLoading = !_hasPlayed;
     _loading = false;
   }
 
@@ -799,7 +805,7 @@ abstract class VideoStoreBase with Store implements VideoPlayerInterface {
   @action
   void handleAppResume() {
     if (_isCovered) return;
-    // What plays from here on, the viewer started with a button on the page.
+    // The same as when Twitch's own controls come on.
     if (!settingsStore.showOverlay) _wasClosedWhileLoading = false;
     if (!settingsStore.showVideo) {
       updateStreamInfo(forceUpdate: true);
@@ -895,6 +901,7 @@ abstract class VideoStoreBase with Store implements VideoPlayerInterface {
     _paused = true;
     _userPaused = false;
     _wasClosedWhileLoading = false;
+    _hasPlayed = false;
     _firstTimeSettingQuality = true;
     // Android's small window belongs to the app, so it outlives the page.
     if (!_isAndroid) _isInPipMode = false;
