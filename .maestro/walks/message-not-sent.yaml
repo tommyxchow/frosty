@@ -23,11 +23,11 @@ name: message-not-sent
     visible: .*Anybody there\?.*
     timeout: 10000
 - assertVisible: I can help
-- assertNotVisible: .*: I can help
+- assertNotVisible: '.*: I can help'
 - takeScreenshot: message-not-sent
 - tapOn: Send
 - extendedWaitUntil:
-    visible: .*: I can help
+    visible: '.*: I can help'
     timeout: 20000
 - runScript:
     file: parts/heard.js

@@ -8,7 +8,7 @@ name: send-and-reply
 - inputText: I can help
 - tapOn: Send
 - extendedWaitUntil:
-    visible: .*: I can help
+    visible: '.*: I can help'
     timeout: 20000
 - longPressOn: .*Who wants to help rake\?.*
 - extendedWaitUntil:
@@ -22,7 +22,7 @@ name: send-and-reply
 - inputText: See you at noon
 - tapOn: Send
 - extendedWaitUntil:
-    visible: .*: See you at noon
+    visible: '.*: See you at noon'
     timeout: 20000
 - takeScreenshot: send-and-reply
 - runScript:

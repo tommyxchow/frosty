@@ -8,7 +8,7 @@
 // there are more. Pictures, and what was on screen when a walk failed, land in
 // build/walks.
 import { Glob } from 'bun';
-import { appendFileSync } from 'node:fs';
+import { appendFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';
 import { start } from './server.ts';
@@ -65,11 +65,10 @@ for (let time = 1; time <= times; time++) {
   );
   await maestro.exited;
 
-  await tellWhatWasOnScreen(output);
-
   // Only what the report says passed counts, so a walk that never ran fails.
-  const written = Bun.file(report);
-  const cases = (await written.exists()) ? [...(await written.text()).matchAll(/<testcase [^>]*>/g)] : [];
+  const hasRun = existsSync(report);
+  if (hasRun) await tellWhatWasOnScreen(output);
+  const cases = hasRun ? [...(await Bun.file(report).text()).matchAll(/<testcase [^>]*>/g)] : [];
   for (const [walk, runs] of results) {
     const [found] = cases.find(([tag]) => tag.includes(` name="${walk}"`)) ?? [];
     runs.push({
