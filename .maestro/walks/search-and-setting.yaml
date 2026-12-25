@@ -1,0 +1,55 @@
+# Finding a channel by a part of its name, and a setting that is still on after
+# the app was closed.
+appId: com.tommychow.frosty
+name: search-and-setting
+---
+- runFlow: parts/signed-in.yaml
+- tapOn: Search.*
+- tapOn: Search channels or categories
+- inputText: birc
+- extendedWaitUntil:
+    visible: Go to channel "birc"
+    timeout: 20000
+- extendedWaitUntil:
+    visible: .*Birch.*
+    timeout: 20000
+- assertNotVisible: .*MapleTree.*
+- takeScreenshot: search-and-setting
+# Enter puts the keyboard away.
+- pressKey: Enter
+- tapOn: Settings
+- extendedWaitUntil:
+    visible: Customize
+    timeout: 10000
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn: General
+- waitForAnimationToEnd:
+    timeout: 5000
+- assertVisible:
+    text: Large stream cards.*
+    checked: false
+- tapOn: Large stream cards.*
+- assertVisible:
+    text: Large stream cards.*
+    checked: true
+# Settings are saved half a second after the last change.
+- waitForAnimationToEnd:
+    timeout: 3000
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible: .*Raking leaves.*
+    timeout: 60000
+- tapOn: Settings
+- extendedWaitUntil:
+    visible: Customize
+    timeout: 10000
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn: General
+- waitForAnimationToEnd:
+    timeout: 5000
+- assertVisible:
+    text: Large stream cards.*
+    checked: true

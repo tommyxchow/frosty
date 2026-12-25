@@ -1,0 +1,119 @@
+# Walks through the app on an Android emulator, against the pretend Twitch in
+# pretend-twitch/. Nothing here has a secret or an account. docs/pretend-twitch.md
+# has what each walk checks.
+name: Android walks
+on:
+  pull_request:
+    paths:
+      - 'lib/**'
+      - 'assets/**'
+      - 'android/**'
+      - 'pubspec.*'
+      - 'pretend-twitch/**'
+      - '.maestro/walks/**'
+      - '.github/workflows/android-walks.yml'
+  workflow_dispatch:
+    inputs:
+      walks:
+        description: The walks to run, with spaces between them, or nothing for all
+        default: ''
+      times:
+        description: How many times in a row
+        default: '1'
+permissions:
+  contents: read
+concurrency:
+  group: android-walks-${{ github.ref }}-${{ inputs.walks }}-${{ inputs.times }}
+  cancel-in-progress: true
+env:
+  BUN_VERSION: 1.5.0
+  MAESTRO_VERSION: 2.14.0
+  MAESTRO_SHA256: 8ec4d45b57d8fe1cabac5063fba93fe8badd1b0768a01918be2c192b28b96500
+  MAESTRO_CLI_NO_ANALYTICS: 1
+  IMAGE: system-images;android-34;default;x86_64
+jobs:
+  build:
+    name: Build the test app
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+      - run: bun test pretend-twitch
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
+        with:
+          flutter-version-file: pubspec.yaml
+          cache: true
+      - run: flutter pub get --enforce-lockfile
+      # An emulator finds the computer it runs on at 10.0.2.2.
+      - run: >-
+          flutter build apk --debug --target-platform android-x64
+          --dart-define=TEST_SERVER=10.0.2.2:4000 --dart-define=CLIENT_ID=pretend
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: test-app
+          path: build/app/outputs/flutter-apk/app-debug.apk
+          retention-days: 1
+  walk:
+    name: Walk
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Let this user run a fast emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Start the emulator, in the background
+        run: |
+          tools="$ANDROID_HOME/cmdline-tools/latest/bin"
+          yes | "$tools/sdkmanager" --install "$IMAGE" emulator platform-tools > /dev/null
+          echo no | "$tools/avdmanager" create avd --name walks --package "$IMAGE" --device pixel_6
+          nohup "$ANDROID_HOME/emulator/emulator" -avd walks -no-window -no-audio -no-boot-anim -no-snapshot \
+            -gpu swiftshader_indirect -memory 4096 -cores 4 > "$RUNNER_TEMP/emulator.log" 2>&1 &
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+      - name: Get Maestro
+        run: |
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/maestro.zip" "https://github.com/mobile-dev-inc/Maestro/releases/download/cli-$MAESTRO_VERSION/maestro.zip"
+          echo "$MAESTRO_SHA256  $RUNNER_TEMP/maestro.zip" | sha256sum -c
+          unzip -q "$RUNNER_TEMP/maestro.zip" -d "$RUNNER_TEMP"
+          echo "MAESTRO=$RUNNER_TEMP/maestro/bin/maestro" >> "$GITHUB_ENV"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: test-app
+      - name: Wait for the emulator and install the app
+        run: |
+          adb="$ANDROID_HOME/platform-tools/adb"
+          timeout 300 "$adb" wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 1; done' ||
+            { cat "$RUNNER_TEMP/emulator.log"; exit 1; }
+          for scale in window_animation_scale transition_animation_scale animator_duration_scale; do
+            "$adb" shell settings put global "$scale" 0
+          done
+          "$adb" install app-debug.apk
+      - name: Walk
+        run: bun pretend-twitch/walks.ts --times "${TIMES:-1}" "$WALKS"
+        env:
+          TIMES: ${{ inputs.times }}
+          WALKS: ${{ inputs.walks }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: walks
+          path: build/walks
+          if-no-files-found: ignore
+          retention-days: 14

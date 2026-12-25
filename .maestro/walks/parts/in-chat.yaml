@@ -1,0 +1,8 @@
+# Signs in and opens MapleTree's channel, with chat connected.
+appId: com.tommychow.frosty
+---
+- runFlow: signed-in.yaml
+- tapOn: .*Raking leaves.*
+- extendedWaitUntil:
+    visible: .*Who wants to help rake\?.*
+    timeout: 30000

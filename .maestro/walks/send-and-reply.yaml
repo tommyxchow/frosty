@@ -1,0 +1,32 @@
+# Sending a message, then answering somebody else's.
+appId: com.tommychow.frosty
+name: send-and-reply
+---
+- runFlow: parts/in-chat.yaml
+- tapOn: Chat
+- inputText: I can help
+- tapOn: Send
+- extendedWaitUntil:
+    visible: .*Willow.*I can help.*
+    timeout: 20000
+- longPressOn: .*Who wants to help rake\?.*
+- extendedWaitUntil:
+    visible: Reply to message
+    timeout: 10000
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn: Reply to message
+- waitForAnimationToEnd:
+    timeout: 5000
+- inputText: See you at noon
+- tapOn: Send
+- extendedWaitUntil:
+    visible: .*Willow.*See you at noon.*
+    timeout: 20000
+- takeScreenshot: send-and-reply
+- runScript:
+    file: parts/heard.js
+    env:
+      LINES: |
+        PRIVMSG #mapletree :I can help
+        @reply-parent-msg-id=message-\d+ PRIVMSG #mapletree :See you at noon
