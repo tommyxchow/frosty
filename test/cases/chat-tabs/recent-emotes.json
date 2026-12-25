@@ -1,0 +1,329 @@
+[
+  {
+    "name": "the first time, there are no recent emotes",
+    "given": { "saved": [], "open": ["Maple"] },
+    "then": { "recent": {"Maple": []}, "saved": [] },
+    "note": "Written as the list an emote is from, then its name."
+  },
+  {
+    "name": "recent emotes come back in the order they were saved",
+    "given": {
+      "saved": ["7tv channel: treeWave", "7tv channel: leafSpin"],
+      "open": ["Maple"]
+    },
+    "then": {
+      "recent": { "Maple": ["7tv channel: treeWave", "7tv channel: leafSpin"] },
+      "saved": ["7tv channel: treeWave", "7tv channel: leafSpin"]
+    }
+  },
+  {
+    "name": "a picked emote goes first",
+    "given": {
+      "saved": ["7tv channel: treeWave", "7tv channel: leafSpin"],
+      "open": ["Maple"]
+    },
+    "when": [
+      { "do": "pick", "chat": "Maple", "emote": "bttv global: rootDance" }
+    ],
+    "then": {
+      "recent": {
+        "Maple": [
+          "bttv global: rootDance", "7tv channel: treeWave",
+          "7tv channel: leafSpin"
+        ]
+      },
+      "saved": [
+        "bttv global: rootDance", "7tv channel: treeWave",
+        "7tv channel: leafSpin"
+      ]
+    }
+  },
+  {
+    "name": "picking a recent emote again moves it to the front",
+    "given": {
+      "saved": [
+        "7tv channel: treeWave", "7tv channel: leafSpin",
+        "7tv channel: rootDance"
+      ],
+      "open": ["Maple"]
+    },
+    "when": [
+      { "do": "pick", "chat": "Maple", "emote": "7tv channel: rootDance" }
+    ],
+    "then": {
+      "recent": {
+        "Maple": [
+          "7tv channel: rootDance", "7tv channel: treeWave",
+          "7tv channel: leafSpin"
+        ]
+      },
+      "saved": [
+        "7tv channel: rootDance", "7tv channel: treeWave",
+        "7tv channel: leafSpin"
+      ]
+    }
+  },
+  {
+    "name": "the same name from another service is a separate recent emote",
+    "given": { "saved": ["7tv channel: treeWave"], "open": ["Maple"] },
+    "when": [
+      { "do": "pick", "chat": "Maple", "emote": "bttv channel: treeWave" }
+    ],
+    "then": {
+      "recent": {
+        "Maple": ["bttv channel: treeWave", "7tv channel: treeWave"]
+      },
+      "saved": ["bttv channel: treeWave", "7tv channel: treeWave"]
+    }
+  },
+  {
+    "name": "48 recent emotes are kept",
+    "given": {
+      "saved": [
+        "7tv channel: emote01", "7tv channel: emote02", "7tv channel: emote03",
+        "7tv channel: emote04", "7tv channel: emote05", "7tv channel: emote06",
+        "7tv channel: emote07", "7tv channel: emote08", "7tv channel: emote09",
+        "7tv channel: emote10", "7tv channel: emote11", "7tv channel: emote12",
+        "7tv channel: emote13", "7tv channel: emote14", "7tv channel: emote15",
+        "7tv channel: emote16", "7tv channel: emote17", "7tv channel: emote18",
+        "7tv channel: emote19", "7tv channel: emote20", "7tv channel: emote21",
+        "7tv channel: emote22", "7tv channel: emote23", "7tv channel: emote24",
+        "7tv channel: emote25", "7tv channel: emote26", "7tv channel: emote27",
+        "7tv channel: emote28", "7tv channel: emote29", "7tv channel: emote30",
+        "7tv channel: emote31", "7tv channel: emote32", "7tv channel: emote33",
+        "7tv channel: emote34", "7tv channel: emote35", "7tv channel: emote36",
+        "7tv channel: emote37", "7tv channel: emote38", "7tv channel: emote39",
+        "7tv channel: emote40", "7tv channel: emote41", "7tv channel: emote42",
+        "7tv channel: emote43", "7tv channel: emote44", "7tv channel: emote45",
+        "7tv channel: emote46", "7tv channel: emote47", "7tv channel: emote48"
+      ],
+      "open": ["Maple"]
+    },
+    "then": {
+      "recent": {
+        "Maple": [
+          "7tv channel: emote01", "7tv channel: emote02",
+          "7tv channel: emote03", "7tv channel: emote04",
+          "7tv channel: emote05", "7tv channel: emote06",
+          "7tv channel: emote07", "7tv channel: emote08",
+          "7tv channel: emote09", "7tv channel: emote10",
+          "7tv channel: emote11", "7tv channel: emote12",
+          "7tv channel: emote13", "7tv channel: emote14",
+          "7tv channel: emote15", "7tv channel: emote16",
+          "7tv channel: emote17", "7tv channel: emote18",
+          "7tv channel: emote19", "7tv channel: emote20",
+          "7tv channel: emote21", "7tv channel: emote22",
+          "7tv channel: emote23", "7tv channel: emote24",
+          "7tv channel: emote25", "7tv channel: emote26",
+          "7tv channel: emote27", "7tv channel: emote28",
+          "7tv channel: emote29", "7tv channel: emote30",
+          "7tv channel: emote31", "7tv channel: emote32",
+          "7tv channel: emote33", "7tv channel: emote34",
+          "7tv channel: emote35", "7tv channel: emote36",
+          "7tv channel: emote37", "7tv channel: emote38",
+          "7tv channel: emote39", "7tv channel: emote40",
+          "7tv channel: emote41", "7tv channel: emote42",
+          "7tv channel: emote43", "7tv channel: emote44",
+          "7tv channel: emote45", "7tv channel: emote46",
+          "7tv channel: emote47", "7tv channel: emote48"
+        ]
+      },
+      "saved": [
+        "7tv channel: emote01", "7tv channel: emote02", "7tv channel: emote03",
+        "7tv channel: emote04", "7tv channel: emote05", "7tv channel: emote06",
+        "7tv channel: emote07", "7tv channel: emote08", "7tv channel: emote09",
+        "7tv channel: emote10", "7tv channel: emote11", "7tv channel: emote12",
+        "7tv channel: emote13", "7tv channel: emote14", "7tv channel: emote15",
+        "7tv channel: emote16", "7tv channel: emote17", "7tv channel: emote18",
+        "7tv channel: emote19", "7tv channel: emote20", "7tv channel: emote21",
+        "7tv channel: emote22", "7tv channel: emote23", "7tv channel: emote24",
+        "7tv channel: emote25", "7tv channel: emote26", "7tv channel: emote27",
+        "7tv channel: emote28", "7tv channel: emote29", "7tv channel: emote30",
+        "7tv channel: emote31", "7tv channel: emote32", "7tv channel: emote33",
+        "7tv channel: emote34", "7tv channel: emote35", "7tv channel: emote36",
+        "7tv channel: emote37", "7tv channel: emote38", "7tv channel: emote39",
+        "7tv channel: emote40", "7tv channel: emote41", "7tv channel: emote42",
+        "7tv channel: emote43", "7tv channel: emote44", "7tv channel: emote45",
+        "7tv channel: emote46", "7tv channel: emote47", "7tv channel: emote48"
+      ]
+    }
+  },
+  {
+    "name": "a 49th recent emote pushes out the oldest",
+    "given": {
+      "saved": [
+        "7tv channel: emote01", "7tv channel: emote02", "7tv channel: emote03",
+        "7tv channel: emote04", "7tv channel: emote05", "7tv channel: emote06",
+        "7tv channel: emote07", "7tv channel: emote08", "7tv channel: emote09",
+        "7tv channel: emote10", "7tv channel: emote11", "7tv channel: emote12",
+        "7tv channel: emote13", "7tv channel: emote14", "7tv channel: emote15",
+        "7tv channel: emote16", "7tv channel: emote17", "7tv channel: emote18",
+        "7tv channel: emote19", "7tv channel: emote20", "7tv channel: emote21",
+        "7tv channel: emote22", "7tv channel: emote23", "7tv channel: emote24",
+        "7tv channel: emote25", "7tv channel: emote26", "7tv channel: emote27",
+        "7tv channel: emote28", "7tv channel: emote29", "7tv channel: emote30",
+        "7tv channel: emote31", "7tv channel: emote32", "7tv channel: emote33",
+        "7tv channel: emote34", "7tv channel: emote35", "7tv channel: emote36",
+        "7tv channel: emote37", "7tv channel: emote38", "7tv channel: emote39",
+        "7tv channel: emote40", "7tv channel: emote41", "7tv channel: emote42",
+        "7tv channel: emote43", "7tv channel: emote44", "7tv channel: emote45",
+        "7tv channel: emote46", "7tv channel: emote47", "7tv channel: emote48"
+      ],
+      "open": ["Maple"]
+    },
+    "when": [{"do": "pick", "chat": "Maple", "emote": "7tv channel: treeWave"}],
+    "then": {
+      "recent": {
+        "Maple": [
+          "7tv channel: treeWave", "7tv channel: emote01",
+          "7tv channel: emote02", "7tv channel: emote03",
+          "7tv channel: emote04", "7tv channel: emote05",
+          "7tv channel: emote06", "7tv channel: emote07",
+          "7tv channel: emote08", "7tv channel: emote09",
+          "7tv channel: emote10", "7tv channel: emote11",
+          "7tv channel: emote12", "7tv channel: emote13",
+          "7tv channel: emote14", "7tv channel: emote15",
+          "7tv channel: emote16", "7tv channel: emote17",
+          "7tv channel: emote18", "7tv channel: emote19",
+          "7tv channel: emote20", "7tv channel: emote21",
+          "7tv channel: emote22", "7tv channel: emote23",
+          "7tv channel: emote24", "7tv channel: emote25",
+          "7tv channel: emote26", "7tv channel: emote27",
+          "7tv channel: emote28", "7tv channel: emote29",
+          "7tv channel: emote30", "7tv channel: emote31",
+          "7tv channel: emote32", "7tv channel: emote33",
+          "7tv channel: emote34", "7tv channel: emote35",
+          "7tv channel: emote36", "7tv channel: emote37",
+          "7tv channel: emote38", "7tv channel: emote39",
+          "7tv channel: emote40", "7tv channel: emote41",
+          "7tv channel: emote42", "7tv channel: emote43",
+          "7tv channel: emote44", "7tv channel: emote45",
+          "7tv channel: emote46", "7tv channel: emote47"
+        ]
+      },
+      "saved": [
+        "7tv channel: treeWave", "7tv channel: emote01", "7tv channel: emote02",
+        "7tv channel: emote03", "7tv channel: emote04", "7tv channel: emote05",
+        "7tv channel: emote06", "7tv channel: emote07", "7tv channel: emote08",
+        "7tv channel: emote09", "7tv channel: emote10", "7tv channel: emote11",
+        "7tv channel: emote12", "7tv channel: emote13", "7tv channel: emote14",
+        "7tv channel: emote15", "7tv channel: emote16", "7tv channel: emote17",
+        "7tv channel: emote18", "7tv channel: emote19", "7tv channel: emote20",
+        "7tv channel: emote21", "7tv channel: emote22", "7tv channel: emote23",
+        "7tv channel: emote24", "7tv channel: emote25", "7tv channel: emote26",
+        "7tv channel: emote27", "7tv channel: emote28", "7tv channel: emote29",
+        "7tv channel: emote30", "7tv channel: emote31", "7tv channel: emote32",
+        "7tv channel: emote33", "7tv channel: emote34", "7tv channel: emote35",
+        "7tv channel: emote36", "7tv channel: emote37", "7tv channel: emote38",
+        "7tv channel: emote39", "7tv channel: emote40", "7tv channel: emote41",
+        "7tv channel: emote42", "7tv channel: emote43", "7tv channel: emote44",
+        "7tv channel: emote45", "7tv channel: emote46", "7tv channel: emote47"
+      ]
+    }
+  },
+  {
+    "name": "picking one of 48 recent emotes again pushes nothing out",
+    "given": {
+      "saved": [
+        "7tv channel: emote01", "7tv channel: emote02", "7tv channel: emote03",
+        "7tv channel: emote04", "7tv channel: emote05", "7tv channel: emote06",
+        "7tv channel: emote07", "7tv channel: emote08", "7tv channel: emote09",
+        "7tv channel: emote10", "7tv channel: emote11", "7tv channel: emote12",
+        "7tv channel: emote13", "7tv channel: emote14", "7tv channel: emote15",
+        "7tv channel: emote16", "7tv channel: emote17", "7tv channel: emote18",
+        "7tv channel: emote19", "7tv channel: emote20", "7tv channel: emote21",
+        "7tv channel: emote22", "7tv channel: emote23", "7tv channel: emote24",
+        "7tv channel: emote25", "7tv channel: emote26", "7tv channel: emote27",
+        "7tv channel: emote28", "7tv channel: emote29", "7tv channel: emote30",
+        "7tv channel: emote31", "7tv channel: emote32", "7tv channel: emote33",
+        "7tv channel: emote34", "7tv channel: emote35", "7tv channel: emote36",
+        "7tv channel: emote37", "7tv channel: emote38", "7tv channel: emote39",
+        "7tv channel: emote40", "7tv channel: emote41", "7tv channel: emote42",
+        "7tv channel: emote43", "7tv channel: emote44", "7tv channel: emote45",
+        "7tv channel: emote46", "7tv channel: emote47", "7tv channel: emote48"
+      ],
+      "open": ["Maple"]
+    },
+    "when": [{"do": "pick", "chat": "Maple", "emote": "7tv channel: emote48"}],
+    "then": {
+      "recent": {
+        "Maple": [
+          "7tv channel: emote48", "7tv channel: emote01",
+          "7tv channel: emote02", "7tv channel: emote03",
+          "7tv channel: emote04", "7tv channel: emote05",
+          "7tv channel: emote06", "7tv channel: emote07",
+          "7tv channel: emote08", "7tv channel: emote09",
+          "7tv channel: emote10", "7tv channel: emote11",
+          "7tv channel: emote12", "7tv channel: emote13",
+          "7tv channel: emote14", "7tv channel: emote15",
+          "7tv channel: emote16", "7tv channel: emote17",
+          "7tv channel: emote18", "7tv channel: emote19",
+          "7tv channel: emote20", "7tv channel: emote21",
+          "7tv channel: emote22", "7tv channel: emote23",
+          "7tv channel: emote24", "7tv channel: emote25",
+          "7tv channel: emote26", "7tv channel: emote27",
+          "7tv channel: emote28", "7tv channel: emote29",
+          "7tv channel: emote30", "7tv channel: emote31",
+          "7tv channel: emote32", "7tv channel: emote33",
+          "7tv channel: emote34", "7tv channel: emote35",
+          "7tv channel: emote36", "7tv channel: emote37",
+          "7tv channel: emote38", "7tv channel: emote39",
+          "7tv channel: emote40", "7tv channel: emote41",
+          "7tv channel: emote42", "7tv channel: emote43",
+          "7tv channel: emote44", "7tv channel: emote45",
+          "7tv channel: emote46", "7tv channel: emote47"
+        ]
+      },
+      "saved": [
+        "7tv channel: emote48", "7tv channel: emote01", "7tv channel: emote02",
+        "7tv channel: emote03", "7tv channel: emote04", "7tv channel: emote05",
+        "7tv channel: emote06", "7tv channel: emote07", "7tv channel: emote08",
+        "7tv channel: emote09", "7tv channel: emote10", "7tv channel: emote11",
+        "7tv channel: emote12", "7tv channel: emote13", "7tv channel: emote14",
+        "7tv channel: emote15", "7tv channel: emote16", "7tv channel: emote17",
+        "7tv channel: emote18", "7tv channel: emote19", "7tv channel: emote20",
+        "7tv channel: emote21", "7tv channel: emote22", "7tv channel: emote23",
+        "7tv channel: emote24", "7tv channel: emote25", "7tv channel: emote26",
+        "7tv channel: emote27", "7tv channel: emote28", "7tv channel: emote29",
+        "7tv channel: emote30", "7tv channel: emote31", "7tv channel: emote32",
+        "7tv channel: emote33", "7tv channel: emote34", "7tv channel: emote35",
+        "7tv channel: emote36", "7tv channel: emote37", "7tv channel: emote38",
+        "7tv channel: emote39", "7tv channel: emote40", "7tv channel: emote41",
+        "7tv channel: emote42", "7tv channel: emote43", "7tv channel: emote44",
+        "7tv channel: emote45", "7tv channel: emote46", "7tv channel: emote47"
+      ]
+    }
+  },
+  {
+    "name": "clearing recent emotes clears the saved ones",
+    "given": { "saved": ["7tv channel: treeWave"], "open": ["Maple"] },
+    "when": [{"do": "clear", "chat": "Maple"}],
+    "then": { "recent": {"Maple": []}, "saved": [] }
+  },
+  {
+    "name": "an emote picked in one open chat is not recent in the other",
+    "given": { "saved": [], "open": ["Maple", "Birch"] },
+    "when": [{"do": "pick", "chat": "Maple", "emote": "7tv global: treeWave"}],
+    "then": {
+      "recent": { "Maple": ["7tv global: treeWave"], "Birch": [] },
+      "saved": ["7tv global: treeWave"]
+    },
+    "bug": "Recent emotes are one list for the app, so both chats should show it."
+  },
+  {
+    "name": "picking an emote in a second open chat forgets the ones picked in the first",
+    "given": { "saved": ["7tv global: leafSpin"], "open": ["Maple", "Birch"] },
+    "when": [
+      { "do": "pick", "chat": "Maple", "emote": "7tv global: treeWave" },
+      { "do": "pick", "chat": "Birch", "emote": "7tv global: rootDance" }
+    ],
+    "then": {
+      "recent": {
+        "Maple": ["7tv global: treeWave", "7tv global: leafSpin"],
+        "Birch": ["7tv global: rootDance", "7tv global: leafSpin"]
+      },
+      "saved": ["7tv global: rootDance", "7tv global: leafSpin"]
+    },
+    "bug": "Each open chat saves its own copy over the other's. treeWave should still be saved, and it is gone the next time a chat opens."
+  }
+]

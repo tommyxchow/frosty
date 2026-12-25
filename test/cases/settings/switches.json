@@ -1,0 +1,932 @@
+[
+  {
+    "name": "\"Large stream cards\" shows it was left on, and each tap flips it",
+    "given": {
+      "page": "General",
+      "row": "Large stream cards",
+      "saved": {
+        "largeStreamCard": true
+      }
+    },
+    "when": [
+      "tap",
+      "tap"
+    ],
+    "then": {
+      "shown": [
+        "on",
+        "off",
+        "on"
+      ],
+      "saves": [
+        {
+          "largeStreamCard": false
+        },
+        {
+          "largeStreamCard": true
+        }
+      ]
+    }
+  },
+  {
+    "name": "\"Show thumbnails\" shows it was left off, and each tap flips it",
+    "given": {
+      "page": "General",
+      "row": "Show thumbnails",
+      "saved": {
+        "showThumbnails": false
+      }
+    },
+    "when": [
+      "tap",
+      "tap"
+    ],
+    "then": {
+      "shown": [
+        "off",
+        "on",
+        "off"
+      ],
+      "saves": [
+        {
+          "showThumbnails": true
+        },
+        {
+          "showThumbnails": false
+        }
+      ]
+    }
+  },
+  {
+    "name": "\"Open links in external browser\" shows it was left on, and each tap flips it",
+    "given": {
+      "page": "General",
+      "row": "Open links in external browser",
+      "saved": {
+        "launchUrlExternal": true
+      }
+    },
+    "when": [
+      "tap",
+      "tap"
+    ],
+    "then": {
+      "shown": [
+        "on",
+        "off",
+        "on"
+      ],
+      "saves": [
+        {
+          "launchUrlExternal": false
+        },
+        {
+          "launchUrlExternal": true
+        }
+      ]
+    }
+  },
+  {
+    "name": "\"Show video player\" shows it was left off, and each tap flips it",
+    "given": {
+      "page": "Video",
+      "row": "Show video player",
+      "saved": {
+        "showVideo": false
+      }
+    },
+    "when": [
+      "tap",
+      "tap"
+    ],
+    "then": {
+      "shown": [
+        "off",
+        "on",
+        "off"
+      ],
+      "saves": [
+        {
+          "showVideo": true
+        },
+        {
+          "showVideo": false
+        }
+      ]
+    }
+  },
+  {
+    "name": "\"Native player\" shows it was left off, and each tap flips it",
+    "given": {
+      "page": "Video",
+      "row": "Native player",
+      "saved": {
+        "useNativePlayer": false,
+        "nativePlayerV52Migrated": true
+      }
+    },
+    "when": [
+      "tap",
+      "tap"
+    ],
+    "then": {
+      "shown": [
+        "off",
+        "on",
+        "off"
+      ],
+      "saves": [
+        {
+          "useNativePlayer": true
+        },
+        {
+          "useNativePlayer": false
+        }
+      ]
+    },
+    "note": "\"nativePlayerV52Migrated\" is in the saved settings because without it the app turns this on once, for people coming from an older version."
+  },
+  {
+    "name": "\"Default to highest quality\" shows it was left on, and each tap flips it",
+    "given": {
+      "page": "Video",
+      "row": "Default to highest quality",
+      "saved": {
+        "defaultToHighestQuality": true
+      }
+    },
+    "when": [
+      "tap",
+      "tap"
+    ],
+    "then": {
+      "shown": [
+        "on",
+        "off",
+        "on"
+      ],
+      "saves": [
+        {
+          "defaultToHighestQuality": false
+        },
+        {
+          "defaultToHighestQuality": true
+        }
+      ]
+    }
+  },
+  {
+    "name": "\"Use custom video overlay\" shows it was left off, and each tap flips it",
+    "given": {
+      "page": "Video",
+      "row": "Use custom video overlay",
+      "saved": {
+        "showOverlay": false
+      }
+    },
+    "when": [
+      "tap",
+      "tap"
+    ],
+    "then": {
+      "shown": [
+        "off",
+        "on",
+        "off"
+      ],
+      "saves": [
+        {
+          "showOverlay": true
+        },
+        {
+          "showOverlay": false
+        }
+      ]
+    }
+  },
+  {
+    "name": "\"Toggle overlay on long-press\" shows it was left on, and each tap flips it",
+    "given": {
+      "page": "Video",
+      "row": "Toggle overlay on long-press",
+      "saved": {
+        "toggleableOverlay": true
+      }
+    },
+    "when": [
+      "tap",
+      "tap"
+    ],
+    "then": {
+      "shown": [
+        "on",
+        "off",
+        "on"
+      ],
+      "saves": [
+        {
+          "toggleableOverlay": false
+        },
+        {
+          "toggleableOverlay": true
+        }
+      ]
+    }
+  },
+  {
+    "name": "\"Show latency\" shows it was left on, and each tap flips it",
+    "given": {
+      "page": "Video",
+      "row": "Show latency",
+      "saved": {
+        "showLatency": true
+      }
+    },
+    "when": [
+      "tap",
+      "tap"
+    ],
+    "then": {
+      "shown": [
+        "on",
+        "off",
+        "on"
+      ],
+      "saves": [
+        {
+          "showLatency": false
+        },
+        {
+          "showLatency": true
+        }
+      ]
+    }
+  },
+  {
+    "name": "\"Keep screen on\" shows it was left off, and each tap flips it",
+    "given": {
+      "page": "Chat",
+      "row": "Keep screen on",
+      "saved": {
+        "keepScreenAwake": false
+      }
+    },
+    "when": [
+      "tap",
+      "tap"
+    ],
+    "then": {
+      "shown": [
+        "off",
+        "on",
+        "off"
+      ],
+      "saves": [
+        {
+          "keepScreenAwake": true
+        },
+        {
+          "keepScreenAwake": false
+        }
+      ]
+    }
+  },
+  {
+    "name": "\"Autocomplete\" shows it was left off, and each tap flips it",
+    "given": {
+      "page": "Chat",
+      "row": "Autocomplete",
+      "saved": {
+        "autocomplete": false
+      }
+    },
+    "when": [
+      "tap",
+      "tap"
+    ],
+    "then": {
+      "shown": [
+        "off",
+        "on",
+        "off"
+      ],
+      "saves": [
+        {
+          "autocomplete": true
+        },
+        {
+          "autocomplete": false
+        }
+      ]
+    }
+  },
+  {
+    "name": "\"Load recent messages\" shows it was left on, and each tap flips it",
+    "given": {
+      "page": "Chat",
+      "row": "Load recent messages",
+      "saved": {
+        "showRecentMessages": true
+      }
+    },
+    "when": [
+      "tap",
+      "tap"
+    ],
+    "then": {
+      "shown": [
+        "on",
+        "off",
+        "on"
+      ],
+      "saves": [
+        {
+          "showRecentMessages": false
+        },
+        {
+          "showRecentMessages": true
+        }
+      ]
+    }
+  },
+  {
+    "name": "\"Show deleted messages\" shows it was left on, and each tap flips it",
+    "given": {
+      "page": "Chat",
+      "row": "Show deleted messages",
+      "saved": {
+        "showDeletedMessages": true
+      }
+    },
+    "when": [
+      "tap",
+      "tap"
+    ],
+    "then": {
+      "shown": [
+        "on",
+        "off",
+        "on"
+      ],
+      "saves": [
+        {
+          "showDeletedMessages": false
+        },
+        {
+          "showDeletedMessages": true
+        }
+      ]
+    }
+  },
+  {
+    "name": "\"Show message dividers\" shows it was left on, and each tap flips it",
+    "given": {
+      "page": "Chat",
+      "row": "Show message dividers",
+      "saved": {
+        "showChatMessageDividers": true
+      }
+    },
+    "when": [
+      "tap",
+      "tap"
+    ],
+    "then": {
+      "shown": [
+        "on",
+        "off",
+        "on"
+      ],
+      "saves": [
+        {
+          "showChatMessageDividers": false
+        },
+        {
+          "showChatMessageDividers": true
+        }
+      ]
+    }
+  },
+  {
+    "name": "\"Show timestamps on historical messages\" shows it was left on, and each tap flips it",
+    "given": {
+      "page": "Chat",
+      "row": "Show timestamps on historical messages",
+      "saved": {
+        "showHistoricalTimestamps": true
+      }
+    },
+    "when": [
+      "tap",
+      "tap"
+    ],
+    "then": {
+      "shown": [
+        "on",
+        "off",
+        "on"
+      ],
+      "saves": [
+        {
+          "showHistoricalTimestamps": false
+        },
+        {
+          "showHistoricalTimestamps": true
+        }
+      ]
+    }
+  },
+  {
+    "name": "\"Focus current channel\" shows it was left on, and each tap flips it",
+    "given": {
+      "page": "Chat",
+      "row": "Focus current channel",
+      "saved": {
+        "focusCurrentChannel": true
+      }
+    },
+    "when": [
+      "tap",
+      "tap"
+    ],
+    "then": {
+      "shown": [
+        "on",
+        "off",
+        "on"
+      ],
+      "saves": [
+        {
+          "focusCurrentChannel": false
+        },
+        {
+          "focusCurrentChannel": true
+        }
+      ]
+    }
+  },
+  {
+    "name": "\"Auto-sync chat delay\" shows it was left on, and each tap flips it",
+    "given": {
+      "page": "Chat",
+      "row": "Auto-sync chat delay",
+      "saved": {
+        "autoSyncChatDelay": true
+      }
+    },
+    "when": [
+      "tap",
+      "tap"
+    ],
+    "then": {
+      "shown": [
+        "on",
+        "off",
+        "on"
+      ],
+      "saves": [
+        {
+          "autoSyncChatDelay": false
+        },
+        {
+          "autoSyncChatDelay": true
+        }
+      ]
+    }
+  },
+  {
+    "name": "\"Highlight first-time chatters\" shows it was left off, and each tap flips it",
+    "given": {
+      "page": "Chat",
+      "row": "Highlight first-time chatters",
+      "saved": {
+        "highlightFirstTimeChatter": false
+      }
+    },
+    "when": [
+      "tap",
+      "tap"
+    ],
+    "then": {
+      "shown": [
+        "off",
+        "on",
+        "off"
+      ],
+      "saves": [
+        {
+          "highlightFirstTimeChatter": true
+        },
+        {
+          "highlightFirstTimeChatter": false
+        }
+      ]
+    }
+  },
+  {
+    "name": "\"Show notices\" shows it was left off, and each tap flips it",
+    "given": {
+      "page": "Chat",
+      "row": "Show notices",
+      "saved": {
+        "showUserNotices": false
+      }
+    },
+    "when": [
+      "tap",
+      "tap"
+    ],
+    "then": {
+      "shown": [
+        "off",
+        "on",
+        "off"
+      ],
+      "saves": [
+        {
+          "showUserNotices": true
+        },
+        {
+          "showUserNotices": false
+        }
+      ]
+    }
+  },
+  {
+    "name": "\"Emote menu on left\" shows it was left on, and each tap flips it",
+    "given": {
+      "page": "Chat",
+      "row": "Emote menu on left",
+      "saved": {
+        "emoteMenuButtonOnLeft": true
+      }
+    },
+    "when": [
+      "tap",
+      "tap"
+    ],
+    "then": {
+      "shown": [
+        "on",
+        "off",
+        "on"
+      ],
+      "saves": [
+        {
+          "emoteMenuButtonOnLeft": false
+        },
+        {
+          "emoteMenuButtonOnLeft": true
+        }
+      ]
+    }
+  },
+  {
+    "name": "\"Remember chat tabs\" shows it was left off, and each tap flips it",
+    "given": {
+      "page": "Chat",
+      "row": "Remember chat tabs",
+      "saved": {
+        "persistChatTabs": false
+      }
+    },
+    "when": [
+      "tap",
+      "tap"
+    ],
+    "then": {
+      "shown": [
+        "off",
+        "on",
+        "off"
+      ],
+      "saves": [
+        {
+          "persistChatTabs": true
+        },
+        {
+          "persistChatTabs": false
+        }
+      ]
+    }
+  },
+  {
+    "name": "\"Chat on left side\" shows it was left on, and each tap flips it",
+    "given": {
+      "page": "Chat",
+      "row": "Chat on left side",
+      "saved": {
+        "landscapeChatLeftSide": true
+      }
+    },
+    "when": [
+      "tap",
+      "tap"
+    ],
+    "then": {
+      "shown": [
+        "on",
+        "off",
+        "on"
+      ],
+      "saves": [
+        {
+          "landscapeChatLeftSide": false
+        },
+        {
+          "landscapeChatLeftSide": true
+        }
+      ]
+    }
+  },
+  {
+    "name": "\"Force vertical chat\" shows it was left on, and each tap flips it",
+    "given": {
+      "page": "Chat",
+      "row": "Force vertical chat",
+      "saved": {
+        "landscapeForceVerticalChat": true
+      }
+    },
+    "when": [
+      "tap",
+      "tap"
+    ],
+    "then": {
+      "shown": [
+        "on",
+        "off",
+        "on"
+      ],
+      "saves": [
+        {
+          "landscapeForceVerticalChat": false
+        },
+        {
+          "landscapeForceVerticalChat": true
+        }
+      ]
+    }
+  },
+  {
+    "name": "\"Match whole words\" shows it was left off, and each tap flips it",
+    "given": {
+      "page": "Chat",
+      "row": "Match whole words",
+      "saved": {
+        "matchWholeWord": false
+      }
+    },
+    "when": [
+      "tap",
+      "tap"
+    ],
+    "then": {
+      "shown": [
+        "off",
+        "on",
+        "off"
+      ],
+      "saves": [
+        {
+          "matchWholeWord": true
+        },
+        {
+          "matchWholeWord": false
+        }
+      ]
+    }
+  },
+  {
+    "name": "\"Twitch emotes\" shows it was left off, and each tap flips it",
+    "given": {
+      "page": "Chat",
+      "row": "Twitch emotes",
+      "saved": {
+        "showTwitchEmotes": false
+      }
+    },
+    "when": [
+      "tap",
+      "tap"
+    ],
+    "then": {
+      "shown": [
+        "off",
+        "on",
+        "off"
+      ],
+      "saves": [
+        {
+          "showTwitchEmotes": true
+        },
+        {
+          "showTwitchEmotes": false
+        }
+      ]
+    }
+  },
+  {
+    "name": "\"Twitch badges\" shows it was left off, and each tap flips it",
+    "given": {
+      "page": "Chat",
+      "row": "Twitch badges",
+      "saved": {
+        "showTwitchBadges": false
+      }
+    },
+    "when": [
+      "tap",
+      "tap"
+    ],
+    "then": {
+      "shown": [
+        "off",
+        "on",
+        "off"
+      ],
+      "saves": [
+        {
+          "showTwitchBadges": true
+        },
+        {
+          "showTwitchBadges": false
+        }
+      ]
+    }
+  },
+  {
+    "name": "\"7TV emotes\" shows it was left off, and each tap flips it",
+    "given": {
+      "page": "Chat",
+      "row": "7TV emotes",
+      "saved": {
+        "show7TVEmotes": false
+      }
+    },
+    "when": [
+      "tap",
+      "tap"
+    ],
+    "then": {
+      "shown": [
+        "off",
+        "on",
+        "off"
+      ],
+      "saves": [
+        {
+          "show7TVEmotes": true
+        },
+        {
+          "show7TVEmotes": false
+        }
+      ]
+    }
+  },
+  {
+    "name": "\"BTTV emotes\" shows it was left off, and each tap flips it",
+    "given": {
+      "page": "Chat",
+      "row": "BTTV emotes",
+      "saved": {
+        "showBTTVEmotes": false
+      }
+    },
+    "when": [
+      "tap",
+      "tap"
+    ],
+    "then": {
+      "shown": [
+        "off",
+        "on",
+        "off"
+      ],
+      "saves": [
+        {
+          "showBTTVEmotes": true
+        },
+        {
+          "showBTTVEmotes": false
+        }
+      ]
+    }
+  },
+  {
+    "name": "\"BTTV badges\" shows it was left off, and each tap flips it",
+    "given": {
+      "page": "Chat",
+      "row": "BTTV badges",
+      "saved": {
+        "showBTTVBadges": false
+      }
+    },
+    "when": [
+      "tap",
+      "tap"
+    ],
+    "then": {
+      "shown": [
+        "off",
+        "on",
+        "off"
+      ],
+      "saves": [
+        {
+          "showBTTVBadges": true
+        },
+        {
+          "showBTTVBadges": false
+        }
+      ]
+    }
+  },
+  {
+    "name": "\"FFZ emotes\" shows it was left off, and each tap flips it",
+    "given": {
+      "page": "Chat",
+      "row": "FFZ emotes",
+      "saved": {
+        "showFFZEmotes": false
+      }
+    },
+    "when": [
+      "tap",
+      "tap"
+    ],
+    "then": {
+      "shown": [
+        "off",
+        "on",
+        "off"
+      ],
+      "saves": [
+        {
+          "showFFZEmotes": true
+        },
+        {
+          "showFFZEmotes": false
+        }
+      ]
+    }
+  },
+  {
+    "name": "\"FFZ badges\" shows it was left off, and each tap flips it",
+    "given": {
+      "page": "Chat",
+      "row": "FFZ badges",
+      "saved": {
+        "showFFZBadges": false
+      }
+    },
+    "when": [
+      "tap",
+      "tap"
+    ],
+    "then": {
+      "shown": [
+        "off",
+        "on",
+        "off"
+      ],
+      "saves": [
+        {
+          "showFFZBadges": true
+        },
+        {
+          "showFFZBadges": false
+        }
+      ]
+    }
+  },
+  {
+    "name": "\"Share crash logs and analytics\" shows it was left off, and each tap flips it",
+    "given": {
+      "page": "Settings",
+      "row": "Share crash logs and analytics",
+      "saved": {
+        "shareCrashLogsAndAnalytics": false
+      }
+    },
+    "when": [
+      "tap",
+      "tap"
+    ],
+    "then": {
+      "shown": [
+        "off",
+        "on",
+        "off"
+      ],
+      "saves": [
+        {
+          "shareCrashLogsAndAnalytics": true
+        },
+        {
+          "shareCrashLogsAndAnalytics": false
+        }
+      ]
+    }
+  }
+]

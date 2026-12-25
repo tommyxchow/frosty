@@ -427,5 +427,20 @@
       "typed": "hi leafDance ",
       "cursor": 13
     }
+  },
+  {
+    "name": "an emote goes at the end of text the app put there",
+    "given": {},
+    "when": [
+      {
+        "userReplacesText": "hi"
+      },
+      {
+        "userPicksEmote": "treeWave"
+      }
+    ],
+    "then": {
+      "typed": "hi treeWave "
+    }
   }
 ]

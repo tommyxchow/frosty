@@ -1,0 +1,54 @@
+[
+  {
+    "name": "a full channel is read",
+    "given": {
+      "reply": {
+        "broadcaster_id": "1001",
+        "broadcaster_login": "rowan",
+        "broadcaster_name": "Rowan",
+        "broadcaster_language": "en",
+        "game_id": "501",
+        "game_name": "Gardening",
+        "title": "Planting a tree",
+        "delay": 0,
+        "tags": [
+          "English"
+        ],
+        "content_classification_labels": [],
+        "is_branded_content": false
+      }
+    },
+    "then": {
+      "id": "1001",
+      "login": "rowan",
+      "displayName": "Rowan",
+      "language": "en",
+      "title": "Planting a tree",
+      "categoryId": "501",
+      "category": "Gardening"
+    }
+  },
+  {
+    "name": "a channel that never streamed is read",
+    "given": {
+      "reply": {
+        "broadcaster_id": "1001",
+        "broadcaster_login": "rowan",
+        "broadcaster_name": "Rowan",
+        "broadcaster_language": "",
+        "game_id": "",
+        "game_name": "",
+        "title": ""
+      }
+    },
+    "then": {
+      "id": "1001",
+      "login": "rowan",
+      "displayName": "Rowan",
+      "language": "",
+      "title": "",
+      "categoryId": "",
+      "category": ""
+    }
+  }
+]

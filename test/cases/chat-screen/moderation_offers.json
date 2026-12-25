@@ -1,0 +1,179 @@
+[
+  {
+    "name": "a viewer is offered nothing",
+    "given": {
+      "toolsAllowed": false
+    },
+    "then": {
+      "offers": []
+    },
+    "note": "\"toolsAllowed\" is whether the person let the app use Twitch's moderator tools when signing in. \"from\" is where the menu is opened: by holding a message, or from the sheet about a person. This channel is 2002, and \"moderates\" lists the channels Twitch says the person moderates. \"badge\" is whether chat gives them the moderator badge here. \"removed\" is a timeout of some seconds, or a ban when there is no number."
+  },
+  {
+    "name": "a viewer who allowed the tools for other channels is offered nothing",
+    "given": {
+      "toolsAllowed": true,
+      "moderates": [
+        "3003"
+      ]
+    },
+    "then": {
+      "offers": []
+    }
+  },
+  {
+    "name": "a moderator can delete the message and act on its sender",
+    "given": {
+      "toolsAllowed": true,
+      "moderates": [
+        "2002"
+      ]
+    },
+    "then": {
+      "offers": [
+        "Delete",
+        "Timeout 10min",
+        "Ban"
+      ]
+    }
+  },
+  {
+    "name": "from the sheet about a person there is no message to delete",
+    "given": {
+      "toolsAllowed": true,
+      "moderates": [
+        "2002"
+      ],
+      "from": "person"
+    },
+    "then": {
+      "offers": [
+        "Timeout 10min",
+        "Ban"
+      ]
+    }
+  },
+  {
+    "name": "the owner of the channel can do the same as a moderator",
+    "given": {
+      "toolsAllowed": true,
+      "signedInAs": "2002"
+    },
+    "then": {
+      "offers": [
+        "Delete",
+        "Timeout 10min",
+        "Ban"
+      ]
+    }
+  },
+  {
+    "name": "a moderator who has not allowed the tools is asked to",
+    "given": {
+      "toolsAllowed": false,
+      "badge": true
+    },
+    "then": {
+      "offers": [
+        "Enable moderator tools…"
+      ]
+    }
+  },
+  {
+    "name": "the owner who has not allowed the tools is asked to",
+    "given": {
+      "toolsAllowed": false,
+      "signedInAs": "2002"
+    },
+    "then": {
+      "offers": [
+        "Enable moderator tools…"
+      ]
+    }
+  },
+  {
+    "name": "a sheet about a person asks for the tools too",
+    "given": {
+      "toolsAllowed": false,
+      "badge": true,
+      "from": "person"
+    },
+    "then": {
+      "offers": [
+        "Enable moderator tools…"
+      ]
+    }
+  },
+  {
+    "name": "a moderator badge in chat is not enough once the tools are allowed",
+    "given": {
+      "toolsAllowed": true,
+      "badge": true
+    },
+    "then": {
+      "offers": []
+    },
+    "note": "Twitch's own list of moderated channels decides."
+  },
+  {
+    "name": "someone timed out can be let back in",
+    "given": {
+      "toolsAllowed": true,
+      "moderates": [
+        "2002"
+      ],
+      "removed": {
+        "seconds": 600
+      }
+    },
+    "then": {
+      "offers": [
+        "Delete",
+        "Timeout 10min",
+        "Ban",
+        "Remove ban or timeout"
+      ]
+    }
+  },
+  {
+    "name": "someone banned can be let back in from their sheet",
+    "given": {
+      "toolsAllowed": true,
+      "moderates": [
+        "2002"
+      ],
+      "removed": {
+        "seconds": null
+      },
+      "from": "person"
+    },
+    "then": {
+      "offers": [
+        "Timeout 10min",
+        "Ban",
+        "Remove ban or timeout"
+      ]
+    }
+  },
+  {
+    "name": "a viewer cannot let anyone back in",
+    "given": {
+      "toolsAllowed": false,
+      "removed": {
+        "seconds": 600
+      }
+    },
+    "then": {
+      "offers": []
+    }
+  },
+  {
+    "name": "signed out, nothing is offered",
+    "given": {
+      "signedIn": false
+    },
+    "then": {
+      "offers": []
+    }
+  }
+]

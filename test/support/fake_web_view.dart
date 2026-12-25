@@ -58,6 +58,12 @@ class FakeWebView extends PlatformWebViewController {
   /// While set, running a script on the page fails with this.
   Object? scriptError;
 
+  /// Called with each script as the app runs it.
+  void Function(String script)? onScript;
+
+  /// Whether the page may run scripts, which it can't unless the app says so.
+  bool allowsScripts = false;
+
   final _channels = <String, void Function(JavaScriptMessage)>{};
   _Navigation? _navigation;
 
@@ -76,11 +82,12 @@ class FakeWebView extends PlatformWebViewController {
   }
 
   void startPage(String url) => _navigation?.onStarted?.call(url);
+  void finishPage(String url) => _navigation?.onFinished?.call(url);
 
   /// Loads a page all the way, start included.
   void loadPage(String url) {
     startPage(url);
-    _navigation?.onFinished?.call(url);
+    finishPage(url);
   }
 
   void failPage(String description) => _navigation?.onError?.call(
@@ -97,7 +104,9 @@ class FakeWebView extends PlatformWebViewController {
   @override
   Future<void> runJavaScript(String javaScript) async {
     if (scriptError case final error?) throw error;
+    if (!allowsScripts) throw StateError('This page may not run scripts');
     scripts.add(javaScript);
+    onScript?.call(javaScript);
   }
 
   @override
@@ -114,7 +123,8 @@ class FakeWebView extends PlatformWebViewController {
       this.userAgent = userAgent;
 
   @override
-  Future<void> setJavaScriptMode(JavaScriptMode javaScriptMode) async {}
+  Future<void> setJavaScriptMode(JavaScriptMode javaScriptMode) async =>
+      allowsScripts = javaScriptMode == JavaScriptMode.unrestricted;
 
   @override
   Future<void> setBackgroundColor(Color color) async {}

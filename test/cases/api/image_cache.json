@@ -1,0 +1,114 @@
+[
+  {
+    "name": "a picture the app no longer remembers is deleted",
+    "given": {
+      "files": [
+        "leaf.webp",
+        "old.webp"
+      ],
+      "remembered": [
+        "leaf.webp"
+      ]
+    },
+    "then": {
+      "left": [
+        "leaf.webp"
+      ]
+    },
+    "note": "This runs each time the app opens. Pictures get lost when the app is killed while saving one."
+  },
+  {
+    "name": "remembered pictures are all kept",
+    "given": {
+      "files": [
+        "leaf.webp",
+        "moss.png"
+      ],
+      "remembered": [
+        "leaf.webp",
+        "moss.png"
+      ]
+    },
+    "then": {
+      "left": [
+        "leaf.webp",
+        "moss.png"
+      ]
+    }
+  },
+  {
+    "name": "when nothing is remembered, everything goes",
+    "given": {
+      "files": [
+        "leaf.webp",
+        "moss.png"
+      ],
+      "remembered": []
+    },
+    "then": {
+      "left": []
+    },
+    "note": "Clearing the cache in settings ends this way."
+  },
+  {
+    "name": "a remembered picture that is already gone is no problem",
+    "given": {
+      "files": [
+        "old.webp"
+      ],
+      "remembered": [
+        "leaf.webp"
+      ]
+    },
+    "then": {
+      "left": []
+    }
+  },
+  {
+    "name": "a folder that can't be deleted doesn't stop the rest",
+    "given": {
+      "files": [
+        "more/leaf.webp",
+        "old.webp"
+      ],
+      "remembered": [
+        "more/leaf.webp"
+      ]
+    },
+    "then": {
+      "left": [
+        "more/leaf.webp"
+      ]
+    }
+  },
+  {
+    "name": "before the first picture there is nothing to do",
+    "given": {
+      "files": null,
+      "remembered": []
+    },
+    "then": {
+      "left": null
+    }
+  },
+  {
+    "name": "nothing is deleted when the app can't tell what it remembers",
+    "given": {
+      "files": [
+        "leaf.webp",
+        "old.webp"
+      ],
+      "remembered": [
+        "leaf.webp"
+      ],
+      "memoryIsBroken": true
+    },
+    "then": {
+      "left": [
+        "leaf.webp",
+        "old.webp"
+      ],
+      "fails": true
+    }
+  }
+]

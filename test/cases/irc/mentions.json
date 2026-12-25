@@ -1,0 +1,83 @@
+[
+  {
+    "name": "a message with an @ and my name mentions me",
+    "given": {
+      "line": "@id=m1 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :@willow hello",
+      "signedInAs": "willow"
+    },
+    "then": {
+      "mentioned": true
+    }
+  },
+  {
+    "name": "my name without an @ mentions me",
+    "given": {
+      "line": "@id=m1 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :hello willow",
+      "signedInAs": "willow"
+    },
+    "then": {
+      "mentioned": true
+    }
+  },
+  {
+    "name": "my name in capitals mentions me",
+    "given": {
+      "line": "@id=m1 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :hello WILLOW",
+      "signedInAs": "willow"
+    },
+    "then": {
+      "mentioned": true
+    }
+  },
+  {
+    "name": "my name in a /me message mentions me",
+    "given": {
+      "line": "@id=m1 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :\u0001ACTION waves at willow\u0001",
+      "signedInAs": "willow"
+    },
+    "then": {
+      "mentioned": true
+    }
+  },
+  {
+    "name": "a message without my name does not mention me",
+    "given": {
+      "line": "@id=m1 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :hello all",
+      "signedInAs": "willow"
+    },
+    "then": {
+      "mentioned": false
+    }
+  },
+  {
+    "name": "nobody is mentioned while signed out",
+    "given": {
+      "line": "@id=m1 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :@willow hello",
+      "signedInAs": null
+    },
+    "then": {
+      "mentioned": false
+    }
+  },
+  {
+    "name": "a longer name that contains mine mentions me",
+    "given": {
+      "line": "@id=m1 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :hello willowtree",
+      "signedInAs": "willow"
+    },
+    "then": {
+      "mentioned": true
+    },
+    "bug": "It is about someone else, so it should not count as a mention."
+  },
+  {
+    "name": "writing a message myself does not mention me",
+    "given": {
+      "line": "@id=m1 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :hello",
+      "signedInAs": "rowan"
+    },
+    "then": {
+      "mentioned": false
+    }
+  }
+]

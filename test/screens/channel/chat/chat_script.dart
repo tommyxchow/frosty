@@ -9,13 +9,12 @@ import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frosty/models/irc.dart';
-import 'package:frosty/screens/channel/chat/details/chat_details_store.dart';
-import 'package:frosty/screens/channel/chat/stores/chat_assets_store.dart';
 import 'package:frosty/screens/channel/chat/stores/chat_store.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mobx/mobx.dart' show autorun, runInAction;
 
 import '../../../support/cases.dart';
+import '../../../support/fake_emotes.dart';
 import '../../../support/fake_sockets.dart';
 import '../../../support/records.dart';
 import '../../../support/test_app.dart';
@@ -26,7 +25,6 @@ const _history =
 const _sevenTvUser = 'https://7tv.io/v3/users/twitch';
 const _moderated = 'https://api.twitch.tv/helix/moderation/channels';
 const _emoteSet = 'https://api.twitch.tv/helix/chat/emotes/set';
-const _sharedChat = 'https://api.twitch.tv/helix/shared_chat/session';
 
 /// Runs every case in `test/cases/[path].json`.
 ///
@@ -184,7 +182,7 @@ class ChatScript {
     }
     _askedWhatYouModerate = app.http.requestsTo(_moderated).length;
     _start = _now();
-    chat = _openChat();
+    chat = app.makeChat();
     app.onClose(() {
       if (!_hasLeft) chat.dispose();
     });
@@ -230,27 +228,6 @@ class ChatScript {
     await _settle();
   }
 
-  ChatStore _openChat() => ChatStore(
-    twitchApi: app.twitchApi,
-    auth: app.auth,
-    settings: app.settings,
-    channelId: '2002',
-    channelName: 'mapletree',
-    displayName: 'MapleTree',
-    now: _now,
-    chatDetailsStore: ChatDetailsStore(
-      twitchApi: app.twitchApi,
-      channelName: 'mapletree',
-    ),
-    assetsStore: ChatAssetsStore(
-      twitchApi: app.twitchApi,
-      bttvApi: app.bttvApi,
-      ffzApi: app.ffzApi,
-      sevenTVApi: app.sevenTVApi,
-      globalAssetsStore: app.globalAssets,
-    ),
-  );
-
   void _answerRequests() {
     final history = given['history'];
     final wait = given['historyAnswersAfter'] as num?;
@@ -285,7 +262,7 @@ class ChatScript {
           200,
           reply([
             for (final name in given['ownEmotes'] as List? ?? const [])
-              {'id': 'id-of-$name', 'name': name, 'emote_type': 'globals'},
+              twitchEmote({..._emote(name), 'type': 'globals'}),
           ]),
         ),
       )
@@ -295,7 +272,7 @@ class ChatScript {
           'channelEmotes': <Json>[],
           'sharedEmotes': [
             for (final name in given['bttvEmotes'] as List? ?? const [])
-              {'id': 'id-of-$name', 'code': name},
+              bttvEmote(_emote(name)),
           ],
         }),
       )
@@ -307,13 +284,7 @@ class ChatScript {
             '1': {
               'emoticons': [
                 for (final name in given['ffzEmotes'] as List? ?? const [])
-                  {
-                    'name': name,
-                    'width': 32,
-                    'height': 32,
-                    'owner': {'display_name': 'Hazel', 'name': 'hazel'},
-                    'urls': {'1': 'https://cdn.example.com/$name'},
-                  },
+                  ffzEmote(_emote(name)),
               ],
             },
           },
@@ -326,46 +297,22 @@ class ChatScript {
         (server) => server.reply(200, reply([userJson(id: '$id')])),
       );
     }
-    app.http.mock.onGet(
-      _sharedChat,
-      (server) => server.reply(
-        200,
-        reply([
-          if (given['sharedWith'] case final List<dynamic> partners)
-            {
-              'session_id': 'session-1',
-              'host_broadcaster_id': '2002',
-              'participants': [
-                for (final id in ['2002', ...partners]) {'broadcaster_id': id},
-              ],
-              'created_at': recordTime,
-              'updated_at': recordTime,
-            },
-        ]),
-      ),
-    );
+    answerSharedChat(app.http, [
+      if (given['sharedWith'] case final List<dynamic> partners) ...[
+        '2002',
+        ...partners.cast<String>(),
+      ],
+    ]);
   }
+
+  static Json _emote(Object? name) => {'id': 'id-of-$name', 'name': name};
 
   static Json _sevenTvAnswer(String set, List<dynamic>? emotes) => {
     'emote_set': {
       'id': set,
-      'emotes': [for (final name in emotes ?? const []) _sevenTvEmote('$name')],
-    },
-  };
-
-  static Json _sevenTvEmote(String name) => {
-    'id': 'id-of-$name',
-    'name': name,
-    'data': {
-      'id': 'id-of-$name',
-      'name': name,
-      'flags': 0,
-      'host': {
-        'url': '//cdn.example.com/$name',
-        'files': [
-          {'name': '1x.webp', 'width': 32, 'height': 32, 'format': 'WEBP'},
-        ],
-      },
+      'emotes': [
+        for (final name in emotes ?? const []) sevenTVEmote(_emote(name)),
+      ],
     },
   };
 
@@ -838,7 +785,7 @@ class ChatScript {
     'spotlighted' => chat.sharedChatBubbles.focusedChannelIds.toList(),
     'hidden' => chat.sharedChatBubbles.hiddenChannelIds.toList(),
     'isShared' => chat.isInSharedChatMode,
-    'asksWhoShares' => app.http.requestsTo(_sharedChat).length,
+    'asksWhoShares' => app.http.requestsTo(sharedChatUrl).length,
     'sentToSevenTv' => [
       for (final line in app.sockets.events.received) jsonDecode(line),
     ],

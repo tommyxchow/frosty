@@ -1,0 +1,67 @@
+[
+  {
+    "name": "a page of categories is read with the way to the next page",
+    "given": {
+      "reply": {
+        "data": [
+          {
+            "box_art_url": "https://example.com/501-{width}x{height}.jpg",
+            "id": "501",
+            "name": "Gardening",
+            "igdb_id": "12"
+          }
+        ],
+        "pagination": {
+          "cursor": "FAKE-CURSOR"
+        }
+      }
+    },
+    "then": {
+      "categories": [
+        {
+          "id": "501",
+          "name": "Gardening",
+          "boxArt": "https://example.com/501-{width}x{height}.jpg"
+        }
+      ],
+      "nextPage": "FAKE-CURSOR"
+    }
+  },
+  {
+    "name": "a single category comes without a page",
+    "given": {
+      "reply": {
+        "data": [
+          {
+            "box_art_url": "https://example.com/501-{width}x{height}.jpg",
+            "id": "501",
+            "name": "Gardening"
+          }
+        ]
+      }
+    },
+    "then": {
+      "categories": [
+        {
+          "id": "501",
+          "name": "Gardening",
+          "boxArt": "https://example.com/501-{width}x{height}.jpg"
+        }
+      ],
+      "nextPage": null
+    }
+  },
+  {
+    "name": "a search without results is empty",
+    "given": {
+      "reply": {
+        "data": [],
+        "pagination": {}
+      }
+    },
+    "then": {
+      "categories": [],
+      "nextPage": null
+    }
+  }
+]

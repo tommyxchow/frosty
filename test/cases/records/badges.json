@@ -1,0 +1,73 @@
+[
+  {
+    "name": "a Twitch badge is called by its title and has its largest picture",
+    "given": {
+      "service": "Twitch",
+      "reply": {
+        "id": "12",
+        "image_url_1x": "https://example.com/1.png",
+        "image_url_2x": "https://example.com/2.png",
+        "image_url_4x": "https://example.com/4.png",
+        "title": "1-Year Subscriber",
+        "description": "Subscribed for a year",
+        "click_action": "subscribe_to_channel",
+        "click_url": null
+      }
+    },
+    "then": {
+      "name": "1-Year Subscriber",
+      "image": "https://example.com/4.png",
+      "color": null,
+      "label": "Twitch badge"
+    }
+  },
+  {
+    "name": "a BTTV badge is called by its description",
+    "given": {
+      "service": "BTTV",
+      "reply": {
+        "id": "FAKE",
+        "name": "rowan",
+        "displayName": "Rowan",
+        "providerId": "1001",
+        "badge": {
+          "type": 1,
+          "description": "BetterTTV Developer",
+          "svg": "https://example.com/developer.svg"
+        }
+      }
+    },
+    "then": {
+      "name": "BetterTTV Developer",
+      "image": "https://example.com/developer.svg",
+      "color": null,
+      "label": "BetterTTV badge"
+    }
+  },
+  {
+    "name": "an FFZ badge has a color behind its largest picture",
+    "given": {
+      "service": "FFZ",
+      "reply": {
+        "id": 2,
+        "name": "bot",
+        "title": "Bot",
+        "slot": 1,
+        "replaces": "moderator",
+        "color": "#595959",
+        "image": "https://example.com/1.png",
+        "urls": {
+          "1": "https://example.com/1.png",
+          "2": "https://example.com/2.png",
+          "4": "https://example.com/4.png"
+        }
+      }
+    },
+    "then": {
+      "name": "Bot",
+      "image": "https://example.com/4.png",
+      "color": "#595959",
+      "label": "FrankerFaceZ badge"
+    }
+  }
+]

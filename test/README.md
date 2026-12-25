@@ -4,7 +4,6 @@
 
 - `cases/`: what the app does, as JSON that any language can read
 - `support/`: fakes and helpers
-- `fixtures/`: bigger sample replies that several tests share
 
 ## Shared cases
 
@@ -35,6 +34,12 @@ runCases('chat/names', (c) {
 });
 ```
 
+Some mistakes only show on a whole screen, and no short `given` can set that up. Those are in `<area>/known-bugs.json`, with `given`, `when` and `then` in plain words, and one Dart test acts each out by name:
+
+```dart
+runWidgetCase('home/known-bugs', 'a failed refresh hides the streams from before', (tester, c) async { ... });
+```
+
 Each case becomes a test with the same name, and a failure starts with the file and the case. The loader refuses an empty file, a repeated name and an unknown field, and `support/cases_test.dart` fails on a file that no test runs.
 
 **From Swift or Kotlin**, read the same files. Decode the list, loop over it, and call your own code with `given` (and each step of `when`):
@@ -51,6 +56,8 @@ Each case becomes a test with the same name, and a failure starts with the file 
 | a function | `runCases` in `cases.dart`, or `runWidgetCases` when a case needs time or the app |
 | a screen, a store or chat | `withApp` in `test_app.dart` |
 | an API client | `fakeHttp()` in `fake_http.dart` |
+| emotes, badges and shared chats | `offer`, `answerEmoteSets` and `answerSharedChat` in `fake_emotes.dart` |
+| an error nobody in the app handles | `crashesFrom` in `uncaught.dart` |
 | one plugin | its own function in `fake_phone.dart`, like `fakeSecureStorage()` |
 | a timer on its own | `fakeAsync` from `fake_async.dart` |
 
@@ -85,6 +92,12 @@ Inside `testWidgets` the clock stands still until you pump it. So `await tester.
 
 With a chat open, use `app.passTime(...)` for anything over a minute. A long `pump` gives the server no chance to answer the app's pings, so the app hangs up.
 
-Two things stay real. `DateTime.now()` ignores the pumped clock, so code that compares it with a timer can't be sped up. `Platform.isIOS` and `Platform.isAndroid` are both false on a computer, so those branches don't run.
+`DateTime.now()` ignores the pumped clock, so the code that compares times takes a clock that a test can pass:
+
+- `app.openChat()` gives chat the pumped clock by itself, or another one as `now`.
+- `VideoStore`, `NativeVideoStore`, `StreamInfoPoller`, `StreamsList`, `Categories` and their stores take `now`. Pass `tester.binding.clock.now`.
+- Anything else still reads the real clock, like the time live on a stream card. Give it a start time counted back from `DateTime.now()`.
+
+`Platform.isIOS` and `Platform.isAndroid` are both false on a computer. The two players take `operatingSystem`, `ios` or `android`. Anywhere else those branches don't run.
 
 A chat line's `tmi-sent-ts` is shown in local time, so compare it with the same moment turned local, never with a fixed "12:00".

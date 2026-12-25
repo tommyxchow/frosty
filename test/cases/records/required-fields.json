@@ -1,0 +1,703 @@
+[
+  {
+    "name": "a user needs every field the app reads",
+    "given": {
+      "record": "user",
+      "reply": {
+        "id": "1001",
+        "login": "rowan",
+        "display_name": "テスト",
+        "profile_image_url": "https://example.com/1001.png"
+      }
+    },
+    "then": {
+      "required": [
+        "id",
+        "login",
+        "display_name",
+        "profile_image_url"
+      ],
+      "optional": []
+    }
+  },
+  {
+    "name": "a blocked user needs every field the app reads",
+    "given": {
+      "record": "blocked user",
+      "reply": {
+        "user_id": "3003",
+        "user_login": "birch",
+        "display_name": "Birch"
+      }
+    },
+    "then": {
+      "required": [
+        "user_id",
+        "user_login",
+        "display_name"
+      ],
+      "optional": []
+    }
+  },
+  {
+    "name": "a stream needs every field the app reads",
+    "given": {
+      "record": "streams",
+      "reply": {
+        "data": [
+          {
+            "user_id": "1001",
+            "user_login": "rowan",
+            "user_name": "Rowan",
+            "game_id": "",
+            "game_name": "",
+            "title": "",
+            "viewer_count": 0,
+            "started_at": "2026-01-01T12:00:00Z",
+            "thumbnail_url": ""
+          }
+        ],
+        "pagination": {}
+      }
+    },
+    "then": {
+      "required": [
+        "data",
+        "data.0.user_id",
+        "data.0.user_login",
+        "data.0.user_name",
+        "data.0.game_id",
+        "data.0.game_name",
+        "data.0.title",
+        "data.0.viewer_count",
+        "data.0.started_at",
+        "data.0.thumbnail_url",
+        "pagination"
+      ],
+      "optional": []
+    }
+  },
+  {
+    "name": "a channel needs every field the app reads",
+    "given": {
+      "record": "channel",
+      "reply": {
+        "broadcaster_id": "1001",
+        "broadcaster_login": "rowan",
+        "broadcaster_name": "Rowan",
+        "broadcaster_language": "",
+        "game_id": "",
+        "game_name": "",
+        "title": ""
+      }
+    },
+    "then": {
+      "required": [
+        "broadcaster_id",
+        "broadcaster_login",
+        "broadcaster_name",
+        "broadcaster_language",
+        "game_id",
+        "game_name",
+        "title"
+      ],
+      "optional": []
+    }
+  },
+  {
+    "name": "a found channel needs every field the app reads",
+    "given": {
+      "record": "found channel",
+      "reply": {
+        "broadcaster_login": "rowan",
+        "display_name": "Rowan",
+        "id": "1001",
+        "is_live": false,
+        "started_at": ""
+      }
+    },
+    "then": {
+      "required": [
+        "broadcaster_login",
+        "display_name",
+        "id",
+        "is_live",
+        "started_at"
+      ],
+      "optional": []
+    }
+  },
+  {
+    "name": "followed channels need every field the app reads",
+    "given": {
+      "record": "followed channels",
+      "reply": {
+        "data": [
+          {
+            "broadcaster_id": "1001",
+            "broadcaster_login": "rowan",
+            "broadcaster_name": "Rowan",
+            "followed_at": "2025-03-02T10:20:30Z"
+          }
+        ],
+        "pagination": {},
+        "total": 1
+      }
+    },
+    "then": {
+      "required": [
+        "data",
+        "data.0.broadcaster_id",
+        "data.0.broadcaster_login",
+        "data.0.broadcaster_name",
+        "data.0.followed_at",
+        "pagination",
+        "total"
+      ],
+      "optional": []
+    }
+  },
+  {
+    "name": "categories need everything but the way to the next page",
+    "given": {
+      "record": "categories",
+      "reply": {
+        "data": [
+          {
+            "box_art_url": "https://example.com/501-{width}x{height}.jpg",
+            "id": "501",
+            "name": "Gardening"
+          }
+        ],
+        "pagination": {}
+      }
+    },
+    "then": {
+      "required": [
+        "data",
+        "data.0.box_art_url",
+        "data.0.id",
+        "data.0.name"
+      ],
+      "optional": [
+        "pagination"
+      ]
+    }
+  },
+  {
+    "name": "a shared chat needs every field the app reads",
+    "given": {
+      "record": "shared chat",
+      "reply": {
+        "session_id": "FAKE-SESSION",
+        "host_broadcaster_id": "2002",
+        "participants": [
+          {
+            "broadcaster_id": "2002"
+          },
+          {
+            "broadcaster_id": "3003"
+          }
+        ],
+        "created_at": "2026-01-01T12:00:00Z",
+        "updated_at": "2026-01-01T13:00:00Z"
+      }
+    },
+    "then": {
+      "required": [
+        "session_id",
+        "host_broadcaster_id",
+        "participants",
+        "participants.0.broadcaster_id",
+        "created_at",
+        "updated_at"
+      ],
+      "optional": []
+    }
+  },
+  {
+    "name": "a Twitch emote needs an id and a name",
+    "given": {
+      "record": "Twitch emote",
+      "reply": {
+        "id": "emotesv2_abc123",
+        "name": "treeWave",
+        "emote_type": "globals",
+        "owner_id": "0"
+      }
+    },
+    "then": {
+      "required": [
+        "id",
+        "name"
+      ],
+      "optional": [
+        "emote_type",
+        "owner_id"
+      ]
+    }
+  },
+  {
+    "name": "a BTTV emote needs an id and a code",
+    "given": {
+      "record": "BTTV emote",
+      "reply": {
+        "id": "abc123",
+        "code": "treeWave"
+      }
+    },
+    "then": {
+      "required": [
+        "id",
+        "code"
+      ],
+      "optional": []
+    }
+  },
+  {
+    "name": "the BTTV emotes of a channel need both lists",
+    "given": {
+      "record": "BTTV channel",
+      "reply": {
+        "channelEmotes": [],
+        "sharedEmotes": []
+      }
+    },
+    "then": {
+      "required": [
+        "channelEmotes",
+        "sharedEmotes"
+      ],
+      "optional": []
+    }
+  },
+  {
+    "name": "an FFZ emote needs its size, its maker and a small picture",
+    "given": {
+      "record": "FFZ emote",
+      "reply": {
+        "name": "treeWave",
+        "height": 28,
+        "width": 34,
+        "owner": {
+          "_id": 7,
+          "name": "birch",
+          "display_name": "Birch"
+        },
+        "urls": {
+          "1": "https://cdn.frankerfacez.com/501/1",
+          "2": "https://cdn.frankerfacez.com/501/2",
+          "4": "https://cdn.frankerfacez.com/501/4"
+        },
+        "animated": {
+          "1": "https://cdn.frankerfacez.com/501-moving/1",
+          "2": "https://cdn.frankerfacez.com/501-moving/2",
+          "4": "https://cdn.frankerfacez.com/501-moving/4"
+        }
+      }
+    },
+    "then": {
+      "required": [
+        "name",
+        "height",
+        "width",
+        "owner",
+        "owner.name",
+        "owner.display_name",
+        "urls",
+        "urls.1",
+        "animated.1"
+      ],
+      "optional": [
+        "urls.2",
+        "urls.4",
+        "animated",
+        "animated.2",
+        "animated.4"
+      ]
+    }
+  },
+  {
+    "name": "a 7TV emote needs everything but its maker",
+    "given": {
+      "record": "7TV emote",
+      "reply": {
+        "id": "FAKE7TV",
+        "name": "treeWave",
+        "flags": 0,
+        "timestamp": 1767268800000,
+        "data": {
+          "id": "FAKE7TV",
+          "name": "treeWave",
+          "flags": 0,
+          "lifecycle": 3,
+          "animated": true,
+          "host": {
+            "url": "//cdn.7tv.app/emote/FAKE7TV",
+            "files": [
+              {
+                "name": "1x.webp",
+                "static_name": "1x_static.webp",
+                "width": 30,
+                "height": 32,
+                "frame_count": 1,
+                "size": 900,
+                "format": "WEBP"
+              }
+            ]
+          },
+          "owner": {
+            "id": "FAKEOWNER",
+            "username": "birch",
+            "display_name": "Birch",
+            "avatar_url": ""
+          }
+        }
+      }
+    },
+    "then": {
+      "required": [
+        "id",
+        "name",
+        "data",
+        "data.id",
+        "data.name",
+        "data.flags",
+        "data.owner.username",
+        "data.owner.display_name",
+        "data.host",
+        "data.host.url",
+        "data.host.files",
+        "data.host.files.0.name",
+        "data.host.files.0.width",
+        "data.host.files.0.height",
+        "data.host.files.0.format"
+      ],
+      "optional": [
+        "flags",
+        "data.owner"
+      ]
+    }
+  },
+  {
+    "name": "a Twitch badge needs all its pictures and texts",
+    "given": {
+      "record": "Twitch badge",
+      "reply": {
+        "id": "12",
+        "image_url_1x": "https://example.com/1.png",
+        "image_url_2x": "https://example.com/2.png",
+        "image_url_4x": "https://example.com/4.png",
+        "title": "1-Year Subscriber",
+        "description": "Subscribed for a year",
+        "click_action": "subscribe_to_channel",
+        "click_url": null
+      }
+    },
+    "then": {
+      "required": [
+        "id",
+        "image_url_1x",
+        "image_url_2x",
+        "image_url_4x",
+        "title",
+        "description"
+      ],
+      "optional": [
+        "click_action",
+        "click_url"
+      ]
+    }
+  },
+  {
+    "name": "a BTTV badge needs its owner, text and picture",
+    "given": {
+      "record": "BTTV badge",
+      "reply": {
+        "id": "FAKE",
+        "name": "rowan",
+        "displayName": "Rowan",
+        "providerId": "1001",
+        "badge": {
+          "type": 1,
+          "description": "BetterTTV Developer",
+          "svg": "https://example.com/developer.svg"
+        }
+      }
+    },
+    "then": {
+      "required": [
+        "providerId",
+        "badge",
+        "badge.description",
+        "badge.svg"
+      ],
+      "optional": [
+        "id",
+        "name"
+      ]
+    }
+  },
+  {
+    "name": "an FFZ badge needs a color and all its pictures",
+    "given": {
+      "record": "FFZ badge",
+      "reply": {
+        "id": 2,
+        "name": "bot",
+        "title": "Bot",
+        "slot": 1,
+        "replaces": "moderator",
+        "color": "#595959",
+        "image": "https://example.com/1.png",
+        "urls": {
+          "1": "https://example.com/1.png",
+          "2": "https://example.com/2.png",
+          "4": "https://example.com/4.png"
+        }
+      }
+    },
+    "then": {
+      "required": [
+        "id",
+        "title",
+        "color",
+        "urls",
+        "urls.1",
+        "urls.2",
+        "urls.4"
+      ],
+      "optional": [
+        "name",
+        "slot",
+        "replaces"
+      ]
+    }
+  },
+  {
+    "name": "an FFZ room needs its emote set and may have badges",
+    "given": {
+      "record": "FFZ room",
+      "reply": {
+        "_id": 2002,
+        "twitch_id": 2002,
+        "id": "mapletree",
+        "is_group": false,
+        "display_name": "MapleTree",
+        "set": 9,
+        "moderator_badge": "https://example.com/mod-1.png",
+        "vip_badge": {
+          "1": "https://example.com/vip-1.png",
+          "2": "https://example.com/vip-2.png",
+          "4": "https://example.com/vip-4.png"
+        },
+        "mod_urls": {
+          "1": "https://cdn.frankerfacez.com/mod/1",
+          "2": "https://cdn.frankerfacez.com/mod/2",
+          "4": "https://cdn.frankerfacez.com/mod/4"
+        },
+        "user_badges": {},
+        "css": null
+      }
+    },
+    "then": {
+      "required": [
+        "set",
+        "vip_badge.1",
+        "mod_urls.1"
+      ],
+      "optional": [
+        "vip_badge",
+        "vip_badge.2",
+        "vip_badge.4",
+        "mod_urls",
+        "mod_urls.2",
+        "mod_urls.4"
+      ]
+    }
+  },
+  {
+    "name": "a 7TV change needs to say who made it",
+    "given": {
+      "record": "7TV event",
+      "reply": {
+        "op": 0,
+        "t": 1767268800000,
+        "s": 3,
+        "d": {
+          "type": "emote_set.update",
+          "body": {
+            "id": "FAKESET",
+            "kind": 3,
+            "actor": {
+              "id": "FAKEACTOR",
+              "username": "willow",
+              "display_name": "Willow"
+            },
+            "pushed": [
+              {
+                "key": "emotes",
+                "index": 0,
+                "type": "object",
+                "old_value": null,
+                "value": {
+                  "id": "FAKE7TV",
+                  "name": "treeWave",
+                  "flags": 0,
+                  "timestamp": 1767268800000,
+                  "data": {
+                    "id": "FAKE7TV",
+                    "name": "treeWave",
+                    "flags": 0,
+                    "lifecycle": 3,
+                    "animated": true,
+                    "host": {
+                      "url": "//cdn.7tv.app/emote/FAKE7TV",
+                      "files": [
+                        {
+                          "name": "1x.avif",
+                          "static_name": "1x_static.avif",
+                          "width": 30,
+                          "height": 32,
+                          "frame_count": 1,
+                          "size": 900,
+                          "format": "AVIF"
+                        },
+                        {
+                          "name": "1x.webp",
+                          "static_name": "1x_static.webp",
+                          "width": 30,
+                          "height": 32,
+                          "frame_count": 1,
+                          "size": 900,
+                          "format": "WEBP"
+                        },
+                        {
+                          "name": "2x.avif",
+                          "static_name": "2x_static.avif",
+                          "width": 60,
+                          "height": 64,
+                          "frame_count": 1,
+                          "size": 900,
+                          "format": "AVIF"
+                        },
+                        {
+                          "name": "2x.webp",
+                          "static_name": "2x_static.webp",
+                          "width": 60,
+                          "height": 64,
+                          "frame_count": 1,
+                          "size": 900,
+                          "format": "WEBP"
+                        },
+                        {
+                          "name": "4x.webp",
+                          "static_name": "4x_static.webp",
+                          "width": 120,
+                          "height": 128,
+                          "frame_count": 1,
+                          "size": 900,
+                          "format": "WEBP"
+                        },
+                        {
+                          "name": "4x.avif",
+                          "static_name": "4x_static.avif",
+                          "width": 120,
+                          "height": 128,
+                          "frame_count": 1,
+                          "size": 900,
+                          "format": "AVIF"
+                        }
+                      ]
+                    },
+                    "owner": {
+                      "id": "FAKEOWNER",
+                      "username": "birch",
+                      "display_name": "Birch",
+                      "avatar_url": ""
+                    }
+                  }
+                }
+              }
+            ],
+            "pulled": []
+          }
+        }
+      }
+    },
+    "then": {
+      "required": [
+        "op",
+        "d",
+        "d.body.actor",
+        "d.body.actor.username",
+        "d.body.actor.display_name"
+      ],
+      "optional": [
+        "t",
+        "d.type",
+        "d.body",
+        "d.body.pushed",
+        "d.body.pushed.0.value",
+        "d.body.pulled"
+      ]
+    }
+  },
+  {
+    "name": "a recent emote needs its name, picture, kind and whether it goes on top",
+    "given": {
+      "record": "saved emote",
+      "reply": {
+        "name": "treeWave",
+        "realName": "TreeWaveHD",
+        "width": 30,
+        "height": 32,
+        "zeroWidth": true,
+        "url": "https://example.com/treeWave.webp",
+        "type": "sevenTVChannel",
+        "ownerDisplayName": "Birch",
+        "ownerUsername": "birch",
+        "ownerId": "3003"
+      }
+    },
+    "then": {
+      "required": [
+        "name",
+        "zeroWidth",
+        "url",
+        "type"
+      ],
+      "optional": [
+        "realName",
+        "width",
+        "height",
+        "ownerDisplayName",
+        "ownerUsername",
+        "ownerId"
+      ]
+    }
+  },
+  {
+    "name": "a stream token needs a value and a signature",
+    "given": {
+      "record": "stream token",
+      "reply": {
+        "data": {
+          "streamPlaybackAccessToken": {
+            "value": "{}",
+            "signature": "FAKE-SIGNATURE"
+          }
+        }
+      }
+    },
+    "then": {
+      "required": [
+        "data",
+        "data.streamPlaybackAccessToken",
+        "data.streamPlaybackAccessToken.value",
+        "data.streamPlaybackAccessToken.signature"
+      ],
+      "optional": []
+    }
+  }
+]

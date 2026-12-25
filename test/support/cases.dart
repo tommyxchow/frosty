@@ -55,6 +55,20 @@ void runWidgetCases(
   });
 }
 
+/// Runs the one case called [name] in `test/cases/[path].json`, for a story the
+/// file tells in words and only [body] can act out.
+void runWidgetCase(
+  String path,
+  String name,
+  Future<void> Function(WidgetTester tester, Case c) body,
+) {
+  final c = loadCases(path).singleWhere(
+    (c) => c.name == name,
+    orElse: () => throw ArgumentError('$path has no case "$name"'),
+  );
+  testWidgets(name, (tester) => naming(c, () => body(tester, c)));
+}
+
 /// Reads and checks `test/cases/[path].json`.
 List<Case> loadCases(String path) {
   final file = 'test/cases/$path.json';

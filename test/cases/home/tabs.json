@@ -1,0 +1,139 @@
+[
+  {
+    "name": "signed out, the app opens on Top and has no Following tab",
+    "given": {
+      "signedIn": false
+    },
+    "then": {
+      "title": "Top",
+      "tabs": [
+        "Top",
+        "Search"
+      ],
+      "vibrations": 0
+    }
+  },
+  {
+    "name": "signed in, the app opens on Following",
+    "given": {
+      "signedIn": true
+    },
+    "then": {
+      "title": "Following",
+      "tabs": [
+        "Following",
+        "Top",
+        "Search"
+      ],
+      "vibrations": 0
+    }
+  },
+  {
+    "name": "tapping another tab opens it with a small vibration",
+    "given": {
+      "signedIn": true
+    },
+    "when": [
+      {
+        "taps": "Search"
+      }
+    ],
+    "then": {
+      "title": "Search",
+      "tabs": [
+        "Following",
+        "Top",
+        "Search"
+      ],
+      "vibrations": 1
+    }
+  },
+  {
+    "name": "tapping the open tab again doesn't vibrate",
+    "given": {
+      "signedIn": true
+    },
+    "when": [
+      {
+        "taps": "Top"
+      },
+      {
+        "taps": "Top"
+      }
+    ],
+    "then": {
+      "title": "Top",
+      "tabs": [
+        "Following",
+        "Top",
+        "Search"
+      ],
+      "vibrations": 1
+    }
+  },
+  {
+    "name": "signed out, the second tab is Search",
+    "given": {
+      "signedIn": false
+    },
+    "when": [
+      {
+        "taps": "Search"
+      }
+    ],
+    "then": {
+      "title": "Search",
+      "tabs": [
+        "Top",
+        "Search"
+      ],
+      "vibrations": 1
+    }
+  },
+  {
+    "name": "signing in opens Following, whatever was open",
+    "given": {
+      "signedIn": false
+    },
+    "when": [
+      {
+        "taps": "Search"
+      },
+      {
+        "signs": "in"
+      }
+    ],
+    "then": {
+      "title": "Following",
+      "tabs": [
+        "Following",
+        "Top",
+        "Search"
+      ],
+      "vibrations": 1
+    }
+  },
+  {
+    "name": "signing out opens Top, whatever was open",
+    "given": {
+      "signedIn": true
+    },
+    "when": [
+      {
+        "taps": "Search"
+      },
+      {
+        "signs": "out"
+      }
+    ],
+    "then": {
+      "title": "Top",
+      "tabs": [
+        "Top",
+        "Search"
+      ],
+      "vibrations": 1
+    },
+    "note": "There is one tab less, so the last one would no longer exist."
+  }
+]

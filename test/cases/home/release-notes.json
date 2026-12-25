@@ -1,0 +1,72 @@
+[
+  {
+    "name": "a first start shows the release notes",
+    "given": {
+      "version": "5.2.0",
+      "lastSeen": null
+    },
+    "then": {
+      "opensByItself": true
+    }
+  },
+  {
+    "name": "a new minor version shows them",
+    "given": {
+      "version": "5.2.0",
+      "lastSeen": "5.1.4"
+    },
+    "then": {
+      "opensByItself": true
+    }
+  },
+  {
+    "name": "a new major version shows them",
+    "given": {
+      "version": "6.0.0",
+      "lastSeen": "5.0.0"
+    },
+    "then": {
+      "opensByItself": true
+    }
+  },
+  {
+    "name": "a fix release doesn't show them",
+    "given": {
+      "version": "5.2.1",
+      "lastSeen": "5.2.0"
+    },
+    "then": {
+      "opensByItself": false
+    }
+  },
+  {
+    "name": "the same version doesn't show them again",
+    "given": {
+      "version": "5.2.0",
+      "lastSeen": "5.2.0"
+    },
+    "then": {
+      "opensByItself": false
+    }
+  },
+  {
+    "name": "version 5.10 is not 5.1",
+    "given": {
+      "version": "5.10.0",
+      "lastSeen": "5.1.0"
+    },
+    "then": {
+      "opensByItself": true
+    }
+  },
+  {
+    "name": "going back to an older version shows them",
+    "given": {
+      "version": "5.1.0",
+      "lastSeen": "5.2.0"
+    },
+    "then": {
+      "opensByItself": true
+    }
+  }
+]

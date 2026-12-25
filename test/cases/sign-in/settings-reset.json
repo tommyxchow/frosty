@@ -1,0 +1,181 @@
+[
+  {
+    "name": "resetting general settings touches nothing else",
+    "given": "every setting changed, as in settings-reading",
+    "when": [
+      {
+        "reset": "general"
+      }
+    ],
+    "then": {
+      "backToDefault": [
+        "themeType",
+        "accentColor",
+        "showThumbnails",
+        "largeStreamCard",
+        "launchUrlExternal"
+      ]
+    }
+  },
+  {
+    "name": "resetting video settings touches nothing else",
+    "given": "every setting changed, as in settings-reading",
+    "when": [
+      {
+        "reset": "video"
+      }
+    ],
+    "then": {
+      "backToDefault": [
+        "showVideo",
+        "defaultToHighestQuality",
+        "useTextureRendering",
+        "useNativePlayer",
+        "showOverlay",
+        "toggleableOverlay",
+        "showLatency"
+      ]
+    }
+  },
+  {
+    "name": "resetting chat settings also clears muted words and the extra chat tabs",
+    "given": "every setting changed, as in settings-reading",
+    "when": [
+      {
+        "reset": "chat"
+      }
+    ],
+    "then": {
+      "backToDefault": [
+        "badgeScale",
+        "emoteScale",
+        "messageScale",
+        "messageSpacing",
+        "fontSize",
+        "showDeletedMessages",
+        "showChatMessageDividers",
+        "timestampType",
+        "showHistoricalTimestamps",
+        "focusCurrentChannel",
+        "highlightFirstTimeChatter",
+        "showUserNotices",
+        "showTwitchEmotes",
+        "showTwitchBadges",
+        "show7TVEmotes",
+        "showBTTVEmotes",
+        "showBTTVBadges",
+        "showFFZEmotes",
+        "showFFZBadges",
+        "emoteMenuButtonOnLeft",
+        "persistChatTabs",
+        "secondaryTabs",
+        "landscapeChatLeftSide",
+        "landscapeForceVerticalChat",
+        "landscapeCutout",
+        "chatWidth",
+        "fullScreenChatOverlayOpacity",
+        "keepScreenAwake",
+        "autocomplete",
+        "showRecentMessages",
+        "autoSyncChatDelay",
+        "chatDelay",
+        "mutedWords",
+        "matchWholeWord"
+      ]
+    }
+  },
+  {
+    "name": "resetting other settings turns crash reports and analytics back on",
+    "given": "every setting changed, as in settings-reading",
+    "when": [
+      {
+        "reset": "other"
+      }
+    ],
+    "then": {
+      "backToDefault": [
+        "shareCrashLogsAndAnalytics"
+      ]
+    }
+  },
+  {
+    "name": "resetting the remembered layout also unpins every channel",
+    "given": "every setting changed, as in settings-reading",
+    "when": [
+      {
+        "reset": "remembered layout"
+      }
+    ],
+    "then": {
+      "backToDefault": [
+        "fullScreen",
+        "fullScreenChatOverlay",
+        "pinnedChannelIds"
+      ]
+    }
+  },
+  {
+    "name": "resetting everything leaves no changed setting",
+    "given": "every setting changed, as in settings-reading",
+    "when": [
+      {
+        "reset": "everything"
+      }
+    ],
+    "then": {
+      "backToDefault": [
+        "themeType",
+        "accentColor",
+        "showThumbnails",
+        "largeStreamCard",
+        "launchUrlExternal",
+        "showVideo",
+        "defaultToHighestQuality",
+        "useTextureRendering",
+        "useNativePlayer",
+        "showOverlay",
+        "toggleableOverlay",
+        "showLatency",
+        "badgeScale",
+        "emoteScale",
+        "messageScale",
+        "messageSpacing",
+        "fontSize",
+        "showDeletedMessages",
+        "showChatMessageDividers",
+        "timestampType",
+        "showHistoricalTimestamps",
+        "focusCurrentChannel",
+        "highlightFirstTimeChatter",
+        "showUserNotices",
+        "showTwitchEmotes",
+        "showTwitchBadges",
+        "show7TVEmotes",
+        "showBTTVEmotes",
+        "showBTTVBadges",
+        "showFFZEmotes",
+        "showFFZBadges",
+        "emoteMenuButtonOnLeft",
+        "persistChatTabs",
+        "secondaryTabs",
+        "landscapeChatLeftSide",
+        "landscapeForceVerticalChat",
+        "landscapeCutout",
+        "chatWidth",
+        "fullScreenChatOverlayOpacity",
+        "keepScreenAwake",
+        "autocomplete",
+        "showRecentMessages",
+        "autoSyncChatDelay",
+        "chatDelay",
+        "mutedWords",
+        "matchWholeWord",
+        "shareCrashLogsAndAnalytics",
+        "fullScreen",
+        "fullScreenChatOverlay",
+        "pinnedChannelIds"
+      ]
+    },
+    "note": "That the save was moved to the native player stays noted, so a later choice of the web player is kept."
+  }
+]

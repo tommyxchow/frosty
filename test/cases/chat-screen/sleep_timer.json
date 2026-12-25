@@ -1,0 +1,123 @@
+[
+  {
+    "name": "a timer that was just set shows hours and minutes",
+    "given": {
+      "minutes": 120
+    },
+    "when": [
+      {
+        "after": 0
+      }
+    ],
+    "then": {
+      "shown": "2h 0m",
+      "leaves": false
+    },
+    "note": "\"after\" is in seconds. The chat menu shows this in place of \"Sleep timer\". With \"leaves\" the app has gone back to its first page."
+  },
+  {
+    "name": "one second into two hours",
+    "given": {
+      "minutes": 120
+    },
+    "when": [
+      {
+        "after": 1
+      }
+    ],
+    "then": {
+      "shown": "1h 59m",
+      "leaves": false
+    }
+  },
+  {
+    "name": "one hour left",
+    "given": {
+      "minutes": 120
+    },
+    "when": [
+      {
+        "after": 3600
+      }
+    ],
+    "then": {
+      "shown": "1h 0m",
+      "leaves": false
+    }
+  },
+  {
+    "name": "under an hour it shows minutes and seconds",
+    "given": {
+      "minutes": 60
+    },
+    "when": [
+      {
+        "after": 1
+      }
+    ],
+    "then": {
+      "shown": "59m 59s",
+      "leaves": false
+    }
+  },
+  {
+    "name": "one minute left",
+    "given": {
+      "minutes": 5
+    },
+    "when": [
+      {
+        "after": 240
+      }
+    ],
+    "then": {
+      "shown": "1m 0s",
+      "leaves": false
+    }
+  },
+  {
+    "name": "under a minute it shows seconds",
+    "given": {
+      "minutes": 5
+    },
+    "when": [
+      {
+        "after": 241
+      }
+    ],
+    "then": {
+      "shown": "59s",
+      "leaves": false
+    }
+  },
+  {
+    "name": "the last second",
+    "given": {
+      "minutes": 5
+    },
+    "when": [
+      {
+        "after": 299
+      }
+    ],
+    "then": {
+      "shown": "1s",
+      "leaves": false
+    }
+  },
+  {
+    "name": "at zero the app goes back to its first page",
+    "given": {
+      "minutes": 5
+    },
+    "when": [
+      {
+        "after": 300
+      }
+    ],
+    "then": {
+      "shown": null,
+      "leaves": true
+    }
+  }
+]

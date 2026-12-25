@@ -1,0 +1,76 @@
+[
+  {
+    "name": "a short slow drag down springs back",
+    "given": { "screenHeight": 1000, "dragged": 100, "speed": 0 },
+    "then": { "closes": false },
+    "note": "\"dragged\" is how far the photo is from its start when let go, in points, with down as positive. \"speed\" is how fast the finger moves then, in points a second."
+  },
+  {
+    "name": "a drag of exactly a fifth of the screen springs back",
+    "given": { "screenHeight": 1000, "dragged": 200, "speed": 0 },
+    "then": { "closes": false }
+  },
+  {
+    "name": "a drag down of just over a fifth of the screen closes the photo",
+    "given": { "screenHeight": 1000, "dragged": 201, "speed": 0 },
+    "then": { "closes": true, "leaves": "down" }
+  },
+  {
+    "name": "a drag up of exactly a fifth of the screen springs back",
+    "given": { "screenHeight": 1000, "dragged": -200, "speed": 0 },
+    "then": { "closes": false }
+  },
+  {
+    "name": "a drag up of just over a fifth of the screen closes the photo",
+    "given": { "screenHeight": 1000, "dragged": -201, "speed": 0 },
+    "then": { "closes": true, "leaves": "up" }
+  },
+  {
+    "name": "on a shorter screen, a shorter drag is already a fifth of it",
+    "given": { "screenHeight": 500, "dragged": 101, "speed": 0 },
+    "then": { "closes": true, "leaves": "down" }
+  },
+  {
+    "name": "a short drag that isn't fast enough springs back",
+    "given": { "screenHeight": 1000, "dragged": 100, "speed": 690 },
+    "then": { "closes": false }
+  },
+  {
+    "name": "a short fast flick down closes the photo",
+    "given": { "screenHeight": 1000, "dragged": 100, "speed": 710 },
+    "then": { "closes": true, "leaves": "down" }
+  },
+  {
+    "name": "a short fast flick up closes the photo",
+    "given": { "screenHeight": 1000, "dragged": -100, "speed": -710 },
+    "then": { "closes": true, "leaves": "up" }
+  },
+  {
+    "name": "a photo dragged down and flicked back up to where it started leaves upward",
+    "given": { "screenHeight": 1000, "dragged": 5, "speed": -900 },
+    "then": { "closes": true, "leaves": "up" },
+    "note": "Within 10 points of the start, the flick decides the direction instead of the drag."
+  },
+  {
+    "name": "a photo dragged up and flicked back down to where it started leaves downward",
+    "given": { "screenHeight": 1000, "dragged": -5, "speed": 900 },
+    "then": { "closes": true, "leaves": "down" }
+  },
+  {
+    "name": "a photo 9 points below its start leaves upward when flicked up",
+    "given": { "screenHeight": 1000, "dragged": 9, "speed": -900 },
+    "then": { "closes": true, "leaves": "up" }
+  },
+  {
+    "name": "a photo 10 points below its start leaves downward when flicked up",
+    "given": { "screenHeight": 1000, "dragged": 10, "speed": -900 },
+    "then": { "closes": true, "leaves": "down" },
+    "bug": "The photo turns around and leaves against the finger. It should leave upward, the way it was flicked."
+  },
+  {
+    "name": "a photo still below its start when flicked up leaves downward",
+    "given": { "screenHeight": 1000, "dragged": 50, "speed": -900 },
+    "then": { "closes": true, "leaves": "down" },
+    "bug": "The photo turns around and leaves against the finger. It should leave upward, the way it was flicked."
+  }
+]

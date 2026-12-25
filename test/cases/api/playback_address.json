@@ -1,0 +1,64 @@
+[
+  {
+    "name": "a stream plays from an address made of the channel, the token and the signature",
+    "given": {
+      "login": "mapletree",
+      "token": "{\"channel\":\"mapletree\",\"hide_ads\":false}",
+      "signature": "FAKE-SIGNATURE"
+    },
+    "then": {
+      "url": "https://usher.ttvnw.net/api/v2/channel/hls/mapletree.m3u8",
+      "query": {
+        "sig": "FAKE-SIGNATURE",
+        "token": "{\"channel\":\"mapletree\",\"hide_ads\":false}",
+        "allow_source": "true",
+        "allow_audio_only": "true",
+        "fast_bread": "true",
+        "supported_codecs": "av1,h265,h264",
+        "reassignments_supported": "true",
+        "platform": "web",
+        "player_backend": "mediaplayer",
+        "play_session_id": "{32 random hex digits}",
+        "playlist_include_framerate": "true",
+        "p": "{a random number below 999999}"
+      },
+      "playerHeaders": {
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36",
+        "Referer": "https://player.twitch.tv",
+        "Origin": "https://player.twitch.tv"
+      }
+    },
+    "note": "fast_bread asks for low latency, and the codecs let Twitch send better video. The headers are for the video player, which loads the address itself."
+  },
+  {
+    "name": "a token full of symbols arrives as Twitch gave it",
+    "given": {
+      "login": "tree_2002",
+      "token": "{\"a\":\"b&c=d+e 100%\",\"name\":\"テスト\"}",
+      "signature": "0123abcdef"
+    },
+    "then": {
+      "url": "https://usher.ttvnw.net/api/v2/channel/hls/tree_2002.m3u8",
+      "query": {
+        "sig": "0123abcdef",
+        "token": "{\"a\":\"b&c=d+e 100%\",\"name\":\"テスト\"}",
+        "allow_source": "true",
+        "allow_audio_only": "true",
+        "fast_bread": "true",
+        "supported_codecs": "av1,h265,h264",
+        "reassignments_supported": "true",
+        "platform": "web",
+        "player_backend": "mediaplayer",
+        "play_session_id": "{32 random hex digits}",
+        "playlist_include_framerate": "true",
+        "p": "{a random number below 999999}"
+      },
+      "playerHeaders": {
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36",
+        "Referer": "https://player.twitch.tv",
+        "Origin": "https://player.twitch.tv"
+      }
+    },
+    "note": "It is signed, so one changed letter makes Twitch refuse it."
+  }
+]

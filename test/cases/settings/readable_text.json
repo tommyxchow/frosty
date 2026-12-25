@@ -1,0 +1,70 @@
+[
+  {
+    "name": "setting names are readable on the light theme",
+    "given": { "page": "Settings", "text": "General", "dark": false },
+    "then": { "readable": true },
+    "note": "Readable means a contrast of at least 4.5 to 1 with each of these accent colors: #9146ff, black, white, #ffff00 and #000080."
+  },
+  {
+    "name": "setting names are readable on the dark theme",
+    "given": { "page": "Settings", "text": "General", "dark": true },
+    "then": { "readable": true }
+  },
+  {
+    "name": "setting descriptions are readable on the light theme",
+    "given": { "page": "Settings", "text": "Log in to chat, view followed streams, and more.", "dark": false },
+    "then": { "readable": false },
+    "bug": "They are too faint, at 3.9 to 1. They should reach 4.5 to 1."
+  },
+  {
+    "name": "setting descriptions are readable on the dark theme",
+    "given": { "page": "Settings", "text": "Log in to chat, view followed streams, and more.", "dark": true },
+    "then": { "readable": true }
+  },
+  {
+    "name": "section titles are readable on the light theme",
+    "given": { "page": "Settings", "text": "CUSTOMIZE", "dark": false },
+    "then": { "readable": false },
+    "bug": "They are too faint for such small letters, at 3.1 to 1. They should reach 4.5 to 1."
+  },
+  {
+    "name": "section titles are readable on the dark theme",
+    "given": { "page": "Settings", "text": "CUSTOMIZE", "dark": true },
+    "then": { "readable": true }
+  },
+  {
+    "name": "links are readable on the light theme",
+    "given": { "page": "Chat", "text": "https://recent-messages.robotty.de/", "dark": false },
+    "then": { "readable": true },
+    "note": "Links take the accent color, which is darkened or lightened until it can be read."
+  },
+  {
+    "name": "links are readable on the dark theme",
+    "given": { "page": "Chat", "text": "https://recent-messages.robotty.de/", "dark": true },
+    "then": { "readable": true }
+  },
+  {
+    "name": "the name of the maker is readable on the light theme",
+    "given": { "page": "Settings", "text": "Tommy Chow", "dark": false },
+    "then": { "readable": false },
+    "bug": "It is too faint, at 2.5 to 1. It should reach 4.5 to 1."
+  },
+  {
+    "name": "the version is readable on the light theme",
+    "given": { "page": "Settings", "text": "v5.2.0 (70)", "dark": false },
+    "then": { "readable": false },
+    "bug": "It is too faint, at 2.5 to 1. It should reach 4.5 to 1."
+  },
+  {
+    "name": "the name of the maker is readable on the dark theme",
+    "given": { "page": "Settings", "text": "Tommy Chow", "dark": true },
+    "then": { "readable": false },
+    "bug": "It is too faint, at 3.5 to 1. It should reach 4.5 to 1."
+  },
+  {
+    "name": "the version is readable on the dark theme",
+    "given": { "page": "Settings", "text": "v5.2.0 (70)", "dark": true },
+    "then": { "readable": false },
+    "bug": "It is too faint, at 3.5 to 1. It should reach 4.5 to 1."
+  }
+]

@@ -1,0 +1,223 @@
+[
+  {
+    "name": "cadet blue is darkened just enough to read on a light page",
+    "given": {
+      "color": "#5F9EA0",
+      "page": "light"
+    },
+    "then": {
+      "shown": "#4A7A7C"
+    },
+    "note": "The goal is a contrast of at least 4.5 to 1 against the page, which is #F8F8F8 when light and #000000 when dark. Another app may round a color one step differently, as long as it reaches that."
+  },
+  {
+    "name": "chocolate is darkened just enough to read on a light page",
+    "given": {
+      "color": "#D2691E",
+      "page": "light"
+    },
+    "then": {
+      "shown": "#B35A1A"
+    }
+  },
+  {
+    "name": "coral is darkened just enough to read on a light page",
+    "given": {
+      "color": "#FF7F50",
+      "page": "light"
+    },
+    "then": {
+      "shown": "#D43901"
+    }
+  },
+  {
+    "name": "golden rod is darkened just enough to read on a light page",
+    "given": {
+      "color": "#DAA520",
+      "page": "light"
+    },
+    "then": {
+      "shown": "#906D17"
+    }
+  },
+  {
+    "name": "hot pink is darkened just enough to read on a light page",
+    "given": {
+      "color": "#FF69B4",
+      "page": "light"
+    },
+    "then": {
+      "shown": "#DF0070"
+    }
+  },
+  {
+    "name": "red is darkened just enough to read on a light page",
+    "given": {
+      "color": "#FF0000",
+      "page": "light"
+    },
+    "then": {
+      "shown": "#E60000"
+    }
+  },
+  {
+    "name": "spring green is darkened just enough to read on a light page",
+    "given": {
+      "color": "#00FF7F",
+      "page": "light"
+    },
+    "then": {
+      "shown": "#048444"
+    }
+  },
+  {
+    "name": "yellow green is darkened just enough to read on a light page",
+    "given": {
+      "color": "#9ACD32",
+      "page": "light"
+    },
+    "then": {
+      "shown": "#5E7C21"
+    }
+  },
+  {
+    "name": "blue is lightened just enough to read on a dark page",
+    "given": {
+      "color": "#0000FF",
+      "page": "dark"
+    },
+    "then": {
+      "shown": "#5F5FFC"
+    }
+  },
+  {
+    "name": "blue violet is lightened just enough to read on a dark page",
+    "given": {
+      "color": "#8A2BE2",
+      "page": "dark"
+    },
+    "then": {
+      "shown": "#9B4AE5"
+    }
+  },
+  {
+    "name": "firebrick is lightened just enough to read on a dark page",
+    "given": {
+      "color": "#B22222",
+      "page": "dark"
+    },
+    "then": {
+      "shown": "#D83636"
+    }
+  },
+  {
+    "name": "green is lightened just enough to read on a dark page",
+    "given": {
+      "color": "#008000",
+      "page": "dark"
+    },
+    "then": {
+      "shown": "#048804"
+    }
+  },
+  {
+    "name": "blue is left alone on a light page",
+    "given": {
+      "color": "#0000FF",
+      "page": "light"
+    },
+    "then": {
+      "shown": "#0000FF"
+    }
+  },
+  {
+    "name": "red is left alone on a dark page",
+    "given": {
+      "color": "#FF0000",
+      "page": "dark"
+    },
+    "then": {
+      "shown": "#FF0000"
+    }
+  },
+  {
+    "name": "white turns gray on a light page",
+    "given": {
+      "color": "#FFFFFF",
+      "page": "light"
+    },
+    "then": {
+      "shown": "#727272"
+    }
+  },
+  {
+    "name": "black turns gray on a dark page",
+    "given": {
+      "color": "#000000",
+      "page": "dark"
+    },
+    "then": {
+      "shown": "#757575"
+    }
+  },
+  {
+    "name": "white is left alone on a dark page",
+    "given": {
+      "color": "#FFFFFF",
+      "page": "dark"
+    },
+    "then": {
+      "shown": "#FFFFFF"
+    }
+  },
+  {
+    "name": "black is left alone on a light page",
+    "given": {
+      "color": "#000000",
+      "page": "light"
+    },
+    "then": {
+      "shown": "#000000"
+    }
+  },
+  {
+    "name": "the lightest gray that still reads on a light page is left alone",
+    "given": {
+      "color": "#727272",
+      "page": "light"
+    },
+    "then": {
+      "shown": "#727272"
+    }
+  },
+  {
+    "name": "one step lighter than that is darkened",
+    "given": {
+      "color": "#737373",
+      "page": "light"
+    },
+    "then": {
+      "shown": "#727272"
+    }
+  },
+  {
+    "name": "the darkest gray that still reads on a dark page is left alone",
+    "given": {
+      "color": "#757575",
+      "page": "dark"
+    },
+    "then": {
+      "shown": "#757575"
+    }
+  },
+  {
+    "name": "one step darker than that is lightened",
+    "given": {
+      "color": "#747474",
+      "page": "dark"
+    },
+    "then": {
+      "shown": "#757575"
+    }
+  }
+]
