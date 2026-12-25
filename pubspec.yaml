@@ -46,7 +46,7 @@ dependencies:
     # it was never established. v10 rewrote the Android ciphers, and v11 drops
     # the legacy ones entirely, so a 9 -> 11 jump would also strand existing
     # tokens. Move to v10 on its own, with low-end Android testing.
-    flutter_secure_storage: ^9.2.2
+    flutter_secure_storage: ^11.2.0
     intl: ^0.20.1
     cached_network_image: ^4.1.2
     webview_flutter: ^4.2.0
@@ -59,11 +59,11 @@ dependencies:
     # Held at v9/v12: the v10/v13 majors are just a win32 6.0.0 bump (Windows
     # only), which conflicts with flutter_secure_storage v9's win32 ^5. The same
     # clash keeps wakelock_plus on 1.5 below.
-    package_info_plus: ^9.0.0
+    package_info_plus: ^10.2.2
     collection: ^1.16.0
     flutter_cache_manager: ^3.3.0
-    device_info_plus: ^12.3.0
-    wakelock_plus: ^1.1.2
+    device_info_plus: ^13.3.0
+    wakelock_plus: ^1.8.2
     simple_icons: ^16.23.0
     simple_pip_mode:
         git:
