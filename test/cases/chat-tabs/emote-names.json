@@ -1,0 +1,111 @@
+[
+  {
+    "name": "a 7TV emote for every channel beats a Twitch emote for every channel of the same name",
+    "given": {
+      "offered": { "twitch global": ["treeWave"], "7tv global": ["treeWave"] }
+    },
+    "then": { "treeWave": "7tv global" },
+    "note": "These eight cases, each one step up, are the whole order. Says which list the emote shown for that word came from."
+  },
+  {
+    "name": "a BetterTTV emote for every channel beats a 7TV emote for every channel of the same name",
+    "given": {
+      "offered": { "7tv global": ["treeWave"], "bttv global": ["treeWave"] }
+    },
+    "then": { "treeWave": "bttv global" }
+  },
+  {
+    "name": "a FrankerFaceZ emote for every channel beats a BetterTTV emote for every channel of the same name",
+    "given": {
+      "offered": { "bttv global": ["treeWave"], "ffz global": ["treeWave"] }
+    },
+    "then": { "treeWave": "ffz global" }
+  },
+  {
+    "name": "the channel's Twitch emote beats a FrankerFaceZ emote for every channel of the same name",
+    "given": {
+      "offered": { "ffz global": ["treeWave"], "twitch channel": ["treeWave"] }
+    },
+    "then": { "treeWave": "twitch channel" }
+  },
+  {
+    "name": "the channel's 7TV emote beats the channel's Twitch emote of the same name",
+    "given": {
+      "offered": {
+        "twitch channel": ["treeWave"],
+        "7tv channel": ["treeWave"]
+      }
+    },
+    "then": { "treeWave": "7tv channel" }
+  },
+  {
+    "name": "the channel's own BetterTTV emote beats the channel's 7TV emote of the same name",
+    "given": {
+      "offered": { "7tv channel": ["treeWave"], "bttv channel": ["treeWave"] }
+    },
+    "then": { "treeWave": "bttv channel" }
+  },
+  {
+    "name": "a BetterTTV emote the channel shares beats the channel's own BetterTTV emote of the same name",
+    "given": {
+      "offered": { "bttv channel": ["treeWave"], "bttv shared": ["treeWave"] }
+    },
+    "then": { "treeWave": "bttv shared" }
+  },
+  {
+    "name": "the channel's FrankerFaceZ emote beats a BetterTTV emote the channel shares of the same name",
+    "given": {
+      "offered": { "bttv shared": ["treeWave"], "ffz channel": ["treeWave"] }
+    },
+    "then": { "treeWave": "ffz channel" }
+  },
+  {
+    "name": "names that differ only in capitals are two emotes",
+    "given": {
+      "offered": { "bttv global": ["treeWave"], "ffz channel": ["TREEWAVE"] }
+    },
+    "then": { "treeWave": "bttv global", "TREEWAVE": "ffz channel" }
+  },
+  {
+    "name": "an emote the streamer adds on 7TV works at once",
+    "given": { "offered": {"bttv channel": ["leafSpin"]} },
+    "when": [{"do": "7tv adds", "name": "treeWave"}],
+    "then": { "leafSpin": "bttv channel", "treeWave": "7tv channel" }
+  },
+  {
+    "name": "an emote the streamer removes on 7TV stops at once",
+    "given": { "offered": {"7tv channel": ["treeWave", "leafSpin"]} },
+    "when": [{"do": "7tv removes", "name": "treeWave"}],
+    "then": { "leafSpin": "7tv channel" }
+  },
+  {
+    "name": "removing a 7TV emote brings back the one for every channel",
+    "given": {
+      "offered": { "7tv global": ["treeWave"], "7tv channel": ["treeWave"] }
+    },
+    "when": [{"do": "7tv removes", "name": "treeWave"}],
+    "then": { "treeWave": "7tv global" }
+  },
+  {
+    "name": "removing a 7TV emote nobody has changes nothing",
+    "given": { "offered": {"7tv channel": ["leafSpin"]} },
+    "when": [{"do": "7tv removes", "name": "treeWave"}],
+    "then": { "leafSpin": "7tv channel" }
+  },
+  {
+    "name": "an emote added on 7TV beats a FrankerFaceZ one until the next load",
+    "given": { "offered": {"ffz channel": ["treeWave"]} },
+    "when": [{"do": "7tv adds", "name": "treeWave"}],
+    "then": { "treeWave": "7tv channel" },
+    "bug": "FrankerFaceZ wins this name on every load, so it should win here too. The picture for the word changes back after a reconnect."
+  },
+  {
+    "name": "removing a 7TV emote also removes another service's emote of that name",
+    "given": {
+      "offered": { "7tv channel": ["treeWave"], "bttv channel": ["treeWave"] }
+    },
+    "when": [{"do": "7tv removes", "name": "treeWave"}],
+    "then": {},
+    "bug": "The channel still has treeWave on BetterTTV, so it should keep showing. It turns into plain text until the chat reloads."
+  }
+]

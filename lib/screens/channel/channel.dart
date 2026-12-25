@@ -112,8 +112,7 @@ class _VideoChatState extends State<VideoChat>
               twitchApi: context.twitchApi,
               authStore: context.authStore,
               settingsStore: context.settingsStore,
-              isAndroid: _isAndroid,
-              isIOS: _operatingSystem == 'ios',
+              operatingSystem: _operatingSystem,
             );
 
   @override

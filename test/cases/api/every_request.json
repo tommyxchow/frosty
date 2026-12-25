@@ -1,0 +1,40 @@
+[
+  {
+    "name": "a request says it comes from Frosty and waits a limited time",
+    "given": {
+      "call": "top streams"
+    },
+    "then": {
+      "headers": {
+        "authorization": "Bearer FAKE-APP-TOKEN",
+        "client-id": "{client id}",
+        "user-agent": "Frosty (Flutter Twitch Client)",
+        "accept": "application/json",
+        "content-type": "application/json",
+        "connection": "keep-alive"
+      },
+      "secondsToConnect": 8,
+      "secondsToSend": 10,
+      "secondsToReply": 15,
+      "redirects": 3
+    }
+  },
+  {
+    "name": "a request to another service waits as long",
+    "given": {
+      "call": "7TV global emotes"
+    },
+    "then": {
+      "headers": {
+        "user-agent": "Frosty (Flutter Twitch Client)",
+        "accept": "application/json",
+        "content-type": "application/json",
+        "connection": "keep-alive"
+      },
+      "secondsToConnect": 8,
+      "secondsToSend": 10,
+      "secondsToReply": 15,
+      "redirects": 3
+    }
+  }
+]

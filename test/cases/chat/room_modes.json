@@ -1,0 +1,80 @@
+[
+  {
+    "name": "a room starts with no rules",
+    "given": {},
+    "then": {
+      "roomModes": {
+        "emoteOnly": "0",
+        "followersOnly": "-1",
+        "uniqueOnly": "0",
+        "slow": "0",
+        "subscribersOnly": "0"
+      }
+    }
+  },
+  {
+    "name": "joining tells every rule",
+    "given": {},
+    "when": [
+      {
+        "server": "@emote-only=1;followers-only=10;r9k=1;slow=30;subs-only=1 :tmi.twitch.tv ROOMSTATE #mapletree"
+      }
+    ],
+    "then": {
+      "roomModes": {
+        "emoteOnly": "1",
+        "followersOnly": "10",
+        "uniqueOnly": "1",
+        "slow": "30",
+        "subscribersOnly": "1"
+      }
+    },
+    "note": "Followers only is in minutes, 0 is any follower and -1 is off. Slow mode is in seconds."
+  },
+  {
+    "name": "a change to one rule keeps the others",
+    "given": {},
+    "when": [
+      {
+        "server": "@emote-only=1;followers-only=10;r9k=1;slow=30;subs-only=1 :tmi.twitch.tv ROOMSTATE #mapletree"
+      },
+      {
+        "server": "@slow=0 :tmi.twitch.tv ROOMSTATE #mapletree"
+      }
+    ],
+    "then": {
+      "roomModes": {
+        "emoteOnly": "1",
+        "followersOnly": "10",
+        "uniqueOnly": "1",
+        "slow": "0",
+        "subscribersOnly": "1"
+      }
+    }
+  },
+  {
+    "name": "rules apply at once even with a chat delay",
+    "given": {
+      "settings": {
+        "chatDelay": 5.0
+      }
+    },
+    "when": [
+      {
+        "after": 6
+      },
+      {
+        "server": "@slow=30 :tmi.twitch.tv ROOMSTATE #mapletree"
+      }
+    ],
+    "then": {
+      "roomModes": {
+        "emoteOnly": "0",
+        "followersOnly": "-1",
+        "uniqueOnly": "0",
+        "slow": "30",
+        "subscribersOnly": "0"
+      }
+    }
+  }
+]

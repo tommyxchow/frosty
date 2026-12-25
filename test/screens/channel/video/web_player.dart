@@ -8,10 +8,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart' show AppLifecycleState;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frosty/screens/channel/video/video_store.dart';
-// The classes a fake web view extends are published only from here.
-// ignore: depend_on_referenced_packages
-import 'package:webview_flutter_platform_interface/webview_flutter_platform_interface.dart';
 
+import '../../../support/fake_web_view.dart';
 import '../../../support/records.dart';
 import '../../../support/test_app.dart';
 
@@ -21,7 +19,7 @@ const _channels = 'https://api.twitch.tv/helix/channels';
 
 /// The player of a channel, and everything around it.
 class WebPlayer {
-  WebPlayer._(this.app, this.page, this._phone);
+  WebPlayer._(this.app, this._phone);
 
   /// Opens the channel of `mapletree`. Nothing is on the page yet.
   ///
@@ -36,22 +34,23 @@ class WebPlayer {
     app.phone.pip
       ..isAvailable = hasPip
       ..startsByItself = autoPip;
-    final page = PlayerPage();
-    WebViewPlatform.instance = _WebViews(page);
-    final player = WebPlayer._(app, page, phone)..twitch(twitch);
+    final player = WebPlayer._(app, phone)..twitch(twitch);
     player.store = VideoStore(
       userLogin: _login,
       userId: '2002',
       twitchApi: app.twitchApi,
       authStore: app.auth,
       settingsStore: app.settings,
-      isAndroid: phone == 'Android',
-      isIOS: phone == 'iPhone',
+      operatingSystem: switch (phone) {
+        'Android' => 'android',
+        'iPhone' => 'ios',
+        _ => null,
+      },
       now: app.tester.binding.clock.now,
     );
     app.onClose(() {
       // Leaving a broken page fails in its own way, which no case is about.
-      page.broken = false;
+      player.page.scriptError = null;
       player.leave();
     });
     await player.settle();
@@ -59,11 +58,17 @@ class WebPlayer {
   }
 
   final TestApp app;
-  final PlayerPage page;
   final String? _phone;
   late final VideoStore store;
 
   WidgetTester get _tester => app.tester;
+
+  /// The page the player is on, as the app sees it. It runs no scripts; the
+  /// tests in `twitch_page_test.dart` do.
+  FakeWebView get page => app.phone.webViews.latest;
+
+  /// The page the app asked for last.
+  String get _asked => '${page.loaded.last}';
 
   var _left = false;
 
@@ -127,9 +132,7 @@ class WebPlayer {
       ),
     );
     await settle();
-    page
-      ..start()
-      ..finish();
+    page.loadPage(_asked);
     await settle();
   }
 
@@ -162,11 +165,13 @@ class WebPlayer {
             ),
           );
         case 'page starts loading':
-          page.start(value as String?);
+          page.startPage(value as String? ?? _asked);
         case 'page finishes loading':
-          page.finish(value as String?);
+          page.finishPage(value as String? ?? _asked);
         case 'page breaks':
-          page.broken = value as bool;
+          page.scriptError = value as bool
+              ? PlatformException(code: 'FAKE-PAGE-IS-GONE')
+              : null;
         case 'twitch':
           twitch(value as String);
         case 'settings':
@@ -196,7 +201,7 @@ class WebPlayer {
 
   void _countingCrashes(void Function() act) {
     // Only where a case expects them, so any other error still fails its test.
-    if (!page.broken) return act();
+    if (page.scriptError == null) return act();
     runZonedGuarded(act, (error, stack) {
       if (error is! PlatformException) Error.throwWithStackTrace(error, stack);
       _crashes++;
@@ -303,7 +308,9 @@ class WebPlayer {
     'latency' => store.latency,
     'chat delay' => app.settings.effectiveChatDelay,
     'frosty controls on' => app.settings.showOverlay,
-    'asked of the page' => page.asks,
+    'asked of the page' => [
+      for (final script in page.scripts) meaningOf(script),
+    ],
     'pages loaded' => [
       for (final url in page.loaded.skip(_pagesBefore)) '$url',
     ],
@@ -352,41 +359,6 @@ class WebPlayer {
 Duration _seconds(num seconds) =>
     Duration(milliseconds: (seconds * 1000).round());
 
-/// The page the player is on, as the app sees it. It runs no scripts; the
-/// tests in `twitch_page_test.dart` do.
-class PlayerPage {
-  /// The pages the app asked for, in order.
-  final loaded = <Uri>[];
-
-  /// The scripts the app sent, in order.
-  final scripts = <String>[];
-
-  /// The same scripts, each as what it asks of the page.
-  List<String> get asks => [for (final script in scripts) meaningOf(script)];
-
-  /// While true, every script fails, like on a page that is gone.
-  bool broken = false;
-
-  /// Called with each script as the app sends it.
-  void Function(String script)? onScript;
-
-  /// What the app set before the first page, for playing without a tap.
-  PlatformWebViewControllerCreationParams? params;
-
-  final _channels = <String, void Function(JavaScriptMessage)>{};
-  _Navigation? _navigation;
-
-  String? get _url => loaded.lastOrNull?.toString();
-
-  /// Sends [message] from the page to the app's [channel].
-  void post(String channel, String message) =>
-      _channels[channel]!(JavaScriptMessage(message: message));
-
-  /// The page the app asked for last, or [url], starts or finishes loading.
-  void start([String? url]) => _navigation!.onStarted!(url ?? _url!);
-  void finish([String? url]) => _navigation!.onFinished!(url ?? _url!);
-}
-
 /// Says in plain words what [script] asks of the page, by the one thing in it
 /// that makes it do that. What the scripts really do to a page is tested in
 /// `twitch_page_test.dart`.
@@ -429,99 +401,4 @@ String meaningOf(String script) {
   if (script.contains('.play()')) return 'play';
   if (script.contains('.pause()')) return 'pause';
   throw ArgumentError('Say what this script means:\n$script');
-}
-
-class _WebViews extends WebViewPlatform {
-  _WebViews(this.page);
-
-  final PlayerPage page;
-
-  @override
-  PlatformWebViewController createPlatformWebViewController(
-    PlatformWebViewControllerCreationParams params,
-  ) => _Controller(page..params = params);
-
-  @override
-  PlatformNavigationDelegate createPlatformNavigationDelegate(
-    PlatformNavigationDelegateCreationParams params,
-  ) => _Navigation(params);
-}
-
-class _Controller extends PlatformWebViewController {
-  _Controller(this.page) : super.implementation(page.params!);
-
-  final PlayerPage page;
-
-  @override
-  Future<void> loadRequest(LoadRequestParams params) async =>
-      page.loaded.add(params.uri);
-
-  @override
-  Future<String?> currentUrl() async => page._url;
-
-  @override
-  Future<void> runJavaScript(String javaScript) async {
-    if (page.broken) throw PlatformException(code: 'FAKE-PAGE-IS-GONE');
-    page.scripts.add(javaScript);
-    page.onScript?.call(javaScript);
-  }
-
-  @override
-  Future<void> addJavaScriptChannel(JavaScriptChannelParams channel) async =>
-      page._channels[channel.name] = channel.onMessageReceived;
-
-  @override
-  Future<void> setPlatformNavigationDelegate(
-    PlatformNavigationDelegate handler,
-  ) async => page._navigation = handler as _Navigation;
-
-  @override
-  Future<void> setJavaScriptMode(JavaScriptMode javaScriptMode) async {
-    if (javaScriptMode != JavaScriptMode.unrestricted) {
-      throw ArgumentError('The player needs scripts');
-    }
-  }
-
-  @override
-  Future<void> setBackgroundColor(Color color) async {}
-}
-
-/// The shared fake web view says when a page finishes but not when it starts,
-/// and the player depends on both.
-class _Navigation extends PlatformNavigationDelegate {
-  _Navigation(super.params) : super.implementation();
-
-  PageEventCallback? onStarted;
-  PageEventCallback? onFinished;
-
-  @override
-  Future<void> setOnPageStarted(PageEventCallback callback) async =>
-      onStarted = callback;
-
-  @override
-  Future<void> setOnPageFinished(PageEventCallback callback) async =>
-      onFinished = callback;
-
-  @override
-  Future<void> setOnNavigationRequest(
-    NavigationRequestCallback callback,
-  ) async {}
-
-  @override
-  Future<void> setOnWebResourceError(WebResourceErrorCallback callback) async {}
-
-  @override
-  Future<void> setOnProgress(ProgressCallback callback) async {}
-
-  @override
-  Future<void> setOnUrlChange(UrlChangeCallback callback) async {}
-
-  @override
-  Future<void> setOnHttpError(HttpResponseErrorCallback callback) async {}
-
-  @override
-  Future<void> setOnHttpAuthRequest(HttpAuthRequestCallback callback) async {}
-
-  @override
-  Future<void> setOnSSlAuthError(SslAuthErrorCallback callback) async {}
 }

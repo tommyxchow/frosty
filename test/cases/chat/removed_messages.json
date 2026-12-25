@@ -1,0 +1,381 @@
+[
+  {
+    "name": "a deleted message is marked, the others are not",
+    "given": {},
+    "when": [
+      {
+        "server": [
+          "@display-name=Rowan;id=m1;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Good morning",
+          "@display-name=Hazel;id=m2;user-id=1002 :hazel!hazel@hazel.tmi.twitch.tv PRIVMSG #mapletree :Hi",
+          "@display-name=Rowan;id=m3;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Hello?"
+        ]
+      },
+      {
+        "after": 0.2
+      },
+      {
+        "server": "@login=rowan;target-msg-id=m1 :tmi.twitch.tv CLEARMSG #mapletree :gone"
+      }
+    ],
+    "then": {
+      "shown": [
+        "Rowan: Good morning",
+        "Hazel: Hi",
+        "Rowan: Hello?"
+      ],
+      "removed": {
+        "m1": "deleted"
+      }
+    }
+  },
+  {
+    "name": "a ban marks everything that person wrote",
+    "given": {},
+    "when": [
+      {
+        "server": [
+          "@display-name=Rowan;id=m1;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Good morning",
+          "@display-name=Hazel;id=m2;user-id=1002 :hazel!hazel@hazel.tmi.twitch.tv PRIVMSG #mapletree :Hi",
+          "@display-name=Rowan;id=m3;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Hello?"
+        ]
+      },
+      {
+        "after": 0.2
+      },
+      {
+        "server": "@target-user-id=1001 :tmi.twitch.tv CLEARCHAT #mapletree :rowan"
+      }
+    ],
+    "then": {
+      "shown": [
+        "Rowan: Good morning",
+        "Hazel: Hi",
+        "Rowan: Hello?"
+      ],
+      "removed": {
+        "m1": "banned",
+        "m3": "banned"
+      }
+    }
+  },
+  {
+    "name": "a timeout marks everything that person wrote with its length",
+    "given": {},
+    "when": [
+      {
+        "server": [
+          "@display-name=Rowan;id=m1;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Good morning",
+          "@display-name=Hazel;id=m2;user-id=1002 :hazel!hazel@hazel.tmi.twitch.tv PRIVMSG #mapletree :Hi",
+          "@display-name=Rowan;id=m3;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Hello?"
+        ]
+      },
+      {
+        "after": 0.2
+      },
+      {
+        "server": "@ban-duration=600;target-user-id=1001 :tmi.twitch.tv CLEARCHAT #mapletree :rowan"
+      }
+    ],
+    "then": {
+      "shown": [
+        "Rowan: Good morning",
+        "Hazel: Hi",
+        "Rowan: Hello?"
+      ],
+      "removed": {
+        "m1": "timed out for 600 seconds",
+        "m3": "timed out for 600 seconds"
+      }
+    }
+  },
+  {
+    "name": "what they write after a timeout is not marked",
+    "given": {},
+    "when": [
+      {
+        "server": "@display-name=Rowan;id=m1;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Good morning"
+      },
+      {
+        "after": 0.2
+      },
+      {
+        "server": "@ban-duration=1;target-user-id=1001 :tmi.twitch.tv CLEARCHAT #mapletree :rowan"
+      },
+      {
+        "after": 2,
+        "server": "@display-name=Rowan;id=m3;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Hello?"
+      },
+      {
+        "after": 0.2
+      }
+    ],
+    "then": {
+      "shown": [
+        "Rowan: Good morning",
+        "Rowan: Hello?"
+      ],
+      "removed": {
+        "m1": "timed out for 1 seconds"
+      }
+    }
+  },
+  {
+    "name": "a message removed before it was drawn is marked too",
+    "given": {},
+    "when": [
+      {
+        "server": [
+          "@display-name=Rowan;id=m1;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Good morning",
+          "@display-name=Hazel;id=m2;user-id=1002 :hazel!hazel@hazel.tmi.twitch.tv PRIVMSG #mapletree :Hi",
+          "@display-name=Rowan;id=m3;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Hello?"
+        ]
+      },
+      {
+        "server": [
+          "@login=rowan;target-msg-id=m2 :tmi.twitch.tv CLEARMSG #mapletree :gone",
+          "@target-user-id=1001 :tmi.twitch.tv CLEARCHAT #mapletree :rowan"
+        ]
+      },
+      {
+        "after": 0.2
+      }
+    ],
+    "then": {
+      "shown": [
+        "Rowan: Good morning",
+        "Hazel: Hi",
+        "Rowan: Hello?"
+      ],
+      "removed": {
+        "m1": "banned",
+        "m2": "deleted",
+        "m3": "banned"
+      }
+    }
+  },
+  {
+    "name": "a message removed while scrolled up is marked when it shows",
+    "given": {},
+    "when": [
+      {
+        "userScrolls": "up"
+      },
+      {
+        "server": [
+          "@display-name=Rowan;id=m1;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Good morning",
+          "@display-name=Hazel;id=m2;user-id=1002 :hazel!hazel@hazel.tmi.twitch.tv PRIVMSG #mapletree :Hi"
+        ]
+      },
+      {
+        "server": "@login=rowan;target-msg-id=m1 :tmi.twitch.tv CLEARMSG #mapletree :gone"
+      },
+      {
+        "userScrolls": "down"
+      },
+      {
+        "after": 0.2
+      }
+    ],
+    "then": {
+      "shown": [
+        "Rowan: Good morning",
+        "Hazel: Hi"
+      ],
+      "removed": {
+        "m1": "deleted"
+      }
+    }
+  },
+  {
+    "name": "deleting a message nobody has seen changes nothing",
+    "given": {},
+    "when": [
+      {
+        "server": [
+          "@display-name=Rowan;id=m1;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Good morning",
+          "@display-name=Hazel;id=m2;user-id=1002 :hazel!hazel@hazel.tmi.twitch.tv PRIVMSG #mapletree :Hi",
+          "@display-name=Rowan;id=m3;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Hello?"
+        ]
+      },
+      {
+        "after": 0.2
+      },
+      {
+        "server": "@login=rowan;target-msg-id=m9 :tmi.twitch.tv CLEARMSG #mapletree :gone"
+      }
+    ],
+    "then": {
+      "shown": [
+        "Rowan: Good morning",
+        "Hazel: Hi",
+        "Rowan: Hello?"
+      ],
+      "removed": {}
+    }
+  },
+  {
+    "name": "clearing the chat removes every line and says so",
+    "given": {},
+    "when": [
+      {
+        "server": [
+          "@display-name=Rowan;id=m1;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Good morning",
+          "@display-name=Hazel;id=m2;user-id=1002 :hazel!hazel@hazel.tmi.twitch.tv PRIVMSG #mapletree :Hi",
+          "@display-name=Rowan;id=m3;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Hello?"
+        ]
+      },
+      {
+        "after": 0.2
+      },
+      {
+        "server": "@room-id=2002 :tmi.twitch.tv CLEARCHAT #mapletree"
+      }
+    ],
+    "then": {
+      "shown": [
+        "Chat was cleared by a moderator"
+      ],
+      "removed": {}
+    }
+  },
+  {
+    "name": "clearing the chat also drops messages waiting to be drawn",
+    "given": {},
+    "when": [
+      {
+        "server": [
+          "@display-name=Rowan;id=m1;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Good morning",
+          "@room-id=2002 :tmi.twitch.tv CLEARCHAT #mapletree",
+          "@display-name=Hazel;id=m2;user-id=1002 :hazel!hazel@hazel.tmi.twitch.tv PRIVMSG #mapletree :Hi"
+        ]
+      },
+      {
+        "after": 0.2
+      }
+    ],
+    "then": {
+      "shown": [
+        "Chat was cleared by a moderator",
+        "Hazel: Hi"
+      ],
+      "removed": {}
+    }
+  },
+  {
+    "name": "your own message is marked when a moderator deletes it",
+    "given": {
+      "signedInAs": "willow"
+    },
+    "when": [
+      {
+        "server": "@color=#1E90FF;display-name=Willow;mod=0 :tmi.twitch.tv USERSTATE #mapletree"
+      },
+      {
+        "userSends": "Hello"
+      },
+      {
+        "server": "@color=#1E90FF;display-name=Willow;id=sent-1;mod=0 :tmi.twitch.tv USERSTATE #mapletree"
+      },
+      {
+        "after": 0.2
+      },
+      {
+        "server": "@login=willow;target-msg-id=sent-1 :tmi.twitch.tv CLEARMSG #mapletree :gone"
+      }
+    ],
+    "then": {
+      "shown": [
+        "Willow: Hello"
+      ],
+      "removed": {
+        "sent-1": "deleted"
+      }
+    }
+  },
+  {
+    "name": "your own messages are not marked when you are timed out",
+    "given": {
+      "signedInAs": "willow"
+    },
+    "when": [
+      {
+        "server": "@color=#1E90FF;display-name=Willow;mod=0 :tmi.twitch.tv USERSTATE #mapletree"
+      },
+      {
+        "userSends": "Hello"
+      },
+      {
+        "server": "@color=#1E90FF;display-name=Willow;id=sent-1;mod=0 :tmi.twitch.tv USERSTATE #mapletree"
+      },
+      {
+        "after": 0.2
+      },
+      {
+        "server": "@ban-duration=600;target-user-id=9001 :tmi.twitch.tv CLEARCHAT #mapletree :willow"
+      }
+    ],
+    "then": {
+      "shown": [
+        "Willow: Hello"
+      ],
+      "removed": {}
+    },
+    "bug": "They should be marked like anyone else's. The app forgets who wrote the messages it shows for you."
+  },
+  {
+    "name": "a ban is missed when the name contains a muted word",
+    "given": {
+      "settings": {
+        "mutedWords": [
+          "row"
+        ],
+        "matchWholeWord": false
+      }
+    },
+    "when": [
+      {
+        "server": "@display-name=Rowan;id=m1;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Good morning"
+      },
+      {
+        "after": 0.2
+      },
+      {
+        "server": "@target-user-id=1001 :tmi.twitch.tv CLEARCHAT #mapletree :rowan"
+      }
+    ],
+    "then": {
+      "shown": [
+        "Rowan: Good morning"
+      ],
+      "removed": {}
+    },
+    "bug": "Muted words should only hide messages. Here \"row\" hides the news that rowan was banned."
+  },
+  {
+    "name": "a ban after a timeout still says timed out",
+    "given": {},
+    "when": [
+      {
+        "server": "@display-name=Rowan;id=m1;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Good morning"
+      },
+      {
+        "after": 0.2
+      },
+      {
+        "server": "@ban-duration=10;target-user-id=1001 :tmi.twitch.tv CLEARCHAT #mapletree :rowan"
+      },
+      {
+        "server": "@target-user-id=1001 :tmi.twitch.tv CLEARCHAT #mapletree :rowan"
+      }
+    ],
+    "then": {
+      "shown": [
+        "Rowan: Good morning"
+      ],
+      "removed": {
+        "m1": "timed out for 10 seconds"
+      }
+    },
+    "bug": "It should say banned. The old length is never taken away."
+  }
+]

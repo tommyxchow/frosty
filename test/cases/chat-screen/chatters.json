@@ -1,0 +1,141 @@
+[
+  {
+    "name": "everyone who has written is listed by login, in alphabetical order",
+    "given": {
+      "wrote": [
+        "Rowan",
+        "fern",
+        "Rowena"
+      ],
+      "typed": ""
+    },
+    "then": {
+      "title": "3 chatters found",
+      "names": [
+        "fern",
+        "rowan",
+        "rowena"
+      ],
+      "message": null
+    },
+    "note": "Twitch no longer tells an app who is in a chat, so the list has only people whose name the app has seen, most of them because they wrote."
+  },
+  {
+    "name": "someone who writes twice is listed once",
+    "given": {
+      "wrote": [
+        "Rowan",
+        "Rowan",
+        "fern"
+      ],
+      "typed": ""
+    },
+    "then": {
+      "title": "2 chatters found",
+      "names": [
+        "fern",
+        "rowan"
+      ],
+      "message": null
+    }
+  },
+  {
+    "name": "one person is still \"chatters\"",
+    "given": {
+      "wrote": [
+        "Rowan"
+      ],
+      "typed": ""
+    },
+    "then": {
+      "title": "1 chatters found",
+      "names": [
+        "rowan"
+      ],
+      "message": null
+    },
+    "bug": "It should say \"1 chatter found\"."
+  },
+  {
+    "name": "nobody has written yet",
+    "given": {
+      "wrote": [],
+      "typed": ""
+    },
+    "then": {
+      "title": "0 chatters found",
+      "names": [],
+      "message": "No chatters found"
+    }
+  },
+  {
+    "name": "part of a name narrows the list and hides the count",
+    "given": {
+      "wrote": [
+        "Rowan",
+        "fern",
+        "Rowena"
+      ],
+      "typed": "row"
+    },
+    "then": {
+      "title": null,
+      "names": [
+        "rowan",
+        "rowena"
+      ],
+      "message": null
+    }
+  },
+  {
+    "name": "the middle of a name counts",
+    "given": {
+      "wrote": [
+        "Rowan",
+        "fern",
+        "Rowena"
+      ],
+      "typed": "ena"
+    },
+    "then": {
+      "title": null,
+      "names": [
+        "rowena"
+      ],
+      "message": null
+    }
+  },
+  {
+    "name": "a name nobody has",
+    "given": {
+      "wrote": [
+        "Rowan",
+        "fern",
+        "Rowena"
+      ],
+      "typed": "maple"
+    },
+    "then": {
+      "title": null,
+      "names": [],
+      "message": "No matching chatters"
+    }
+  },
+  {
+    "name": "a capital letter finds nobody",
+    "given": {
+      "wrote": [
+        "Rowan",
+        "fern",
+        "Rowena"
+      ],
+      "typed": "Row"
+    },
+    "then": {
+      "title": null,
+      "names": [],
+      "message": "No matching chatters"
+    },
+    "bug": "Logins have no capitals, but people type them. It should find rowan and rowena."
+  }
+]

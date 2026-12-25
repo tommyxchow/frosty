@@ -1,0 +1,31 @@
+[
+  {
+    "name": "a deleted message opens by itself",
+    "given": {},
+    "when": [
+      {
+        "server": [
+          "@display-name=Rowan;id=m1;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Good morning",
+          "@display-name=Hazel;id=m2;user-id=1002 :hazel!hazel@hazel.tmi.twitch.tv PRIVMSG #mapletree :Hi"
+        ]
+      },
+      {
+        "after": 0.2
+      },
+      {
+        "server": [
+          "@login=rowan;target-msg-id=m1 :tmi.twitch.tv CLEARMSG #mapletree :gone",
+          "@login=hazel;target-msg-id=m2 :tmi.twitch.tv CLEARMSG #mapletree :gone"
+        ]
+      },
+      {
+        "userOpensDeleted": "m1"
+      }
+    ],
+    "then": {
+      "opened": [
+        "m1"
+      ]
+    }
+  }
+]

@@ -1,0 +1,974 @@
+[
+  {
+    "name": "badges come before the name in the order Twitch sends them",
+    "given": {
+      "line": "@badges=moderator/1,subscriber/12;display-name=Rowan;id=m1;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Hi",
+      "twitch": {
+        "moderator/1": {
+          "name": "Moderator",
+          "image": "https://example.com/moderator.png"
+        },
+        "vip/1": {
+          "name": "VIP",
+          "image": "https://example.com/vip.png"
+        },
+        "subscriber/12": {
+          "name": "Subscriber",
+          "image": "https://example.com/subscriber.png"
+        }
+      },
+      "ffz": []
+    },
+    "then": {
+      "pieces": [
+        {
+          "image": "https://example.com/moderator.png"
+        },
+        {
+          "text": " "
+        },
+        {
+          "image": "https://example.com/subscriber.png"
+        },
+        {
+          "text": " "
+        },
+        {
+          "tappable": "Rowan"
+        },
+        {
+          "text": ": Hi"
+        }
+      ]
+    },
+    "note": "A picture is a bitmap. A drawing, which only BTTV badges are, is an SVG."
+  },
+  {
+    "name": "a badge the app has no picture for is left out",
+    "given": {
+      "line": "@badges=glitch/1,subscriber/12;display-name=Rowan;id=m1;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Hi",
+      "twitch": {
+        "moderator/1": {
+          "name": "Moderator",
+          "image": "https://example.com/moderator.png"
+        },
+        "vip/1": {
+          "name": "VIP",
+          "image": "https://example.com/vip.png"
+        },
+        "subscriber/12": {
+          "name": "Subscriber",
+          "image": "https://example.com/subscriber.png"
+        }
+      },
+      "ffz": []
+    },
+    "then": {
+      "pieces": [
+        {
+          "image": "https://example.com/subscriber.png"
+        },
+        {
+          "text": " "
+        },
+        {
+          "tappable": "Rowan"
+        },
+        {
+          "text": ": Hi"
+        }
+      ]
+    }
+  },
+  {
+    "name": "a badge of another level is a different badge",
+    "given": {
+      "line": "@badges=subscriber/24;display-name=Rowan;id=m1;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Hi",
+      "twitch": {
+        "moderator/1": {
+          "name": "Moderator",
+          "image": "https://example.com/moderator.png"
+        },
+        "vip/1": {
+          "name": "VIP",
+          "image": "https://example.com/vip.png"
+        },
+        "subscriber/12": {
+          "name": "Subscriber",
+          "image": "https://example.com/subscriber.png"
+        }
+      },
+      "ffz": []
+    },
+    "then": {
+      "pieces": [
+        {
+          "tappable": "Rowan"
+        },
+        {
+          "text": ": Hi"
+        }
+      ]
+    }
+  },
+  {
+    "name": "a channel with its own moderator badge shows its largest picture",
+    "given": {
+      "line": "@badges=moderator/1;display-name=Rowan;id=m1;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Hi",
+      "twitch": {
+        "moderator/1": {
+          "name": "Moderator",
+          "image": "https://example.com/moderator.png"
+        },
+        "vip/1": {
+          "name": "VIP",
+          "image": "https://example.com/vip.png"
+        },
+        "subscriber/12": {
+          "name": "Subscriber",
+          "image": "https://example.com/subscriber.png"
+        }
+      },
+      "ffz": [],
+      "channel": {
+        "moderator": {
+          "1": "https://example.com/mod-1.png",
+          "2": "https://example.com/mod-2.png",
+          "4": "https://example.com/mod-4.png"
+        }
+      }
+    },
+    "then": {
+      "pieces": [
+        {
+          "image": "https://example.com/mod-4.png"
+        },
+        {
+          "text": " "
+        },
+        {
+          "tappable": "Rowan"
+        },
+        {
+          "text": ": Hi"
+        }
+      ]
+    }
+  },
+  {
+    "name": "a channel moderator badge without the largest picture shows the next one",
+    "given": {
+      "line": "@badges=moderator/1;display-name=Rowan;id=m1;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Hi",
+      "twitch": {
+        "moderator/1": {
+          "name": "Moderator",
+          "image": "https://example.com/moderator.png"
+        },
+        "vip/1": {
+          "name": "VIP",
+          "image": "https://example.com/vip.png"
+        },
+        "subscriber/12": {
+          "name": "Subscriber",
+          "image": "https://example.com/subscriber.png"
+        }
+      },
+      "ffz": [],
+      "channel": {
+        "moderator": {
+          "1": "https://example.com/mod-1.png",
+          "2": "https://example.com/mod-2.png"
+        }
+      }
+    },
+    "then": {
+      "pieces": [
+        {
+          "image": "https://example.com/mod-2.png"
+        },
+        {
+          "text": " "
+        },
+        {
+          "tappable": "Rowan"
+        },
+        {
+          "text": ": Hi"
+        }
+      ]
+    }
+  },
+  {
+    "name": "a channel moderator badge with only a small picture shows that",
+    "given": {
+      "line": "@badges=moderator/1;display-name=Rowan;id=m1;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Hi",
+      "twitch": {
+        "moderator/1": {
+          "name": "Moderator",
+          "image": "https://example.com/moderator.png"
+        },
+        "vip/1": {
+          "name": "VIP",
+          "image": "https://example.com/vip.png"
+        },
+        "subscriber/12": {
+          "name": "Subscriber",
+          "image": "https://example.com/subscriber.png"
+        }
+      },
+      "ffz": [],
+      "channel": {
+        "moderator": {
+          "1": "https://example.com/mod-1.png"
+        }
+      }
+    },
+    "then": {
+      "pieces": [
+        {
+          "image": "https://example.com/mod-1.png"
+        },
+        {
+          "text": " "
+        },
+        {
+          "tappable": "Rowan"
+        },
+        {
+          "text": ": Hi"
+        }
+      ]
+    }
+  },
+  {
+    "name": "a channel with its own VIP badge shows its largest picture",
+    "given": {
+      "line": "@badges=vip/1;display-name=Rowan;id=m1;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Hi",
+      "twitch": {
+        "moderator/1": {
+          "name": "Moderator",
+          "image": "https://example.com/moderator.png"
+        },
+        "vip/1": {
+          "name": "VIP",
+          "image": "https://example.com/vip.png"
+        },
+        "subscriber/12": {
+          "name": "Subscriber",
+          "image": "https://example.com/subscriber.png"
+        }
+      },
+      "ffz": [],
+      "channel": {
+        "vip": {
+          "1": "https://example.com/vip-1.png",
+          "2": "https://example.com/vip-2.png",
+          "4": "https://example.com/vip-4.png"
+        }
+      }
+    },
+    "then": {
+      "pieces": [
+        {
+          "image": "https://example.com/vip-4.png"
+        },
+        {
+          "text": " "
+        },
+        {
+          "tappable": "Rowan"
+        },
+        {
+          "text": ": Hi"
+        }
+      ]
+    }
+  },
+  {
+    "name": "a channel VIP badge without the largest picture shows the next one",
+    "given": {
+      "line": "@badges=vip/1;display-name=Rowan;id=m1;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Hi",
+      "twitch": {
+        "moderator/1": {
+          "name": "Moderator",
+          "image": "https://example.com/moderator.png"
+        },
+        "vip/1": {
+          "name": "VIP",
+          "image": "https://example.com/vip.png"
+        },
+        "subscriber/12": {
+          "name": "Subscriber",
+          "image": "https://example.com/subscriber.png"
+        }
+      },
+      "ffz": [],
+      "channel": {
+        "vip": {
+          "1": "https://example.com/vip-1.png",
+          "2": "https://example.com/vip-2.png"
+        }
+      }
+    },
+    "then": {
+      "pieces": [
+        {
+          "image": "https://example.com/vip-2.png"
+        },
+        {
+          "text": " "
+        },
+        {
+          "tappable": "Rowan"
+        },
+        {
+          "text": ": Hi"
+        }
+      ]
+    }
+  },
+  {
+    "name": "a channel VIP badge with only a small picture shows that",
+    "given": {
+      "line": "@badges=vip/1;display-name=Rowan;id=m1;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Hi",
+      "twitch": {
+        "moderator/1": {
+          "name": "Moderator",
+          "image": "https://example.com/moderator.png"
+        },
+        "vip/1": {
+          "name": "VIP",
+          "image": "https://example.com/vip.png"
+        },
+        "subscriber/12": {
+          "name": "Subscriber",
+          "image": "https://example.com/subscriber.png"
+        }
+      },
+      "ffz": [],
+      "channel": {
+        "vip": {
+          "1": "https://example.com/vip-1.png"
+        }
+      }
+    },
+    "then": {
+      "pieces": [
+        {
+          "image": "https://example.com/vip-1.png"
+        },
+        {
+          "text": " "
+        },
+        {
+          "tappable": "Rowan"
+        },
+        {
+          "text": ": Hi"
+        }
+      ]
+    }
+  },
+  {
+    "name": "the badges a channel replaces do not touch the other ones",
+    "given": {
+      "line": "@badges=moderator/1,subscriber/12;display-name=Rowan;id=m1;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Hi",
+      "twitch": {
+        "moderator/1": {
+          "name": "Moderator",
+          "image": "https://example.com/moderator.png"
+        },
+        "vip/1": {
+          "name": "VIP",
+          "image": "https://example.com/vip.png"
+        },
+        "subscriber/12": {
+          "name": "Subscriber",
+          "image": "https://example.com/subscriber.png"
+        }
+      },
+      "ffz": [],
+      "channel": {
+        "vip": {
+          "1": "https://example.com/vip-1.png",
+          "2": "https://example.com/vip-2.png",
+          "4": "https://example.com/vip-4.png"
+        }
+      }
+    },
+    "then": {
+      "pieces": [
+        {
+          "image": "https://example.com/moderator.png"
+        },
+        {
+          "text": " "
+        },
+        {
+          "image": "https://example.com/subscriber.png"
+        },
+        {
+          "text": " "
+        },
+        {
+          "tappable": "Rowan"
+        },
+        {
+          "text": ": Hi"
+        }
+      ]
+    }
+  },
+  {
+    "name": "an FFZ badge comes after the Twitch badges",
+    "given": {
+      "line": "@badges=subscriber/12;display-name=Rowan;id=m1;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Hi",
+      "twitch": {
+        "moderator/1": {
+          "name": "Moderator",
+          "image": "https://example.com/moderator.png"
+        },
+        "vip/1": {
+          "name": "VIP",
+          "image": "https://example.com/vip.png"
+        },
+        "subscriber/12": {
+          "name": "Subscriber",
+          "image": "https://example.com/subscriber.png"
+        }
+      },
+      "ffz": [
+        {
+          "name": "FFZ Supporter",
+          "image": "https://example.com/supporter.png",
+          "userId": "1001"
+        }
+      ]
+    },
+    "then": {
+      "pieces": [
+        {
+          "image": "https://example.com/subscriber.png"
+        },
+        {
+          "text": " "
+        },
+        {
+          "image": "https://example.com/supporter.png"
+        },
+        {
+          "text": " "
+        },
+        {
+          "tappable": "Rowan"
+        },
+        {
+          "text": ": Hi"
+        }
+      ]
+    }
+  },
+  {
+    "name": "a bot badge comes before the Twitch badges",
+    "given": {
+      "line": "@badges=subscriber/12;display-name=Rowan;id=m1;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Hi",
+      "twitch": {
+        "moderator/1": {
+          "name": "Moderator",
+          "image": "https://example.com/moderator.png"
+        },
+        "vip/1": {
+          "name": "VIP",
+          "image": "https://example.com/vip.png"
+        },
+        "subscriber/12": {
+          "name": "Subscriber",
+          "image": "https://example.com/subscriber.png"
+        }
+      },
+      "ffz": [
+        {
+          "name": "Bot",
+          "image": "https://example.com/bot.png",
+          "userId": "1001"
+        }
+      ]
+    },
+    "then": {
+      "pieces": [
+        {
+          "image": "https://example.com/bot.png"
+        },
+        {
+          "text": " "
+        },
+        {
+          "image": "https://example.com/subscriber.png"
+        },
+        {
+          "text": " "
+        },
+        {
+          "tappable": "Rowan"
+        },
+        {
+          "text": ": Hi"
+        }
+      ]
+    }
+  },
+  {
+    "name": "a bot that is a moderator has one badge with the picture of a bot",
+    "given": {
+      "line": "@badges=moderator/1;display-name=Rowan;id=m1;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Hi",
+      "twitch": {
+        "moderator/1": {
+          "name": "Moderator",
+          "image": "https://example.com/moderator.png"
+        },
+        "vip/1": {
+          "name": "VIP",
+          "image": "https://example.com/vip.png"
+        },
+        "subscriber/12": {
+          "name": "Subscriber",
+          "image": "https://example.com/subscriber.png"
+        }
+      },
+      "ffz": [
+        {
+          "name": "Bot",
+          "image": "https://example.com/bot.png",
+          "userId": "1001"
+        }
+      ]
+    },
+    "then": {
+      "pieces": [
+        {
+          "image": "https://example.com/bot.png"
+        },
+        {
+          "text": " "
+        },
+        {
+          "tappable": "Rowan"
+        },
+        {
+          "text": ": Hi"
+        }
+      ]
+    }
+  },
+  {
+    "name": "the picture of a bot wins over the moderator badge of the channel",
+    "given": {
+      "line": "@badges=moderator/1;display-name=Rowan;id=m1;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Hi",
+      "twitch": {
+        "moderator/1": {
+          "name": "Moderator",
+          "image": "https://example.com/moderator.png"
+        },
+        "vip/1": {
+          "name": "VIP",
+          "image": "https://example.com/vip.png"
+        },
+        "subscriber/12": {
+          "name": "Subscriber",
+          "image": "https://example.com/subscriber.png"
+        }
+      },
+      "ffz": [
+        {
+          "name": "Bot",
+          "image": "https://example.com/bot.png",
+          "userId": "1001"
+        }
+      ],
+      "channel": {
+        "moderator": {
+          "1": "https://example.com/mod-1.png",
+          "2": "https://example.com/mod-2.png",
+          "4": "https://example.com/mod-4.png"
+        }
+      }
+    },
+    "then": {
+      "pieces": [
+        {
+          "image": "https://example.com/bot.png"
+        },
+        {
+          "text": " "
+        },
+        {
+          "tappable": "Rowan"
+        },
+        {
+          "text": ": Hi"
+        }
+      ]
+    }
+  },
+  {
+    "name": "a moderator with another FFZ badge keeps the moderator picture",
+    "given": {
+      "line": "@badges=moderator/1;display-name=Rowan;id=m1;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Hi",
+      "twitch": {
+        "moderator/1": {
+          "name": "Moderator",
+          "image": "https://example.com/moderator.png"
+        },
+        "vip/1": {
+          "name": "VIP",
+          "image": "https://example.com/vip.png"
+        },
+        "subscriber/12": {
+          "name": "Subscriber",
+          "image": "https://example.com/subscriber.png"
+        }
+      },
+      "ffz": [
+        {
+          "name": "FFZ Supporter",
+          "image": "https://example.com/supporter.png",
+          "userId": "1001"
+        }
+      ]
+    },
+    "then": {
+      "pieces": [
+        {
+          "image": "https://example.com/moderator.png"
+        },
+        {
+          "text": " "
+        },
+        {
+          "image": "https://example.com/supporter.png"
+        },
+        {
+          "text": " "
+        },
+        {
+          "tappable": "Rowan"
+        },
+        {
+          "text": ": Hi"
+        }
+      ]
+    }
+  },
+  {
+    "name": "badges are shown from Twitch, then FFZ, then BTTV",
+    "given": {
+      "line": "@badges=subscriber/12;display-name=Rowan;id=m1;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Hi",
+      "twitch": {
+        "moderator/1": {
+          "name": "Moderator",
+          "image": "https://example.com/moderator.png"
+        },
+        "vip/1": {
+          "name": "VIP",
+          "image": "https://example.com/vip.png"
+        },
+        "subscriber/12": {
+          "name": "Subscriber",
+          "image": "https://example.com/subscriber.png"
+        }
+      },
+      "ffz": [
+        {
+          "name": "FFZ Supporter",
+          "image": "https://example.com/supporter.png",
+          "userId": "1001"
+        }
+      ],
+      "bttv": {
+        "name": "BetterTTV Developer",
+        "image": "https://example.com/developer.svg",
+        "userId": "1001"
+      }
+    },
+    "then": {
+      "pieces": [
+        {
+          "image": "https://example.com/subscriber.png"
+        },
+        {
+          "text": " "
+        },
+        {
+          "image": "https://example.com/supporter.png"
+        },
+        {
+          "text": " "
+        },
+        {
+          "drawing": "https://example.com/developer.svg"
+        },
+        {
+          "text": " "
+        },
+        {
+          "tappable": "Rowan"
+        },
+        {
+          "text": ": Hi"
+        }
+      ]
+    }
+  },
+  {
+    "name": "a person with no Twitch badges still has the others",
+    "given": {
+      "line": "@badges=;display-name=Rowan;id=m1;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Hi",
+      "twitch": {
+        "moderator/1": {
+          "name": "Moderator",
+          "image": "https://example.com/moderator.png"
+        },
+        "vip/1": {
+          "name": "VIP",
+          "image": "https://example.com/vip.png"
+        },
+        "subscriber/12": {
+          "name": "Subscriber",
+          "image": "https://example.com/subscriber.png"
+        }
+      },
+      "ffz": [
+        {
+          "name": "FFZ Supporter",
+          "image": "https://example.com/supporter.png",
+          "userId": "1001"
+        }
+      ],
+      "bttv": {
+        "name": "BetterTTV Developer",
+        "image": "https://example.com/developer.svg",
+        "userId": "1001"
+      }
+    },
+    "then": {
+      "pieces": [
+        {
+          "image": "https://example.com/supporter.png"
+        },
+        {
+          "text": " "
+        },
+        {
+          "drawing": "https://example.com/developer.svg"
+        },
+        {
+          "text": " "
+        },
+        {
+          "tappable": "Rowan"
+        },
+        {
+          "text": ": Hi"
+        }
+      ]
+    }
+  },
+  {
+    "name": "badges of someone else are not shown",
+    "given": {
+      "line": "@badges=;display-name=Rowan;id=m1;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Hi",
+      "twitch": {
+        "moderator/1": {
+          "name": "Moderator",
+          "image": "https://example.com/moderator.png"
+        },
+        "vip/1": {
+          "name": "VIP",
+          "image": "https://example.com/vip.png"
+        },
+        "subscriber/12": {
+          "name": "Subscriber",
+          "image": "https://example.com/subscriber.png"
+        }
+      },
+      "ffz": [
+        {
+          "name": "FFZ Supporter",
+          "image": "https://example.com/supporter.png",
+          "userId": "3003"
+        }
+      ],
+      "bttv": {
+        "name": "BetterTTV Developer",
+        "image": "https://example.com/developer.svg",
+        "userId": "3003"
+      }
+    },
+    "then": {
+      "pieces": [
+        {
+          "tappable": "Rowan"
+        },
+        {
+          "text": ": Hi"
+        }
+      ]
+    }
+  },
+  {
+    "name": "a bot badge comes after the history icon",
+    "given": {
+      "line": "@badges=;display-name=Rowan;id=m1;user-id=1001;historical=1 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Hi",
+      "twitch": {
+        "moderator/1": {
+          "name": "Moderator",
+          "image": "https://example.com/moderator.png"
+        },
+        "vip/1": {
+          "name": "VIP",
+          "image": "https://example.com/vip.png"
+        },
+        "subscriber/12": {
+          "name": "Subscriber",
+          "image": "https://example.com/subscriber.png"
+        }
+      },
+      "ffz": [
+        {
+          "name": "Bot",
+          "image": "https://example.com/bot.png",
+          "userId": "1001"
+        }
+      ]
+    },
+    "then": {
+      "pieces": [
+        {
+          "icon": "Historical message"
+        },
+        {
+          "text": " "
+        },
+        {
+          "image": "https://example.com/bot.png"
+        },
+        {
+          "text": " "
+        },
+        {
+          "tappable": "Rowan"
+        },
+        {
+          "text": ": Hi"
+        }
+      ]
+    }
+  },
+  {
+    "name": "a bot badge comes before the time",
+    "given": {
+      "line": "@badges=;display-name=Rowan;id=m1;user-id=1001;tmi-sent-ts=1767279840000 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Hi",
+      "twitch": {
+        "moderator/1": {
+          "name": "Moderator",
+          "image": "https://example.com/moderator.png"
+        },
+        "vip/1": {
+          "name": "VIP",
+          "image": "https://example.com/vip.png"
+        },
+        "subscriber/12": {
+          "name": "Subscriber",
+          "image": "https://example.com/subscriber.png"
+        }
+      },
+      "ffz": [
+        {
+          "name": "Bot",
+          "image": "https://example.com/bot.png",
+          "userId": "1001"
+        }
+      ],
+      "clock": "24 hours"
+    },
+    "then": {
+      "pieces": [
+        {
+          "image": "https://example.com/bot.png"
+        },
+        {
+          "text": " "
+        },
+        {
+          "time": "2026-01-01T15:04:00Z",
+          "clock": "24 hours"
+        },
+        {
+          "text": " "
+        },
+        {
+          "tappable": "Rowan"
+        },
+        {
+          "text": ": Hi"
+        }
+      ]
+    },
+    "bug": "The time should be first, as it is for everyone else."
+  },
+  {
+    "name": "a bot badge in history sits right against the icon when times are on",
+    "given": {
+      "line": "@badges=;display-name=Rowan;id=m1;user-id=1001;tmi-sent-ts=1767279840000;historical=1 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Hi",
+      "twitch": {
+        "moderator/1": {
+          "name": "Moderator",
+          "image": "https://example.com/moderator.png"
+        },
+        "vip/1": {
+          "name": "VIP",
+          "image": "https://example.com/vip.png"
+        },
+        "subscriber/12": {
+          "name": "Subscriber",
+          "image": "https://example.com/subscriber.png"
+        }
+      },
+      "ffz": [
+        {
+          "name": "Bot",
+          "image": "https://example.com/bot.png",
+          "userId": "1001"
+        }
+      ],
+      "clock": "24 hours"
+    },
+    "then": {
+      "pieces": [
+        {
+          "time": "2026-01-01T15:04:00Z",
+          "clock": "24 hours"
+        },
+        {
+          "text": " "
+        },
+        {
+          "icon": "Historical message"
+        },
+        {
+          "image": "https://example.com/bot.png"
+        },
+        {
+          "text": "  "
+        },
+        {
+          "tappable": "Rowan"
+        },
+        {
+          "text": ": Hi"
+        }
+      ]
+    },
+    "bug": "The space went after the badge. It should be between the icon and the badge."
+  }
+]

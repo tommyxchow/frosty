@@ -1,0 +1,154 @@
+[
+  {
+    "name": "nobody can be unbanned at first",
+    "given": {},
+    "when": [
+      {
+        "server": "@display-name=Rowan;id=m1;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Good morning"
+      }
+    ],
+    "then": {
+      "canUnban": []
+    }
+  },
+  {
+    "name": "a ban can be lifted from chat for as long as chat is open",
+    "given": {},
+    "when": [
+      {
+        "server": "@target-user-id=1001 :tmi.twitch.tv CLEARCHAT #mapletree :rowan"
+      },
+      {
+        "after": 3600
+      }
+    ],
+    "then": {
+      "canUnban": [
+        "1001"
+      ]
+    }
+  },
+  {
+    "name": "a timeout can be lifted until it ends",
+    "given": {},
+    "when": [
+      {
+        "server": "@ban-duration=60;target-user-id=1001 :tmi.twitch.tv CLEARCHAT #mapletree :rowan"
+      },
+      {
+        "after": 59.9
+      }
+    ],
+    "then": {
+      "canUnban": [
+        "1001"
+      ]
+    }
+  },
+  {
+    "name": "a timeout that ended can not be lifted",
+    "given": {},
+    "when": [
+      {
+        "server": "@ban-duration=60;target-user-id=1001 :tmi.twitch.tv CLEARCHAT #mapletree :rowan"
+      },
+      {
+        "after": 60
+      }
+    ],
+    "then": {
+      "canUnban": []
+    }
+  },
+  {
+    "name": "a new timeout replaces the old one",
+    "given": {},
+    "when": [
+      {
+        "server": "@ban-duration=600;target-user-id=1001 :tmi.twitch.tv CLEARCHAT #mapletree :rowan"
+      },
+      {
+        "server": "@ban-duration=10;target-user-id=1001 :tmi.twitch.tv CLEARCHAT #mapletree :rowan"
+      },
+      {
+        "after": 20
+      }
+    ],
+    "then": {
+      "canUnban": []
+    }
+  },
+  {
+    "name": "a ban after a timeout stays",
+    "given": {},
+    "when": [
+      {
+        "server": "@ban-duration=10;target-user-id=1001 :tmi.twitch.tv CLEARCHAT #mapletree :rowan"
+      },
+      {
+        "server": "@target-user-id=1001 :tmi.twitch.tv CLEARCHAT #mapletree :rowan"
+      },
+      {
+        "after": 20
+      }
+    ],
+    "then": {
+      "canUnban": [
+        "1001"
+      ]
+    }
+  },
+  {
+    "name": "lifting a ban forgets that person only",
+    "given": {},
+    "when": [
+      {
+        "server": [
+          "@target-user-id=1001 :tmi.twitch.tv CLEARCHAT #mapletree :rowan",
+          "@target-user-id=1002 :tmi.twitch.tv CLEARCHAT #mapletree :hazel"
+        ]
+      },
+      {
+        "userUnbans": "1001"
+      }
+    ],
+    "then": {
+      "canUnban": [
+        "1002"
+      ]
+    }
+  },
+  {
+    "name": "a deleted message or a cleared chat bans nobody",
+    "given": {},
+    "when": [
+      {
+        "server": [
+          "@display-name=Rowan;id=m1;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Good morning",
+          "@login=rowan;target-msg-id=m1 :tmi.twitch.tv CLEARMSG #mapletree :gone",
+          "@room-id=2002 :tmi.twitch.tv CLEARCHAT #mapletree"
+        ]
+      }
+    ],
+    "then": {
+      "canUnban": []
+    }
+  },
+  {
+    "name": "an old timeout from recent messages looks new",
+    "given": {
+      "settings": {
+        "showRecentMessages": true
+      },
+      "history": [
+        "@ban-duration=60;historical=1;target-user-id=1001;tmi-sent-ts=1420066800000 :tmi.twitch.tv CLEARCHAT #mapletree :rowan"
+      ]
+    },
+    "then": {
+      "canUnban": [
+        "1001"
+      ]
+    },
+    "bug": "It began an hour before chat opened and ended long ago. It should count from when it was given."
+  }
+]

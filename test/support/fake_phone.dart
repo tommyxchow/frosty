@@ -13,6 +13,11 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+// The newer half of the package keeps its test storage in here.
+// ignore: depend_on_referenced_packages
+import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
+// ignore: depend_on_referenced_packages
+import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 // A phone registers the picture cache's database at launch, and a test has to.
 // ignore: depend_on_referenced_packages
 import 'package:sqflite_platform_interface/sqflite_platform_interface.dart';
@@ -133,9 +138,13 @@ void _quiet(String channel, {Object? reply}) =>
 
 // ── Storage ──
 
-/// Fills shared preferences with [values], and nothing else.
+/// Fills shared preferences with [values], and nothing else. The app itself
+/// reads them the older way. The newer way, which the package that asks for
+/// reviews uses, starts out empty.
 void fakePreferences([Map<String, Object> values = const {}]) {
   SharedPreferences.setMockInitialValues(values);
+  SharedPreferencesAsyncPlatform.instance =
+      InMemorySharedPreferencesAsync.empty();
   addTearDown(() => SharedPreferences.setMockInitialValues({}));
 }
 
