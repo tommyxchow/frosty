@@ -1,0 +1,41 @@
+# TEMPORARY: times simulator starts. Never merged.
+name: tmp boot times
+on:
+  push:
+    branches: [tommyxchow/ios-from-pc]
+    paths: [.github/workflows/tmp-boot.yml]
+permissions:
+  contents: read
+jobs:
+  boot:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: xcode-27, runtime: iOS-27-0, name: iPhone 17 }
+          - { os: xcode-27, runtime: iOS-27-2, name: iPhone 17 }
+          - { os: xcode-27, runtime: iOS-27-0, name: iPhone 17e }
+          - { os: macos-26, runtime: iOS-26, name: iPhone 17 }
+          - { os: macos-15, runtime: iOS-26, name: iPhone 17 }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - run: |
+          xcrun simctl list runtimes; xcodebuild -version; sysctl -n hw.ncpu hw.memsize; df -h / | tail -1
+          xcrun simctl runtime dyld_shared_cache 2>&1 | head -20 || true
+      - name: boot
+        run: |
+          device=$(xcrun simctl list devices available -j | jq -r --arg r "$R" --arg n "$N" '
+            [.devices | to_entries[] | select(.key | contains($r)) | .value[] | select(.name == $n).udid] | last')
+          echo "$device"
+          time xcrun simctl boot "$device"
+          time xcrun simctl bootstatus "$device"
+          time xcrun simctl io "$device" screenshot x.png
+          top -l 2 -n 8 -o cpu -stats command,cpu | tail -9
+          sleep 30
+          top -l 2 -n 8 -o cpu -stats command,cpu | tail -9
+        env:
+          R: ${{ matrix.runtime }}
+          N: ${{ matrix.name }}
+      - name: download maestro
+        run: time curl -fsSL -o m.zip https://github.com/mobile-dev-inc/Maestro/releases/download/cli-2.14.0/maestro.zip

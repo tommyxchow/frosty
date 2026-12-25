@@ -41,6 +41,21 @@ New or changed logic (stores, API clients, parsing, utils) ships with tests; ext
 - `syncedChatDelay` is runtime-only (`includeFromJson/toJson: false`). Don't persist it with the other settings.
 - Don't remove the `ALLOW_DEBUG_SIGNED_RELEASE` branch in `android/app/build.gradle.kts`. Real releases must still fail if `key.properties` is missing.
 
+## iPhone without a Mac
+
+`ios-simulator.yml` builds a pushed branch on a GitHub Mac, runs a Maestro flow from `.maestro/` in the iPhone simulator in light and dark, and returns a picture per `takeScreenshot` and a video of each. In Bash, on macOS or Windows:
+
+```bash
+run=$(gh workflow run ios-simulator.yml --ref "$(git branch --show-current)" -f flow=tour | grep -oE '[0-9]+$')
+gh run watch "$run" --exit-status >/dev/null; gh run download "$run" -D "build/ios-simulator/$run"
+```
+
+- To check something else, add a flow to `.maestro/` on your branch and name it in `flow`. A flow finds things by the text on screen or a `Semantics` label, never by a widget `Key`, so it still works if the app is rewritten.
+- The repo is public, so anyone can see a run's logs, pictures, and videos. Never sign in to a real account in a flow.
+- It's a debug build on a simulator, so judge speed, video playback, and push on a real iPhone.
+
+`ios-testflight.yml` puts `main` on Tommy's iPhone through TestFlight. It sends a build to Apple, so run it only when Tommy asks: `gh workflow run ios-testflight.yml`. With `-f dry_run=true` it signs and builds, and sends nothing.
+
 ## Claude reviews
 
 `.github/workflows/claude-review.yml` reviews a PR by `tommyxchow` from a branch in this repo when it opens and after each push. Every other PR, bots and forks included, is reviewed only when `tommyxchow` comments `/review` on it; on their own PR that asks for another look at the whole diff. A change of only docs, generated files, lockfiles, or images is skipped.

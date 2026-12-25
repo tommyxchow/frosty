@@ -31,6 +31,14 @@ Renew the distribution certificate when it is within 60 days of expiring
 
 Push a new release build to the App Store
 
+### ios internal
+
+```sh
+[bundle exec] fastlane ios internal
+```
+
+Send a build to TestFlight, for internal testers only
+
 ----
 
 This README.md is auto-generated and will be re-generated every time [_fastlane_](https://fastlane.tools) is run.
