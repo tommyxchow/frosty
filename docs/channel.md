@@ -18,7 +18,7 @@ channel.dart (VideoChat)
 - A fix in one is often needed in the other. Look at both before you call it done, and say so when only one has the problem.
 - What both can do goes in `VideoPlayerInterface`. What only the native one can do goes in `NativeVideoPlayerInterface`.
 - `showVideo` off is chat-only mode. The player goes away: no sound, no picture-in-picture, and no chat delay.
-- The two Twitch tokens aren't interchangeable. Twitch's API (Helix) takes the sign-in token as `Bearer`. Native playback (GQL and Usher) takes the web cookie. Never send the sign-in token there.
+- The two Twitch tokens aren't interchangeable. Twitch's API (Helix) takes the sign-in token as `Bearer`. For native playback, GQL takes the web cookie's token as `OAuth`, or none for a guest, and returns a signed playback token, which is what Usher takes. Never send the sign-in token to either.
 
 ## Chat
 
