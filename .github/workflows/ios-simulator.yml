@@ -36,7 +36,7 @@ jobs:
           persist-credentials: false
       - name: Check the flow exists
         run: test -f ".maestro/$FLOW.yaml"
-      # Both take minutes and don't need the build, so they run beside it. The
+      # Both take a while and don't need the build, so they run beside it. The
       # flow step waits for them.
       - name: Start the simulator and download Maestro, in the background
         run: |
@@ -44,9 +44,14 @@ jobs:
           device=$(xcrun simctl list devices available -j | jq -er '
             .devices["com.apple.CoreSimulator.SimRuntime.iOS-27-0"][] | select(.name == "iPhone 17").udid')
           echo "DEVICE=$device" >> "$GITHUB_ENV"
-          (time xcrun simctl bootstatus "$device" -b) > "$RUNNER_TEMP/boot.log" 2>&1 &
-          (time curl -fsSL -o "$RUNNER_TEMP/maestro.part" "https://github.com/mobile-dev-inc/Maestro/releases/download/cli-$MAESTRO_VERSION/maestro.zip" &&
-            mv "$RUNNER_TEMP/maestro.part" "$RUNNER_TEMP/maestro.zip") > "$RUNNER_TEMP/curl.log" 2>&1 &
+          # The simulator reads this file only as it starts.
+          services="/private/var/tmp/com.apple.CoreSimulator.SimDevice.$device"
+          mkdir -p -m 700 "$services"
+          jq -Rn '[inputs | select(startswith("com.")) | {(.): true}] | add' .github/ios-simulator-services-off.txt |
+            plutil -convert xml1 -o "$services/disabled.plist" -
+          (date; xcrun simctl bootstatus "$device" -b; date) > "$RUNNER_TEMP/boot.log" 2>&1 &
+          (date; curl -fsSL -o "$RUNNER_TEMP/maestro.part" "https://github.com/mobile-dev-inc/Maestro/releases/download/cli-$MAESTRO_VERSION/maestro.zip" &&
+            mv "$RUNNER_TEMP/maestro.part" "$RUNNER_TEMP/maestro.zip"; date) > "$RUNNER_TEMP/curl.log" 2>&1 &
       - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
         with:
           flutter-version-file: pubspec.yaml
@@ -75,7 +80,7 @@ jobs:
           FLUTTER_XCODE_COMPILATION_CACHE_CAS_PATH: ${{ runner.temp }}/xcode-cache
       - name: Run the flow in light and dark
         run: |
-          date; cat "$RUNNER_TEMP/boot.log" "$RUNNER_TEMP/curl.log"
+          date; sysctl -n vm.loadavg; cat "$RUNNER_TEMP/boot.log" "$RUNNER_TEMP/curl.log"
           until [ -f "$RUNNER_TEMP/maestro.zip" ]; do sleep 2; done
           echo "$MAESTRO_SHA256  $RUNNER_TEMP/maestro.zip" | shasum -a 256 -c
           unzip -q "$RUNNER_TEMP/maestro.zip" -d "$RUNNER_TEMP"
