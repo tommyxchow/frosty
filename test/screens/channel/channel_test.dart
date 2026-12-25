@@ -265,10 +265,11 @@ void main() {
     testWidgets('they stay while the video is paused', (tester) async {
       await _watching(tester, (app, screen) async {
         screen.report(playing: false);
+        await tester.pump();
+        await screen.tapVideo();
+        expect(screen.hasControls, isTrue);
         await tester.pump(const Duration(minutes: 1));
         await tester.pump();
-        expect(screen.hasControls, isTrue);
-        await screen.tapVideo();
         expect(screen.hasControls, isTrue);
 
         screen.report(playing: true);
@@ -311,6 +312,24 @@ void main() {
         expect(app.settings.fullScreen, isTrue);
         await screen.doubleTapVideo();
         expect(app.settings.fullScreen, isFalse);
+      });
+    });
+
+    // Known bug, pinned as is: it should turn on full screen, as it does while
+    // the video plays and just under the title. Halfway down, the controls let
+    // touches through to the player unless the video plays.
+    testWidgets('sideways, tapping a paused video twice halfway down does '
+        'nothing', (tester) async {
+      await _watching(tester, size: phoneLandscape, (app, screen) async {
+        screen.report(playing: false);
+        await tester.pump();
+        await screen.doubleTapVideo(spot: screen.middle);
+        expect(app.settings.fullScreen, isFalse);
+
+        screen.report(playing: true);
+        await tester.pump();
+        await screen.doubleTapVideo(spot: screen.middle);
+        expect(app.settings.fullScreen, isTrue);
       });
     });
 

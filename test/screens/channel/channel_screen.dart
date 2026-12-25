@@ -323,11 +323,15 @@ class ChannelScreen {
 
   // ── What a person does ──
 
-  /// A place on the video with no button.
+  /// A place on the video with no button, just under the title. The controls
+  /// take touches there whether the video plays or not.
   Offset get emptySpot {
     final box = tester.getRect(overlay.evaluate().isEmpty ? video : overlay);
-    return Offset(box.left + box.width * 0.3, box.center.dy);
+    return Offset(box.left + box.width * 0.3, box.top + 80);
   }
+
+  /// A place without a button halfway down the video.
+  Offset get middle => Offset(emptySpot.dx, tester.getCenter(video).dy);
 
   /// Taps the video away from any button.
   Future<void> tapVideo() async {
@@ -337,10 +341,12 @@ class ChannelScreen {
     await tester.pump(const Duration(milliseconds: 250));
   }
 
-  Future<void> doubleTapVideo() async {
-    await tester.tapAt(emptySpot);
+  /// Taps twice at [spot], or away from any button.
+  Future<void> doubleTapVideo({Offset? spot}) async {
+    spot ??= emptySpot;
+    await tester.tapAt(spot);
     await tester.pump(const Duration(milliseconds: 80));
-    await tester.tapAt(emptySpot);
+    await tester.tapAt(spot);
     await tester.pump(const Duration(milliseconds: 350));
     await tester.pump(const Duration(milliseconds: 250));
   }
