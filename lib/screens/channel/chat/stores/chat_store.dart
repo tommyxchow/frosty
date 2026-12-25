@@ -936,10 +936,7 @@ abstract class ChatStoreBase with Store {
 
         if (_shouldRefetchAssets) {
           _shouldRefetchAssets = false;
-          _fetchAssets().then((_) {
-            // Started offline, so its emote set wasn't known until now.
-            if (_sevenTVChannel == null) _listenToSevenTV();
-          });
+          _fetchAssets();
         }
 
         // Transform reconnect message to summary on successful connection
@@ -1034,9 +1031,15 @@ abstract class ChatStoreBase with Store {
     });
   }
 
-  Future<void> _fetchAssets() => getAssets().catchError(
-    (e) => debugPrint('Failed to fetch chat assets: $e'),
-  );
+  Future<void> _fetchAssets() async {
+    try {
+      await getAssets();
+    } catch (e) {
+      debugPrint('Failed to fetch chat assets: $e');
+    }
+    // Chat was welcomed before the emote set was known.
+    if (_isConnected && _sevenTVChannel == null) _listenToSevenTV();
+  }
 
   void _listenToSevenTV() {
     final emoteSetId = assetsStore.sevenTvEmoteSetId;

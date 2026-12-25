@@ -879,7 +879,7 @@
     "bug": "The new name should work and the old one should stop. Renames are ignored."
   },
   {
-    "name": "live changes never start when chat joins before 7TV answers",
+    "name": "live changes start once 7TV answers, also after chat has joined",
     "given": {
       "sevenTvAnswersAfter": 2
     },
@@ -891,9 +891,18 @@
     "then": {
       "shown": [],
       "emotes": [],
-      "sentToSevenTv": []
-    },
-    "bug": "The app should ask once it knows the emotes. It only asks while joining."
+      "sentToSevenTv": [
+        {
+          "op": 35,
+          "d": {
+            "type": "emote_set.update",
+            "condition": {
+              "object_id": "emote-set-1"
+            }
+          }
+        }
+      ]
+    }
   },
   {
     "name": "live changes stop for good when the 7TV line is lost",
