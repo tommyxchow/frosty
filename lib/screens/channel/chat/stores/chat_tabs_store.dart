@@ -360,11 +360,24 @@ abstract class ChatTabsStoreBase with Store {
   }
 
   /// Takes the messages of a chat that is about to close out of the merged list.
+  /// A shared one stays if another chat has a copy.
   void _removeFromMerged(ChatStore? store) {
     if (store == null) return;
+    final copies = <String, MergedMessage>{
+      for (final tab in _tabs)
+        if (tab.chatStore case final other? when other != store)
+          for (final line in [...other.messages, ...other.messageBuffer])
+            ?line.tags['source-id']: MergedMessage(
+              ircMessage: line,
+              chatStore: other,
+            ),
+    };
     List<MergedMessage> without(List<MergedMessage> messages) => [
       for (final message in messages)
-        if (message.chatStore != store) message,
+        if (message.chatStore != store)
+          message
+        else
+          ?copies[message.ircMessage.tags['source-id']],
     ];
 
     _mergedRenderedMessages = without(_mergedRenderedMessages);
@@ -848,7 +861,8 @@ abstract class ChatTabsStoreBase with Store {
   void _moveInput({required ChatStore? from, required ChatStore? to}) {
     if (from == null || to == null || from == to) return;
 
-    if (to.textController.text.isEmpty) {
+    // What is being sent stays in its box until Twitch confirms it.
+    if (!from.isWaitingForAck && to.textController.text.isEmpty) {
       to.textController.value = from.textController.value;
       from.textController.clear();
     }

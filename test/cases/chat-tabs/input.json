@@ -145,6 +145,25 @@
     }
   },
   {
+    "name": "with merged chats, a message still being sent stays in its own chat",
+    "given": { "chats": ["Maple", "Birch"] },
+    "when": [
+      { "do": "merge" },
+      { "do": "type", "text": "hello" },
+      { "do": "send", "text": "hello" },
+      { "do": "choose", "chat": "Birch" }
+    ],
+    "then": {
+      "active": "Birch",
+      "drafts": { "Maple": "hello", "Birch": "" },
+      "answering": [],
+      "keyboard": ["Birch"],
+      "emoteMenu": [],
+      "sent": ["PRIVMSG #maple :hello"]
+    },
+    "note": "The box is emptied once Twitch confirms the message, so moving the text would leave it in the other chat to be sent twice."
+  },
+  {
     "name": "with merged chats, the emote menu stays open when another chat is chosen",
     "given": { "chats": ["Maple", "Birch"] },
     "when": [

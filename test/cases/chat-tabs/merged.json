@@ -151,6 +151,20 @@
     "note": "Channel 2000 is Maple. Twitch gives each copy its own id and puts the first one's in source-id (dev.twitch.tv/docs/chat/irc)."
   },
   {
+    "name": "closing a chat keeps a shared message that another chat has too",
+    "given": { "chats": ["Maple", "Birch", "Cedar"] },
+    "when": [
+      { "do": "message", "chat": "Birch", "text": "hi", "at": 1, "tags": { "id": "original", "source-id": "original", "source-room-id": "2001" } },
+      { "do": "message", "chat": "Cedar", "text": "hi", "at": 1, "tags": { "id": "copy", "source-id": "original", "source-room-id": "2001" } },
+      { "do": "message", "chat": "Birch", "text": "bye", "at": 2 },
+      { "do": "wait", "seconds": 0.2 },
+      { "do": "merge" },
+      { "do": "scroll up" },
+      { "do": "close", "chat": "Birch" }
+    ],
+    "then": { "merged": true, "shown": ["Cedar: hi"], "following": false, "new": 0 }
+  },
+  {
     "name": "the merged list keeps the latest 100 messages of all chats together",
     "given": { "chats": ["Maple", "Birch"] },
     "when": [
