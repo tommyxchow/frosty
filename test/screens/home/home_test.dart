@@ -1,0 +1,400 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:frosty/screens/home/home.dart';
+import 'package:frosty/widgets/frosty_cached_network_image.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../support/cases.dart';
+import '../../support/fake_phone.dart';
+import '../../support/records.dart';
+import '../../support/test_app.dart';
+import 'home_support.dart';
+
+void main() {
+  runWidgetCases('home/tabs', (tester, c) async {
+    await _withHome(tester, signedIn: c.given['signedIn'] as bool, (app) async {
+      for (final step in c.when.cast<Json>()) {
+        if (step['taps'] case final String tab) {
+          await tester.tapAndWait(_tab(tab));
+        }
+        switch (step['signs']) {
+          case 'in':
+            await app.signIn();
+          case 'out':
+            await _signOut(tester, app);
+        }
+        await tester.settle();
+      }
+      expect({
+        'title': tester
+            .widget<Text>(
+              find.descendant(
+                of: find.byType(AppBar),
+                matching: find.byType(Text),
+              ),
+            )
+            .data,
+        'tabs': [
+          for (final name in ['Following', 'Top', 'Search'])
+            if (tester.any(_tab(name))) name,
+        ],
+        'vibrations': app.phone.system.haptics
+            .where((it) => it == 'selectionClick')
+            .length,
+      }, c.then);
+    });
+  });
+
+  runWidgetCases('home/release-notes', (tester, c) async {
+    final lastSeen = c.given['lastSeen'] as String?;
+    final version = c.given['version'] as String;
+    await withApp(tester, preferences: {'last_shown_version': ?lastSeen}, (
+      app,
+    ) async {
+      fakePackageInfo(version: version);
+      await app.show(const Home());
+      await tester.settle();
+      await tester.slideIn();
+      final opens = tester.any(find.text('Release notes'));
+      expect(opens, c.then['opensByItself']);
+      expect(await _lastSeen(), lastSeen);
+
+      if (opens) {
+        await tester.tapAndWait(find.byTooltip('Back'));
+        expect(await _lastSeen(), version, reason: 'closing them counts');
+      }
+    });
+  });
+
+  group('signing in and out', () {
+    testWidgets('shows the lists of whoever is signed in', (tester) async {
+      await _withHome(tester, (app) async {
+        expect(find.text('Top01'), findsOneWidget);
+        await app.signIn();
+        await tester.settle();
+        expect(find.text('Followed01'), findsOneWidget);
+        expect(find.text('Top01'), findsNothing);
+
+        await _signOut(tester, app);
+        await tester.settle();
+        expect(find.text('Top01'), findsOneWidget);
+        expect(find.text('Followed01'), findsNothing);
+      });
+    });
+
+    runWidgetCase(
+      'home/known-bugs',
+      'signing in empties the search field and loads the top streams again',
+      (tester, c) async {
+        await _withHome(tester, (app) async {
+          await tester.tapAndWait(_tab('Search'));
+          await tester.enterText(find.byType(TextField), 'row');
+          await tester.settle();
+          await app.signIn();
+          await tester.settle();
+          await tester.tapAndWait(_tab('Search'));
+          expect(find.text('row'), findsNothing);
+          expect(app.asked.where((asked) => asked == '/streams'), hasLength(2));
+        });
+      },
+    );
+
+    testWidgets("puts the person's own picture on the settings button", (
+      tester,
+    ) async {
+      await _withHome(tester, (app) async {
+        final picture = find.descendant(
+          of: find.byTooltip('Settings'),
+          matching: find.byType(FrostyCachedNetworkImage),
+        );
+        expect(picture, findsNothing);
+        await app.signIn();
+        await tester.settle();
+        expect(
+          tester.widget<FrostyCachedNetworkImage>(picture).imageUrl,
+          'https://example.com/9001.png',
+        );
+      });
+    });
+  });
+
+  group('the top page', () {
+    testWidgets('has streams first, and categories next to them', (
+      tester,
+    ) async {
+      await _withHome(tester, (app) async {
+        expect(app.asked, ['/streams'], reason: 'categories can wait');
+        await tester.tapAndWait(find.text('Categories'));
+        expect(find.text('Category01'), findsOneWidget);
+        expect(find.text('Top01'), findsNothing);
+      });
+    });
+
+    testWidgets('keeps both lists when swiping between them', (tester) async {
+      await _withHome(tester, (app) async {
+        for (final left in [true, false, true]) {
+          await tester.fling(
+            find.byType(TabBarView),
+            Offset(left ? -300 : 300, 0),
+            1000,
+          );
+          await tester.slideIn();
+        }
+        expect(find.text('Category01'), findsOneWidget);
+        expect(app.asked, ['/streams', '/games/top']);
+      });
+    });
+  });
+
+  group('tapping the open tab scrolls to the top', () {
+    Future<void> scrollsUp(
+      WidgetTester tester, {
+      required String tab,
+      required String first,
+      required String last,
+    }) async {
+      await tester.scrollUntilVisible(
+        find.text(last).hitTestable(),
+        200,
+        scrollable: _openList,
+      );
+      expect(find.text(first).hitTestable(), findsNothing);
+      await tester.tapAndWait(_tab(tab));
+      expect(find.text(first).hitTestable(), findsOneWidget);
+    }
+
+    for (final signedIn in [false, true]) {
+      final who = signedIn ? 'signed in' : 'signed out';
+
+      testWidgets('in the top streams, $who', (tester) async {
+        await _withHome(tester, signedIn: signedIn, (app) async {
+          if (signedIn) await tester.tapAndWait(_tab('Top'));
+          await scrollsUp(tester, tab: 'Top', first: 'Top01', last: 'Top20');
+        });
+      });
+
+      testWidgets('in the categories, $who, leaving the streams alone', (
+        tester,
+      ) async {
+        await _withHome(tester, signedIn: signedIn, (app) async {
+          if (signedIn) await tester.tapAndWait(_tab('Top'));
+          // This leaves the row under the bar at the top, with others below.
+          await tester.scrollUntilVisible(
+            find.text('Top20').hitTestable(),
+            200,
+            scrollable: _openList,
+          );
+          await tester.tapAndWait(find.text('Categories'));
+          await scrollsUp(
+            tester,
+            tab: 'Top',
+            first: 'Category01',
+            last: 'Category20',
+          );
+          await tester.tapAndWait(find.text('Streams'));
+          expect(find.text('Top23').hitTestable(), findsOneWidget);
+        });
+      });
+
+      testWidgets('in the search history, $who', (tester) async {
+        await _withHome(tester, signedIn: signedIn, size: phoneLandscape, (
+          app,
+        ) async {
+          await tester.tapAndWait(_tab('Search'));
+          await scrollsUp(
+            tester,
+            tab: 'Search',
+            first: 'search 1',
+            last: 'search 8',
+          );
+        });
+      });
+    }
+
+    testWidgets('in the followed streams', (tester) async {
+      await _withHome(tester, signedIn: true, (app) async {
+        await scrollsUp(
+          tester,
+          tab: 'Following',
+          first: 'Followed01',
+          last: 'Followed20',
+        );
+      });
+    });
+
+    testWidgets('but coming back to a tab leaves it where it was', (
+      tester,
+    ) async {
+      await _withHome(tester, (app) async {
+        await tester.scrollUntilVisible(
+          find.text('Top20').hitTestable(),
+          200,
+          scrollable: _openList,
+        );
+        await tester.tapAndWait(_tab('Search'));
+        await tester.tapAndWait(_tab('Top'));
+        expect(find.text('Top23').hitTestable(), findsOneWidget);
+      });
+    });
+
+    runWidgetCase(
+      'home/known-bugs',
+      'with nobody live, a tap on the open tab scrolls the hidden search page',
+      (tester, c) async {
+        for (final (tab, signedIn) in [
+          ('Top', false),
+          ('Top', true),
+          ('Following', true),
+        ]) {
+          await _withHome(
+            tester,
+            signedIn: signedIn,
+            nobodyLive: true,
+            size: phoneLandscape,
+            (app) async {
+              await tester.tapAndWait(_tab('Search'));
+              await tester.scrollUntilVisible(
+                find.text('search 8').hitTestable(),
+                200,
+                scrollable: _openList,
+              );
+              await tester.tapAndWait(_tab(tab));
+              await tester.tapAndWait(_tab(tab));
+              await tester.tapAndWait(_tab('Search'));
+              expect(
+                find.text('search 1').hitTestable(),
+                findsOneWidget,
+                reason: '$tab, ${signedIn ? 'signed in' : 'signed out'}',
+              );
+            },
+          );
+        }
+      },
+    );
+  });
+
+  testWidgets('words typed in search are still there after a look at Top', (
+    tester,
+  ) async {
+    await _withHome(tester, (app) async {
+      await tester.tapAndWait(_tab('Search'));
+      await tester.enterText(find.byType(TextField), 'row');
+      await tester.after(1);
+      await tester.tapAndWait(_tab('Top'));
+      await tester.tapAndWait(_tab('Search'));
+      expect(find.text('row'), findsOneWidget);
+      expect(find.text('Go to channel "row"'), findsNothing);
+      expect(find.text('Unable to load channels'), findsOneWidget);
+    });
+  });
+
+  testWidgets('a tap next to the search field puts the keyboard away', (
+    tester,
+  ) async {
+    await _withHome(tester, (app) async {
+      await tester.tapAndWait(_tab('Search'));
+      await tester.showKeyboard(find.byType(TextField));
+      expect(tester.testTextInput.isVisible, isTrue);
+      await tester.tap(find.text('HISTORY'));
+      await tester.settle();
+      expect(tester.testTextInput.isVisible, isFalse);
+    });
+  });
+
+  testWidgets('tapping the empty search field offers to cancel', (
+    tester,
+  ) async {
+    await _withHome(tester, (app) async {
+      await tester.tapAndWait(_tab('Search'));
+      expect(find.byTooltip('Cancel'), findsNothing);
+      await tester.tapAndWait(find.byType(TextField));
+      await tester.tapAndWait(find.byTooltip('Cancel'));
+      expect(tester.testTextInput.isVisible, isFalse);
+      expect(find.byTooltip('Cancel'), findsNothing);
+    });
+  });
+
+  testWidgets('settings open from any tab', (tester) async {
+    await _withHome(tester, signedIn: true, (app) async {
+      for (final tab in ['Following', 'Top', 'Search']) {
+        await tester.tapAndWait(_tab(tab));
+        await tester.tapAndWait(find.byTooltip('Settings'));
+        expect(_tab(tab), findsNothing);
+        expect(find.text('Settings'), findsOneWidget);
+        await tester.tapAndWait(find.byTooltip('Back'));
+        expect(_tab(tab), findsOneWidget);
+      }
+    });
+  });
+
+  testWidgets('the screen may turn any way', (tester) async {
+    await _withHome(tester, (app) async {
+      expect(app.phone.system.allowedOrientations, isEmpty);
+    });
+  });
+}
+
+/// A tab at the bottom.
+Finder _tab(String name) =>
+    find.descendant(of: find.byType(NavigationBar), matching: find.text(name));
+
+/// The list on the screen, not one behind another tab.
+final _openList = find
+    .byWidgetPredicate(
+      (it) => it is Scrollable && it.axisDirection == AxisDirection.down,
+    )
+    .hitTestable();
+
+/// Opens the app's first screen with 30 rows in every list.
+Future<void> _withHome(
+  WidgetTester tester,
+  Future<void> Function(TestApp app) body, {
+  bool signedIn = false,
+  bool nobodyLive = false,
+  Size size = phonePortrait,
+}) async {
+  List<String> thirty(String name) => [
+    for (var i = 1; i <= 30; i++) '$name${'$i'.padLeft(2, '0')}',
+  ];
+  await withApp(
+    tester,
+    preferences: {
+      'last_shown_version': '5.2.0',
+      'search_history': [for (var i = 1; i <= 8; i++) 'search $i'],
+    },
+    (app) async {
+      app.twitchAnswers([
+        {
+          'asked': '/streams',
+          'gives': {'streams': nobodyLive ? <String>[] : thirty('Top')},
+        },
+        {
+          'asked': '/streams/followed?user_id=9001',
+          'gives': {'streams': nobodyLive ? <String>[] : thirty('Followed')},
+        },
+        {
+          'asked': '/games/top',
+          'gives': {'categories': thirty('Category')},
+        },
+      ]);
+      if (signedIn) await app.signIn();
+      await app.show(const Home(), size: size);
+      await tester.settle();
+      await body(app);
+    },
+  );
+}
+
+/// Signs out through the app, which then needs a token of its own.
+Future<void> _signOut(WidgetTester tester, TestApp app) async {
+  app.http.mock.onPost(
+    'https://id.twitch.tv/oauth2/token',
+    (server) => server.reply(200, {'access_token': 'FAKE-DEFAULT-TOKEN'}),
+  );
+  await tester.pumpThrough(app.auth.logout());
+}
+
+Future<String?> _lastSeen() async {
+  final preferences = await SharedPreferences.getInstance();
+  return preferences.getString('last_shown_version');
+}

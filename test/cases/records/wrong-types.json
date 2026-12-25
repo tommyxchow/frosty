@@ -1,0 +1,148 @@
+[
+  {
+    "name": "a field the app does not know is ignored",
+    "given": {
+      "record": "user",
+      "reply": {
+        "id": "1001",
+        "login": "rowan",
+        "display_name": "テスト",
+        "profile_image_url": "https://example.com/1001.png",
+        "new_field": {
+          "a": 1
+        }
+      }
+    },
+    "then": {
+      "readable": true
+    }
+  },
+  {
+    "name": "an id sent as a number cannot be read",
+    "given": {
+      "record": "user",
+      "reply": {
+        "id": 1001,
+        "login": "rowan",
+        "display_name": "テスト",
+        "profile_image_url": "https://example.com/1001.png"
+      }
+    },
+    "then": {
+      "readable": false
+    }
+  },
+  {
+    "name": "a viewer count sent as text cannot be read",
+    "given": {
+      "record": "streams",
+      "reply": {
+        "data": [
+          {
+            "user_id": "1001",
+            "user_login": "rowan",
+            "user_name": "Rowan",
+            "game_id": "",
+            "game_name": "",
+            "title": "",
+            "viewer_count": "12",
+            "started_at": "2026-01-01T12:00:00Z",
+            "thumbnail_url": ""
+          }
+        ],
+        "pagination": {}
+      }
+    },
+    "then": {
+      "readable": false
+    }
+  },
+  {
+    "name": "one broken stream makes the whole page unreadable",
+    "given": {
+      "record": "streams",
+      "reply": {
+        "data": [
+          {
+            "user_id": "1001",
+            "user_login": "rowan",
+            "user_name": "Rowan",
+            "game_id": "",
+            "game_name": "",
+            "title": "",
+            "viewer_count": 0,
+            "started_at": "2026-01-01T12:00:00Z",
+            "thumbnail_url": ""
+          },
+          {
+            "user_id": "1001",
+            "user_login": "rowan",
+            "user_name": "Rowan",
+            "game_id": "",
+            "game_name": "",
+            "viewer_count": 0,
+            "started_at": "2026-01-01T12:00:00Z",
+            "thumbnail_url": ""
+          }
+        ],
+        "pagination": {}
+      }
+    },
+    "then": {
+      "readable": false
+    },
+    "note": "So the screen shows an error rather than the other streams.",
+    "bug": "One stream the app can't read replaces the whole page with an error. It should leave out that one and show the rest."
+  },
+  {
+    "name": "a list that is not a list cannot be read",
+    "given": {
+      "record": "categories",
+      "reply": {
+        "data": {},
+        "pagination": {}
+      }
+    },
+    "then": {
+      "readable": false
+    }
+  },
+  {
+    "name": "a follow date that is not a date cannot be read",
+    "given": {
+      "record": "followed channels",
+      "reply": {
+        "data": [
+          {
+            "broadcaster_id": "1001",
+            "broadcaster_login": "rowan",
+            "broadcaster_name": "Rowan",
+            "followed_at": "yesterday"
+          }
+        ],
+        "pagination": {},
+        "total": 1
+      }
+    },
+    "then": {
+      "readable": false
+    }
+  },
+  {
+    "name": "a stream token whose value is not text cannot be read",
+    "given": {
+      "record": "stream token",
+      "reply": {
+        "data": {
+          "streamPlaybackAccessToken": {
+            "value": {},
+            "signature": "FAKE-SIGNATURE"
+          }
+        }
+      }
+    },
+    "then": {
+      "readable": false
+    }
+  }
+]

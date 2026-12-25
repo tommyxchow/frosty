@@ -1,0 +1,48 @@
+[
+  {
+    "name": "the line under a header is hidden while the list is at its top",
+    "given": { "line": "above", "scrollable": 500, "scrolled": 0 },
+    "then": { "lineShows": false }
+  },
+  {
+    "name": "the line under a header shows as soon as the list moves",
+    "given": { "line": "above", "scrollable": 500, "scrolled": 0.5 },
+    "then": { "lineShows": true }
+  },
+  {
+    "name": "the line under a header still shows at the end of the list",
+    "given": { "line": "above", "scrollable": 500, "scrolled": 500 },
+    "then": { "lineShows": true }
+  },
+  {
+    "name": "the line above a footer shows while there is more below",
+    "given": { "line": "below", "scrollable": 500, "scrolled": 0 },
+    "then": { "lineShows": true }
+  },
+  {
+    "name": "the line above a footer still shows just before the end",
+    "given": { "line": "below", "scrollable": 500, "scrolled": 498.5 },
+    "then": { "lineShows": true }
+  },
+  {
+    "name": "the line above a footer hides a point before the end",
+    "given": { "line": "below", "scrollable": 500, "scrolled": 499 },
+    "then": { "lineShows": false }
+  },
+  {
+    "name": "the line above a footer shows when the whole list fits",
+    "given": { "line": "below", "scrollable": 0, "scrolled": 0 },
+    "then": { "lineShows": true },
+    "note": "It always separates the footer from the list. It hides only once a long list has been read to its end."
+  },
+  {
+    "name": "a list that is longer by half a point counts as one that fits",
+    "given": { "line": "below", "scrollable": 0.5, "scrolled": 0 },
+    "then": { "lineShows": true }
+  },
+  {
+    "name": "a list that is longer by just more than that counts as read to its end",
+    "given": { "line": "below", "scrollable": 0.6, "scrolled": 0 },
+    "then": { "lineShows": false }
+  }
+]

@@ -1,0 +1,450 @@
+import 'dart:convert';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:frosty/models/emotes.dart';
+import 'package:frosty/screens/channel/chat/emote_menu/emote_menu_section.dart';
+import 'package:frosty/screens/channel/chat/emote_menu/recent_emotes_panel.dart';
+import 'package:frosty/widgets/chat_input/chat_text_field.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../chat_screen.dart';
+
+/// Emotes from every service, one of each kind.
+void _everyKind(TestApp app) => answerEmotes(app, {
+  'BTTV global': ['bttvGlobal'],
+  'BTTV channel': ['bttvChannel'],
+  'BTTV shared': ['bttvShared'],
+  'FFZ global': ['ffzGlobal'],
+  'FFZ channel': ['ffzChannel'],
+  '7TV global': ['sevenGlobal'],
+  '7TV channel': ['sevenChannel'],
+});
+
+/// What an earlier visit left behind, newest first.
+Map<String, Object> _recent(List<Emote> emotes) => {
+  'recent_emotes': [for (final emote in emotes) jsonEncode(emote)],
+};
+
+Future<void> _toggle(ChatScreen screen) =>
+    screen.tap(find.byTooltip('Emote menu'));
+
+Future<void> _openTab(ChatScreen screen, String name) async {
+  await screen.tap(find.widgetWithText(Tab, name));
+  await screen.settle();
+}
+
+List<String> _tabs() => [
+  for (final tab in find.byType(Tab).evaluate())
+    linesIn(find.byWidget(tab.widget)).single,
+];
+
+/// The emotes on the open page of the menu.
+List<String> _emotes() => picturesIn(find.byType(EmoteMenuSection));
+
+void main() {
+  runWidgetCases('chat-screen/emote_menu', (tester, c) async {
+    await withChat(
+      tester,
+      settings: c.given['settings'],
+      answers: (app) => answerEmotes(app, c.given['emotes']),
+      (screen) async {
+        expect(screen.input, findsOneWidget);
+        if (find.byTooltip('Emote menu').evaluate().isNotEmpty) {
+          await _toggle(screen);
+        }
+        final tabs = _tabs();
+        for (final step in c.when) {
+          await _openTab(screen, step['open']);
+        }
+        expect({
+          'tabs': tabs,
+          if (c.when.isNotEmpty) 'pages': _tabs().skip(tabs.length).toList(),
+          if (c.when.isNotEmpty) 'emotes': _emotes(),
+        }, c.then);
+      },
+    );
+  });
+
+  testWidgets('opening the menu puts the keyboard away, and it closes again', (
+    tester,
+  ) async {
+    await withChat(tester, (screen) async {
+      await screen.type('hello ');
+      await _toggle(screen);
+      expect(find.text('Recent'), findsOneWidget);
+      expect(screen.isTyping, isFalse);
+      expect(screen.typed, 'hello ');
+
+      await _toggle(screen);
+      expect(find.text('Recent'), findsNothing);
+    });
+  });
+
+  testWidgets('typing closes the menu', (tester) async {
+    await withChat(tester, (screen) async {
+      await _toggle(screen);
+      await screen.tap(screen.input);
+      expect(screen.isTyping, isTrue);
+      expect(find.text('Recent'), findsNothing);
+    });
+  });
+
+  testWidgets('the button can be on either side of the text field', (
+    tester,
+  ) async {
+    await withChat(tester, (screen) async {
+      bool isLeft() =>
+          tester.getCenter(find.byTooltip('Emote menu')).dx <
+          tester.getCenter(find.byType(ChatTextField)).dx;
+      expect(isLeft(), isFalse);
+      screen.app.settings.emoteMenuButtonOnLeft = true;
+      await screen.settle();
+      expect(isLeft(), isTrue);
+      await _toggle(screen);
+      expect(find.text('Recent'), findsOneWidget);
+    });
+  });
+
+  testWidgets('a channel without its own emotes has only the global ones', (
+    tester,
+  ) async {
+    await withChat(
+      tester,
+      answers: (app) => answerEmotes(app, {
+        'BTTV global': ['treeWave'],
+      }),
+      (screen) async {
+        await _toggle(screen);
+        await _openTab(screen, 'BTTV');
+        expect(_tabs().skip(5), ['Global']);
+        expect(_emotes(), ['treeWave']);
+      },
+    );
+  });
+
+  testWidgets('tapping emotes writes them, and they become the recent ones', (
+    tester,
+  ) async {
+    await withChat(tester, answers: _everyKind, (screen) async {
+      await screen.type('look');
+      await _toggle(screen);
+      await _openTab(screen, 'BTTV');
+      await screen.tapPicture('bttvChannel');
+      await screen.tapPicture('bttvShared');
+      await screen.tapPicture('bttvChannel');
+      expect(screen.typed, 'look bttvChannel bttvShared bttvChannel ');
+      expect(find.text('Recent'), findsOneWidget, reason: 'the menu stays');
+
+      await _openTab(screen, 'Recent');
+      expect(picturesIn(find.byType(RecentEmotesPanel)), [
+        'bttvChannel',
+        'bttvShared',
+      ]);
+
+      // They are kept for next time.
+      final saved = await SharedPreferences.getInstance();
+      expect(
+        [
+          for (final emote in saved.getStringList('recent_emotes')!)
+            jsonDecode(emote)['name'],
+        ],
+        ['bttvChannel', 'bttvShared'],
+      );
+    });
+  });
+
+  testWidgets('holding an emote says what it is and writes nothing', (
+    tester,
+  ) async {
+    await withChat(tester, answers: _everyKind, (screen) async {
+      await _toggle(screen);
+      await _openTab(screen, 'FFZ');
+      await tester.longPress(findPicture('ffzChannel'), warnIfMissed: false);
+      await screen.settle();
+      expect(find.text('FrankerFaceZ channel emote'), findsOneWidget);
+      expect(find.text('by Juniper'), findsOneWidget);
+      expect(screen.typed, isEmpty);
+      expect(screen.app.phone.system.haptics, contains('lightImpact'));
+    });
+  });
+
+  group('recent emotes', () {
+    testWidgets('nothing was used yet', (tester) async {
+      await withChat(tester, (screen) async {
+        await _toggle(screen);
+        expect(find.text('No recent emotes'), findsOneWidget);
+        expect(find.byTooltip('Clear recent emotes'), findsNothing);
+      });
+    });
+
+    testWidgets('those from last time are kept, and can be cleared', (
+      tester,
+    ) async {
+      await withChat(
+        tester,
+        preferences: _recent([
+          emote(name: 'bttvChannel', type: EmoteType.bttvChannel),
+        ]),
+        answers: _everyKind,
+        (screen) async {
+          await _toggle(screen);
+          await screen.tapPicture('bttvChannel');
+          expect(screen.typed, 'bttvChannel ');
+
+          await _openTab(screen, 'BTTV');
+          expect(
+            find.byTooltip('Clear recent emotes'),
+            findsNothing,
+            reason: 'only on the first page',
+          );
+          await _openTab(screen, 'Recent');
+          await screen.tap(find.byTooltip('Clear recent emotes'));
+          expect(find.text('No recent emotes'), findsOneWidget);
+          expect(find.byTooltip('Clear recent emotes'), findsNothing);
+          expect(screen.notification, 'Recent emotes cleared');
+        },
+      );
+    });
+
+    testWidgets('one that is not in this chat is shown but not written', (
+      tester,
+    ) async {
+      await withChat(
+        tester,
+        preferences: _recent([
+          emote(name: 'elsewhere', type: EmoteType.bttvChannel),
+          // The same name from another service is another emote.
+          emote(name: 'bttvChannel', type: EmoteType.ffzChannel),
+        ]),
+        answers: _everyKind,
+        (screen) async {
+          await _toggle(screen);
+          await screen.tapPicture('elsewhere');
+          await tester.tapAt(tester.getCenter(findPicture('bttvChannel').last));
+          await screen.settle();
+          expect(screen.typed, isEmpty);
+
+          await tester.longPress(findPicture('elsewhere'), warnIfMissed: false);
+          await screen.settle();
+          expect(find.text('BetterTTV channel emote'), findsOneWidget);
+        },
+      );
+    });
+  });
+
+  group('Twitch emotes', () {
+    /// Opens the Twitch page as someone with emotes from [sets].
+    Future<void> openTwitch(
+      ChatScreen screen, {
+      Map<String, List<Json>> sets = const {},
+      bool subscriber = false,
+    }) async {
+      answerEmoteSets(screen.app.http, sets);
+      await screen.receive([
+        if (sets.isNotEmpty) globalUserState(sets.keys),
+        userState(subscriber: subscriber),
+      ]);
+      await screen.settle();
+      await _toggle(screen);
+      await _openTab(screen, 'Twitch');
+    }
+
+    void channelEmote(TestApp app) => answerEmotes(app, {
+      'Twitch channel': [
+        {'name': 'mapleHi', 'type': 'subscriptions', 'owner': '2002'},
+      ],
+    });
+
+    testWidgets("each channel's emotes have their own page", (tester) async {
+      await withChat(tester, answers: channelEmote, (screen) async {
+        screen.knows(userJson(id: '1002', name: 'Fern'));
+        await openTwitch(
+          screen,
+          sets: {
+            'global': [
+              {'name': 'smile', 'type': 'globals', 'owner': '0'},
+            ],
+            'fern': [
+              {'name': 'fernHi', 'type': 'subscriptions', 'owner': '1002'},
+            ],
+            'turbo': [
+              {'name': 'monkey', 'type': 'subscriptions', 'owner': 'twitch'},
+            ],
+            'unlocked': [
+              {'name': 'medal', 'type': 'hypetrain', 'owner': '0'},
+            ],
+          },
+        );
+        expect(_tabs().skip(5).toSet(), {
+          'Channel',
+          'Global',
+          'Fern',
+          'Unlocked',
+        });
+        await _openTab(screen, 'Global');
+        expect(_emotes(), ['smile', 'monkey']);
+        await _openTab(screen, 'Fern');
+        expect(_emotes(), ['fernHi']);
+        await screen.tapPicture('fernHi');
+        expect(screen.typed, 'fernHi ');
+        await _openTab(screen, 'Unlocked');
+        expect(_emotes(), ['medal']);
+      });
+    });
+
+    testWidgets('a subscriber can use the emotes of the channel', (
+      tester,
+    ) async {
+      await withChat(tester, answers: channelEmote, (screen) async {
+        await openTwitch(screen, subscriber: true);
+        await screen.tapPicture('mapleHi');
+        expect(screen.typed, 'mapleHi ');
+      });
+    });
+
+    testWidgets('someone who does not subscribe can only look at them', (
+      tester,
+    ) async {
+      await withChat(tester, answers: channelEmote, (screen) async {
+        await openTwitch(screen);
+        await screen.tapPicture('mapleHi');
+        expect(screen.typed, isEmpty);
+        await tester.longPress(findPicture('mapleHi'), warnIfMissed: false);
+        await screen.settle();
+        expect(find.text('Copy name'), findsOneWidget);
+      });
+    });
+
+    testWidgets("the channel's own page is not there twice", (tester) async {
+      await withChat(tester, answers: channelEmote, (screen) async {
+        screen.knows(userJson(id: '2002', name: 'MapleTree'));
+        await openTwitch(
+          screen,
+          subscriber: true,
+          sets: {
+            'maple': [
+              {'name': 'mapleHi', 'type': 'subscriptions', 'owner': '2002'},
+            ],
+          },
+        );
+        expect(_tabs().skip(5), ['Channel']);
+      });
+    });
+
+    runWidgetCase(
+      'chat-screen/known-bugs',
+      'emotes of a channel with "Channel" in its name are locked',
+      (tester, c) async {
+        await withChat(tester, (screen) async {
+          screen.knows(userJson(id: '1003', name: 'TreeChannel'));
+          await openTwitch(
+            screen,
+            sets: {
+              'tree': [
+                {'name': 'treeHi', 'type': 'subscriptions', 'owner': '1003'},
+              ],
+            },
+          );
+          await _openTab(screen, 'TreeChannel');
+          await screen.tapPicture('treeHi');
+          expect(screen.typed, isEmpty);
+        });
+      },
+    );
+
+    testWidgets("refreshing shows the channel's emotes twice", (tester) async {
+      await withChat(tester, answers: channelEmote, (screen) async {
+        await screen.tap(find.byTooltip('More'));
+        await screen.tap(find.text('Refresh emotes and badges'));
+        await tester.pump(const Duration(seconds: 3));
+        await screen.tapAway();
+        await openTwitch(screen);
+        // A bug: chat-tabs/emote-menu.json has it, as "loading the channel
+        // again lists its Twitch emotes twice".
+        expect(_emotes(), ['mapleHi', 'mapleHi']);
+      });
+    });
+  });
+
+  for (final (where, size, settings, across) in [
+    ('upright', phonePortrait, <String, Object>{}, 8),
+    ('sideways beside the video', phoneLandscape, {'chatWidth': 0.4}, 6),
+    ('sideways without the video', phoneLandscape, {'showVideo': false}, 16),
+  ]) {
+    testWidgets('$where, $across emotes fit side by side', (tester) async {
+      await withChat(
+        tester,
+        size: size,
+        settings: settings,
+        answers: (app) => answerEmotes(app, {
+          '7TV channel': [for (var i = 10; i < 30; i++) 'emote$i'],
+        }),
+        (screen) async {
+          await _toggle(screen);
+          await _openTab(screen, '7TV');
+          final heights = [
+            for (final name in _emotes())
+              tester.getCenter(findPicture(name)).dy,
+          ];
+          expect(
+            heights.where((height) => height == heights.first).length,
+            across,
+          );
+        },
+      );
+    });
+  }
+
+  group('in the text field', () {
+    testWidgets('a whole emote name is drawn as its picture', (tester) async {
+      await withChat(tester, answers: _everyKind, (screen) async {
+        List<String> pictures() => picturesIn(find.byType(ChatTextField));
+        await screen.type('bttvGloba');
+        expect(pictures(), isEmpty);
+        await screen.type('hi bttvGlobal  sevenChannel bttvglobal');
+        expect(pictures(), ['bttvGlobal', 'sevenChannel']);
+
+        // What is sent is what was typed, spaces included.
+        await screen.tap(find.byTooltip('Send'));
+        await tester.pumpUntilCaughtUp(screen.server);
+        expect(
+          screen.server.received,
+          contains(
+            'PRIVMSG #mapletree :hi bttvGlobal  sevenChannel bttvglobal',
+          ),
+        );
+      });
+    });
+
+    testWidgets('one backspace takes a whole emote away', (tester) async {
+      await withChat(tester, answers: _everyKind, (screen) async {
+        await screen.type('hi bttvGlobal');
+        tester.testTextInput.updateEditingValue(
+          const TextEditingValue(
+            text: 'hi bttvGloba',
+            selection: TextSelection.collapsed(offset: 12),
+          ),
+        );
+        await screen.settle();
+        expect(screen.typed, 'hi ');
+      });
+    });
+
+    testWidgets("one's own Twitch emotes are drawn too", (tester) async {
+      await withChat(tester, (screen) async {
+        answerEmoteSets(screen.app.http, {
+          'global': [
+            {'name': 'smile', 'type': 'globals', 'owner': '0'},
+          ],
+        });
+        await screen.receive([
+          globalUserState(['global']),
+          userState(),
+        ]);
+        await screen.type('smile');
+        expect(picturesIn(find.byType(ChatTextField)), ['smile']);
+      });
+    });
+  });
+}

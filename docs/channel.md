@@ -28,7 +28,7 @@ channel.dart (VideoChat)
 
 ## Testing it
 
-A `ChatStore` opens its sockets as soon as it's made, and a player store needs a phone. So test the parts:
+`test/README.md` has the helpers. A real `ChatStore` runs against a fake chat server, and both player stores run against a fake phone.
 
-- Parsing is in `lib/models/irc.dart`, with real lines in `test/fixtures/irc_messages.dart`.
+- Parsing is in `lib/models/irc.dart`, with its cases in `test/cases/irc/`.
 - Decisions go in a small class of their own, tested without the store, like `BannedUserTracker`, `ChatInteractionPause`, and `ChatLatencySync`.

@@ -21,7 +21,7 @@ Read the one your work needs, first:
 ```bash
 flutter pub get
 flutter analyze
-flutter test                         # all of it, about a minute
+flutter test                         # all of it, a few minutes
 flutter test test/path/to/file.dart
 dart run build_runner build          # after changing a MobX store or a @JsonSerializable model
 ```
@@ -44,11 +44,11 @@ New or changed logic (stores, API clients, parsing, utils) ships with tests, and
 - `lib/models/`: data from Twitch and the emote services.
 - `lib/screens/{feature}/`: screens, with their stores beside them or in `stores/`.
 - `lib/stores/`: only what the whole app shares. Don't add a feature's store here.
-- `test/` mirrors `lib/`, with shared replies in `test/fixtures/`.
+- `test/` mirrors `lib/`. What the app does is plain JSON in `test/cases/`, and the fakes are in `test/support/`.
 
 Put state, reactions, and actions in a store when that leaves the widget only drawing. `lib/screens/home/search/search_store.dart` is a good one to copy: it cancels its timer and its reaction in `dispose`.
 
-To test HTTP, use `DioAdapter` from `http_mock_adapter` with full addresses. For the rest use `mocktail`.
+Read `test/README.md` before writing a test. It says which fake to use for HTTP, chat, the players, and the phone.
 
 ## Gotchas
 

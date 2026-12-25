@@ -1,0 +1,208 @@
+[
+  {
+    "name": "a new message waits for the next fifth of a second",
+    "given": {},
+    "when": [
+      {
+        "server": "@display-name=Rowan;id=m1;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Good morning"
+      },
+      {
+        "after": 0.199
+      }
+    ],
+    "then": {
+      "shown": []
+    },
+    "note": "A busy chat redraws five times a second instead of once per message."
+  },
+  {
+    "name": "a new message shows at the next fifth of a second",
+    "given": {},
+    "when": [
+      {
+        "server": "@display-name=Rowan;id=m1;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Good morning"
+      },
+      {
+        "after": 0.2
+      }
+    ],
+    "then": {
+      "shown": [
+        "Rowan: Good morning"
+      ]
+    }
+  },
+  {
+    "name": "several messages sent at once keep their order",
+    "given": {},
+    "when": [
+      {
+        "server": [
+          "@display-name=Rowan;id=m1;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Good morning",
+          "@display-name=Hazel;user-id=1002 :hazel!hazel@hazel.tmi.twitch.tv PRIVMSG #mapletree :Hi",
+          "@display-name=Rowan;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Hi Hazel"
+        ]
+      },
+      {
+        "after": 0.2
+      }
+    ],
+    "then": {
+      "shown": [
+        "Rowan: Good morning",
+        "Hazel: Hi",
+        "Rowan: Hi Hazel"
+      ]
+    }
+  },
+  {
+    "name": "a broken message is skipped and the rest still show",
+    "given": {},
+    "when": [
+      {
+        "server": [
+          "@display-name=Rowan;id=m1;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Good morning",
+          "@display-name=Aspen;user-id=1003;emotes=broken :aspen!aspen@aspen.tmi.twitch.tv PRIVMSG #mapletree :hi",
+          "@display-name=Hazel;user-id=1002 :hazel!hazel@hazel.tmi.twitch.tv PRIVMSG #mapletree :Hi"
+        ]
+      },
+      {
+        "after": 0.2
+      }
+    ],
+    "then": {
+      "shown": [
+        "Rowan: Good morning",
+        "Hazel: Hi"
+      ]
+    }
+  },
+  {
+    "name": "an unknown kind of message is skipped",
+    "given": {},
+    "when": [
+      {
+        "server": [
+          "@id=x :tmi.twitch.tv SOMETHINGNEW #mapletree :hm",
+          "@display-name=Rowan;id=m1;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Good morning"
+        ]
+      },
+      {
+        "after": 0.2
+      }
+    ],
+    "then": {
+      "shown": [
+        "Rowan: Good morning"
+      ]
+    }
+  },
+  {
+    "name": "a notice from the server shows as it is",
+    "given": {},
+    "when": [
+      {
+        "server": "@msg-id=slow_on :tmi.twitch.tv NOTICE #mapletree :This room is now in slow mode."
+      },
+      {
+        "after": 0.2
+      }
+    ],
+    "then": {
+      "shown": [
+        "This room is now in slow mode."
+      ]
+    }
+  },
+  {
+    "name": "a new subscription shows with what the subscriber wrote",
+    "given": {},
+    "when": [
+      {
+        "server": "@display-name=Rowan;login=rowan;msg-id=resub;system-msg=Rowan\\ssubscribed\\sfor\\s8\\smonths! :tmi.twitch.tv USERNOTICE #mapletree :So happy"
+      },
+      {
+        "after": 0.2
+      }
+    ],
+    "then": {
+      "shown": [
+        "Rowan subscribed for 8 months! | Rowan: So happy"
+      ]
+    }
+  },
+  {
+    "name": "nothing new shows while scrolled up",
+    "given": {},
+    "when": [
+      {
+        "userScrolls": "up"
+      },
+      {
+        "server": "@display-name=Rowan;id=m1;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Good morning"
+      },
+      {
+        "after": 10
+      }
+    ],
+    "then": {
+      "shown": []
+    }
+  },
+  {
+    "name": "scrolling back down shows what was missed",
+    "given": {},
+    "when": [
+      {
+        "userScrolls": "up"
+      },
+      {
+        "server": [
+          "@display-name=Rowan;id=m1;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Good morning",
+          "@display-name=Hazel;user-id=1002 :hazel!hazel@hazel.tmi.twitch.tv PRIVMSG #mapletree :Hi"
+        ]
+      },
+      {
+        "after": 10
+      },
+      {
+        "userScrolls": "down"
+      },
+      {
+        "after": 0.2
+      }
+    ],
+    "then": {
+      "shown": [
+        "Rowan: Good morning",
+        "Hazel: Hi"
+      ]
+    }
+  },
+  {
+    "name": "jumping to the latest message shows what was missed",
+    "given": {},
+    "when": [
+      {
+        "userScrolls": "up"
+      },
+      {
+        "server": "@display-name=Rowan;id=m1;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Good morning"
+      },
+      {
+        "after": 10
+      },
+      {
+        "userScrolls": "to the latest"
+      },
+      {
+        "after": 0.2
+      }
+    ],
+    "then": {
+      "shown": [
+        "Rowan: Good morning"
+      ]
+    }
+  }
+]

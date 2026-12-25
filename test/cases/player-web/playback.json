@@ -1,0 +1,173 @@
+[
+  {
+    "name": "the first frame ends the loading",
+    "given": { "so far": "the page has loaded" },
+    "when": [{ "page says": "the video is playing" }],
+    "then": { "loading": false, "paused": false }
+  },
+  {
+    "name": "a video that pauses is shown as paused, not as loading",
+    "given": {},
+    "when": [{ "page says": "the video is paused" }],
+    "then": { "loading": false, "paused": true }
+  },
+  {
+    "name": "a pause before the first frame does not end the loading",
+    "given": { "so far": "the page has loaded" },
+    "when": [{ "page says": "the video is paused" }],
+    "then": { "loading": true, "paused": true }
+  },
+  {
+    "name": "the button pauses a playing video",
+    "given": {},
+    "when": [{ "person": "presses play or pause" }],
+    "then": { "asked of the page": ["pause"], "paused": false },
+    "note": "It is shown as paused once the page says so."
+  },
+  {
+    "name": "the button plays a paused video",
+    "given": {},
+    "when": [
+      { "person": "presses play or pause" },
+      { "page says": "the video is paused" },
+      { "person": "presses play or pause" }
+    ],
+    "then": { "asked of the page": ["pause", "play"], "paused": true }
+  },
+  {
+    "name": "coming back to the app resumes a video the phone paused",
+    "given": {},
+    "when": [{ "page says": "the video is paused" }, { "phone": "brings the app back" }],
+    "then": { "asked of the page": ["play"], "stream checks": 0 }
+  },
+  {
+    "name": "coming back to the app leaves a video the person paused",
+    "given": {},
+    "when": [
+      { "person": "presses play or pause" },
+      { "page says": "the video is paused" },
+      { "phone": "brings the app back" }
+    ],
+    "then": { "asked of the page": ["pause"] }
+  },
+  {
+    "name": "coming back to the app leaves a playing video alone",
+    "given": {},
+    "when": [{ "phone": "brings the app back" }],
+    "then": { "asked of the page": [] }
+  },
+  {
+    "name": "coming back resumes again once the person has pressed play",
+    "given": {},
+    "when": [
+      { "person": "presses play or pause" },
+      { "page says": "the video is paused" },
+      { "person": "presses play or pause" },
+      { "page says": "the video is playing" },
+      { "page says": "the video is paused" },
+      { "phone": "brings the app back" }
+    ],
+    "then": { "asked of the page": ["pause", "play", "play"] }
+  },
+  {
+    "name": "coming back resumes after a refresh, even if the person had paused before it",
+    "given": {},
+    "when": [
+      { "person": "presses play or pause" },
+      { "page says": "the video is paused" },
+      { "person": "refreshes" },
+      { "phone": "brings the app back" }
+    ],
+    "then": { "asked of the page": ["pause", "stop measuring latency", "play"] }
+  },
+  {
+    "name": "coming back in chat only checks the stream and leaves the video alone",
+    "given": { "settings": { "showVideo": false } },
+    "when": [{ "page says": "the video is paused" }, { "phone": "brings the app back" }],
+    "then": { "asked of the page": [], "stream checks": 1 }
+  },
+  {
+    "name": "coming back plays a video the person paused with Twitch's own button",
+    "given": { "settings": { "showOverlay": false } },
+    "when": [{ "page says": "the video is paused" }, { "phone": "brings the app back" }],
+    "then": { "asked of the page": ["play"] },
+    "bug": "The person meant that pause, so it should stay paused. The app can't tell it from a pause by the phone, since the page doesn't say who paused."
+  },
+  {
+    "name": "coming back leaves the video paused after the person played it with Twitch's own button",
+    "given": { "settings": { "toggleableOverlay": true } },
+    "when": [
+      { "person": "presses play or pause" },
+      { "page says": "the video is paused" },
+      { "person": "long-presses the video" },
+      { "page says": "the video is playing" },
+      { "page says": "the video is paused" },
+      { "phone": "brings the app back" }
+    ],
+    "then": {
+      "asked of the page": ["pause", "show the Twitch controls", "stop measuring latency"]
+    },
+    "bug": "The person pressed play since, so the phone's pause should be undone. Playing should clear the memory of the earlier pause."
+  },
+  {
+    "name": "refreshing starts over",
+    "given": {},
+    "when": [
+      { "page says": { "qualities": ["Auto", "720p60"] } },
+      { "page says": { "latency": "5s" } },
+      { "person": "refreshes" }
+    ],
+    "then": {
+      "loading": true,
+      "paused": true,
+      "latency": null,
+      "qualities": [],
+      "quality": "Auto",
+      "vibrations": ["lightImpact"],
+      "asked of the page": ["stop measuring latency"],
+      "pages loaded": ["https://player.twitch.tv/?channel=mapletree&muted=false&parent=frosty"]
+    }
+  },
+  {
+    "name": "refreshing gives showing controls five more seconds",
+    "given": {},
+    "when": [{ "after": 3 }, { "person": "refreshes" }, { "after": 4.999 }],
+    "then": { "controls shown": true }
+  },
+  {
+    "name": "after a refresh the controls count as hidden after five seconds",
+    "given": {},
+    "when": [{ "after": 3 }, { "person": "refreshes" }, { "after": 5 }],
+    "then": { "controls shown": false }
+  },
+  {
+    "name": "refreshing checks the stream again once five seconds have passed since the last check",
+    "given": {},
+    "when": [{ "after": 5 }, { "person": "refreshes" }],
+    "then": { "stream checks": 1 }
+  },
+  {
+    "name": "refreshing sooner than that does not",
+    "given": {},
+    "when": [{ "after": 4.999 }, { "person": "refreshes" }],
+    "then": { "stream checks": 0, "title": "Planting a tree" }
+  },
+  {
+    "name": "pressing the button on a page that is gone is reported as a crash",
+    "given": {},
+    "when": [{ "page breaks": true }, { "person": "presses play or pause" }],
+    "then": { "crashes": 1, "paused": false },
+    "bug": "It should be ignored, which is what the code tries to do. It looks for the failure before the page has answered."
+  },
+  {
+    "name": "coming back to a page that is gone is reported as a crash",
+    "given": {},
+    "when": [
+      { "page says": "the video is paused" },
+      { "page breaks": true },
+      { "phone": "brings the app back" }
+    ],
+    "then": { "crashes": 1 },
+    "bug": "It should be ignored. A phone short of memory throws the page away while the app is in the background, so this is when it happens."
+  }
+]

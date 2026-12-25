@@ -1,0 +1,909 @@
+[
+  {
+    "name": "Twitch's own emotes, for everyone",
+    "given": {
+      "call": "global emotes",
+      "servers": [
+        {
+          "status": 200,
+          "body": {
+            "data": [
+              {
+                "id": "11",
+                "name": "treeWave",
+                "emote_type": null
+              },
+              {
+                "id": "12",
+                "name": "leafy",
+                "emote_type": "globals",
+                "owner_id": "0"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "then": {
+      "requests": [
+        {
+          "method": "GET",
+          "url": "https://api.twitch.tv/helix/chat/emotes/global",
+          "headers": {
+            "authorization": "Bearer FAKE-APP-TOKEN",
+            "client-id": "{client id}"
+          }
+        }
+      ],
+      "result": [
+        {
+          "name": "treeWave",
+          "type": "Twitch global emote",
+          "url": "https://static-cdn.jtvnw.net/emoticons/v2/11/default/dark/3.0"
+        },
+        {
+          "name": "leafy",
+          "type": "Twitch global emote",
+          "url": "https://static-cdn.jtvnw.net/emoticons/v2/12/default/dark/3.0",
+          "ownerId": "0"
+        }
+      ]
+    }
+  },
+  {
+    "name": "Twitch has no emotes of its own today",
+    "given": {
+      "call": "global emotes",
+      "servers": [
+        {
+          "status": 200,
+          "body": {
+            "data": []
+          }
+        }
+      ]
+    },
+    "then": {
+      "requests": [
+        {
+          "method": "GET",
+          "url": "https://api.twitch.tv/helix/chat/emotes/global",
+          "headers": {
+            "authorization": "Bearer FAKE-APP-TOKEN",
+            "client-id": "{client id}"
+          }
+        }
+      ],
+      "result": []
+    }
+  },
+  {
+    "name": "a channel's emotes are told apart by how they are earned",
+    "given": {
+      "call": "channel emotes",
+      "with": {
+        "userId": "1001"
+      },
+      "servers": [
+        {
+          "status": 200,
+          "body": {
+            "data": [
+              {
+                "id": "21",
+                "name": "rowanCheer",
+                "emote_type": "bitstier",
+                "owner_id": "1001"
+              },
+              {
+                "id": "22",
+                "name": "rowanHi",
+                "emote_type": "follower",
+                "owner_id": "1001"
+              },
+              {
+                "id": "23",
+                "name": "rowanLove",
+                "emote_type": "subscriptions",
+                "owner_id": "1001"
+              },
+              {
+                "id": "24",
+                "name": "rowanNew",
+                "emote_type": "something new",
+                "owner_id": "1001"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "then": {
+      "requests": [
+        {
+          "method": "GET",
+          "url": "https://api.twitch.tv/helix/chat/emotes",
+          "query": {
+            "broadcaster_id": "1001"
+          },
+          "headers": {
+            "authorization": "Bearer FAKE-APP-TOKEN",
+            "client-id": "{client id}"
+          }
+        }
+      ],
+      "result": [
+        {
+          "name": "rowanCheer",
+          "type": "Twitch bits emote",
+          "url": "https://static-cdn.jtvnw.net/emoticons/v2/21/default/dark/3.0",
+          "ownerId": "1001"
+        },
+        {
+          "name": "rowanHi",
+          "type": "Twitch follower emote",
+          "url": "https://static-cdn.jtvnw.net/emoticons/v2/22/default/dark/3.0",
+          "ownerId": "1001"
+        },
+        {
+          "name": "rowanLove",
+          "type": "Twitch channel emote",
+          "url": "https://static-cdn.jtvnw.net/emoticons/v2/23/default/dark/3.0",
+          "ownerId": "1001"
+        },
+        {
+          "name": "rowanNew",
+          "type": "Twitch channel emote",
+          "url": "https://static-cdn.jtvnw.net/emoticons/v2/24/default/dark/3.0",
+          "ownerId": "1001"
+        }
+      ]
+    },
+    "note": "A kind the app doesn't know counts as an ordinary channel emote."
+  },
+  {
+    "name": "a channel without emotes",
+    "given": {
+      "call": "channel emotes",
+      "with": {
+        "userId": "1001"
+      },
+      "servers": [
+        {
+          "status": 200,
+          "body": {
+            "data": []
+          }
+        }
+      ]
+    },
+    "then": {
+      "requests": [
+        {
+          "method": "GET",
+          "url": "https://api.twitch.tv/helix/chat/emotes",
+          "query": {
+            "broadcaster_id": "1001"
+          },
+          "headers": {
+            "authorization": "Bearer FAKE-APP-TOKEN",
+            "client-id": "{client id}"
+          }
+        }
+      ],
+      "result": []
+    }
+  },
+  {
+    "name": "a set of emotes the user owns",
+    "given": {
+      "call": "emote set",
+      "with": {
+        "setId": "300"
+      },
+      "servers": [
+        {
+          "status": 200,
+          "body": {
+            "data": [
+              {
+                "id": "31",
+                "name": "smile",
+                "emote_type": "smilies",
+                "owner_id": "0"
+              },
+              {
+                "id": "32",
+                "name": "treeWave",
+                "emote_type": "globals",
+                "owner_id": "0"
+              },
+              {
+                "id": "33",
+                "name": "rowanLove",
+                "emote_type": "subscriptions",
+                "owner_id": "1001"
+              },
+              {
+                "id": "34",
+                "name": "hyped",
+                "emote_type": "hypetrain",
+                "owner_id": "0"
+              },
+              {
+                "id": "35",
+                "name": "twoYears",
+                "emote_type": "twofactor",
+                "owner_id": "0"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "then": {
+      "requests": [
+        {
+          "method": "GET",
+          "url": "https://api.twitch.tv/helix/chat/emotes/set",
+          "query": {
+            "emote_set_id": "300"
+          },
+          "headers": {
+            "authorization": "Bearer FAKE-APP-TOKEN",
+            "client-id": "{client id}"
+          }
+        }
+      ],
+      "result": [
+        {
+          "name": "smile",
+          "type": "Twitch global emote",
+          "url": "https://static-cdn.jtvnw.net/emoticons/v2/31/default/dark/3.0",
+          "ownerId": "0"
+        },
+        {
+          "name": "treeWave",
+          "type": "Twitch global emote",
+          "url": "https://static-cdn.jtvnw.net/emoticons/v2/32/default/dark/3.0",
+          "ownerId": "0"
+        },
+        {
+          "name": "rowanLove",
+          "type": "Twitch sub emote",
+          "url": "https://static-cdn.jtvnw.net/emoticons/v2/33/default/dark/3.0",
+          "ownerId": "1001"
+        },
+        {
+          "name": "hyped",
+          "type": "Twitch unlocked emote",
+          "url": "https://static-cdn.jtvnw.net/emoticons/v2/34/default/dark/3.0",
+          "ownerId": "0"
+        },
+        {
+          "name": "twoYears",
+          "type": "Twitch unlocked emote",
+          "url": "https://static-cdn.jtvnw.net/emoticons/v2/35/default/dark/3.0",
+          "ownerId": "0"
+        }
+      ]
+    },
+    "note": "Everything that is neither global nor from a subscription was unlocked some other way."
+  },
+  {
+    "name": "an empty set of emotes",
+    "given": {
+      "call": "emote set",
+      "with": {
+        "setId": "300"
+      },
+      "servers": [
+        {
+          "status": 200,
+          "body": {
+            "data": []
+          }
+        }
+      ]
+    },
+    "then": {
+      "requests": [
+        {
+          "method": "GET",
+          "url": "https://api.twitch.tv/helix/chat/emotes/set",
+          "query": {
+            "emote_set_id": "300"
+          },
+          "headers": {
+            "authorization": "Bearer FAKE-APP-TOKEN",
+            "client-id": "{client id}"
+          }
+        }
+      ],
+      "result": []
+    }
+  },
+  {
+    "name": "Twitch's badges are found by their kind and version",
+    "given": {
+      "call": "global badges",
+      "servers": [
+        {
+          "status": 200,
+          "body": {
+            "data": [
+              {
+                "set_id": "moderator",
+                "versions": [
+                  {
+                    "id": "1",
+                    "title": "Moderator",
+                    "description": "Moderator",
+                    "image_url_1x": "https://example.com/mod-1-1.png",
+                    "image_url_2x": "https://example.com/mod-1-2.png",
+                    "image_url_4x": "https://example.com/mod-1-4.png"
+                  }
+                ]
+              },
+              {
+                "set_id": "bits",
+                "versions": [
+                  {
+                    "id": "1",
+                    "title": "cheer 1",
+                    "description": "cheer 1",
+                    "image_url_1x": "https://example.com/bits-1-1.png",
+                    "image_url_2x": "https://example.com/bits-1-2.png",
+                    "image_url_4x": "https://example.com/bits-1-4.png"
+                  },
+                  {
+                    "id": "100",
+                    "title": "cheer 100",
+                    "description": "cheer 100",
+                    "image_url_1x": "https://example.com/bits-100-1.png",
+                    "image_url_2x": "https://example.com/bits-100-2.png",
+                    "image_url_4x": "https://example.com/bits-100-4.png"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "then": {
+      "requests": [
+        {
+          "method": "GET",
+          "url": "https://api.twitch.tv/helix/chat/badges/global",
+          "headers": {
+            "authorization": "Bearer FAKE-APP-TOKEN",
+            "client-id": "{client id}"
+          }
+        }
+      ],
+      "result": {
+        "moderator/1": {
+          "name": "Moderator",
+          "type": "Twitch badge",
+          "url": "https://example.com/mod-1-4.png"
+        },
+        "bits/1": {
+          "name": "cheer 1",
+          "type": "Twitch badge",
+          "url": "https://example.com/bits-1-4.png"
+        },
+        "bits/100": {
+          "name": "cheer 100",
+          "type": "Twitch badge",
+          "url": "https://example.com/bits-100-4.png"
+        }
+      }
+    },
+    "note": "A chat message names a badge as kind/version, like bits/100."
+  },
+  {
+    "name": "a channel's own badges",
+    "given": {
+      "call": "channel badges",
+      "with": {
+        "userId": "1001"
+      },
+      "servers": [
+        {
+          "status": 200,
+          "body": {
+            "data": [
+              {
+                "set_id": "subscriber",
+                "versions": [
+                  {
+                    "id": "0",
+                    "title": "Subscriber",
+                    "description": "Subscriber",
+                    "image_url_1x": "https://example.com/sub-0-1.png",
+                    "image_url_2x": "https://example.com/sub-0-2.png",
+                    "image_url_4x": "https://example.com/sub-0-4.png"
+                  },
+                  {
+                    "id": "3",
+                    "title": "3-Month Subscriber",
+                    "description": "3-Month Subscriber",
+                    "image_url_1x": "https://example.com/sub-3-1.png",
+                    "image_url_2x": "https://example.com/sub-3-2.png",
+                    "image_url_4x": "https://example.com/sub-3-4.png"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "then": {
+      "requests": [
+        {
+          "method": "GET",
+          "url": "https://api.twitch.tv/helix/chat/badges",
+          "query": {
+            "broadcaster_id": "1001"
+          },
+          "headers": {
+            "authorization": "Bearer FAKE-APP-TOKEN",
+            "client-id": "{client id}"
+          }
+        }
+      ],
+      "result": {
+        "subscriber/0": {
+          "name": "Subscriber",
+          "type": "Twitch badge",
+          "url": "https://example.com/sub-0-4.png"
+        },
+        "subscriber/3": {
+          "name": "3-Month Subscriber",
+          "type": "Twitch badge",
+          "url": "https://example.com/sub-3-4.png"
+        }
+      }
+    }
+  },
+  {
+    "name": "a channel without badges of its own",
+    "given": {
+      "call": "channel badges",
+      "with": {
+        "userId": "1001"
+      },
+      "servers": [
+        {
+          "status": 200,
+          "body": {
+            "data": []
+          }
+        }
+      ]
+    },
+    "then": {
+      "requests": [
+        {
+          "method": "GET",
+          "url": "https://api.twitch.tv/helix/chat/badges",
+          "query": {
+            "broadcaster_id": "1001"
+          },
+          "headers": {
+            "authorization": "Bearer FAKE-APP-TOKEN",
+            "client-id": "{client id}"
+          }
+        }
+      ],
+      "result": {}
+    }
+  },
+  {
+    "name": "channels that are sharing one chat",
+    "given": {
+      "call": "shared chat",
+      "with": {
+        "userId": "1002"
+      },
+      "servers": [
+        {
+          "status": 200,
+          "body": {
+            "data": [
+              {
+                "session_id": "FAKE-SESSION",
+                "host_broadcaster_id": "1001",
+                "participants": [
+                  {
+                    "broadcaster_id": "1001"
+                  },
+                  {
+                    "broadcaster_id": "1002"
+                  }
+                ],
+                "created_at": "2026-01-01T12:00:00Z",
+                "updated_at": "2026-01-01T12:30:00Z"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "then": {
+      "requests": [
+        {
+          "method": "GET",
+          "url": "https://api.twitch.tv/helix/shared_chat/session",
+          "query": {
+            "broadcaster_id": "1002"
+          },
+          "headers": {
+            "authorization": "Bearer FAKE-APP-TOKEN",
+            "client-id": "{client id}"
+          }
+        }
+      ],
+      "result": {
+        "id": "FAKE-SESSION",
+        "hostId": "1001",
+        "channelIds": [
+          "1001",
+          "1002"
+        ],
+        "createdAt": "2026-01-01T12:00:00Z",
+        "updatedAt": "2026-01-01T12:30:00Z"
+      }
+    }
+  },
+  {
+    "name": "a channel that shares its chat with nobody",
+    "given": {
+      "call": "shared chat",
+      "with": {
+        "userId": "1002"
+      },
+      "servers": [
+        {
+          "status": 200,
+          "body": {
+            "data": []
+          }
+        }
+      ]
+    },
+    "then": {
+      "requests": [
+        {
+          "method": "GET",
+          "url": "https://api.twitch.tv/helix/shared_chat/session",
+          "query": {
+            "broadcaster_id": "1002"
+          },
+          "headers": {
+            "authorization": "Bearer FAKE-APP-TOKEN",
+            "client-id": "{client id}"
+          }
+        }
+      ],
+      "result": null
+    }
+  },
+  {
+    "name": "messages from before the user joined come from another service",
+    "given": {
+      "call": "recent messages",
+      "with": {
+        "login": "mapletree"
+      },
+      "servers": [
+        {
+          "status": 200,
+          "body": {
+            "messages": [
+              "@id=1 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Good morning",
+              "@id=2 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Hello"
+            ],
+            "error": null,
+            "error_code": null
+          }
+        }
+      ]
+    },
+    "then": {
+      "requests": [
+        {
+          "method": "GET",
+          "url": "https://recent-messages.robotty.de/api/v2/recent-messages/mapletree"
+        }
+      ],
+      "result": [
+        "@id=1 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Good morning",
+        "@id=2 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Hello"
+      ]
+    },
+    "note": "They are whole chat lines, oldest first. The service isn't Twitch's, so it never sees the user's token."
+  },
+  {
+    "name": "a chat nobody has written in lately",
+    "given": {
+      "call": "recent messages",
+      "with": {
+        "login": "mapletree"
+      },
+      "servers": [
+        {
+          "status": 200,
+          "body": {
+            "messages": [],
+            "error": null,
+            "error_code": null
+          }
+        }
+      ]
+    },
+    "then": {
+      "requests": [
+        {
+          "method": "GET",
+          "url": "https://recent-messages.robotty.de/api/v2/recent-messages/mapletree"
+        }
+      ],
+      "result": []
+    }
+  },
+  {
+    "name": "the color of the user's name",
+    "given": {
+      "call": "name color",
+      "with": {
+        "userId": "9001"
+      },
+      "servers": [
+        {
+          "status": 200,
+          "body": {
+            "data": [
+              {
+                "user_id": "9001",
+                "user_login": "willow",
+                "user_name": "Willow",
+                "color": "#9146FF"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "then": {
+      "requests": [
+        {
+          "method": "GET",
+          "url": "https://api.twitch.tv/helix/chat/color",
+          "query": {
+            "user_id": "9001"
+          },
+          "headers": {
+            "authorization": "Bearer FAKE-APP-TOKEN",
+            "client-id": "{client id}"
+          }
+        }
+      ],
+      "result": "#9146FF"
+    }
+  },
+  {
+    "name": "a user who never picked a color",
+    "given": {
+      "call": "name color",
+      "with": {
+        "userId": "9001"
+      },
+      "servers": [
+        {
+          "status": 200,
+          "body": {
+            "data": [
+              {
+                "user_id": "9001",
+                "user_login": "willow",
+                "user_name": "Willow",
+                "color": ""
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "then": {
+      "requests": [
+        {
+          "method": "GET",
+          "url": "https://api.twitch.tv/helix/chat/color",
+          "query": {
+            "user_id": "9001"
+          },
+          "headers": {
+            "authorization": "Bearer FAKE-APP-TOKEN",
+            "client-id": "{client id}"
+          }
+        }
+      ],
+      "result": ""
+    }
+  },
+  {
+    "name": "Twitch leaves the color out",
+    "given": {
+      "call": "name color",
+      "with": {
+        "userId": "9001"
+      },
+      "servers": [
+        {
+          "status": 200,
+          "body": {
+            "data": [
+              {
+                "user_id": "9001"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "then": {
+      "requests": [
+        {
+          "method": "GET",
+          "url": "https://api.twitch.tv/helix/chat/color",
+          "query": {
+            "user_id": "9001"
+          },
+          "headers": {
+            "authorization": "Bearer FAKE-APP-TOKEN",
+            "client-id": "{client id}"
+          }
+        }
+      ],
+      "result": ""
+    }
+  },
+  {
+    "name": "Twitch doesn't know the user whose color is asked",
+    "given": {
+      "call": "name color",
+      "with": {
+        "userId": "9001"
+      },
+      "servers": [
+        {
+          "status": 200,
+          "body": {
+            "data": []
+          }
+        }
+      ]
+    },
+    "then": {
+      "requests": [
+        {
+          "method": "GET",
+          "url": "https://api.twitch.tv/helix/chat/color",
+          "query": {
+            "user_id": "9001"
+          },
+          "headers": {
+            "authorization": "Bearer FAKE-APP-TOKEN",
+            "client-id": "{client id}"
+          }
+        }
+      ],
+      "result": ""
+    }
+  },
+  {
+    "name": "picking one of the named colors",
+    "given": {
+      "call": "change name color",
+      "with": {
+        "userId": "9001",
+        "color": "blue_violet"
+      },
+      "servers": [
+        {
+          "status": 204
+        }
+      ]
+    },
+    "then": {
+      "requests": [
+        {
+          "method": "PUT",
+          "url": "https://api.twitch.tv/helix/chat/color",
+          "query": {
+            "user_id": "9001",
+            "color": "blue_violet"
+          },
+          "headers": {
+            "authorization": "Bearer FAKE-APP-TOKEN",
+            "client-id": "{client id}"
+          }
+        }
+      ],
+      "result": true
+    }
+  },
+  {
+    "name": "picking any color, for Turbo and Prime",
+    "given": {
+      "call": "change name color",
+      "with": {
+        "userId": "9001",
+        "color": "#9146FF"
+      },
+      "servers": [
+        {
+          "status": 204
+        }
+      ]
+    },
+    "then": {
+      "requests": [
+        {
+          "method": "PUT",
+          "url": "https://api.twitch.tv/helix/chat/color",
+          "query": {
+            "user_id": "9001",
+            "color": "#9146FF"
+          },
+          "headers": {
+            "authorization": "Bearer FAKE-APP-TOKEN",
+            "client-id": "{client id}"
+          }
+        }
+      ],
+      "result": true
+    },
+    "note": "The # has to be escaped in the address, or Twitch never gets the color."
+  },
+  {
+    "name": "a color the user isn't allowed",
+    "given": {
+      "call": "change name color",
+      "with": {
+        "userId": "9001",
+        "color": "#9146FF"
+      },
+      "servers": [
+        {
+          "status": 400,
+          "body": {
+            "error": "Bad Request",
+            "status": 400,
+            "message": "The user is not allowed a custom color"
+          }
+        }
+      ]
+    },
+    "then": {
+      "requests": [
+        {
+          "method": "PUT",
+          "url": "https://api.twitch.tv/helix/chat/color",
+          "query": {
+            "user_id": "9001",
+            "color": "#9146FF"
+          },
+          "headers": {
+            "authorization": "Bearer FAKE-APP-TOKEN",
+            "client-id": "{client id}"
+          }
+        }
+      ],
+      "result": false
+    }
+  }
+]

@@ -1,0 +1,172 @@
+[
+  {
+    "name": "a link opens inside the app",
+    "given": {
+      "text": "see https://example.com/tree?id=1",
+      "tapped": "https://example.com/tree?id=1"
+    },
+    "then": {
+      "opens": "https://example.com/tree?id=1",
+      "in": "app"
+    }
+  },
+  {
+    "name": "a link opens in the browser when that is chosen",
+    "given": {
+      "text": "see https://example.com/tree",
+      "tapped": "https://example.com/tree",
+      "settings": {
+        "launchUrlExternal": true
+      }
+    },
+    "then": {
+      "opens": "https://example.com/tree",
+      "in": "browser"
+    }
+  },
+  {
+    "name": "a link without https does nothing",
+    "given": {
+      "text": "see example.com/tree",
+      "tapped": "example.com/tree"
+    },
+    "then": {
+      "opens": null,
+      "reportsCrash": true
+    },
+    "note": "With \"reportsCrash\" the app stays open, but the failure is reported as a crash because nothing handled it.",
+    "bug": "Opening it inside the app needs an http or https address, so the tap fails without a word. It should open https://example.com/tree."
+  },
+  {
+    "name": "a link without https reaches the browser as it is",
+    "given": {
+      "text": "see example.com/tree",
+      "tapped": "example.com/tree",
+      "settings": {
+        "launchUrlExternal": true
+      }
+    },
+    "then": {
+      "opens": "example.com/tree",
+      "in": "browser"
+    },
+    "bug": "A phone does not know what to do with that address. It should open https://example.com/tree."
+  },
+  {
+    "name": "a link in parentheses does nothing",
+    "given": {
+      "text": "(https://example.com/tree)",
+      "tapped": "(https://example.com/tree)"
+    },
+    "then": {
+      "opens": null,
+      "reportsCrash": true
+    },
+    "bug": "The parentheses are taken as part of the address. It should open https://example.com/tree."
+  },
+  {
+    "name": "a comma after a link is opened with it",
+    "given": {
+      "text": "https://example.com/tree, look",
+      "tapped": "https://example.com/tree,"
+    },
+    "then": {
+      "opens": "https://example.com/tree,",
+      "in": "app"
+    },
+    "bug": "The comma is taken as part of the address. It should open https://example.com/tree."
+  },
+  {
+    "name": "a file name is a link too, and does nothing",
+    "given": {
+      "text": "open tree.pdf",
+      "tapped": "tree.pdf"
+    },
+    "then": {
+      "opens": null,
+      "reportsCrash": true
+    },
+    "bug": "Tapping it does nothing and is reported as a crash. It should say that it can't be opened, or not take the tap.",
+    "note": "File names people post in chat look like links on purpose. Only the tap is wrong."
+  },
+  {
+    "name": "an email address is a link too, and does nothing",
+    "given": {
+      "text": "write to rowan@example.com",
+      "tapped": "rowan@example.com"
+    },
+    "then": {
+      "opens": null,
+      "reportsCrash": true
+    },
+    "bug": "It is no web address. It should be plain text."
+  },
+  {
+    "name": "tapping a name with @ looks that person up",
+    "given": {
+      "text": "hi @fern",
+      "tapped": "@fern"
+    },
+    "then": {
+      "opens": null,
+      "looksUp": "fern"
+    }
+  },
+  {
+    "name": "a comma after a name with @ is left out",
+    "given": {
+      "text": "@fern, hi",
+      "tapped": "@fern,"
+    },
+    "then": {
+      "opens": null,
+      "looksUp": "fern"
+    }
+  },
+  {
+    "name": "an exclamation mark after a name with @ is looked up with it",
+    "given": {
+      "text": "hi @fern!",
+      "tapped": "@fern!"
+    },
+    "then": {
+      "opens": null,
+      "looksUp": "fern!"
+    },
+    "bug": "Nobody has that name, so nothing opens. It should look up \"fern\"."
+  },
+  {
+    "name": "a period after a name with @ is looked up with it",
+    "given": {
+      "text": "hi @fern.",
+      "tapped": "@fern."
+    },
+    "then": {
+      "opens": null,
+      "looksUp": "fern."
+    },
+    "bug": "Nobody has that name, so nothing opens. It should look up \"fern\"."
+  },
+  {
+    "name": "a colon after a name with @ is looked up with it",
+    "given": {
+      "text": "hi @fern:",
+      "tapped": "@fern:"
+    },
+    "then": {
+      "opens": null,
+      "looksUp": "fern:"
+    },
+    "bug": "Nobody has that name, so nothing opens. It should look up \"fern\"."
+  },
+  {
+    "name": "tapping plain text does nothing",
+    "given": {
+      "text": "hello there",
+      "tapped": "hello"
+    },
+    "then": {
+      "opens": null
+    }
+  }
+]

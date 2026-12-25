@@ -1,0 +1,87 @@
+[
+  {
+    "name": "live channels come before offline ones",
+    "given": [
+      {
+        "name": "Ash",
+        "live": false
+      },
+      {
+        "name": "Oak",
+        "live": true
+      },
+      {
+        "name": "Elm",
+        "live": false
+      }
+    ],
+    "then": [
+      "Oak",
+      "Ash",
+      "Elm"
+    ]
+  },
+  {
+    "name": "offline channels keep Twitch's order",
+    "given": [
+      {
+        "name": "Ash",
+        "live": false
+      },
+      {
+        "name": "Oak",
+        "live": false
+      },
+      {
+        "name": "Elm",
+        "live": false
+      }
+    ],
+    "then": [
+      "Ash",
+      "Oak",
+      "Elm"
+    ]
+  },
+  {
+    "name": "live channels are in the reverse of Twitch's order",
+    "given": [
+      {
+        "name": "Ash",
+        "live": true
+      },
+      {
+        "name": "Oak",
+        "live": true
+      },
+      {
+        "name": "Elm",
+        "live": false
+      },
+      {
+        "name": "Birch",
+        "live": true
+      }
+    ],
+    "then": [
+      "Birch",
+      "Oak",
+      "Ash",
+      "Elm"
+    ],
+    "note": "Twitch puts the best match first.",
+    "bug": "The best live match ends up under the worse ones. It should be Ash, Oak, Birch, then Elm."
+  },
+  {
+    "name": "a single channel is shown alone",
+    "given": [
+      {
+        "name": "Ash",
+        "live": true
+      }
+    ],
+    "then": [
+      "Ash"
+    ]
+  }
+]

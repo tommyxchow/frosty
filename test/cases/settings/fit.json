@@ -1,0 +1,427 @@
+[
+  {
+    "name": "the settings screen fits on a small phone with Android's largest text, right to left",
+    "given": {
+      "open": "Settings",
+      "screen": [
+        320,
+        568
+      ],
+      "textScale": 2,
+      "rightToLeft": true
+    },
+    "then": {
+      "cutOff": [],
+      "shortened": []
+    }
+  },
+  {
+    "name": "the settings screen fits on a phone with the iPhone's largest text",
+    "given": {
+      "open": "Settings",
+      "screen": [
+        390,
+        844
+      ],
+      "textScale": 3.1,
+      "rightToLeft": false
+    },
+    "then": {
+      "cutOff": [],
+      "shortened": []
+    }
+  },
+  {
+    "name": "the settings screen fits on a phone held sideways with large text",
+    "given": {
+      "open": "Settings",
+      "screen": [
+        844,
+        390
+      ],
+      "textScale": 2,
+      "rightToLeft": false
+    },
+    "then": {
+      "cutOff": [],
+      "shortened": []
+    }
+  },
+  {
+    "name": "the general page shortens some text on a small phone with Android's largest text, right to left",
+    "given": {
+      "open": "General",
+      "screen": [
+        320,
+        568
+      ],
+      "textScale": 2,
+      "rightToLeft": true
+    },
+    "then": {
+      "cutOff": [],
+      "shortened": [
+        "System"
+      ]
+    },
+    "bug": "Choices side by side end in dots instead of wrapping, so they are hard to tell apart. All of it should be readable."
+  },
+  {
+    "name": "the general page shortens some text on a phone with the iPhone's largest text",
+    "given": {
+      "open": "General",
+      "screen": [
+        390,
+        844
+      ],
+      "textScale": 3.1,
+      "rightToLeft": false
+    },
+    "then": {
+      "cutOff": [],
+      "shortened": [
+        "System"
+      ]
+    },
+    "bug": "Choices side by side end in dots instead of wrapping, so they are hard to tell apart. All of it should be readable."
+  },
+  {
+    "name": "the general page fits on a phone held sideways with large text",
+    "given": {
+      "open": "General",
+      "screen": [
+        844,
+        390
+      ],
+      "textScale": 2,
+      "rightToLeft": false
+    },
+    "then": {
+      "cutOff": [],
+      "shortened": []
+    }
+  },
+  {
+    "name": "the video page fits on a small phone with Android's largest text, right to left",
+    "given": {
+      "open": "Video",
+      "screen": [
+        320,
+        568
+      ],
+      "textScale": 2,
+      "rightToLeft": true
+    },
+    "then": {
+      "cutOff": [],
+      "shortened": []
+    }
+  },
+  {
+    "name": "the video page fits on a phone with the iPhone's largest text",
+    "given": {
+      "open": "Video",
+      "screen": [
+        390,
+        844
+      ],
+      "textScale": 3.1,
+      "rightToLeft": false
+    },
+    "then": {
+      "cutOff": [],
+      "shortened": []
+    }
+  },
+  {
+    "name": "the video page fits on a phone held sideways with large text",
+    "given": {
+      "open": "Video",
+      "screen": [
+        844,
+        390
+      ],
+      "textScale": 2,
+      "rightToLeft": false
+    },
+    "then": {
+      "cutOff": [],
+      "shortened": []
+    }
+  },
+  {
+    "name": "the chat page does not fit on a small phone with Android's largest text, right to left",
+    "given": {
+      "open": "Chat",
+      "screen": [
+        320,
+        568
+      ],
+      "textScale": 2,
+      "rightToLeft": true
+    },
+    "then": {
+      "cutOff": [
+        "Message scale",
+        "Message spacing",
+        "Chat delay",
+        "Overlay chat opacity"
+      ],
+      "shortened": [
+        "Disabled",
+        "12-hour",
+        "24-hour",
+        "None",
+        "Right",
+        "Both"
+      ]
+    },
+    "bug": "A slider's title and value share one line that never wraps, so the value runs off the screen. Choices side by side end in dots instead of wrapping, so they are hard to tell apart. All of it should be readable."
+  },
+  {
+    "name": "the chat page does not fit on a phone with the iPhone's largest text",
+    "given": {
+      "open": "Chat",
+      "screen": [
+        390,
+        844
+      ],
+      "textScale": 3.1,
+      "rightToLeft": false
+    },
+    "then": {
+      "cutOff": [
+        "Badge scale",
+        "Emote scale",
+        "Message scale",
+        "Message spacing",
+        "Chat delay",
+        "Overlay chat opacity"
+      ],
+      "shortened": [
+        "Disabled",
+        "12-hour",
+        "24-hour",
+        "None",
+        "Left",
+        "Right",
+        "Both"
+      ]
+    },
+    "bug": "A slider's title and value share one line that never wraps, so the value runs off the screen. Choices side by side end in dots instead of wrapping, so they are hard to tell apart. All of it should be readable."
+  },
+  {
+    "name": "the chat page fits on a phone held sideways with large text",
+    "given": {
+      "open": "Chat",
+      "screen": [
+        844,
+        390
+      ],
+      "textScale": 2,
+      "rightToLeft": false
+    },
+    "then": {
+      "cutOff": [],
+      "shortened": []
+    }
+  },
+  {
+    "name": "the release notes fits on a small phone with Android's largest text, right to left",
+    "given": {
+      "open": "Release notes",
+      "screen": [
+        320,
+        568
+      ],
+      "textScale": 2,
+      "rightToLeft": true
+    },
+    "then": {
+      "cutOff": [],
+      "shortened": []
+    }
+  },
+  {
+    "name": "the release notes fits on a phone with the iPhone's largest text",
+    "given": {
+      "open": "Release notes",
+      "screen": [
+        390,
+        844
+      ],
+      "textScale": 3.1,
+      "rightToLeft": false
+    },
+    "then": {
+      "cutOff": [],
+      "shortened": []
+    }
+  },
+  {
+    "name": "the release notes fits on a phone held sideways with large text",
+    "given": {
+      "open": "Release notes",
+      "screen": [
+        844,
+        390
+      ],
+      "textScale": 2,
+      "rightToLeft": false
+    },
+    "then": {
+      "cutOff": [],
+      "shortened": []
+    }
+  },
+  {
+    "name": "the list of muted keywords shortens some text on a small phone with Android's largest text, right to left",
+    "given": {
+      "open": "Muted keywords",
+      "screen": [
+        320,
+        568
+      ],
+      "textScale": 2,
+      "rightToLeft": true
+    },
+    "then": {
+      "cutOff": [],
+      "shortened": [
+        "Enter keywords to mute"
+      ]
+    },
+    "bug": "The hint ends in dots. All of it should be readable."
+  },
+  {
+    "name": "the list of muted keywords shortens some text on a phone with the iPhone's largest text",
+    "given": {
+      "open": "Muted keywords",
+      "screen": [
+        390,
+        844
+      ],
+      "textScale": 3.1,
+      "rightToLeft": false
+    },
+    "then": {
+      "cutOff": [],
+      "shortened": [
+        "Enter keywords to mute"
+      ]
+    },
+    "bug": "The hint ends in dots. All of it should be readable."
+  },
+  {
+    "name": "the list of muted keywords fits on a phone held sideways with large text",
+    "given": {
+      "open": "Muted keywords",
+      "screen": [
+        844,
+        390
+      ],
+      "textScale": 2,
+      "rightToLeft": false
+    },
+    "then": {
+      "cutOff": [],
+      "shortened": []
+    }
+  },
+  {
+    "name": "the question before a reset fits on a small phone with Android's largest text, right to left",
+    "given": {
+      "open": "Reset settings",
+      "screen": [
+        320,
+        568
+      ],
+      "textScale": 2,
+      "rightToLeft": true
+    },
+    "then": {
+      "cutOff": [],
+      "shortened": []
+    }
+  },
+  {
+    "name": "the question before a reset fits on a phone with the iPhone's largest text",
+    "given": {
+      "open": "Reset settings",
+      "screen": [
+        390,
+        844
+      ],
+      "textScale": 3.1,
+      "rightToLeft": false
+    },
+    "then": {
+      "cutOff": [],
+      "shortened": []
+    }
+  },
+  {
+    "name": "the question before a reset fits on a phone held sideways with large text",
+    "given": {
+      "open": "Reset settings",
+      "screen": [
+        844,
+        390
+      ],
+      "textScale": 2,
+      "rightToLeft": false
+    },
+    "then": {
+      "cutOff": [],
+      "shortened": []
+    }
+  },
+  {
+    "name": "the accent color picker fits on a small phone with Android's largest text, right to left",
+    "given": {
+      "open": "Accent color",
+      "screen": [
+        320,
+        568
+      ],
+      "textScale": 2,
+      "rightToLeft": true
+    },
+    "then": {
+      "cutOff": [],
+      "shortened": []
+    }
+  },
+  {
+    "name": "the accent color picker fits on a phone with the iPhone's largest text",
+    "given": {
+      "open": "Accent color",
+      "screen": [
+        390,
+        844
+      ],
+      "textScale": 3.1,
+      "rightToLeft": false
+    },
+    "then": {
+      "cutOff": [],
+      "shortened": []
+    }
+  },
+  {
+    "name": "the accent color picker fits on a phone held sideways with large text",
+    "given": {
+      "open": "Accent color",
+      "screen": [
+        844,
+        390
+      ],
+      "textScale": 2,
+      "rightToLeft": false
+    },
+    "then": {
+      "cutOff": [],
+      "shortened": []
+    }
+  }
+]

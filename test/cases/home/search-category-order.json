@@ -1,0 +1,62 @@
+[
+  {
+    "name": "categories keep Twitch's order",
+    "given": {
+      "typed": "gard",
+      "found": [
+        "Gardening",
+        "Garden Life",
+        "Gardens"
+      ]
+    },
+    "then": [
+      "Gardening",
+      "Garden Life",
+      "Gardens"
+    ]
+  },
+  {
+    "name": "a category named exactly like the search comes first",
+    "given": {
+      "typed": "chess",
+      "found": [
+        "Chess Puzzles",
+        "Speed Chess",
+        "Chess"
+      ]
+    },
+    "then": [
+      "Chess",
+      "Chess Puzzles",
+      "Speed Chess"
+    ]
+  },
+  {
+    "name": "capitals don't matter for an exact name",
+    "given": {
+      "typed": "ChESS",
+      "found": [
+        "Speed Chess",
+        "Chess"
+      ]
+    },
+    "then": [
+      "Chess",
+      "Speed Chess"
+    ]
+  },
+  {
+    "name": "an exact name that is already first stays first",
+    "given": {
+      "typed": "chess",
+      "found": [
+        "Chess",
+        "Speed Chess"
+      ]
+    },
+    "then": [
+      "Chess",
+      "Speed Chess"
+    ]
+  }
+]

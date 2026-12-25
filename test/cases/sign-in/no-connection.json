@@ -1,0 +1,650 @@
+[
+  {
+    "name": "a first open with no connection shows a connection problem and doesn't try again by itself",
+    "given": {
+      "saved": {}
+    },
+    "when": [
+      {
+        "phone": "goes offline"
+      },
+      {
+        "app": "starts"
+      },
+      {
+        "after": 120
+      }
+    ],
+    "then": {
+      "signedIn": false,
+      "token": null,
+      "connectionProblem": true,
+      "saved": {},
+      "asked": [
+        "POST /token offline"
+      ]
+    },
+    "bug": "Nothing loads until Reconnect is tapped, even once the connection is back. It should try again by itself, as it does for someone who has signed in."
+  },
+  {
+    "name": "reconnecting once the connection is back gets a guest token",
+    "given": {
+      "saved": {}
+    },
+    "when": [
+      {
+        "phone": "goes offline"
+      },
+      {
+        "app": "starts"
+      },
+      {
+        "phone": "comes online"
+      },
+      {
+        "app": "starts"
+      }
+    ],
+    "then": {
+      "signedIn": false,
+      "token": "FAKE-NEW-GUEST",
+      "connectionProblem": false,
+      "saved": {
+        "default_token": "FAKE-NEW-GUEST"
+      }
+    }
+  },
+  {
+    "name": "a guest with no connection keeps their guest token",
+    "given": {
+      "saved": {
+        "default_token": "FAKE-GUEST"
+      },
+      "tokens": {
+        "FAKE-GUEST": {}
+      }
+    },
+    "when": [
+      {
+        "phone": "goes offline"
+      },
+      {
+        "app": "starts"
+      }
+    ],
+    "then": {
+      "token": "FAKE-GUEST",
+      "connectionProblem": true,
+      "saved": {
+        "default_token": "FAKE-GUEST"
+      },
+      "asked": [
+        "GET /validate offline"
+      ]
+    }
+  },
+  {
+    "name": "someone signed in who opens with no connection looks signed out, but nothing is forgotten",
+    "given": {
+      "saved": {
+        "user_token": "FAKE-WILLOW",
+        "gql_token": "FAKE-WEB"
+      },
+      "tokens": {
+        "FAKE-WILLOW": {
+          "id": "9001",
+          "name": "Willow",
+          "permissions": [
+            "chat:read"
+          ]
+        }
+      }
+    },
+    "when": [
+      {
+        "phone": "goes offline"
+      },
+      {
+        "app": "starts"
+      }
+    ],
+    "then": {
+      "signedIn": false,
+      "user": null,
+      "token": "FAKE-WILLOW",
+      "permissions": [],
+      "webSession": "FAKE-WEB",
+      "connectionProblem": false,
+      "saved": {
+        "user_token": "FAKE-WILLOW",
+        "gql_token": "FAKE-WEB"
+      },
+      "asked": [
+        "GET /validate offline"
+      ]
+    }
+  },
+  {
+    "name": "the saved sign-in isn't tried again before 10 seconds",
+    "given": {
+      "saved": {
+        "user_token": "FAKE-WILLOW"
+      },
+      "tokens": {
+        "FAKE-WILLOW": {
+          "id": "9001",
+          "name": "Willow",
+          "permissions": [
+            "chat:read"
+          ]
+        }
+      }
+    },
+    "when": [
+      {
+        "phone": "goes offline"
+      },
+      {
+        "app": "starts"
+      },
+      {
+        "phone": "comes online"
+      },
+      {
+        "after": 9.999
+      }
+    ],
+    "then": {
+      "signedIn": false,
+      "asked": [
+        "GET /validate offline"
+      ]
+    }
+  },
+  {
+    "name": "the saved sign-in is tried again after 10 seconds, and then no more",
+    "given": {
+      "saved": {
+        "user_token": "FAKE-WILLOW"
+      },
+      "tokens": {
+        "FAKE-WILLOW": {
+          "id": "9001",
+          "name": "Willow",
+          "permissions": [
+            "chat:read"
+          ]
+        }
+      }
+    },
+    "when": [
+      {
+        "phone": "goes offline"
+      },
+      {
+        "app": "starts"
+      },
+      {
+        "phone": "comes online"
+      },
+      {
+        "after": 10
+      },
+      {
+        "after": 60
+      }
+    ],
+    "then": {
+      "signedIn": true,
+      "user": "9001",
+      "permissions": [
+        "chat:read"
+      ],
+      "connectionProblem": false,
+      "saved": {
+        "user_token": "FAKE-WILLOW",
+        "last_user_id": "9001"
+      },
+      "asked": [
+        "GET /validate offline",
+        "GET /validate as FAKE-WILLOW",
+        "GET /users as FAKE-WILLOW",
+        "GET /users/blocks as FAKE-WILLOW"
+      ]
+    }
+  },
+  {
+    "name": "the fifth try, 50 seconds in, can still bring the sign-in back",
+    "given": {
+      "saved": {
+        "user_token": "FAKE-WILLOW"
+      },
+      "tokens": {
+        "FAKE-WILLOW": {
+          "id": "9001",
+          "name": "Willow",
+          "permissions": [
+            "chat:read"
+          ]
+        }
+      }
+    },
+    "when": [
+      {
+        "phone": "goes offline"
+      },
+      {
+        "app": "starts"
+      },
+      {
+        "after": 10
+      },
+      {
+        "after": 10
+      },
+      {
+        "after": 10
+      },
+      {
+        "after": 10
+      },
+      {
+        "phone": "comes online"
+      },
+      {
+        "after": 10
+      }
+    ],
+    "then": {
+      "signedIn": true,
+      "user": "9001"
+    }
+  },
+  {
+    "name": "after five failed tries the person is signed out at 60 seconds, even if the connection is back",
+    "given": {
+      "saved": {
+        "user_token": "FAKE-WILLOW",
+        "gql_token": "FAKE-WEB",
+        "default_token": "FAKE-GUEST",
+        "last_user_id": "9001"
+      },
+      "tokens": {
+        "FAKE-WILLOW": {
+          "id": "9001",
+          "name": "Willow",
+          "permissions": [
+            "chat:read"
+          ]
+        },
+        "FAKE-GUEST": {}
+      }
+    },
+    "when": [
+      {
+        "phone": "goes offline"
+      },
+      {
+        "app": "starts"
+      },
+      {
+        "after": 10
+      },
+      {
+        "after": 10
+      },
+      {
+        "after": 10
+      },
+      {
+        "after": 10
+      },
+      {
+        "after": 10
+      },
+      {
+        "phone": "comes online"
+      },
+      {
+        "after": 10
+      },
+      {
+        "app": "starts"
+      }
+    ],
+    "then": {
+      "signedIn": false,
+      "user": null,
+      "token": "FAKE-GUEST",
+      "webSession": null,
+      "saved": {
+        "default_token": "FAKE-GUEST",
+        "last_user_id": "9001"
+      }
+    },
+    "bug": "Nothing said the sign-in was bad, the phone was only offline, like on a train. At 60 seconds the app forgets it without asking Twitch again. It should stop trying and keep the saved sign-in for the next open."
+  },
+  {
+    "name": "five failed tries with no connection at 60 seconds either sign the person out the same way",
+    "given": {
+      "saved": {
+        "user_token": "FAKE-WILLOW",
+        "gql_token": "FAKE-WEB",
+        "default_token": "FAKE-GUEST",
+        "last_user_id": "9001"
+      },
+      "tokens": {
+        "FAKE-WILLOW": {
+          "id": "9001",
+          "name": "Willow",
+          "permissions": [
+            "chat:read"
+          ]
+        },
+        "FAKE-GUEST": {}
+      }
+    },
+    "when": [
+      {
+        "phone": "goes offline"
+      },
+      {
+        "app": "starts"
+      },
+      {
+        "after": 10
+      },
+      {
+        "after": 10
+      },
+      {
+        "after": 10
+      },
+      {
+        "after": 10
+      },
+      {
+        "after": 10
+      },
+      {
+        "after": 10
+      }
+    ],
+    "then": {
+      "signedIn": false,
+      "user": null,
+      "token": "FAKE-GUEST",
+      "webSession": null,
+      "saved": {
+        "default_token": "FAKE-GUEST",
+        "last_user_id": "9001"
+      },
+      "connectionProblem": false
+    },
+    "bug": "Same as with the connection back: the saved sign-in is gone for good, though Twitch never refused it."
+  },
+  {
+    "name": "trouble at Twitch is waited out like a missing connection",
+    "given": {
+      "saved": {
+        "user_token": "FAKE-WILLOW"
+      },
+      "tokens": {
+        "FAKE-WILLOW": {
+          "id": "9001",
+          "name": "Willow",
+          "permissions": [
+            "chat:read"
+          ]
+        }
+      }
+    },
+    "when": [
+      {
+        "twitch": "fails",
+        "at": "/validate",
+        "with": 503
+      },
+      {
+        "app": "starts"
+      },
+      {
+        "after": 10
+      },
+      {
+        "twitch": "recovers"
+      },
+      {
+        "after": 10
+      }
+    ],
+    "then": {
+      "signedIn": true,
+      "user": "9001",
+      "connectionProblem": false
+    }
+  },
+  {
+    "name": "a try that finds the sign-in revoked forgets it",
+    "given": {
+      "saved": {
+        "user_token": "FAKE-WILLOW",
+        "default_token": "FAKE-GUEST"
+      },
+      "tokens": {
+        "FAKE-GUEST": {}
+      }
+    },
+    "when": [
+      {
+        "phone": "goes offline"
+      },
+      {
+        "app": "starts"
+      },
+      {
+        "phone": "comes online"
+      },
+      {
+        "after": 10
+      },
+      {
+        "after": 60
+      }
+    ],
+    "then": {
+      "signedIn": false,
+      "token": "FAKE-GUEST",
+      "saved": {
+        "default_token": "FAKE-GUEST"
+      },
+      "asked": [
+        "GET /validate offline",
+        "GET /validate as FAKE-WILLOW",
+        "GET /validate as FAKE-GUEST"
+      ]
+    }
+  },
+  {
+    "name": "reconnecting by hand stops the retries",
+    "given": {
+      "saved": {
+        "user_token": "FAKE-WILLOW"
+      },
+      "tokens": {
+        "FAKE-WILLOW": {
+          "id": "9001",
+          "name": "Willow",
+          "permissions": [
+            "chat:read"
+          ]
+        }
+      }
+    },
+    "when": [
+      {
+        "phone": "goes offline"
+      },
+      {
+        "app": "starts"
+      },
+      {
+        "phone": "comes online"
+      },
+      {
+        "app": "starts"
+      },
+      {
+        "after": 60
+      }
+    ],
+    "then": {
+      "signedIn": true,
+      "asked": [
+        "GET /validate offline",
+        "GET /validate as FAKE-WILLOW",
+        "GET /users as FAKE-WILLOW",
+        "GET /users/blocks as FAKE-WILLOW"
+      ]
+    }
+  },
+  {
+    "name": "reconnecting by hand twice doesn't try twice as often",
+    "given": {
+      "saved": {
+        "user_token": "FAKE-WILLOW"
+      },
+      "tokens": {
+        "FAKE-WILLOW": {
+          "id": "9001",
+          "name": "Willow",
+          "permissions": [
+            "chat:read"
+          ]
+        }
+      }
+    },
+    "when": [
+      {
+        "phone": "goes offline"
+      },
+      {
+        "app": "starts"
+      },
+      {
+        "app": "starts"
+      },
+      {
+        "after": 10
+      }
+    ],
+    "then": {
+      "asked": [
+        "GET /validate offline",
+        "GET /validate offline",
+        "GET /validate offline"
+      ]
+    }
+  },
+  {
+    "name": "signing in while a saved sign-in is being retried stops the retries",
+    "given": {
+      "saved": {
+        "user_token": "FAKE-WILLOW"
+      },
+      "tokens": {
+        "FAKE-WILLOW": {
+          "id": "9001",
+          "name": "Willow",
+          "permissions": [
+            "chat:read"
+          ]
+        },
+        "FAKE-HAZEL": {
+          "id": "9002",
+          "name": "Hazel",
+          "permissions": [
+            "chat:read"
+          ]
+        }
+      }
+    },
+    "when": [
+      {
+        "phone": "goes offline"
+      },
+      {
+        "app": "starts"
+      },
+      {
+        "phone": "comes online"
+      },
+      {
+        "person": "signs in",
+        "token": "FAKE-HAZEL"
+      },
+      {
+        "after": 60
+      }
+    ],
+    "then": {
+      "signedIn": true,
+      "user": "9002",
+      "token": "FAKE-HAZEL",
+      "saved": {
+        "user_token": "FAKE-HAZEL",
+        "last_user_id": "9002"
+      },
+      "asked": [
+        "GET /validate offline",
+        "GET /validate as FAKE-WILLOW",
+        "GET /users as FAKE-HAZEL",
+        "GET /users/blocks as FAKE-HAZEL"
+      ]
+    }
+  },
+  {
+    "name": "a good sign-in whose profile can't load shows a connection problem and keeps the sign-in",
+    "given": {
+      "saved": {
+        "user_token": "FAKE-WILLOW"
+      },
+      "tokens": {
+        "FAKE-WILLOW": {
+          "id": "9001",
+          "name": "Willow",
+          "permissions": [
+            "chat:read"
+          ]
+        }
+      }
+    },
+    "when": [
+      {
+        "twitch": "fails",
+        "at": "/users",
+        "with": 500
+      },
+      {
+        "app": "starts"
+      },
+      {
+        "after": 60
+      }
+    ],
+    "then": {
+      "signedIn": false,
+      "user": null,
+      "token": "FAKE-WILLOW",
+      "connectionProblem": true,
+      "saved": {
+        "user_token": "FAKE-WILLOW"
+      },
+      "asked": [
+        "GET /validate as FAKE-WILLOW",
+        "GET /users as FAKE-WILLOW"
+      ]
+    },
+    "bug": "One failed answer about the profile leaves the person looking signed out until Reconnect is tapped or the app is opened again. It should try again by itself, as it does when the sign-in can't be checked."
+  }
+]

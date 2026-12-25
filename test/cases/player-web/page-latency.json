@@ -1,0 +1,190 @@
+[
+  {
+    "name": "the first reading takes three seconds and is rounded to whole seconds",
+    "given": { "settings": { "showLatency": true }, "page": { "latency": "4.69 sec." } },
+    "when": [{ "after": 3 }],
+    "then": {
+      "page says": [
+        "0.0 playing",
+        "0.0 qualities: [\"Auto\",\"1080p60 (Source)\",\"720p60\",\"480p\"]",
+        "3.0 latency: 5s"
+      ],
+      "app": { "latency": "5s" }
+    }
+  },
+  {
+    "name": "not before that",
+    "given": { "settings": { "showLatency": true } },
+    "when": [{ "after": 2.999 }],
+    "then": { "page": { "stats on": true }, "app": { "latency": null } },
+    "note": "Twitch's stats need a moment to fill in."
+  },
+  {
+    "name": "Twitch's stats are never seen and are closed after the reading",
+    "given": { "settings": { "showLatency": true } },
+    "when": [{ "after": 1 }],
+    "then": { "page": { "stats on": true, "stats in the way": false } }
+  },
+  {
+    "name": "after a reading the stats and the menu are closed",
+    "given": { "settings": { "showLatency": true } },
+    "when": [{ "after": 3 }],
+    "then": { "page": { "stats on": false, "settings menu open": false } }
+  },
+  {
+    "name": "latency is read once a minute while chat follows the video",
+    "given": { "settings": { "autoSyncChatDelay": true } },
+    "when": [
+      { "after": 30 },
+      { "on the page": { "latency becomes": "9.2 sec." } },
+      { "after": 31.499 }
+    ],
+    "then": { "app": { "latency": "5s", "chat delay": 5 } }
+  },
+  {
+    "name": "the second reading comes a minute after the first began, and moves chat",
+    "given": { "settings": { "autoSyncChatDelay": true } },
+    "when": [
+      { "after": 30 },
+      { "on the page": { "latency becomes": "9.2 sec." } },
+      { "after": 31.5 }
+    ],
+    "then": { "page": { "stats opened": 2 }, "app": { "latency": "9s", "chat delay": 9 } }
+  },
+  {
+    "name": "the third comes a minute after the second",
+    "given": { "settings": { "autoSyncChatDelay": true } },
+    "when": [{ "after": 121.5 }],
+    "then": { "page": { "stats opened": 3, "stats on": false } }
+  },
+  {
+    "name": "with the controls hidden nothing is read",
+    "given": { "settings": { "showLatency": true } },
+    "when": [{ "after": 300 }],
+    "then": { "page": { "stats opened": 1 }, "app": { "controls shown": false } }
+  },
+  {
+    "name": "controls that come back after a minute away show an old reading for a while",
+    "given": { "settings": { "showLatency": true } },
+    "when": [
+      { "after": 91 },
+      { "on the page": { "latency becomes": "7 sec." } },
+      { "person": "taps the video" },
+      { "after": 3.5 }
+    ],
+    "then": { "page": { "stats opened": 1 }, "app": { "controls shown": true, "latency": "5s" } },
+    "bug": "A reading should start as soon as the controls are back and be there 1.5 seconds later. The page looks for them only every five seconds, so the new one can come after they have hidden again."
+  },
+  {
+    "name": "controls that come back after a minute away do get a new reading",
+    "given": { "settings": { "showLatency": true } },
+    "when": [
+      { "after": 91 },
+      { "on the page": { "latency becomes": "7 sec." } },
+      { "person": "taps the video" },
+      { "after": 5.5 }
+    ],
+    "then": { "page": { "stats opened": 2 }, "app": { "latency": "7s" } }
+  },
+  {
+    "name": "a line that is missing is tried for again after three seconds, three times",
+    "given": { "settings": { "autoSyncChatDelay": true }, "page": { "latency": null } },
+    "when": [{ "after": 74.999 }],
+    "then": { "page": { "stats opened": 4 }, "app": { "latency": null } }
+  },
+  {
+    "name": "after four tries it settles for once a minute",
+    "given": { "settings": { "autoSyncChatDelay": true }, "page": { "latency": null } },
+    "when": [{ "after": 75 }],
+    "then": { "page": { "stats opened": 5 } }
+  },
+  {
+    "name": "a reading that turns up on the second try is used",
+    "given": { "settings": { "autoSyncChatDelay": true }, "page": { "latency": null } },
+    "when": [
+      { "after": 5 },
+      { "on the page": { "latency becomes": "3.2 sec." } },
+      { "after": 2.5 }
+    ],
+    "then": { "app": { "latency": "3s", "chat delay": 3 } }
+  },
+  {
+    "name": "a reading that is not in seconds is passed on as it is",
+    "given": { "settings": { "showLatency": true }, "page": { "latency": " N/A " } },
+    "when": [{ "after": 3 }],
+    "then": { "app": { "latency": "N/A" } }
+  },
+  {
+    "name": "turning latency off between readings leaves nothing running",
+    "given": { "settings": { "showLatency": true } },
+    "when": [{ "after": 20 }, { "settings": { "showLatency": false } }],
+    "then": { "timers left on the page": 0, "page": { "stats on": false } }
+  },
+  {
+    "name": "turning latency off during a reading still closes Twitch's stats",
+    "given": { "settings": { "showLatency": true } },
+    "when": [{ "after": 1 }, { "settings": { "showLatency": false } }, { "after": 10 }],
+    "then": {
+      "timers left on the page": 0,
+      "page": { "stats on": false, "settings menu open": false }
+    }
+  },
+  {
+    "name": "turning latency on again starts a reading at once",
+    "given": { "settings": { "showLatency": true } },
+    "when": [
+      { "after": 4 },
+      { "settings": { "showLatency": false } },
+      { "on the page": { "latency becomes": "8 sec." } },
+      { "settings": { "showLatency": true } },
+      { "after": 1.5 }
+    ],
+    "then": { "app": { "latency": "8s" } }
+  },
+  {
+    "name": "asking to measure twice does not start another reading before its minute",
+    "given": { "settings": { "showLatency": true, "autoSyncChatDelay": true } },
+    "when": [{ "after": 10 }, { "settings": { "showLatency": false } }, { "after": 45 }],
+    "then": { "page": { "stats opened": 1 } }
+  },
+  {
+    "name": "a reading waits while Twitch's menu is in use",
+    "given": { "settings": { "autoSyncChatDelay": true } },
+    "when": [
+      { "after": 55 },
+      { "on the page": { "menu disappears": null } },
+      { "person": "opens the quality menu" },
+      { "after": 6 }
+    ],
+    "then": { "page": { "stats opened": 1 }, "timers left on the page": 2 }
+  },
+  {
+    "name": "leaving the channel leaves nothing running on the page",
+    "given": { "settings": { "showLatency": true, "autoSyncChatDelay": true } },
+    "when": [{ "after": 130 }, { "person": "leaves the channel" }],
+    "then": { "timers left on the page": 0, "page": { "stats on": false } }
+  },
+  {
+    "name": "settings without the advanced page are closed after ten seconds, so the qualities can be read",
+    "given": { "settings": { "showLatency": true }, "page": { "advanced": false } },
+    "when": [{ "after": 12 }],
+    "then": {
+      "app": { "latency": null, "qualities": ["Auto", "1080p60 (Source)", "720p60", "480p"] },
+      "page": { "settings menu open": false, "stats on": false }
+    }
+  },
+  {
+    "name": "stats the person had turned on are switched off after a reading",
+    "given": { "settings": { "showLatency": true }, "page": { "stats": true } },
+    "when": [{ "after": 3 }],
+    "then": { "app": { "latency": "5s" }, "page": { "stats on": false } },
+    "bug": "The reading is right, but the person's own stats should be left on afterwards."
+  },
+  {
+    "name": "a reading with a decimal comma loses the part before it",
+    "given": { "settings": { "showLatency": true }, "page": { "latency": "4,69 sec." } },
+    "when": [{ "after": 3 }],
+    "then": { "app": { "latency": "69s" } },
+    "bug": "It should be 5s. At 69 seconds the app thinks the video is far behind and jumps to live."
+  }
+]

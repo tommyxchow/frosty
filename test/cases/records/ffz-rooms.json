@@ -1,0 +1,56 @@
+[
+  {
+    "name": "a channel with its own badges says which pictures there are",
+    "given": {
+      "reply": {
+        "_id": 2002,
+        "twitch_id": 2002,
+        "id": "mapletree",
+        "is_group": false,
+        "display_name": "MapleTree",
+        "set": 9,
+        "moderator_badge": "https://example.com/mod-1.png",
+        "vip_badge": {
+          "1": "https://example.com/vip-1.png",
+          "2": "https://example.com/vip-2.png",
+          "4": "https://example.com/vip-4.png"
+        },
+        "mod_urls": {
+          "1": "https://example.com/mod-1.png",
+          "2": null,
+          "4": null
+        },
+        "user_badges": {},
+        "css": null
+      }
+    },
+    "then": {
+      "emoteSet": 9,
+      "vipBadge": [
+        "https://example.com/vip-1.png",
+        "https://example.com/vip-2.png",
+        "https://example.com/vip-4.png"
+      ],
+      "moderatorBadge": [
+        "https://example.com/mod-1.png",
+        null,
+        null
+      ]
+    }
+  },
+  {
+    "name": "a channel without its own badges has none",
+    "given": {
+      "reply": {
+        "set": 9,
+        "vip_badge": null,
+        "mod_urls": null
+      }
+    },
+    "then": {
+      "emoteSet": 9,
+      "vipBadge": null,
+      "moderatorBadge": null
+    }
+  }
+]

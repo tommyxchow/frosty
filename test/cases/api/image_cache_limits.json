@@ -1,0 +1,10 @@
+[
+  {
+    "name": "pictures are kept until nobody has seen them for 30 days, 10,000 at most",
+    "given": {},
+    "then": {
+      "days": 30,
+      "pictures": 10000
+    }
+  }
+]

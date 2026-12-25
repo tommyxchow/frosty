@@ -1,0 +1,166 @@
+[
+  {
+    "name": "a page of streams is read in order with the way to the next page",
+    "given": {
+      "reply": {
+        "data": [
+          {
+            "id": "7001",
+            "user_id": "1001",
+            "user_login": "rowan",
+            "user_name": "Rowan",
+            "game_id": "501",
+            "game_name": "Gardening",
+            "type": "live",
+            "title": "Planting a tree 🌳",
+            "viewer_count": 1234,
+            "started_at": "2026-01-01T12:00:00Z",
+            "language": "en",
+            "thumbnail_url": "https://example.com/1001-{width}x{height}.jpg",
+            "tag_ids": [],
+            "tags": [
+              "English"
+            ],
+            "is_mature": false
+          },
+          {
+            "user_id": "1001",
+            "user_login": "rowan",
+            "user_name": "Rowan",
+            "game_id": "",
+            "game_name": "",
+            "title": "",
+            "viewer_count": 0,
+            "started_at": "2026-01-01T12:00:00Z",
+            "thumbnail_url": ""
+          }
+        ],
+        "pagination": {
+          "cursor": "FAKE-CURSOR"
+        }
+      }
+    },
+    "then": {
+      "streams": [
+        {
+          "userId": "1001",
+          "login": "rowan",
+          "displayName": "Rowan",
+          "categoryId": "501",
+          "category": "Gardening",
+          "title": "Planting a tree 🌳",
+          "viewers": 1234,
+          "startedAt": "2026-01-01T12:00:00Z",
+          "thumbnail": "https://example.com/1001-{width}x{height}.jpg"
+        },
+        {
+          "userId": "1001",
+          "login": "rowan",
+          "displayName": "Rowan",
+          "categoryId": "",
+          "category": "",
+          "title": "",
+          "viewers": 0,
+          "startedAt": "2026-01-01T12:00:00Z",
+          "thumbnail": ""
+        }
+      ],
+      "nextPage": "FAKE-CURSOR"
+    }
+  },
+  {
+    "name": "a stream with no title, category or viewers is read",
+    "given": {
+      "reply": {
+        "data": [
+          {
+            "user_id": "1001",
+            "user_login": "rowan",
+            "user_name": "Rowan",
+            "game_id": "",
+            "game_name": "",
+            "title": "",
+            "viewer_count": 0,
+            "started_at": "2026-01-01T12:00:00Z",
+            "thumbnail_url": ""
+          }
+        ],
+        "pagination": {}
+      }
+    },
+    "then": {
+      "streams": [
+        {
+          "userId": "1001",
+          "login": "rowan",
+          "displayName": "Rowan",
+          "categoryId": "",
+          "category": "",
+          "title": "",
+          "viewers": 0,
+          "startedAt": "2026-01-01T12:00:00Z",
+          "thumbnail": ""
+        }
+      ],
+      "nextPage": null
+    }
+  },
+  {
+    "name": "the last page has no way to a next page",
+    "given": {
+      "reply": {
+        "data": [
+          {
+            "id": "7001",
+            "user_id": "1001",
+            "user_login": "rowan",
+            "user_name": "Rowan",
+            "game_id": "501",
+            "game_name": "Gardening",
+            "type": "live",
+            "title": "Planting a tree 🌳",
+            "viewer_count": 1234,
+            "started_at": "2026-01-01T12:00:00Z",
+            "language": "en",
+            "thumbnail_url": "https://example.com/1001-{width}x{height}.jpg",
+            "tag_ids": [],
+            "tags": [
+              "English"
+            ],
+            "is_mature": false
+          }
+        ],
+        "pagination": {}
+      }
+    },
+    "then": {
+      "streams": [
+        {
+          "userId": "1001",
+          "login": "rowan",
+          "displayName": "Rowan",
+          "categoryId": "501",
+          "category": "Gardening",
+          "title": "Planting a tree 🌳",
+          "viewers": 1234,
+          "startedAt": "2026-01-01T12:00:00Z",
+          "thumbnail": "https://example.com/1001-{width}x{height}.jpg"
+        }
+      ],
+      "nextPage": null
+    }
+  },
+  {
+    "name": "a page with nobody live is empty",
+    "given": {
+      "reply": {
+        "data": [],
+        "pagination": {}
+      }
+    },
+    "then": {
+      "streams": [],
+      "nextPage": null
+    }
+  }
+]

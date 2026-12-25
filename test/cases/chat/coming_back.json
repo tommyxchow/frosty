@@ -1,0 +1,123 @@
+[
+  {
+    "name": "coming back asks for the same channel in the same order",
+    "given": {
+      "signedInAs": "willow"
+    },
+    "when": [
+      {
+        "connection": "drops"
+      }
+    ],
+    "then": {
+      "sent": [
+        "CAP REQ :twitch.tv/tags twitch.tv/commands",
+        "PASS oauth:FAKE-TOKEN",
+        "NICK willow",
+        "JOIN #mapletree"
+      ],
+      "shown": [
+        "Reconnecting... (attempt 1 of 5)"
+      ],
+      "typed": ""
+    }
+  },
+  {
+    "name": "messages that arrived just before the loss still show",
+    "given": {
+      "signedInAs": "willow"
+    },
+    "when": [
+      {
+        "server": "@display-name=Rowan;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Last words"
+      },
+      {
+        "connection": "drops"
+      },
+      {
+        "after": 0.2
+      }
+    ],
+    "then": {
+      "sent": [
+        "CAP REQ :twitch.tv/tags twitch.tv/commands",
+        "PASS oauth:FAKE-TOKEN",
+        "NICK willow",
+        "JOIN #mapletree"
+      ],
+      "shown": [
+        "Reconnecting... (attempt 1 of 5)",
+        "Rowan: Last words"
+      ],
+      "typed": ""
+    },
+    "bug": "The message came before the loss, so it should stand above the line about it."
+  },
+  {
+    "name": "chat flows again after coming back",
+    "given": {
+      "signedInAs": "willow"
+    },
+    "when": [
+      {
+        "connection": "drops"
+      },
+      {
+        "server": ":tmi.twitch.tv 001 willow :Welcome, GLHF!"
+      },
+      {
+        "server": "@display-name=Rowan;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Still here"
+      },
+      {
+        "after": 0.2
+      }
+    ],
+    "then": {
+      "sent": [
+        "CAP REQ :twitch.tv/tags twitch.tv/commands",
+        "PASS oauth:FAKE-TOKEN",
+        "NICK willow",
+        "JOIN #mapletree"
+      ],
+      "shown": [
+        "Reconnected (1 attempt, 0s)",
+        "Welcome to MapleTree's chat!",
+        "Rowan: Still here"
+      ],
+      "typed": ""
+    }
+  },
+  {
+    "name": "a message on its way when the line is lost stays in the text field",
+    "given": {
+      "signedInAs": "willow"
+    },
+    "when": [
+      {
+        "server": "@color=#1E90FF;display-name=Willow;mod=0 :tmi.twitch.tv USERSTATE #mapletree"
+      },
+      {
+        "userSends": "Hello"
+      },
+      {
+        "connection": "drops"
+      },
+      {
+        "after": 20
+      }
+    ],
+    "then": {
+      "sent": [
+        "PRIVMSG #mapletree :Hello",
+        "CAP REQ :twitch.tv/tags twitch.tv/commands",
+        "PASS oauth:FAKE-TOKEN",
+        "NICK willow",
+        "JOIN #mapletree"
+      ],
+      "shown": [
+        "Reconnecting... (attempt 1 of 5)"
+      ],
+      "typed": "Hello"
+    }
+  }
+]

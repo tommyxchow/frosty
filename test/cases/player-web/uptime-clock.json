@@ -1,0 +1,67 @@
+[
+  {
+    "name": "a stream card on screen is told the time every second",
+    "given": [],
+    "when": [{ "shows": "a card" }, { "after": 3 }],
+    "then": { "updates": { "a card": 3 }, "running": true }
+  },
+  {
+    "name": "not before a second has passed",
+    "given": [],
+    "when": [{ "shows": "a card" }, { "after": 0.999 }],
+    "then": { "updates": { "a card": 0 }, "running": true }
+  },
+  {
+    "name": "nothing runs until something needs it",
+    "given": [],
+    "when": [{ "after": 60 }],
+    "then": { "updates": {}, "running": false }
+  },
+  {
+    "name": "cards that appear at different times change together, on one clock",
+    "given": [],
+    "when": [
+      { "shows": "a card" },
+      { "after": 0.5 },
+      { "shows": "another card" },
+      { "after": 0.5 }
+    ],
+    "then": { "updates": { "a card": 1, "another card": 1 }, "running": true }
+  },
+  {
+    "name": "a card that is gone is no longer told, and the others are",
+    "given": [],
+    "when": [
+      { "shows": "a card" },
+      { "shows": "another card" },
+      { "after": 1 },
+      { "hides": "a card" },
+      { "after": 2 }
+    ],
+    "then": { "updates": { "a card": 1, "another card": 3 }, "running": true }
+  },
+  {
+    "name": "the clock stops with the last card",
+    "given": [],
+    "when": [
+      { "shows": "a card" },
+      { "shows": "another card" },
+      { "hides": "another card" },
+      { "hides": "a card" },
+      { "after": 60 }
+    ],
+    "then": { "updates": { "a card": 0, "another card": 0 }, "running": false }
+  },
+  {
+    "name": "it starts again for the next card",
+    "given": [],
+    "when": [
+      { "shows": "a card" },
+      { "hides": "a card" },
+      { "after": 10 },
+      { "shows": "another card" },
+      { "after": 2 }
+    ],
+    "then": { "updates": { "a card": 0, "another card": 2 }, "running": true }
+  }
+]

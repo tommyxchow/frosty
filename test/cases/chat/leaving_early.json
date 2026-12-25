@@ -1,0 +1,25 @@
+[
+  {
+    "name": "leaving before recent messages load still joins chat",
+    "given": {
+      "settings": {
+        "showRecentMessages": true
+      },
+      "history": [],
+      "historyAnswersAfter": 2
+    },
+    "when": [
+      {
+        "userLeaves": true
+      },
+      {
+        "after": 3
+      }
+    ],
+    "then": {
+      "openLines": 1,
+      "tries": 1
+    },
+    "bug": "Nothing should connect after leaving. The line stays open until the server ends it."
+  }
+]

@@ -1,0 +1,111 @@
+[
+  {
+    "name": "the button for a muted keyword is still called Cancel once something is typed",
+    "given": "The list of muted keywords, open and with nothing typed.",
+    "when": [
+      "They type a word."
+    ],
+    "then": "A screen reader reads \"Cancel\" on the button that adds the word.",
+    "bug": "It should be called \"Add keyword\" as soon as there is text."
+  },
+  {
+    "name": "typing in the middle of a muted keyword loses the place",
+    "given": "A word being typed in the box for muted keywords.",
+    "when": [
+      "They move the cursor into the word.",
+      "They type a letter there."
+    ],
+    "then": "The cursor jumps to the end of the word, and letters still being composed are taken as finished.",
+    "bug": "Every keystroke throws away where the cursor was, so Japanese and Korean keyboards can't finish a word. Both should stay."
+  },
+  {
+    "name": "undo for a removed keyword is out of reach until the list is closed",
+    "given": "The list of muted keywords, open with one word on it.",
+    "when": [
+      "They remove the word.",
+      "A minute goes by.",
+      "They close the list.",
+      "They tap Undo."
+    ],
+    "then": "The offer to undo shows on the page behind the list, which covers it. It is still there after a minute, and once the list is closed it brings the word back.",
+    "bug": "It should be reachable without closing the list."
+  },
+  {
+    "name": "leaving the release notes before they load is reported as a crash",
+    "given": "The release notes, open and still loading.",
+    "when": [
+      "They go back.",
+      "The notes finish loading."
+    ],
+    "then": "The settings show as they should, but an error goes to the crash reports.",
+    "bug": "The notes are put on a page that is gone. Nothing should happen."
+  },
+  {
+    "name": "a reset turns sharing crash logs back on without sharing anything",
+    "given": "Someone who has turned off sharing crash logs and analytics.",
+    "when": [
+      "They reset all settings."
+    ],
+    "then": "The switch says on, but crash reports, analytics and performance data stay off until the app is started again.",
+    "bug": "It should do what a tap on the switch does, or leave this choice alone."
+  },
+  {
+    "name": "cancelling the accent color keeps the new color",
+    "given": "The accent color picker, opened with a saved color.",
+    "when": [
+      "They tap Random.",
+      "They tap Cancel."
+    ],
+    "then": "The picker closes and the app keeps the random color.",
+    "bug": "It should go back to the color from before."
+  },
+  {
+    "name": "closing a sheet someone typed in brings the keyboard back for the message behind it",
+    "given": "A chat with the message box in use.",
+    "when": [
+      "They open a sheet with a search box.",
+      "They type in it.",
+      "They close the sheet."
+    ],
+    "then": "The keyboard stays up, and the next letters go into the message.",
+    "bug": "The keyboard should go away, as it does when nothing was typed in the sheet."
+  },
+  {
+    "name": "a profile picture keeps showing the last person until the next one is found",
+    "given": "A profile picture that is about to belong to someone else, and a slow Twitch.",
+    "when": [
+      "The person changes.",
+      "Twitch says where the new picture is, three seconds later."
+    ],
+    "then": "For three seconds one person has another's face.",
+    "bug": "It should show no picture until the new one is there."
+  },
+  {
+    "name": "a zoomed photo can't be moved up and down",
+    "given": "A tall photo, zoomed in so that it is larger than the screen.",
+    "when": [
+      "They drag it down."
+    ],
+    "then": "It doesn't move.",
+    "bug": "The drag that closes a photo still catches the finger, so a zoomed one only moves sideways. It should move any way."
+  },
+  {
+    "name": "a stream photo whose card never loaded is asked for with no size filled in",
+    "given": "A stream whose small picture was never downloaded.",
+    "when": [
+      "They hold its card to see it large."
+    ],
+    "then": "The app asks for an address that still has {width}x{height} in it.",
+    "bug": "It should ask for a real size, as the card does, or for the original."
+  },
+  {
+    "name": "tapping the X right after a flick closes the page behind the photo too",
+    "given": "A photo opened from a page.",
+    "when": [
+      "They flick it away.",
+      "They tap the X while it is still leaving."
+    ],
+    "then": "The photo closes, and so does the page it was opened from.",
+    "bug": "The end of the flick closes whatever is on top, and by then that is the page behind. It should only close the photo."
+  }
+]

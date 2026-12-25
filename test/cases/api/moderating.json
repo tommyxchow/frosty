@@ -1,0 +1,685 @@
+[
+  {
+    "name": "the channels a user moderates, 100 at a time",
+    "given": {
+      "call": "moderated channels",
+      "with": {
+        "userId": "9001"
+      },
+      "servers": [
+        {
+          "status": 200,
+          "body": {
+            "data": [
+              {
+                "broadcaster_id": "1001",
+                "broadcaster_login": "c1001",
+                "broadcaster_name": "C1001"
+              },
+              {
+                "broadcaster_id": "1002",
+                "broadcaster_login": "c1002",
+                "broadcaster_name": "C1002"
+              }
+            ],
+            "pagination": {}
+          }
+        }
+      ]
+    },
+    "then": {
+      "requests": [
+        {
+          "method": "GET",
+          "url": "https://api.twitch.tv/helix/moderation/channels",
+          "query": {
+            "user_id": "9001",
+            "first": "100"
+          },
+          "headers": {
+            "authorization": "Bearer FAKE-APP-TOKEN",
+            "client-id": "{client id}"
+          }
+        }
+      ],
+      "result": [
+        "1001",
+        "1002"
+      ]
+    }
+  },
+  {
+    "name": "someone who moderates more than 100 channels gets all of them, slowly",
+    "given": {
+      "call": "moderated channels",
+      "with": {
+        "userId": "9001"
+      },
+      "servers": [
+        {
+          "status": 200,
+          "body": {
+            "data": [
+              {
+                "broadcaster_id": "1001",
+                "broadcaster_login": "c1001",
+                "broadcaster_name": "C1001"
+              }
+            ],
+            "pagination": {
+              "cursor": "FAKE-CURSOR-2"
+            }
+          }
+        },
+        {
+          "status": 200,
+          "body": {
+            "data": [
+              {
+                "broadcaster_id": "1002",
+                "broadcaster_login": "c1002",
+                "broadcaster_name": "C1002"
+              }
+            ],
+            "pagination": {
+              "cursor": "FAKE-CURSOR-3"
+            }
+          }
+        },
+        {
+          "status": 200,
+          "body": {
+            "data": [
+              {
+                "broadcaster_id": "1003",
+                "broadcaster_login": "c1003",
+                "broadcaster_name": "C1003"
+              }
+            ],
+            "pagination": {}
+          }
+        }
+      ]
+    },
+    "then": {
+      "requests": [
+        {
+          "method": "GET",
+          "url": "https://api.twitch.tv/helix/moderation/channels",
+          "query": {
+            "user_id": "9001",
+            "first": "100"
+          },
+          "headers": {
+            "authorization": "Bearer FAKE-APP-TOKEN",
+            "client-id": "{client id}"
+          }
+        },
+        {
+          "method": "GET",
+          "url": "https://api.twitch.tv/helix/moderation/channels",
+          "query": {
+            "user_id": "9001",
+            "first": "100",
+            "after": "FAKE-CURSOR-2"
+          },
+          "headers": {
+            "authorization": "Bearer FAKE-APP-TOKEN",
+            "client-id": "{client id}"
+          },
+          "at": 0.15
+        },
+        {
+          "method": "GET",
+          "url": "https://api.twitch.tv/helix/moderation/channels",
+          "query": {
+            "user_id": "9001",
+            "first": "100",
+            "after": "FAKE-CURSOR-3"
+          },
+          "headers": {
+            "authorization": "Bearer FAKE-APP-TOKEN",
+            "client-id": "{client id}"
+          },
+          "at": 0.3
+        }
+      ],
+      "result": [
+        "1001",
+        "1002",
+        "1003"
+      ]
+    }
+  },
+  {
+    "name": "an empty page ends the list even when it has a cursor",
+    "given": {
+      "call": "moderated channels",
+      "with": {
+        "userId": "9001"
+      },
+      "servers": [
+        {
+          "status": 200,
+          "body": {
+            "data": [],
+            "pagination": {
+              "cursor": "FAKE-CURSOR-2"
+            }
+          }
+        }
+      ]
+    },
+    "then": {
+      "requests": [
+        {
+          "method": "GET",
+          "url": "https://api.twitch.tv/helix/moderation/channels",
+          "query": {
+            "user_id": "9001",
+            "first": "100"
+          },
+          "headers": {
+            "authorization": "Bearer FAKE-APP-TOKEN",
+            "client-id": "{client id}"
+          }
+        }
+      ],
+      "result": []
+    }
+  },
+  {
+    "name": "a channel without an id is skipped",
+    "given": {
+      "call": "moderated channels",
+      "with": {
+        "userId": "9001"
+      },
+      "servers": [
+        {
+          "status": 200,
+          "body": {
+            "data": [
+              {
+                "broadcaster_login": "c1001"
+              },
+              {
+                "broadcaster_id": "1002",
+                "broadcaster_login": "c1002",
+                "broadcaster_name": "C1002"
+              }
+            ],
+            "pagination": {}
+          }
+        }
+      ]
+    },
+    "then": {
+      "requests": [
+        {
+          "method": "GET",
+          "url": "https://api.twitch.tv/helix/moderation/channels",
+          "query": {
+            "user_id": "9001",
+            "first": "100"
+          },
+          "headers": {
+            "authorization": "Bearer FAKE-APP-TOKEN",
+            "client-id": "{client id}"
+          }
+        }
+      ],
+      "result": [
+        "1002"
+      ]
+    }
+  },
+  {
+    "name": "a later page of moderated channels fails",
+    "given": {
+      "call": "moderated channels",
+      "with": {
+        "userId": "9001"
+      },
+      "servers": [
+        {
+          "status": 200,
+          "body": {
+            "data": [
+              {
+                "broadcaster_id": "1001",
+                "broadcaster_login": "c1001",
+                "broadcaster_name": "C1001"
+              }
+            ],
+            "pagination": {
+              "cursor": "FAKE-CURSOR-2"
+            }
+          }
+        },
+        {
+          "fails": "no network"
+        }
+      ]
+    },
+    "then": {
+      "requests": [
+        {
+          "method": "GET",
+          "url": "https://api.twitch.tv/helix/moderation/channels",
+          "query": {
+            "user_id": "9001",
+            "first": "100"
+          },
+          "headers": {
+            "authorization": "Bearer FAKE-APP-TOKEN",
+            "client-id": "{client id}"
+          }
+        },
+        {
+          "method": "GET",
+          "url": "https://api.twitch.tv/helix/moderation/channels",
+          "query": {
+            "user_id": "9001",
+            "first": "100",
+            "after": "FAKE-CURSOR-2"
+          },
+          "headers": {
+            "authorization": "Bearer FAKE-APP-TOKEN",
+            "client-id": "{client id}"
+          },
+          "at": 0.15
+        }
+      ],
+      "result": [
+        "1001"
+      ]
+    },
+    "note": "The channels already found are kept."
+  },
+  {
+    "name": "deleting a message",
+    "given": {
+      "call": "delete a message",
+      "with": {
+        "channelId": "1001",
+        "moderatorId": "9001",
+        "messageId": "FAKE-MESSAGE"
+      },
+      "servers": [
+        {
+          "status": 204
+        }
+      ]
+    },
+    "then": {
+      "requests": [
+        {
+          "method": "DELETE",
+          "url": "https://api.twitch.tv/helix/moderation/chat",
+          "query": {
+            "broadcaster_id": "1001",
+            "moderator_id": "9001",
+            "message_id": "FAKE-MESSAGE"
+          },
+          "headers": {
+            "authorization": "Bearer FAKE-APP-TOKEN",
+            "client-id": "{client id}"
+          }
+        }
+      ],
+      "result": true
+    }
+  },
+  {
+    "name": "Twitch says why a message can't be deleted",
+    "given": {
+      "call": "delete a message",
+      "with": {
+        "channelId": "1001",
+        "moderatorId": "9001",
+        "messageId": "FAKE-MESSAGE"
+      },
+      "servers": [
+        {
+          "status": 400,
+          "body": {
+            "error": "Bad Request",
+            "status": 400,
+            "message": "You cannot delete the broadcaster's messages."
+          }
+        }
+      ]
+    },
+    "then": {
+      "requests": [
+        {
+          "method": "DELETE",
+          "url": "https://api.twitch.tv/helix/moderation/chat",
+          "query": {
+            "broadcaster_id": "1001",
+            "moderator_id": "9001",
+            "message_id": "FAKE-MESSAGE"
+          },
+          "headers": {
+            "authorization": "Bearer FAKE-APP-TOKEN",
+            "client-id": "{client id}"
+          }
+        }
+      ],
+      "error": {
+        "kind": "other",
+        "message": "You cannot delete the broadcaster's messages."
+      }
+    }
+  },
+  {
+    "name": "a ban has no length and no reason",
+    "given": {
+      "call": "ban a user",
+      "with": {
+        "channelId": "1001",
+        "moderatorId": "9001",
+        "userId": "3001"
+      },
+      "servers": [
+        {
+          "status": 200,
+          "body": {
+            "data": [
+              {
+                "broadcaster_id": "1001",
+                "moderator_id": "9001",
+                "user_id": "3001",
+                "end_time": null
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "then": {
+      "requests": [
+        {
+          "method": "POST",
+          "url": "https://api.twitch.tv/helix/moderation/bans",
+          "query": {
+            "broadcaster_id": "1001",
+            "moderator_id": "9001"
+          },
+          "headers": {
+            "authorization": "Bearer FAKE-APP-TOKEN",
+            "client-id": "{client id}"
+          },
+          "body": {
+            "data": {
+              "user_id": "3001"
+            }
+          }
+        }
+      ],
+      "result": true
+    },
+    "note": "Naming a length, even an empty one, would make it a timeout."
+  },
+  {
+    "name": "a timeout is a ban with a length in seconds",
+    "given": {
+      "call": "ban a user",
+      "with": {
+        "channelId": "1001",
+        "moderatorId": "9001",
+        "userId": "3001",
+        "seconds": 600
+      },
+      "servers": [
+        {
+          "status": 200,
+          "body": {
+            "data": [
+              {
+                "user_id": "3001",
+                "end_time": "2026-01-01T12:10:00Z"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "then": {
+      "requests": [
+        {
+          "method": "POST",
+          "url": "https://api.twitch.tv/helix/moderation/bans",
+          "query": {
+            "broadcaster_id": "1001",
+            "moderator_id": "9001"
+          },
+          "headers": {
+            "authorization": "Bearer FAKE-APP-TOKEN",
+            "client-id": "{client id}"
+          },
+          "body": {
+            "data": {
+              "user_id": "3001",
+              "duration": 600
+            }
+          }
+        }
+      ],
+      "result": true
+    }
+  },
+  {
+    "name": "a timeout with a reason",
+    "given": {
+      "call": "ban a user",
+      "with": {
+        "channelId": "1001",
+        "moderatorId": "9001",
+        "userId": "3001",
+        "seconds": 600,
+        "reason": "Trampled the \"flowers\" 🌷"
+      },
+      "servers": [
+        {
+          "status": 200,
+          "body": {
+            "data": [
+              {
+                "user_id": "3001"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "then": {
+      "requests": [
+        {
+          "method": "POST",
+          "url": "https://api.twitch.tv/helix/moderation/bans",
+          "query": {
+            "broadcaster_id": "1001",
+            "moderator_id": "9001"
+          },
+          "headers": {
+            "authorization": "Bearer FAKE-APP-TOKEN",
+            "client-id": "{client id}"
+          },
+          "body": {
+            "data": {
+              "user_id": "3001",
+              "duration": 600,
+              "reason": "Trampled the \"flowers\" 🌷"
+            }
+          }
+        }
+      ],
+      "result": true
+    }
+  },
+  {
+    "name": "Twitch takes a ban but names nobody",
+    "given": {
+      "call": "ban a user",
+      "with": {
+        "channelId": "1001",
+        "moderatorId": "9001",
+        "userId": "3001"
+      },
+      "servers": [
+        {
+          "status": 200,
+          "body": {
+            "data": []
+          }
+        }
+      ]
+    },
+    "then": {
+      "requests": [
+        {
+          "method": "POST",
+          "url": "https://api.twitch.tv/helix/moderation/bans",
+          "query": {
+            "broadcaster_id": "1001",
+            "moderator_id": "9001"
+          },
+          "headers": {
+            "authorization": "Bearer FAKE-APP-TOKEN",
+            "client-id": "{client id}"
+          },
+          "body": {
+            "data": {
+              "user_id": "3001"
+            }
+          }
+        }
+      ],
+      "result": false
+    }
+  },
+  {
+    "name": "Twitch says why a user can't be banned",
+    "given": {
+      "call": "ban a user",
+      "with": {
+        "channelId": "1001",
+        "moderatorId": "9001",
+        "userId": "3001"
+      },
+      "servers": [
+        {
+          "status": 400,
+          "body": {
+            "error": "Bad Request",
+            "status": 400,
+            "message": "The user specified in the user_id field may not be banned."
+          }
+        }
+      ]
+    },
+    "then": {
+      "requests": [
+        {
+          "method": "POST",
+          "url": "https://api.twitch.tv/helix/moderation/bans",
+          "query": {
+            "broadcaster_id": "1001",
+            "moderator_id": "9001"
+          },
+          "headers": {
+            "authorization": "Bearer FAKE-APP-TOKEN",
+            "client-id": "{client id}"
+          },
+          "body": {
+            "data": {
+              "user_id": "3001"
+            }
+          }
+        }
+      ],
+      "error": {
+        "kind": "other",
+        "message": "The user specified in the user_id field may not be banned."
+      }
+    }
+  },
+  {
+    "name": "lifting a ban or a timeout",
+    "given": {
+      "call": "unban a user",
+      "with": {
+        "channelId": "1001",
+        "moderatorId": "9001",
+        "userId": "3001"
+      },
+      "servers": [
+        {
+          "status": 204
+        }
+      ]
+    },
+    "then": {
+      "requests": [
+        {
+          "method": "DELETE",
+          "url": "https://api.twitch.tv/helix/moderation/bans",
+          "query": {
+            "broadcaster_id": "1001",
+            "moderator_id": "9001",
+            "user_id": "3001"
+          },
+          "headers": {
+            "authorization": "Bearer FAKE-APP-TOKEN",
+            "client-id": "{client id}"
+          }
+        }
+      ],
+      "result": true
+    }
+  },
+  {
+    "name": "Twitch says why a ban can't be lifted",
+    "given": {
+      "call": "unban a user",
+      "with": {
+        "channelId": "1001",
+        "moderatorId": "9001",
+        "userId": "3001"
+      },
+      "servers": [
+        {
+          "status": 400,
+          "body": {
+            "error": "Bad Request",
+            "status": 400,
+            "message": "The user in the user_id query parameter is not banned."
+          }
+        }
+      ]
+    },
+    "then": {
+      "requests": [
+        {
+          "method": "DELETE",
+          "url": "https://api.twitch.tv/helix/moderation/bans",
+          "query": {
+            "broadcaster_id": "1001",
+            "moderator_id": "9001",
+            "user_id": "3001"
+          },
+          "headers": {
+            "authorization": "Bearer FAKE-APP-TOKEN",
+            "client-id": "{client id}"
+          }
+        }
+      ],
+      "error": {
+        "kind": "other",
+        "message": "The user in the user_id query parameter is not banned."
+      }
+    }
+  }
+]

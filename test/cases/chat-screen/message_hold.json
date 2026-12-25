@@ -1,0 +1,107 @@
+[
+  {
+    "name": "holding a message offers to copy it and to reply",
+    "given": {
+      "lines": [
+        "@display-name=Rowan;id=message-1;room-id=2002;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Good morning"
+      ]
+    },
+    "then": {
+      "menu": [
+        "Copy message",
+        "Copy message and paste",
+        "Reply to message"
+      ],
+      "copied": null
+    }
+  },
+  {
+    "name": "holding a deleted message offers the same",
+    "given": {
+      "lines": [
+        "@display-name=Rowan;id=message-1;room-id=2002;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Good morning",
+        "@login=rowan;target-msg-id=message-1 :tmi.twitch.tv CLEARMSG #mapletree :Good morning"
+      ]
+    },
+    "then": {
+      "menu": [
+        "Copy message",
+        "Copy message and paste",
+        "Reply to message"
+      ],
+      "copied": null
+    }
+  },
+  {
+    "name": "holding a message of someone timed out offers the same",
+    "given": {
+      "lines": [
+        "@display-name=Rowan;id=message-1;room-id=2002;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Good morning",
+        "@ban-duration=600;target-user-id=1001 :tmi.twitch.tv CLEARCHAT #mapletree :rowan"
+      ]
+    },
+    "then": {
+      "menu": [
+        "Copy message",
+        "Copy message and paste",
+        "Reply to message"
+      ],
+      "copied": null
+    }
+  },
+  {
+    "name": "holding a message while signed out offers to reply too",
+    "given": {
+      "signedIn": false,
+      "lines": [
+        "@display-name=Rowan;id=message-1;room-id=2002;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Good morning"
+      ]
+    },
+    "then": {
+      "menu": [
+        "Copy message",
+        "Copy message and paste",
+        "Reply to message"
+      ],
+      "copied": null
+    },
+    "bug": "Nobody can write while signed out, and the sheet about a person hides Reply then. It should offer only \"Copy message\"."
+  },
+  {
+    "name": "holding a notice from Twitch copies it",
+    "given": {
+      "lines": [
+        "@msg-id=slow_on :tmi.twitch.tv NOTICE #mapletree :This room is now in slow mode."
+      ]
+    },
+    "then": {
+      "menu": [],
+      "copied": "This room is now in slow mode."
+    }
+  },
+  {
+    "name": "holding an announcement copies its text",
+    "given": {
+      "lines": [
+        "@display-name=Fern;id=message-2;login=fern;msg-id=announcement;user-id=1002 :tmi.twitch.tv USERNOTICE #mapletree :Tree sale today"
+      ]
+    },
+    "then": {
+      "menu": [],
+      "copied": "Tree sale today"
+    }
+  },
+  {
+    "name": "holding a sub alert without a message copies nothing",
+    "given": {
+      "lines": [
+        "@display-name=Fern;id=message-2;login=fern;msg-id=sub;system-msg=Fern\\ssubscribed\\sat\\sTier\\s1.;user-id=1002 :tmi.twitch.tv USERNOTICE #mapletree"
+      ]
+    },
+    "then": {
+      "menu": [],
+      "copied": ""
+    },
+    "bug": "It says \"Message copied\" but empties the clipboard. It should copy \"Fern subscribed at Tier 1.\""
+  }
+]
