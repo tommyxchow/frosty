@@ -71,6 +71,10 @@ SettingsStore _readSettings(String? saved) {
   return SettingsStore.fromJson(json is Map<String, dynamic> ? json : {});
 }
 
+/// The shared_preferences key that says this install dropped the sign-in an
+/// earlier one left in secure storage.
+const _secureStorageClearedKey = 'secure_storage_cleared';
+
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
@@ -121,16 +125,20 @@ void main() async {
   // Workaround for clearing stored tokens on uninstall.
   // If first time running app, will clear all tokens in the secure storage.
   // Run non-blocking to avoid ANR on slow Android devices (especially Android 14).
-  if (firstRun) {
+  if (firstRun && !prefs.containsKey(_secureStorageClearedKey)) {
     debugPrint('Clearing secure storage...');
     const storage = FlutterSecureStorage();
 
     // Don't block - run in background after app starts.
     // This is safe because first run means no active session depends on this data.
     unawaited(
-      storage.deleteAll().catchError((e) {
-        debugPrint('Error clearing secure storage: $e');
-      }),
+      storage
+          .deleteAll()
+          .then((_) => prefs.setBool(_secureStorageClearedKey, true))
+          .catchError((e) {
+            debugPrint('Error clearing secure storage: $e');
+            return false;
+          }),
     );
   }
 

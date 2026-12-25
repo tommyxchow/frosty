@@ -47,9 +47,12 @@
       },
       "asked": [
         "POST /token"
-      ]
+      ],
+      "keeps": {
+        "secure_storage_cleared": true
+      }
     },
-    "note": "Uninstalling clears ordinary settings but not always secure storage, so a missing first_run means whatever is stored is from before."
+    "note": "Uninstalling clears ordinary settings but not always secure storage, so without secure_storage_cleared whatever is stored is from before."
   },
   {
     "name": "a reinstall on a phone whose secure storage is damaged still opens",
@@ -141,10 +144,10 @@
     }
   },
   {
-    "name": "signing in and quitting before the last step signs the person out",
+    "name": "signing in and quitting before the last step keeps the sign-in",
     "given": {
       "preferences": {
-        "settings": "{}"
+        "secure_storage_cleared": true
       },
       "saved": {
         "user_token": "FAKE-WILLOW",
@@ -163,12 +166,13 @@
     },
     "then": {
       "shows": "first run",
-      "signedIn": false,
+      "signedIn": true,
       "saved": {
-        "default_token": "FAKE-NEW-GUEST"
+        "user_token": "FAKE-WILLOW",
+        "default_token": "FAKE-GUEST",
+        "last_user_id": "9001"
       }
-    },
-    "bug": "The first run counts as done only on its last step, and until then every open clears the sign-in as if the app were reinstalled. It should clear once per install."
+    }
   },
   {
     "name": "the home page opens with no connection",
