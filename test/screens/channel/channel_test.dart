@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frosty/screens/channel/chat/widgets/chat_bottom_bar.dart';
+import 'package:frosty/screens/channel/video/stream_info_bar.dart';
 import 'package:frosty/widgets/chat_input/chat_text_field.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -656,6 +657,25 @@ void main() {
       });
     });
 
+    testWidgets('the top says who is offline, and their last title and game', (
+      tester,
+    ) async {
+      await withApp(tester, settings: chatOnly, (app) async {
+        final screen = ChannelScreen(tester, app);
+        answerChannelInfo(app, channel: channelJson(title: 'Back on Friday'));
+        await screen.open();
+        await screen.waitUntilOffline();
+        for (final text in [
+          'Rowan',
+          'Back on Friday',
+          'Offline',
+          'Gardening',
+        ]) {
+          expect(screen.seesText(text), isTrue, reason: text);
+        }
+      });
+    });
+
     testWidgets('a notice shows below the title', (tester) async {
       tester.view.padding = const FakeViewPadding(top: 44);
       await _opened(tester, settings: chatOnly, (app, screen) async {
@@ -678,6 +698,7 @@ void main() {
         answerChannelInfo(app);
         await screen.open();
         await screen.waitUntilOffline();
+        expect(screen.seesText('Rowan'), isTrue);
         expect(screen.seesText('Offline'), isTrue);
       });
     });
@@ -695,6 +716,39 @@ void main() {
         expect(app.phone.player.playing, isNotNull);
       });
     });
+  });
+
+  group('a shared chat puts a ring around the picture', () {
+    for (final (where, isLive, settings) in [
+      ('over a live video', true, <String, dynamic>{}),
+      ('on an offline channel', false, <String, dynamic>{}),
+      ('with the video off', false, {'showVideo': false}),
+    ]) {
+      testWidgets(where, (tester) async {
+        await withApp(tester, settings: settings, (app) async {
+          final screen = ChannelScreen(tester, app);
+          answerChannelInfo(
+            app,
+            stream: isLive ? streamJson() : null,
+            channel: isLive ? null : channelJson(),
+          );
+          await screen.open();
+          isLive ? await screen.play() : await screen.waitUntilOffline();
+          await screen.connectChat();
+
+          final ring = paints..circle(style: PaintingStyle.stroke);
+          final title = find.byType(StreamInfoBar);
+          expect(title, isNot(ring));
+
+          app.sockets.chat.latest.send(
+            '${chatLine('hello', channel: 'rowan', tags: {'source-room-id': '3003'})}\r\n',
+          );
+          await tester.pumpUntilCaughtUp(app.sockets.chat.latest);
+          await screen.settle();
+          expect(title, ring);
+        });
+      });
+    }
   });
 
   group('back', () {
