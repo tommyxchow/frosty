@@ -1,0 +1,247 @@
+[
+  {
+    "name": "nothing is offered before typing",
+    "given": {
+      "typed": ""
+    },
+    "then": {
+      "emotes": [],
+      "names": [],
+      "typed": ""
+    },
+    "note": "The channel has the emotes treeWave, TreeHug, oakDance and pineNod. rowan, rowena and fern have written."
+  },
+  {
+    "name": "part of an emote name offers every emote that has it",
+    "given": {
+      "typed": "tree"
+    },
+    "then": {
+      "emotes": [
+        "treeWave",
+        "TreeHug"
+      ],
+      "names": [],
+      "typed": "tree"
+    }
+  },
+  {
+    "name": "capitals do not matter for emotes",
+    "given": {
+      "typed": "TREE"
+    },
+    "then": {
+      "emotes": [
+        "treeWave",
+        "TreeHug"
+      ],
+      "names": [],
+      "typed": "TREE"
+    }
+  },
+  {
+    "name": "the middle of an emote name counts",
+    "given": {
+      "typed": "dance"
+    },
+    "then": {
+      "emotes": [
+        "oakDance"
+      ],
+      "names": [],
+      "typed": "dance"
+    }
+  },
+  {
+    "name": "only the last word counts",
+    "given": {
+      "typed": "tree dance"
+    },
+    "then": {
+      "emotes": [
+        "oakDance"
+      ],
+      "names": [],
+      "typed": "tree dance"
+    }
+  },
+  {
+    "name": "nothing is offered after a space",
+    "given": {
+      "typed": "tree "
+    },
+    "then": {
+      "emotes": [],
+      "names": [],
+      "typed": "tree "
+    }
+  },
+  {
+    "name": "a word no emote has offers nothing",
+    "given": {
+      "typed": "maple"
+    },
+    "then": {
+      "emotes": [],
+      "names": [],
+      "typed": "maple"
+    }
+  },
+  {
+    "name": "picking an emote finishes the word",
+    "given": {
+      "typed": "hi tre"
+    },
+    "when": [
+      {
+        "tap": "treeWave"
+      }
+    ],
+    "then": {
+      "emotes": [],
+      "names": [],
+      "typed": "hi treeWave "
+    },
+    "note": "\"emotes\" and \"names\" are what is offered after the tap."
+  },
+  {
+    "name": "an @ offers everyone who has written",
+    "given": {
+      "typed": "@"
+    },
+    "then": {
+      "emotes": [],
+      "names": [
+        "fern",
+        "rowan",
+        "rowena"
+      ],
+      "typed": "@"
+    }
+  },
+  {
+    "name": "letters after the @ narrow the names down",
+    "given": {
+      "typed": "hi @row"
+    },
+    "then": {
+      "emotes": [],
+      "names": [
+        "rowan",
+        "rowena"
+      ],
+      "typed": "hi @row"
+    }
+  },
+  {
+    "name": "capitals do not matter for names",
+    "given": {
+      "typed": "@ROW"
+    },
+    "then": {
+      "emotes": [],
+      "names": [
+        "rowan",
+        "rowena"
+      ],
+      "typed": "@ROW"
+    }
+  },
+  {
+    "name": "the middle of a name counts",
+    "given": {
+      "typed": "@ena"
+    },
+    "then": {
+      "emotes": [],
+      "names": [
+        "rowena"
+      ],
+      "typed": "@ena"
+    }
+  },
+  {
+    "name": "a name without an @ is not offered",
+    "given": {
+      "typed": "rowa"
+    },
+    "then": {
+      "emotes": [],
+      "names": [],
+      "typed": "rowa"
+    }
+  },
+  {
+    "name": "emotes are not offered after an @",
+    "given": {
+      "typed": "@tree"
+    },
+    "then": {
+      "emotes": [],
+      "names": [],
+      "typed": "@tree"
+    }
+  },
+  {
+    "name": "picking a name finishes it",
+    "given": {
+      "typed": "hi @row"
+    },
+    "when": [
+      {
+        "tap": "rowena"
+      }
+    ],
+    "then": {
+      "emotes": [],
+      "names": [],
+      "typed": "hi @rowena "
+    }
+  },
+  {
+    "name": "emotes are not offered when finishing is off",
+    "given": {
+      "typed": "tree",
+      "settings": {
+        "autocomplete": false
+      }
+    },
+    "then": {
+      "emotes": [],
+      "names": [],
+      "typed": "tree"
+    }
+  },
+  {
+    "name": "names are not offered when finishing is off",
+    "given": {
+      "typed": "@row",
+      "settings": {
+        "autocomplete": false
+      }
+    },
+    "then": {
+      "emotes": [],
+      "names": [],
+      "typed": "@row"
+    }
+  },
+  {
+    "name": "picking an emote for a word in the middle replaces the last word",
+    "given": {
+      "typed": "tre dan",
+      "cursor": 3
+    },
+    "when": [
+      {
+        "tap": "oakDance"
+      }
+    ],
+    "then": {
+      "emotes": [],
+      "names": [],
+      "typed": "tre oakDance "
+    },
+    "bug": "Only the end of the text is looked at. With the cursor after \"tre\" it should offer treeWave and finish that word."
+  }
+]

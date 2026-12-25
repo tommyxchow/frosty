@@ -1,0 +1,206 @@
+[
+  {
+    "name": "signed out, it asks to log in",
+    "given": {
+      "signedIn": false
+    },
+    "then": {
+      "says": "Log in to chat",
+      "canWrite": false
+    }
+  },
+  {
+    "name": "signed out and still connecting, it asks to log in",
+    "given": {
+      "signedIn": false,
+      "connection": "connecting"
+    },
+    "then": {
+      "says": "Log in to chat",
+      "canWrite": false
+    }
+  },
+  {
+    "name": "it waits for the connection",
+    "given": {
+      "connection": "connecting"
+    },
+    "then": {
+      "says": "Connecting...",
+      "canWrite": false
+    }
+  },
+  {
+    "name": "connected, it is ready",
+    "given": {},
+    "then": {
+      "says": "Chat",
+      "canWrite": true
+    }
+  },
+  {
+    "name": "after a lost connection it says so",
+    "given": {
+      "connection": "lost"
+    },
+    "then": {
+      "says": "Chat disconnected",
+      "canWrite": false
+    }
+  },
+  {
+    "name": "while a message is on its way it waits",
+    "given": {
+      "sending": true
+    },
+    "then": {
+      "says": "Sending...",
+      "canWrite": false
+    }
+  },
+  {
+    "name": "answering someone, it says so",
+    "given": {
+      "replying": true
+    },
+    "then": {
+      "says": "Reply",
+      "canWrite": true
+    }
+  },
+  {
+    "name": "a chat delay is mentioned",
+    "given": {
+      "settings": {
+        "chatDelay": 8.0
+      }
+    },
+    "then": {
+      "says": "Chat (8s delay)",
+      "canWrite": true
+    }
+  },
+  {
+    "name": "part of a second of delay is left out",
+    "given": {
+      "settings": {
+        "chatDelay": 8.7
+      }
+    },
+    "then": {
+      "says": "Chat (8s delay)",
+      "canWrite": true
+    }
+  },
+  {
+    "name": "a chat delay does not count without the video",
+    "given": {
+      "settings": {
+        "chatDelay": 8.0,
+        "showVideo": false
+      }
+    },
+    "then": {
+      "says": "Chat",
+      "canWrite": true
+    }
+  },
+  {
+    "name": "answering someone hides the chat delay",
+    "given": {
+      "settings": {
+        "chatDelay": 8.0
+      },
+      "replying": true
+    },
+    "then": {
+      "says": "Reply",
+      "canWrite": true
+    }
+  },
+  {
+    "name": "with chats merged, it says where a message goes",
+    "given": {
+      "merged": true
+    },
+    "then": {
+      "says": "Chat in MapleTree",
+      "canWrite": true
+    }
+  },
+  {
+    "name": "with chats merged, a reply says where it goes",
+    "given": {
+      "merged": true,
+      "replying": true
+    },
+    "then": {
+      "says": "Reply in MapleTree",
+      "canWrite": true
+    }
+  },
+  {
+    "name": "with chats merged, a chat delay is mentioned after the channel",
+    "given": {
+      "merged": true,
+      "settings": {
+        "chatDelay": 8.0
+      }
+    },
+    "then": {
+      "says": "Chat in MapleTree (8s delay)",
+      "canWrite": true
+    }
+  },
+  {
+    "name": "in emote-only mode anyone can still write",
+    "given": {
+      "room": "@emote-only=1;room-id=2002 :tmi.twitch.tv ROOMSTATE #mapletree"
+    },
+    "then": {
+      "says": "Chat",
+      "canWrite": true
+    },
+    "note": "The app does not check the rules itself. Twitch refuses the message, and refusals.json has what happens then."
+  },
+  {
+    "name": "in followers-only mode anyone can still write",
+    "given": {
+      "room": "@followers-only=10;room-id=2002 :tmi.twitch.tv ROOMSTATE #mapletree"
+    },
+    "then": {
+      "says": "Chat",
+      "canWrite": true
+    }
+  },
+  {
+    "name": "in subscribers-only mode anyone can still write",
+    "given": {
+      "room": "@subs-only=1;room-id=2002 :tmi.twitch.tv ROOMSTATE #mapletree"
+    },
+    "then": {
+      "says": "Chat",
+      "canWrite": true
+    }
+  },
+  {
+    "name": "in slow mode anyone can still write",
+    "given": {
+      "room": "@slow=30;room-id=2002 :tmi.twitch.tv ROOMSTATE #mapletree"
+    },
+    "then": {
+      "says": "Chat",
+      "canWrite": true
+    }
+  },
+  {
+    "name": "in unique-chat mode anyone can still write",
+    "given": {
+      "room": "@r9k=1;room-id=2002 :tmi.twitch.tv ROOMSTATE #mapletree"
+    },
+    "then": {
+      "says": "Chat",
+      "canWrite": true
+    }
+  }
+]
