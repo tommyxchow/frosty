@@ -1116,6 +1116,32 @@ abstract class ChatStoreBase with Store {
         assetsStore.removeChannelEmote(emote.name);
         say('removed 7TV emote "${emote.name}" from chat');
       }
+      final renamed = [
+        for (final (:from, :to) in body.renames)
+          if (assetsStore.emoteToObject[from] case final emote?
+              when emote.type == EmoteType.sevenTVChannel)
+            (emote: emote, to: to),
+      ];
+      // All old names go before the first new one, so two can swap names.
+      for (final (:emote, to: _) in renamed) {
+        assetsStore.removeChannelEmote(emote.name);
+      }
+      for (final (:emote, :to) in renamed) {
+        assetsStore.addChannelEmote(
+          Emote(
+            name: to,
+            realName: emote.realName ?? emote.name,
+            width: emote.width,
+            height: emote.height,
+            zeroWidth: emote.zeroWidth,
+            url: emote.url,
+            type: emote.type,
+            ownerDisplayName: emote.ownerDisplayName,
+            ownerUsername: emote.ownerUsername,
+          ),
+        );
+        say('renamed 7TV emote "${emote.name}" to "$to"');
+      }
       for (final pushed in body.pushed ?? const <SevenTVEventUpdatedEmote>[]) {
         if (pushed.value == null) continue;
         final emote = Emote.from7TV(pushed.value!, EmoteType.sevenTVChannel);

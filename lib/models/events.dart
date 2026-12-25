@@ -50,12 +50,29 @@ class SevenTVEventEmoteSetBody {
   final List<SevenTVEventUpdatedEmote>? pushed;
   final List<SevenTVEventUpdatedEmote>? pulled;
 
+  /// The emotes that got another name in this set.
+  @JsonKey(name: 'updated', fromJson: _renamesFrom)
+  final List<({String from, String to})> renames;
+
   const SevenTVEventEmoteSetBody({
     required this.actor,
     this.pushed,
     this.pulled,
+    this.renames = const [],
   });
 
   factory SevenTVEventEmoteSetBody.fromJson(Map<String, dynamic> json) =>
       _$SevenTVEventEmoteSetBodyFromJson(json);
 }
+
+/// An update can also be about the set itself, like its own name, and then its
+/// values are no emotes.
+List<({String from, String to})> _renamesFrom(List<dynamic>? updates) => [
+  for (final update in updates ?? const [])
+    if (update case {
+      'key': 'emotes',
+      'old_value': {'name': final String from},
+      'value': {'name': final String to},
+    } when from != to)
+      (from: from, to: to),
+];

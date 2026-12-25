@@ -907,7 +907,7 @@
     }
   },
   {
-    "name": "a renamed emote keeps its old name",
+    "name": "a renamed emote works by its new name only",
     "given": {},
     "when": [
       {
@@ -1019,9 +1019,89 @@
     ],
     "then": {
       "shown": [
-        "Rowan added 7TV emote \"treeWave\" to chat"
+        "Rowan added 7TV emote \"treeWave\" to chat",
+        "Rowan renamed 7TV emote \"treeWave\" to \"treeHello\""
       ],
       "emotes": [
+        "treeHello"
+      ],
+      "sentToSevenTv": [
+        {
+          "op": 35,
+          "d": {
+            "type": "emote_set.update",
+            "condition": {
+              "object_id": "emote-set-1"
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "two emotes can swap names, and a new name for the whole set changes nothing",
+    "given": {
+      "emotes": [
+        "treeWave",
+        "leafDance"
+      ]
+    },
+    "when": [
+      {
+        "sevenTv": {
+          "op": 0,
+          "d": {
+            "type": "emote_set.update",
+            "body": {
+              "id": "emote-set-1",
+              "actor": {
+                "username": "rowan",
+                "display_name": "Rowan"
+              },
+              "updated": [
+                {
+                  "key": "emotes",
+                  "old_value": {
+                    "id": "treeWave",
+                    "name": "treeWave"
+                  },
+                  "value": {
+                    "id": "treeWave",
+                    "name": "leafDance"
+                  }
+                },
+                {
+                  "key": "emotes",
+                  "old_value": {
+                    "id": "leafDance",
+                    "name": "leafDance"
+                  },
+                  "value": {
+                    "id": "leafDance",
+                    "name": "treeWave"
+                  }
+                },
+                {
+                  "key": "name",
+                  "old_value": "Autumn",
+                  "value": "Winter"
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "after": 0.2
+      }
+    ],
+    "then": {
+      "shown": [
+        "Rowan renamed 7TV emote \"treeWave\" to \"leafDance\"",
+        "Rowan renamed 7TV emote \"leafDance\" to \"treeWave\""
+      ],
+      "emotes": [
+        "leafDance",
         "treeWave"
       ],
       "sentToSevenTv": [
@@ -1035,8 +1115,7 @@
           }
         }
       ]
-    },
-    "bug": "The new name should work and the old one should stop. Renames are ignored."
+    }
   },
   {
     "name": "live changes start once 7TV answers, also after chat has joined",
