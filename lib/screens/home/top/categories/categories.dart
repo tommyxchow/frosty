@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_mobx/flutter_mobx.dart';
 import 'package:frosty/apis/twitch_api.dart';
+import 'package:frosty/screens/home/reload_when_stale.dart';
 import 'package:frosty/screens/home/stream_list/streams_list.dart';
 import 'package:frosty/screens/home/top/categories/categories_store.dart';
 import 'package:frosty/screens/home/top/categories/category_card.dart';
@@ -28,7 +29,7 @@ class Categories extends StatefulWidget {
 }
 
 class _CategoriesState extends State<Categories>
-    with AutomaticKeepAliveClientMixin, WidgetsBindingObserver {
+    with AutomaticKeepAliveClientMixin {
   late final _categoriesStore = CategoriesStore(
     authStore: context.read<AuthStore>(),
     twitchApi: context.read<TwitchApi>(),
@@ -39,31 +40,13 @@ class _CategoriesState extends State<Categories>
   bool get wantKeepAlive => true;
 
   @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addObserver(this);
-  }
-
-  @override
-  void didChangeAppLifecycleState(AppLifecycleState state) {
-    super.didChangeAppLifecycleState(state);
-
-    if (state == AppLifecycleState.resumed) {
-      _categoriesStore.checkLastTimeRefreshedAndUpdate();
-    }
-  }
-
-  @override
   Widget build(BuildContext context) {
     super.build(context);
 
-    _categoriesStore.checkLastTimeRefreshedAndUpdate();
-
-    return NotificationListener<ScrollEndNotification>(
-      onNotification: (_) {
-        _categoriesStore.retryFailedPage();
-        return false;
-      },
+    return ReloadWhenStale(
+      scrollController: widget.scrollController,
+      reloadIfStale: _categoriesStore.checkLastTimeRefreshedAndUpdate,
+      onScrollEnd: _categoriesStore.retryFailedPage,
       child: _buildList(context),
     );
   }
@@ -159,11 +142,5 @@ class _CategoriesState extends State<Categories>
         },
       ),
     );
-  }
-
-  @override
-  void dispose() {
-    WidgetsBinding.instance.removeObserver(this);
-    super.dispose();
   }
 }

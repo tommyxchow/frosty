@@ -19,32 +19,16 @@ void main() {
     final list = c.given['list'] as String;
     await withApp(tester, (app) async {
       if (list == 'followed') await app.signIn();
-      app.twitchAnswers([
-        for (final asked in [
-          '/streams',
-          _followed,
-          '/streams?game_id=gardening',
-        ])
-          {
-            'asked': asked,
-            'gives': {
-              'streams': ['Rowan'],
-            },
-          },
-        for (final asked in ['/games/top', '/games?id=gardening'])
-          {
-            'asked': asked,
-            'gives': {
-              'categories': ['Gardening'],
-            },
-          },
-      ]);
+      _answerLists(app);
 
       var now = DateTime.parse(recordTime);
       await _show(app, list, now: () => now);
       await tester.settle();
 
       for (final step in c.when.cast<Json>()) {
+        if (step['server'] case final String server) {
+          _answerLists(app, down: server == 'down');
+        }
         final time = step['after'] as num;
         now = now.add(seconds(time));
         await tester.after(time);
@@ -74,6 +58,78 @@ void main() {
       _setAppState(tester, AppLifecycleState.resumed);
     });
   });
+
+  for (final list in ['top', 'categories']) {
+    group('an old $list list', () {
+      var now = DateTime.parse(recordTime);
+
+      Future<void> open(WidgetTester tester, TestApp app) async {
+        _answerLists(app, rows: 30);
+        await _show(app, list, now: () => now);
+        await tester.settle();
+      }
+
+      testWidgets('keeps its place when someone is far down, and reloads once '
+          'they are back at the top', (tester) async {
+        await withApp(tester, (app) async {
+          await open(tester, app);
+          await tester.scrollUntilVisible(find.text('Name20'), 200);
+          now = now.add(const Duration(minutes: 5));
+          tester.view.physicalSize = const Size(390, 700);
+          await tester.settle();
+          _setAppState(tester, AppLifecycleState.paused);
+          _setAppState(tester, AppLifecycleState.resumed);
+          await tester.settle();
+          expect(app.asked, hasLength(1));
+
+          await tester.scrollUntilVisible(find.text('Name01'), -200);
+          await tester.settle();
+          expect(app.asked, hasLength(2));
+        });
+      });
+
+      testWidgets('waits while another page is over it', (tester) async {
+        await withApp(tester, (app) async {
+          await open(tester, app);
+          final navigator = tester.state<NavigatorState>(
+            find.byType(Navigator),
+          );
+          navigator.push(
+            MaterialPageRoute<void>(builder: (_) => const Text('a channel')),
+          );
+          await tester.slideIn();
+          now = now.add(const Duration(minutes: 5));
+          tester.view.physicalSize = phoneLandscape;
+          await tester.settle();
+          expect(app.asked, hasLength(1));
+
+          navigator.pop();
+          await tester.slideIn();
+          expect(app.asked, hasLength(2));
+        });
+      });
+
+      testWidgets('waits while another tab is open', (tester) async {
+        await withApp(tester, (app) async {
+          await open(tester, app);
+          final tab = ValueNotifier(1);
+          app.onClose(tab.dispose);
+          await _show(app, list, now: () => now, tab: tab);
+          await tester.settle();
+          final before = app.asked.length;
+
+          now = now.add(const Duration(minutes: 5));
+          tester.view.physicalSize = phoneLandscape;
+          await tester.settle();
+          expect(app.asked, hasLength(before));
+
+          tab.value = 0;
+          await tester.settle();
+          expect(app.asked, hasLength(before + 1));
+        });
+      });
+    });
+  }
 
   group('while the first page loads', () {
     testWidgets('gray rows stand in for the streams', (tester) async {
@@ -726,22 +782,47 @@ Future<void> _show(
   TestApp app,
   String list, {
   DateTime Function() now = DateTime.now,
+  ValueNotifier<int>? tab,
 }) async {
   final scroll = ScrollController();
   app.onClose(scroll.dispose);
+  final screen = list == 'categories'
+      ? Categories(scrollController: scroll, now: now)
+      : StreamsList(
+          listType: ListType.values.byName(list),
+          categoryId: list == 'category' ? 'gardening' : null,
+          scrollController: scroll,
+          now: now,
+        );
   await app.show(
     Scaffold(
-      body: list == 'categories'
-          ? Categories(scrollController: scroll, now: now)
-          : StreamsList(
-              listType: ListType.values.byName(list),
-              categoryId: list == 'category' ? 'gardening' : null,
-              scrollController: scroll,
-              now: now,
+      body: tab == null
+          ? screen
+          : ValueListenableBuilder(
+              valueListenable: tab,
+              builder: (_, index, _) => IndexedStack(
+                index: index,
+                children: [screen, const Text('another tab')],
+              ),
             ),
     ),
   );
 }
+
+/// Answers every list with [rows] rows, or fails when Twitch is [down].
+void _answerLists(TestApp app, {int rows = 1, bool down = false}) =>
+    app.twitchAnswers([
+      for (final asked in ['/streams', _followed, '/streams?game_id=gardening'])
+        {
+          'asked': asked,
+          if (down) 'status': 500 else 'gives': {'streams': _names(rows)},
+        },
+      for (final asked in ['/games/top', '/games?id=gardening'])
+        {
+          'asked': asked,
+          if (down) 'status': 500 else 'gives': {'categories': _names(rows)},
+        },
+    ]);
 
 Future<void> _showTop(
   WidgetTester tester,

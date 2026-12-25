@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_mobx/flutter_mobx.dart';
 import 'package:frosty/apis/twitch_api.dart';
 import 'package:frosty/models/stream.dart';
+import 'package:frosty/screens/home/reload_when_stale.dart';
 import 'package:frosty/screens/home/stream_list/large_stream_card.dart';
 import 'package:frosty/screens/home/stream_list/offline_channel_card.dart';
 import 'package:frosty/screens/home/stream_list/stream_card.dart';
@@ -52,7 +53,7 @@ class StreamsList extends StatefulWidget {
 }
 
 class _StreamsListState extends State<StreamsList>
-    with AutomaticKeepAliveClientMixin, WidgetsBindingObserver {
+    with AutomaticKeepAliveClientMixin {
   late final ListStore _listStore;
 
   @override
@@ -61,7 +62,6 @@ class _StreamsListState extends State<StreamsList>
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addObserver(this);
 
     _listStore =
         widget.store ??
@@ -79,30 +79,17 @@ class _StreamsListState extends State<StreamsList>
   @override
   void dispose() {
     if (widget.store == null) _listStore.dispose();
-    WidgetsBinding.instance.removeObserver(this);
     super.dispose();
-  }
-
-  @override
-  void didChangeAppLifecycleState(AppLifecycleState state) {
-    super.didChangeAppLifecycleState(state);
-
-    if (state == AppLifecycleState.resumed) {
-      _listStore.checkLastTimeRefreshedAndUpdate();
-    }
   }
 
   @override
   Widget build(BuildContext context) {
     super.build(context);
 
-    _listStore.checkLastTimeRefreshedAndUpdate();
-
-    return NotificationListener<ScrollEndNotification>(
-      onNotification: (_) {
-        _listStore.retryFailedPages();
-        return false;
-      },
+    return ReloadWhenStale(
+      scrollController: _listStore.scrollController,
+      reloadIfStale: _listStore.checkLastTimeRefreshedAndUpdate,
+      onScrollEnd: _listStore.retryFailedPages,
       child: _buildList(context),
     );
   }

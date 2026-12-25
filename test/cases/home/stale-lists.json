@@ -233,7 +233,7 @@
     }
   },
   {
-    "name": "a quick look starts the five minutes over without reloading",
+    "name": "a quick look doesn't start the five minutes over",
     "given": {
       "list": "top"
     },
@@ -248,12 +248,12 @@
       }
     ],
     "then": {
-      "loads": 1
+      "loads": 2
     },
-    "bug": "The list is six minutes old at the second look. Opening another tab counts as a look, too. Only a reload should start the time over, or someone who checks every few minutes never sees new streams."
+    "note": "Opening another tab counts as a look, too."
   },
   {
-    "name": "a quick look at categories starts the five minutes over without reloading",
+    "name": "a quick look at categories doesn't start the five minutes over",
     "given": {
       "list": "categories"
     },
@@ -268,12 +268,11 @@
       }
     ],
     "then": {
-      "loads": 1
-    },
-    "bug": "The list is six minutes old at the second look. Opening another tab counts as a look, too. Only a reload should start the time over."
+      "loads": 2
+    }
   },
   {
-    "name": "pulling down to reload the list doesn't start the five minutes over",
+    "name": "pulling down to reload the list starts the five minutes over",
     "given": {
       "list": "top"
     },
@@ -288,12 +287,11 @@
       }
     ],
     "then": {
-      "loads": 3
-    },
-    "bug": "The list is a second old and loads again. Pulling down is a reload, so it should start the time over."
+      "loads": 2
+    }
   },
   {
-    "name": "pulling down to reload categories doesn't start the five minutes over",
+    "name": "pulling down to reload categories starts the five minutes over",
     "given": {
       "list": "categories"
     },
@@ -308,8 +306,49 @@
       }
     ],
     "then": {
-      "loads": 3
+      "loads": 2
+    }
+  },
+  {
+    "name": "a reload of the list that fails doesn't start the five minutes over",
+    "given": {
+      "list": "top"
     },
-    "bug": "The list is a second old and loads again. Pulling down is a reload, so it should start the time over."
+    "when": [
+      {
+        "after": 300,
+        "server": "down",
+        "do": "leave the app and come back"
+      },
+      {
+        "after": 1,
+        "server": "up",
+        "do": "leave the app and come back"
+      }
+    ],
+    "then": {
+      "loads": 3
+    }
+  },
+  {
+    "name": "a reload of categories that fails doesn't start the five minutes over",
+    "given": {
+      "list": "categories"
+    },
+    "when": [
+      {
+        "after": 300,
+        "server": "down",
+        "do": "leave the app and come back"
+      },
+      {
+        "after": 1,
+        "server": "up",
+        "do": "leave the app and come back"
+      }
+    ],
+    "then": {
+      "loads": 3
+    }
   }
 ]

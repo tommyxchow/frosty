@@ -45,7 +45,7 @@ abstract class ListStoreBase with Store {
   var _streamsRequest = 0;
   var _offlineChannelsRequest = 0;
 
-  /// The last time the streams were refreshed/updated.
+  /// The last time the streams were loaded from the start.
   DateTime lastTimeRefreshed;
 
   /// Returns whether or not there are more streams and loading status for pagination.
@@ -350,6 +350,9 @@ abstract class ListStoreBase with Store {
   /// Fetches everything on the page again from the start.
   @action
   Future<void> refreshStreams() async {
+    final before = lastTimeRefreshed;
+    lastTimeRefreshed = now();
+
     if (listType == ListType.followed) {
       await getPinnedStreams();
 
@@ -364,6 +367,9 @@ abstract class ListStoreBase with Store {
     }
 
     await getStreams(fromStart: true);
+
+    // A reload that failed leaves the list as old as it was.
+    if (_streamsError != null) lastTimeRefreshed = before;
   }
 
   @action
@@ -385,12 +391,7 @@ abstract class ListStoreBase with Store {
 
   /// Checks the last time the streams were refreshed and updates them if it has been more than 5 minutes.
   void checkLastTimeRefreshedAndUpdate() {
-    final now = this.now();
-    final difference = now.difference(lastTimeRefreshed);
-
-    if (difference.inMinutes >= 5) refreshStreams();
-
-    lastTimeRefreshed = now;
+    if (now().difference(lastTimeRefreshed).inMinutes >= 5) refreshStreams();
   }
 
   void _updateJumpButton() {

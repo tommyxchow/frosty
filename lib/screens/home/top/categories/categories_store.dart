@@ -25,7 +25,7 @@ abstract class CategoriesStoreBase with Store {
   /// one is about a list that is gone.
   var _request = 0;
 
-  /// The last time the categories were refreshed/updated.
+  /// The last time the categories were loaded from the start.
   DateTime lastTimeRefreshed;
 
   /// The loading status for pagination.
@@ -95,15 +95,18 @@ abstract class CategoriesStoreBase with Store {
   }
 
   /// Fetches the categories again from the start.
-  Future<void> refreshCategories() => getCategories(fromStart: true);
+  Future<void> refreshCategories() async {
+    final before = lastTimeRefreshed;
+    lastTimeRefreshed = now();
+
+    await getCategories(fromStart: true);
+
+    // A reload that failed leaves the list as old as it was.
+    if (_error != null) lastTimeRefreshed = before;
+  }
 
   /// Checks the last time the categories were refreshed and updates them if it has been more than 5 minutes.
   void checkLastTimeRefreshedAndUpdate() {
-    final now = this.now();
-    final difference = now.difference(lastTimeRefreshed);
-
-    if (difference.inMinutes >= 5) refreshCategories();
-
-    lastTimeRefreshed = now;
+    if (now().difference(lastTimeRefreshed).inMinutes >= 5) refreshCategories();
   }
 }
