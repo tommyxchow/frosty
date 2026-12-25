@@ -190,7 +190,8 @@ class StreamCard extends StatelessWidget {
             ),
           ],
           Text(
-            '${NumberFormat().format(streamInfo.viewerCount)} viewers',
+            '${NumberFormat().format(streamInfo.viewerCount)} '
+            '${streamInfo.viewerCount == 1 ? 'viewer' : 'viewers'}',
             style: TextStyle(
               fontSize: subFontSize,
               color: fontColor?.withValues(alpha: 0.8),
