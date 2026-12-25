@@ -95,7 +95,12 @@ class _ChattersListState extends State<ChattersList> {
                                 ),
                                 sliver: SliverToBoxAdapter(
                                   child: Text(
-                                    '${NumberFormat().format(widget.chatDetailsStore.chatUsers.length)} chatters found',
+                                    Intl.plural(
+                                      widget.chatDetailsStore.chatUsers.length,
+                                      one: '1 chatter found',
+                                      other:
+                                          '${NumberFormat().format(widget.chatDetailsStore.chatUsers.length)} chatters found',
+                                    ),
                                     style: const TextStyle(
                                       fontWeight: FontWeight.bold,
                                       fontSize: 18.0,

@@ -42,8 +42,7 @@ void main() {
 
       expect({
         'title': take(
-          (line) =>
-              line.endsWith('chatters found') && line.startsWith(RegExp(r'\d')),
+          (line) => RegExp(r'^\d.* chatters? found$').hasMatch(line),
         ),
         'message': take((line) => line.startsWith('No ')),
         'names': shown,
@@ -78,7 +77,7 @@ void main() {
     await withChat(tester, (screen) async {
       await _openList(screen, ['Rowan']);
       await screen.receive([chatLine('hi', from: 'Fern', id: 'message-9')]);
-      expect(_shown(), ['1 chatters found', 'rowan']);
+      expect(_shown(), ['1 chatter found', 'rowan']);
 
       await tester.fling(find.text('rowan'), const Offset(0, 400), 1000);
       await screen.settle();
