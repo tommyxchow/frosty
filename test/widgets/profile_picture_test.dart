@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:frosty/widgets/profile_picture.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../support/cases.dart';
 import '../support/records.dart';
 import '../support/test_app.dart';
 import 'fake_images.dart';
@@ -79,27 +80,28 @@ void main() {
     });
   });
 
-  // Bug: it should show no picture until the new one is there. For a moment one
-  // person has another's face.
-  testWidgets('when the person changes, the old picture stays until the new '
-      'person is found', (tester) async {
-    await withImages(tester, (app, images) async {
-      _hasUser(app, 'hazel');
-      _hasUser(app, 'linden', after: const Duration(seconds: 3));
-      await app.show(_pictures(['hazel']));
-      await images.waitFor(1);
+  runWidgetCase(
+    'settings/known-bugs',
+    'a profile picture keeps showing the last person until the next one is found',
+    (tester, c) async {
+      await withImages(tester, (app, images) async {
+        _hasUser(app, 'hazel');
+        _hasUser(app, 'linden', after: const Duration(seconds: 3));
+        await app.show(_pictures(['hazel']));
+        await images.waitFor(1);
 
-      await app.show(_pictures(['linden']));
-      await tester.pump(const Duration(seconds: 2));
-      expect(FakeImages.shown, findsOneWidget);
-      expect(images.downloads, ['https://example.com/picture-of-hazel.png']);
+        await app.show(_pictures(['linden']));
+        await tester.pump(const Duration(seconds: 2));
+        expect(FakeImages.shown, findsOneWidget);
+        expect(images.downloads, ['https://example.com/picture-of-hazel.png']);
 
-      await tester.pump(const Duration(seconds: 2));
-      await tester.pumpUntil(
-        () => images.downloads.length == 2,
-        waitingFor: 'the new picture',
-      );
-      expect(images.downloads.last, contains('picture-of-linden'));
-    });
-  });
+        await tester.pump(const Duration(seconds: 2));
+        await tester.pumpUntil(
+          () => images.downloads.length == 2,
+          waitingFor: 'the new picture',
+        );
+        expect(images.downloads.last, contains('picture-of-linden'));
+      });
+    },
+  );
 }

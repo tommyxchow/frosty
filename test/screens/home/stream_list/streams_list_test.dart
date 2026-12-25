@@ -166,52 +166,63 @@ void main() {
       await shows(tester, 'top', nobody, ['No top streams']);
     });
 
-    // Bug: the offline section is missing, so when nobody is live there is no
-    // way to reach the channels someone follows. It should still be there.
-    testWidgets('the followed list says so, without the offline section', (
-      tester,
-    ) async {
-      await shows(tester, 'followed', nobody, ['No followed streams']);
-    });
+    runWidgetCase(
+      'home/known-bugs',
+      'with no followed channel live there is no way to the offline ones',
+      (tester, c) async {
+        await shows(tester, 'followed', nobody, ['No followed streams']);
+      },
+    );
 
-    // Bug: it speaks of top streams. It should say that nobody is live in the
-    // category.
-    testWidgets('a category says there are no top streams', (tester) async {
-      await shows(tester, 'category', nobody, ['No top streams']);
-    });
+    runWidgetCase(
+      'home/known-bugs',
+      'a category with nobody live says there are no top streams',
+      (tester, c) async {
+        await shows(tester, 'category', nobody, ['No top streams']);
+      },
+    );
 
-    // Bug: someone without a connection is told that nobody is live. It should
-    // say what went wrong, like "No internet connection."
-    testWidgets('a failure looks like an empty list', (tester) async {
-      await shows(tester, 'top', {'offline': true}, ['No top streams']);
-      await shows(tester, 'followed', {'status': 500}, ['No followed streams']);
-    });
+    runWidgetCase(
+      'home/known-bugs',
+      'streams that fail to load look like nobody is live',
+      (tester, c) async {
+        await shows(tester, 'top', {'offline': true}, ['No top streams']);
+        await shows(
+          tester,
+          'followed',
+          {'status': 500},
+          ['No followed streams'],
+        );
+      },
+    );
 
-    // Bug: a live pin is hidden because the followed list is empty, as after
-    // unfollowing a pinned channel. It should be under Pinned.
-    testWidgets('a pinned channel that is live is not shown', (tester) async {
-      await withApp(
-        tester,
-        settings: {
-          'pinnedChannelIds': ['maple'],
-        },
-        (app) async {
-          await app.signIn();
-          app.twitchAnswers([
-            {'asked': _followed, ...nobody},
-            {
-              'asked': '/streams?user_id=maple&first=100',
-              'gives': {
-                'streams': ['Maple'],
+    runWidgetCase(
+      'home/known-bugs',
+      'a pinned channel that is live is missing when no followed channel is live',
+      (tester, c) async {
+        await withApp(
+          tester,
+          settings: {
+            'pinnedChannelIds': ['maple'],
+          },
+          (app) async {
+            await app.signIn();
+            app.twitchAnswers([
+              {'asked': _followed, ...nobody},
+              {
+                'asked': '/streams?user_id=maple&first=100',
+                'gives': {
+                  'streams': ['Maple'],
+                },
               },
-            },
-          ]);
-          await _show(app, 'followed');
-          await tester.settle();
-          expect(tester.shownText, ['No followed streams']);
-        },
-      );
-    });
+            ]);
+            await _show(app, 'followed');
+            await tester.settle();
+            expect(tester.shownText, ['No followed streams']);
+          },
+        );
+      },
+    );
   });
 
   group('pulling down', () {
@@ -234,23 +245,23 @@ void main() {
       });
     });
 
-    // Bug: the streams from before are still good, but the message takes
-    // their place. They should stay, with the message at the bottom.
-    testWidgets('a failure replaces the streams and is said twice', (
-      tester,
-    ) async {
-      await withApp(tester, (app) async {
-        await _showTop(tester, app, ['Rowan']);
-        app.twitchAnswers([
-          {'asked': '/streams', 'status': 500},
-        ]);
-        await tester.pullDown();
-        expect(tester.shownText, [
-          'Server error. Please try again later',
-          'Server error. Please try again later',
-        ]);
-      });
-    });
+    runWidgetCase(
+      'home/known-bugs',
+      'a failed refresh hides the streams from before',
+      (tester, c) async {
+        await withApp(tester, (app) async {
+          await _showTop(tester, app, ['Rowan']);
+          app.twitchAnswers([
+            {'asked': '/streams', 'status': 500},
+          ]);
+          await tester.pullDown();
+          expect(tester.shownText, [
+            'Server error. Please try again later',
+            'Server error. Please try again later',
+          ]);
+        });
+      },
+    );
 
     testWidgets('works again after a failure', (tester) async {
       await withApp(tester, (app) async {
@@ -305,42 +316,42 @@ void main() {
       });
     });
 
-    // Bug: the streams above are still good, but the message takes their
-    // place. They should stay, with a way to try again at the end.
-    testWidgets('a next page that fails hides the streams already there', (
-      tester,
-    ) async {
-      await withApp(tester, (app) async {
-        app.twitchAnswers([
-          {'asked': '/streams?after=page-2', 'offline': true},
-        ]);
-        await _showTop(tester, app, _names(5), next: 'page-2');
-        expect(tester.shownText, [
-          'No internet connection. Please check your network.',
-        ]);
-      });
-    });
+    runWidgetCase(
+      'home/known-bugs',
+      'a next page that fails hides the streams already there',
+      (tester, c) async {
+        await withApp(tester, (app) async {
+          app.twitchAnswers([
+            {'asked': '/streams?after=page-2', 'offline': true},
+          ]);
+          await _showTop(tester, app, _names(5), next: 'page-2');
+          expect(tester.shownText, [
+            'No internet connection. Please check your network.',
+          ]);
+        });
+      },
+    );
 
-    // Bug: only a row asks for the next page, and a page of nothing but
-    // blocked people has no rows. It should go on to the next page.
-    testWidgets('a first page of only blocked people ends the list', (
-      tester,
-    ) async {
-      await withApp(tester, (app) async {
-        await app.signIn(blocked: [blockedJson('Rowan')]);
-        app.twitchAnswers([
-          {
-            'asked': '/streams?after=page-2',
-            'gives': {
-              'streams': ['Maple'],
+    runWidgetCase(
+      'home/known-bugs',
+      'a first page of only blocked people ends the list',
+      (tester, c) async {
+        await withApp(tester, (app) async {
+          await app.signIn(blocked: [blockedJson('Rowan')]);
+          app.twitchAnswers([
+            {
+              'asked': '/streams?after=page-2',
+              'gives': {
+                'streams': ['Maple'],
+              },
             },
-          },
-        ]);
-        await _showTop(tester, app, ['Rowan'], next: 'page-2');
-        expect(tester.shownText, ['No top streams']);
-        expect(app.asked, ['/streams']);
-      });
-    });
+          ]);
+          await _showTop(tester, app, ['Rowan'], next: 'page-2');
+          expect(tester.shownText, ['No top streams']);
+          expect(app.asked, ['/streams']);
+        });
+      },
+    );
   });
 
   group('the followed list', () {
@@ -433,29 +444,29 @@ void main() {
       });
     }
 
-    // Bug: it leaves the list at once, but is under Pinned only when the answer
-    // is there. It should stay where it was until then.
-    testWidgets('a channel is gone while its pin is on the way', (
-      tester,
-    ) async {
-      await withApp(tester, (app) async {
-        await show(tester, app, live: ['Rowan', 'Maple']);
-        app.twitchAnswers([
-          {
-            'asked': '/streams?user_id=maple&first=100',
-            'gives': {
-              'streams': ['Maple'],
+    runWidgetCase(
+      'home/known-bugs',
+      'a channel that is just pinned is gone until its answer arrives',
+      (tester, c) async {
+        await withApp(tester, (app) async {
+          await show(tester, app, live: ['Rowan', 'Maple']);
+          app.twitchAnswers([
+            {
+              'asked': '/streams?user_id=maple&first=100',
+              'gives': {
+                'streams': ['Maple'],
+              },
+              'takes': 3,
             },
-            'takes': 3,
-          },
-        ]);
-        app.settings.pinnedChannelIds = ['maple'];
-        await tester.after(2);
-        expect(find.text('Maple'), findsNothing);
-        await tester.after(1);
-        expect(find.text('Maple'), findsOneWidget);
-      });
-    });
+          ]);
+          app.settings.pinnedChannelIds = ['maple'];
+          await tester.after(2);
+          expect(find.text('Maple'), findsNothing);
+          await tester.after(1);
+          expect(find.text('Maple'), findsOneWidget);
+        });
+      },
+    );
 
     testWidgets('offline channels open and close with a tap', (tester) async {
       await withApp(tester, (app) async {
@@ -512,44 +523,44 @@ void main() {
       });
     });
 
-    // Bug: only a row asks for the next page, and a page of nothing but live
-    // channels has no rows. It should go on to the next page.
-    testWidgets('a first page of only live channels leaves the offline '
-        'section empty', (tester) async {
-      await withApp(tester, (app) async {
-        await show(
-          tester,
-          app,
-          live: ['Rowan'],
-          offline: ['Rowan'],
-          nextOffline: 'page-2',
-        );
-        await tester.tapAndWait(find.text('OFFLINE'));
-        expect(app.asked.last, _offline);
-        expect(tester.shownText.last, 'OFFLINE');
-      });
-    });
+    runWidgetCase(
+      'home/known-bugs',
+      'a first page of only live channels leaves the offline section empty',
+      (tester, c) async {
+        await withApp(tester, (app) async {
+          await show(
+            tester,
+            app,
+            live: ['Rowan'],
+            offline: ['Rowan'],
+            nextOffline: 'page-2',
+          );
+          await tester.tapAndWait(find.text('OFFLINE'));
+          expect(app.asked.last, _offline);
+          expect(tester.shownText.last, 'OFFLINE');
+        });
+      },
+    );
 
-    // Bug: the streams are still good, but the message takes their place. It
-    // should be in the offline section.
-    testWidgets('offline channels that fail to load hide the live ones', (
-      tester,
-    ) async {
-      await withApp(tester, (app) async {
-        await show(tester, app, live: ['Rowan']);
-        app.twitchAnswers([
-          {'asked': _offline, 'status': 500},
-        ]);
-        await tester.tapAndWait(find.text('OFFLINE'));
-        expect(tester.shownText, ['Server error. Please try again later']);
-      });
-    });
+    runWidgetCase(
+      'home/known-bugs',
+      'offline channels that fail to load hide the live ones',
+      (tester, c) async {
+        await withApp(tester, (app) async {
+          await show(tester, app, live: ['Rowan']);
+          app.twitchAnswers([
+            {'asked': _offline, 'status': 500},
+          ]);
+          await tester.tapAndWait(find.text('OFFLINE'));
+          expect(tester.shownText, ['Server error. Please try again later']);
+        });
+      },
+    );
 
-    // Bug: a list that is gone keeps listening. Only the one on screen should
-    // ask.
-    testWidgets(
-      'pinning asks once more for every list that was closed before',
-      (tester) async {
+    runWidgetCase(
+      'home/known-bugs',
+      'pinning asks once more for every followed list that was closed before',
+      (tester, c) async {
         await withApp(tester, (app) async {
           await show(tester, app, live: ['Maple'], pinned: ['Maple']);
           await tester.pumpWidget(const SizedBox());

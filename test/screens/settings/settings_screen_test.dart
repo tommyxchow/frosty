@@ -236,29 +236,28 @@ void main() {
       });
     });
 
-    // Bug: a reset turns sharing back on, but nothing tells Firebase, so the
-    // switch says on while nothing is shared until the app is started again.
-    // It should do what a tap on the switch does, or leave this choice alone.
-    testWidgets('a reset turns the switch on without sharing anything', (
-      tester,
-    ) async {
-      await withApp(tester, (app) async {
-        await openPage(app, 'Settings');
-        await tester.tap(find.text('Share crash logs and analytics'));
-        await tester.pumpAndSettle();
-        await tapRow(tester, 'Reset settings');
-        await tester.tap(find.text('Reset'));
-        await tester.pumpAndSettle();
+    runWidgetCase(
+      'settings/known-bugs',
+      'a reset turns sharing crash logs back on without sharing anything',
+      (tester, c) async {
+        await withApp(tester, (app) async {
+          await openPage(app, 'Settings');
+          await tester.tap(find.text('Share crash logs and analytics'));
+          await tester.pumpAndSettle();
+          await tapRow(tester, 'Reset settings');
+          await tester.tap(find.text('Reset'));
+          await tester.pumpAndSettle();
 
-        final row = switchOf('Share crash logs and analytics');
-        expect(tester.widget<Switch>(row).value, isTrue);
-        expect(app.phone.firebase.collecting, {
-          'crashlytics': false,
-          'analytics': false,
-          'performance': false,
+          final row = switchOf('Share crash logs and analytics');
+          expect(tester.widget<Switch>(row).value, isTrue);
+          expect(app.phone.firebase.collecting, {
+            'crashlytics': false,
+            'analytics': false,
+            'performance': false,
+          });
         });
-      });
-    });
+      },
+    );
   });
 
   runWidgetCases('settings/reset', (tester, c) async {
@@ -401,20 +400,24 @@ void main() {
       });
     });
 
-    // Bug: Cancel closes the picker and keeps the new color. It should go back
-    // to the color from before.
-    testWidgets('Cancel keeps the new color', (tester) async {
-      await withApp(tester, settings: {'accentColor': 0xff00aa55}, (app) async {
-        await openPicker(app);
-        await tester.tap(find.text('Random'));
-        final picked = app.settings.accentColor;
-        expect(picked, isNot(0xff00aa55));
+    runWidgetCase(
+      'settings/known-bugs',
+      'cancelling the accent color keeps the new color',
+      (tester, c) async {
+        await withApp(tester, settings: {'accentColor': 0xff00aa55}, (
+          app,
+        ) async {
+          await openPicker(app);
+          await tester.tap(find.text('Random'));
+          final picked = app.settings.accentColor;
+          expect(picked, isNot(0xff00aa55));
 
-        await tester.tap(find.text('Cancel'));
-        await tester.pumpAndSettle();
-        expect(find.byType(AccentColorPickerDialog), findsNothing);
-        expect(app.settings.accentColor, picked);
-      });
-    });
+          await tester.tap(find.text('Cancel'));
+          await tester.pumpAndSettle();
+          expect(find.byType(AccentColorPickerDialog), findsNothing);
+          expect(app.settings.accentColor, picked);
+        });
+      },
+    );
   });
 }
