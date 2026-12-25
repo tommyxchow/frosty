@@ -21,36 +21,10 @@ void main() {
 
   runCases('api/image_cache', (c) async {
     final Json given = c.given;
-    fakeImageCache();
-    answerChannel(const MethodChannel('com.tekartik.sqflite'), (call) {
-      switch (call.method) {
-        case 'openDatabase':
-          return {'id': 1};
-        case 'getDatabasesPath':
-          return Directory.systemTemp.path;
-        case 'query' when !'${call.arguments}'.contains('cacheObject'):
-          // The database asks for its own version while it opens. That has to
-          // work, since one failed open breaks the cache until a restart.
-          return {
-            'columns': ['user_version'],
-            'rows': [
-              [3],
-            ],
-          };
-        case 'query':
-          if (given['memoryIsBroken'] == true) {
-            throw PlatformException(code: 'FAKE-DATABASE-FAILURE');
-          }
-          return {
-            'columns': '_id url key relativePath validTill touched'.split(' '),
-            'rows': [
-              for (final (index, file) in (given['remembered'] as List).indexed)
-                [index, 'https://example.com/$file', file, file, 0, 0],
-            ],
-          };
-      }
-      return null;
-    });
+    _fakeDatabase(
+      remembered: [...given['remembered'] as List],
+      isBroken: given['memoryIsBroken'] == true,
+    );
     final phone = await getTemporaryDirectory();
     final cache = Directory('${phone.path}/libCachedImageData');
     for (final file in given['files'] as List? ?? const []) {
@@ -76,5 +50,53 @@ void main() {
           : null,
       then['left'] == null ? isNull : unorderedEquals(then['left'] as List),
     );
+  });
+
+  runCases('api/image_cache_limits', (c) async {
+    _fakeDatabase();
+    final limits = CustomCacheManager.instance.config;
+    expect({
+      'days': limits.stalePeriod.inDays,
+      'pictures': limits.maxNrOfCacheObjects,
+    }, c.then);
+    // Reading the limits opens the database, so wait for that to end.
+    await CustomCacheManager.instance.store.emptyCache();
+  });
+}
+
+/// The app's list of the pictures it saved.
+void _fakeDatabase({
+  List<String> remembered = const [],
+  bool isBroken = false,
+}) {
+  fakeImageCache();
+  answerChannel(const MethodChannel('com.tekartik.sqflite'), (call) {
+    switch (call.method) {
+      case 'openDatabase':
+        return {'id': 1};
+      case 'getDatabasesPath':
+        return Directory.systemTemp.path;
+      case 'query' when !'${call.arguments}'.contains('cacheObject'):
+        // The database asks for its own version while it opens. That has to
+        // work, since one failed open breaks the cache until a restart.
+        return {
+          'columns': ['user_version'],
+          'rows': [
+            [3],
+          ],
+        };
+      case 'query':
+        if (isBroken) {
+          throw PlatformException(code: 'FAKE-DATABASE-FAILURE');
+        }
+        return {
+          'columns': '_id url key relativePath validTill touched'.split(' '),
+          'rows': [
+            for (final (index, file) in remembered.indexed)
+              [index, 'https://example.com/$file', file, file, 0, 0],
+          ],
+        };
+    }
+    return null;
   });
 }
