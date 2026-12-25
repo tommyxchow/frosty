@@ -82,6 +82,9 @@ jobs:
           sudo udevadm trigger --name-match=kvm
       - name: Start the emulator, in the background
         run: |
+          # The tool that makes it and the one that starts it look in two places.
+          export ANDROID_AVD_HOME="$RUNNER_TEMP/avd"
+          mkdir "$ANDROID_AVD_HOME"
           tools="$ANDROID_HOME/cmdline-tools/latest/bin"
           yes | "$tools/sdkmanager" --install "$IMAGE" emulator platform-tools > /dev/null
           echo no | "$tools/avdmanager" create avd --name walks --package "$IMAGE" --device pixel_6
@@ -102,7 +105,7 @@ jobs:
       - name: Wait for the emulator and install the app
         run: |
           adb="$ANDROID_HOME/platform-tools/adb"
-          timeout 300 "$adb" wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 1; done' ||
+          timeout 240 "$adb" wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 1; done' ||
             { cat "$RUNNER_TEMP/emulator.log"; exit 1; }
           for scale in window_animation_scale transition_animation_scale animator_duration_scale; do
             "$adb" shell settings put global "$scale" 0
