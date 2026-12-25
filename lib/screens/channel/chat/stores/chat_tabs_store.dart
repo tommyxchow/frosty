@@ -12,6 +12,7 @@ import 'package:frosty/screens/channel/chat/details/chat_details_store.dart';
 import 'package:frosty/screens/channel/chat/stores/chat_assets_store.dart';
 import 'package:frosty/screens/channel/chat/stores/chat_interaction_pause.dart';
 import 'package:frosty/screens/channel/chat/stores/chat_store.dart';
+import 'package:frosty/screens/channel/chat/stores/sleep_timer.dart';
 import 'package:frosty/screens/settings/stores/auth_store.dart';
 import 'package:frosty/screens/settings/stores/settings_store.dart';
 import 'package:frosty/stores/global_assets_store.dart';
@@ -189,6 +190,8 @@ abstract class ChatTabsStoreBase with Store {
 
   /// Channel profiles for badge rendering in merged view.
   final _tabChannelProfiles = ObservableMap<String, UserTwitch>();
+
+  final _sleepTimer = SleepTimer();
 
   /// Scroll controller for the merged chat view.
   final mergedScrollController = ScrollController();
@@ -472,6 +475,7 @@ abstract class ChatTabsStoreBase with Store {
       displayName: displayName,
       auth: authStore,
       settings: settingsStore,
+      sleepTimer: _sleepTimer,
       chatDetailsStore: ChatDetailsStore(
         twitchApi: twitchApi,
         channelName: channelLogin,
@@ -823,6 +827,7 @@ abstract class ChatTabsStoreBase with Store {
     _mergedRenderTimer = null;
     _interactionPause.reset();
     _disposeSignOut();
+    _sleepTimer.dispose();
     for (final tab in _tabs) {
       tab.chatStore?.dispose();
     }

@@ -41,24 +41,6 @@ mixin _$ChatStore on ChatStoreBase, Store {
     name: 'ChatStoreBase.bottomBarHeight',
   )).value;
 
-  late final _$timeRemainingAtom = Atom(
-    name: 'ChatStoreBase.timeRemaining',
-    context: context,
-  );
-
-  @override
-  Duration get timeRemaining {
-    _$timeRemainingAtom.reportRead();
-    return super.timeRemaining;
-  }
-
-  @override
-  set timeRemaining(Duration value) {
-    _$timeRemainingAtom.reportWrite(value, super.timeRemaining, () {
-      super.timeRemaining = value;
-    });
-  }
-
   late final _$_notificationAtom = Atom(
     name: 'ChatStoreBase._notification',
     context: context,
@@ -549,36 +531,6 @@ mixin _$ChatStore on ChatStoreBase, Store {
   }
 
   @override
-  void updateSleepTimer({
-    required Duration duration,
-    required VoidCallback onTimerFinished,
-  }) {
-    final _$actionInfo = _$ChatStoreBaseActionController.startAction(
-      name: 'ChatStoreBase.updateSleepTimer',
-    );
-    try {
-      return super.updateSleepTimer(
-        duration: duration,
-        onTimerFinished: onTimerFinished,
-      );
-    } finally {
-      _$ChatStoreBaseActionController.endAction(_$actionInfo);
-    }
-  }
-
-  @override
-  void cancelSleepTimer() {
-    final _$actionInfo = _$ChatStoreBaseActionController.startAction(
-      name: 'ChatStoreBase.cancelSleepTimer',
-    );
-    try {
-      return super.cancelSleepTimer();
-    } finally {
-      _$ChatStoreBaseActionController.endAction(_$actionInfo);
-    }
-  }
-
-  @override
   void unfocusInput() {
     final _$actionInfo = _$ChatStoreBaseActionController.startAction(
       name: 'ChatStoreBase.unfocusInput',
@@ -605,7 +557,6 @@ mixin _$ChatStore on ChatStoreBase, Store {
   @override
   String toString() {
     return '''
-timeRemaining: ${timeRemaining},
 expandChat: ${expandChat},
 replyingToMessage: ${replyingToMessage},
 renderMessages: ${renderMessages},

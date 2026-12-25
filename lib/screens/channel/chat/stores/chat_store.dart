@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:collection';
 import 'dart:convert';
 import 'dart:io' show HttpClient;
-import 'dart:math' show max, min;
+import 'dart:math' show min;
 
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter/services.dart';
@@ -16,6 +16,7 @@ import 'package:frosty/screens/channel/chat/stores/banned_user_tracker.dart';
 import 'package:frosty/screens/channel/chat/stores/chat_assets_store.dart';
 import 'package:frosty/screens/channel/chat/stores/chat_interaction_pause.dart';
 import 'package:frosty/screens/channel/chat/stores/shared_chat_bubble_state.dart';
+import 'package:frosty/screens/channel/chat/stores/sleep_timer.dart';
 import 'package:frosty/screens/settings/stores/auth_store.dart';
 import 'package:frosty/screens/settings/stores/settings_store.dart';
 import 'package:frosty/utils.dart';
@@ -369,12 +370,10 @@ abstract class ChatStoreBase with Store {
   /// Prevents the countdown from re-appearing when latency updates arrive after initial sync.
   bool _chatDelaySyncCompleted = false;
 
-  /// The current timer for the sleep timer if active.
-  Timer? sleepTimer;
-
-  /// The time remaining for the sleep timer.
-  @observable
-  var timeRemaining = const Duration();
+  /// The timer of the channel this chat is in, which outlives the chat. A chat
+  /// on its own has its own.
+  final SleepTimer sleepTimer;
+  final bool _ownsSleepTimer;
 
   /// A notification message to display above the chat.
   @readonly
@@ -557,7 +556,9 @@ abstract class ChatStoreBase with Store {
     required this.channelId,
     required this.displayName,
     this.now = DateTime.now,
-  }) {
+    SleepTimer? sleepTimer,
+  }) : sleepTimer = sleepTimer ?? SleepTimer(),
+       _ownsSleepTimer = sleepTimer == null {
     // Create a reaction that will reconnect to chat when logging in or out.
     // Closing the channel will trigger a reconnect with the new credentials.
     reactions.add(
@@ -1846,39 +1847,6 @@ abstract class ChatStoreBase with Store {
     _notification = null;
   }
 
-  /// Updates the sleep timer with the given [duration].
-  /// Calls [onTimerFinished] when the sleep timer completes.
-  @action
-  void updateSleepTimer({
-    required Duration duration,
-    required VoidCallback onTimerFinished,
-  }) {
-    // If there is an ongoing timer, cancel it since it'll be replaced.
-    if (sleepTimer != null) cancelSleepTimer();
-
-    // Update the new time remaining
-    timeRemaining = duration;
-
-    // Set a periodic timer that will update the time remaining every second.
-    sleepTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
-      // Decrement the time remaining.
-      timeRemaining = Duration(seconds: max(timeRemaining.inSeconds - 1, 0));
-
-      // If the timer is up, cancel the timer and exit the app.
-      if (timeRemaining == Duration.zero) {
-        timer.cancel();
-        onTimerFinished();
-      }
-    });
-  }
-
-  /// Cancels the sleep timer and resets the time remaining.
-  @action
-  void cancelSleepTimer() {
-    sleepTimer?.cancel();
-    timeRemaining = const Duration();
-  }
-
   @action
   Future<void> getRecentMessage() async {
     try {
@@ -1912,7 +1880,7 @@ abstract class ChatStoreBase with Store {
     _sevenTVRetryTimer?.cancel();
     _lifecycleListener.dispose();
     _cancelChatDelayCountdown();
-    sleepTimer?.cancel();
+    if (_ownsSleepTimer) sleepTimer.dispose();
 
     // Cancel WebSocket subscriptions
     _channelListener?.cancel();

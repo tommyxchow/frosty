@@ -102,7 +102,7 @@ class _ChatDetailsState extends State<ChatDetails> {
             child: ListView(
               controller: _scrollController,
               children: [
-                if (widget.chatStore.sleepTimer?.isActive == true)
+                if (widget.chatStore.sleepTimer.isRunning)
                   Observer(
                     builder: (context) {
                       return ListTile(
@@ -113,7 +113,7 @@ class _ChatDetailsState extends State<ChatDetails> {
                             children: [
                               TextSpan(
                                 text: formatTimeLeft(
-                                  widget.chatStore.timeRemaining,
+                                  widget.chatStore.sleepTimer.timeLeft,
                                 ),
                                 style: TextStyle(
                                   color: Theme.of(context)
@@ -128,7 +128,7 @@ class _ChatDetailsState extends State<ChatDetails> {
                           ),
                         ),
                         onTap: () {
-                          widget.chatStore.cancelSleepTimer();
+                          widget.chatStore.sleepTimer.cancel();
 
                           Navigator.of(context).pop();
                         },
@@ -140,10 +140,11 @@ class _ChatDetailsState extends State<ChatDetails> {
                     leading: const Icon(Icons.hourglass_top_rounded),
                     title: Text(formatDuration(duration)),
                     onTap: () {
-                      widget.chatStore.updateSleepTimer(
-                        duration: duration,
-                        onTimerFinished: () => navigatorKey.currentState
-                            ?.popUntil((route) => route.isFirst),
+                      widget.chatStore.sleepTimer.start(
+                        duration,
+                        onFinished: () => navigatorKey.currentState?.popUntil(
+                          (route) => route.isFirst,
+                        ),
                       );
 
                       Navigator.of(context).pop();
@@ -376,9 +377,9 @@ class _ChatDetailsState extends State<ChatDetails> {
           ),
           Observer(
             builder: (context) {
-              final hasTimer = widget.chatStore.timeRemaining.inSeconds > 0;
+              final hasTimer = widget.chatStore.sleepTimer.isRunning;
               final label = hasTimer
-                  ? formatTimeLeft(widget.chatStore.timeRemaining)
+                  ? formatTimeLeft(widget.chatStore.sleepTimer.timeLeft)
                   : 'Sleep timer';
               return ListTile(
                 leading: Icon(

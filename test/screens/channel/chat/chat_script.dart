@@ -487,12 +487,12 @@ class ChatScript {
       case 'userUnhides':
         chat.sharedChatBubbles.show('$value');
       case 'userSetsSleepTimer':
-        chat.updateSleepTimer(
-          duration: _duration(value as num),
-          onTimerFinished: () => _finishedSleeping++,
+        chat.sleepTimer.start(
+          _duration(value as num),
+          onFinished: () => _finishedSleeping++,
         );
       case 'userCancelsSleepTimer':
-        chat.cancelSleepTimer();
+        chat.sleepTimer.cancel();
       case 'userLeaves':
         _hasLeft = true;
         chat.dispose();
@@ -801,7 +801,7 @@ class ChatScript {
     'recentEmotes' => [
       for (final emote in chat.assetsStore.recentEmotes) emote.name,
     ],
-    'sleepLeft' => chat.timeRemaining.inSeconds,
+    'sleepLeft' => chat.sleepTimer.timeLeft.inSeconds,
     'sleepFinished' => _finishedSleeping,
     _ => throw ArgumentError('Nothing reads "$what"'),
   };

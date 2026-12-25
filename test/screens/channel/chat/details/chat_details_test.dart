@@ -306,6 +306,27 @@ void main() {
       });
     });
 
+    testWidgets('it goes on when the chat it was set in closes, and shows in '
+        'the others', (tester) async {
+      await withChat(tester, (screen) async {
+        await screen.addChat();
+        await _openMenu(screen);
+        await setTimer(screen, 5);
+        await screen.settle();
+        await screen.tapAway();
+
+        screen.tabs.removeTab(1);
+        await screen.settle();
+        await _openMenu(screen);
+        expect(linesIn(entry()).single, startsWith('4m 5'));
+
+        await screen.tap(find.text('Settings'));
+        await tester.pump(const Duration(minutes: 5));
+        await screen.settle();
+        expect(find.byType(Settings), findsNothing);
+      });
+    });
+
     testWidgets('a timer can be called off', (tester) async {
       await withChat(tester, (screen) async {
         await _openMenu(screen);
