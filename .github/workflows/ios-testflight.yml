@@ -2,7 +2,8 @@
 # Started by hand, and it sends a build to Apple, so run it only when Tommy asks.
 #
 # The signing keys are in the release-ios environment, which GitHub opens to
-# main and release tags only. Never add a trigger that runs a pull request's code.
+# main and release tags only. Never add a trigger that runs a pull request's
+# code, or a cache, since other workflows can write to main's.
 name: iOS TestFlight
 on:
   workflow_dispatch:
@@ -15,13 +16,15 @@ permissions:
   contents: read
 concurrency: ios-testflight
 env:
-  # Gemfile path used for caching dependencies.
   BUNDLE_GEMFILE: ${{ github.workspace }}/android/Gemfile
+  # Installs only what Gemfile.lock says.
+  BUNDLE_FROZEN: 'true'
   LC_ALL: en_US.UTF-8
   LANG: en_US.UTF-8
 jobs:
   testflight:
     name: Build and send to TestFlight
+    if: github.ref == 'refs/heads/main'
     runs-on: macos-latest
     timeout-minutes: 60
     environment: release-ios
@@ -36,11 +39,10 @@ jobs:
       - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
         with:
           ruby-version: 3.3
-          bundler-cache: true
+      - run: bundle install
       - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
         with:
           flutter-version-file: pubspec.yaml
-          cache: true
       # Apple takes no more builds of a version that is out, so this uses the next
       # patch version. The build number stays under the next release's: 5.2.0+70
       # gives 5.2.1 (70.3.1), and a real 5.2.1+71 can still follow it.

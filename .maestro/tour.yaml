@@ -12,8 +12,15 @@ appId: com.tommychow.frosty
     env:
       NAME: 01-onboarding
 - tapOn: Next
+# A tap does nothing while the next screen is still sliding in.
+- waitForAnimationToEnd:
+    timeout: 5000
 - tapOn: Skip
+- waitForAnimationToEnd:
+    timeout: 5000
 - tapOn: Next
+- waitForAnimationToEnd:
+    timeout: 5000
 - tapOn: Let's go!
 - extendedWaitUntil:
     visible: Release notes
@@ -66,6 +73,8 @@ appId: com.tommychow.frosty
 - swipe:
     start: 1%,60%
     end: 90%,60%
+- waitForAnimationToEnd:
+    timeout: 5000
 
 - tapOn: Settings
 - extendedWaitUntil:

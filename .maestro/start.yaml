@@ -1,0 +1,31 @@
+# Opens a fresh app and gets to the Top page. Other flows start by running this.
+appId: com.tommychow.frosty
+---
+- setDarkMode: disabled
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: Next
+    timeout: 60000
+- tapOn: Next
+# A tap does nothing while the next screen is still sliding in.
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn: Skip
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn: Next
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn: Let's go!
+- extendedWaitUntil:
+    visible: Release notes
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn: Back
+- extendedWaitUntil:
+    visible: .*viewers.*
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 5000

@@ -3,15 +3,19 @@
 # video of it. How to start it is in AGENTS.md.
 name: iOS simulator
 on:
-  # Keeps a native build in main's cache, the only one every branch can use.
+  # These two keep a native build and a simulator that has started before in main's
+  # cache, the only one every branch can use. GitHub drops what goes unused for a
+  # week, so the schedule comes around sooner than that.
+  schedule:
+    - cron: '0 9 * * 1,4'
   push:
     branches: [main]
-    paths: ['pubspec.*', 'ios/**', '.github/workflows/ios-simulator.yml']
+    paths: ['pubspec.*', 'ios/**', '.github/ios-simulator-*', '.github/workflows/ios-simulator.yml']
   workflow_dispatch:
     inputs:
       flow:
         description: The flow to run, a file name in .maestro without .yaml
-        default: tour
+        default: home
 permissions:
   contents: read
 concurrency:
@@ -19,7 +23,7 @@ concurrency:
   group: ios-simulator-${{ github.ref }}-${{ inputs.flow }}
   cancel-in-progress: true
 env:
-  FLOW: ${{ inputs.flow || 'tour' }}
+  FLOW: ${{ inputs.flow || 'home' }}
   MAESTRO_VERSION: 2.14.0
   MAESTRO_SHA256: 8ec4d45b57d8fe1cabac5063fba93fe8badd1b0768a01918be2c192b28b96500
   MAESTRO_CLI_NO_ANALYTICS: 1
@@ -37,9 +41,19 @@ jobs:
       - name: Check the flow exists
         run: test -f ".maestro/$FLOW.yaml"
       - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
+        id: flutter
         with:
           flutter-version-file: pubspec.yaml
           cache: true
+          cache-key: 'flutter-ios-debug-:version:-:hash:'
+      # Nearly halves the download on later runs. Flutter only checks that these
+      # folders exist, and a debug build for the simulator uses none of them.
+      - name: Drop the parts of Flutter this never uses, before they're cached
+        if: steps.flutter.outputs.CACHE-HIT != 'true'
+        run: |
+          cd "$FLUTTER_ROOT/bin/cache"
+          find artifacts/engine/{android-*,ios-profile,ios-release,darwin-x64-profile,darwin-x64-release} -mindepth 1 -delete
+          rm -rf flutter_web_sdk
       # The app without its Dart code, which all sits in App.framework. It only
       # changes with the packages, the ios folder, this workflow, or Xcode.
       # Never cache App.framework or the finished app: they hold the Twitch
@@ -49,9 +63,11 @@ jobs:
           xcode=$(xcodebuild -version | tail -1 | cut -d' ' -f3)
           echo "NATIVE_KEY=ios-simulator-app-$xcode-$FILES" >> "$GITHUB_ENV"
           echo "PACKAGES_KEY=ios-simulator-packages-$xcode-$PACKAGES" >> "$GITHUB_ENV"
+          echo "DEVICE_KEY=ios-simulator-device-$xcode-$DEVICE_FILES" >> "$GITHUB_ENV"
         env:
           FILES: ${{ hashFiles('pubspec.*', 'ios/**', '.github/workflows/ios-simulator.yml') }}
           PACKAGES: ${{ hashFiles('pubspec.lock', 'ios/**/Package.resolved') }}
+          DEVICE_FILES: ${{ hashFiles('.github/ios-simulator-*', '.github/workflows/ios-simulator.yml') }}
       - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         id: native
         with:
@@ -66,21 +82,54 @@ jobs:
             ${{ runner.temp }}/xcode-cache
           key: ${{ env.PACKAGES_KEY }}
       - run: flutter pub get
-      # Both take a while and don't need the build, so they run beside it. The
-      # flow step waits for them. They start after the downloads, which the
-      # simulator's start slows from seconds to minutes.
-      - name: Start the simulator and download Maestro, in the background
-        if: github.event_name != 'push'
+      # The first start of a new simulator keeps the Mac busy for over a minute, so
+      # one that has started before is kept. It's saved before Frosty goes on it,
+      # since the app holds the Twitch secret.
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        id: device
+        with:
+          path: simulator
+          key: ${{ env.DEVICE_KEY }}
+      - name: Start a new simulator once and set it up
+        if: steps.device.outputs.cache-hit != 'true'
         run: |
           # iOS 27.0, since Maestro reads the screen several times slower on 27.2.
-          device=$(xcrun simctl list devices available -j | jq -er '
-            .devices["com.apple.CoreSimulator.SimRuntime.iOS-27-0"][] | select(.name == "iPhone 17").udid')
-          echo "DEVICE=$device" >> "$GITHUB_ENV"
+          device=$(xcrun simctl create Frosty "iPhone 17" com.apple.CoreSimulator.SimRuntime.iOS-27-0)
+          mkdir simulator
+          jq -Rn '[inputs | select(startswith("com.")) | {(.): true}] | add' .github/ios-simulator-services-off.txt |
+            plutil -convert xml1 -o simulator/services-off.plist -
           # The simulator reads this file only as it starts.
           services="/private/var/tmp/com.apple.CoreSimulator.SimDevice.$device"
           mkdir -p -m 700 "$services"
-          jq -Rn '[inputs | select(startswith("com.")) | {(.): true}] | add' .github/ios-simulator-services-off.txt |
-            plutil -convert xml1 -o "$services/disabled.plist" -
+          cp simulator/services-off.plist "$services/disabled.plist"
+          xcrun simctl bootstatus "$device" -b
+          # A new simulator ignores Maestro's setDarkMode until its look has changed twice.
+          xcrun simctl ui "$device" appearance dark
+          xcrun simctl ui "$device" appearance light
+          # Skips the card about sliding to type, which covers the first keyboard.
+          xcrun simctl spawn "$device" defaults write com.apple.keyboard.preferences DidShowContinuousPathIntroduction -bool true
+          # Lets it finish what it does after a first start.
+          sleep 30
+          xcrun simctl shutdown "$device"
+          cp -Rc "$HOME/Library/Developer/CoreSimulator/Devices/$device" simulator/device
+          echo "$device" > simulator/id
+      - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        if: steps.device.outputs.cache-hit != 'true'
+        with:
+          path: simulator
+          key: ${{ env.DEVICE_KEY }}
+      # Both take a while and don't need the build, so they run beside it, and the
+      # flow step waits for them.
+      - name: Start the simulator and download Maestro, in the background
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          device=$(cat simulator/id)
+          echo "DEVICE=$device" >> "$GITHUB_ENV"
+          files="$HOME/Library/Developer/CoreSimulator/Devices/$device"
+          [ -d "$files" ] || mv simulator/device "$files"
+          services="/private/var/tmp/com.apple.CoreSimulator.SimDevice.$device"
+          mkdir -p -m 700 "$services"
+          cp simulator/services-off.plist "$services/disabled.plist"
           xcrun simctl bootstatus "$device" -b > "$RUNNER_TEMP/boot.log" 2>&1 &
           (curl -fsSL --retry 3 -o "$RUNNER_TEMP/maestro.part" "https://github.com/mobile-dev-inc/Maestro/releases/download/cli-$MAESTRO_VERSION/maestro.zip" &&
             mv "$RUNNER_TEMP/maestro.part" "$RUNNER_TEMP/maestro.zip") > "$RUNNER_TEMP/curl.log" 2>&1 &
@@ -104,7 +153,7 @@ jobs:
           key: ${{ env.NATIVE_KEY }}
       # What Xcode runs to build App.framework, without the rest of Xcode's build.
       - name: Build the Dart code and add it to the app
-        if: github.event_name != 'push'
+        if: github.event_name == 'workflow_dispatch'
         run: |
           # Flutter takes its defines in base64, which GitHub doesn't hide by itself.
           secret=$(printf 'SECRET=%s' "$SECRET" | base64)
@@ -120,18 +169,13 @@ jobs:
           CLIENT_ID: ${{ secrets.CLIENT_ID }}
           SECRET: ${{ secrets.SECRET }}
       - name: Run the flow
-        if: github.event_name != 'push'
+        if: github.event_name == 'workflow_dispatch'
         run: |
           for _ in {1..90}; do [ -f "$RUNNER_TEMP/maestro.zip" ] && break; sleep 2; done
           [ -f "$RUNNER_TEMP/maestro.zip" ] || { cat "$RUNNER_TEMP/curl.log"; exit 1; }
           echo "$MAESTRO_SHA256  $RUNNER_TEMP/maestro.zip" | shasum -a 256 -c
           unzip -q "$RUNNER_TEMP/maestro.zip" -d "$RUNNER_TEMP"
           xcrun simctl bootstatus "$DEVICE" -b
-          # A new simulator ignores Maestro's setDarkMode until its look has changed twice.
-          xcrun simctl ui "$DEVICE" appearance dark
-          xcrun simctl ui "$DEVICE" appearance light
-          # Skips the card about sliding to type, which covers the first keyboard.
-          xcrun simctl spawn "$DEVICE" defaults write com.apple.keyboard.preferences DidShowContinuousPathIntroduction -bool true
           xcrun simctl install "$DEVICE" "$RUNNER_TEMP/Runner.app"
           xcrun simctl io "$DEVICE" recordVideo --codec h264 "$RUNNER_TEMP/video.mp4" &
           video=$!

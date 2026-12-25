@@ -2,6 +2,8 @@ name: CI
 on:
   push:
     branches: [main]
+permissions:
+  contents: read
 jobs:
   # Linux runner: analyze + test once (both are OS-independent) and compile a
   # release APK to catch release-only breakage. Debug-signed via the build.gradle
