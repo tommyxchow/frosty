@@ -262,6 +262,12 @@ abstract class BaseApiClient {
         );
       case 504:
         return ServerException('Server timeout. Please try again', 504);
+      // The rest of the 4xx are about the request too, not a broken server.
+      case final int status when status >= 400 && status < 500:
+        return ApiException(
+          serverMessage ?? 'HTTP Error $status occurred',
+          status,
+        );
       default:
         return ServerException(
           serverMessage ?? 'HTTP Error $statusCode occurred',

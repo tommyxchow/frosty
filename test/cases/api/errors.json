@@ -603,18 +603,12 @@
         }
       ],
       "error": {
-        "kind": "server error",
+        "kind": "other",
         "message": "This is gone for good",
         "status": 410
-      },
-      "crashReports": [
-        {
-          "error": "This is gone for good",
-          "request": "GET https://api.twitch.tv/helix/streams"
-        }
-      ]
+      }
     },
-    "bug": "A 4xx status is about the request, not a broken server. It should be neither called a server error nor sent to the crash reports."
+    "note": "A 4xx status is about the request, not a broken server."
   },
   {
     "name": "a status the app has no words for",
