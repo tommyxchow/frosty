@@ -121,7 +121,7 @@
         "weeds"
       ],
       "highlightedChatters": [
-        "rowan"
+        "1001"
       ],
       "matchWholeWord": false,
       "shareCrashLogsAndAnalytics": false,
@@ -191,7 +191,7 @@
           "weeds"
         ],
         "highlightedChatters": [
-          "rowan"
+          "1001"
         ],
         "matchWholeWord": false,
         "shareCrashLogsAndAnalytics": false,
@@ -870,7 +870,7 @@
       ],
       "highlightedChatters": [
         7,
-        "rowan"
+        "1001"
       ]
     },
     "then": {
@@ -926,7 +926,7 @@
           "weeds"
         ],
         "highlightedChatters": [
-          "rowan"
+          "1001"
         ],
         "matchWholeWord": true,
         "shareCrashLogsAndAnalytics": true,

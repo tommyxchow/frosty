@@ -362,7 +362,8 @@ abstract class _SettingsStoreBase with Store {
   @observable
   List<String> mutedWords = defaultMutedWords;
 
-  /// Logins of the people whose messages stand out in every chat.
+  /// The Twitch ids of the people whose messages stand out in every chat. A
+  /// login can change.
   @JsonKey(defaultValue: defaultHighlightedChatters)
   @observable
   List<String> highlightedChatters = defaultHighlightedChatters;
@@ -372,13 +373,13 @@ abstract class _SettingsStoreBase with Store {
   bool matchWholeWord = defaultMatchWholeWord;
 
   @action
-  void toggleHighlightedChatter(String login) =>
-      highlightedChatters = highlightedChatters.contains(login)
+  void toggleHighlightedChatter(String userId) =>
+      highlightedChatters = highlightedChatters.contains(userId)
       ? [
           for (final other in highlightedChatters)
-            if (other != login) other,
+            if (other != userId) other,
         ]
-      : [...highlightedChatters, login];
+      : [...highlightedChatters, userId];
 
   @action
   void resetChatSettings() {

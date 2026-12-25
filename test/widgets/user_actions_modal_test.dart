@@ -193,7 +193,7 @@ void main() {
       await withChat(tester, (screen) async {
         await screen.receive([
           chatLine('Good morning', from: 'rowan'),
-          chatLine('Hello', from: 'juniper'),
+          chatLine('Hello', from: 'juniper', tags: {'user-id': '1003'}),
         ]);
         expect(edgeOf(screen, 'Good morning'), isNull);
 
@@ -208,7 +208,7 @@ void main() {
         expect(edgeOf(screen, 'Good morning'), accent);
         expect(edgeOf(screen, 'Still here'), accent);
         expect(edgeOf(screen, 'Hello'), isNull);
-        expect(screen.app.settings.toJson()['highlightedChatters'], ['rowan']);
+        expect(screen.app.settings.toJson()['highlightedChatters'], ['1001']);
       });
     });
 
@@ -217,7 +217,7 @@ void main() {
       await withChat(
         tester,
         settings: {
-          'highlightedChatters': ['juniper', 'rowan'],
+          'highlightedChatters': ['1003', '1001'],
         },
         (screen) async {
           final fern = await screen.addChat();
@@ -231,7 +231,7 @@ void main() {
           await screen.tap(find.text('Stop highlighting rowan'));
           await screen.tapAway();
           expect(edgeOf(screen, 'Good morning'), isNull);
-          expect(screen.app.settings.highlightedChatters, ['juniper']);
+          expect(screen.app.settings.highlightedChatters, ['1003']);
         },
       );
     });
@@ -242,7 +242,7 @@ void main() {
       await withChat(
         tester,
         settings: {
-          'highlightedChatters': ['rowan'],
+          'highlightedChatters': ['1001'],
         },
         (screen) async {
           await screen.receive([chatLine('hello willow', from: 'rowan')]);

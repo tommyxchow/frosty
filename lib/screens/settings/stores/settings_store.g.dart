@@ -1230,12 +1230,12 @@ mixin _$SettingsStore on _SettingsStoreBase, Store {
   }
 
   @override
-  void toggleHighlightedChatter(String login) {
+  void toggleHighlightedChatter(String userId) {
     final _$actionInfo = _$_SettingsStoreBaseActionController.startAction(
       name: '_SettingsStoreBase.toggleHighlightedChatter',
     );
     try {
-      return super.toggleHighlightedChatter(login);
+      return super.toggleHighlightedChatter(userId);
     } finally {
       _$_SettingsStoreBaseActionController.endAction(_$actionInfo);
     }

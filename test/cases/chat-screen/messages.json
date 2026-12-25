@@ -913,7 +913,7 @@
     "given": {
       "settings": {
         "highlightedChatters": [
-          "rowan"
+          "1001"
         ]
       },
       "lines": [
@@ -928,12 +928,32 @@
     }
   },
   {
-    "name": "highlighting someone leaves people with a longer name alone",
+    "name": "someone the viewer highlighted still stands out after changing their Twitch name",
     "given": {
       "settings": {
         "highlightedChatters": [
-          "rowan2",
-          "row"
+          "1001"
+        ]
+      },
+      "lines": [
+        "@display-name=Rowan_Tree;id=message-1;room-id=2002;user-id=1001 :rowan_tree!rowan_tree@rowan_tree.tmi.twitch.tv PRIVMSG #mapletree :Good morning"
+      ]
+    },
+    "then": {
+      "shown": [
+        "Rowan_Tree: Good morning"
+      ],
+      "highlighted": true
+    },
+    "note": "The people are saved by their Twitch id, which stays when a name changes."
+  },
+  {
+    "name": "highlighting someone leaves people whose Twitch id looks alike alone",
+    "given": {
+      "settings": {
+        "highlightedChatters": [
+          "10010",
+          "100"
         ]
       },
       "lines": [

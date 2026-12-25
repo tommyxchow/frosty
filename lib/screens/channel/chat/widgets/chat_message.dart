@@ -340,7 +340,7 @@ class ChatMessage extends StatelessWidget {
             }
 
             if (chatStore.settings.highlightedChatters.contains(
-              ircMessage.user,
+              ircMessage.tags['user-id'],
             )) {
               highlightColor = context.colorScheme.primary;
             }
