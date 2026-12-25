@@ -1,6 +1,7 @@
 import 'package:collection/collection.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
+import 'package:frosty/addresses.dart';
 import 'package:frosty/apis/base_api_client.dart';
 import 'package:frosty/constants.dart';
 import 'package:frosty/models/badges.dart';
@@ -14,15 +15,10 @@ import 'package:frosty/models/user.dart';
 
 /// The Twitch service for making API calls.
 class TwitchApi extends BaseApiClient {
-  static const String _helixBaseUrl = 'https://api.twitch.tv/helix';
-  static const String _oauthBaseUrl = 'https://id.twitch.tv/oauth2';
-  static const String _recentMessagesUrl =
-      'https://recent-messages.robotty.de/api/v2';
-
   /// Twitch refuses a request about more.
   static const _maxIdsPerRequest = 100;
 
-  TwitchApi(Dio dio) : super(dio, _helixBaseUrl);
+  TwitchApi(Dio dio) : super(dio, twitchHelixUrl);
 
   /// Returns a list of all Twitch global emotes.
   Future<List<Emote>> getEmotesGlobal() async {
@@ -169,7 +165,7 @@ class TwitchApi extends BaseApiClient {
   Future<String> getDefaultToken() async {
     // Use custom base URL for OAuth
     final data = await post<JsonMap>(
-      '$_oauthBaseUrl/token',
+      '$twitchOAuthUrl/token',
       queryParameters: {
         'client_id': clientId,
         'client_secret': secret,
@@ -188,7 +184,7 @@ class TwitchApi extends BaseApiClient {
   Future<TwitchTokenInfo?> validateToken({required String token}) async {
     try {
       final data = await get<JsonMap>(
-        '$_oauthBaseUrl/validate',
+        '$twitchOAuthUrl/validate',
         headers: {'Authorization': 'Bearer $token'},
       );
       final scopes = data['scopes'];
@@ -566,7 +562,7 @@ class TwitchApi extends BaseApiClient {
   Future<JsonList> getRecentMessages({required String userLogin}) async {
     // Use custom base URL for third-party service
     final data = await get<JsonMap>(
-      '$_recentMessagesUrl/recent-messages/$userLogin',
+      '$recentMessagesUrl/recent-messages/$userLogin',
     );
 
     return readReply(() => data['messages'] as JsonList);

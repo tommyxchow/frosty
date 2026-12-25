@@ -6,6 +6,7 @@ import 'dart:math' show min;
 
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter/services.dart';
+import 'package:frosty/addresses.dart';
 import 'package:frosty/apis/twitch_api.dart';
 import 'package:frosty/models/badges.dart';
 import 'package:frosty/models/emotes.dart';
@@ -1202,7 +1203,7 @@ abstract class ChatStoreBase with Store {
     _sevenTVChannel?.sink.close(1000);
     _sevenTVGreetedAt = null;
     _sevenTVChannel = IOWebSocketChannel.connect(
-      Uri.parse('wss://events.7tv.io/v3'),
+      Uri.parse(sevenTVEventsUrl),
       pingInterval: _pingInterval,
       // Dart's default client, made here so tests can point it at a local server.
       customClient: HttpClient(),
@@ -1332,7 +1333,7 @@ abstract class ChatStoreBase with Store {
 
     _channel?.sink.close(1000);
     _channel = IOWebSocketChannel.connect(
-      Uri.parse('wss://irc-ws.chat.twitch.tv:443'),
+      Uri.parse(twitchChatUrl),
       pingInterval: _pingInterval,
       customClient: HttpClient(),
     );

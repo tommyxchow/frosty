@@ -1,4 +1,5 @@
 import 'package:collection/collection.dart';
+import 'package:frosty/addresses.dart';
 import 'package:frosty/constants.dart';
 import 'package:json_annotation/json_annotation.dart';
 
@@ -206,8 +207,7 @@ class Emote {
   factory Emote.fromTwitch(EmoteTwitch emote, EmoteType type) => Emote(
     name: emote.name,
     zeroWidth: false,
-    url:
-        'https://static-cdn.jtvnw.net/emoticons/v2/${emote.id}/default/dark/3.0',
+    url: '$twitchEmotePicturesUrl/${emote.id}/default/dark/3.0',
     type: type,
     ownerId: emote.ownerId,
   );
@@ -215,7 +215,7 @@ class Emote {
   factory Emote.fromBTTV(EmoteBTTV emote, EmoteType type) => Emote(
     name: emote.code,
     zeroWidth: zeroWidthEmotes.contains(emote.code),
-    url: 'https://cdn.betterttv.net/emote/${emote.id}/3x',
+    url: '$bttvEmotePicturesUrl/${emote.id}/3x',
     type: type,
   );
 
@@ -261,7 +261,7 @@ class Emote {
       width: emoteData.host.files.firstOrNull?.width,
       height: emoteData.host.files.firstOrNull?.height,
       zeroWidth: isZeroWidth,
-      url: file != null ? 'https:$url/${file.name}' : '',
+      url: file != null ? '$sevenTVPictureScheme$url/${file.name}' : '',
       type: type,
       ownerDisplayName: emoteData.owner?.displayName,
       ownerUsername: emoteData.owner?.username,

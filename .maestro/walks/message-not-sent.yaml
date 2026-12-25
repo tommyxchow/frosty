@@ -1,0 +1,43 @@
+# A message that never arrives stays in the box, and can be sent again.
+appId: com.tommychow.frosty
+name: message-not-sent
+---
+- runFlow: parts/in-chat.yaml
+- runScript:
+    file: parts/tell.js
+    env:
+      ORDER: '{"do": "lose a message"}'
+- tapOn:
+    text: Chat
+    waitToSettleTimeoutMs: 500
+- inputText: I can help
+- tapOn:
+    text: Send
+    waitToSettleTimeoutMs: 500
+# The app waits 10 seconds for an answer, then opens a new line to chat.
+- runScript:
+    file: parts/tell.js
+    env:
+      ORDER: '{"do": "wait for chat"}'
+- runScript:
+    file: parts/tell.js
+    env:
+      ORDER: '{"do": "say", "channel": "mapletree", "from": "Hazel", "text": "Anybody there?"}'
+- extendedWaitUntil:
+    visible: .*Anybody there\?.*
+    timeout: 10000
+- assertVisible: I can help
+- assertNotVisible: '.*: I can help'
+- takeScreenshot: message-not-sent
+- tapOn:
+    text: Send
+    waitToSettleTimeoutMs: 500
+- extendedWaitUntil:
+    visible: '.*: I can help'
+    timeout: 20000
+- runScript:
+    file: parts/heard.js
+    env:
+      LINES: |
+        PRIVMSG #mapletree :I can help
+        PRIVMSG #mapletree :I can help
