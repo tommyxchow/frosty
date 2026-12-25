@@ -398,19 +398,16 @@ void main() {
       });
     });
 
-    // Bug: Cancel closes the picker and keeps the new color. It should go back
-    // to the color from before.
-    testWidgets('Cancel keeps the new color', (tester) async {
+    testWidgets('Cancel goes back to the color from before', (tester) async {
       await withApp(tester, settings: {'accentColor': 0xff00aa55}, (app) async {
         await openPicker(app);
         await tester.tap(find.text('Random'));
-        final picked = app.settings.accentColor;
-        expect(picked, isNot(0xff00aa55));
+        expect(app.settings.accentColor, isNot(0xff00aa55));
 
         await tester.tap(find.text('Cancel'));
         await tester.pumpAndSettle();
         expect(find.byType(AccentColorPickerDialog), findsNothing);
-        expect(app.settings.accentColor, picked);
+        expect(app.settings.accentColor, 0xff00aa55);
       });
     });
   });

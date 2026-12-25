@@ -75,7 +75,10 @@ class _AccentColorPickerDialogState extends State<AccentColorPickerDialog> {
       ),
       actions: [
         TextButton(
-          onPressed: () => Navigator.pop(context),
+          onPressed: () {
+            widget.onColorChanged(widget.initialColor);
+            Navigator.pop(context);
+          },
           child: const Text('Cancel'),
         ),
         FilledButton(
