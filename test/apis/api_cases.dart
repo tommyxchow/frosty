@@ -100,6 +100,11 @@ final calls = <String, Future<Object?> Function(Apis on, Json a)>{
   'emote set': (on, a) => on.twitch
       .getEmotesSets(setIds: [a['setId']])
       .then((sets) => sets[a['setId']] ?? const <Emote>[]),
+  'my emotes': (on, a) => on.twitch.getUserEmotes(userId: a['userId']),
+  'my follower emotes': (on, a) => on.twitch.getFollowerEmotes(
+    userId: a['userId'],
+    channelId: a['channelId'],
+  ),
   'global badges': (on, a) => on.twitch.getBadgesGlobal(),
   'channel badges': (on, a) => on.twitch.getBadgesChannel(id: a['userId']),
   'shared chat': (on, a) =>

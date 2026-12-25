@@ -1,7 +1,10 @@
+import 'dart:async' hide TimeoutException;
 import 'dart:convert';
 
+import 'package:collection/collection.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter/foundation.dart';
+import 'package:frosty/apis/base_api_client.dart';
 import 'package:frosty/apis/bttv_api.dart';
 import 'package:frosty/apis/ffz_api.dart';
 import 'package:frosty/apis/seventv_api.dart';
@@ -28,7 +31,11 @@ abstract class GlobalAssetsStoreBase with Store {
     required this.bttvApi,
     required this.ffzApi,
     required this.sevenTVApi,
+    this.now = DateTime.now,
   });
+
+  /// Tells the time. A test passes the clock it moves.
+  final DateTime Function() now;
 
   // ============= Loading State =============
 
@@ -79,6 +86,16 @@ abstract class GlobalAssetsStoreBase with Store {
   /// FFZ badges (userId to list of ChatBadge).
   @readonly
   var _ffzBadges = <String, List<ChatBadge>>{};
+
+  // ============= The Person's Emotes =============
+
+  /// Every Twitch emote someone may use in all chats, and who that is.
+  @observable
+  ({String userId, List<Emote> emotes})? _userEmotes;
+
+  /// The request behind [_userEmotes] that is loading or loaded, and when it
+  /// was sent.
+  ({String userId, DateTime sentAt, Future<void> done})? _userEmotesRequest;
 
   // ============= Recent Emotes =============
 
@@ -238,6 +255,130 @@ abstract class GlobalAssetsStoreBase with Store {
       showFFZEmotes: showFFZEmotes,
       showFFZBadges: showFFZBadges,
     );
+  }
+
+  /// The names of the channels behind the emotes people have, by id. Every chat
+  /// has the same ones, so one looking them up is enough.
+  final emoteOwnerNames = ObservableMap<String, String>();
+
+  /// Every Twitch emote [userId] may use in all chats, as far as they loaded.
+  List<Emote> userEmotesOf(String? userId) => _userEmotes?.userId == userId
+      ? _userEmotes?.emotes ?? const []
+      : const [];
+
+  /// Loads what [userEmotesOf] gives. It can take dozens of requests, so all
+  /// chats share it, and it is asked for again after an hour or with [force].
+  ///
+  /// What was there stays when this fails, and without anything there the part
+  /// that did load shows. Never fails.
+  Future<void> loadUserEmotes({
+    required String userId,
+    required bool Function() isStillWanted,
+    bool force = false,
+  }) {
+    final earlier = _userEmotesRequest;
+    if (!force &&
+        earlier?.userId == userId &&
+        now().difference(earlier!.sentAt) < const Duration(hours: 1)) {
+      return earlier.done;
+    }
+
+    late final ({String userId, DateTime sentAt, Future<void> done}) request;
+    bool isLatest() =>
+        identical(_userEmotesRequest, request) && isStillWanted();
+    void show(List<Emote> emotes) =>
+        runInAction(() => _userEmotes = (userId: userId, emotes: emotes));
+
+    // The next chat asks again.
+    void forget() {
+      if (identical(_userEmotesRequest, request)) _userEmotesRequest = null;
+    }
+
+    Future<void> load() async {
+      final loaded = <Emote>[];
+      try {
+        await twitchApi.getUserEmotes(
+          userId: userId,
+          onPage: loaded.addAll,
+          isStillWanted: isLatest,
+        );
+      } catch (error) {
+        debugPrint("Loading the person's emotes failed: $error");
+        if (isLatest() && userEmotesOf(userId).isEmpty) show(loaded);
+        return forget();
+      }
+      if (!isLatest()) return forget();
+
+      final earlier = userEmotesOf(userId);
+      final forFollowers = {
+        for (final emote in loaded)
+          if (emote.type == EmoteType.twitchSub)
+            // Some are Twitch's own.
+            if (emote.ownerId case final channelId?
+                when !const {'', 'twitch'}.contains(channelId))
+              channelId: earlier.where(
+                (it) =>
+                    it.type == EmoteType.twitchFollower &&
+                    it.ownerId == channelId,
+              ),
+      };
+      void showAll() => show([...loaded, ...forFollowers.values.flattened]);
+      showAll();
+
+      // Nobody waits for these, since there is one request for each channel.
+      unawaited(
+        _loadSubscribedFollowerEmotes(forFollowers, userId, isLatest).then((
+          isWhole,
+        ) {
+          if (isLatest()) showAll();
+          if (!isWhole) forget();
+        }),
+      );
+    }
+
+    final done = load();
+    request = (userId: userId, sentAt: now(), done: done);
+    _userEmotesRequest = request;
+    return done;
+  }
+
+  /// Fills [emotes], by channel, with what each has for its followers. A
+  /// subscriber can use those in all chats, but Twitch only lists them when
+  /// asked about that one channel. A channel that fails keeps what it had.
+  ///
+  /// Says whether every channel answered.
+  Future<bool> _loadSubscribedFollowerEmotes(
+    Map<String, Iterable<Emote>> emotes,
+    String userId,
+    bool Function() isStillWanted,
+  ) async {
+    var isWhole = true;
+    for (final channelId in emotes.keys) {
+      // Slow enough for the rate limit, like the pages before it.
+      await Future.delayed(const Duration(milliseconds: 150));
+      if (!isStillWanted()) return false;
+      try {
+        emotes[channelId] = await twitchApi.getFollowerEmotes(
+          userId: userId,
+          channelId: channelId,
+        );
+      } catch (error) {
+        debugPrint("Loading a channel's follower emotes failed: $error");
+        switch (error) {
+          // A channel that is gone won't have any later either.
+          case BadRequestException() || NotFoundException():
+            continue;
+          // The others would fail the same way.
+          case NetworkException() ||
+              TimeoutException() ||
+              UnauthorizedException():
+            return false;
+          default:
+            isWhole = false;
+        }
+      }
+    }
+    return isWhole;
   }
 
   /// Hands [list] to [show] once it is there, or [nothing] when it is off or

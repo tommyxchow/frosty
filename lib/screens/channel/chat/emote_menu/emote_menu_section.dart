@@ -10,13 +10,21 @@ import 'package:material_ui/material_ui.dart';
 class EmoteMenuSection extends StatefulWidget {
   final ChatStore chatStore;
   final List<Emote> emotes;
-  final bool disabled;
+
+  /// The pictures of the emotes that can be written. The others can only be
+  /// looked at. All of them can when this is null.
+  final Set<String>? usable;
+
+  /// Goes above the emotes and scrolls away with them, since the menu has little
+  /// room on a small phone on its side.
+  final Widget? header;
 
   const EmoteMenuSection({
     super.key,
     required this.chatStore,
     required this.emotes,
-    this.disabled = false,
+    this.usable,
+    this.header,
   });
 
   @override
@@ -29,48 +37,57 @@ class _EmoteMenuSectionState extends State<EmoteMenuSection>
   Widget build(BuildContext context) {
     super.build(context);
 
-    return MediaQuery.removePadding(
-      context: context,
-      removeTop: true,
-      child: GridView.builder(
-        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: context.isPortrait
-              ? 8
-              : context.settingsStore.showVideo
-              ? 6
-              : 16,
-        ),
-        itemBuilder: (context, index) => InkWell(
-          onTap: widget.disabled
-              ? null
-              : () => widget.chatStore.addEmote(widget.emotes[index]),
-          onLongPress: () {
-            HapticFeedback.lightImpact();
-
-            IRCMessage.showEmoteDetailsBottomSheet(
-              context,
-              emote: widget.emotes[index],
-              launchExternal: widget.chatStore.settings.launchUrlExternal,
-            );
-          },
-          child: Padding(
-            padding: const EdgeInsets.all(5.0),
-            child: Center(
-              child: FrostyCachedNetworkImage(
-                imageUrl: widget.emotes[index].url,
-                height:
-                    widget.emotes[index].height?.toDouble() ?? defaultEmoteSize,
-                width: widget.emotes[index].width?.toDouble(),
-                color: widget.disabled
-                    ? const Color.fromRGBO(255, 255, 255, 0.5)
-                    : null,
-                colorBlendMode: widget.disabled ? BlendMode.modulate : null,
-              ),
+    return CustomScrollView(
+      semanticChildCount: widget.emotes.length,
+      slivers: [
+        SliverToBoxAdapter(child: widget.header),
+        SliverPadding(
+          padding: EdgeInsets.only(
+            bottom: MediaQuery.paddingOf(context).bottom,
+          ),
+          sliver: SliverGrid.builder(
+            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: context.isPortrait
+                  ? 8
+                  : context.settingsStore.showVideo
+                  ? 6
+                  : 16,
             ),
+            itemBuilder: (context, index) {
+              final emote = widget.emotes[index];
+              final isUsable = widget.usable?.contains(emote.url) ?? true;
+
+              return InkWell(
+                onTap: isUsable ? () => widget.chatStore.addEmote(emote) : null,
+                onLongPress: () {
+                  HapticFeedback.lightImpact();
+
+                  IRCMessage.showEmoteDetailsBottomSheet(
+                    context,
+                    emote: emote,
+                    launchExternal: widget.chatStore.settings.launchUrlExternal,
+                  );
+                },
+                child: Padding(
+                  padding: const EdgeInsets.all(5.0),
+                  child: Center(
+                    child: FrostyCachedNetworkImage(
+                      imageUrl: emote.url,
+                      height: emote.height?.toDouble() ?? defaultEmoteSize,
+                      width: emote.width?.toDouble(),
+                      color: isUsable
+                          ? null
+                          : const Color.fromRGBO(255, 255, 255, 0.5),
+                      colorBlendMode: isUsable ? null : BlendMode.modulate,
+                    ),
+                  ),
+                ),
+              );
+            },
+            itemCount: widget.emotes.length,
           ),
         ),
-        itemCount: widget.emotes.length,
-      ),
+      ],
     );
   }
 

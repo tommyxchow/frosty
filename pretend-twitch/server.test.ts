@@ -22,7 +22,8 @@ afterAll(() => server.stop());
 
 const scopes =
   'chat:read chat:edit user:read:follows user:read:blocked_users user:manage:blocked_users ' +
-  'user:manage:chat_color user:read:moderated_channels moderator:manage:chat_messages moderator:manage:banned_users';
+  'user:manage:chat_color user:read:emotes user:read:moderated_channels moderator:manage:chat_messages ' +
+  'moderator:manage:banned_users';
 
 /** Goes through the login page the way a person does. */
 async function signIn(answer = 'Authorize', scope = scopes) {

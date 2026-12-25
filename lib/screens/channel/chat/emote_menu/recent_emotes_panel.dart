@@ -34,6 +34,11 @@ class RecentEmotesPanel extends StatelessWidget {
           );
         }
 
+        final validEmotes = [
+          ...chatStore.assetsStore.emoteToObject.values,
+          ...chatStore.assetsStore.userEmoteToObject.values,
+        ];
+
         return MediaQuery.removePadding(
           context: context,
           removeTop: true,
@@ -47,10 +52,6 @@ class RecentEmotesPanel extends StatelessWidget {
             ),
             itemBuilder: (context, index) {
               final emote = recentEmotes[index];
-              final validEmotes = [
-                ...chatStore.assetsStore.emoteToObject.values,
-                ...chatStore.assetsStore.userEmoteToObject.values,
-              ];
               final matchingEmotes = validEmotes.where(
                 (existingEmote) =>
                     existingEmote.name == emote.name &&

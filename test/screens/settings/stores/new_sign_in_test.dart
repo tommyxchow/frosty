@@ -8,9 +8,12 @@ import 'package:webview_flutter/webview_flutter.dart';
 
 import 'sign_in_harness.dart';
 
-const _willow = (id: '9001', scopes: twitchUserScopes);
-const _willowMod = (id: '9001', scopes: twitchAllUserScopes);
-const _hazelMod = (id: '9002', scopes: twitchAllUserScopes);
+final _willow = (id: '9001', scopes: twitchSignInScopes());
+final _willowMod = (
+  id: '9001',
+  scopes: twitchSignInScopes(extra: {TwitchFeature.moderatorTools}),
+);
+final _hazelMod = (id: '9002', scopes: _willowMod.scopes);
 
 const _refused = "Twitch didn't accept that login. Please try again.";
 
@@ -49,7 +52,7 @@ void main() {
       app.auth.handleNavigation(
         request: NavigationRequest(url: url, isMainFrame: true),
         findLoginPage: () => loginPage,
-        upgradeModeratorScopes: moderator,
+        adds: moderator ? TwitchFeature.moderatorTools : null,
       );
       await tester.settleRequests();
     }
@@ -68,7 +71,7 @@ void main() {
 
     expect(app.asked.first, '/validate as FAKE-WILLOW');
     expect(app.auth.isLoggedIn, isTrue);
-    expect(app.auth.grantedScopes, twitchAllUserScopes);
+    expect(app.auth.grantedScopes, _willowMod.scopes);
     expect(app.auth.user.moderatedChannels, ['2002']);
     expect(app.saved['user_token'], 'FAKE-WILLOW');
     expect(find.text('Home'), findsOneWidget);
@@ -110,7 +113,7 @@ void main() {
     expect(find.text(_refused), findsOneWidget);
     expect(app.auth.isLoggedIn, isTrue);
     expect(app.auth.token, 'FAKE-WILLOW');
-    expect(app.auth.grantedScopes, twitchUserScopes);
+    expect(app.auth.grantedScopes, _willow.scopes);
     expect(app.saved, before);
   });
 
@@ -222,11 +225,10 @@ void main() {
         builder: (_) => const Scaffold(body: Text('Channel')),
       ),
     );
-    navigator.push(
-      MaterialPageRoute<void>(
-        builder: (_) => const Scaffold(body: Text('Login page')),
-      ),
+    loginPage = MaterialPageRoute<void>(
+      builder: (_) => const Scaffold(body: Text('Login page')),
     );
+    navigator.push(loginPage);
     await tester.pumpAndSettle();
     final answer = Completer<void>();
     app.held['/validate as FAKE-WILLOW-MOD'] = answer.future;
@@ -240,6 +242,25 @@ void main() {
 
     expect(app.auth.hasModeratorScopes, isTrue);
     expect(find.text('Channel'), findsOneWidget);
+  });
+
+  testWidgets('the page closes with its help on top once moderator tools are '
+      'on', (tester) async {
+    final app = await SignInHarness.start(
+      saved: {'user_token': 'FAKE-WILLOW'},
+      accounts: {'FAKE-WILLOW': _willow, 'FAKE-WILLOW-MOD': _willowMod},
+    );
+    await openLoginPage(tester, app);
+    showDialog<void>(
+      context: navigatorKey.currentContext!,
+      builder: (_) => const AlertDialog(content: Text('Help')),
+    );
+    await tester.pumpAndSettle();
+    await finishLogin(tester, app, 'FAKE-WILLOW-MOD', moderator: true);
+
+    expect(app.auth.hasModeratorScopes, isTrue);
+    expect(find.text('Help'), findsNothing);
+    expect(find.text('Login page'), findsNothing);
   });
 
   testWidgets('moderator tools refuse a different account', (tester) async {

@@ -202,6 +202,24 @@ mixin _$GlobalAssetsStore on GlobalAssetsStoreBase, Store {
     });
   }
 
+  late final _$_userEmotesAtom = Atom(
+    name: 'GlobalAssetsStoreBase._userEmotes',
+    context: context,
+  );
+
+  @override
+  ({List<Emote> emotes, String userId})? get _userEmotes {
+    _$_userEmotesAtom.reportRead();
+    return super._userEmotes;
+  }
+
+  @override
+  set _userEmotes(({List<Emote> emotes, String userId})? value) {
+    _$_userEmotesAtom.reportWrite(value, super._userEmotes, () {
+      super._userEmotes = value;
+    });
+  }
+
   late final _$loadRecentEmotesAsyncAction = AsyncAction(
     'GlobalAssetsStoreBase.loadRecentEmotes',
     context: context,

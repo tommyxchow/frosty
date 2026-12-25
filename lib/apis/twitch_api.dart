@@ -78,28 +78,105 @@ class TwitchApi extends BaseApiClient {
 
     return readReply(() {
       final sets = <String, List<Emote>>{};
-      final all = data['data'] as JsonList;
-      for (final json in all) {
-        final EmoteTwitch emote;
-        try {
-          emote = EmoteTwitch.fromJson(json);
-        } catch (_) {
-          // One emote must not cost the 25 sets it came with.
-          if (all.length == 1) rethrow;
-          continue;
-        }
-        final type = switch (emote.emoteType) {
-          'globals' || 'smilies' => EmoteType.twitchGlobal,
-          'subscriptions' => EmoteType.twitchSub,
-          _ => EmoteType.twitchUnlocked,
-        };
-        (sets[emote.emoteSetId ?? setIds.first] ??= []).add(
-          Emote.fromTwitch(emote, type),
-        );
+      for (final emote in _readOwnedEmotes(data)) {
+        (sets[emote.emoteSetId ?? setIds.first] ??= []).add(_toOwned(emote));
       }
       return sets;
     });
   }
+
+  /// Returns every emote someone may use in all chats, however they got it: by
+  /// subscribing, in a hype train, with channel points or as everyone has it.
+  ///
+  /// Twitch gives a few at a time, so this can take dozens of requests. Each
+  /// page goes to [onPage] as well, for when a later one fails. Once
+  /// [isStillWanted] says no, like after signing out, no more are asked for.
+  ///
+  /// Needs the scopes of `TwitchFeature.everyEmote`.
+  Future<List<Emote>> getUserEmotes({
+    required String userId,
+    void Function(List<Emote> emotes)? onPage,
+    bool Function()? isStillWanted,
+  }) async {
+    final all = <Emote>[];
+    String? cursor;
+    while (true) {
+      final (page, next) = await _askForPage(
+        cursor,
+        (cursor) => _getUserEmotesPage(userId: userId, cursor: cursor),
+      );
+      final emotes = page.map(_toOwned).toList();
+      all.addAll(emotes);
+      onPage?.call(emotes);
+      // A page can be empty with more after it.
+      if (next == null || next == cursor) return all;
+
+      cursor = next;
+      // Slow enough for the rate limit, like in getUserBlockedList.
+      await Future.delayed(const Duration(milliseconds: 150));
+      if (isStillWanted?.call() == false) return all;
+    }
+  }
+
+  /// Returns the emotes someone may use in one channel because they follow it.
+  ///
+  /// Needs the scopes of `TwitchFeature.everyEmote`.
+  Future<List<Emote>> getFollowerEmotes({
+    required String userId,
+    required String channelId,
+  }) async {
+    // Twitch puts them on the first page, among emotes from everywhere.
+    final (page, _) = await _getUserEmotesPage(
+      userId: userId,
+      channelId: channelId,
+    );
+    return [
+      for (final emote in page)
+        if (emote.emoteType == 'follower' && emote.ownerId == channelId)
+          _toOwned(emote),
+    ];
+  }
+
+  Future<(List<EmoteTwitch>, String?)> _getUserEmotesPage({
+    required String userId,
+    String? channelId,
+    String? cursor,
+  }) async {
+    final data = await get<JsonMap>(
+      '/chat/emotes/user',
+      queryParameters: {
+        'user_id': userId,
+        'broadcaster_id': ?channelId,
+        'after': ?cursor,
+      },
+    );
+    return readReply(
+      () => (_readOwnedEmotes(data), data['pagination']?['cursor'] as String?),
+    );
+  }
+
+  List<EmoteTwitch> _readOwnedEmotes(JsonMap data) {
+    final all = data['data'] as JsonList;
+    final emotes = <EmoteTwitch>[];
+    for (final json in all) {
+      try {
+        emotes.add(EmoteTwitch.fromJson(json));
+      } catch (_) {
+        // One emote must not cost the others it came with.
+        if (all.length == 1) rethrow;
+      }
+    }
+    return emotes;
+  }
+
+  /// An emote someone may use, by how they got it.
+  Emote _toOwned(EmoteTwitch emote) =>
+      Emote.fromTwitch(emote, switch (emote.emoteType) {
+        'globals' || 'smilies' => EmoteType.twitchGlobal,
+        'subscriptions' => EmoteType.twitchSub,
+        'follower' => EmoteType.twitchFollower,
+        _ => EmoteType.twitchUnlocked,
+      });
 
   /// Returns a map of global Twitch badges to their [Emote] object.
   Future<Map<String, ChatBadge>> getBadgesGlobal() async {
@@ -420,7 +497,10 @@ class TwitchApi extends BaseApiClient {
     final blocked = <UserBlockedTwitch>[];
     String? cursor;
     while (true) {
-      final (page, next) = await _getBlockedPage(id: id, cursor: cursor);
+      final (page, next) = await _askForPage(
+        cursor,
+        (cursor) => _getBlockedPage(id: id, cursor: cursor),
+      );
       blocked.addAll(page);
       if (page.isEmpty || next == null) return blocked;
 
@@ -435,33 +515,36 @@ class TwitchApi extends BaseApiClient {
     }
   }
 
-  /// One page of the block list and the cursor of the next one. A page after the
-  /// first is asked for again when it fails, so one hiccup doesn't lose a long
-  /// list. If it keeps failing the whole list fails, since part of it would look
-  /// as if the others were unblocked.
+  /// One page of the block list and the cursor of the next one.
   Future<(List<UserBlockedTwitch>, String?)> _getBlockedPage({
     required String id,
     required String? cursor,
   }) async {
+    final data = await get<JsonMap>(
+      '/users/blocks',
+      queryParameters: {'first': '100', 'broadcaster_id': id, 'after': ?cursor},
+    );
+    return readReply(
+      () => (
+        (data['data'] as JsonList)
+            .map((e) => UserBlockedTwitch.fromJson(e))
+            .toList(),
+        data['pagination']['cursor'] as String?,
+      ),
+    );
+  }
+
+  /// Gets the page at [cursor] of a list with [ask]. A page after the first is
+  /// asked for again when it fails, so one hiccup doesn't lose a long list. If
+  /// it keeps failing the whole list fails, since part of it would look as if
+  /// the rest was gone.
+  Future<T> _askForPage<T>(
+    String? cursor,
+    Future<T> Function(String? cursor) ask,
+  ) async {
     for (var attempt = 0; ; attempt++) {
       try {
-        final data = await get<JsonMap>(
-          '/users/blocks',
-          queryParameters: {
-            'first': '100',
-            'broadcaster_id': id,
-            'after': ?cursor,
-          },
-        );
-        final page = readReply(
-          () => (
-            (data['data'] as JsonList)
-                .map((e) => UserBlockedTwitch.fromJson(e))
-                .toList(),
-            data['pagination']['cursor'] as String?,
-          ),
-        );
-        return page;
+        return await ask(cursor);
       } on UnauthorizedException {
         rethrow;
       } on ApiException {

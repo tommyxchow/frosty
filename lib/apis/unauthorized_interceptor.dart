@@ -55,7 +55,8 @@ class UnauthorizedInterceptor extends Interceptor {
           title: 'Enable moderator tools',
           message: enableModeratorToolsDialogMessage(),
           primaryLabel: 'Enable',
-          onPrimary: () => openEnableModeratorTools(_authStore),
+          onPrimary: () =>
+              openAllowFeature(_authStore, TwitchFeature.moderatorTools),
         );
         handler.reject(err);
         return;

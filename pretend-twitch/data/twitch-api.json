@@ -587,6 +587,48 @@
     }
   },
   {
+    "call": "GET https://api.twitch.tv/helix/chat/emotes/user",
+    "source": "https://dev.twitch.tv/docs/api/reference/chat.md#get-user-emotes",
+    "scope": "user:read:emotes",
+    "needs": ["user_id"],
+    "body": {
+      "data": [
+        {
+          "id": "11",
+          "name": "treeWave",
+          "emote_type": "globals",
+          "emote_set_id": "0",
+          "owner_id": "0",
+          "format": ["static"],
+          "scale": ["1.0", "2.0", "3.0"],
+          "theme_mode": ["light", "dark"]
+        },
+        {
+          "id": "31",
+          "name": "rowanLove",
+          "emote_type": "subscriptions",
+          "emote_set_id": "602",
+          "owner_id": "1001",
+          "format": ["static"],
+          "scale": ["1.0", "2.0", "3.0"],
+          "theme_mode": ["light", "dark"]
+        },
+        {
+          "id": "41",
+          "name": "rowanHype",
+          "emote_type": "hypetrain",
+          "emote_set_id": "",
+          "owner_id": "1001",
+          "format": ["static"],
+          "scale": ["1.0", "2.0", "3.0"],
+          "theme_mode": ["light", "dark"]
+        }
+      ],
+      "template": "https://static-cdn.jtvnw.net/emoticons/v2/{{id}}/{{format}}/{{theme_mode}}/{{scale}}",
+      "pagination": {}
+    }
+  },
+  {
     "call": "GET https://api.twitch.tv/helix/chat/badges/global",
     "source": "https://dev.twitch.tv/docs/api/reference/chat.md#get-global-chat-badges",
     "body": {

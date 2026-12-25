@@ -310,7 +310,8 @@
           "user:read:follows",
           "user:read:blocked_users",
           "user:manage:blocked_users",
-          "user:manage:chat_color"
+          "user:manage:chat_color",
+          "user:read:emotes"
         ]
       }
     }
@@ -353,7 +354,8 @@
           "user:read:follows",
           "user:read:blocked_users",
           "user:manage:blocked_users",
-          "user:manage:chat_color"
+          "user:manage:chat_color",
+          "user:read:emotes"
         ]
       }
     }
@@ -396,7 +398,8 @@
           "user:read:follows",
           "user:read:blocked_users",
           "user:manage:blocked_users",
-          "user:manage:chat_color"
+          "user:manage:chat_color",
+          "user:read:emotes"
         ]
       },
       "signedIn": true
@@ -565,6 +568,7 @@
           "user:read:blocked_users",
           "user:manage:blocked_users",
           "user:manage:chat_color",
+          "user:read:emotes",
           "user:read:moderated_channels",
           "moderator:manage:chat_messages",
           "moderator:manage:banned_users"
