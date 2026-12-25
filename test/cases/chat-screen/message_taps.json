@@ -86,7 +86,20 @@
       "opens": null,
       "reportsCrash": true
     },
-    "bug": "It is no web address. It should be plain text, or say that it cannot be opened."
+    "bug": "Tapping it does nothing and is reported as a crash. It should say that it can't be opened, or not take the tap.",
+    "note": "File names people post in chat look like links on purpose. Only the tap is wrong."
+  },
+  {
+    "name": "an email address is a link too, and does nothing",
+    "given": {
+      "text": "write to rowan@example.com",
+      "tapped": "rowan@example.com"
+    },
+    "then": {
+      "opens": null,
+      "reportsCrash": true
+    },
+    "bug": "It is no web address. It should be plain text."
   },
   {
     "name": "tapping a name with @ looks that person up",

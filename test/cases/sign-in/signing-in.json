@@ -341,7 +341,8 @@
         "user_token": "FAKE-WILLOW"
       }
     },
-    "note": "The token is good and saved, so opening the app again signs Willow in."
+    "note": "The token is good and saved, so opening the app again signs Willow in.",
+    "bug": "The page closes as if it had worked, but the app still looks signed out and says nothing, though the sign-in is saved. It should say that it failed and try the profile again by itself."
   },
   {
     "name": "signing in as someone else swaps the person",

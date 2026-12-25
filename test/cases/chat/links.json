@@ -233,7 +233,8 @@
     "then": {
       "isLink": true
     },
-    "note": "The part after the @ looks like an address."
+    "note": "The part after the @ looks like an address.",
+    "bug": "It is no web address, and tapping it opens nothing. It should be plain text."
   },
   {
     "name": "two sentences with no space between them are a link",
