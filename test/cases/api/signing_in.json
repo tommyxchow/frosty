@@ -1,0 +1,334 @@
+[
+  {
+    "name": "the app checks its own token and learns what it may do",
+    "given": {
+      "call": "check a token",
+      "with": {
+        "token": "FAKE-APP-TOKEN"
+      },
+      "servers": [
+        {
+          "status": 200,
+          "body": {
+            "client_id": "FAKE-CLIENT",
+            "login": "willow",
+            "scopes": [
+              "chat:read",
+              "chat:edit"
+            ],
+            "user_id": "9001",
+            "expires_in": 5000
+          }
+        }
+      ]
+    },
+    "then": {
+      "requests": [
+        {
+          "method": "GET",
+          "url": "https://id.twitch.tv/oauth2/validate",
+          "headers": {
+            "authorization": "Bearer FAKE-APP-TOKEN",
+            "client-id": "{client id}"
+          }
+        }
+      ],
+      "result": {
+        "scopes": [
+          "chat:read",
+          "chat:edit"
+        ],
+        "userId": "9001"
+      }
+    }
+  },
+  {
+    "name": "an anonymous token belongs to nobody and may do nothing special",
+    "given": {
+      "session": "signed out",
+      "call": "check a token",
+      "with": {
+        "token": "FAKE-ANONYMOUS-TOKEN"
+      },
+      "servers": [
+        {
+          "status": 200,
+          "body": {
+            "client_id": "FAKE-CLIENT",
+            "scopes": null,
+            "expires_in": 5000
+          }
+        }
+      ]
+    },
+    "then": {
+      "requests": [
+        {
+          "method": "GET",
+          "url": "https://id.twitch.tv/oauth2/validate",
+          "headers": {
+            "authorization": "Bearer FAKE-ANONYMOUS-TOKEN",
+            "client-id": "{client id}"
+          }
+        }
+      ],
+      "result": {
+        "scopes": []
+      }
+    }
+  },
+  {
+    "name": "an empty user id counts as none",
+    "given": {
+      "call": "check a token",
+      "with": {
+        "token": "FAKE-APP-TOKEN"
+      },
+      "servers": [
+        {
+          "status": 200,
+          "body": {
+            "client_id": "FAKE-CLIENT",
+            "scopes": [
+              "chat:read"
+            ],
+            "user_id": ""
+          }
+        }
+      ]
+    },
+    "then": {
+      "requests": [
+        {
+          "method": "GET",
+          "url": "https://id.twitch.tv/oauth2/validate",
+          "headers": {
+            "authorization": "Bearer FAKE-APP-TOKEN",
+            "client-id": "{client id}"
+          }
+        }
+      ],
+      "result": {
+        "scopes": [
+          "chat:read"
+        ]
+      }
+    }
+  },
+  {
+    "name": "a token Twitch no longer accepts",
+    "given": {
+      "call": "check a token",
+      "with": {
+        "token": "FAKE-APP-TOKEN"
+      },
+      "servers": [
+        {
+          "status": 401,
+          "body": {
+            "status": 401,
+            "message": "invalid access token"
+          }
+        }
+      ]
+    },
+    "then": {
+      "requests": [
+        {
+          "method": "GET",
+          "url": "https://id.twitch.tv/oauth2/validate",
+          "headers": {
+            "authorization": "Bearer FAKE-APP-TOKEN",
+            "client-id": "{client id}"
+          }
+        }
+      ],
+      "result": null
+    },
+    "note": "Only this answer means the token is dead. Any other failure says nothing about it, so the user stays signed in."
+  },
+  {
+    "name": "Twitch is down while a token is checked",
+    "given": {
+      "call": "check a token",
+      "with": {
+        "token": "FAKE-APP-TOKEN"
+      },
+      "servers": [
+        {
+          "status": 503
+        }
+      ]
+    },
+    "then": {
+      "requests": [
+        {
+          "method": "GET",
+          "url": "https://id.twitch.tv/oauth2/validate",
+          "headers": {
+            "authorization": "Bearer FAKE-APP-TOKEN",
+            "client-id": "{client id}"
+          }
+        }
+      ],
+      "error": {
+        "kind": "server error",
+        "message": "Service maintenance. Please try again later",
+        "status": 503
+      },
+      "crashReports": [
+        {
+          "error": "Service maintenance. Please try again later",
+          "request": "GET https://id.twitch.tv/oauth2/validate"
+        }
+      ]
+    }
+  },
+  {
+    "name": "no network while a token is checked",
+    "given": {
+      "call": "check a token",
+      "with": {
+        "token": "FAKE-APP-TOKEN"
+      },
+      "servers": [
+        {
+          "fails": "no network"
+        }
+      ]
+    },
+    "then": {
+      "requests": [
+        {
+          "method": "GET",
+          "url": "https://id.twitch.tv/oauth2/validate",
+          "headers": {
+            "authorization": "Bearer FAKE-APP-TOKEN",
+            "client-id": "{client id}"
+          }
+        }
+      ],
+      "error": {
+        "kind": "no network",
+        "message": "No internet connection. Please check your network."
+      }
+    }
+  },
+  {
+    "name": "a new token is checked while another is in use",
+    "given": {
+      "call": "check a token",
+      "with": {
+        "token": "FAKE-NEW-TOKEN"
+      },
+      "servers": [
+        {
+          "status": 200,
+          "body": {
+            "client_id": "FAKE-CLIENT",
+            "scopes": [
+              "chat:read"
+            ],
+            "user_id": "9001"
+          }
+        }
+      ]
+    },
+    "then": {
+      "requests": [
+        {
+          "method": "GET",
+          "url": "https://id.twitch.tv/oauth2/validate",
+          "headers": {
+            "authorization": "Bearer FAKE-APP-TOKEN",
+            "client-id": "{client id}"
+          }
+        }
+      ],
+      "result": {
+        "scopes": [
+          "chat:read"
+        ],
+        "userId": "9001"
+      }
+    },
+    "bug": "Twitch is asked about the token already in use, not the new one. The request should carry FAKE-NEW-TOKEN. So after signing in the app knows the anonymous token's permissions until it is restarted, and turning on moderator tools always fails."
+  },
+  {
+    "name": "someone without an account gets an anonymous token",
+    "given": {
+      "session": "never opened before",
+      "call": "anonymous token",
+      "servers": [
+        {
+          "status": 200,
+          "body": {
+            "access_token": "FAKE-ANONYMOUS-TOKEN",
+            "expires_in": 5000,
+            "token_type": "bearer"
+          }
+        }
+      ]
+    },
+    "then": {
+      "requests": [
+        {
+          "method": "POST",
+          "url": "https://id.twitch.tv/oauth2/token",
+          "query": {
+            "client_id": "{client id}",
+            "client_secret": "{client secret}",
+            "grant_type": "client_credentials"
+          },
+          "headers": {
+            "authorization": "Bearer null",
+            "client-id": "{client id}"
+          }
+        }
+      ],
+      "result": "FAKE-ANONYMOUS-TOKEN"
+    },
+    "bug": "The request also claims a token called \"null\". It should carry none, since there is none yet. Twitch ignores it."
+  },
+  {
+    "name": "Twitch fails to hand out an anonymous token",
+    "given": {
+      "session": "never opened before",
+      "call": "anonymous token",
+      "servers": [
+        {
+          "status": 500
+        }
+      ]
+    },
+    "then": {
+      "requests": [
+        {
+          "method": "POST",
+          "url": "https://id.twitch.tv/oauth2/token",
+          "query": {
+            "client_id": "{client id}",
+            "client_secret": "{client secret}",
+            "grant_type": "client_credentials"
+          },
+          "headers": {
+            "authorization": "Bearer null",
+            "client-id": "{client id}"
+          }
+        }
+      ],
+      "error": {
+        "kind": "server error",
+        "message": "Server error. Please try again later",
+        "status": 500
+      },
+      "crashReports": [
+        {
+          "error": "Server error. Please try again later",
+          "request": "POST https://id.twitch.tv/oauth2/token?client_id={client id}&client_secret={client secret}&grant_type=client_credentials"
+        }
+      ]
+    },
+    "bug": "The crash report holds the app's client secret, since it names the full address. It should leave out everything after the question mark."
+  }
+]
