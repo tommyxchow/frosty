@@ -145,7 +145,7 @@
     }
   },
   {
-    "name": "a longer list loses only one search each time it is read",
+    "name": "a longer list is cut to eight when it is read",
     "given": {
       "saved": [
         "ash",
@@ -169,12 +169,10 @@
         "elm",
         "fig",
         "gum",
-        "hop",
-        "iris"
+        "hop"
       ]
     },
-    "note": "Only a list saved by another version can be this long.",
-    "bug": "It should go down to eight at once."
+    "note": "Only a list saved by another version can be this long."
   },
   {
     "name": "capitals make it another search",
@@ -296,7 +294,7 @@
     }
   },
   {
-    "name": "every pause while typing saves the unfinished word",
+    "name": "a word is saved once, however often someone pauses while typing it",
     "given": {
       "saved": [
         "elm"
@@ -325,11 +323,306 @@
     "then": {
       "saved": [
         "minecraft",
-        "minec",
-        "min",
         "elm"
       ]
+    }
+  },
+  {
+    "name": "deleting back to the first letter starts another search",
+    "given": {
+      "saved": []
     },
-    "bug": "Unfinished words use up the eight places. Only a finished search should be saved."
+    "when": [
+      {
+        "types": "minecraft"
+      },
+      {
+        "after": 0.3
+      },
+      {
+        "types": "m"
+      },
+      {
+        "after": 0.3
+      },
+      {
+        "types": "mario"
+      },
+      {
+        "after": 0.3
+      }
+    ],
+    "then": {
+      "saved": [
+        "mario",
+        "minecraft"
+      ]
+    }
+  },
+  {
+    "name": "changing the end of a search keeps the one before",
+    "given": {
+      "saved": []
+    },
+    "when": [
+      {
+        "types": "oak tree"
+      },
+      {
+        "after": 0.3
+      },
+      {
+        "types": "oak leaf"
+      },
+      {
+        "after": 0.3
+      }
+    ],
+    "then": {
+      "saved": [
+        "oak leaf",
+        "oak tree"
+      ]
+    }
+  },
+  {
+    "name": "pausing while deleting a word keeps the word",
+    "given": {
+      "saved": []
+    },
+    "when": [
+      {
+        "types": "minecraft"
+      },
+      {
+        "after": 0.3
+      },
+      {
+        "types": "mine"
+      },
+      {
+        "after": 0.3
+      },
+      {
+        "types": ""
+      }
+    ],
+    "then": {
+      "saved": [
+        "minecraft"
+      ]
+    }
+  },
+  {
+    "name": "Enter on a word that was cut short saves only that",
+    "given": {
+      "saved": []
+    },
+    "when": [
+      {
+        "types": "ninjaa"
+      },
+      {
+        "after": 0.3
+      },
+      {
+        "types": "ninja"
+      },
+      {
+        "presses": "Enter"
+      }
+    ],
+    "then": {
+      "saved": [
+        "ninja"
+      ]
+    }
+  },
+  {
+    "name": "typing on after Enter keeps the search before it",
+    "given": {
+      "saved": []
+    },
+    "when": [
+      {
+        "types": "oak"
+      },
+      {
+        "presses": "Enter"
+      },
+      {
+        "types": "oak tree"
+      },
+      {
+        "after": 0.3
+      }
+    ],
+    "then": {
+      "saved": [
+        "oak tree",
+        "oak"
+      ]
+    }
+  },
+  {
+    "name": "Enter on words saved by a pause keeps them when typing goes on",
+    "given": {
+      "saved": []
+    },
+    "when": [
+      {
+        "types": "oak"
+      },
+      {
+        "after": 0.3
+      },
+      {
+        "presses": "Enter"
+      },
+      {
+        "types": "oak tree"
+      },
+      {
+        "after": 0.3
+      }
+    ],
+    "then": {
+      "saved": [
+        "oak tree",
+        "oak"
+      ]
+    }
+  },
+  {
+    "name": "clearing the words starts another search",
+    "given": {
+      "saved": []
+    },
+    "when": [
+      {
+        "types": "oak"
+      },
+      {
+        "after": 0.3
+      },
+      {
+        "types": ""
+      },
+      {
+        "types": "elm"
+      },
+      {
+        "after": 0.3
+      }
+    ],
+    "then": {
+      "saved": [
+        "elm",
+        "oak"
+      ]
+    }
+  },
+  {
+    "name": "typing over the words starts another search",
+    "given": {
+      "saved": []
+    },
+    "when": [
+      {
+        "types": "oak"
+      },
+      {
+        "after": 0.3
+      },
+      {
+        "types": "elm"
+      },
+      {
+        "after": 0.3
+      }
+    ],
+    "then": {
+      "saved": [
+        "elm",
+        "oak"
+      ]
+    }
+  },
+  {
+    "name": "Enter on other words keeps the search before it",
+    "given": {
+      "saved": []
+    },
+    "when": [
+      {
+        "types": "minecraft"
+      },
+      {
+        "after": 0.3
+      },
+      {
+        "types": "mario"
+      },
+      {
+        "presses": "Enter"
+      }
+    ],
+    "then": {
+      "saved": [
+        "mario",
+        "minecraft"
+      ]
+    }
+  },
+  {
+    "name": "typing past an earlier search keeps that search",
+    "given": {
+      "saved": [
+        "elm",
+        "oak"
+      ]
+    },
+    "when": [
+      {
+        "types": "oak"
+      },
+      {
+        "after": 0.3
+      },
+      {
+        "types": "oak tree"
+      },
+      {
+        "after": 0.3
+      }
+    ],
+    "then": {
+      "saved": [
+        "oak tree",
+        "oak",
+        "elm"
+      ]
+    }
+  },
+  {
+    "name": "spaces around the words are not saved",
+    "given": {
+      "saved": [
+        "oak"
+      ]
+    },
+    "when": [
+      {
+        "types": " oak "
+      },
+      {
+        "presses": "Enter"
+      }
+    ],
+    "then": {
+      "saved": [
+        "oak"
+      ]
+    }
   }
 ]

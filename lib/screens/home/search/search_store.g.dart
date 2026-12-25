@@ -125,24 +125,36 @@ mixin _$SearchStore on SearchStoreBase, Store {
   );
 
   @override
-  void onSearchTextChanged(String query) {
+  void onSearchTextChanged(String text) {
     final _$actionInfo = _$SearchStoreBaseActionController.startAction(
       name: 'SearchStoreBase.onSearchTextChanged',
     );
     try {
-      return super.onSearchTextChanged(query);
+      return super.onSearchTextChanged(text);
     } finally {
       _$SearchStoreBaseActionController.endAction(_$actionInfo);
     }
   }
 
   @override
-  void handleQuery(String query) {
+  void handleQuery(String text) {
     final _$actionInfo = _$SearchStoreBaseActionController.startAction(
       name: 'SearchStoreBase.handleQuery',
     );
     try {
-      return super.handleQuery(query);
+      return super.handleQuery(text);
+    } finally {
+      _$SearchStoreBaseActionController.endAction(_$actionInfo);
+    }
+  }
+
+  @override
+  void finishSearch() {
+    final _$actionInfo = _$SearchStoreBaseActionController.startAction(
+      name: 'SearchStoreBase.finishSearch',
+    );
+    try {
+      return super.finishSearch();
     } finally {
       _$SearchStoreBaseActionController.endAction(_$actionInfo);
     }

@@ -5,15 +5,26 @@ import 'package:frosty/widgets/frosty_cached_network_image.dart';
 import 'package:frosty/widgets/skeleton_loader.dart';
 import 'package:material_ui/material_ui.dart';
 
+final _boxArtSize = RegExp(r'-(\{width\}x\{height\}|\d+x\d+)(?=\.\w+$)');
+
+/// Asks for a category's picture in this size. An address that doesn't end in a
+/// size has only one picture, and stays as it is.
+String boxArtInSize(String url, {required int width, required int height}) =>
+    url.replaceFirst(_boxArtSize, '-${width}x$height');
+
 /// A tappable card widget that displays a category's box art and name under.
 class CategoryCard extends StatelessWidget {
   final CategoryTwitch category;
   final bool isTappable;
 
+  /// Called when a tap opens the category.
+  final VoidCallback? onOpen;
+
   const CategoryCard({
     super.key,
     required this.category,
     this.isTappable = true,
+    this.onOpen,
   });
 
   @override
@@ -26,13 +37,19 @@ class CategoryCard extends StatelessWidget {
 
     return InkWell(
       onTap: isTappable
-          ? () => Navigator.push(
-              context,
-              MaterialPageRoute(
-                settings: const RouteSettings(name: CategoryStreams.routeName),
-                builder: (context) => CategoryStreams(categoryId: category.id),
-              ),
-            )
+          ? () {
+              onOpen?.call();
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  settings: const RouteSettings(
+                    name: CategoryStreams.routeName,
+                  ),
+                  builder: (context) =>
+                      CategoryStreams(categoryId: category.id),
+                ),
+              );
+            }
           : null,
       child: Padding(
         padding: EdgeInsets.only(
@@ -51,14 +68,13 @@ class CategoryCard extends StatelessWidget {
                 child: AspectRatio(
                   aspectRatio: 3 / 4,
                   child: FrostyCachedNetworkImage(
-                    imageUrl: category.boxArtUrl.replaceRange(
-                      category.boxArtUrl.lastIndexOf('-') + 1,
-                      null,
-                      '${artWidth}x$artHeight.jpg',
+                    imageUrl: boxArtInSize(
+                      category.boxArtUrl,
+                      width: artWidth,
+                      height: artHeight,
                     ),
-                    placeholder: (context, url) => const SkeletonLoader(
-                      borderRadius: kCardBorderRadius,
-                    ),
+                    placeholder: (context, url) =>
+                        const SkeletonLoader(borderRadius: kCardBorderRadius),
                   ),
                 ),
               ),

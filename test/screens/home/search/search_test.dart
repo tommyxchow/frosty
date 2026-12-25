@@ -161,6 +161,46 @@ void main() {
     });
   });
 
+  group('opening what was found saves the words as they are', () {
+    for (final opened in ['Rowan', 'Rowing', 'Go to channel "row"']) {
+      testWidgets(opened, (tester) async {
+        await withApp(tester, (app) async {
+          app.twitchAnswers([
+            {
+              'asked': '/users?login=row',
+              'gives': {'user': 'Row'},
+            },
+            {
+              'asked': '/channels?broadcaster_id=row',
+              'gives': {'channel': 'Row'},
+            },
+          ]);
+          await _search(tester, app, 'rowa', {});
+          await _type(tester, app, 'row', {
+            'channels': ['Rowan'],
+            'categories': ['Rowing'],
+          });
+          expect(await _saved(), ['rowa'], reason: 'they may type on');
+
+          await tester.tapAndWait(find.text(opened));
+          expect(await _saved(), ['row']);
+        });
+      });
+    }
+
+    testWidgets('and typing on keeps them', (tester) async {
+      await withApp(tester, (app) async {
+        await _search(tester, app, 'row', {
+          'categories': ['Rowing'],
+        });
+        await tester.tapAndWait(find.text('Rowing'));
+        await tester.tapAndWait(find.byTooltip('Back'));
+        await _type(tester, app, 'row boat', {});
+        expect(await _saved(), ['row boat', 'row']);
+      });
+    });
+  });
+
   group('going straight to a channel that search misses', () {
     testWidgets('opens it by its exact name', (tester) async {
       await withApp(tester, (app) async {
@@ -181,6 +221,71 @@ void main() {
           login: 'hazel',
           name: 'Hazel',
         ));
+      });
+    });
+
+    testWidgets('opens it once, however often it is tapped, and shows that it '
+        'is on its way', (tester) async {
+      await withApp(tester, (app) async {
+        app.twitchAnswers([
+          {
+            'asked': '/users?login=hazel',
+            'gives': {'user': 'Hazel'},
+            'takes': 3,
+          },
+          {
+            'asked': '/channels?broadcaster_id=hazel',
+            'gives': {'channel': 'Hazel'},
+          },
+        ]);
+        await _search(tester, app, 'hazel', {});
+        final row = find.text('Go to channel "hazel"');
+        final spinner = find.byType(CircularProgressIndicator);
+        await tester.tap(row);
+        await tester.after(1);
+        expect(spinner, findsOneWidget);
+        await tester.tap(row);
+        await tester.after(1);
+        expect(
+          app.http.requestsTo('https://api.twitch.tv/helix/users'),
+          hasLength(1),
+        );
+        await tester.after(1);
+        await tester.slideIn();
+        expect(tester.openChannel?.login, 'hazel');
+
+        tester.state<NavigatorState>(find.byType(Navigator)).pop();
+        await tester.slideIn();
+        await tester.slideIn();
+        expect(row, findsOneWidget);
+        expect(spinner, findsNothing);
+      });
+    });
+
+    testWidgets('opens the last one that was tapped', (tester) async {
+      await withApp(tester, (app) async {
+        app.twitchAnswers([
+          for (final (name, takes) in [('hazel', 3), ('birch', 1)]) ...[
+            {
+              'asked': '/users?login=$name',
+              'gives': {'user': name},
+              'takes': takes,
+            },
+            {
+              'asked': '/channels?broadcaster_id=$name',
+              'gives': {'channel': name},
+            },
+          ],
+        ]);
+        await _search(tester, app, 'hazel', {});
+        await tester.tap(find.text('Go to channel "hazel"'));
+        await tester.enterText(find.byType(TextField), 'birch');
+        await tester.settle();
+        await tester.tap(find.text('Go to channel "birch"'));
+        await tester.after(1);
+        await tester.slideIn();
+        await tester.after(3);
+        expect(tester.openChannel?.login, 'birch');
       });
     });
 
@@ -364,6 +469,17 @@ Future<void> _search(
   String words,
   Json gives,
 ) async {
+  await _openSearch(tester, app);
+  await _type(tester, app, words, gives);
+}
+
+/// Types [words] in place of what is there, where Twitch finds [gives].
+Future<void> _type(
+  WidgetTester tester,
+  TestApp app,
+  String words,
+  Json gives,
+) async {
   app.twitchAnswers([
     {
       'asked': '/search/channels?first=8&query=$words',
@@ -374,7 +490,6 @@ Future<void> _search(
       'gives': {'categories': gives['categories']},
     },
   ]);
-  await _openSearch(tester, app);
   await tester.enterText(find.byType(TextField), words);
   await tester.after(0.3);
 }

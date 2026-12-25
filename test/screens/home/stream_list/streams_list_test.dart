@@ -19,32 +19,18 @@ void main() {
     final list = c.given['list'] as String;
     await withApp(tester, (app) async {
       if (list == 'followed') await app.signIn();
-      app.twitchAnswers([
-        for (final asked in [
-          '/streams',
-          _followed,
-          '/streams?game_id=gardening',
-        ])
-          {
-            'asked': asked,
-            'gives': {
-              'streams': ['Rowan'],
-            },
-          },
-        for (final asked in ['/games/top', '/games?id=gardening'])
-          {
-            'asked': asked,
-            'gives': {
-              'categories': ['Gardening'],
-            },
-          },
-      ]);
+      _answerLists(app);
 
       var now = DateTime.parse(recordTime);
-      await _show(app, list, now: () => now);
+      final tab = ValueNotifier(0);
+      app.onClose(tab.dispose);
+      await _show(app, list, now: () => now, tab: tab);
       await tester.settle();
 
       for (final step in c.when.cast<Json>()) {
+        if (step['server'] case final String server) {
+          _answerLists(app, down: server == 'down');
+        }
         final time = step['after'] as num;
         now = now.add(seconds(time));
         await tester.after(time);
@@ -54,11 +40,11 @@ void main() {
           case 'leave the app':
             _setAppState(tester, AppLifecycleState.paused);
           case 'leave the app and come back':
-            _setAppState(tester, AppLifecycleState.paused);
-            _setAppState(tester, AppLifecycleState.resumed);
+            _leaveAndComeBack(tester);
           case 'open another tab and come back':
-            // A tab redraws the lists, and that is all a list notices of it.
-            await _show(app, list, now: () => now);
+            tab.value = 1;
+            await tester.settle();
+            tab.value = 0;
           case 'pull down':
             await tester.pullDown();
           case 'turn the phone':
@@ -74,6 +60,231 @@ void main() {
       _setAppState(tester, AppLifecycleState.resumed);
     });
   });
+
+  for (final list in ['top', 'categories']) {
+    group('an old $list list', () {
+      var now = DateTime.parse(recordTime);
+
+      Future<void> open(WidgetTester tester, TestApp app) async {
+        _answerLists(app, rows: 30);
+        await _show(app, list, now: () => now);
+        await tester.settle();
+      }
+
+      testWidgets('keeps its place when someone is far down, and reloads once '
+          'they are back at the top', (tester) async {
+        await withApp(tester, (app) async {
+          await open(tester, app);
+          await tester.scrollUntilVisible(find.text('Name20'), 200);
+          now = now.add(const Duration(minutes: 5));
+          tester.view.physicalSize = const Size(390, 700);
+          await tester.settle();
+          _leaveAndComeBack(tester);
+          await tester.settle();
+          expect(app.asked, hasLength(1));
+
+          await tester.scrollUntilVisible(find.text('Name01'), -200);
+          await tester.settle();
+          expect(app.asked, hasLength(2));
+        });
+      });
+
+      testWidgets('that never loaded loads at the next look', (tester) async {
+        await withApp(tester, (app) async {
+          _answerLists(app, down: true);
+          await _show(app, list, now: () => now);
+          await tester.settle();
+          expect(tester.shownText, [_down]);
+
+          _answerLists(app);
+          _leaveAndComeBack(tester);
+          await tester.settle();
+          expect(find.text('Name01'), findsOneWidget);
+          expect(app.asked, hasLength(2));
+        });
+      });
+
+      testWidgets('says so once when it fails to reload', (tester) async {
+        await withApp(tester, (app) async {
+          await open(tester, app);
+
+          Future<void> comeBack({
+            required bool down,
+            required bool says,
+          }) async {
+            _answerLists(app, rows: 30, down: down);
+            _leaveAndComeBack(tester);
+            await tester.settle();
+            await tester.slideIn();
+            expect(find.text(_down), says ? findsOneWidget : findsNothing);
+            expect(find.text('Name01'), findsOneWidget);
+            // The message goes away by itself.
+            await tester.after(5);
+            await tester.slideIn();
+            expect(find.text(_down), findsNothing);
+          }
+
+          now = now.add(const Duration(minutes: 5));
+          await comeBack(down: true, says: true);
+          await comeBack(down: true, says: false);
+          await comeBack(down: false, says: false);
+          now = now.add(const Duration(minutes: 5));
+          await comeBack(down: true, says: true);
+          expect(app.asked, hasLength(5));
+        });
+      });
+
+      testWidgets('says nothing over another page when it fails to reload', (
+        tester,
+      ) async {
+        await withApp(tester, (app) async {
+          await open(tester, app);
+          now = now.add(const Duration(minutes: 5));
+          _answerLists(app, down: true, takes: 10);
+          _leaveAndComeBack(tester);
+          await tester.settle();
+          tester
+              .state<NavigatorState>(find.byType(Navigator))
+              .push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const Scaffold(body: Text('a channel')),
+                ),
+              );
+          await tester.slideIn();
+          await tester.after(10);
+          await tester.slideIn();
+          expect(app.asked, hasLength(2));
+          expect(find.text(_down), findsNothing);
+        });
+      });
+
+      testWidgets('without rows says once that it failed to reload', (
+        tester,
+      ) async {
+        await withApp(tester, (app) async {
+          _answerLists(app, rows: 0);
+          await _show(app, list, now: () => now);
+          await tester.settle();
+          now = now.add(const Duration(minutes: 5));
+          _answerLists(app, down: true);
+          _leaveAndComeBack(tester);
+          await tester.settle();
+          await tester.slideIn();
+          expect(app.asked, hasLength(2));
+          expect(find.text(_down), findsOneWidget);
+          expect(find.byType(SnackBar), findsNothing);
+        });
+      });
+
+      testWidgets('is still old after its next page loaded', (tester) async {
+        await withApp(tester, (app) async {
+          _answerLists(app, rows: 30, next: 'page-2');
+          final path = list == 'top' ? '/streams' : '/games/top';
+          app.twitchAnswers([
+            {
+              'asked': '$path?after=page-2',
+              'gives': {
+                list == 'top' ? 'streams' : 'categories': ['Last'],
+              },
+            },
+          ]);
+          await _show(app, list, now: () => now);
+          await tester.settle();
+          now = now.add(const Duration(minutes: 5));
+          await tester.scrollUntilVisible(find.text('Last'), 200);
+          expect(app.asked, [path, '$path?after=page-2']);
+
+          await tester.scrollUntilVisible(find.text('Name01'), -200);
+          _leaveAndComeBack(tester);
+          await tester.settle();
+          expect(app.asked, [path, '$path?after=page-2', path]);
+        });
+      });
+
+      testWidgets('asks once when it failed and the screen changes size', (
+        tester,
+      ) async {
+        await withApp(tester, (app) async {
+          _answerLists(app, down: true);
+          await _show(app, list, now: () => now);
+          await tester.settle();
+          for (final height in [800.0, 700.0, 600.0]) {
+            // The keyboard does this while it slides.
+            tester.view.physicalSize = Size(390, height);
+            await tester.settle();
+          }
+          expect(app.asked, hasLength(1));
+        });
+      });
+
+      testWidgets('is still old after two reloads at once failed', (
+        tester,
+      ) async {
+        await withApp(tester, (app) async {
+          await open(tester, app);
+          now = now.add(const Duration(minutes: 5));
+          _answerLists(app, down: true, takes: 10);
+          _leaveAndComeBack(tester);
+          await tester.settle();
+          _leaveAndComeBack(tester);
+          await tester.settle();
+          expect(app.asked, hasLength(2), reason: 'it is reloading already');
+
+          await tester.pullDown();
+          await tester.after(10);
+          await tester.slideIn();
+          expect(app.asked, hasLength(3));
+
+          _leaveAndComeBack(tester);
+          await tester.settle();
+          expect(app.asked, hasLength(4));
+          await tester.after(10);
+          await tester.slideIn();
+        });
+      });
+
+      testWidgets('waits while another page is over it', (tester) async {
+        await withApp(tester, (app) async {
+          await open(tester, app);
+          final navigator = tester.state<NavigatorState>(
+            find.byType(Navigator),
+          );
+          navigator.push(
+            MaterialPageRoute<void>(builder: (_) => const Text('a channel')),
+          );
+          await tester.slideIn();
+          now = now.add(const Duration(minutes: 5));
+          tester.view.physicalSize = phoneLandscape;
+          await tester.settle();
+          expect(app.asked, hasLength(1));
+
+          navigator.pop();
+          await tester.slideIn();
+          expect(app.asked, hasLength(2));
+        });
+      });
+
+      testWidgets('waits while another tab is open', (tester) async {
+        await withApp(tester, (app) async {
+          await open(tester, app);
+          final tab = ValueNotifier(1);
+          app.onClose(tab.dispose);
+          await _show(app, list, now: () => now, tab: tab);
+          await tester.settle();
+          final before = app.asked.length;
+
+          now = now.add(const Duration(minutes: 5));
+          tester.view.physicalSize = phoneLandscape;
+          await tester.settle();
+          expect(app.asked, hasLength(before));
+
+          tab.value = 0;
+          await tester.settle();
+          expect(app.asked, hasLength(before + 1));
+        });
+      });
+    });
+  }
 
   group('while the first page loads', () {
     testWidgets('gray rows stand in for the streams', (tester) async {
@@ -166,30 +377,58 @@ void main() {
       await shows(tester, 'top', nobody, ['No top streams']);
     });
 
-    // Bug: the offline section is missing, so when nobody is live there is no
-    // way to reach the channels someone follows. It should still be there.
-    testWidgets('the followed list says so, without the offline section', (
+    testWidgets('the followed list says so, above the offline section', (
       tester,
     ) async {
-      await shows(tester, 'followed', nobody, ['No followed streams']);
+      await shows(tester, 'followed', nobody, [
+        'No followed streams',
+        'OFFLINE',
+      ]);
     });
 
-    // Bug: it speaks of top streams. It should say that nobody is live in the
-    // category.
-    testWidgets('a category says there are no top streams', (tester) async {
-      await shows(tester, 'category', nobody, ['No top streams']);
+    testWidgets('offline channels can still be opened', (tester) async {
+      await withApp(tester, (app) async {
+        await app.signIn();
+        app.twitchAnswers([
+          {'asked': _followed, ...nobody},
+          {
+            'asked': _offline,
+            'gives': {
+              'followed': ['Hazel'],
+            },
+            'takes': 3,
+          },
+        ]);
+        await _show(app, 'followed');
+        await tester.settle();
+        await tester.tapAndWait(find.text('OFFLINE'));
+        expect(tester.shownText, ['No followed streams', 'OFFLINE']);
+        await tester.after(2);
+        expect(find.text('Hazel'), findsOneWidget);
+      });
     });
 
-    // Bug: someone without a connection is told that nobody is live. It should
-    // say what went wrong, like "No internet connection."
-    testWidgets('a failure looks like an empty list', (tester) async {
-      await shows(tester, 'top', {'offline': true}, ['No top streams']);
-      await shows(tester, 'followed', {'status': 500}, ['No followed streams']);
+    testWidgets('a category says so', (tester) async {
+      await shows(tester, 'category', nobody, ['No live streams']);
     });
 
-    // Bug: a live pin is hidden because the followed list is empty, as after
-    // unfollowing a pinned channel. It should be under Pinned.
-    testWidgets('a pinned channel that is live is not shown', (tester) async {
+    testWidgets('a failure says what went wrong', (tester) async {
+      await shows(
+        tester,
+        'top',
+        {'offline': true},
+        ['No internet connection. Please check your network.'],
+      );
+      await shows(
+        tester,
+        'followed',
+        {'status': 500},
+        ['Server error. Please try again later', 'OFFLINE'],
+      );
+    });
+
+    // As after unfollowing a pinned channel.
+    testWidgets('a pinned channel that is live is still shown', (tester) async {
       await withApp(
         tester,
         settings: {
@@ -208,7 +447,12 @@ void main() {
           ]);
           await _show(app, 'followed');
           await tester.settle();
-          expect(tester.shownText, ['No followed streams']);
+          expect(tester.shownText.where(_isNameOrHeader), [
+            'PINNED',
+            'Maple',
+            'ALL',
+            'OFFLINE',
+          ]);
         },
       );
     });
@@ -234,11 +478,7 @@ void main() {
       });
     });
 
-    // Bug: the streams from before are still good, but the message takes
-    // their place. They should stay, with the message at the bottom.
-    testWidgets('a failure replaces the streams and is said twice', (
-      tester,
-    ) async {
+    testWidgets('a failure keeps the streams and is said once', (tester) async {
       await withApp(tester, (app) async {
         await _showTop(tester, app, ['Rowan']);
         app.twitchAnswers([
@@ -246,9 +486,13 @@ void main() {
         ]);
         await tester.pullDown();
         expect(tester.shownText, [
-          'Server error. Please try again later',
+          'Rowan',
+          'Planting a tree',
+          'Gardening',
+          '1,234 viewers',
           'Server error. Please try again later',
         ]);
+        expect(find.byType(SnackBar), findsOneWidget);
       });
     });
 
@@ -305,27 +549,40 @@ void main() {
       });
     });
 
-    // Bug: the streams above are still good, but the message takes their
-    // place. They should stay, with a way to try again at the end.
-    testWidgets('a next page that fails hides the streams already there', (
-      tester,
-    ) async {
+    testWidgets('a next page that fails keeps the streams and says so below '
+        'them, and scrolling again tries again', (tester) async {
+      const message = 'No internet connection. Please check your network.';
       await withApp(tester, (app) async {
         app.twitchAnswers([
           {'asked': '/streams?after=page-2', 'offline': true},
         ]);
         await _showTop(tester, app, _names(5), next: 'page-2');
-        expect(tester.shownText, [
-          'No internet connection. Please check your network.',
+        expect(tester.shownText.where(_isNameOrHeader), _names(5));
+        expect(tester.shownText.last, message);
+        await tester.after(60);
+        expect(app.asked, hasLength(2), reason: 'it waits for a scroll');
+
+        app.twitchAnswers([
+          {
+            'asked': '/streams?after=page-2',
+            'gives': {
+              'streams': ['Last'],
+            },
+            'takes': 1,
+          },
         ]);
+        await tester.drag(find.text('Name05'), const Offset(0, -100));
+        await tester.settle();
+        expect(app.asked, hasLength(3));
+        await tester.after(1);
+        expect(find.text('Last'), findsOneWidget);
+        expect(find.text(message), findsNothing);
+        await tester.slideIn();
       });
     });
 
-    // Bug: only a row asks for the next page, and a page of nothing but
-    // blocked people has no rows. It should go on to the next page.
-    testWidgets('a first page of only blocked people ends the list', (
-      tester,
-    ) async {
+    testWidgets('a first page of only blocked people keeps the gray rows until '
+        'the next page is there', (tester) async {
       await withApp(tester, (app) async {
         await app.signIn(blocked: [blockedJson('Rowan')]);
         app.twitchAnswers([
@@ -334,11 +591,13 @@ void main() {
             'gives': {
               'streams': ['Maple'],
             },
+            'takes': 1,
           },
         ]);
         await _showTop(tester, app, ['Rowan'], next: 'page-2');
-        expect(tester.shownText, ['No top streams']);
-        expect(app.asked, ['/streams']);
+        expect(tester.showsLoadingRows, isTrue);
+        await tester.after(1);
+        expect(tester.shownText.where(_isNameOrHeader), ['Maple']);
       });
     });
   });
@@ -350,13 +609,14 @@ void main() {
       required List<Object> live,
       List<Object> pinned = const [],
       List<Object> offline = const [],
+      String? nextLive,
       String? nextOffline,
     }) async {
       await app.signIn();
       app.twitchAnswers([
         {
           'asked': _followed,
-          'gives': {'streams': live},
+          'gives': {'streams': live, 'next': nextLive},
         },
         {
           'asked': '/streams?user_id=maple&first=100',
@@ -433,11 +693,8 @@ void main() {
       });
     }
 
-    // Bug: it leaves the list at once, but is under Pinned only when the answer
-    // is there. It should stay where it was until then.
-    testWidgets('a channel is gone while its pin is on the way', (
-      tester,
-    ) async {
+    testWidgets('a channel moves to the pinned ones without waiting for an '
+        'answer', (tester) async {
       await withApp(tester, (app) async {
         await show(tester, app, live: ['Rowan', 'Maple']);
         app.twitchAnswers([
@@ -450,10 +707,16 @@ void main() {
           },
         ]);
         app.settings.pinnedChannelIds = ['maple'];
-        await tester.after(2);
-        expect(find.text('Maple'), findsNothing);
-        await tester.after(1);
-        expect(find.text('Maple'), findsOneWidget);
+        for (final wait in [2, 1]) {
+          await tester.after(wait);
+          expect(tester.shownText.where(_isNameOrHeader), [
+            'PINNED',
+            'Maple',
+            'ALL',
+            'Rowan',
+            'OFFLINE',
+          ]);
+        }
       });
     });
 
@@ -475,6 +738,25 @@ void main() {
         await tester.tapAndWait(find.text('OFFLINE'));
         expect(find.text('Hazel'), findsNothing);
       });
+    });
+
+    testWidgets('a pinned channel can be unpinned while it is offline', (
+      tester,
+    ) async {
+      await withApp(
+        tester,
+        settings: {
+          'pinnedChannelIds': ['maple'],
+        },
+        (app) async {
+          await show(tester, app, live: ['Rowan'], offline: ['Maple']);
+          await tester.tapAndWait(find.text('OFFLINE'));
+          await tester.holdAndWait(find.text('Maple'));
+          await tester.tapAndWait(find.text('Unpin Maple'));
+          expect(app.settings.pinnedChannelIds, isEmpty);
+          expect(find.text('Maple'), findsOneWidget);
+        },
+      );
     });
 
     testWidgets('more offline channels load near the end of the section', (
@@ -512,10 +794,43 @@ void main() {
       });
     });
 
-    // Bug: only a row asks for the next page, and a page of nothing but live
-    // channels has no rows. It should go on to the next page.
-    testWidgets('a first page of only live channels leaves the offline '
-        'section empty', (tester) async {
+    testWidgets('a first page of only pinned channels goes on to the next', (
+      tester,
+    ) async {
+      await withApp(
+        tester,
+        settings: {
+          'pinnedChannelIds': ['maple'],
+        },
+        (app) async {
+          app.twitchAnswers([
+            {
+              'asked': '$_followed&after=page-2',
+              'gives': {
+                'streams': ['Rowan'],
+              },
+            },
+          ]);
+          await show(
+            tester,
+            app,
+            live: ['Maple'],
+            nextLive: 'page-2',
+            pinned: ['Maple'],
+          );
+          expect(tester.shownText.where(_isNameOrHeader), [
+            'PINNED',
+            'Maple',
+            'ALL',
+            'Rowan',
+            'OFFLINE',
+          ]);
+        },
+      );
+    });
+
+    testWidgets('a first page of only live channels goes on to the next page '
+        'of offline ones', (tester) async {
       await withApp(tester, (app) async {
         await show(
           tester,
@@ -524,15 +839,21 @@ void main() {
           offline: ['Rowan'],
           nextOffline: 'page-2',
         );
+        app.twitchAnswers([
+          {
+            'asked': '$_offline&after=page-2',
+            'gives': {
+              'followed': ['Hazel'],
+            },
+          },
+        ]);
         await tester.tapAndWait(find.text('OFFLINE'));
-        expect(app.asked.last, _offline);
-        expect(tester.shownText.last, 'OFFLINE');
+        expect(app.asked.last, '$_offline&after=page-2');
+        expect(find.text('Hazel'), findsOneWidget);
       });
     });
 
-    // Bug: the streams are still good, but the message takes their place. It
-    // should be in the offline section.
-    testWidgets('offline channels that fail to load hide the live ones', (
+    testWidgets('offline channels that fail to load say so in their section', (
       tester,
     ) async {
       await withApp(tester, (app) async {
@@ -541,30 +862,84 @@ void main() {
           {'asked': _offline, 'status': 500},
         ]);
         await tester.tapAndWait(find.text('OFFLINE'));
-        expect(tester.shownText, ['Server error. Please try again later']);
+        expect(tester.shownText, [
+          'Rowan',
+          'Planting a tree',
+          'Gardening',
+          '1,234 viewers',
+          'OFFLINE',
+          'Server error. Please try again later',
+        ]);
+
+        // Scrolling on an empty section asks once more, not for good.
+        await tester.after(60);
+        expect(app.asked.where((it) => it.startsWith(_offline)), hasLength(1));
+        app.twitchAnswers([
+          {
+            'asked': _offline,
+            'gives': {
+              'followed': ['Hazel'],
+            },
+          },
+        ]);
+        await tester.drag(find.text('OFFLINE'), const Offset(0, -100));
+        await tester.settle();
+        expect(find.text('Hazel'), findsOneWidget);
       });
     });
 
-    // Bug: a list that is gone keeps listening. Only the one on screen should
-    // ask.
-    testWidgets(
-      'pinning asks once more for every list that was closed before',
-      (tester) async {
-        await withApp(tester, (app) async {
-          await show(tester, app, live: ['Maple'], pinned: ['Maple']);
-          await tester.pumpWidget(const SizedBox());
+    testWidgets('pinned channels that fail to load say so in their section', (
+      tester,
+    ) async {
+      await withApp(
+        tester,
+        settings: {
+          'pinnedChannelIds': ['maple'],
+        },
+        (app) async {
+          await app.signIn();
+          app.twitchAnswers([
+            {
+              'asked': _followed,
+              'gives': {
+                'streams': ['Rowan'],
+              },
+            },
+            {'asked': '/streams?user_id=maple&first=100', 'status': 500},
+          ]);
           await _show(app, 'followed');
           await tester.settle();
+          expect(tester.shownText, [
+            'PINNED',
+            'Server error. Please try again later',
+            'ALL',
+            'Rowan',
+            'Planting a tree',
+            'Gardening',
+            '1,234 viewers',
+            'OFFLINE',
+          ]);
+        },
+      );
+    });
 
-          await tester.holdAndWait(_card('Maple'));
-          await tester.tapAndWait(find.text('Pin Maple'));
-          expect(
-            app.asked.where((it) => it.startsWith('/streams?user_id=')),
-            hasLength(2),
-          );
-        });
-      },
-    );
+    testWidgets('pinning asks once, however many lists were closed before', (
+      tester,
+    ) async {
+      await withApp(tester, (app) async {
+        await show(tester, app, live: ['Maple'], pinned: ['Maple']);
+        await tester.pumpWidget(const SizedBox());
+        await _show(app, 'followed');
+        await tester.settle();
+
+        await tester.holdAndWait(_card('Maple'));
+        await tester.tapAndWait(find.text('Pin Maple'));
+        expect(
+          app.asked.where((it) => it.startsWith('/streams?user_id=')),
+          hasLength(1),
+        );
+      });
+    });
   });
 
   testWidgets('a new card size shows at once, without asking again', (
@@ -621,26 +996,71 @@ Finder _card(String name) => find.descendant(
 void _setAppState(WidgetTester tester, AppLifecycleState state) =>
     tester.binding.handleAppLifecycleStateChanged(state);
 
+void _leaveAndComeBack(WidgetTester tester) {
+  _setAppState(tester, AppLifecycleState.paused);
+  _setAppState(tester, AppLifecycleState.resumed);
+}
+
 Future<void> _show(
   TestApp app,
   String list, {
   DateTime Function() now = DateTime.now,
+  ValueNotifier<int>? tab,
 }) async {
   final scroll = ScrollController();
   app.onClose(scroll.dispose);
+  final screen = list == 'categories'
+      ? Categories(scrollController: scroll, now: now)
+      : StreamsList(
+          listType: ListType.values.byName(list),
+          categoryId: list == 'category' ? 'gardening' : null,
+          scrollController: scroll,
+          now: now,
+        );
   await app.show(
     Scaffold(
-      body: list == 'categories'
-          ? Categories(scrollController: scroll, now: now)
-          : StreamsList(
-              listType: ListType.values.byName(list),
-              categoryId: list == 'category' ? 'gardening' : null,
-              scrollController: scroll,
-              now: now,
+      body: tab == null
+          ? screen
+          : ValueListenableBuilder(
+              valueListenable: tab,
+              builder: (_, index, _) => IndexedStack(
+                index: index,
+                children: [screen, const Text('another tab')],
+              ),
             ),
     ),
   );
 }
+
+const _down = 'Server error. Please try again later';
+
+/// Answers every list with [rows] rows, or fails when Twitch is [down].
+void _answerLists(
+  TestApp app, {
+  int rows = 1,
+  bool down = false,
+  num takes = 0,
+  String? next,
+}) => app.twitchAnswers([
+  for (final asked in ['/streams', _followed, '/streams?game_id=gardening'])
+    {
+      'asked': asked,
+      'takes': takes,
+      if (down)
+        'status': 500
+      else
+        'gives': {'streams': _names(rows), 'next': next},
+    },
+  for (final asked in ['/games/top', '/games?id=gardening'])
+    {
+      'asked': asked,
+      'takes': takes,
+      if (down)
+        'status': 500
+      else
+        'gives': {'categories': _names(rows), 'next': next},
+    },
+]);
 
 Future<void> _showTop(
   WidgetTester tester,

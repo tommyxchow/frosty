@@ -77,31 +77,36 @@ mixin _$CategoriesStore on CategoriesStoreBase, Store {
     });
   }
 
+  late final _$_nextPageFailedAtom = Atom(
+    name: 'CategoriesStoreBase._nextPageFailed',
+    context: context,
+  );
+
+  bool get nextPageFailed {
+    _$_nextPageFailedAtom.reportRead();
+    return super._nextPageFailed;
+  }
+
+  @override
+  bool get _nextPageFailed => nextPageFailed;
+
+  @override
+  set _nextPageFailed(bool value) {
+    _$_nextPageFailedAtom.reportWrite(value, super._nextPageFailed, () {
+      super._nextPageFailed = value;
+    });
+  }
+
   late final _$getCategoriesAsyncAction = AsyncAction(
     'CategoriesStoreBase.getCategories',
     context: context,
   );
 
   @override
-  Future<void> getCategories() {
-    return _$getCategoriesAsyncAction.run(() => super.getCategories());
-  }
-
-  late final _$CategoriesStoreBaseActionController = ActionController(
-    name: 'CategoriesStoreBase',
-    context: context,
-  );
-
-  @override
-  Future<void> refreshCategories() {
-    final _$actionInfo = _$CategoriesStoreBaseActionController.startAction(
-      name: 'CategoriesStoreBase.refreshCategories',
+  Future<String?> getCategories({bool fromStart = false}) {
+    return _$getCategoriesAsyncAction.run(
+      () => super.getCategories(fromStart: fromStart),
     );
-    try {
-      return super.refreshCategories();
-    } finally {
-      _$CategoriesStoreBaseActionController.endAction(_$actionInfo);
-    }
   }
 
   @override
