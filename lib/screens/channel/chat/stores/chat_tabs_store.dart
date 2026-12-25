@@ -187,6 +187,10 @@ abstract class ChatTabsStoreBase with Store {
   @observable
   var mergedMode = false;
 
+  /// Saved chats that have no tab here, because the channel is the one being
+  /// watched or there was no room. Nobody closed them, so they stay saved.
+  final _savedWithoutTab = <String>{};
+
   /// Channel profiles for badge rendering in merged view.
   final _tabChannelProfiles = ObservableMap<String, UserTwitch>();
 
@@ -581,14 +585,11 @@ abstract class ChatTabsStoreBase with Store {
   /// Restores secondary tabs from settings (lazy - no ChatStore created).
   void _restoreSecondaryTabs({required String primaryChannelId}) {
     for (final persisted in settingsStore.secondaryTabs) {
-      // Skip if this is the same as the primary tab (already added)
-      if (persisted.channelId == primaryChannelId) {
+      // Skip if this is the same as the primary tab (already added), or if at
+      // max capacity
+      if (persisted.channelId == primaryChannelId || _tabs.length >= maxTabs) {
+        _savedWithoutTab.add(persisted.channelId);
         continue;
-      }
-
-      // Skip if at max capacity
-      if (_tabs.length >= maxTabs) {
-        break;
       }
 
       // Add tab without ChatStore (lazy loading)
@@ -612,6 +613,21 @@ abstract class ChatTabsStoreBase with Store {
         .where((tab) => !tab.isPrimary)
         .map(PersistedChatTab.fromChatTabInfo)
         .toList();
+
+    // Put the saved chats without a tab back behind the one they came after.
+    _savedWithoutTab.removeAll(secondaryTabs.map((tab) => tab.channelId));
+    String? previousId;
+    for (final saved in settingsStore.secondaryTabs) {
+      if (_savedWithoutTab.contains(saved.channelId)) {
+        final previous = secondaryTabs.indexWhere(
+          (tab) => tab.channelId == previousId,
+        );
+        secondaryTabs.insert(previous + 1, saved);
+      }
+      if (secondaryTabs.any((tab) => tab.channelId == saved.channelId)) {
+        previousId = saved.channelId;
+      }
+    }
 
     // Update settings (autorun will handle persistence)
     settingsStore.secondaryTabs = secondaryTabs;
