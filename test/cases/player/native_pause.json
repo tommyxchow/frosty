@@ -78,6 +78,24 @@
     "then": { "asks": [{ "at": 5, "ask": "pause" }], "checks": [10], "until": 25 }
   },
   {
+    "name": "coming back to the app after an error while paused leaves it paused",
+    "given": { "playing": true },
+    "when": [
+      { "at": 5, "tap": "play or pause" },
+      { "at": 5.1, "player": "pause" },
+      { "at": 8, "player": "error", "message": "Broken" },
+      { "at": 10, "app": "comes back" },
+      { "at": 12, "tap": "play or pause" }
+    ],
+    "then": {
+      "asks": [
+        { "at": 5, "ask": "pause" },
+        { "at": 12, "ask": "permission", "as": "guest" },
+        { "at": 12, "ask": "load" }
+      ]
+    }
+  },
+  {
     "name": "coming back to the app after pausing from the lock screen plays the stream",
     "given": { "playing": true },
     "when": [{ "at": 5, "lockScreen": "pause" }, { "at": 60, "app": "comes back" }],

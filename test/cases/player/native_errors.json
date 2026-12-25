@@ -127,16 +127,24 @@
     "then": { "shows": [{ "at": 2, "loading": false }, { "at": 5, "loading": true }] }
   },
   {
-    "name": "coming back to the app after an error before the first picture asks for play",
+    "name": "coming back to the app after an error loads the stream afresh",
     "given": {},
     "when": [{ "at": 2, "player": "error", "statusCode": 500 }, { "at": 5, "app": "comes back" }],
     "then": {
       "asks": [
         { "at": 0, "ask": "permission", "as": "guest" },
         { "at": 0, "ask": "load" },
-        { "at": 5, "ask": "play" }
+        { "at": 5, "ask": "permission", "as": "guest" },
+        { "at": 5, "ask": "load" }
       ],
-      "until": 7
+      "until": 7,
+      "shows": [
+        {
+          "at": 4.9,
+          "error": "Playback error. Try refreshing or switch to the legacy WebView player in Settings."
+        },
+        { "at": 5, "error": null, "loading": true }
+      ]
     }
   },
   {
@@ -247,6 +255,38 @@
       { "at": 6, "player": "error", "statusCode": 404, "message": "Not found" }
     ],
     "then": { "shows": [{ "at": 5, "error": null }, { "at": 6, "error": "Not found" }] }
+  },
+  {
+    "name": "play after an error loads the stream afresh and allows 3 more automatic tries",
+    "given": { "playing": true },
+    "when": [
+      { "at": 2, "player": "error", "statusCode": 404 },
+      { "at": 3, "player": "error", "statusCode": 404 },
+      { "at": 4, "player": "error", "statusCode": 404 },
+      { "at": 5, "player": "error", "message": "Source error" },
+      { "at": 9, "tap": "play or pause" },
+      { "at": 10, "player": "error", "statusCode": 404 }
+    ],
+    "then": {
+      "asks": [
+        { "at": 2, "ask": "permission", "as": "guest" },
+        { "at": 2, "ask": "load" },
+        { "at": 3, "ask": "permission", "as": "guest" },
+        { "at": 3, "ask": "load" },
+        { "at": 4, "ask": "permission", "as": "guest" },
+        { "at": 4, "ask": "load" },
+        { "at": 9, "ask": "permission", "as": "guest" },
+        { "at": 9, "ask": "load" },
+        { "at": 10, "ask": "permission", "as": "guest" },
+        { "at": 10, "ask": "load" }
+      ],
+      "shows": [
+        { "at": 8.9, "error": "Source error" },
+        { "at": 9, "error": null, "loading": true },
+        { "at": 10, "error": null, "loading": true }
+      ]
+    },
+    "note": "A player that failed can't play on. Android's says this after about 6 seconds without a connection."
   },
   {
     "name": "being turned away while paused waits, and then play loads the stream afresh",
@@ -391,6 +431,31 @@
         },
         { "at": 10, "error": null, "loading": true, "player": true }
       ]
+    }
+  },
+  {
+    "name": "play after the app gave up on a media reset builds a new player",
+    "given": { "playing": true },
+    "when": [
+      { "at": 2, "player": "error", "statusCode": 404 },
+      { "at": 3, "player": "error", "statusCode": 404 },
+      { "at": 4, "player": "error", "statusCode": 404 },
+      { "at": 5, "player": "error", "code": "mediaServicesWereReset", "message": "Reset" },
+      { "at": 10, "tap": "play or pause" }
+    ],
+    "then": {
+      "asks": [
+        { "at": 2, "ask": "permission", "as": "guest" },
+        { "at": 2, "ask": "load" },
+        { "at": 3, "ask": "permission", "as": "guest" },
+        { "at": 3, "ask": "load" },
+        { "at": 4, "ask": "permission", "as": "guest" },
+        { "at": 4, "ask": "load" },
+        { "at": 5, "ask": "shut down" },
+        { "at": 10, "ask": "permission", "as": "guest" },
+        { "at": 10, "ask": "load" }
+      ],
+      "shows": [{ "at": 10, "error": null, "loading": true, "player": true }]
     }
   },
   {

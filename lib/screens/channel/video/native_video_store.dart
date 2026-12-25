@@ -531,6 +531,10 @@ abstract class NativeVideoStoreBase
     _isQualitySwitching = false;
     _stallRecoveryTimer?.cancel();
     _stallRecoveryAttempt = 0;
+    if (_error != null) {
+      _error = null;
+      _scheduleOverlayHide();
+    }
     _lastPlayingStart = _now();
     _scheduleHealthyPlaybackRecoveryReset(_lastPlayingStart!);
     if (_pendingQualityIndex != null) {
@@ -571,6 +575,7 @@ abstract class NativeVideoStoreBase
     _initializing = false;
     _isQualitySwitching = false;
     _stallRecoveryTimer?.cancel();
+    _healthyPlaybackTimer?.cancel();
     final errorMessage =
         eventData?['message'] as String? ??
         'Playback error. Try refreshing or switch to $_legacyWebViewInSettings.';
@@ -803,11 +808,8 @@ abstract class NativeVideoStoreBase
           _lastPlayingStart != playingStartedAt) {
         return;
       }
-      runInAction(() {
-        _totalRefreshAttempts = 0;
-        _shortPlayBounceCount = 0;
-        _lastPlayingStart = null;
-      });
+      _forgetFailures();
+      _lastPlayingStart = null;
     });
   }
 
@@ -971,13 +973,28 @@ abstract class NativeVideoStoreBase
     }
   }
 
+  /// Whether what the player holds can't play on: it failed, or its session
+  /// died while user-paused (token expiry, media services reset). Telling it
+  /// to play would no-op or error.
+  bool get _needsReloadToPlay => _pendingRefreshOnResume || _error != null;
+
+  /// Loads the stream afresh because the viewer wants it to play. If they saw
+  /// an error, the automatic recovery gets its tries back.
+  void _reloadToPlay() {
+    if (_error != null) _forgetFailures();
+    _userPaused = false;
+    _handleRefresh(userInitiated: false);
+  }
+
+  void _forgetFailures() {
+    _totalRefreshAttempts = 0;
+    _shortPlayBounceCount = 0;
+  }
+
   @override
   void handlePausePlay() {
-    if (_pendingRefreshOnResume) {
-      // The playback session died while user-paused (token expiry, media
-      // services reset) — playing the dead session would no-op or error.
-      _userPaused = false;
-      _handleRefresh(userInitiated: false);
+    if (_needsReloadToPlay) {
+      _reloadToPlay();
       return;
     }
     if (_controller == null) return;
@@ -1025,10 +1042,7 @@ abstract class NativeVideoStoreBase
       // Reset recovery cap, cooldown, and bounce counter on user-initiated
       // refresh (error was shown). Stall recovery calls this with
       // _error == null, preserving the cap.
-      if (userInitiated && _error != null) {
-        _totalRefreshAttempts = 0;
-        _shortPlayBounceCount = 0;
-      }
+      if (userInitiated && _error != null) _forgetFailures();
       _lastRefreshTime = _now();
       // PiP state is preserved here: the light path reuses the controller
       // (flags must stay in sync with the native player) and the hard path
@@ -1218,8 +1232,11 @@ abstract class NativeVideoStoreBase
     if (_isInPipMode) return;
     _highLatencyCount = 0;
     updateStreamInfo(forceUpdate: true);
-    if (!_userPaused && !_initializing && _controller != null) {
-      _controller!.play();
+    if (_userPaused) return;
+    if (_needsReloadToPlay) {
+      _reloadToPlay();
+    } else if (!_initializing) {
+      _controller?.play();
     }
   }
 

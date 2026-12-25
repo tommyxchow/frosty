@@ -195,7 +195,7 @@
     }
   },
   {
-    "name": "an error during those 10 seconds still lets them count",
+    "name": "an error during those 10 seconds means they don't count",
     "given": { "playing": true },
     "when": [
       { "at": 2, "player": "error", "statusCode": 404 },
@@ -212,13 +212,10 @@
         { "at": 3, "ask": "permission", "as": "guest" },
         { "at": 3, "ask": "load" },
         { "at": 4, "ask": "permission", "as": "guest" },
-        { "at": 4, "ask": "load" },
-        { "at": 16, "ask": "permission", "as": "guest" },
-        { "at": 16, "ask": "load" }
+        { "at": 4, "ask": "load" }
       ],
-      "shows": [{ "at": 15.9, "error": "Broken" }, { "at": 16, "error": null, "loading": true }]
-    },
-    "bug": "The player stopped after 1 second, so the earlier tries should still count and the message should stay. Only the error forgets to end the 10 seconds; a stall, a pause and the end of the stream all do."
+      "shows": [{ "at": 16, "error": "Not found", "loading": false }]
+    }
   },
   {
     "name": "a pause during those 10 seconds means they don't count",
@@ -538,7 +535,7 @@
     }
   },
   {
-    "name": "a message about a stall stays up when the video starts again by itself",
+    "name": "a message about a stall goes away when the video starts again by itself",
     "given": { "playing": true },
     "when": [
       { "at": 2, "player": "error", "statusCode": 404 },
@@ -550,12 +547,13 @@
     "then": {
       "shows": [
         {
-          "at": 40,
-          "paused": false,
-          "error": "Stream stalled. Try refreshing or switch to the legacy WebView player in Settings."
-        }
+          "at": 24.9,
+          "error": "Stream stalled. Try refreshing or switch to the legacy WebView player in Settings.",
+          "controls": true
+        },
+        { "at": 25, "paused": false, "error": null, "controls": true },
+        { "at": 30, "controls": false }
       ]
-    },
-    "bug": "The message covers a stream that is playing. It should go away when the picture is back."
+    }
   }
 ]
