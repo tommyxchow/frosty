@@ -1,11 +1,12 @@
 import 'package:dio/dio.dart';
+import 'package:frosty/addresses.dart';
 import 'package:frosty/apis/base_api_client.dart';
 import 'package:frosty/models/badges.dart';
 import 'package:frosty/models/emotes.dart';
 
 /// The FFZ service for making API calls.
 class FFZApi extends BaseApiClient {
-  FFZApi(Dio dio) : super(dio, 'https://api.frankerfacez.com/v1');
+  FFZApi(Dio dio) : super(dio, ffzUrl);
 
   /// Returns a map of global FFZ emotes to their URL.
   Future<List<Emote>> getEmotesGlobal() async {

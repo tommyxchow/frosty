@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:frosty/addresses.dart';
 import 'package:frosty/apis/base_api_client.dart';
 import 'package:frosty/apis/twitch_api.dart';
 import 'package:frosty/constants.dart';
@@ -136,7 +137,7 @@ abstract class AuthBase with Store {
     bool upgradeModeratorScopes = false,
   }) {
     // Check if the URL is the redirect URI.
-    if (request.url.startsWith('https://twitch.tv/login')) {
+    if (request.url.startsWith(twitchLoginDoneUrl)) {
       // Extract the token from the query parameters.
       final uri = Uri.parse(request.url.replaceFirst('#', '?'));
       final token = uri.queryParameters['access_token'];
@@ -162,7 +163,7 @@ abstract class AuthBase with Store {
     // Check if the URL has been redirected to "https://www.twitch.tv/?no-reload=true".
     // When redirected to the redirect_uri, there will be another redirect to "https://www.twitch.tv/?no-reload=true".
     // Checking for this will ensure that the user has automatically logged in to Twitch on the WebView itself.
-    if (request.url == 'https://www.twitch.tv/?no-reload=true') {
+    if (request.url == twitchHomeAfterLoginUrl) {
       unawaited(_linkWebSession());
 
       // Upgrade WebViews pop themselves after an atomic commit so we never
@@ -260,13 +261,10 @@ abstract class AuthBase with Store {
         ),
       )
       ..loadRequest(
-        Uri(
-          scheme: 'https',
-          host: 'id.twitch.tv',
-          path: '/oauth2/authorize',
+        Uri.parse('$twitchOAuthUrl/authorize').replace(
           queryParameters: {
             'client_id': clientId,
-            'redirect_uri': 'https://twitch.tv/login',
+            'redirect_uri': twitchLoginDoneUrl,
             'response_type': 'token',
             'scope': scopeQuery,
             'force_verify': 'true',
