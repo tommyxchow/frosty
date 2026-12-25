@@ -181,9 +181,9 @@ class IRCMessage {
               size: badgeSize,
               color:
                   Theme.of(context).iconTheme.color?.withValues(alpha: 0.5) ??
-                  Theme.of(context).colorScheme.onSurfaceVariant.withValues(
-                    alpha: 0.5,
-                  ),
+                  Theme.of(
+                    context,
+                  ).colorScheme.onSurfaceVariant.withValues(alpha: 0.5),
             ),
           ),
         ),
@@ -685,11 +685,11 @@ class IRCMessage {
     final isHistorical = tags['historical'] == '1';
     final effectiveTimestamp =
         (timestamp == TimestampType.disabled &&
-                ((isHistorical && showHistoricalTimestamps) || forceTimestamp))
-            ? (MediaQuery.alwaysUse24HourFormatOf(context)
-                ? TimestampType.twentyFour
-                : TimestampType.twelve)
-            : timestamp;
+            ((isHistorical && showHistoricalTimestamps) || forceTimestamp))
+        ? (MediaQuery.alwaysUse24HourFormatOf(context)
+              ? TimestampType.twentyFour
+              : TimestampType.twelve)
+        : timestamp;
 
     _addTimestamp(span, style, effectiveTimestamp);
     _addHistoricalAndChannelBadges(
@@ -1249,9 +1249,7 @@ class IRCMessage {
     String? actionLabel,
   }) => IRCMessage(
     raw: '',
-    tags: {
-      'tmi-sent-ts': '${DateTime.now().millisecondsSinceEpoch}',
-    },
+    tags: {'tmi-sent-ts': '${DateTime.now().millisecondsSinceEpoch}'},
     command: Command.notice,
     message: message,
     actionCallback: actionCallback,
