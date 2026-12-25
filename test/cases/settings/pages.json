@@ -1,0 +1,270 @@
+[
+  {
+    "name": "the general page lists its settings in order",
+    "given": {
+      "page": "General",
+      "saved": {}
+    },
+    "then": {
+      "sections": [
+        {
+          "title": "THEME",
+          "rows": [
+            "System",
+            "Accent color"
+          ]
+        },
+        {
+          "title": "STREAM CARD",
+          "rows": [
+            "Large stream cards",
+            "Show thumbnails"
+          ]
+        },
+        {
+          "title": "LINKS",
+          "rows": [
+            "Open links in external browser"
+          ]
+        }
+      ]
+    },
+    "note": "The theme choice has no title of its own, so it goes by its first option."
+  },
+  {
+    "name": "the video page lists its settings in order",
+    "given": {
+      "page": "Video",
+      "saved": {}
+    },
+    "then": {
+      "sections": [
+        {
+          "title": "PLAYER",
+          "rows": [
+            "Show video player",
+            "Native player",
+            "Default to highest quality"
+          ]
+        },
+        {
+          "title": "OVERLAY",
+          "rows": [
+            "Use custom video overlay",
+            "Toggle overlay on long-press",
+            "Show latency"
+          ]
+        }
+      ]
+    },
+    "note": "On an iPhone \"Default to highest quality\" is left out (an iPad has it). On Android there is one more after it, \"Use fast video rendering\"."
+  },
+  {
+    "name": "with the video player off, only the choice of player goes away",
+    "given": {
+      "page": "Video",
+      "saved": {
+        "showVideo": false
+      }
+    },
+    "then": {
+      "sections": [
+        {
+          "title": "PLAYER",
+          "rows": [
+            "Show video player",
+            "Default to highest quality"
+          ]
+        },
+        {
+          "title": "OVERLAY",
+          "rows": [
+            "Use custom video overlay",
+            "Toggle overlay on long-press",
+            "Show latency"
+          ]
+        }
+      ]
+    },
+    "note": "On an iPhone \"Default to highest quality\" is left out (an iPad has it). On Android there is one more after it, \"Use fast video rendering\"."
+  },
+  {
+    "name": "the chat page lists its settings in order",
+    "given": {
+      "page": "Chat",
+      "saved": {}
+    },
+    "then": {
+      "sections": [
+        {
+          "title": "GENERAL",
+          "rows": [
+            "Keep screen on",
+            "Autocomplete",
+            "Load recent messages"
+          ]
+        },
+        {
+          "title": "MESSAGE SIZING",
+          "rows": [
+            "Preview",
+            "Badge scale",
+            "Emote scale",
+            "Message scale",
+            "Message spacing",
+            "Font size"
+          ]
+        },
+        {
+          "title": "MESSAGE APPEARANCE",
+          "rows": [
+            "Show deleted messages",
+            "Show message dividers",
+            "Timestamps",
+            "Show timestamps on historical messages",
+            "Focus current channel"
+          ]
+        },
+        {
+          "title": "DELAY",
+          "rows": [
+            "Auto-sync chat delay",
+            "Chat delay"
+          ]
+        },
+        {
+          "title": "ALERTS",
+          "rows": [
+            "Highlight first-time chatters",
+            "Show notices"
+          ]
+        },
+        {
+          "title": "LAYOUT",
+          "rows": [
+            "Emote menu on left",
+            "Remember chat tabs"
+          ]
+        },
+        {
+          "title": "LANDSCAPE",
+          "rows": [
+            "Chat on left side",
+            "Force vertical chat",
+            "Notch fill",
+            "Overlay chat opacity"
+          ]
+        },
+        {
+          "title": "FILTERING",
+          "rows": [
+            "Muted keywords",
+            "Match whole words"
+          ]
+        },
+        {
+          "title": "EMOTES AND BADGES",
+          "rows": [
+            "Twitch emotes",
+            "Twitch badges",
+            "7TV emotes",
+            "BTTV emotes",
+            "BTTV badges",
+            "FFZ emotes",
+            "FFZ badges"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "name": "with the chat delay on auto-sync, there is no delay to set by hand",
+    "given": {
+      "page": "Chat",
+      "saved": {
+        "autoSyncChatDelay": true
+      }
+    },
+    "then": {
+      "sections": [
+        {
+          "title": "GENERAL",
+          "rows": [
+            "Keep screen on",
+            "Autocomplete",
+            "Load recent messages"
+          ]
+        },
+        {
+          "title": "MESSAGE SIZING",
+          "rows": [
+            "Preview",
+            "Badge scale",
+            "Emote scale",
+            "Message scale",
+            "Message spacing",
+            "Font size"
+          ]
+        },
+        {
+          "title": "MESSAGE APPEARANCE",
+          "rows": [
+            "Show deleted messages",
+            "Show message dividers",
+            "Timestamps",
+            "Show timestamps on historical messages",
+            "Focus current channel"
+          ]
+        },
+        {
+          "title": "DELAY",
+          "rows": [
+            "Auto-sync chat delay"
+          ]
+        },
+        {
+          "title": "ALERTS",
+          "rows": [
+            "Highlight first-time chatters",
+            "Show notices"
+          ]
+        },
+        {
+          "title": "LAYOUT",
+          "rows": [
+            "Emote menu on left",
+            "Remember chat tabs"
+          ]
+        },
+        {
+          "title": "LANDSCAPE",
+          "rows": [
+            "Chat on left side",
+            "Force vertical chat",
+            "Notch fill",
+            "Overlay chat opacity"
+          ]
+        },
+        {
+          "title": "FILTERING",
+          "rows": [
+            "Muted keywords",
+            "Match whole words"
+          ]
+        },
+        {
+          "title": "EMOTES AND BADGES",
+          "rows": [
+            "Twitch emotes",
+            "Twitch badges",
+            "7TV emotes",
+            "BTTV emotes",
+            "BTTV badges",
+            "FFZ emotes",
+            "FFZ badges"
+          ]
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,192 @@
+import 'package:flutter/semantics.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:frosty/widgets/section_header.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../support/cases.dart';
+import '../../support/records.dart';
+import '../../support/test_app.dart';
+import 'settings_pages.dart';
+
+void main() {
+  runWidgetCases('settings/pages', (tester, c) async {
+    await withApp(tester, settings: Json.from(c.given['saved']), (app) async {
+      await openPage(app, c.given['page']);
+
+      final sections = c.then['sections'] as List;
+      expect(find.byType(SectionHeader), findsNWidgets(sections.length));
+      final expected = [
+        for (final section in sections) ...[
+          section['title'] as String,
+          ...(section['rows'] as List).cast<String>(),
+        ],
+      ];
+      expect(
+        find.byType(ListTile),
+        findsNWidgets(expected.length - sections.length),
+      );
+      var above = double.negativeInfinity;
+      for (final text in expected) {
+        final top = tester.getTopLeft(find.text(text)).dy;
+        expect(top, greaterThan(above), reason: '"$text" is out of order');
+        above = top;
+      }
+    });
+  });
+
+  runWidgetCases('settings/switches', (tester, c) async {
+    await withApp(tester, settings: Json.from(c.given['saved']), (app) async {
+      final row = c.given['row'] as String;
+      await openPage(app, c.given['page']);
+      String shown() =>
+          tester.widget<Switch>(switchOf(row)).value ? 'on' : 'off';
+
+      final seen = [shown()];
+      final saves = <Json>[];
+      for (final _ in c.when) {
+        saves.add(await changesFrom(app, () => tester.tap(find.text(row))));
+        seen.add(shown());
+      }
+      expect(seen, c.then['shown']);
+      expect(saves, c.then['saves']);
+      expect(app.phone.system.haptics, [
+        for (final _ in c.when) 'selectionClick',
+      ]);
+    });
+  });
+
+  runWidgetCases('settings/choices', (tester, c) async {
+    await withApp(tester, settings: Json.from(c.given['saved']), (app) async {
+      final options = (c.given['options'] as List).cast<String>();
+      await openPage(app, c.given['page']);
+      final control = find.ancestor(
+        of: find.text(options.last),
+        matching: find.byType(SegmentedButton<String>),
+      );
+      String chosen() =>
+          tester.widget<SegmentedButton<String>>(control).selected.single;
+
+      expect([
+        for (final segment
+            in tester.widget<SegmentedButton<String>>(control).segments)
+          segment.value,
+      ], options);
+      expect(chosen(), c.then['chosen']);
+
+      final saves = <Json>[];
+      for (final option in c.when) {
+        saves.add(await changesFrom(app, () => tester.tap(find.text(option))));
+        expect(chosen(), option);
+      }
+      expect(saves, c.then['saves']);
+    });
+  });
+
+  runWidgetCases('settings/slider_labels', (tester, c) async {
+    await withApp(tester, settings: Json.from(c.given['saved']), (app) async {
+      await openPage(app, 'Chat');
+      expect(
+        find.descendant(
+          of: sliderRow(c.given['row']),
+          matching: find.text(c.then['shown']),
+        ),
+        findsOneWidget,
+      );
+    });
+  });
+
+  runWidgetCases('settings/sliders', (tester, c) async {
+    await withApp(tester, settings: Json.from(c.given['saved']), (app) async {
+      await openPage(app, c.given['page']);
+      final setting = c.then['setting'] as String;
+      final row = sliderRow(c.given['row']);
+      final slider = find.descendant(of: row, matching: find.byType(Slider));
+
+      void expectAt(dynamic at) {
+        expect(savedSettings(app)[setting], closeTo(at['value'], 0.0001));
+        expect(tester.widget<Slider>(slider).value, closeTo(at['value'], 1e-4));
+        expect(
+          find.descendant(of: row, matching: find.text(at['shown'])),
+          findsOneWidget,
+        );
+      }
+
+      Future<void> act(String what) async {
+        switch (what) {
+          case 'drag to the start':
+            await tester.drag(slider, const Offset(-1000, 0));
+          case 'drag to the end':
+            await tester.drag(slider, const Offset(1000, 0));
+          case 'one step up':
+            stepSlider(tester, slider, SemanticsAction.increase);
+          case 'one step down':
+            stepSlider(tester, slider, SemanticsAction.decrease);
+          default:
+            throw ArgumentError(what);
+        }
+        await tester.pumpAndSettle();
+      }
+
+      expectAt(c.then['opens']);
+      final before = savedSettings(app);
+      for (final (index, what) in c.when.indexed) {
+        await act(what);
+        expectAt(c.then['steps'][index]);
+      }
+      expect(changes(before, savedSettings(app)).keys, [setting]);
+    });
+  });
+
+  testWidgets('a slider clicks on each new step after the first touch', (
+    tester,
+  ) async {
+    await withApp(tester, (app) async {
+      await openPage(app, 'Chat');
+      final slider = find.descendant(
+        of: sliderRow('Font size'),
+        matching: find.byType(Slider),
+      );
+      final clicks = app.phone.system.haptics;
+
+      final finger = await tester.startGesture(tester.getCenter(slider));
+      await tester.pump(const Duration(seconds: 1));
+      expect(clicks, isEmpty);
+      final start = app.settings.fontSize;
+      while (app.settings.fontSize == start) {
+        await finger.moveBy(const Offset(1, 0));
+      }
+      expect(clicks, ['selectionClick']);
+      while (app.settings.fontSize == start + 1) {
+        await finger.moveBy(const Offset(1, 0));
+      }
+      expect(clicks, ['selectionClick', 'selectionClick']);
+      await finger.up();
+      await tester.pumpAndSettle();
+    });
+  });
+}
+
+/// Moves [slider] by exactly one step, the way a screen reader does.
+void stepSlider(WidgetTester tester, Finder slider, SemanticsAction step) {
+  final box = tester.getRect(slider);
+  tester.semantics.performAction(
+    find.semantics.byPredicate(
+      (node) =>
+          node.getSemanticsData().hasAction(step) &&
+          box.contains(_centerOf(node)),
+    ),
+    step,
+  );
+}
+
+/// The middle of [node] on the screen.
+Offset _centerOf(SemanticsNode node) {
+  var center = node.rect.center;
+  for (SemanticsNode? n = node; n != null; n = n.parent) {
+    final transform = n.transform;
+    if (transform != null) {
+      center = MatrixUtils.transformPoint(transform, center);
+    }
+  }
+  return center;
+}
