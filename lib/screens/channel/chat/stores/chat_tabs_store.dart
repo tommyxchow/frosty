@@ -13,6 +13,7 @@ import 'package:frosty/screens/channel/chat/details/chat_details_store.dart';
 import 'package:frosty/screens/channel/chat/stores/chat_assets_store.dart';
 import 'package:frosty/screens/channel/chat/stores/chat_interaction_pause.dart';
 import 'package:frosty/screens/channel/chat/stores/chat_store.dart';
+import 'package:frosty/screens/channel/chat/stores/following_scroll_controller.dart';
 import 'package:frosty/screens/channel/chat/stores/sleep_timer.dart';
 import 'package:frosty/screens/settings/stores/auth_store.dart';
 import 'package:frosty/screens/settings/stores/settings_store.dart';
@@ -208,7 +209,10 @@ abstract class ChatTabsStoreBase with Store {
   final _profilesAskedFor = <String>{};
 
   /// Scroll controller for the merged chat view.
-  final mergedScrollController = ScrollController();
+  late final mergedScrollController = FollowingScrollController(
+    isFollowing: () => _mergedAutoScroll,
+    follow: _followMerged,
+  );
 
   /// Whether the merged view should auto-scroll.
   @readonly
@@ -504,10 +508,7 @@ abstract class ChatTabsStoreBase with Store {
       if (!mergedScrollController.hasClients) return;
       runInAction(() {
         if (mergedScrollController.position.pixels <= 0) {
-          if (!_mergedAutoScroll) {
-            _mergedSnapshot = null;
-            _mergedAutoScroll = true;
-          }
+          if (!_mergedAutoScroll) _followMerged();
         } else if (mergedScrollController.position.pixels > 0) {
           if (_mergedAutoScroll) {
             // Capture snapshot so the list stays frozen while scrolling
@@ -584,11 +585,16 @@ abstract class ChatTabsStoreBase with Store {
     }
   }
 
+  @action
+  void _followMerged() {
+    _mergedSnapshot = null;
+    _mergedAutoScroll = true;
+  }
+
   /// Re-enables auto-scroll and jumps to the latest message in merged view.
   @action
   void resumeMergedScroll() {
-    _mergedSnapshot = null;
-    _mergedAutoScroll = true;
+    _followMerged();
     // Refresh immediately so the list shows latest messages before the
     // next timer tick.
     _refreshMergedMessages();

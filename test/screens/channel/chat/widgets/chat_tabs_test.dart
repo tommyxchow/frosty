@@ -273,6 +273,26 @@ void main() {
     });
   });
 
+  testWidgets("coming back from Android's small window goes to the latest "
+      'message', (tester) async {
+    await withChat(tester, (screen) async {
+      await screen.receive([for (var i = 0; i < 60; i++) chatLine('before $i')]);
+      await tester.drag(screen.message('before'), const Offset(0, 300));
+      await screen.settle();
+      await screen.receive([chatLine('meanwhile')]);
+      expect(find.text('1 new message'), findsOneWidget);
+
+      // The small window has only the video.
+      await screen.app.show(const SizedBox());
+      await screen.app.show(
+        Scaffold(body: ChatTabs(chatTabsStore: screen.tabs)),
+      );
+      await screen.settle();
+      expect(find.byIcon(Icons.arrow_downward_rounded), findsNothing);
+      expect(screen.messages.last.last, contains('meanwhile'));
+    });
+  });
+
   group('chats shown as one', () {
     /// Shows MapleTree's and Fern's chats as one, with Fern's open and a
     /// message in each.
@@ -368,6 +388,53 @@ void main() {
         await screen.tap(find.byTooltip('Reply'));
         expect(_selected(tester), 'MapleTree');
         expect(screen.typed, '@rowan ');
+      });
+    });
+
+    testWidgets('merging and splitting chats goes to the latest message', (
+      tester,
+    ) async {
+      await withChat(tester, (screen) async {
+        final fern = await screen.addChat();
+        // After every welcome, which has the real time.
+        const late = {'tmi-sent-ts': '4000000000000'};
+        Future<void> fill(String login, FakeConnection from) => screen.receive([
+          for (var i = 0; i < 60; i++)
+            chatLine('$login $i', channel: login, id: '$login-$i', tags: late),
+        ], from: from);
+        await fill('mapletree', screen.server);
+        await fill('fern', fern);
+        final resume = find.byIcon(Icons.arrow_downward_rounded);
+        Future<void> scrollUp() async {
+          await tester.drag(screen.message('fern'), const Offset(0, 300));
+          await screen.settle();
+          expect(resume, findsOneWidget);
+        }
+
+        Future<void> expectFollowing(String text) async {
+          expect(resume, findsNothing);
+          await screen.receive([
+            chatLine(
+              text,
+              channel: 'fern',
+              id: text.replaceAll(' ', '-'),
+              tags: late,
+            ),
+          ], from: fern);
+          expect(screen.messages.last.last, contains(text));
+        }
+
+        await scrollUp();
+        await screen.toggleOption('Merge chats');
+        await expectFollowing('once merged');
+
+        await screen.toggleOption('Merge chats');
+        await expectFollowing('once split');
+
+        await screen.toggleOption('Merge chats');
+        await scrollUp();
+        await screen.toggleOption('Merge chats');
+        await expectFollowing('split while reading back');
       });
     });
 

@@ -15,6 +15,7 @@ import 'package:frosty/screens/channel/chat/details/chat_details_store.dart';
 import 'package:frosty/screens/channel/chat/stores/banned_user_tracker.dart';
 import 'package:frosty/screens/channel/chat/stores/chat_assets_store.dart';
 import 'package:frosty/screens/channel/chat/stores/chat_interaction_pause.dart';
+import 'package:frosty/screens/channel/chat/stores/following_scroll_controller.dart';
 import 'package:frosty/screens/channel/chat/stores/shared_chat_bubble_state.dart';
 import 'package:frosty/screens/channel/chat/stores/sleep_timer.dart';
 import 'package:frosty/screens/settings/stores/auth_store.dart';
@@ -259,7 +260,10 @@ abstract class ChatStoreBase with Store {
   DateTime? _reconnectStartTime;
 
   /// The scroll controller that controls auto-scroll and resume-scroll behavior.
-  final scrollController = ScrollController();
+  late final scrollController = FollowingScrollController(
+    isFollowing: () => _autoScroll,
+    follow: _follow,
+  );
 
   /// The text controller that handles the TextField inputs and sending of messages.
   final textController = TextEditingController();
