@@ -352,7 +352,7 @@
     "bug": "Muted words should only hide messages. Here \"row\" hides the news that rowan was banned."
   },
   {
-    "name": "a ban after a timeout still says timed out",
+    "name": "a ban after a timeout says banned",
     "given": {},
     "when": [
       {
@@ -373,9 +373,8 @@
         "Rowan: Good morning"
       ],
       "removed": {
-        "m1": "timed out for 10 seconds"
+        "m1": "banned"
       }
-    },
-    "bug": "It should say banned. The old length is never taken away."
+    }
   }
 ]

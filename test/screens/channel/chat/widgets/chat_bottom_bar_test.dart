@@ -213,7 +213,7 @@ void main() {
         await withChat(tester, settings: {'showTwitchEmotes': shown}, (
           screen,
         ) async {
-          answerEmoteSets(screen.app, {
+          answerEmoteSets(screen.app.http, {
             'own': [
               {'name': 'mapleHi', 'type': 'globals', 'owner': '0'},
             ],

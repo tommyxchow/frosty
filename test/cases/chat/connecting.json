@@ -235,7 +235,7 @@
       },
       "history": [
         "@display-name=Rowan;id=old-1;user-id=1001;historical=1 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Earlier today",
-        "@display-name=Aspen;id=old-3;user-id=1003;emotes=broken :aspen!aspen@aspen.tmi.twitch.tv PRIVMSG #mapletree :hi",
+        "@display-name=Aspen;id=old-3;user-id=1003 :aspen!aspen@aspen.tmi.twitch.tv PRIVMSG #mapletree :\u0001ACTION\u0001",
         "@broken",
         "@display-name=Hazel;id=old-2;user-id=1002;historical=1 :hazel!hazel@hazel.tmi.twitch.tv PRIVMSG #mapletree :And a bit later"
       ]
