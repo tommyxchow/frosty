@@ -143,6 +143,13 @@ describe('the report', () => {
     expect(page).not.toContain('Never tried');
   });
 
+  test('a walk that should have run and has no result did not work', () => {
+    const { page } = writeReport({ plan, results: [passed('read')], files, phone: 'an iPhone', expected: ['read', 'menu'] });
+    expect(page).toContain("Verdict: 1 of 2 things tried didn't work");
+    expect(page).toContain('The walk `menu` stopped at: it never ran');
+    expect(page).toContain('| menu | 0 of 1 |');
+  });
+
   test("one failure in ten counts, and the older app's doesn't", () => {
     const failed = { ...passed('menu'), passed: false };
     expect(write([passed('menu'), failed]).page).toContain('**0 of 1 worked**');

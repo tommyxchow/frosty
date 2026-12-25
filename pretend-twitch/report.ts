@@ -5,7 +5,8 @@
 //   bun pretend-twitch/report.ts build/walks               to build/report
 //   bun pretend-twitch/report.ts a b --phone iPhone --print
 //
-// Give it a folder for each phone that took a part of the walks. report.md and
+// Give it a folder for each phone that took a part of the walks, and with
+// --expect the names of all of them, so none can go missing unseen. report.md and
 // its files all lie next to each other, so the folder can go anywhere. --print
 // also writes the pictures to the log, small and as text, since not everybody who
 // can read a run's log can download its files. from-log.ts turns
@@ -29,8 +30,12 @@ export type Files = Map<string, string>;
 
 const pullLink = (pull: number) => `[#${pull}](https://github.com/tommyxchow/frosty/pull/${pull})`;
 
-/** The page, and the files it shows. */
-export function writeReport({ plan, results, files, phone }: { plan: Plan; results: Result[]; files: Files; phone: string }) {
+type Walked = { plan: Plan; results: Result[]; files: Files; phone: string; expected?: string[] };
+
+/** The page, and the files it shows. A walk in [expected] without a result counts as one that failed. */
+export function writeReport({ plan, results: found, files, phone, expected = [] }: Walked) {
+  const missing = expected.filter((walk) => !found.some((it) => it.walk === walk && !it.run.includes('before')));
+  const results = [...found, ...missing.map((walk) => ({ walk, run: 'none', passed: false, seconds: 0 }) as Result)];
   const shown = new Map<string, string>();
   const show = (name: string, text: string, end: string, prefix = '') => {
     const path = files.get(prefix + name);
@@ -124,16 +129,29 @@ export async function printFile(name: string, path: string) {
 if (import.meta.main) {
   const { values, positionals: folders } = parseArgs({
     args: Bun.argv.slice(2),
-    options: { phone: { type: 'string', default: 'a phone' }, print: { type: 'boolean' }, out: { type: 'string', default: join(root, 'build/report') } },
+    options: {
+      phone: { type: 'string', default: 'a phone' },
+      expect: { type: 'string', default: '' },
+      out: { type: 'string', default: join(root, 'build/report') },
+      print: { type: 'boolean' },
+    },
     allowPositionals: true,
   });
   const results: Result[] = [];
   const files: Files = new Map();
   for (const folder of folders) {
-    results.push(...((await Bun.file(join(folder, 'results.json')).json()) as Result[]));
+    const saved = Bun.file(join(folder, 'results.json'));
+    // A phone that broke down saved none, and --expect says what it should have walked.
+    if (await saved.exists()) results.push(...((await saved.json()) as Result[]));
     for (const [name, path] of filesIn(folder)) files.set(name, path);
   }
-  const { page, shown } = writeReport({ plan, results, files, phone: values.phone });
+  const { page, shown } = writeReport({
+    plan,
+    results,
+    files,
+    phone: values.phone,
+    expected: values.expect.split(/\s+/).filter(Boolean),
+  });
   rmSync(values.out, { recursive: true, force: true });
   mkdirSync(values.out, { recursive: true });
   await Bun.write(join(values.out, 'report.md'), page);

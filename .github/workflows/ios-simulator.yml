@@ -322,10 +322,14 @@ jobs:
         run: |
           # Makes the recordings small.
           sudo apt-get install -y --no-install-recommends ffmpeg > /dev/null
-          bun pretend-twitch/report.ts --phone 'an iPhone' ${PRINT:+--print} walked/*
+          [ "$WALKS" = all ] && WALKS=
+          walks="$(bun pretend-twitch/walks.ts --list "$WALKS")${BEFORE:+ update}"
+          bun pretend-twitch/report.ts --phone 'an iPhone' --expect "$walks" ${PRINT:+--print} walked/*
           cat build/report/report.md >> "$GITHUB_STEP_SUMMARY"
         env:
+          BEFORE: ${{ inputs.before }}
           PRINT: ${{ inputs.print && '1' || '' }}
+          WALKS: ${{ inputs.walks }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: report
