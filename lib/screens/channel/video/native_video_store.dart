@@ -578,7 +578,13 @@ abstract class NativeVideoStoreBase
     final statusCode = eventData?['statusCode'] as int?;
 
     if (errorCode == 'mediaServicesWereReset') {
-      _handleMediaServicesReset(errorMessage);
+      // The player is still telling its listeners about this, and it throws
+      // when one of them is taken away before it is done.
+      final controller = _controller;
+      scheduleMicrotask(() {
+        if (_disposed || !identical(controller, _controller)) return;
+        runInAction(() => _handleMediaServicesReset(errorMessage));
+      });
       return;
     }
 
@@ -656,15 +662,8 @@ abstract class NativeVideoStoreBase
 
   void _handleMediaServicesReset(String errorMessage) {
     if (_refreshCapReached()) {
-      runInAction(() {
-        _disposeController();
-        _loading = false;
-        _paused = true;
-        _isStalled = false;
-        _initializing = false;
-        _isQualitySwitching = false;
-        _showErrorOverlay(errorMessage);
-      });
+      _disposeController();
+      _showErrorOverlay(errorMessage);
       return;
     }
 
@@ -713,11 +712,10 @@ abstract class NativeVideoStoreBase
     );
   }
 
+  bool get _isWaitingForVideo => _loading || _isStalled;
+
   Future<void> _runStallRecovery() async {
-    if (_disposed ||
-        (!_loading && !_isStalled) ||
-        _userPaused ||
-        _initializing) {
+    if (_disposed || !_isWaitingForVideo || _userPaused || _initializing) {
       return;
     }
 
@@ -731,8 +729,19 @@ abstract class NativeVideoStoreBase
     // When a stream ends the HLS server stops serving segments, causing
     // the player to stall indefinitely. Skip recovery if the stream is
     // offline — the overlay handles that state.
+    final generation = _initGeneration;
     await updateStreamInfo(forceUpdate: true);
-    if (_disposed || _streamInfo == null) return;
+    if (_disposed || generation != _initGeneration || _streamInfo == null) {
+      return;
+    }
+
+    // Twitch can take seconds to answer. Paused since then: leave it paused,
+    // and when jumping to live hadn't helped, load afresh once they play.
+    if (_userPaused) {
+      if (_stallRecoveryAttempt > 0) _pendingRefreshOnResume = true;
+      return;
+    }
+    if (!_isWaitingForVideo) return;
 
     _stallRecoveryAttempt++;
 
@@ -967,7 +976,7 @@ abstract class NativeVideoStoreBase
     if (_pendingRefreshOnResume) {
       // The playback session died while user-paused (token expiry, media
       // services reset) — playing the dead session would no-op or error.
-      _pendingRefreshOnResume = false;
+      _userPaused = false;
       _handleRefresh(userInitiated: false);
       return;
     }

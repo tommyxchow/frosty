@@ -116,8 +116,7 @@
       { "at": 2, "player": "picture in picture starts" },
       { "at": 3, "player": "error", "code": "mediaServicesWereReset" }
     ],
-    "then": { "shows": [{ "at": 3, "pictureInPicture": false }], "uncaughtError": true },
-    "bug": "Only the uncaught error is wrong, as in any media reset."
+    "then": { "shows": [{ "at": 3, "pictureInPicture": false }] }
   },
   {
     "name": "Android may start picture in picture by itself only while the video is on",

@@ -249,21 +249,26 @@
     "then": { "shows": [{ "at": 5, "error": null }, { "at": 6, "error": "Not found" }] }
   },
   {
-    "name": "being turned away while paused waits, and then play does nothing",
+    "name": "being turned away while paused waits, and then play loads the stream afresh",
     "given": { "playing": true },
     "when": [
       { "at": 5, "tap": "play or pause" },
       { "at": 5.1, "player": "pause" },
       { "at": 8, "player": "error", "statusCode": 403 },
-      { "at": 20, "tap": "play or pause" },
-      { "at": 21, "tap": "play or pause" }
+      { "at": 20, "tap": "play or pause" }
     ],
     "then": {
-      "asks": [{ "at": 5, "ask": "pause" }],
-      "shows": [{ "at": 21, "paused": true, "loading": false, "error": null }],
+      "asks": [
+        { "at": 5, "ask": "pause" },
+        { "at": 20, "ask": "permission", "as": "guest" },
+        { "at": 20, "ask": "load" }
+      ],
+      "shows": [
+        { "at": 8, "paused": true, "loading": false, "error": null },
+        { "at": 20, "loading": true }
+      ],
       "until": 40
-    },
-    "bug": "Play should load the stream afresh. The app remembers to do that, but still counts the video as paused by the viewer and puts it off again, so only refresh brings it back."
+    }
   },
   {
     "name": "refresh does bring back a stream that was turned away while paused",
@@ -302,11 +307,9 @@
         { "at": 5, "loading": true, "covered": true, "error": null },
         { "at": 6, "loading": false, "paused": false }
       ],
-      "uncaughtError": true,
       "until": 25
     },
-    "note": "An iPhone does this now and then, and the old player never works again.",
-    "bug": "Building the new player works, but an uncaught error goes to the crash reports each time: the app stops listening to the old player in the middle of one of its events."
+    "note": "An iPhone does this now and then, and the old player never works again."
   },
   {
     "name": "a media reset is one of the 3 automatic tries",
@@ -327,30 +330,33 @@
         { "at": 5, "ask": "permission", "as": "guest" },
         { "at": 5, "ask": "load" }
       ],
-      "shows": [{ "at": 5.9, "error": null }, { "at": 6, "error": "Not found" }],
-      "uncaughtError": true
-    },
-    "bug": "The uncaught error is the same as in any media reset. The rest is right."
+      "shows": [{ "at": 5.9, "error": null }, { "at": 6, "error": "Not found" }]
+    }
   },
   {
-    "name": "a media reset while paused shuts the player down, and then play does nothing",
+    "name": "a media reset while paused shuts the player down, and then play builds a new one",
     "given": { "playing": true },
     "when": [
       { "at": 5, "tap": "play or pause" },
       { "at": 5.1, "player": "pause" },
       { "at": 8, "player": "error", "code": "mediaServicesWereReset" },
-      { "at": 20, "tap": "play or pause" }
+      { "at": 20, "tap": "play or pause" },
+      { "at": 21, "player": "play" }
     ],
     "then": {
       "asks": [
         { "at": 5, "ask": "pause" },
-        { "at": 8, "ask": "shut down" }
+        { "at": 8, "ask": "shut down" },
+        { "at": 20, "ask": "permission", "as": "guest" },
+        { "at": 20, "ask": "load" }
       ],
-      "shows": [{ "at": 20, "paused": true, "player": false }],
-      "uncaughtError": true,
+      "shows": [
+        { "at": 8, "paused": true, "player": false, "error": null },
+        { "at": 20, "loading": true, "player": true },
+        { "at": 21, "loading": false, "paused": false }
+      ],
       "until": 40
-    },
-    "bug": "Play should build a new player and load the stream. It is the same mistake as when the stream is turned away while paused. The uncaught error is the same as in any media reset."
+    }
   },
   {
     "name": "a media reset after the 3 automatic tries shows the message, and refreshing builds a new player",
@@ -384,10 +390,8 @@
           "player": false
         },
         { "at": 10, "error": null, "loading": true, "player": true }
-      ],
-      "uncaughtError": true
-    },
-    "bug": "The uncaught error is the same as in any media reset. The rest is right."
+      ]
+    }
   },
   {
     "name": "refreshing a stream the viewer paused plays it again",

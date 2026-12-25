@@ -469,25 +469,17 @@
     "then": { "asks": [{ "at": 6, "ask": "pause" }], "until": 40 }
   },
   {
-    "name": "pausing while a stall is being looked into doesn't stop the player from being started",
+    "name": "pausing while a stall is being looked into leaves the player paused",
     "given": { "playing": true },
     "when": [
       { "at": 5, "player": "buffering" },
       { "at": 12, "channel": "unreachable" },
       { "at": 14, "tap": "play or pause" }
     ],
-    "then": {
-      "asks": [
-        { "at": 14, "ask": "pause" },
-        { "at": 15, "ask": "jump to live" },
-        { "at": 15, "ask": "play" }
-      ],
-      "until": 22
-    },
-    "bug": "The viewer paused, so the player should stay paused. The app checks for a pause before it asks Twitch about the channel, but not again after the answer."
+    "then": { "asks": [{ "at": 14, "ask": "pause" }], "until": 22 }
   },
   {
-    "name": "pausing just before a stalled stream is loaded afresh puts that off, and then play does nothing",
+    "name": "pausing just before a stalled stream is loaded afresh puts that off until play",
     "given": { "playing": true },
     "when": [
       { "at": 5, "player": "buffering" },
@@ -500,11 +492,35 @@
       "asks": [
         { "at": 13, "ask": "jump to live" },
         { "at": 13, "ask": "play" },
-        { "at": 22, "ask": "pause" }
+        { "at": 22, "ask": "pause" },
+        { "at": 40, "ask": "permission", "as": "guest" },
+        { "at": 40, "ask": "load" }
       ],
       "until": 60
-    },
-    "bug": "Play should load the stream afresh. It is the same mistake as when a paused stream is turned away by the server."
+    }
+  },
+  {
+    "name": "a stall that ends while it is being looked into is left alone",
+    "given": { "playing": true },
+    "when": [
+      { "at": 5, "player": "buffering" },
+      { "at": 12, "channel": "unreachable" },
+      { "at": 14, "player": "play" }
+    ],
+    "then": { "asks": [], "until": 40 }
+  },
+  {
+    "name": "refreshing while a stall is being looked into only loads the stream once",
+    "given": { "playing": true },
+    "when": [
+      { "at": 5, "player": "buffering" },
+      { "at": 12, "channel": "unreachable" },
+      { "at": 14, "tap": "refresh" }
+    ],
+    "then": {
+      "asks": [{ "at": 14, "ask": "permission", "as": "guest" }, { "at": 14, "ask": "load" }],
+      "until": 40
+    }
   },
   {
     "name": "a stall is still handled when Twitch can't say whether the channel is live",
