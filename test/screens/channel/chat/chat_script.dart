@@ -14,7 +14,6 @@ import 'package:frosty/screens/channel/chat/stores/chat_assets_store.dart';
 import 'package:frosty/screens/channel/chat/stores/chat_store.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mobx/mobx.dart' show autorun, runInAction;
-import 'package:web_socket_channel/web_socket_channel.dart';
 
 import '../../../support/cases.dart';
 import '../../../support/fake_sockets.dart';
@@ -39,6 +38,8 @@ void runChatCases(String path, {bool joined = true}) {
       tester,
       settings: given['settings'] as Json? ?? const {},
       secureStorage: {'default_token': 'FAKE-APP-TOKEN'},
+      // Someone signed in would start as a guest otherwise.
+      startUp: false,
       (app) async {
         final script = ChatScript._(tester, app, given);
         await script._open(
@@ -180,7 +181,7 @@ class ChatScript {
     }
     _askedWhatYouModerate = app.http.requestsTo(_moderated).length;
     _start = _now();
-    chat = _guarded(_openChat);
+    chat = _openChat();
     app.onClose(() {
       if (!_hasLeft) chat.dispose();
     });
@@ -246,16 +247,6 @@ class ChatScript {
       globalAssetsStore: app.globalAssets,
     ),
   );
-
-  /// Runs [action] so that a refused try doesn't end the test. The app hears
-  /// of it and carries on, but the socket package also throws it where nobody
-  /// listens, which on a phone only files a second report.
-  T _guarded<T>(T Function() action) =>
-      runZonedGuarded(action, (error, stack) {
-            if (error is WebSocketChannelException) return;
-            Error.throwWithStackTrace(error, stack);
-          })
-          as T;
 
   void _answerRequests() {
     final history = given['history'];
@@ -491,16 +482,14 @@ class ChatScript {
       case 'userSearches':
         chat.chatDetailsStore.textController.text = '$value';
       case 'userChanges':
-        _guarded(() {
-          runInAction(() => (value as Json).forEach(_changeSetting));
-        });
+        runInAction(() => (value as Json).forEach(_changeSetting));
       case 'userSignsIn':
         await _causingANewTry(() => _signIn('$value'));
       case 'userSignsOut':
         await _causingANewTry(() => tester.pumpThrough(app.auth.logout()));
       case 'userTaps':
         final message = chat.messages.lastWhere((m) => m.actionLabel == value);
-        await _causingANewTry(() => _guarded(message.actionCallback!));
+        await _causingANewTry(message.actionCallback!);
       case 'userTapsTextField':
         chat.safeRequestFocus();
         await tester.pump(Duration.zero);
@@ -514,9 +503,7 @@ class ChatScript {
       case 'userDismissesNotification':
         chat.clearNotification();
       case 'userReconnects':
-        await _causingANewTry(
-          () => _guarded(() => unawaited(chat.connectToChat())),
-        );
+        await _causingANewTry(() => unawaited(chat.connectToChat()));
       case 'userBlocks':
         app.http.mock.onPut(
           'https://api.twitch.tv/helix/users/blocks',
