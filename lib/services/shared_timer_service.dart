@@ -43,6 +43,8 @@ class SharedTimerService extends ChangeNotifier {
   }
 
   void _startTimer() {
+    // The clock stood still while nothing on screen needed it.
+    _lastTick = DateTime.now();
     _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
       _lastTick = DateTime.now();
       notifyListeners();

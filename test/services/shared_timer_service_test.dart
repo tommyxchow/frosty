@@ -53,19 +53,16 @@ void main() {
     });
   });
 
-  test('a card shown after a while without any starts on the old time', () {
-    // Bug, pinned as is: the time should be fresh when the first card shows.
-    // Its uptime is behind by as long as no card was on screen, and jumps
-    // after a second.
+  test('a card shown after a while without any starts on the right time', () {
     fakeAsync((time) {
       void onTick() {}
       clock.addListener(onTick);
       time.elapse(const Duration(seconds: 1));
-      final lastUpdate = clock.currentTime;
       clock.removeListener(onTick);
 
+      final before = DateTime.now();
       clock.addListener(onTick);
-      expect(clock.currentTime, lastUpdate);
+      expect(clock.currentTime.isBefore(before), isFalse);
       clock.removeListener(onTick);
     });
   });
