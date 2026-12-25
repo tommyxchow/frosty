@@ -41,12 +41,15 @@ Future<FakePhone> fakePhone({
   _quiet('floating');
   _quiet('advanced_in_app_review');
   _quiet('dev.britannio.in_app_review', reply: false);
+  final webViews = fakeWebViews();
+  final cookies = fakeCookies();
+  webViews.onCookiesCleared = () => cookies.twitchToken = null;
   return FakePhone._(
     secureStorage: fakeSecureStorage(secureStorage),
     firebase: await fakeFirebase(),
-    webViews: fakeWebViews(),
+    webViews: webViews,
     player: fakePlayer(),
-    cookies: fakeCookies(),
+    cookies: cookies,
     wakelock: fakeWakelock(),
     links: fakeLinks(),
     pip: fakePip(),

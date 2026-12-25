@@ -95,6 +95,10 @@ abstract class AuthBase with Store {
   @readonly
   String? _error;
 
+  /// Whether the login page got someone signed in. Null until Twitch sends an
+  /// answer back.
+  Future<bool>? _loginPageAnswer;
+
   /// Navigation handler for the login webview. Fires on every navigation request (whenever the URL changes).
   FutureOr<NavigationDecision> handleNavigation({
     required NavigationRequest request,
@@ -108,10 +112,19 @@ abstract class AuthBase with Store {
       final token = uri.queryParameters['access_token'];
 
       if (token != null) {
+        _loginPageAnswer = upgradeModeratorScopes
+            ? completeModeratorUpgrade(token: token)
+            : login(token: token).then((_) => _isLoggedIn && _token == token);
+      } else if (uri.queryParameters['error'] case final error?) {
+        _loginPageAnswer = Future.value(false);
         if (upgradeModeratorScopes) {
-          unawaited(completeModeratorUpgrade(token: token));
+          _showModeratorUpgradeFailed(
+            'Moderator permissions were not granted. Your current session was kept.',
+          );
+        } else if (error == 'access_denied') {
+          _showMessage("Twitch login canceled. Frosty wasn't given access.");
         } else {
-          unawaited(login(token: token));
+          _showLoginRefused();
         }
       }
     }
@@ -120,7 +133,7 @@ abstract class AuthBase with Store {
     // When redirected to the redirect_uri, there will be another redirect to "https://www.twitch.tv/?no-reload=true".
     // Checking for this will ensure that the user has automatically logged in to Twitch on the WebView itself.
     if (request.url == 'https://www.twitch.tv/?no-reload=true') {
-      _extractGqlToken();
+      unawaited(_linkWebSession());
 
       // Upgrade WebViews pop themselves after an atomic commit so we never
       // dismiss into a half-applied session.
@@ -147,6 +160,7 @@ abstract class AuthBase with Store {
     Widget? routeAfter,
     bool upgradeModeratorScopes = false,
   }) {
+    _loginPageAnswer = null;
     final webViewController = WebViewController()
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
       // Use platform-specific user agents to allow Google OAuth sign-in.
@@ -284,10 +298,20 @@ abstract class AuthBase with Store {
     return false;
   }
 
+  /// Saves the web session of the login page, unless the page didn't get anyone
+  /// signed in. It could be someone else's then.
+  Future<void> _linkWebSession() async {
+    if (await (_loginPageAnswer ?? Future.value(true))) {
+      await _extractGqlToken();
+    }
+  }
+
   Future<void> _extractGqlToken() async {
+    if (!_isLoggedIn) return;
+    final signedInWith = _token;
     try {
       final token = await CookieExtractor.extractTwitchAuthToken();
-      if (token != null) {
+      if (token != null && _token == signedInWith) {
         runInAction(() {
           _gqlToken = token;
         });
@@ -455,6 +479,11 @@ abstract class AuthBase with Store {
       // Store the user token.
       await _save(_userTokenKey, token);
 
+      // Someone else's web session must not play their videos.
+      if (_lastUserId != null && _lastUserId != info.userId) {
+        await invalidateGqlToken();
+      }
+
       // Initialize the user with the new token.
       try {
         await user.init();
@@ -586,14 +615,28 @@ abstract class AuthBase with Store {
     );
   }
 
-  /// Logs out the current user and updates fields accordingly.
+  /// Logs out the current user, also from Twitch's own pages inside the app.
+  ///
+  /// A sign-in that ran out goes through [_signOut] alone. Nobody chose to leave
+  /// then, so the login page still knows them.
   @action
   Future<void> logout() async {
-    if (!await _signOut()) {
+    final webSession = _clearWebCookies();
+    final deleted = await _signOut();
+    await webSession;
+    if (!deleted) {
       _showMessage(
         "You're logged out, but this phone couldn't delete your saved login. "
         'Frosty may log you back in the next time it opens.',
       );
+    }
+  }
+
+  Future<void> _clearWebCookies() async {
+    try {
+      await WebViewCookieManager().clearCookies();
+    } catch (e) {
+      debugPrint('Clearing web cookies failed: $e');
     }
   }
 
