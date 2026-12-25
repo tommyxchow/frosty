@@ -195,6 +195,7 @@ void main() {
           for (final line in app.sockets.chat.received)
             if (line.contains('PRIVMSG')) line,
         ],
+        'notice': ?tabs.store.activeChatStore.notification,
       }, c.then);
     });
   });
@@ -404,6 +405,36 @@ void main() {
     },
   );
 
+  testWidgets("signing in as someone else removes the user's own emotes too", (
+    tester,
+  ) async {
+    await withApp(tester, (app) async {
+      await app.signIn();
+      answerOwnedEmoteSets(
+        app.http,
+        {
+          '11': {
+            'type': 'globals',
+            'owner': '1001',
+            'emotes': ['rowanHi'],
+          },
+        },
+        {},
+      );
+      final tabs = await _Tabs.open(app, ['Maple']);
+      final chat = tabs._connectionOf('Maple')
+        ..send('@emote-sets=11 :tmi.twitch.tv GLOBALUSERSTATE\r\n');
+      await tester.pumpUntilCaughtUp(chat);
+      await tester.pump(const Duration(milliseconds: 100));
+      final assets = tabs.store.activeChatStore.assetsStore;
+      expect(assets.userEmoteToObject.keys, ['rowanHi']);
+
+      await app.signIn(user: userJson(id: '9002', name: 'Hazel'));
+      await tabs.settle();
+      expect(assets.userEmoteToObject, isEmpty);
+    });
+  });
+
   testWidgets('the screen stays awake until the channel is left', (
     tester,
   ) async {
@@ -437,6 +468,64 @@ void main() {
       below.store.dispose();
       await tester.pump();
       expect(wakelock.isOn, isFalse);
+    });
+  });
+
+  group('a channel opened on top of another', () {
+    List<String> saved(TestApp app) => [
+      for (final tab in app.settings.secondaryTabs) tab.displayName,
+    ];
+
+    testWidgets('keeps the chats added there', (tester) async {
+      await withApp(tester, (app) async {
+        final below = await _Tabs.open(app, ['Maple', 'Birch']);
+        final above = _Tabs(app, 'Willow');
+        for (final (tabs, chat) in [(above, 'Cedar'), (below, 'Aspen')]) {
+          tabs.store.addTab(
+            channelId: _idOf(chat),
+            channelLogin: chat.toLowerCase(),
+            displayName: chat,
+          );
+        }
+        expect(saved(app), ['Birch', 'Cedar', 'Aspen']);
+      });
+    });
+
+    testWidgets("doesn't bring back a chat closed there", (tester) async {
+      await withApp(tester, (app) async {
+        final below = await _Tabs.open(app, ['Maple', 'Birch', 'Cedar']);
+        final above = _Tabs(app, 'Willow');
+        above.store.removeTab(1);
+        expect(saved(app), ['Cedar']);
+
+        below.store.reorderTab(1, 2);
+        expect(below.names, ['Maple', 'Cedar', 'Birch']);
+        expect(saved(app), ['Cedar']);
+
+        // Until someone opens it again.
+        above.store.addTab(
+          channelId: _idOf('Birch'),
+          channelLogin: 'birch',
+          displayName: 'Birch',
+        );
+        below.store.removeTab(1);
+        expect(saved(app), ['Birch']);
+      });
+    });
+
+    testWidgets('saves every open chat again once that is turned back on', (
+      tester,
+    ) async {
+      await withApp(tester, (app) async {
+        final tabs = await _Tabs.open(app, ['Maple', 'Birch', 'Cedar']);
+        // What the setting does.
+        app.settings
+          ..persistChatTabs = false
+          ..secondaryTabs = []
+          ..persistChatTabs = true;
+        tabs.store.reorderTab(1, 2);
+        expect(saved(app), ['Cedar', 'Birch']);
+      });
     });
   });
 
@@ -693,6 +782,18 @@ class _Tabs {
         await tester.pumpUntilCaughtUp(
           _connectionOf(store.activeTab.displayName),
         );
+      case 'stop answering':
+        _connectionOf(chat!).answersPings = false;
+      case 'refuse':
+        await _receive(chat!, [
+          '@msg-id=msg_slowmode :tmi.twitch.tv NOTICE '
+              '#${chat.toLowerCase()} :$text',
+        ]);
+      case 'confirm':
+        await _receive(chat!, [
+          '@display-name=Willow;id=sent-1 :tmi.twitch.tv USERSTATE '
+              '#${chat.toLowerCase()}',
+        ]);
       case 'twitch knows':
         answerUsers(step['channels']);
       case final other:

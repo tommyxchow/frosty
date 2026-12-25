@@ -68,30 +68,40 @@ class TwitchApi extends BaseApiClient {
     });
   }
 
-  /// Returns a list of Twitch emotes under the provided [setId].
-  Future<List<Emote>> getEmotesSets({required String setId}) async {
+  /// Returns the emotes of each of the [setIds], up to 25. A set without any is
+  /// left out.
+  Future<Map<String, List<Emote>>> getEmotesSets({
+    required List<String> setIds,
+  }) async {
     final data = await get<JsonMap>(
       '/chat/emotes/set',
-      queryParameters: {'emote_set_id': setId},
+      queryParameters: {
+        'emote_set_id': setIds.length == 1 ? setIds.single : setIds,
+      },
     );
 
     return readReply(() {
-      final decoded = data['data'] as JsonList;
-      final emotes = decoded
-          .map((emote) => EmoteTwitch.fromJson(emote))
-          .toList();
-
-      return emotes.map((emote) {
-        switch (emote.emoteType) {
-          case 'globals':
-          case 'smilies':
-            return Emote.fromTwitch(emote, EmoteType.twitchGlobal);
-          case 'subscriptions':
-            return Emote.fromTwitch(emote, EmoteType.twitchSub);
-          default:
-            return Emote.fromTwitch(emote, EmoteType.twitchUnlocked);
+      final sets = <String, List<Emote>>{};
+      final all = data['data'] as JsonList;
+      for (final json in all) {
+        final EmoteTwitch emote;
+        try {
+          emote = EmoteTwitch.fromJson(json);
+        } catch (_) {
+          // One emote must not cost the 25 sets it came with.
+          if (all.length == 1) rethrow;
+          continue;
         }
-      }).toList();
+        final type = switch (emote.emoteType) {
+          'globals' || 'smilies' => EmoteType.twitchGlobal,
+          'subscriptions' => EmoteType.twitchSub,
+          _ => EmoteType.twitchUnlocked,
+        };
+        (sets[emote.emoteSetId ?? setIds.first] ??= []).add(
+          Emote.fromTwitch(emote, type),
+        );
+      }
+      return sets;
     });
   }
 
@@ -193,10 +203,6 @@ class TwitchApi extends BaseApiClient {
     } on UnauthorizedException {
       // 401 -> token is invalid/expired (propagated from interceptor for validate requests)
       return null;
-    } on UnreadableReplyException catch (e) {
-      // Not an ApiException, since the app signs people out after a few of those
-      // at the start. The page of a hotel network says nothing about the token.
-      throw FormatException(e.message);
     } on ApiException catch (e) {
       // Network/timeout/server errors -> treat as indeterminate, not invalid
       debugPrint('Token validation indeterminate: $e');
@@ -312,13 +318,18 @@ class TwitchApi extends BaseApiClient {
     return _readUser(data);
   }
 
-  /// Returns the people with these [userLogins], up to 100. Someone who doesn't
-  /// exist is left out.
-  Future<List<UserTwitch>> getUsers({required List<String> userLogins}) async {
+  /// Returns the people with these [userLogins] or [ids], up to 100. Someone who
+  /// doesn't exist is left out.
+  Future<List<UserTwitch>> getUsers({
+    List<String> userLogins = const [],
+    List<String> ids = const [],
+  }) async {
     final data = await get<JsonMap>(
       '/users',
       queryParameters: {
-        'login': userLogins.length == 1 ? userLogins.single : userLogins,
+        if (userLogins.isNotEmpty)
+          'login': userLogins.length == 1 ? userLogins.single : userLogins,
+        if (ids.isNotEmpty) 'id': ids.length == 1 ? ids.single : ids,
       },
     );
 
@@ -403,8 +414,12 @@ class TwitchApi extends BaseApiClient {
   }
 
   /// Returns a user's list of blocked users given their id.
+  ///
+  /// A long list takes a while. Once [isStillWanted] says no, like after
+  /// signing out, no more pages are asked for.
   Future<List<UserBlockedTwitch>> getUserBlockedList({
     required String id,
+    bool Function()? isStillWanted,
   }) async {
     final blocked = <UserBlockedTwitch>[];
     String? cursor;
@@ -420,6 +435,7 @@ class TwitchApi extends BaseApiClient {
       // With the Twitch API, we can make up to 800 requests per minute.
       // Waiting 150 milliseconds between requests will cap the rate here at 400 requests per minute.
       await Future.delayed(const Duration(milliseconds: 150));
+      if (isStillWanted?.call() == false) return blocked;
     }
   }
 
@@ -559,46 +575,45 @@ class TwitchApi extends BaseApiClient {
   /// Returns a list of broadcaster IDs for channels the authenticated user
   /// moderates, following pagination so moderators of more than one page of
   /// channels aren't silently truncated at the first 100.
+  ///
+  /// [onPage] gets each page as it comes in, since a later one can still fail.
   Future<List<String>> getModeratedChannels({
     required String id,
     String? cursor,
+    void Function(List<String> page)? onPage,
   }) async {
-    try {
-      // Default page size is 20; request the max to keep the request count low.
-      final queryParams = {'user_id': id, 'first': '100'};
-      if (cursor != null) queryParams['after'] = cursor;
+    // Default page size is 20; request the max to keep the request count low.
+    final data = await get<JsonMap>(
+      '/moderation/channels',
+      queryParameters: {'user_id': id, 'first': '100', 'after': ?cursor},
+    );
 
-      final data = await get<JsonMap>(
-        '/moderation/channels',
-        queryParameters: queryParams,
-      );
+    final (result, paginationCursor) = readReply(
+      () => (
+        (data['data'] as JsonList)
+            .map((channel) => (channel as JsonMap)['broadcaster_id'])
+            .whereType<String>()
+            .toList(),
+        data['pagination']['cursor'] as String?,
+      ),
+    );
 
-      final (result, paginationCursor) = readReply(
-        () => (
-          (data['data'] as JsonList)
-              .map((channel) => (channel as JsonMap)['broadcaster_id'])
-              .whereType<String>()
-              .toList(),
-          data['pagination']['cursor'] as String?,
+    onPage?.call([...result]);
+
+    if (paginationCursor != null && result.isNotEmpty) {
+      // Throttle between pages to stay under Twitch's rate limit, matching
+      // getUserBlockedList above.
+      await Future.delayed(const Duration(milliseconds: 150));
+      result.addAll(
+        await getModeratedChannels(
+          id: id,
+          cursor: paginationCursor,
+          onPage: onPage,
         ),
       );
-
-      if (paginationCursor != null && result.isNotEmpty) {
-        // Throttle between pages to stay under Twitch's rate limit, matching
-        // getUserBlockedList above.
-        await Future.delayed(const Duration(milliseconds: 150));
-        result.addAll(
-          await getModeratedChannels(id: id, cursor: paginationCursor),
-        );
-      }
-
-      return result;
-    } on ApiException catch (e) {
-      // Backstop: callers should skip this without moderator scopes, but a
-      // stale/partial token must not take down chat.
-      debugPrint('Failed to get moderated channels: $e');
-      return [];
     }
+
+    return result;
   }
 
   /// Deletes a specific chat message.

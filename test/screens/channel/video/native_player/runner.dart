@@ -177,6 +177,7 @@ class NativePlayerRun {
           url: 'https://www.twitch.tv/?no-reload=true',
           isMainFrame: true,
         ),
+        findLoginPage: () => null,
       );
       await _tester.pump();
       if (_app.auth.gqlToken == null) throw StateError('No web token');

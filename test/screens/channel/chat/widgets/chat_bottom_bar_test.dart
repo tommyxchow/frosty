@@ -188,19 +188,15 @@ void main() {
     });
   });
 
-  runWidgetCase(
-    'chat-screen/known-bugs',
-    'the keyboard stays away when replying to a message',
-    (tester, c) async {
-      await withChat(tester, (screen) async {
-        await screen.receive([chatLine('How are you?')]);
-        await screen.longPress(screen.message('How are you?'));
-        await screen.tap(find.text('Reply to message'));
-        expect(find.byTooltip('Cancel reply'), findsOneWidget);
-        expect(screen.isTyping, isFalse);
-      });
-    },
-  );
+  testWidgets('replying to a message opens the keyboard', (tester) async {
+    await withChat(tester, (screen) async {
+      await screen.receive([chatLine('How are you?')]);
+      await screen.longPress(screen.message('How are you?'));
+      await screen.tap(find.text('Reply to message'));
+      expect(find.byTooltip('Cancel reply'), findsOneWidget);
+      expect(screen.isTyping, isTrue);
+    });
+  });
 
   testWidgets('a /me reply is shown whole', (tester) async {
     await withChat(tester, (screen) async {
@@ -402,6 +398,105 @@ void main() {
           expect(find.byTooltip('Send'), findsOneWidget);
         },
       );
+    });
+  });
+
+  group('a long message', () {
+    Finder counter(String text) => find.descendant(
+      of: find.byType(ChatTextField),
+      matching: find.text(text),
+    );
+
+    testWidgets('is counted from 450 characters, and typing stops at 500', (
+      tester,
+    ) async {
+      await withChat(tester, (screen) async {
+        await screen.type('a' * 449);
+        expect(find.textContaining('/500'), findsNothing);
+        await screen.type('a' * 450);
+        expect(counter('450/500'), findsOneWidget);
+
+        await screen.type('${'a' * 500}bcd');
+        expect(counter('500/500'), findsOneWidget);
+        expect(screen.typed, 'a' * 500);
+
+        screen.server.received.clear();
+        await screen.tap(find.byTooltip('Send'));
+        await tester.pumpUntilCaughtUp(screen.server);
+        expect(
+          screen.server.received,
+          contains('PRIVMSG #mapletree :${'a' * 500}'),
+        );
+      });
+    });
+
+    testWidgets('that an emote made too long stays in the field', (
+      tester,
+    ) async {
+      await withChat(tester, (screen) async {
+        screen.server.received.clear();
+        final text = '${'a' * 498} tree ';
+        screen.chat.textController.text = text;
+        await screen.settle();
+        expect(counter('504/500'), findsOneWidget);
+
+        await screen.tap(find.byTooltip('Send'));
+        await tester.pump(const Duration(seconds: 1));
+        expect(screen.server.received, isEmpty);
+        expect(screen.typed, text);
+        expect(screen.notification, 'Messages can have up to 500 characters');
+      });
+    });
+
+    testWidgets('counts an emoji the way sending does', (tester) async {
+      await withChat(tester, (screen) async {
+        // One emoji to look at, and two characters.
+        await screen.type('👍🏽' * 300);
+        expect(screen.typed, '👍🏽' * 250);
+        expect(counter('500/500'), findsOneWidget);
+        await screen.type('${'👍🏽' * 250}a');
+        expect(screen.typed, '👍🏽' * 250);
+      });
+    });
+
+    testWidgets('that is almost full keeps what comes after the cursor', (
+      tester,
+    ) async {
+      await withChat(tester, (screen) async {
+        final start = 'a' * 490;
+        await screen.type('$start the end');
+        Future<void> insert(String text) async {
+          tester.testTextInput.updateEditingValue(
+            TextEditingValue(
+              text: '$start$text the end',
+              selection: TextSelection.collapsed(offset: 490 + text.length),
+            ),
+          );
+          await screen.settle();
+        }
+
+        // Two characters are free, and the family needs seven.
+        await insert('👨‍👩‍👧‍👦');
+        expect(screen.typed, '$start the end');
+        await insert('bcd');
+        expect(screen.typed, '${start}bc the end');
+        expect(screen.chat.textController.selection.end, 492);
+      });
+    });
+
+    testWidgets('that is over 500 keeps its end while it is shortened', (
+      tester,
+    ) async {
+      await withChat(tester, (screen) async {
+        final text = '${'a' * 498} not the end';
+        screen.chat.textController.text = text;
+        await screen.settle();
+
+        await screen.type(text.substring(1));
+        expect(screen.typed, text.substring(1));
+        await screen.type('${text.substring(1)}b');
+        expect(screen.typed, text.substring(1));
+      });
     });
   });
 }

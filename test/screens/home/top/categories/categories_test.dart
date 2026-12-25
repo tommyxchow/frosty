@@ -38,7 +38,12 @@ void main() {
         await _openList(tester, app);
         expect(tester.shownText, [
           'No internet connection. Please check your network.',
+          'Retry',
         ]);
+
+        _answerTop(app, ['Gardening']);
+        await tester.tapAndWait(find.text('Retry'));
+        expect(tester.shownText, ['Gardening']);
       });
     });
 
@@ -96,6 +101,7 @@ void main() {
         expect(tester.shownText, [
           'Gardening',
           'Server error. Please try again later',
+          'Retry',
         ]);
         expect(app.asked, hasLength(2), reason: 'it waits for a scroll');
 

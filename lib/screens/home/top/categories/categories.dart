@@ -93,6 +93,12 @@ class _CategoriesState extends State<Categories>
               statusWidget = AlertMessage(
                 message: _categoriesStore.error ?? 'No top categories',
                 vertical: true,
+                action: _categoriesStore.error == null
+                    ? null
+                    : RetryButton(
+                        isLoading: _categoriesStore.isLoading,
+                        onPressed: _categoriesStore.refreshCategories,
+                      ),
               );
             }
           }
@@ -131,7 +137,13 @@ class _CategoriesState extends State<Categories>
                   },
                 ),
                 if (_categoriesStore.nextPageFailed)
-                  SliverMessage(_categoriesStore.error),
+                  SliverMessage(
+                    _categoriesStore.error,
+                    action: RetryButton(
+                      isLoading: _categoriesStore.isLoading,
+                      onPressed: _categoriesStore.getCategories,
+                    ),
+                  ),
                 const SliverBottomPadding(),
               ],
             ),

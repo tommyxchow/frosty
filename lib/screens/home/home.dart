@@ -9,6 +9,7 @@ import 'package:frosty/screens/settings/settings.dart';
 import 'package:frosty/screens/settings/stores/auth_store.dart';
 import 'package:frosty/screens/settings/stores/settings_store.dart';
 import 'package:frosty/screens/settings/widgets/release_notes.dart';
+import 'package:frosty/theme.dart';
 import 'package:frosty/widgets/blurred_container.dart';
 import 'package:frosty/widgets/profile_picture.dart';
 import 'package:material_ui/material_ui.dart';
@@ -79,12 +80,7 @@ class _HomeState extends State<Home> {
           backgroundColor: Colors.transparent,
           surfaceTintColor: Colors.transparent,
           titleSpacing: 16,
-          systemOverlayStyle: SystemUiOverlayStyle(
-            statusBarColor: Colors.transparent,
-            statusBarIconBrightness: theme.brightness == Brightness.dark
-                ? Brightness.light
-                : Brightness.dark,
-          ),
+          systemOverlayStyle: statusBarOver(theme.brightness),
           flexibleSpace: Observer(
             builder: (_) {
               // Only show flexible space on Following tab (when logged in)

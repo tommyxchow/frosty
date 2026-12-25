@@ -6,12 +6,15 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
-/// Pushes the atomic moderator-scopes upgrade WebView.
-void openEnableModeratorTools(AuthStore authStore, {BuildContext? context}) {
+/// Pushes the atomic moderator-scopes upgrade WebView. Ends when it is closed.
+Future<void> openEnableModeratorTools(
+  AuthStore authStore, {
+  BuildContext? context,
+}) async {
   final navContext = context ?? navigatorKey.currentContext;
   if (navContext == null) return;
-  Navigator.of(navContext).push(
-    MaterialPageRoute(
+  await Navigator.of(navContext).push(
+    MaterialPageRoute<void>(
       builder: (context) => Provider<AuthStore>.value(
         value: authStore,
         child: const LoginWebView(upgradeModeratorScopes: true),
@@ -21,7 +24,7 @@ void openEnableModeratorTools(AuthStore authStore, {BuildContext? context}) {
 }
 
 /// Reusable WebView widget for Twitch OAuth login flow
-class LoginWebView extends StatelessWidget {
+class LoginWebView extends StatefulWidget {
   /// Optional widget to navigate to after successful login
   final Widget? routeAfter;
 
@@ -36,13 +39,25 @@ class LoginWebView extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
-    final authStore = context.read<AuthStore>();
+  State<LoginWebView> createState() => _LoginWebViewState();
+}
 
+class _LoginWebViewState extends State<LoginWebView> {
+  // Made once, since a new one starts the login over.
+  late final _controller = context
+      .read<AuthStore>()
+      .createAuthWebViewController(
+        findLoginPage: () => mounted ? ModalRoute.of(context) : null,
+        routeAfter: widget.routeAfter,
+        upgradeModeratorScopes: widget.upgradeModeratorScopes,
+      );
+
+  @override
+  Widget build(BuildContext context) {
     return Scaffold(
       appBar: FrostyAppBar(
         title: Text(
-          upgradeModeratorScopes
+          widget.upgradeModeratorScopes
               ? 'Enable moderator tools'
               : 'Connect with Twitch',
         ),
@@ -68,12 +83,7 @@ class LoginWebView extends StatelessWidget {
           ),
         ],
       ),
-      body: WebViewWidget(
-        controller: authStore.createAuthWebViewController(
-          routeAfter: routeAfter,
-          upgradeModeratorScopes: upgradeModeratorScopes,
-        ),
-      ),
+      body: WebViewWidget(controller: _controller),
     );
   }
 }

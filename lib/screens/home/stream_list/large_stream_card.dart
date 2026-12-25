@@ -60,6 +60,7 @@ class LargeStreamCard extends StatelessWidget {
             placeholder: (context, url) =>
                 const SkeletonLoader(borderRadius: kCardBorderRadius),
             useOldImageOnUrlChange: true,
+            retriesOnUpdate: true,
           ),
         ),
       ),

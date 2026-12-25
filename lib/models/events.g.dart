@@ -45,7 +45,9 @@ SevenTVEventUpdatedEmote _$SevenTVEventUpdatedEmoteFromJson(
 SevenTVEventEmoteSetBody _$SevenTVEventEmoteSetBodyFromJson(
   Map<String, dynamic> json,
 ) => SevenTVEventEmoteSetBody(
-  actor: Owner7TV.fromJson(json['actor'] as Map<String, dynamic>),
+  actor: json['actor'] == null
+      ? null
+      : Owner7TV.fromJson(json['actor'] as Map<String, dynamic>),
   pushed: (json['pushed'] as List<dynamic>?)
       ?.map((e) => SevenTVEventUpdatedEmote.fromJson(e as Map<String, dynamic>))
       .toList(),

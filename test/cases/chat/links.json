@@ -81,127 +81,181 @@
     }
   },
   {
-    "name": "a file name ending in png is a link",
+    "name": "a file name ending in png is text",
     "given": {
       "word": "my_file.png"
     },
     "then": {
-      "isLink": true
-    },
-    "note": "File names people post in chat look like links on purpose. When the name has an underscore, only these endings count."
+      "isLink": false
+    }
   },
   {
-    "name": "a file name ending in jpg is a link",
+    "name": "a file name ending in jpg is text",
     "given": {
       "word": "my_file.jpg"
     },
     "then": {
-      "isLink": true
+      "isLink": false
     }
   },
   {
-    "name": "a file name ending in jpeg is a link",
+    "name": "a file name ending in jpeg is text",
     "given": {
       "word": "my_file.jpeg"
     },
     "then": {
-      "isLink": true
+      "isLink": false
     }
   },
   {
-    "name": "a file name ending in gif is a link",
+    "name": "a file name ending in gif is text",
     "given": {
       "word": "my_file.gif"
     },
     "then": {
-      "isLink": true
+      "isLink": false
     }
   },
   {
-    "name": "a file name ending in bmp is a link",
+    "name": "a file name ending in bmp is text",
     "given": {
       "word": "my_file.bmp"
     },
     "then": {
-      "isLink": true
+      "isLink": false
     }
   },
   {
-    "name": "a file name ending in webp is a link",
+    "name": "a file name ending in webp is text",
     "given": {
       "word": "my_file.webp"
     },
     "then": {
-      "isLink": true
+      "isLink": false
     }
   },
   {
-    "name": "a file name ending in mp4 is a link",
+    "name": "a file name ending in mp4 is text",
     "given": {
       "word": "my_file.mp4"
     },
     "then": {
-      "isLink": true
+      "isLink": false
     }
   },
   {
-    "name": "a file name ending in avi is a link",
+    "name": "a file name ending in avi is text",
     "given": {
       "word": "my_file.avi"
     },
     "then": {
-      "isLink": true
+      "isLink": false
     }
   },
   {
-    "name": "a file name ending in zip is a link",
+    "name": "a file name ending in zip is text",
     "given": {
       "word": "my_file.zip"
     },
     "then": {
-      "isLink": true
+      "isLink": false
     }
   },
   {
-    "name": "a file name ending in rar is a link",
+    "name": "a file name ending in rar is text",
     "given": {
       "word": "my_file.rar"
     },
     "then": {
-      "isLink": true
+      "isLink": false
     }
   },
   {
-    "name": "a file name ending in pdf is a link",
+    "name": "a file name ending in pdf is text",
     "given": {
       "word": "my_file.pdf"
     },
     "then": {
-      "isLink": true
+      "isLink": false
     }
   },
   {
-    "name": "a file name ending in exe is a link",
+    "name": "a file name ending in exe is text",
     "given": {
       "word": "my_file.exe"
     },
     "then": {
-      "isLink": true
+      "isLink": false
     }
   },
   {
-    "name": "a file name in capitals is a link",
+    "name": "a file name in capitals is text",
     "given": {
       "word": "MY_FILE.PNG"
+    },
+    "then": {
+      "isLink": false
+    }
+  },
+  {
+    "name": "a file name with no underscore is text",
+    "given": {
+      "word": "video.mp4"
+    },
+    "then": {
+      "isLink": false
+    }
+  },
+  {
+    "name": "a file name with two dots is text",
+    "given": {
+      "word": "oak.tree.pdf"
+    },
+    "then": {
+      "isLink": false
+    }
+  },
+  {
+    "name": "a file name that ends a sentence is text",
+    "given": {
+      "word": "tree.pdf."
+    },
+    "then": {
+      "isLink": false
+    }
+  },
+  {
+    "name": "a page named like a file is a link",
+    "given": {
+      "word": "example.com/tree.png"
     },
     "then": {
       "isLink": true
     }
   },
   {
-    "name": "a file name with no underscore is a link",
+    "name": "an address that ends like a file is a link with https in front",
     "given": {
-      "word": "video.mp4"
+      "word": "https://tree.zip"
+    },
+    "then": {
+      "isLink": true
+    },
+    "note": "Some real addresses end in zip."
+  },
+  {
+    "name": "an address that ends like a file is a link with a path behind it",
+    "given": {
+      "word": "tree.zip/map"
+    },
+    "then": {
+      "isLink": true
+    }
+  },
+  {
+    "name": "an address that goes on after a file ending is a link",
+    "given": {
+      "word": "tree.zip.example.com"
     },
     "then": {
       "isLink": true

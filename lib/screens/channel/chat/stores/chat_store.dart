@@ -15,6 +15,7 @@ import 'package:frosty/screens/channel/chat/details/chat_details_store.dart';
 import 'package:frosty/screens/channel/chat/stores/banned_user_tracker.dart';
 import 'package:frosty/screens/channel/chat/stores/chat_assets_store.dart';
 import 'package:frosty/screens/channel/chat/stores/chat_interaction_pause.dart';
+import 'package:frosty/screens/channel/chat/stores/following_scroll_controller.dart';
 import 'package:frosty/screens/channel/chat/stores/shared_chat_bubble_state.dart';
 import 'package:frosty/screens/channel/chat/stores/sleep_timer.dart';
 import 'package:frosty/screens/settings/stores/auth_store.dart';
@@ -33,6 +34,9 @@ class ChatStore = ChatStoreBase with _$ChatStore;
 abstract class ChatStoreBase with Store {
   /// The total maximum amount of messages in chat.
   static const _messageLimit = 5000;
+
+  /// The most characters Twitch takes in one message.
+  static const maxMessageLength = 500;
 
   /// The maximum amount of messages to render when autoscroll is enabled.
   static const _renderMessageLimit = 100;
@@ -184,6 +188,10 @@ abstract class ChatStoreBase with Store {
   /// What time it is. Only a test passes its own.
   final DateTime Function() now;
 
+  /// Told why a message wasn't sent, for when another chat is shown by then.
+  /// Without it this chat says so itself.
+  final void Function(String reason)? onSendFailed;
+
   var _shouldDisconnect = false;
 
   /// The Twitch IRC WebSocket channel.
@@ -255,7 +263,10 @@ abstract class ChatStoreBase with Store {
   DateTime? _reconnectStartTime;
 
   /// The scroll controller that controls auto-scroll and resume-scroll behavior.
-  final scrollController = ScrollController();
+  late final scrollController = FollowingScrollController(
+    isFollowing: () => _autoScroll,
+    follow: _follow,
+  );
 
   /// The text controller that handles the TextField inputs and sending of messages.
   final textController = TextEditingController();
@@ -381,6 +392,10 @@ abstract class ChatStoreBase with Store {
   /// Reference to the current countdown message for direct updates (avoids O(n) search).
   IRCMessage? _countdownMessage;
 
+  /// A countdown that is over, still in the list until taking it out moves
+  /// nobody who is reading back.
+  IRCMessage? _endedCountdownMessage;
+
   /// Tracks whether the initial chat delay sync has completed for the current session.
   /// Prevents the countdown from re-appearing when latency updates arrive after initial sync.
   bool _chatDelaySyncCompleted = false;
@@ -490,6 +505,11 @@ abstract class ChatStoreBase with Store {
   @readonly
   var _hasConnected = false;
 
+  /// Whether the text field works before chat has first connected. Set when
+  /// someone picks this chat in the middle of typing, to keep their keyboard up.
+  @observable
+  var canTypeWhileConnecting = false;
+
   /// The logged-in user's appearance in chat.
   @readonly
   var _userState = const USERSTATE();
@@ -573,13 +593,15 @@ abstract class ChatStoreBase with Store {
     required this.channelId,
     required this.displayName,
     this.now = DateTime.now,
+    this.onSendFailed,
     SleepTimer? sleepTimer,
   }) : sleepTimer = sleepTimer ?? SleepTimer(),
        _ownsSleepTimer = sleepTimer == null {
-    // Create a reaction that will reconnect to chat when logging in or out.
-    // Closing the channel will trigger a reconnect with the new credentials.
+    // Create a reaction that will reconnect to chat when logging in or out, or
+    // in again. Closing the channel will trigger a reconnect with the new
+    // credentials.
     reactions.add(
-      reaction((_) => auth.isLoggedIn, (_) {
+      reaction((_) => (auth.isLoggedIn, auth.signIns), (_) {
         if (_isLoginRefused) {
           _reconnectNow();
         } else {
@@ -684,7 +706,7 @@ abstract class ChatStoreBase with Store {
       // If the scroll position is at the latest message (maximum possible), enable autoscroll.
       // Else if the position is before the latest message (not at the edge), disable autoscroll.
       if (scrollController.position.pixels <= 0) {
-        _autoScroll = true;
+        if (!_autoScroll) _follow();
       } else if (scrollController.position.pixels > 0) {
         _autoScroll = false;
       }
@@ -1035,13 +1057,13 @@ abstract class ChatStoreBase with Store {
         if (_reconnectMessage != null && _reconnectStartTime != null) {
           final elapsed = now().difference(_reconnectStartTime!).inSeconds;
           final attempts = _retries;
-          final index = _messages.indexOf(_reconnectMessage!);
-          if (index != -1) {
-            _messages[index] = IRCMessage.createNotice(
+          _replaceLine(
+            _reconnectMessage,
+            IRCMessage.createNotice(
               message:
                   'Reconnected ($attempts ${attempts == 1 ? 'attempt' : 'attempts'}, ${elapsed}s)',
-            );
-          }
+            ),
+          );
         }
         _reconnectMessage = null;
         _reconnectStartTime = null;
@@ -1112,7 +1134,7 @@ abstract class ChatStoreBase with Store {
   /// Re-enables [_autoScroll] and jumps to the latest message.
   @action
   void resumeScroll() {
-    _autoScroll = true;
+    _follow();
 
     // Jump to the latest message (bottom of the list/chat).
     scrollController.jumpTo(0);
@@ -1121,6 +1143,14 @@ abstract class ChatStoreBase with Store {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       scrollController.jumpTo(0);
     });
+  }
+
+  /// Goes along with the latest message again, and shows what waited. Before the
+  /// first welcome no timer does that yet.
+  @action
+  void _follow() {
+    _autoScroll = true;
+    _showBufferedMessages();
   }
 
   Future<void> _fetchAssets() async {
@@ -1190,10 +1220,10 @@ abstract class ChatStoreBase with Store {
       final body = event.d.body;
       if (event.d.type != 'emote_set.update' || body == null) return;
 
-      final actor = getReadableName(
-        body.actor.displayName,
-        body.actor.username,
-      );
+      final actor = switch (body.actor) {
+        final actor? => getReadableName(actor.displayName, actor.username),
+        null => 'Someone',
+      };
       void say(String what) =>
           messageBuffer.add(IRCMessage.createNotice(message: '$actor $what'));
 
@@ -1501,32 +1531,27 @@ abstract class ChatStoreBase with Store {
   void _updateReconnectMessage(String text) {
     final msg = IRCMessage.createNotice(message: text);
     _reconnectStartTime ??= now(); // Record when reconnection started
-    // What came before the loss belongs above the line about it.
-    _showBufferedMessages();
-    final index = _reconnectMessage == null
-        ? -1
-        : _messages.indexOf(_reconnectMessage!);
+    // Not there the first time, or lost (e.g., message limit cleanup)
+    if (!_replaceLine(_reconnectMessage, msg)) _addLine(msg);
     _reconnectMessage = msg;
-    if (index != -1) {
-      _messages[index] = msg;
-    } else {
-      // First time, or lost (e.g., message limit cleanup)
-      _messages.add(msg);
-    }
   }
 
   /// Says that chat is down in [text], with a button to try at once. The notice
   /// takes the place of the reconnect message, and goes away the same way.
   void _showDisconnected(String text) {
-    _messages.remove(_reconnectMessage);
     _reconnectStartTime ??= now();
-    _reconnectMessage = IRCMessage.createNotice(
+    final msg = IRCMessage.createNotice(
       message: text,
       actionCallback: _reconnectNow,
       actionLabel: 'Reconnect',
     );
-    // Add directly to messages, not buffer, so it shows immediately
-    _messages.add(_reconnectMessage!);
+    _showBufferedMessages();
+    // At the bottom, where it is seen, unless that moves someone reading back.
+    if (!_isHeld || !_replaceLine(_reconnectMessage, msg)) {
+      _messages.remove(_reconnectMessage);
+      _addLine(msg);
+    }
+    _reconnectMessage = msg;
   }
 
   @action
@@ -1535,15 +1560,41 @@ abstract class ChatStoreBase with Store {
     _showBufferedMessages();
   }
 
+  /// Whether the list may not move, because the person is reading back or
+  /// touches it. That keeps a pressed message in place (and alive) for the
+  /// duration of a long-press.
+  bool get _isHeld => !_autoScroll || _interactionPause.isPaused;
+
   void _showBufferedMessages() {
-    // Hold messages back while the user is touching the list so the pressed
-    // message stays put (and alive) for the duration of a long-press.
-    if (!_autoScroll || _interactionPause.isPaused || messageBuffer.isEmpty) {
-      return;
+    if (_isHeld) return;
+
+    if (_endedCountdownMessage != null) {
+      _messages.remove(_endedCountdownMessage);
+      _endedCountdownMessage = null;
     }
+    if (messageBuffer.isEmpty) return;
 
     _messages.addAll(messageBuffer);
     messageBuffer.clear();
+  }
+
+  /// Adds a [line] of the app's own below everything that came before it. It
+  /// shows at once, or waits with the rest while the list may not move.
+  void _addLine(IRCMessage line) {
+    _showBufferedMessages();
+    (_isHeld ? messageBuffer : _messages).add(line);
+  }
+
+  /// Puts [line] in the place of [old], wherever that is. False when it is gone.
+  bool _replaceLine(IRCMessage? old, IRCMessage line) {
+    if (old == null) return false;
+    for (final list in [_messages, messageBuffer]) {
+      final index = list.lastIndexOf(old);
+      if (index == -1) continue;
+      list[index] = line;
+      return true;
+    }
+    return false;
   }
 
   /// Cancels the chat delay countdown and removes the countdown message.
@@ -1552,10 +1603,14 @@ abstract class ChatStoreBase with Store {
     _chatDelayCountdownTimer?.cancel();
     _chatDelayCountdownTimer = null;
 
-    // Remove the countdown message if it exists
-    if (_countdownMessage != null) {
-      _messages.remove(_countdownMessage);
-      _countdownMessage = null;
+    final message = _countdownMessage;
+    if (message == null) return;
+    _countdownMessage = null;
+    if (messageBuffer.remove(message)) return;
+    if (_isHeld) {
+      _endedCountdownMessage = message;
+    } else {
+      _messages.remove(message);
     }
   }
 
@@ -1564,9 +1619,6 @@ abstract class ChatStoreBase with Store {
   void _startChatDelayCountdown() {
     // Cancel any existing countdown first (prevents duplicate messages)
     _cancelChatDelayCountdown();
-
-    // Flush any buffered messages first to ensure countdown is at the bottom
-    _showBufferedMessages();
 
     var remainingSeconds = _chatDelay.inSeconds;
     if (remainingSeconds == 0) {
@@ -1578,46 +1630,28 @@ abstract class ChatStoreBase with Store {
     _countdownMessage = IRCMessage.createNotice(
       message: 'Chat will sync in ${remainingSeconds}s...',
     );
-    _messages.add(_countdownMessage!);
+    _addLine(_countdownMessage!);
 
     // Update countdown every second
-    _chatDelayCountdownTimer = Timer.periodic(const Duration(seconds: 1), (
-      timer,
-    ) {
+    _chatDelayCountdownTimer = Timer.periodic(const Duration(seconds: 1), (_) {
       remainingSeconds--;
 
       // Use runInAction for proper MobX reactivity in async callbacks
       runInAction(() {
-        // Check if countdown message still exists in the list
-        // (could be removed by message limit cleanup)
-        if (_countdownMessage == null ||
-            !_messages.contains(_countdownMessage)) {
-          timer.cancel();
-          _countdownMessage = null;
-          _chatDelayCountdownTimer = null;
+        if (remainingSeconds == 0) {
+          _cancelChatDelayCountdown();
+          _chatDelaySyncCompleted = true;
           return;
         }
 
-        final index = _messages.indexOf(_countdownMessage!);
-        if (index != -1) {
-          if (remainingSeconds > 0) {
-            // Create new message and update reference
-            _countdownMessage = IRCMessage.createNotice(
-              message: 'Chat will sync in ${remainingSeconds}s...',
-            );
-            _messages[index] = _countdownMessage!;
-          } else {
-            // Remove countdown message when done
-            _messages.removeAt(index);
-            _countdownMessage = null;
-            _chatDelayCountdownTimer = null;
-            _chatDelaySyncCompleted = true;
-            timer.cancel();
-          }
+        final message = IRCMessage.createNotice(
+          message: 'Chat will sync in ${remainingSeconds}s...',
+        );
+        if (_replaceLine(_countdownMessage, message)) {
+          _countdownMessage = message;
         } else {
-          _countdownMessage = null;
-          _chatDelayCountdownTimer = null;
-          timer.cancel();
+          // Gone (e.g., message limit cleanup)
+          _cancelChatDelayCountdown();
         }
       });
     });
@@ -1643,6 +1677,13 @@ abstract class ChatStoreBase with Store {
               'Cannot send message - chat is disconnected. Reconnecting...',
         ),
       );
+      return;
+    }
+
+    // Typing stops there, but emotes from the menu can go past it.
+    if (message.runes.length > maxMessageLength) {
+      HapticFeedback.mediumImpact();
+      updateNotification('Messages can have up to $maxMessageLength characters');
       return;
     }
 
@@ -1722,7 +1763,7 @@ abstract class ChatStoreBase with Store {
 
     if (reason != null) {
       HapticFeedback.heavyImpact();
-      updateNotification(reason);
+      (onSendFailed ?? updateNotification)(reason);
     }
   }
 
@@ -1758,6 +1799,18 @@ abstract class ChatStoreBase with Store {
     if (textController.text == '$_sentInput$_addedWhileSending') {
       textController.text = _addedWhileSending.trimLeft();
     }
+  }
+
+  /// Puts [text] in the text field in place of what is typed there. It goes
+  /// behind a message on its way, which Twitch may still refuse.
+  void replaceInput(String text) {
+    if (!_isWaitingForAck) {
+      textController.text = text;
+      return;
+    }
+    final added = ' $text';
+    _addedWhileSending += added;
+    textController.text += added;
   }
 
   /// Builds the optimistic local echo of an outgoing [message] from the current

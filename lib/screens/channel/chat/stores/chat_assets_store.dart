@@ -1,3 +1,4 @@
+import 'package:collection/collection.dart';
 import 'package:flutter/foundation.dart';
 import 'package:frosty/apis/base_api_client.dart';
 import 'package:frosty/apis/bttv_api.dart';
@@ -91,7 +92,7 @@ abstract class ChatAssetsStoreBase with Store {
   var _knownEmoteSets = <String, _UserEmoteSet>{};
 
   /// The names of the channels behind the user's emotes, by user id.
-  final _emoteOwnerNames = <String, Future<String>>{};
+  final _emoteOwnerNames = <String, String>{};
 
   /// The emotes that are "owned" and may be used by the current user.
   @computed
@@ -115,10 +116,6 @@ abstract class ChatAssetsStoreBase with Store {
   /// The map of user IDs to their FFZ badges (from global store).
   Map<String, List<ChatBadge>> get userToFFZBadges =>
       globalAssetsStore.ffzBadges;
-
-  /// The map of user IDs to their 7TV badges.
-  @readonly
-  var _userTo7TVBadges = <String, List<ChatBadge>>{};
 
   /// The map of user IDs to their BTTV badge (from global store).
   Map<String, ChatBadge> get userToBTTVBadges => globalAssetsStore.bttvBadges;
@@ -329,23 +326,34 @@ abstract class ChatAssetsStoreBase with Store {
   }) async {
     _userEmoteSetIds = emoteSets;
     final known = _knownEmoteSets;
+    Future<void> load(List<String> setIds) async {
+      final Map<String, List<Emote>> sets;
+      try {
+        sets = await twitchApi.getEmotesSets(setIds: setIds);
+      } catch (error) {
+        // One set that Twitch doesn't take must not cost the others.
+        if (error is BadRequestException && setIds.length > 1) {
+          await Future.wait([
+            for (final setId in setIds) load([setId]),
+          ]);
+        } else {
+          onError(error);
+        }
+        return;
+      }
+      await _loadOwnerNames([for (final emotes in sets.values) emotes.first]);
+      for (final setId in setIds) {
+        if (sets[setId] case final emotes?) {
+          known[setId] = (title: _sectionOf(emotes.first), emotes: emotes);
+        } else {
+          known.remove(setId);
+        }
+      }
+    }
+
+    // Someone can have hundreds, and Twitch takes 25 in a request.
     await Future.wait([
-      for (final setId in emoteSets)
-        () async {
-          final List<Emote> emotes;
-          try {
-            emotes = await twitchApi.getEmotesSets(setId: setId);
-          } catch (error) {
-            onError(error);
-            return;
-          }
-          if (emotes.isEmpty) {
-            known.remove(setId);
-          } else {
-            final title = await _sectionOf(emotes.first);
-            known[setId] = (title: title, emotes: emotes);
-          }
-        }(),
+      for (final setIds in emoteSets.slices(25)) load(setIds),
     ]);
 
     if (known != _knownEmoteSets) return;
@@ -362,28 +370,38 @@ abstract class ChatAssetsStoreBase with Store {
     _userEmoteSets = {};
   }
 
-  /// The menu section for the Twitch emote set that [emote] is in.
-  Future<String> _sectionOf(Emote emote) async {
-    final ownerId = emote.ownerId;
-    if (emote.type == EmoteType.twitchUnlocked) return 'Unlocked Emotes';
+  /// The channel whose section [emote] is in. Null when it is in another one.
+  String? _channelBehind(Emote emote) => switch (emote) {
+    Emote(type: EmoteType.twitchUnlocked || EmoteType.twitchGlobal) => null,
     // Twitch owns some sets itself (e.g., the monkey set).
-    if (emote.type == EmoteType.twitchGlobal || ownerId == 'twitch') {
+    Emote(ownerId: 'twitch') => null,
+    // Each subscription tier is a set, so one channel can own several.
+    Emote(:final ownerId) => ownerId,
+  };
+
+  /// The menu section for the Twitch emote set that [emote] is in.
+  String _sectionOf(Emote emote) {
+    if (emote.type == EmoteType.twitchUnlocked) return 'Unlocked Emotes';
+    if (emote.type == EmoteType.twitchGlobal || emote.ownerId == 'twitch') {
       return 'Global Emotes';
     }
+    return _emoteOwnerNames[_channelBehind(emote)] ?? 'Other Emotes';
+  }
 
-    // Each subscription tier is a set, so one channel can own several.
-    if (ownerId != null) {
-      try {
-        return await (_emoteOwnerNames[ownerId] ??= twitchApi
-            .getUser(id: ownerId)
-            .then((owner) => owner.displayName));
-      } catch (error) {
-        // Left out, so the next connection asks again.
-        _emoteOwnerNames.remove(ownerId)?.ignore();
-        debugPrint('Failed to get the owner of an emote set: $error');
+  /// Looks up the names of the channels behind [emotes] that aren't known yet.
+  /// One that fails is left out, so the next connection asks again.
+  Future<void> _loadOwnerNames(List<Emote> emotes) async {
+    final ids = {
+      for (final emote in emotes) ?_channelBehind(emote),
+    }.difference({..._emoteOwnerNames.keys});
+    if (ids.isEmpty) return;
+    try {
+      for (final owner in await twitchApi.getUsers(ids: [...ids])) {
+        _emoteOwnerNames[owner.id] = owner.displayName;
       }
+    } catch (error) {
+      debugPrint('Failed to get the owners of emote sets: $error');
     }
-    return 'Other Emotes';
   }
 
   /// Adds an emote to the channel's 7TV ones (e.g., from a live 7TV event).

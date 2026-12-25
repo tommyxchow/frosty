@@ -44,7 +44,10 @@ class SignInHarness implements HttpClientAdapter {
     _fakeChannel('frosty/cookie_extractor', (_) => null);
 
     final dio = Dio()..httpClientAdapter = harness;
-    harness.auth = AuthStore(twitchApi: TwitchApi(dio));
+    harness.auth = AuthStore(
+      twitchApi: TwitchApi(dio),
+      now: () => harness.now,
+    );
     dio.interceptors
       ..add(TwitchAuthInterceptor(harness.auth))
       ..add(UnauthorizedInterceptor(harness.auth));
@@ -52,6 +55,9 @@ class SignInHarness implements HttpClientAdapter {
   }
 
   late final AuthStore auth;
+
+  /// The time on the phone's clock.
+  var now = DateTime.utc(2026, 12, 25, 12);
 
   /// What the phone's secure storage holds right now.
   final Map<String, String> saved;

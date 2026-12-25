@@ -289,6 +289,30 @@ mixin _$ListStore on ListStoreBase, Store {
     });
   }
 
+  late final _$_otherPinnedChannelsAtom = Atom(
+    name: 'ListStoreBase._otherPinnedChannels',
+    context: context,
+  );
+
+  List<FollowedChannel> get otherPinnedChannels {
+    _$_otherPinnedChannelsAtom.reportRead();
+    return super._otherPinnedChannels;
+  }
+
+  @override
+  List<FollowedChannel> get _otherPinnedChannels => otherPinnedChannels;
+
+  @override
+  set _otherPinnedChannels(List<FollowedChannel> value) {
+    _$_otherPinnedChannelsAtom.reportWrite(
+      value,
+      super._otherPinnedChannels,
+      () {
+        super._otherPinnedChannels = value;
+      },
+    );
+  }
+
   late final _$_isOfflineChannelsLoadingAtom = Atom(
     name: 'ListStoreBase._isOfflineChannelsLoading',
     context: context,
@@ -468,6 +492,18 @@ mixin _$ListStore on ListStoreBase, Store {
   Future<void> getOfflineChannels({bool fromStart = false}) {
     return _$getOfflineChannelsAsyncAction.run(
       () => super.getOfflineChannels(fromStart: fromStart),
+    );
+  }
+
+  late final _$_getOtherPinnedChannelsAsyncAction = AsyncAction(
+    'ListStoreBase._getOtherPinnedChannels',
+    context: context,
+  );
+
+  @override
+  Future<void> _getOtherPinnedChannels() {
+    return _$_getOtherPinnedChannelsAsyncAction.run(
+      () => super._getOtherPinnedChannels(),
     );
   }
 

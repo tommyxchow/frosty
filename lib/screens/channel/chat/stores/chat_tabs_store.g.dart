@@ -218,6 +218,18 @@ mixin _$ChatTabsStore on ChatTabsStoreBase, Store {
   }
 
   @override
+  void _followMerged() {
+    final _$actionInfo = _$ChatTabsStoreBaseActionController.startAction(
+      name: 'ChatTabsStoreBase._followMerged',
+    );
+    try {
+      return super._followMerged();
+    } finally {
+      _$ChatTabsStoreBaseActionController.endAction(_$actionInfo);
+    }
+  }
+
+  @override
   void resumeMergedScroll() {
     final _$actionInfo = _$ChatTabsStoreBaseActionController.startAction(
       name: 'ChatTabsStoreBase.resumeMergedScroll',

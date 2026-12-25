@@ -95,6 +95,47 @@
     }
   },
   {
+    "name": "a list of moderated channels that fails to load doesn't take the tools away",
+    "given": {
+      "saved": {
+        "user_token": "FAKE-WILLOW"
+      },
+      "tokens": {
+        "FAKE-WILLOW": {
+          "id": "9001",
+          "name": "Willow",
+          "permissions": [
+            "user:read:moderated_channels",
+            "moderator:manage:chat_messages",
+            "moderator:manage:banned_users"
+          ]
+        }
+      },
+      "moderates": [
+        "2002"
+      ]
+    },
+    "when": [
+      {
+        "app": "starts"
+      },
+      {
+        "twitch": "fails",
+        "at": "/moderation/channels",
+        "with": 503
+      },
+      {
+        "person": "opens a chat"
+      }
+    ],
+    "then": {
+      "signedIn": true,
+      "moderates": [
+        "2002"
+      ]
+    }
+  },
+  {
     "name": "someone whose sign-in already has moderator tools can allow them again, which loads their channels",
     "given": {
       "saved": {

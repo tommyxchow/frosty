@@ -57,6 +57,9 @@ class _VideoChatState extends State<VideoChat>
   /// Whether the whole app is in Android's small window.
   bool _isInAndroidPip = false;
 
+  /// Not every Android phone has it.
+  bool _hasPictureInPicture = true;
+
   final _videoKey = GlobalKey();
   final _chatKey = GlobalKey();
 
@@ -92,6 +95,13 @@ class _VideoChatState extends State<VideoChat>
     primaryChannelId: widget.userId,
     primaryChannelLogin: widget.userLogin,
     primaryDisplayName: widget.userName,
+    // They wait like one with another channel on top. All of them, since the
+    // timer closes the channels on top of this one too.
+    stopVideo: () {
+      for (final channel in _open) {
+        channel._videoStore.setCovered(true);
+      }
+    },
   );
 
   late final VideoPlayerInterface _videoStore =
@@ -162,7 +172,10 @@ class _VideoChatState extends State<VideoChat>
       onPipAction: (_) => _videoStore.handlePausePlay(),
     );
     // Asking a phone without it for buttons closes the app on Android 7.
-    if (!await SimplePip.isPipAvailable) return;
+    if (!await SimplePip.isPipAvailable) {
+      if (mounted) setState(() => _hasPictureInPicture = false);
+      return;
+    }
     await pip.setPipActionsLayout(PipActionsLayout.mediaOnlyPause);
     // The button still shows what the last channel did.
     if (!mounted || _open.lastOrNull != this) return;
@@ -171,6 +184,10 @@ class _VideoChatState extends State<VideoChat>
 
   void _handleAndroidPipChanged(bool isInPip) {
     if (!mounted) return;
+    // Android shrinks everything, so a sheet or a menu would lie on the video.
+    if (isInPip) {
+      Navigator.of(context).popUntil((route) => route is! PopupRoute);
+    }
     setState(() => _isInAndroidPip = isInPip);
     _videoStore.handleAndroidPipChanged(isInPip);
 
@@ -193,7 +210,10 @@ class _VideoChatState extends State<VideoChat>
   }
 
   void _handlePipDragStart(DragStartDetails details) {
-    if (_videoStore.isInPipMode || _videoStore.paused || _videoStore.loading) {
+    if (!_hasPictureInPicture ||
+        _videoStore.isInPipMode ||
+        _videoStore.paused ||
+        _videoStore.loading) {
       return;
     }
 
@@ -421,6 +441,7 @@ class _VideoChatState extends State<VideoChat>
             videoStore: _videoStore,
             chatStore: _chatStore,
             settingsStore: settingsStore,
+            hasPictureInPicture: _hasPictureInPicture,
           );
 
           if (_videoStore.paused ||
@@ -572,13 +593,7 @@ class _VideoChatState extends State<VideoChat>
             elevation: 0,
             backgroundColor: Colors.transparent,
             surfaceTintColor: Colors.transparent,
-            systemOverlayStyle: SystemUiOverlayStyle(
-              statusBarColor: Colors.transparent,
-              statusBarIconBrightness:
-                  context.theme.brightness == Brightness.dark
-                  ? Brightness.light
-                  : Brightness.dark,
-            ),
+            systemOverlayStyle: statusBarOver(context.theme.brightness),
             title: StreamInfoBar(
               streamInfo: streamInfo,
               offlineChannelInfo: _videoStore.offlineChannelInfo,

@@ -229,6 +229,12 @@ class _StreamsListState extends State<StreamsList>
                     ListType.category => 'No live streams',
                   },
               vertical: true,
+              action: _listStore.streamsError == null
+                  ? null
+                  : RetryButton(
+                      isLoading: _listStore.isAllStreamsLoading,
+                      onPressed: _listStore.refreshStreams,
+                    ),
             );
 
             // The followed list still has its other sections.
@@ -319,7 +325,13 @@ class _StreamsListState extends State<StreamsList>
                               },
                             ),
                             if (_listStore.pinnedStreamsError != null)
-                              SliverMessage(_listStore.pinnedStreamsError),
+                              SliverMessage(
+                                _listStore.pinnedStreamsError,
+                                action: RetryButton(
+                                  isLoading: _listStore.isPinnedStreamsLoading,
+                                  onPressed: _listStore.getPinnedStreams,
+                                ),
+                              ),
                             SliverToBoxAdapter(
                               child: Builder(
                                 builder: (context) => SectionHeader(
@@ -381,7 +393,13 @@ class _StreamsListState extends State<StreamsList>
                               ),
                             )
                           else if (_listStore.nextPageFailed)
-                            SliverMessage(_listStore.streamsError),
+                            SliverMessage(
+                              _listStore.streamsError,
+                              action: RetryButton(
+                                isLoading: _listStore.isAllStreamsLoading,
+                                onPressed: _listStore.getStreams,
+                              ),
+                            ),
                           // Add offline followed channels section for following tab
                           if (isFollowingTab) ...[
                             SliverToBoxAdapter(
@@ -437,7 +455,14 @@ class _StreamsListState extends State<StreamsList>
                                 },
                               ),
                               if (_listStore.offlineChannelsError != null)
-                                SliverMessage(_listStore.offlineChannelsError),
+                                SliverMessage(
+                                  _listStore.offlineChannelsError,
+                                  action: RetryButton(
+                                    isLoading:
+                                        _listStore.isOfflineChannelsLoading,
+                                    onPressed: _listStore.getOfflineChannels,
+                                  ),
+                                ),
                             ],
                           ],
                           // Add padding for bottom navigation bar
@@ -488,14 +513,16 @@ class SliverTopPadding extends StatelessWidget {
 /// Says what went wrong with one part of a list, next to the rows it does have.
 class SliverMessage extends StatelessWidget {
   final String? message;
+  final Widget? action;
 
-  const SliverMessage(this.message, {super.key});
+  const SliverMessage(this.message, {super.key, this.action});
 
   @override
   Widget build(BuildContext context) {
     return SliverToBoxAdapter(
       child: AlertMessage(
         message: message ?? '',
+        action: action,
         padding: EdgeInsets.fromLTRB(
           16 + MediaQuery.of(context).padding.left,
           16,

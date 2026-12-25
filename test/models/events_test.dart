@@ -10,7 +10,7 @@ void main() {
     final change = SevenTVEvent.fromJson(c.given['message']).d;
     expect({
       'kind': change.type,
-      'by': change.body?.actor.displayName,
+      'by': change.body?.actor?.displayName,
       'added': change.body?.pushed?.map((each) => each.value?.name),
       'removed': change.body?.pulled?.map((each) => each.oldValue?.name),
       if (change.body?.renames case final renamed? when renamed.isNotEmpty)

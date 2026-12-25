@@ -23,7 +23,8 @@ Future<T?> showModalBottomSheetWithProperFocus<T>({
 }) {
   // Clear focus and its history so it can't be auto-restored. Only the field
   // itself can clear it, the scope would keep it.
-  FocusScope.of(context)
+  final page = FocusScope.of(context);
+  page
     ..focusedChild?.unfocus()
     ..unfocus();
 
@@ -44,8 +45,9 @@ Future<T?> showModalBottomSheetWithProperFocus<T>({
     transitionAnimationController: transitionAnimationController,
     anchorPoint: anchorPoint,
   ).whenComplete(() {
-    // Additional safety: clear any focus that might have been restored
-    if (context.mounted) {
+    // Additional safety: clear any focus that might have been restored. A field
+    // of the page that has it now was asked for from the sheet, like to reply.
+    if (context.mounted && page.focusedChild == null) {
       FocusManager.instance.primaryFocus?.unfocus();
     }
   });

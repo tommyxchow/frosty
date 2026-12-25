@@ -15,6 +15,8 @@ const _hazelMod = (id: '9002', scopes: twitchAllUserScopes);
 const _refused = "Twitch didn't accept that login. Please try again.";
 
 void main() {
+  late Route<void> loginPage;
+
   /// Opens the app on a home page with Twitch's login page on top of it.
   Future<void> openLoginPage(WidgetTester tester, SignInHarness app) async {
     await tester.pumpWidget(
@@ -25,11 +27,10 @@ void main() {
     );
     app.auth.init();
     await tester.settleRequests();
-    navigatorKey.currentState!.push(
-      MaterialPageRoute<void>(
-        builder: (_) => const Scaffold(body: Text('Login page')),
-      ),
+    loginPage = MaterialPageRoute<void>(
+      builder: (_) => const Scaffold(body: Text('Login page')),
     );
+    navigatorKey.currentState!.push(loginPage);
     await tester.pumpAndSettle();
     app.asked.clear();
   }
@@ -47,6 +48,7 @@ void main() {
     ]) {
       app.auth.handleNavigation(
         request: NavigationRequest(url: url, isMainFrame: true),
+        findLoginPage: () => loginPage,
         upgradeModeratorScopes: moderator,
       );
       await tester.settleRequests();
@@ -166,8 +168,14 @@ void main() {
 
     expect(app.auth.user.details, isNull);
     expect(app.auth.isLoggedIn, isFalse);
-    // Kept for the next open, like any sign-in whose profile can't load.
     expect(app.saved['user_token'], 'FAKE-HAZEL');
+
+    // Ten seconds later it is tried again.
+    app.held.clear();
+    await tester.pump(const Duration(seconds: 10));
+    await tester.settleRequests();
+    expect(app.auth.user.details?.id, '9002');
+    expect(app.auth.isLoggedIn, isTrue);
   });
 
   testWidgets('signing in after a first open with no connection works, and '

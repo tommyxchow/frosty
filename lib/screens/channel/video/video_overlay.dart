@@ -27,11 +27,15 @@ class VideoOverlay extends StatelessWidget {
   final ChatStore chatStore;
   final SettingsStore settingsStore;
 
+  /// Whether the phone can show the video in a small window.
+  final bool hasPictureInPicture;
+
   const VideoOverlay({
     super.key,
     required this.videoStore,
     required this.chatStore,
     required this.settingsStore,
+    required this.hasPictureInPicture,
   });
 
   static BoxDecoration _overlayGradient({required bool fromTop}) =>
@@ -505,30 +509,31 @@ class VideoOverlay extends StatelessWidget {
                           ),
                         ),
                       ),
-                      Builder(
-                        builder: (_) {
-                          // On iOS, show toggle behavior. On Android, always show enter PiP.
-                          final isIOS = Platform.isIOS;
-                          final showExitState = isIOS && videoStore.isInPipMode;
+                      if (hasPictureInPicture)
+                        Builder(
+                          builder: (_) {
+                            // On iOS, show toggle behavior. On Android, always show enter PiP.
+                            final isIOS = Platform.isIOS;
+                            final showExitState = isIOS && videoStore.isInPipMode;
 
-                          return Tooltip(
-                            message: showExitState
-                                ? 'Exit picture-in-picture'
-                                : 'Enter picture-in-picture',
-                            preferBelow: false,
-                            child: IconButton(
-                              icon: Icon(
-                                showExitState
-                                    ? Icons.picture_in_picture_alt_outlined
-                                    : Icons.picture_in_picture_alt_rounded,
-                                color: surfaceColor,
-                                shadows: kOverlayShadow,
+                            return Tooltip(
+                              message: showExitState
+                                  ? 'Exit picture-in-picture'
+                                  : 'Enter picture-in-picture',
+                              preferBelow: false,
+                              child: IconButton(
+                                icon: Icon(
+                                  showExitState
+                                      ? Icons.picture_in_picture_alt_outlined
+                                      : Icons.picture_in_picture_alt_rounded,
+                                  color: surfaceColor,
+                                  shadows: kOverlayShadow,
+                                ),
+                                onPressed: videoStore.togglePictureInPicture,
                               ),
-                              onPressed: videoStore.togglePictureInPicture,
-                            ),
-                          );
-                        },
-                      ),
+                            );
+                          },
+                        ),
                       refreshButton,
                       // On iPad, hide the rotate button on the overlay
                       // Flutter doesn't allow programmatic rotation on iPad unless multitasking is disabled.

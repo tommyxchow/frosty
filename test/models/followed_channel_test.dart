@@ -13,7 +13,7 @@ void main() {
             'id': channel.broadcasterId,
             'login': channel.broadcasterLogin,
             'displayName': channel.broadcasterName,
-            'followedAt': channel.followedAt
+            'followedAt': channel.followedAt!
                 .toUtc()
                 .toIso8601String()
                 .replaceFirst('.000Z', 'Z'),

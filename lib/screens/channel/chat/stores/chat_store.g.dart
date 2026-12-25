@@ -276,6 +276,28 @@ mixin _$ChatStore on ChatStoreBase, Store {
     });
   }
 
+  late final _$canTypeWhileConnectingAtom = Atom(
+    name: 'ChatStoreBase.canTypeWhileConnecting',
+    context: context,
+  );
+
+  @override
+  bool get canTypeWhileConnecting {
+    _$canTypeWhileConnectingAtom.reportRead();
+    return super.canTypeWhileConnecting;
+  }
+
+  @override
+  set canTypeWhileConnecting(bool value) {
+    _$canTypeWhileConnectingAtom.reportWrite(
+      value,
+      super.canTypeWhileConnecting,
+      () {
+        super.canTypeWhileConnecting = value;
+      },
+    );
+  }
+
   late final _$_userStateAtom = Atom(
     name: 'ChatStoreBase._userState',
     context: context,
@@ -400,6 +422,18 @@ mixin _$ChatStore on ChatStoreBase, Store {
     );
     try {
       return super.resumeScroll();
+    } finally {
+      _$ChatStoreBaseActionController.endAction(_$actionInfo);
+    }
+  }
+
+  @override
+  void _follow() {
+    final _$actionInfo = _$ChatStoreBaseActionController.startAction(
+      name: 'ChatStoreBase._follow',
+    );
+    try {
+      return super._follow();
     } finally {
       _$ChatStoreBaseActionController.endAction(_$actionInfo);
     }
@@ -564,6 +598,7 @@ mixin _$ChatStore on ChatStoreBase, Store {
   @override
   String toString() {
     return '''
+canTypeWhileConnecting: ${canTypeWhileConnecting},
 expandChat: ${expandChat},
 replyingToMessage: ${replyingToMessage},
 hasMissedMessages: ${hasMissedMessages},

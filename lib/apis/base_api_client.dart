@@ -35,6 +35,10 @@ class ServerException extends ApiException {
     : super(message, statusCode, DioExceptionType.badResponse);
 }
 
+class BadRequestException extends ApiException {
+  const BadRequestException(super.message);
+}
+
 class NotFoundException extends ApiException {
   const NotFoundException(String message)
     : super(message, 404, DioExceptionType.badResponse);
@@ -43,12 +47,6 @@ class NotFoundException extends ApiException {
 class UnauthorizedException extends ApiException {
   const UnauthorizedException(String message)
     : super(message, 401, DioExceptionType.badResponse);
-}
-
-/// The server answered, but not with what the app expects.
-class UnreadableReplyException extends ApiException {
-  const UnreadableReplyException()
-    : super('Unexpected reply from the server. Please try again later');
 }
 
 /// The part of an address that is safe to put in a report. What comes after it
@@ -175,7 +173,12 @@ abstract class BaseApiClient {
       rethrow;
     } catch (e, stack) {
       if (kDebugMode) debugPrint('Unreadable reply: $e');
-      Error.throwWithStackTrace(const UnreadableReplyException(), stack);
+      Error.throwWithStackTrace(
+        const ApiException(
+          'Unexpected reply from the server. Please try again later',
+        ),
+        stack,
+      );
     }
   }
 
@@ -262,7 +265,7 @@ abstract class BaseApiClient {
 
     switch (statusCode) {
       case 400:
-        return ApiException(serverMessage ?? 'Invalid request data');
+        return BadRequestException(serverMessage ?? 'Invalid request data');
       case 401:
         return UnauthorizedException('Please log in to continue');
       case 403:

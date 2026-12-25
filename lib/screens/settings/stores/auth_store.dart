@@ -20,6 +20,18 @@ part 'auth_store.g.dart';
 
 class AuthStore = AuthBase with _$AuthStore;
 
+/// What Twitch says about the token in use.
+enum SignInCheck {
+  /// It works, so a refusal was about something else.
+  good,
+
+  /// It ran out or was taken back, and the person is signed out now.
+  ended,
+
+  /// Twitch couldn't be asked, or it no longer matters.
+  unknown,
+}
+
 abstract class AuthBase with Store {
   /// Secure storage to store tokens.
   static const _storage = FlutterSecureStorage();
@@ -72,6 +84,11 @@ abstract class AuthBase with Store {
   @readonly
   var _isLoggedIn = false;
 
+  /// Goes up whenever someone gets through the login page, also when someone was
+  /// signed in already. An open chat has to connect again with the new token.
+  @readonly
+  var _signIns = 0;
+
   /// OAuth scopes granted to the current user token.
   @readonly
   var _grantedScopes = ObservableList<String>();
@@ -90,7 +107,7 @@ abstract class AuthBase with Store {
   /// Authentication headers for Twitch API requests.
   @computed
   Map<String, String> get headersTwitch => {
-    'Authorization': 'Bearer $_token',
+    if (_token != null) 'Authorization': 'Bearer $_token',
     'Client-Id': clientId,
   };
 
@@ -105,6 +122,26 @@ abstract class AuthBase with Store {
   /// The latest [login] and [logout], for a new sign-in to wait for.
   Future<void>? _loginAttempt;
   Future<void>? _logoutAttempt;
+
+  /// How many logins are going on.
+  var _logins = 0;
+
+  /// The [checkSignIn] under way, if there is one.
+  Future<SignInCheck>? _signInCheck;
+
+  final DateTime Function() _now;
+
+  /// When Twitch was last asked about a token.
+  DateTime? _checkedAt;
+
+  /// Whether it is time to ask Twitch about the token again. It wants every app
+  /// to do that once an hour.
+  bool get isSignInCheckDue {
+    final checkedAt = _checkedAt;
+    return _isLoggedIn &&
+        checkedAt != null &&
+        _now().difference(checkedAt) >= const Duration(hours: 1);
+  }
 
   /// How many times the token is being checked or replaced right now.
   var _tokenChecks = 0;
@@ -130,8 +167,12 @@ abstract class AuthBase with Store {
   Future<bool>? _loginPageAnswer;
 
   /// Navigation handler for the login webview. Fires on every navigation request (whenever the URL changes).
+  ///
+  /// [findLoginPage] gives the page it is on, or null once that is gone. It can
+  /// close before Twitch is done, and then what is below it stays.
   NavigationDecision handleNavigation({
     required NavigationRequest request,
+    required Route<void>? Function() findLoginPage,
     Widget? routeAfter,
     bool upgradeModeratorScopes = false,
   }) {
@@ -171,14 +212,18 @@ abstract class AuthBase with Store {
         return NavigationDecision.navigate;
       }
 
+      final loginPage = findLoginPage();
+      final navigator = navigatorKey.currentState;
+      if (loginPage == null || !loginPage.isActive || navigator == null) {
+        return NavigationDecision.navigate;
+      }
+
+      // Its help or a question can be on top.
+      navigator.popUntil((route) => route == loginPage);
+      // Pop the WebView to return to the previous screen
+      navigator.pop();
       if (routeAfter != null) {
-        navigatorKey.currentState?.pop();
-        navigatorKey.currentState?.push(
-          MaterialPageRoute(builder: (context) => routeAfter),
-        );
-      } else {
-        // Pop the WebView to return to the previous screen
-        navigatorKey.currentState?.pop();
+        navigator.push(MaterialPageRoute(builder: (context) => routeAfter));
       }
     }
 
@@ -187,6 +232,7 @@ abstract class AuthBase with Store {
   }
 
   WebViewController createAuthWebViewController({
+    required Route<void>? Function() findLoginPage,
     Widget? routeAfter,
     bool upgradeModeratorScopes = false,
   }) {
@@ -215,6 +261,7 @@ abstract class AuthBase with Store {
           onNavigationRequest: (request) {
             NavigationDecision decide() => handleNavigation(
               request: request,
+              findLoginPage: findLoginPage,
               routeAfter: routeAfter,
               upgradeModeratorScopes: upgradeModeratorScopes,
             );
@@ -315,7 +362,10 @@ abstract class AuthBase with Store {
     );
   }
 
-  AuthBase({required this.twitchApi}) {
+  AuthBase({
+    required this.twitchApi,
+    @visibleForTesting DateTime Function() now = DateTime.now,
+  }) : _now = now {
     user = UserStore(
       twitchApi: twitchApi,
       hasModeratorScopes: () => hasModeratorScopes,
@@ -399,19 +449,31 @@ abstract class AuthBase with Store {
   }
 
   /// Reads what was saved about the last sign-in and returns its token.
+  ///
+  /// Android can fail to read a single entry for good. Only the token is worth
+  /// failing for: without one of the others the person is still signed in.
   Future<String?> _readSavedSignIn() async {
+    Future<String?> readIfPossible(String key) async {
+      try {
+        return await _storage.read(key: key);
+      } catch (e) {
+        debugPrint('Reading $key failed: $e');
+        return null;
+      }
+    }
+
     final signOuts = _signOuts;
-    final stored = await Future.wait([
-      _storage.read(key: _moderatorOptInUserIdKey),
-      _storage.read(key: _lastUserIdKey),
+    final (token, moderatorOptInUserId, lastUserId, gqlToken) = await (
       _storage.read(key: _userTokenKey),
-      _storage.read(key: _gqlTokenKey),
-    ]);
+      readIfPossible(_moderatorOptInUserIdKey),
+      readIfPossible(_lastUserIdKey),
+      readIfPossible(_gqlTokenKey),
+    ).wait;
     if (_signOuts != signOuts) return null;
-    _moderatorOptInUserId = stored[0];
-    _lastUserId = stored[1];
-    _gqlToken = stored[3];
-    return stored[2];
+    _moderatorOptInUserId = moderatorOptInUserId;
+    _lastUserId = lastUserId;
+    _gqlToken = gqlToken;
+    return token;
   }
 
   /// Switches to the saved guest token, or to a new one when it is missing or no
@@ -426,7 +488,7 @@ abstract class AuthBase with Store {
         _token = null;
       }
       if (_token == null ||
-          await twitchApi.validateToken(token: _token!) == null) {
+          await _validateToken(token: _token!) == null) {
         _token = null;
         _token = await twitchApi.getDefaultToken();
         await _save(_defaultTokenKey, _token);
@@ -491,7 +553,7 @@ abstract class AuthBase with Store {
         // Validate the existing token. If it fails, start reconnect loop.
         final TwitchTokenInfo info;
         try {
-          final validated = await twitchApi.validateToken(token: _token!);
+          final validated = await _validateToken(token: _token!);
           if (_signOuts != signOuts) return;
           if (validated == null) {
             await _signOut();
@@ -544,8 +606,14 @@ abstract class AuthBase with Store {
   /// Logs in the user with the provided [token] and updates fields accordingly upon successful login.
   /// A token that [isPasted] didn't come from Twitch's login page.
   @action
-  Future<void> login({required String token, bool isPasted = false}) =>
-      _loginAttempt = _login(token, isPasted: isPasted, after: _loginAttempt);
+  Future<void> login({required String token, bool isPasted = false}) {
+    _logins++;
+    return _loginAttempt = _login(
+      token,
+      isPasted: isPasted,
+      after: _loginAttempt,
+    ).whenComplete(() => _logins--);
+  }
 
   @action
   Future<void> _login(
@@ -557,14 +625,16 @@ abstract class AuthBase with Store {
     // Nothing that is still going on may finish on top of this sign-in.
     await after;
     await _logoutAttempt;
+    await _signInCheck;
     await _initAttempt;
     final wasReconnecting = _reconnectTimer != null;
     _stopReconnectLoop();
     await _reconnectAttempt;
 
+    var isSaved = false;
     try {
       // Validate the custom token.
-      final info = await twitchApi.validateToken(token: token);
+      final info = await _validateToken(token: token);
       if (_signOuts != signOuts) return;
       // A token without a user belongs to an app, so nobody can sign in with it.
       if (info == null || info.userId == null) {
@@ -577,7 +647,7 @@ abstract class AuthBase with Store {
       _token = token;
 
       // Store the user token.
-      await _save(_userTokenKey, token);
+      isSaved = await _save(_userTokenKey, token);
       if (_signOuts != signOuts) return;
 
       // Someone else's web session must not play their videos. Nobody is known
@@ -594,16 +664,18 @@ abstract class AuthBase with Store {
         if (_signOuts != signOuts) return user.dispose();
       } catch (_) {
         // The old account's profile must not stay on the new account's token.
+        // The same account's still counts.
         if (user.details?.id != info.userId) {
           user.dispose();
           _isLoggedIn = false;
+          rethrow;
         }
-        rethrow;
       }
 
       // Set the login status to logged in.
       if (user.details != null) {
         _isLoggedIn = true;
+        _signIns++;
         // Otherwise a failed start keeps hiding the account in settings.
         _error = null;
         await _persistLastUserId(user.details!.id);
@@ -618,8 +690,17 @@ abstract class AuthBase with Store {
       }
     } catch (e) {
       debugPrint('Login failed due to $e');
+      if (_signOuts != signOuts) return;
+      _showMessage(
+        isSaved
+            ? "Couldn't load your account yet. Frosty will keep trying."
+            : "Couldn't log you in. Check your connection and try again.",
+      );
     } finally {
-      if (wasReconnecting && !_isLoggedIn && _signOuts == signOuts) {
+      // The saved one is checked until Twitch answers, also when it is new.
+      if ((wasReconnecting || isSaved) &&
+          !_isLoggedIn &&
+          _signOuts == signOuts) {
         _startReconnectLoop();
       }
     }
@@ -645,6 +726,7 @@ abstract class AuthBase with Store {
   /// session is left untouched.
   @action
   Future<bool> completeModeratorUpgrade({required String token}) async {
+    await _signInCheck;
     final currentUserId = user.details?.id;
     if (currentUserId == null || !_isLoggedIn) {
       _showModeratorUpgradeFailed(
@@ -662,7 +744,7 @@ abstract class AuthBase with Store {
     });
 
     try {
-      final info = await twitchApi.validateToken(token: token);
+      final info = await _validateToken(token: token);
       if (_signOuts != signOuts) return false;
       if (info == null) {
         _showModeratorUpgradeFailed(
@@ -755,6 +837,48 @@ abstract class AuthBase with Store {
     }
   }
 
+  /// Asks Twitch about the token in use, after it refused something or because
+  /// it [isSignInCheckDue]. A sign-in that ended is forgotten, and a guest's
+  /// token that ran out is replaced.
+  Future<SignInCheck> checkSignIn() =>
+      _signInCheck ??= _checkSignIn().whenComplete(() => _signInCheck = null);
+
+  Future<SignInCheck> _checkSignIn() async {
+    final token = _token;
+    final signOuts = _signOuts;
+    // Starting, logging in and reconnecting check the token by themselves.
+    bool isTokenInUse() =>
+        token != null &&
+        _token == token &&
+        _signOuts == signOuts &&
+        _logins == 0 &&
+        _tokenCheck == null &&
+        _reconnectTimer == null;
+    if (!isTokenInUse()) return SignInCheck.unknown;
+
+    try {
+      final info = await _validateToken(token: token!);
+      if (!isTokenInUse()) return SignInCheck.unknown;
+      if (info != null) return SignInCheck.good;
+
+      if (!_isLoggedIn) {
+        await _useGuestToken();
+        return SignInCheck.unknown;
+      }
+      _signOuts++;
+      await _signOut();
+      return SignInCheck.ended;
+    } on ApiException catch (e) {
+      debugPrint('Checking the token failed: $e');
+      return SignInCheck.unknown;
+    }
+  }
+
+  Future<TwitchTokenInfo?> _validateToken({required String token}) {
+    _checkedAt = _now();
+    return twitchApi.validateToken(token: token);
+  }
+
   /// Forgets the current user and goes on as a guest. False when the phone
   /// couldn't delete the saved sign-in.
   @action
@@ -832,7 +956,7 @@ abstract class AuthBase with Store {
         return;
       }
 
-      final info = await twitchApi.validateToken(token: stored);
+      final info = await _validateToken(token: stored);
       if (_signOuts != signOuts) return;
       if (info == null) {
         await _signOut();

@@ -225,34 +225,25 @@ void main() {
     });
   });
 
-  runWidgetCase(
-    'chat-screen/known-bugs',
-    'the keyboard stays away when pasting a message',
-    (tester, c) async {
-      await withChat(tester, (screen) async {
-        await screen.receive([chatLine('Good morning')]);
-        await screen.longPress(screen.message('Good morning'));
-        await screen.tap(find.text('Copy message and paste'));
-        expect(screen.typed, 'Good morning');
-        expect(screen.isTyping, isFalse);
-      });
-    },
-  );
+  testWidgets('pasting a message opens the keyboard', (tester) async {
+    await withChat(tester, (screen) async {
+      await screen.receive([chatLine('Good morning')]);
+      await screen.longPress(screen.message('Good morning'));
+      await screen.tap(find.text('Copy message and paste'));
+      expect(screen.typed, 'Good morning');
+      expect(screen.isTyping, isTrue);
+    });
+  });
 
-  testWidgets('with a chat delay a message is copied but not pasted', (
-    tester,
-  ) async {
+  testWidgets('with a chat delay a message can be pasted too', (tester) async {
     await withChat(tester, (screen) async {
       await screen.receive([chatLine('Good morning')]);
       screen.app.settings.chatDelay = 8;
       await screen.longPress(screen.message('Good morning'));
       await screen.tap(find.text('Copy message and paste'));
-      expect(screen.typed, isEmpty);
+      expect(screen.typed, 'Good morning');
       expect(screen.app.phone.system.clipboard, 'Good morning');
-      expect(
-        screen.notification,
-        'Chatting is disabled due to message delay (8s)',
-      );
+      expect(screen.notification, 'Message copied');
       expect(find.text('Copy message and paste'), findsNothing);
     });
   });

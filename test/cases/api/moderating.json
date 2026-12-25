@@ -291,11 +291,12 @@
           "at": 0.15
         }
       ],
-      "result": [
-        "1001"
-      ]
+      "error": {
+        "kind": "no network",
+        "message": "No internet connection. Please check your network."
+      }
     },
-    "note": "The channels already found are kept."
+    "note": "Part of the list would look as if they were no longer a moderator of the others."
   },
   {
     "name": "deleting a message",

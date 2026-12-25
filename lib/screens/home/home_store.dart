@@ -31,11 +31,12 @@ abstract class HomeStoreBase with Store {
 
   late final ReactionDisposer _disposeReaction;
   HomeStoreBase({required this.authStore}) {
-    // Setup a reaction that will return to the first tab when logging in/out.
-    // This will prevent an out of range index error when last visiting the search screen and logging out.
+    // Signing in puts Following before the other tabs, so the open one is one
+    // further. It can come late, when someone is already looking around.
+    // Signing out returns to the first tab.
     _disposeReaction = reaction(
       (_) => authStore.isLoggedIn,
-      (_) => _selectedIndex = 0,
+      (isLoggedIn) => _selectedIndex = isLoggedIn ? _selectedIndex + 1 : 0,
     );
   }
 

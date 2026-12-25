@@ -61,6 +61,10 @@ class FakeTwitch implements HttpClientAdapter {
   /// While true nothing gets through, like in a tunnel.
   bool offline = false;
 
+  /// While true every request gets the network's own page, like in a hotel
+  /// before someone signs in to its wifi.
+  bool behindPortal = false;
+
   /// Addresses that answer with an error, like `{'/users': 500}`.
   final failing = <String, int>{};
 
@@ -103,6 +107,15 @@ class FakeTwitch implements HttpClientAdapter {
       throw DioException.connectionError(
         requestOptions: options,
         reason: 'offline',
+      );
+    }
+    if (behindPortal) {
+      return ResponseBody.fromString(
+        '<html>Welcome to our wifi</html>',
+        200,
+        headers: {
+          Headers.contentTypeHeader: ['text/html'],
+        },
       );
     }
     final token = '${options.headers['Authorization']}'.replaceFirst(

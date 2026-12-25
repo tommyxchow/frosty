@@ -3,6 +3,7 @@ import 'package:frosty/widgets/user_actions_modal.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../screens/channel/chat/chat_screen.dart';
+import '../support/status_bar.dart';
 
 const _blocksUrl = 'https://api.twitch.tv/helix/users/blocks';
 
@@ -69,6 +70,16 @@ void main() {
         expect(find.text('Unpin Rowan'), findsNothing);
       },
     );
+  });
+
+  testWidgets('the clock and battery stay readable over the page to report '
+      'someone', (tester) async {
+    await _withMenu(tester, (app) async {
+      await tester.tap(find.text('Report Rowan'));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      await expectReadableStatusBar(tester);
+    });
   });
 
   testWidgets('blocking asks first', (tester) async {

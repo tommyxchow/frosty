@@ -16,6 +16,8 @@ void main() {
       beforeCall: () {
         _listen('startHttpMetric', (arguments) {
           final [url as String, method as int] = arguments.single! as List;
+          // The app checks its token after a refusal, which is timed as well.
+          if (url.endsWith('/validate')) return 8;
           expect(started, isNull, reason: 'One request is timed once');
           started = {
             'url': url,
@@ -25,6 +27,7 @@ void main() {
         });
         _listen('stopHttpMetric', (arguments) {
           final [timer as int, about as List] = arguments;
+          if (timer == 8) return null;
           expect(timer, 7);
           finished = {'status': ?about.first};
           return null;

@@ -344,7 +344,7 @@
     }
   },
   {
-    "name": "signing out while a long block list is loading says the session expired",
+    "name": "signing out while a long block list is loading stops it",
     "given": {
       "saved": {
         "user_token": "FAKE-WILLOW",
@@ -389,14 +389,14 @@
     "then": {
       "signedIn": false,
       "blocked": [],
-      "dialog": [
-        "Session expired",
-        "Your session has expired. Please log in again to continue.",
-        "Cancel",
-        "Log in"
+      "dialog": [],
+      "asked": [
+        "GET /validate as FAKE-WILLOW",
+        "GET /users as FAKE-WILLOW",
+        "GET /users/blocks as FAKE-WILLOW",
+        "GET /validate as FAKE-GUEST"
       ]
-    },
-    "bug": "The next page is asked for as a guest and refused. Loading should stop at sign-out, with nothing shown. The app asks for every page in one go, so whoever reads the pages has to check."
+    }
   },
   {
     "name": "signing out while a new sign-in is still being checked ends signed out",

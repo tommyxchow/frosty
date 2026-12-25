@@ -601,8 +601,12 @@ abstract class NativeVideoStoreBase
     }
     // It was still loading when another channel opened on top, or when the
     // viewer closed the small window.
-    final mustStop = _isCovered || (_userPaused && !_hasPlayedOnce);
+    final mustStop =
+        _isCovered || ((_userPaused || _waitsForReturn) && !_hasPlayedOnce);
     if (mustStop) _controller?.pause();
+    // During a refresh the last stream can still speak up. It isn't the first
+    // picture of the new one.
+    if (!_streamHandedOver) return;
     // It had stopped and plays again, so it was started from somewhere else,
     // like the lock screen. A player that hadn't stopped yet only says once
     // more that it plays, and is about to do as the viewer asked.
@@ -1399,6 +1403,9 @@ abstract class NativeVideoStoreBase
       _reloadWhenLive = true;
       _latency = null;
       _streamInfo = null;
+      // Twitch can be wrong, and in Android's small window the player plays on
+      // without its view, where nothing can stop it anymore.
+      if (_isAndroid && _isInPipMode) _controller?.pause();
       _offlineChannelInfo = result.offlineChannel;
       // Confirmed offline (transient errors returned above) — flush the
       // chat delay since there's no video to sync against.
@@ -1451,12 +1458,14 @@ abstract class NativeVideoStoreBase
   @override
   @action
   void handleAndroidPipClosed() {
+    // Even one that has stopped can be about to play, after a press on play or
+    // once a call is over.
+    _controller?.pause();
     if (_paused && !_loading) {
       _waitsForReturn = true;
       return;
     }
     _userPaused = true;
-    _controller?.pause();
     if (!_loading) return;
     // It may never come. Play then loads it afresh.
     _loading = false;

@@ -1424,6 +1424,323 @@
     }
   },
   {
+    "name": "a pinned channel that isn't followed is on top of the offline section",
+    "given": {
+      "pinned": [
+        "maple"
+      ],
+      "blocked": [],
+      "server": [
+        {
+          "asked": "/streams?user_id=maple&first=100",
+          "gives": {
+            "streams": []
+          }
+        },
+        {
+          "asked": "/streams/followed?user_id=9001",
+          "gives": {
+            "streams": [
+              "Rowan"
+            ]
+          }
+        },
+        {
+          "asked": "/channels/followed?user_id=9001&first=20",
+          "gives": {
+            "followed": [
+              "Hazel"
+            ]
+          }
+        },
+        {
+          "asked": "/users?id=maple",
+          "gives": {
+            "user": "Maple"
+          }
+        }
+      ]
+    },
+    "when": [
+      {
+        "do": "open the offline channels"
+      }
+    ],
+    "then": {
+      "live": [
+        "Rowan"
+      ],
+      "pinned": [],
+      "offline": [
+        "Maple",
+        "Hazel"
+      ],
+      "message": null,
+      "loading": false,
+      "asked": [
+        "/streams?user_id=maple&first=100",
+        "/streams/followed?user_id=9001",
+        "/channels/followed?user_id=9001&first=20"
+      ]
+    },
+    "note": "Only its id is saved, so its name is looked up."
+  },
+  {
+    "name": "a pinned channel that turns out to be followed further down is shown once",
+    "given": {
+      "pinned": [
+        "maple"
+      ],
+      "blocked": [],
+      "server": [
+        {
+          "asked": "/streams?user_id=maple&first=100",
+          "gives": {
+            "streams": []
+          }
+        },
+        {
+          "asked": "/streams/followed?user_id=9001",
+          "gives": {
+            "streams": [
+              "Rowan"
+            ]
+          }
+        },
+        {
+          "asked": "/channels/followed?user_id=9001&first=20",
+          "gives": {
+            "followed": [
+              "Hazel"
+            ],
+            "next": "page-2"
+          }
+        },
+        {
+          "asked": "/channels/followed?user_id=9001&first=20&after=page-2",
+          "gives": {
+            "followed": [
+              "Maple",
+              "Birch"
+            ]
+          }
+        },
+        {
+          "asked": "/users?id=maple",
+          "gives": {
+            "user": "Maple"
+          }
+        }
+      ]
+    },
+    "when": [
+      {
+        "do": "open the offline channels"
+      },
+      {
+        "do": "load more offline channels"
+      }
+    ],
+    "then": {
+      "live": [
+        "Rowan"
+      ],
+      "pinned": [],
+      "offline": [
+        "Maple",
+        "Hazel",
+        "Birch"
+      ],
+      "message": null,
+      "loading": false,
+      "asked": [
+        "/streams?user_id=maple&first=100",
+        "/streams/followed?user_id=9001",
+        "/channels/followed?user_id=9001&first=20",
+        "/channels/followed?user_id=9001&first=20&after=page-2"
+      ]
+    }
+  },
+  {
+    "name": "unpinning a channel that isn't followed takes it out of the offline section",
+    "given": {
+      "pinned": [
+        "maple"
+      ],
+      "blocked": [],
+      "server": [
+        {
+          "asked": "/streams?user_id=maple&first=100",
+          "gives": {
+            "streams": []
+          }
+        },
+        {
+          "asked": "/streams/followed?user_id=9001",
+          "gives": {
+            "streams": [
+              "Rowan"
+            ]
+          }
+        },
+        {
+          "asked": "/channels/followed?user_id=9001&first=20",
+          "gives": {
+            "followed": [
+              "Hazel"
+            ]
+          }
+        },
+        {
+          "asked": "/users?id=maple",
+          "gives": {
+            "user": "Maple"
+          }
+        }
+      ]
+    },
+    "when": [
+      {
+        "do": "open the offline channels"
+      },
+      {
+        "pins": []
+      }
+    ],
+    "then": {
+      "live": [
+        "Rowan"
+      ],
+      "pinned": [],
+      "offline": [
+        "Hazel"
+      ],
+      "message": null,
+      "loading": false,
+      "asked": [
+        "/streams?user_id=maple&first=100",
+        "/streams/followed?user_id=9001",
+        "/channels/followed?user_id=9001&first=20"
+      ]
+    }
+  },
+  {
+    "name": "a pinned channel nobody can look up is left out",
+    "given": {
+      "pinned": [
+        "maple"
+      ],
+      "blocked": [],
+      "server": [
+        {
+          "asked": "/streams?user_id=maple&first=100",
+          "gives": {
+            "streams": []
+          }
+        },
+        {
+          "asked": "/streams/followed?user_id=9001",
+          "gives": {
+            "streams": [
+              "Rowan"
+            ]
+          }
+        },
+        {
+          "asked": "/channels/followed?user_id=9001&first=20",
+          "gives": {
+            "followed": [
+              "Hazel"
+            ]
+          }
+        },
+        {
+          "asked": "/users?id=maple",
+          "status": 500
+        }
+      ]
+    },
+    "when": [
+      {
+        "do": "open the offline channels"
+      }
+    ],
+    "then": {
+      "live": [
+        "Rowan"
+      ],
+      "pinned": [],
+      "offline": [
+        "Hazel"
+      ],
+      "message": null,
+      "loading": false,
+      "asked": [
+        "/streams?user_id=maple&first=100",
+        "/streams/followed?user_id=9001",
+        "/channels/followed?user_id=9001&first=20"
+      ]
+    }
+  },
+  {
+    "name": "a pinned channel that may be live isn't listed as offline",
+    "given": {
+      "pinned": [
+        "maple"
+      ],
+      "blocked": [],
+      "server": [
+        {
+          "asked": "/streams?user_id=maple&first=100",
+          "status": 500
+        },
+        {
+          "asked": "/streams/followed?user_id=9001",
+          "gives": {
+            "streams": [
+              "Rowan"
+            ]
+          }
+        },
+        {
+          "asked": "/channels/followed?user_id=9001&first=20",
+          "gives": {
+            "followed": [
+              "Hazel"
+            ]
+          }
+        },
+        {
+          "asked": "/users?id=maple",
+          "gives": {
+            "user": "Maple"
+          }
+        }
+      ]
+    },
+    "when": [
+      {
+        "do": "open the offline channels"
+      }
+    ],
+    "then": {
+      "live": [
+        "Rowan"
+      ],
+      "pinned": [],
+      "offline": [
+        "Hazel"
+      ],
+      "message": "Server error. Please try again later",
+      "loading": false,
+      "asked": [
+        "/streams?user_id=maple&first=100",
+        "/streams/followed?user_id=9001",
+        "/channels/followed?user_id=9001&first=20"
+      ]
+    }
+  },
+  {
     "name": "opening the offline section loads the rest of the live channels, so none is listed as offline",
     "given": {
       "pinned": [],

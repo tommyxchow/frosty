@@ -50,6 +50,107 @@
     }
   },
   {
+    "name": "a message that never reached Twitch is still there after going to another chat",
+    "given": { "chats": ["Maple", "Birch"] },
+    "when": [
+      { "do": "stop answering", "chat": "Maple" },
+      { "do": "type", "text": "hello" },
+      { "do": "send", "text": "hello" },
+      { "do": "choose", "chat": "Birch" },
+      { "do": "wait", "seconds": 11 }
+    ],
+    "then": {
+      "active": "Birch",
+      "drafts": { "Maple": "hello", "Birch": "" },
+      "answering": [],
+      "keyboard": [],
+      "emoteMenu": [],
+      "sent": ["PRIVMSG #maple :hello"],
+      "notice": "Maple: Your message wasn't sent. It's still in the text box."
+    },
+    "note": "The notice is the one on screen, so it has to say which chat it is about."
+  },
+  {
+    "name": "a message that never reached Twitch is still there after adding a chat",
+    "given": { "chats": ["Maple", "Birch"] },
+    "when": [
+      { "do": "stop answering", "chat": "Maple" },
+      { "do": "answer", "chat": "Maple", "text": "Good morning" },
+      { "do": "type", "text": "hello" },
+      { "do": "send", "text": "hello" },
+      { "do": "open", "chat": "Cedar" },
+      { "do": "wait", "seconds": 11 }
+    ],
+    "then": {
+      "active": "Cedar",
+      "drafts": { "Maple": "hello", "Birch": "", "Cedar": "" },
+      "answering": ["Maple"],
+      "keyboard": [],
+      "emoteMenu": [],
+      "sent": ["@reply-parent-msg-id=message-1 PRIVMSG #maple :hello"],
+      "notice": "Maple: Your message wasn't sent. It's still in the text box."
+    }
+  },
+  {
+    "name": "a message that is refused after going to another chat is still there",
+    "given": { "chats": ["Maple", "Birch"] },
+    "when": [
+      { "do": "type", "text": "hello" },
+      { "do": "send", "text": "hello" },
+      { "do": "choose", "chat": "Birch" },
+      { "do": "refuse", "chat": "Maple", "text": "Slow down." }
+    ],
+    "then": {
+      "active": "Birch",
+      "drafts": { "Maple": "hello", "Birch": "" },
+      "answering": [],
+      "keyboard": [],
+      "emoteMenu": [],
+      "sent": ["PRIVMSG #maple :hello"],
+      "notice": "Maple: Slow down."
+    }
+  },
+  {
+    "name": "a message that is confirmed after going to another chat leaves its box",
+    "given": { "chats": ["Maple", "Birch"] },
+    "when": [
+      { "do": "answer", "chat": "Maple", "text": "Good morning" },
+      { "do": "type", "text": "hello" },
+      { "do": "send", "text": "hello" },
+      { "do": "choose", "chat": "Birch" },
+      { "do": "confirm", "chat": "Maple" }
+    ],
+    "then": {
+      "active": "Birch",
+      "drafts": { "Maple": "", "Birch": "" },
+      "answering": [],
+      "keyboard": [],
+      "emoteMenu": [],
+      "sent": ["@reply-parent-msg-id=message-1 PRIVMSG #maple :hello"]
+    }
+  },
+  {
+    "name": "with merged chats, a message that never reached Twitch says so in the chosen chat",
+    "given": { "chats": ["Maple", "Birch"] },
+    "when": [
+      { "do": "merge" },
+      { "do": "stop answering", "chat": "Maple" },
+      { "do": "type", "text": "hello" },
+      { "do": "send", "text": "hello" },
+      { "do": "choose", "chat": "Birch" },
+      { "do": "wait", "seconds": 11 }
+    ],
+    "then": {
+      "active": "Birch",
+      "drafts": { "Maple": "hello", "Birch": "" },
+      "answering": [],
+      "keyboard": ["Birch"],
+      "emoteMenu": [],
+      "sent": ["PRIVMSG #maple :hello"],
+      "notice": "Maple: Your message wasn't sent. It's still in the text box."
+    }
+  },
+  {
     "name": "going to another chat closes the emote menu",
     "given": { "chats": ["Maple", "Birch"] },
     "when": [{"do": "open emote menu"}, {"do": "choose", "chat": "Birch"}],
