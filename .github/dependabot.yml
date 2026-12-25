@@ -1,10 +1,15 @@
 version: 2
+# Each update waits until the new version is a week old, since a hijacked one is
+# usually caught in days. Security fixes don't wait.
 updates:
-  # Keep GitHub Actions up to date
+  # Keep GitHub Actions up to date. They're pinned to a commit, and this moves both
+  # the commit and the version beside it.
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
       interval: "weekly"
+    cooldown:
+      default-days: 7
     commit-message:
       prefix: "ci"
     groups:
@@ -17,17 +22,23 @@ updates:
     directory: "/android"
     schedule:
       interval: "monthly"
+    cooldown:
+      default-days: 7
 
   - package-ecosystem: "bundler"
     directory: "/ios"
     schedule:
       interval: "monthly"
+    cooldown:
+      default-days: 7
 
   # Keep Dart/Flutter packages up to date
   - package-ecosystem: "pub"
     directory: "/"
     schedule:
       interval: "weekly"
+    cooldown:
+      default-days: 7
     ignore:
       - dependency-name: "*"
         update-types: ["version-update:semver-major"]

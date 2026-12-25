@@ -28,7 +28,7 @@ dart run build_runner build          # after changing a MobX store or a @JsonSer
 
 Commit the `.g.dart` files that `build_runner` changes, and never edit them by hand. A stale one passes `analyze` and the tests, then fails the PR.
 
-The Flutter version is pinned in `pubspec.yaml` under `environment.flutter`, and CI reads it there. Bump only that field.
+The Flutter version is pinned in `pubspec.yaml` under `environment.flutter`, and CI reads it there. To bump it, change that field, run `flutter pub get`, and commit `pubspec.lock` if it changed, since CI fails when the two don't match.
 
 Don't run `dart format` on a folder. Many files on `main` aren't formatted, and your change would drown. Format only files you add, and ones that were already clean.
 

@@ -81,7 +81,7 @@ jobs:
             build/ios/SourcePackages
             ${{ runner.temp }}/xcode-cache
           key: ${{ env.PACKAGES_KEY }}
-      - run: flutter pub get
+      - run: flutter pub get --enforce-lockfile
       # The first start of a new simulator keeps the Mac busy for over a minute, so
       # one that has started before is kept. It's saved before Frosty goes on it,
       # since the app holds the Twitch secret.

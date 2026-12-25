@@ -1,44 +1,54 @@
-# Drafts a GitHub release with the APK attached.
+# Drafts a GitHub release with the APK attached. The work is split: the job with
+# the signing key can only read the repo, and the job that can write to it never
+# sees the key.
 name: Draft GitHub release
 on:
   workflow_dispatch:
   push:
     tags:
       - v*.*.*
+permissions:
+  contents: read
+# The build holds the signing key, and other workflows can write to the caches, so
+# GitHub refuses it any cache here.
+cache-mode: none
 jobs:
   android:
-    name: Draft release and attach APK
+    name: Build the APK
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     environment: release-android
     env:
-      UPLOAD_KEYSTORE: ${{ secrets.UPLOAD_KEYSTORE }}
-      STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
-      KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
       KEY_FILE_PATH: android/key.properties
-      CLIENT_ID: ${{ secrets.CLIENT_ID }}
-      SECRET: ${{ secrets.SECRET }}
     steps:
       - name: Checkout Frosty repo
-        uses: actions/checkout@v7
-      
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
       # Setup Java so that we can build the APK.
       - name: Set up Java
-        uses: actions/setup-java@v6
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: 21
-      
-      # Setup and cache Flutter to install packages and build.
+
+      # Setup Flutter to install packages and build.
       - name: Set up Flutter
-        uses: subosito/flutter-action@v2
+        uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
         with:
           flutter-version-file: pubspec.yaml
-          cache: true
-      
+
+      # Fails if a package doesn't match its hash in pubspec.lock.
+      - name: Install packages
+        run: flutter pub get --enforce-lockfile
+
       # Decode and create the upload-keystore.jks file, used for signing the app.
       - name: Decode and create upload-keystore.jks
         run: echo $UPLOAD_KEYSTORE | base64 --decode > $GITHUB_WORKSPACE/android/upload-keystore.jks
-      
+        env:
+          UPLOAD_KEYSTORE: ${{ secrets.UPLOAD_KEYSTORE }}
+
       # Create the key.properties file, used for signing the app.
       - name: Create key.properties
         run: |
@@ -46,18 +56,51 @@ jobs:
           echo keyPassword=$KEY_PASSWORD >> $KEY_FILE_PATH
           echo keyAlias=upload >> $KEY_FILE_PATH
           echo storeFile=$GITHUB_WORKSPACE/android/upload-keystore.jks >> $KEY_FILE_PATH
-      
+        env:
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+
       # Build the APK with the environment variables and move/rename it.
       - name: Build for Android
         run: |
           flutter build apk --dart-define CLIENT_ID=$CLIENT_ID --dart-define SECRET=$SECRET
-          mv build/app/outputs/flutter-apk/app-release.apk frosty-${{ github.ref_name }}.apk
+          mv build/app/outputs/flutter-apk/app-release.apk "frosty-$GITHUB_REF_NAME.apk"
+        env:
+          CLIENT_ID: ${{ secrets.CLIENT_ID }}
+          SECRET: ${{ secrets.SECRET }}
+
+      # Hands the APK to the next job. It's the same file the release publishes.
+      - name: Save the APK for the release
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: apk
+          path: frosty-${{ github.ref_name }}.apk
+          if-no-files-found: error
+          retention-days: 2
+
+  release:
+    name: Draft release and attach APK
+    needs: android
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write # To create the draft release and upload the APK to it.
+    steps:
+      - name: Checkout Frosty repo
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Get the APK
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: apk
 
       # Extract release notes from assets/release-notes.md for the current version.
       - name: Extract release notes
         id: release_notes
         run: |
-          VERSION="${{ github.ref_name }}"
+          VERSION="$GITHUB_REF_NAME"
           RELEASE_NOTES_FILE="assets/release-notes.md"
 
           # Extract the section for this version using awk
@@ -82,22 +125,22 @@ jobs:
             # Get the previous tag for the Full Changelog link
             PREV_TAG=$(git describe --tags --abbrev=0 "$VERSION^" 2>/dev/null || echo "")
 
-            echo "found=true" >> $GITHUB_OUTPUT
-            echo "body<<EOF" >> $GITHUB_OUTPUT
-            echo "$NOTES" >> $GITHUB_OUTPUT
+            echo "found=true" >> "$GITHUB_OUTPUT"
+            echo "body<<EOF" >> "$GITHUB_OUTPUT"
+            echo "$NOTES" >> "$GITHUB_OUTPUT"
             if [ -n "$PREV_TAG" ]; then
-              echo "" >> $GITHUB_OUTPUT
-              echo "**Full Changelog**: https://github.com/${{ github.repository }}/compare/${PREV_TAG}...${VERSION}" >> $GITHUB_OUTPUT
+              echo "" >> "$GITHUB_OUTPUT"
+              echo "**Full Changelog**: https://github.com/$GITHUB_REPOSITORY/compare/${PREV_TAG}...${VERSION}" >> "$GITHUB_OUTPUT"
             fi
-            echo "EOF" >> $GITHUB_OUTPUT
+            echo "EOF" >> "$GITHUB_OUTPUT"
           else
-            echo "found=false" >> $GITHUB_OUTPUT
+            echo "found=false" >> "$GITHUB_OUTPUT"
             echo "::warning::No release notes found for $VERSION in $RELEASE_NOTES_FILE"
           fi
 
       # Create a draft release on GitHub.
       - name: Release
-        uses: softprops/action-gh-release@v3
+        uses: softprops/action-gh-release@76df9a0d4636bcedaa4271df5a97749b18adabf5 # v3.0.6
         with:
           draft: true
           generate_release_notes: ${{ steps.release_notes.outputs.found != 'true' }}
