@@ -24,11 +24,15 @@ class StreamInfoPoller {
     required this.twitchApi,
     required this.userLogin,
     required this.userId,
+    this.now = DateTime.now,
   });
 
   final TwitchApi twitchApi;
   final String userLogin;
   final String userId;
+
+  /// Tells the time. Tests pass their own clock.
+  final DateTime Function() now;
 
   DateTime? _lastUpdate;
   Future<StreamInfoResult>? _inFlight;
@@ -40,15 +44,15 @@ class StreamInfoPoller {
     final pending = _inFlight;
     if (pending != null) return pending;
 
-    final now = DateTime.now();
+    final time = now();
     if (!forceUpdate && _lastUpdate != null) {
-      if (now.difference(_lastUpdate!) <
+      if (time.difference(_lastUpdate!) <
           VideoTimingConstants.streamInfoDebounce) {
         return null;
       }
     }
 
-    _lastUpdate = now;
+    _lastUpdate = time;
     final request = _runFetch();
     _inFlight = request;
     try {

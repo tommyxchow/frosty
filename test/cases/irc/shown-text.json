@@ -1,0 +1,909 @@
+[
+  {
+    "name": "a message shows its sender, a colon and its words",
+    "given": {
+      "line": "@display-name=Rowan;id=m1 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Good morning",
+      "emotes": []
+    },
+    "then": {
+      "pieces": [
+        {
+          "tappable": "Rowan"
+        },
+        {
+          "text": ": Good morning"
+        }
+      ]
+    }
+  },
+  {
+    "name": "a name in other letters is shown with the login",
+    "given": {
+      "line": "@display-name=テスト;id=m1 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Hi",
+      "emotes": []
+    },
+    "then": {
+      "pieces": [
+        {
+          "tappable": "テスト (rowan)"
+        },
+        {
+          "text": ": Hi"
+        }
+      ]
+    }
+  },
+  {
+    "name": "a /me message has no colon",
+    "given": {
+      "line": "@display-name=Rowan;id=m1 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :\u0001ACTION waters the tree\u0001",
+      "emotes": []
+    },
+    "then": {
+      "pieces": [
+        {
+          "tappable": "Rowan"
+        },
+        {
+          "text": " waters the tree"
+        }
+      ]
+    },
+    "note": "Its words are in italics."
+  },
+  {
+    "name": "a mention and a link can be tapped, other words cannot",
+    "given": {
+      "line": "@display-name=Rowan;id=m1 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :@willow see example.com now",
+      "emotes": []
+    },
+    "then": {
+      "pieces": [
+        {
+          "tappable": "Rowan"
+        },
+        {
+          "text": ": "
+        },
+        {
+          "tappable": "@willow"
+        },
+        {
+          "text": " see "
+        },
+        {
+          "tappable": "example.com"
+        },
+        {
+          "text": " now"
+        }
+      ]
+    }
+  },
+  {
+    "name": "an @ in the middle of a word is not a mention",
+    "given": {
+      "line": "@display-name=Rowan;id=m1 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :rowan@home",
+      "emotes": []
+    },
+    "then": {
+      "pieces": [
+        {
+          "tappable": "Rowan"
+        },
+        {
+          "text": ": rowan@home"
+        }
+      ]
+    }
+  },
+  {
+    "name": "an emote of the channel is a picture",
+    "given": {
+      "line": "@display-name=Rowan;id=m1 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :hi treeWave there",
+      "emotes": [
+        {
+          "name": "treeWave",
+          "image": "https://example.com/treeWave.webp"
+        },
+        {
+          "name": "mask",
+          "image": "https://example.com/mask.webp",
+          "zeroWidth": true
+        },
+        {
+          "name": "snow",
+          "image": "https://example.com/snow.webp",
+          "zeroWidth": true
+        }
+      ]
+    },
+    "then": {
+      "pieces": [
+        {
+          "tappable": "Rowan"
+        },
+        {
+          "text": ": hi "
+        },
+        {
+          "image": "https://example.com/treeWave.webp"
+        },
+        {
+          "text": " there"
+        }
+      ]
+    }
+  },
+  {
+    "name": "a repeated emote is a picture each time",
+    "given": {
+      "line": "@display-name=Rowan;id=m1 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :treeWave treeWave",
+      "emotes": [
+        {
+          "name": "treeWave",
+          "image": "https://example.com/treeWave.webp"
+        },
+        {
+          "name": "mask",
+          "image": "https://example.com/mask.webp",
+          "zeroWidth": true
+        },
+        {
+          "name": "snow",
+          "image": "https://example.com/snow.webp",
+          "zeroWidth": true
+        }
+      ]
+    },
+    "then": {
+      "pieces": [
+        {
+          "tappable": "Rowan"
+        },
+        {
+          "text": ": "
+        },
+        {
+          "image": "https://example.com/treeWave.webp"
+        },
+        {
+          "text": " "
+        },
+        {
+          "image": "https://example.com/treeWave.webp"
+        }
+      ]
+    }
+  },
+  {
+    "name": "an emote name in other capitals is text",
+    "given": {
+      "line": "@display-name=Rowan;id=m1 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :treewave",
+      "emotes": [
+        {
+          "name": "treeWave",
+          "image": "https://example.com/treeWave.webp"
+        },
+        {
+          "name": "mask",
+          "image": "https://example.com/mask.webp",
+          "zeroWidth": true
+        },
+        {
+          "name": "snow",
+          "image": "https://example.com/snow.webp",
+          "zeroWidth": true
+        }
+      ]
+    },
+    "then": {
+      "pieces": [
+        {
+          "tappable": "Rowan"
+        },
+        {
+          "text": ": treewave"
+        }
+      ]
+    }
+  },
+  {
+    "name": "an emote name with punctuation after it is text",
+    "given": {
+      "line": "@display-name=Rowan;id=m1 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :treeWave!",
+      "emotes": [
+        {
+          "name": "treeWave",
+          "image": "https://example.com/treeWave.webp"
+        },
+        {
+          "name": "mask",
+          "image": "https://example.com/mask.webp",
+          "zeroWidth": true
+        },
+        {
+          "name": "snow",
+          "image": "https://example.com/snow.webp",
+          "zeroWidth": true
+        }
+      ]
+    },
+    "then": {
+      "pieces": [
+        {
+          "tappable": "Rowan"
+        },
+        {
+          "text": ": treeWave!"
+        }
+      ]
+    }
+  },
+  {
+    "name": "an emote only the sender has is a picture for everyone",
+    "given": {
+      "line": "@display-name=Rowan;id=m1;emotes=501:3-11 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :hi sproutHug",
+      "emotes": []
+    },
+    "then": {
+      "pieces": [
+        {
+          "tappable": "Rowan"
+        },
+        {
+          "text": ": hi "
+        },
+        {
+          "image": "https://static-cdn.jtvnw.net/emoticons/v2/501/default/dark/3.0"
+        }
+      ]
+    }
+  },
+  {
+    "name": "the emote of the channel wins over one of the sender with the same name",
+    "given": {
+      "line": "@display-name=Rowan;id=m1;emotes=501:0-7 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :treeWave",
+      "emotes": [
+        {
+          "name": "treeWave",
+          "image": "https://example.com/treeWave.webp"
+        },
+        {
+          "name": "mask",
+          "image": "https://example.com/mask.webp",
+          "zeroWidth": true
+        },
+        {
+          "name": "snow",
+          "image": "https://example.com/snow.webp",
+          "zeroWidth": true
+        }
+      ]
+    },
+    "then": {
+      "pieces": [
+        {
+          "tappable": "Rowan"
+        },
+        {
+          "text": ": "
+        },
+        {
+          "image": "https://example.com/treeWave.webp"
+        }
+      ]
+    }
+  },
+  {
+    "name": "an emoji is a piece of its own",
+    "given": {
+      "line": "@display-name=Rowan;id=m1 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :😀 hi",
+      "emotes": []
+    },
+    "then": {
+      "pieces": [
+        {
+          "tappable": "Rowan"
+        },
+        {
+          "text": ": "
+        },
+        {
+          "emoji": "😀"
+        },
+        {
+          "text": " hi"
+        }
+      ]
+    },
+    "note": "It is drawn a little larger than the text."
+  },
+  {
+    "name": "an emoji after a word has two spaces before it",
+    "given": {
+      "line": "@display-name=Rowan;id=m1 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :hi 😀",
+      "emotes": []
+    },
+    "then": {
+      "pieces": [
+        {
+          "tappable": "Rowan"
+        },
+        {
+          "text": ": hi  "
+        },
+        {
+          "emoji": "😀"
+        }
+      ]
+    },
+    "bug": "It should have one space."
+  },
+  {
+    "name": "a zero width emote sits on top of the emote before it",
+    "given": {
+      "line": "@display-name=Rowan;id=m1 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :treeWave mask hi",
+      "emotes": [
+        {
+          "name": "treeWave",
+          "image": "https://example.com/treeWave.webp"
+        },
+        {
+          "name": "mask",
+          "image": "https://example.com/mask.webp",
+          "zeroWidth": true
+        },
+        {
+          "name": "snow",
+          "image": "https://example.com/snow.webp",
+          "zeroWidth": true
+        }
+      ]
+    },
+    "then": {
+      "pieces": [
+        {
+          "tappable": "Rowan"
+        },
+        {
+          "text": ": "
+        },
+        {
+          "stack": [
+            "https://example.com/treeWave.webp",
+            "https://example.com/mask.webp"
+          ]
+        },
+        {
+          "text": " hi"
+        }
+      ]
+    }
+  },
+  {
+    "name": "several zero width emotes pile up in the order they were written",
+    "given": {
+      "line": "@display-name=Rowan;id=m1 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :treeWave mask snow",
+      "emotes": [
+        {
+          "name": "treeWave",
+          "image": "https://example.com/treeWave.webp"
+        },
+        {
+          "name": "mask",
+          "image": "https://example.com/mask.webp",
+          "zeroWidth": true
+        },
+        {
+          "name": "snow",
+          "image": "https://example.com/snow.webp",
+          "zeroWidth": true
+        }
+      ]
+    },
+    "then": {
+      "pieces": [
+        {
+          "tappable": "Rowan"
+        },
+        {
+          "text": ": "
+        },
+        {
+          "stack": [
+            "https://example.com/treeWave.webp",
+            "https://example.com/mask.webp",
+            "https://example.com/snow.webp"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "name": "a zero width emote sits on top of an emote only the sender has",
+    "given": {
+      "line": "@display-name=Rowan;id=m1;emotes=501:0-8 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :sproutHug mask",
+      "emotes": [
+        {
+          "name": "treeWave",
+          "image": "https://example.com/treeWave.webp"
+        },
+        {
+          "name": "mask",
+          "image": "https://example.com/mask.webp",
+          "zeroWidth": true
+        },
+        {
+          "name": "snow",
+          "image": "https://example.com/snow.webp",
+          "zeroWidth": true
+        }
+      ]
+    },
+    "then": {
+      "pieces": [
+        {
+          "tappable": "Rowan"
+        },
+        {
+          "text": ": "
+        },
+        {
+          "stack": [
+            "https://static-cdn.jtvnw.net/emoticons/v2/501/default/dark/3.0",
+            "https://example.com/mask.webp"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "name": "a zero width emote sits on top of the emoji before it",
+    "given": {
+      "line": "@display-name=Rowan;id=m1 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :😀 mask",
+      "emotes": [
+        {
+          "name": "treeWave",
+          "image": "https://example.com/treeWave.webp"
+        },
+        {
+          "name": "mask",
+          "image": "https://example.com/mask.webp",
+          "zeroWidth": true
+        },
+        {
+          "name": "snow",
+          "image": "https://example.com/snow.webp",
+          "zeroWidth": true
+        }
+      ]
+    },
+    "then": {
+      "pieces": [
+        {
+          "tappable": "Rowan"
+        },
+        {
+          "text": ": "
+        },
+        {
+          "stack": [
+            "😀",
+            "https://example.com/mask.webp"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "name": "several zero width emotes pile up on an emoji",
+    "given": {
+      "line": "@display-name=Rowan;id=m1 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :😀 mask snow",
+      "emotes": [
+        {
+          "name": "treeWave",
+          "image": "https://example.com/treeWave.webp"
+        },
+        {
+          "name": "mask",
+          "image": "https://example.com/mask.webp",
+          "zeroWidth": true
+        },
+        {
+          "name": "snow",
+          "image": "https://example.com/snow.webp",
+          "zeroWidth": true
+        }
+      ]
+    },
+    "then": {
+      "pieces": [
+        {
+          "tappable": "Rowan"
+        },
+        {
+          "text": ": "
+        },
+        {
+          "stack": [
+            "😀",
+            "https://example.com/mask.webp",
+            "https://example.com/snow.webp"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "name": "a zero width emote does not sit on an emoji when another emoji follows",
+    "given": {
+      "line": "@display-name=Rowan;id=m1 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :😀 mask 😀",
+      "emotes": [
+        {
+          "name": "treeWave",
+          "image": "https://example.com/treeWave.webp"
+        },
+        {
+          "name": "mask",
+          "image": "https://example.com/mask.webp",
+          "zeroWidth": true
+        },
+        {
+          "name": "snow",
+          "image": "https://example.com/snow.webp",
+          "zeroWidth": true
+        }
+      ]
+    },
+    "then": {
+      "pieces": [
+        {
+          "tappable": "Rowan"
+        },
+        {
+          "text": ": "
+        },
+        {
+          "emoji": "😀"
+        },
+        {
+          "text": "  "
+        },
+        {
+          "image": "https://example.com/mask.webp"
+        },
+        {
+          "text": "  "
+        },
+        {
+          "emoji": "😀"
+        }
+      ]
+    },
+    "bug": "It should sit on the first emoji, as it does without the second one."
+  },
+  {
+    "name": "a zero width emote after a word stands beside it",
+    "given": {
+      "line": "@display-name=Rowan;id=m1 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :hi mask there",
+      "emotes": [
+        {
+          "name": "treeWave",
+          "image": "https://example.com/treeWave.webp"
+        },
+        {
+          "name": "mask",
+          "image": "https://example.com/mask.webp",
+          "zeroWidth": true
+        },
+        {
+          "name": "snow",
+          "image": "https://example.com/snow.webp",
+          "zeroWidth": true
+        }
+      ]
+    },
+    "then": {
+      "pieces": [
+        {
+          "tappable": "Rowan"
+        },
+        {
+          "text": ": hi "
+        },
+        {
+          "image": "https://example.com/mask.webp"
+        },
+        {
+          "text": " there"
+        }
+      ]
+    }
+  },
+  {
+    "name": "a zero width emote after a link stands beside it",
+    "given": {
+      "line": "@display-name=Rowan;id=m1 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :example.com mask",
+      "emotes": [
+        {
+          "name": "treeWave",
+          "image": "https://example.com/treeWave.webp"
+        },
+        {
+          "name": "mask",
+          "image": "https://example.com/mask.webp",
+          "zeroWidth": true
+        },
+        {
+          "name": "snow",
+          "image": "https://example.com/snow.webp",
+          "zeroWidth": true
+        }
+      ]
+    },
+    "then": {
+      "pieces": [
+        {
+          "tappable": "Rowan"
+        },
+        {
+          "text": ": "
+        },
+        {
+          "tappable": "example.com"
+        },
+        {
+          "text": " "
+        },
+        {
+          "image": "https://example.com/mask.webp"
+        }
+      ]
+    }
+  },
+  {
+    "name": "a zero width emote at the start stands alone",
+    "given": {
+      "line": "@display-name=Rowan;id=m1 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :mask hi",
+      "emotes": [
+        {
+          "name": "treeWave",
+          "image": "https://example.com/treeWave.webp"
+        },
+        {
+          "name": "mask",
+          "image": "https://example.com/mask.webp",
+          "zeroWidth": true
+        },
+        {
+          "name": "snow",
+          "image": "https://example.com/snow.webp",
+          "zeroWidth": true
+        }
+      ]
+    },
+    "then": {
+      "pieces": [
+        {
+          "tappable": "Rowan"
+        },
+        {
+          "text": ": "
+        },
+        {
+          "image": "https://example.com/mask.webp"
+        },
+        {
+          "text": " hi"
+        }
+      ]
+    }
+  },
+  {
+    "name": "a zero width emote at the start carries the next one",
+    "given": {
+      "line": "@display-name=Rowan;id=m1 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :mask snow",
+      "emotes": [
+        {
+          "name": "treeWave",
+          "image": "https://example.com/treeWave.webp"
+        },
+        {
+          "name": "mask",
+          "image": "https://example.com/mask.webp",
+          "zeroWidth": true
+        },
+        {
+          "name": "snow",
+          "image": "https://example.com/snow.webp",
+          "zeroWidth": true
+        }
+      ]
+    },
+    "then": {
+      "pieces": [
+        {
+          "tappable": "Rowan"
+        },
+        {
+          "text": ": "
+        },
+        {
+          "stack": [
+            "https://example.com/mask.webp",
+            "https://example.com/snow.webp"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "name": "two emotes with their own zero width emotes stay apart",
+    "given": {
+      "line": "@display-name=Rowan;id=m1 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :treeWave mask treeWave snow",
+      "emotes": [
+        {
+          "name": "treeWave",
+          "image": "https://example.com/treeWave.webp"
+        },
+        {
+          "name": "mask",
+          "image": "https://example.com/mask.webp",
+          "zeroWidth": true
+        },
+        {
+          "name": "snow",
+          "image": "https://example.com/snow.webp",
+          "zeroWidth": true
+        }
+      ]
+    },
+    "then": {
+      "pieces": [
+        {
+          "tappable": "Rowan"
+        },
+        {
+          "text": ": "
+        },
+        {
+          "stack": [
+            "https://example.com/treeWave.webp",
+            "https://example.com/mask.webp"
+          ]
+        },
+        {
+          "text": " "
+        },
+        {
+          "stack": [
+            "https://example.com/treeWave.webp",
+            "https://example.com/snow.webp"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "name": "a reply leaves out the name it answers",
+    "given": {
+      "line": "@display-name=Rowan;id=m1;reply-parent-display-name=Willow :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :@Willow good morning",
+      "emotes": []
+    },
+    "then": {
+      "pieces": [
+        {
+          "tappable": "Rowan"
+        },
+        {
+          "text": ": good morning"
+        }
+      ]
+    },
+    "note": "The name is shown above the message instead."
+  },
+  {
+    "name": "a zero width emote does not sit on the hidden name of a reply",
+    "given": {
+      "line": "@display-name=Rowan;id=m1;reply-parent-display-name=Willow :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :@Willow mask hi",
+      "emotes": [
+        {
+          "name": "treeWave",
+          "image": "https://example.com/treeWave.webp"
+        },
+        {
+          "name": "mask",
+          "image": "https://example.com/mask.webp",
+          "zeroWidth": true
+        },
+        {
+          "name": "snow",
+          "image": "https://example.com/snow.webp",
+          "zeroWidth": true
+        }
+      ]
+    },
+    "then": {
+      "pieces": [
+        {
+          "tappable": "Rowan"
+        },
+        {
+          "text": ": "
+        },
+        {
+          "image": "https://example.com/mask.webp"
+        },
+        {
+          "text": " hi"
+        }
+      ]
+    }
+  },
+  {
+    "name": "a deleted message shows a placeholder that can be tapped",
+    "given": {
+      "line": "@display-name=Rowan;id=m1 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Buy my seeds treeWave",
+      "emotes": [
+        {
+          "name": "treeWave",
+          "image": "https://example.com/treeWave.webp"
+        },
+        {
+          "name": "mask",
+          "image": "https://example.com/mask.webp",
+          "zeroWidth": true
+        },
+        {
+          "name": "snow",
+          "image": "https://example.com/snow.webp",
+          "zeroWidth": true
+        }
+      ],
+      "deleted": true
+    },
+    "then": {
+      "pieces": [
+        {
+          "tappable": "Rowan"
+        },
+        {
+          "text": ":"
+        },
+        {
+          "tappable": " <message deleted>"
+        }
+      ]
+    }
+  },
+  {
+    "name": "my own message shows my name alone, even in other letters",
+    "given": {
+      "line": "@display-name=テスト;mod=0 :tmi.twitch.tv USERSTATE #mapletree :Hi",
+      "emotes": []
+    },
+    "then": {
+      "pieces": [
+        {
+          "tappable": "テスト"
+        },
+        {
+          "text": ": Hi"
+        }
+      ]
+    },
+    "note": "The line about me does not say my login, so there is none to show."
+  },
+  {
+    "name": "a message without a display name cannot be shown",
+    "given": {
+      "line": "@id=m1 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Hi",
+      "emotes": []
+    },
+    "then": {
+      "pieces": null
+    },
+    "bug": "Twitch says the name may be empty. It should fall back to the login."
+  }
+]

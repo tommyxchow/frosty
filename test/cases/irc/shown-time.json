@@ -1,0 +1,302 @@
+[
+  {
+    "name": "no time is shown when times are off",
+    "given": {
+      "line": "@display-name=Rowan;id=m1;tmi-sent-ts=1767279840000 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Hi",
+      "clock": "off",
+      "phoneUses24Hours": false,
+      "showTimesInHistory": false,
+      "preview": false
+    },
+    "then": {
+      "pieces": [
+        {
+          "tappable": "Rowan"
+        },
+        {
+          "text": ": Hi"
+        }
+      ]
+    }
+  },
+  {
+    "name": "a 24 hour time comes first",
+    "given": {
+      "line": "@display-name=Rowan;id=m1;tmi-sent-ts=1767279840000 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Hi",
+      "clock": "24 hours",
+      "phoneUses24Hours": false,
+      "showTimesInHistory": false,
+      "preview": false
+    },
+    "then": {
+      "pieces": [
+        {
+          "time": "2026-01-01T15:04:00Z",
+          "clock": "24 hours"
+        },
+        {
+          "text": " "
+        },
+        {
+          "tappable": "Rowan"
+        },
+        {
+          "text": ": Hi"
+        }
+      ]
+    }
+  },
+  {
+    "name": "a 12 hour time has no am or pm",
+    "given": {
+      "line": "@display-name=Rowan;id=m1;tmi-sent-ts=1767279840000 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Hi",
+      "clock": "12 hours",
+      "phoneUses24Hours": false,
+      "showTimesInHistory": false,
+      "preview": false
+    },
+    "then": {
+      "pieces": [
+        {
+          "time": "2026-01-01T15:04:00Z",
+          "clock": "12 hours"
+        },
+        {
+          "text": " "
+        },
+        {
+          "tappable": "Rowan"
+        },
+        {
+          "text": ": Hi"
+        }
+      ]
+    }
+  },
+  {
+    "name": "the chosen clock wins over the one of the phone",
+    "given": {
+      "line": "@display-name=Rowan;id=m1;tmi-sent-ts=1767279840000 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Hi",
+      "clock": "12 hours",
+      "phoneUses24Hours": true,
+      "showTimesInHistory": false,
+      "preview": false
+    },
+    "then": {
+      "pieces": [
+        {
+          "time": "2026-01-01T15:04:00Z",
+          "clock": "12 hours"
+        },
+        {
+          "text": " "
+        },
+        {
+          "tappable": "Rowan"
+        },
+        {
+          "text": ": Hi"
+        }
+      ]
+    }
+  },
+  {
+    "name": "a message from history has an icon after its time",
+    "given": {
+      "line": "@display-name=Rowan;id=m1;tmi-sent-ts=1767279840000;historical=1 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Hi",
+      "clock": "24 hours",
+      "phoneUses24Hours": false,
+      "showTimesInHistory": false,
+      "preview": false
+    },
+    "then": {
+      "pieces": [
+        {
+          "time": "2026-01-01T15:04:00Z",
+          "clock": "24 hours"
+        },
+        {
+          "text": " "
+        },
+        {
+          "icon": "Historical message"
+        },
+        {
+          "text": " "
+        },
+        {
+          "tappable": "Rowan"
+        },
+        {
+          "text": ": Hi"
+        }
+      ]
+    }
+  },
+  {
+    "name": "history shows no time when both settings are off",
+    "given": {
+      "line": "@display-name=Rowan;id=m1;tmi-sent-ts=1767279840000;historical=1 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Hi",
+      "clock": "off",
+      "phoneUses24Hours": false,
+      "showTimesInHistory": false,
+      "preview": false
+    },
+    "then": {
+      "pieces": [
+        {
+          "icon": "Historical message"
+        },
+        {
+          "text": " "
+        },
+        {
+          "tappable": "Rowan"
+        },
+        {
+          "text": ": Hi"
+        }
+      ]
+    }
+  },
+  {
+    "name": "history can show times while live messages do not, on the 12 hour clock of the phone",
+    "given": {
+      "line": "@display-name=Rowan;id=m1;tmi-sent-ts=1767279840000;historical=1 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Hi",
+      "clock": "off",
+      "phoneUses24Hours": false,
+      "showTimesInHistory": true,
+      "preview": false
+    },
+    "then": {
+      "pieces": [
+        {
+          "time": "2026-01-01T15:04:00Z",
+          "clock": "12 hours"
+        },
+        {
+          "text": " "
+        },
+        {
+          "icon": "Historical message"
+        },
+        {
+          "text": " "
+        },
+        {
+          "tappable": "Rowan"
+        },
+        {
+          "text": ": Hi"
+        }
+      ]
+    }
+  },
+  {
+    "name": "history can show times while live messages do not, on the 24 hour clock of the phone",
+    "given": {
+      "line": "@display-name=Rowan;id=m1;tmi-sent-ts=1767279840000;historical=1 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Hi",
+      "clock": "off",
+      "phoneUses24Hours": true,
+      "showTimesInHistory": true,
+      "preview": false
+    },
+    "then": {
+      "pieces": [
+        {
+          "time": "2026-01-01T15:04:00Z",
+          "clock": "24 hours"
+        },
+        {
+          "text": " "
+        },
+        {
+          "icon": "Historical message"
+        },
+        {
+          "text": " "
+        },
+        {
+          "tappable": "Rowan"
+        },
+        {
+          "text": ": Hi"
+        }
+      ]
+    }
+  },
+  {
+    "name": "the setting for history does not add times to live messages",
+    "given": {
+      "line": "@display-name=Rowan;id=m1;tmi-sent-ts=1767279840000 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Hi",
+      "clock": "off",
+      "phoneUses24Hours": false,
+      "showTimesInHistory": true,
+      "preview": false
+    },
+    "then": {
+      "pieces": [
+        {
+          "tappable": "Rowan"
+        },
+        {
+          "text": ": Hi"
+        }
+      ]
+    }
+  },
+  {
+    "name": "a preview keeps the chosen clock",
+    "given": {
+      "line": "@display-name=Rowan;id=m1;tmi-sent-ts=1767279840000 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Hi",
+      "clock": "12 hours",
+      "phoneUses24Hours": true,
+      "showTimesInHistory": false,
+      "preview": true
+    },
+    "then": {
+      "pieces": [
+        {
+          "time": "2026-01-01T15:04:00Z",
+          "clock": "12 hours"
+        },
+        {
+          "text": " "
+        },
+        {
+          "tappable": "Rowan"
+        },
+        {
+          "text": ": Hi"
+        }
+      ]
+    }
+  },
+  {
+    "name": "a preview always shows a time",
+    "given": {
+      "line": "@display-name=Rowan;id=m1;tmi-sent-ts=1767279840000 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Hi",
+      "clock": "off",
+      "phoneUses24Hours": false,
+      "showTimesInHistory": false,
+      "preview": true
+    },
+    "then": {
+      "pieces": [
+        {
+          "time": "2026-01-01T15:04:00Z",
+          "clock": "12 hours"
+        },
+        {
+          "text": " "
+        },
+        {
+          "tappable": "Rowan"
+        },
+        {
+          "text": ": Hi"
+        }
+      ]
+    }
+  }
+]

@@ -103,13 +103,11 @@ void main() {
         });
 
         expect(outcome.sent, hasLength(1), reason: failure.name);
-        expect(
-          outcome.ending,
-          expected is Map
-              ? expected
-              : {'error': (failure.then as Json)['error']},
-          reason: failure.name,
-        );
+        expect(outcome.ending, switch (expected) {
+          Map() => expected,
+          'is passed on' => {'error': (failure.then as Json)['error']},
+          _ => throw ArgumentError('No test knows "$expected"'),
+        }, reason: failure.name);
         expect(
           outcome.crashReports,
           hasLength((failure.then as Json).containsKey('crashReports') ? 1 : 0),

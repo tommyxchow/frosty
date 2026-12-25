@@ -1,0 +1,129 @@
+[
+  {
+    "name": "pulling the video down far enough opens picture-in-picture",
+    "given": { "video": "playing" },
+    "when": [{ "pull": 80 }, { "letGo": true }],
+    "then": { "opens": true, "vibrations": ["mediumImpact", "mediumImpact"] },
+    "note": "pull counts from where the pull is first noticed. The phone vibrates when it is far enough, and again when it opens."
+  },
+  {
+    "name": "not far enough, the video goes back",
+    "given": { "video": "playing" },
+    "when": [{ "pull": 79 }, { "letGo": true }],
+    "then": { "opens": false, "vibrations": [] }
+  },
+  {
+    "name": "pushing back up before letting go calls it off",
+    "given": { "video": "playing" },
+    "when": [{ "pull": 100 }, { "pull": -60 }, { "letGo": true }],
+    "then": { "opens": false, "vibrations": ["mediumImpact", "lightImpact"] }
+  },
+  {
+    "name": "pulling much too far counts as the farthest, so a small push back calls it off",
+    "given": { "video": "playing" },
+    "when": [{ "pull": 500 }, { "pull": -71 }, { "letGo": true }],
+    "then": { "opens": false, "vibrations": ["mediumImpact", "lightImpact"] },
+    "note": "The farthest is 150."
+  },
+  {
+    "name": "pushing up first doesn't have to be made up for",
+    "given": { "video": "playing" },
+    "when": [{ "pull": -100 }, { "pull": 80 }, { "letGo": true }],
+    "then": { "opens": true, "vibrations": ["mediumImpact", "mediumImpact"] }
+  },
+  {
+    "name": "a short quick flick down opens it",
+    "given": { "video": "playing" },
+    "when": [{ "flick": 700 }],
+    "then": { "opens": true, "vibrations": ["mediumImpact"] },
+    "note": "flick is the speed in points per second when the finger leaves. It has to be over 600."
+  },
+  {
+    "name": "a short slow flick down doesn't",
+    "given": { "video": "playing" },
+    "when": [{ "flick": 500 }],
+    "then": { "opens": false, "vibrations": [] }
+  },
+  {
+    "name": "a quick flick up doesn't",
+    "given": { "video": "playing" },
+    "when": [{ "flick": -700 }],
+    "then": { "opens": false, "vibrations": [] }
+  },
+  {
+    "name": "a paused video can't be pulled down",
+    "given": { "video": "paused" },
+    "when": [{ "pull": 120 }, { "letGo": true }],
+    "then": { "opens": false, "vibrations": [] }
+  },
+  {
+    "name": "a video that is still loading can't be pulled down",
+    "given": { "video": "loading" },
+    "when": [{ "pull": 120 }, { "letGo": true }],
+    "then": { "opens": false, "vibrations": [] }
+  },
+  {
+    "name": "a video already in picture-in-picture can't be pulled down",
+    "given": { "video": "in picture-in-picture" },
+    "when": [{ "pull": 120 }, { "letGo": true }],
+    "then": { "opens": false, "vibrations": [] }
+  },
+  {
+    "name": "pulling on past far enough doesn't vibrate again before letting go",
+    "given": { "video": "playing" },
+    "when": [{ "pull": 90 }, { "pull": 10 }, { "letGo": true }],
+    "then": { "opens": true, "vibrations": ["mediumImpact", "mediumImpact"] }
+  },
+  {
+    "name": "a pull that starts while the video is paused doesn't count, even if it plays before the end",
+    "given": { "video": "playing" },
+    "when": [{ "pull": 40 }, { "letGo": true }, { "wait": 1 }, { "video": "pauses" }, { "pull": 10 }, { "video": "plays" }, { "pull": 120 }, { "letGoAt": 700 }],
+    "then": { "opens": false, "vibrations": [] },
+    "note": "wait is in seconds. letGoAt is the speed in points per second when the finger leaves."
+  },
+  {
+    "name": "a pull that starts while the video loads doesn't count, even if it plays before the end",
+    "given": { "video": "loading" },
+    "when": [{ "pull": 10 }, { "video": "loads and plays" }, { "pull": 120 }, { "letGoAt": 700 }],
+    "then": { "opens": false, "vibrations": [] }
+  },
+  {
+    "name": "a pull that starts in picture-in-picture doesn't count, even if the video comes back before the end",
+    "given": { "video": "in picture-in-picture" },
+    "when": [{ "pull": 10 }, { "video": "comes back from picture-in-picture" }, { "pull": 120 }, { "letGoAt": 700 }],
+    "then": { "opens": false, "vibrations": [] }
+  },
+  {
+    "name": "sideways beside the chat it works the same",
+    "given": { "video": "playing", "phone": "sideways" },
+    "when": [{ "pull": 80 }, { "letGo": true }],
+    "then": { "opens": true, "vibrations": ["mediumImpact", "mediumImpact"] }
+  },
+  {
+    "name": "a second pull while the video is still moving back does nothing",
+    "given": { "video": "playing" },
+    "when": [{ "pull": 70 }, { "letGo": true }, { "pull": 120 }, { "letGo": true }],
+    "then": { "opens": false, "vibrations": [] },
+    "bug": "It should open. The video takes a quarter of a second to move back, and until then the hint on it takes every touch."
+  },
+  {
+    "name": "a second pull once the video is back works",
+    "given": { "video": "playing" },
+    "when": [{ "pull": 70 }, { "letGo": true }, { "wait": 1 }, { "pull": 80 }, { "letGo": true }],
+    "then": { "opens": true, "vibrations": ["mediumImpact", "mediumImpact"] }
+  },
+  {
+    "name": "in full screen pulling down does nothing",
+    "given": { "video": "playing", "phone": "sideways", "settings": { "fullScreen": true } },
+    "when": [{ "pull": 120 }, { "letGo": true }],
+    "then": { "opens": false, "vibrations": [] },
+    "bug": "It should open picture-in-picture like everywhere else. The controls lie over the video and take the touch, even while they are hidden."
+  },
+  {
+    "name": "with the app's own controls off pulling down does nothing",
+    "given": { "video": "playing", "settings": { "showOverlay": false } },
+    "when": [{ "pull": 120 }, { "letGo": true }],
+    "then": { "opens": false, "vibrations": [] },
+    "bug": "It should open picture-in-picture. The native player takes every touch before the app sees it."
+  }
+]

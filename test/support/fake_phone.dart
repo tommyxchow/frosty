@@ -13,6 +13,14 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+// The newer half of the package keeps its test storage in here.
+// ignore: depend_on_referenced_packages
+import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
+// ignore: depend_on_referenced_packages
+import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
+// A phone registers the picture cache's database at launch, and a test has to.
+// ignore: depend_on_referenced_packages
+import 'package:sqflite_platform_interface/sqflite_platform_interface.dart';
 
 import 'fake_player.dart';
 import 'fake_web_view.dart';
@@ -31,6 +39,7 @@ Future<FakePhone> fakePhone({
   fakePackageInfo(version: appVersion);
   fakeImageCache();
   _quiet('floating');
+  _quiet('advanced_in_app_review');
   _quiet('dev.britannio.in_app_review', reply: false);
   return FakePhone._(
     secureStorage: fakeSecureStorage(secureStorage),
@@ -99,13 +108,14 @@ Future<void> callFromPhone(
 /// Plays the phone's side of an event stream.
 class FakeEvents {
   /// Listens on the channel called [name] until the test ends.
-  FakeEvents(String name) {
+  FakeEvents(String name, {void Function()? onListen}) {
     final channel = EventChannel(name);
     _messenger.setMockStreamHandler(
       channel,
       MockStreamHandler.inline(
         onListen: (_, sink) {
           _sink = sink;
+          onListen?.call();
         },
         onCancel: (_) {
           _sink = null;
@@ -128,9 +138,13 @@ void _quiet(String channel, {Object? reply}) =>
 
 // ── Storage ──
 
-/// Fills shared preferences with [values], and nothing else.
+/// Fills shared preferences with [values], and nothing else. The app itself
+/// reads them the older way. The newer way, which the package that asks for
+/// reviews uses, starts out empty.
 void fakePreferences([Map<String, Object> values = const {}]) {
   SharedPreferences.setMockInitialValues(values);
+  SharedPreferencesAsyncPlatform.instance =
+      InMemorySharedPreferencesAsync.empty();
   addTearDown(() => SharedPreferences.setMockInitialValues({}));
 }
 
@@ -174,9 +188,10 @@ class FakeSecureStorage {
   }
 }
 
-/// Gives downloaded images an empty cache to live in. Image downloads
-/// themselves always fail in a test, so a screen shows its placeholders.
+/// Gives downloaded pictures an empty cache to live in. The pictures come from
+/// `FakeSockets`.
 void fakeImageCache() {
+  SqflitePlatform.initWithDatabaseFactoryMethodChannel();
   // The cache keeps the first folder it is given for the whole test file.
   final folder = _cacheFolder;
   answerChannel(
@@ -189,7 +204,7 @@ void fakeImageCache() {
       'getDatabasesPath' => folder.path,
       'openDatabase' => {'id': 1},
       'query' => <String, Object?>{},
-      'insert' || 'update' => 0,
+      'insert' || 'update' => 1,
       _ => null,
     },
   );
@@ -439,7 +454,7 @@ class FakePip {
 // ── Links and cookies ──
 
 FakeLinks fakeLinks() {
-  final links = FakeLinks._(FakeEvents('com.llfbandit.app_links/events'));
+  final links = FakeLinks._();
   answerChannel(
     const MethodChannel('com.llfbandit.app_links/messages'),
     (_) => links.startedFrom,
@@ -459,11 +474,22 @@ FakeLinks fakeLinks() {
 
 /// Links into the app and out of it.
 class FakeLinks {
-  FakeLinks._(this._incoming);
+  FakeLinks._() {
+    _incoming = FakeEvents(
+      'com.llfbandit.app_links/events',
+      onListen: () {
+        if (_started) return;
+        _started = true;
+        if (startedFrom case final link?) tapLink(link);
+      },
+    );
+  }
 
-  final FakeEvents _incoming;
+  late final FakeEvents _incoming;
+  var _started = false;
 
-  /// The link that started the app, if one did.
+  /// The link that started the app, if one did. Like the real plugin, it goes
+  /// to whoever asks for it and also to the first listener.
   String? startedFrom;
 
   /// Links the app opened, and whether inside the app or in the browser.

@@ -1,0 +1,100 @@
+[
+  {
+    "name": "tapping the text field closes the emote menu",
+    "given": {
+      "signedInAs": "willow"
+    },
+    "when": [
+      {
+        "userOpensEmoteMenu": true
+      },
+      {
+        "userTapsTextField": true
+      }
+    ],
+    "then": {
+      "emoteMenuIsOpen": false,
+      "isExpanded": false,
+      "showsSendButton": false
+    }
+  },
+  {
+    "name": "the emote menu stays open without a tap on the text field",
+    "given": {
+      "signedInAs": "willow"
+    },
+    "when": [
+      {
+        "userOpensEmoteMenu": true
+      }
+    ],
+    "then": {
+      "emoteMenuIsOpen": true,
+      "isExpanded": false,
+      "showsSendButton": false
+    }
+  },
+  {
+    "name": "leaving the text field makes a widened chat narrow again",
+    "given": {
+      "signedInAs": "willow"
+    },
+    "when": [
+      {
+        "userTapsTextField": true
+      },
+      {
+        "userExpandsChat": true
+      },
+      {
+        "userLeavesTextField": true
+      }
+    ],
+    "then": {
+      "emoteMenuIsOpen": false,
+      "isExpanded": false,
+      "showsSendButton": false
+    }
+  },
+  {
+    "name": "chat stays wide while typing",
+    "given": {
+      "signedInAs": "willow"
+    },
+    "when": [
+      {
+        "userTapsTextField": true
+      },
+      {
+        "userExpandsChat": true
+      },
+      {
+        "userTypes": "Hi"
+      }
+    ],
+    "then": {
+      "emoteMenuIsOpen": false,
+      "isExpanded": true,
+      "showsSendButton": true
+    }
+  },
+  {
+    "name": "the send button goes away with the text",
+    "given": {
+      "signedInAs": "willow"
+    },
+    "when": [
+      {
+        "userTypes": "Hi"
+      },
+      {
+        "userTypes": ""
+      }
+    ],
+    "then": {
+      "emoteMenuIsOpen": false,
+      "isExpanded": false,
+      "showsSendButton": false
+    }
+  }
+]

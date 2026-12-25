@@ -1,0 +1,97 @@
+[
+  {
+    "name": "no viewers",
+    "given": {
+      "viewers": 0,
+      "phoneLanguage": "en"
+    },
+    "then": {
+      "shown": "0 viewers"
+    }
+  },
+  {
+    "name": "one viewer",
+    "given": {
+      "viewers": 1,
+      "phoneLanguage": "en"
+    },
+    "then": {
+      "shown": "1 viewers"
+    },
+    "bug": "It should be \"1 viewer\"."
+  },
+  {
+    "name": "the largest count without a separator",
+    "given": {
+      "viewers": 999,
+      "phoneLanguage": "en"
+    },
+    "then": {
+      "shown": "999 viewers"
+    }
+  },
+  {
+    "name": "a thousand gets a separator",
+    "given": {
+      "viewers": 1000,
+      "phoneLanguage": "en"
+    },
+    "then": {
+      "shown": "1,000 viewers"
+    }
+  },
+  {
+    "name": "a million gets two",
+    "given": {
+      "viewers": 1234567,
+      "phoneLanguage": "en"
+    },
+    "then": {
+      "shown": "1,234,567 viewers"
+    }
+  },
+  {
+    "name": "a German phone shows the same separator",
+    "given": {
+      "viewers": 1234567,
+      "phoneLanguage": "de"
+    },
+    "then": {
+      "shown": "1,234,567 viewers"
+    },
+    "note": "The app is in English, so numbers are written the English way on every phone."
+  },
+  {
+    "name": "a French phone shows the same separator",
+    "given": {
+      "viewers": 1234567,
+      "phoneLanguage": "fr"
+    },
+    "then": {
+      "shown": "1,234,567 viewers"
+    },
+    "note": "The app is in English, so numbers are written the English way on every phone."
+  },
+  {
+    "name": "an Arabic phone shows the same digits",
+    "given": {
+      "viewers": 1234567,
+      "phoneLanguage": "ar"
+    },
+    "then": {
+      "shown": "1,234,567 viewers"
+    },
+    "note": "The app is in English, so numbers are written the English way on every phone."
+  },
+  {
+    "name": "a Hindi phone groups the same way",
+    "given": {
+      "viewers": 1234567,
+      "phoneLanguage": "hi"
+    },
+    "then": {
+      "shown": "1,234,567 viewers"
+    },
+    "note": "The app is in English, so numbers are written the English way on every phone."
+  }
+]

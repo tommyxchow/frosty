@@ -1,0 +1,1220 @@
+[
+  {
+    "name": "nothing searched yet says so",
+    "given": {},
+    "then": {
+      "shows": [
+        "No recent searches"
+      ],
+      "loading": [],
+      "asked": []
+    }
+  },
+  {
+    "name": "earlier searches are listed, newest first",
+    "given": {
+      "saved": [
+        "oak",
+        "elm"
+      ]
+    },
+    "then": {
+      "shows": [
+        "HISTORY",
+        "Clear",
+        "oak",
+        "elm"
+      ],
+      "loading": [],
+      "asked": []
+    }
+  },
+  {
+    "name": "typing waits a moment before it asks",
+    "given": {
+      "server": [
+        {
+          "asked": "/search/channels?first=8&query=row",
+          "gives": {
+            "channels": [
+              "Rowan"
+            ]
+          }
+        },
+        {
+          "asked": "/search/categories?first=8&query=row",
+          "gives": {
+            "categories": [
+              "Rowing"
+            ]
+          }
+        }
+      ]
+    },
+    "when": [
+      {
+        "types": "row"
+      },
+      {
+        "after": 0.29
+      }
+    ],
+    "then": {
+      "shows": [
+        "CHANNELS",
+        "CATEGORIES"
+      ],
+      "loading": [
+        "channels",
+        "categories"
+      ],
+      "asked": []
+    },
+    "note": "Loading rows show at once, so it feels quick."
+  },
+  {
+    "name": "after 0.3 seconds without typing it asks for 8 channels and 8 categories",
+    "given": {
+      "server": [
+        {
+          "asked": "/search/channels?first=8&query=row",
+          "gives": {
+            "channels": [
+              "Rowan"
+            ]
+          }
+        },
+        {
+          "asked": "/search/categories?first=8&query=row",
+          "gives": {
+            "categories": [
+              "Rowing"
+            ]
+          }
+        }
+      ]
+    },
+    "when": [
+      {
+        "types": "row"
+      },
+      {
+        "after": 0.3
+      }
+    ],
+    "then": {
+      "shows": [
+        "CHANNELS",
+        "Rowan",
+        "Go to channel \"row\"",
+        "CATEGORIES",
+        "Rowing"
+      ],
+      "loading": [],
+      "asked": [
+        "/search/channels?first=8&query=row",
+        "/search/categories?first=8&query=row"
+      ]
+    }
+  },
+  {
+    "name": "typing again starts the wait over",
+    "given": {
+      "server": [
+        {
+          "asked": "/search/channels?first=8&query=row",
+          "gives": {
+            "channels": [
+              "Rowan"
+            ]
+          }
+        },
+        {
+          "asked": "/search/categories?first=8&query=row",
+          "gives": {
+            "categories": [
+              "Rowing"
+            ]
+          }
+        }
+      ]
+    },
+    "when": [
+      {
+        "types": "ro"
+      },
+      {
+        "after": 0.2,
+        "types": "row"
+      },
+      {
+        "after": 0.29
+      }
+    ],
+    "then": {
+      "shows": [
+        "CHANNELS",
+        "CATEGORIES"
+      ],
+      "loading": [
+        "channels",
+        "categories"
+      ],
+      "asked": []
+    }
+  },
+  {
+    "name": "only what was typed last is asked for",
+    "given": {
+      "server": [
+        {
+          "asked": "/search/channels?first=8&query=row",
+          "gives": {
+            "channels": [
+              "Rowan"
+            ]
+          }
+        },
+        {
+          "asked": "/search/categories?first=8&query=row",
+          "gives": {
+            "categories": [
+              "Rowing"
+            ]
+          }
+        }
+      ]
+    },
+    "when": [
+      {
+        "types": "ro"
+      },
+      {
+        "after": 0.2,
+        "types": "row"
+      },
+      {
+        "after": 0.3
+      }
+    ],
+    "then": {
+      "shows": [
+        "CHANNELS",
+        "Rowan",
+        "Go to channel \"row\"",
+        "CATEGORIES",
+        "Rowing"
+      ],
+      "loading": [],
+      "asked": [
+        "/search/channels?first=8&query=row",
+        "/search/categories?first=8&query=row"
+      ]
+    }
+  },
+  {
+    "name": "Enter asks at once, and the wait doesn't ask again",
+    "given": {
+      "server": [
+        {
+          "asked": "/search/channels?first=8&query=row",
+          "gives": {
+            "channels": [
+              "Rowan"
+            ]
+          }
+        },
+        {
+          "asked": "/search/categories?first=8&query=row",
+          "gives": {
+            "categories": [
+              "Rowing"
+            ]
+          }
+        }
+      ]
+    },
+    "when": [
+      {
+        "types": "row"
+      },
+      {
+        "presses": "Enter"
+      },
+      {
+        "after": 1
+      }
+    ],
+    "then": {
+      "shows": [
+        "CHANNELS",
+        "Rowan",
+        "Go to channel \"row\"",
+        "CATEGORIES",
+        "Rowing"
+      ],
+      "loading": [],
+      "asked": [
+        "/search/channels?first=8&query=row",
+        "/search/categories?first=8&query=row"
+      ]
+    }
+  },
+  {
+    "name": "Enter on the same words asks again",
+    "given": {
+      "server": [
+        {
+          "asked": "/search/channels?first=8&query=row",
+          "gives": {
+            "channels": [
+              "Rowan"
+            ]
+          }
+        },
+        {
+          "asked": "/search/categories?first=8&query=row",
+          "gives": {
+            "categories": [
+              "Rowing"
+            ]
+          }
+        }
+      ]
+    },
+    "when": [
+      {
+        "types": "row"
+      },
+      {
+        "after": 0.3
+      },
+      {
+        "presses": "Enter"
+      }
+    ],
+    "then": {
+      "shows": [
+        "CHANNELS",
+        "Rowan",
+        "Go to channel \"row\"",
+        "CATEGORIES",
+        "Rowing"
+      ],
+      "loading": [],
+      "asked": [
+        "/search/channels?first=8&query=row",
+        "/search/categories?first=8&query=row",
+        "/search/channels?first=8&query=row",
+        "/search/categories?first=8&query=row"
+      ]
+    }
+  },
+  {
+    "name": "Enter with nothing typed asks nothing",
+    "given": {},
+    "when": [
+      {
+        "types": "r"
+      },
+      {
+        "types": ""
+      },
+      {
+        "presses": "Enter"
+      },
+      {
+        "after": 1
+      }
+    ],
+    "then": {
+      "shows": [
+        "No recent searches"
+      ],
+      "loading": [],
+      "asked": []
+    }
+  },
+  {
+    "name": "clearing the words before the wait ends asks nothing",
+    "given": {
+      "saved": [
+        "oak"
+      ],
+      "server": [
+        {
+          "asked": "/search/channels?first=8&query=row",
+          "gives": {
+            "channels": [
+              "Rowan"
+            ]
+          }
+        },
+        {
+          "asked": "/search/categories?first=8&query=row",
+          "gives": {
+            "categories": [
+              "Rowing"
+            ]
+          }
+        }
+      ]
+    },
+    "when": [
+      {
+        "types": "row"
+      },
+      {
+        "after": 0.2,
+        "types": ""
+      },
+      {
+        "after": 1
+      }
+    ],
+    "then": {
+      "shows": [
+        "HISTORY",
+        "Clear",
+        "oak"
+      ],
+      "loading": [],
+      "asked": []
+    }
+  },
+  {
+    "name": "clearing the words brings back the earlier searches, with this one on top",
+    "given": {
+      "saved": [
+        "oak"
+      ],
+      "server": [
+        {
+          "asked": "/search/channels?first=8&query=row",
+          "gives": {
+            "channels": [
+              "Rowan"
+            ]
+          }
+        },
+        {
+          "asked": "/search/categories?first=8&query=row",
+          "gives": {
+            "categories": [
+              "Rowing"
+            ]
+          }
+        }
+      ]
+    },
+    "when": [
+      {
+        "types": "row"
+      },
+      {
+        "after": 0.3
+      },
+      {
+        "types": ""
+      }
+    ],
+    "then": {
+      "shows": [
+        "HISTORY",
+        "Clear",
+        "row",
+        "oak"
+      ],
+      "loading": [],
+      "asked": [
+        "/search/channels?first=8&query=row",
+        "/search/categories?first=8&query=row"
+      ]
+    }
+  },
+  {
+    "name": "loading rows show until the answers arrive",
+    "given": {
+      "server": [
+        {
+          "asked": "/search/channels?first=8&query=row",
+          "gives": {
+            "channels": [
+              "Rowan"
+            ]
+          },
+          "takes": 2
+        },
+        {
+          "asked": "/search/categories?first=8&query=row",
+          "gives": {
+            "categories": [
+              "Rowing"
+            ]
+          },
+          "takes": 2
+        }
+      ]
+    },
+    "when": [
+      {
+        "types": "row"
+      },
+      {
+        "after": 0.3
+      },
+      {
+        "after": 1
+      }
+    ],
+    "then": {
+      "shows": [
+        "CHANNELS",
+        "CATEGORIES"
+      ],
+      "loading": [
+        "channels",
+        "categories"
+      ],
+      "asked": [
+        "/search/channels?first=8&query=row",
+        "/search/categories?first=8&query=row"
+      ]
+    }
+  },
+  {
+    "name": "channels show while categories are still on their way",
+    "given": {
+      "server": [
+        {
+          "asked": "/search/channels?first=8&query=row",
+          "gives": {
+            "channels": [
+              "Rowan"
+            ]
+          }
+        },
+        {
+          "asked": "/search/categories?first=8&query=row",
+          "gives": {
+            "categories": [
+              "Rowing"
+            ]
+          },
+          "takes": 2
+        }
+      ]
+    },
+    "when": [
+      {
+        "types": "row"
+      },
+      {
+        "after": 0.3
+      }
+    ],
+    "then": {
+      "shows": [
+        "CHANNELS",
+        "Rowan",
+        "Go to channel \"row\"",
+        "CATEGORIES"
+      ],
+      "loading": [
+        "categories"
+      ],
+      "asked": [
+        "/search/channels?first=8&query=row",
+        "/search/categories?first=8&query=row"
+      ]
+    }
+  },
+  {
+    "name": "a late answer to an older search is ignored",
+    "given": {
+      "server": [
+        {
+          "asked": "/search/channels?first=8&query=ro",
+          "gives": {
+            "channels": [
+              "Robin"
+            ]
+          },
+          "takes": 3
+        },
+        {
+          "asked": "/search/categories?first=8&query=ro",
+          "gives": {
+            "categories": [
+              "Rock"
+            ]
+          },
+          "takes": 3
+        },
+        {
+          "asked": "/search/channels?first=8&query=row",
+          "gives": {
+            "channels": [
+              "Rowan"
+            ]
+          },
+          "takes": 1
+        },
+        {
+          "asked": "/search/categories?first=8&query=row",
+          "gives": {
+            "categories": [
+              "Rowing"
+            ]
+          },
+          "takes": 1
+        }
+      ]
+    },
+    "when": [
+      {
+        "types": "ro"
+      },
+      {
+        "after": 0.3
+      },
+      {
+        "types": "row"
+      },
+      {
+        "after": 0.3
+      },
+      {
+        "after": 5
+      }
+    ],
+    "then": {
+      "shows": [
+        "CHANNELS",
+        "Rowan",
+        "Go to channel \"row\"",
+        "CATEGORIES",
+        "Rowing"
+      ],
+      "loading": [],
+      "asked": [
+        "/search/channels?first=8&query=ro",
+        "/search/categories?first=8&query=ro",
+        "/search/channels?first=8&query=row",
+        "/search/categories?first=8&query=row"
+      ]
+    }
+  },
+  {
+    "name": "a late answer is ignored once the words are cleared",
+    "given": {
+      "server": [
+        {
+          "asked": "/search/channels?first=8&query=row",
+          "gives": {
+            "channels": [
+              "Rowan"
+            ]
+          },
+          "takes": 3
+        },
+        {
+          "asked": "/search/categories?first=8&query=row",
+          "gives": {
+            "categories": [
+              "Rowing"
+            ]
+          },
+          "takes": 3
+        }
+      ]
+    },
+    "when": [
+      {
+        "types": "row"
+      },
+      {
+        "after": 0.3
+      },
+      {
+        "types": ""
+      },
+      {
+        "after": 5
+      }
+    ],
+    "then": {
+      "shows": [
+        "HISTORY",
+        "Clear",
+        "row"
+      ],
+      "loading": [],
+      "asked": [
+        "/search/channels?first=8&query=row",
+        "/search/categories?first=8&query=row"
+      ]
+    }
+  },
+  {
+    "name": "a late answer to the old words doesn't answer the new ones",
+    "given": {
+      "server": [
+        {
+          "asked": "/search/channels?first=8&query=row",
+          "gives": {
+            "channels": [
+              "Rowan"
+            ]
+          },
+          "takes": 3
+        },
+        {
+          "asked": "/search/categories?first=8&query=row",
+          "gives": {
+            "categories": [
+              "Rowing"
+            ]
+          },
+          "takes": 3
+        }
+      ]
+    },
+    "when": [
+      {
+        "types": "row"
+      },
+      {
+        "after": 0.3
+      },
+      {
+        "types": ""
+      },
+      {
+        "types": "oak"
+      },
+      {
+        "after": 0.29
+      }
+    ],
+    "then": {
+      "shows": [
+        "CHANNELS",
+        "CATEGORIES"
+      ],
+      "loading": [
+        "channels",
+        "categories"
+      ],
+      "asked": [
+        "/search/channels?first=8&query=row",
+        "/search/categories?first=8&query=row"
+      ]
+    }
+  },
+  {
+    "name": "the old results stay while the next words are typed",
+    "given": {
+      "server": [
+        {
+          "asked": "/search/channels?first=8&query=row",
+          "gives": {
+            "channels": [
+              "Rowan"
+            ]
+          }
+        },
+        {
+          "asked": "/search/categories?first=8&query=row",
+          "gives": {
+            "categories": [
+              "Rowing"
+            ]
+          }
+        }
+      ]
+    },
+    "when": [
+      {
+        "types": "row"
+      },
+      {
+        "after": 0.3
+      },
+      {
+        "types": "rowa"
+      }
+    ],
+    "then": {
+      "shows": [
+        "CHANNELS",
+        "Rowan",
+        "Go to channel \"rowa\"",
+        "CATEGORIES",
+        "Rowing"
+      ],
+      "loading": [],
+      "asked": [
+        "/search/channels?first=8&query=row",
+        "/search/categories?first=8&query=row"
+      ]
+    },
+    "note": "The last row already names the new words."
+  },
+  {
+    "name": "after clearing, new words start with loading rows and not the old results",
+    "given": {
+      "server": [
+        {
+          "asked": "/search/channels?first=8&query=row",
+          "gives": {
+            "channels": [
+              "Rowan"
+            ]
+          }
+        },
+        {
+          "asked": "/search/categories?first=8&query=row",
+          "gives": {
+            "categories": [
+              "Rowing"
+            ]
+          }
+        }
+      ]
+    },
+    "when": [
+      {
+        "types": "row"
+      },
+      {
+        "after": 0.3
+      },
+      {
+        "types": ""
+      },
+      {
+        "types": "oak"
+      }
+    ],
+    "then": {
+      "shows": [
+        "CHANNELS",
+        "CATEGORIES"
+      ],
+      "loading": [
+        "channels",
+        "categories"
+      ],
+      "asked": [
+        "/search/channels?first=8&query=row",
+        "/search/categories?first=8&query=row"
+      ]
+    }
+  },
+  {
+    "name": "nothing found says so for categories, and offers to go to the channel by name",
+    "given": {
+      "server": [
+        {
+          "asked": "/search/channels?first=8&query=row",
+          "gives": {
+            "channels": []
+          }
+        },
+        {
+          "asked": "/search/categories?first=8&query=row",
+          "gives": {
+            "categories": []
+          }
+        }
+      ]
+    },
+    "when": [
+      {
+        "types": "row"
+      },
+      {
+        "after": 0.3
+      }
+    ],
+    "then": {
+      "shows": [
+        "CHANNELS",
+        "Go to channel \"row\"",
+        "CATEGORIES",
+        "No matching categories"
+      ],
+      "loading": [],
+      "asked": [
+        "/search/channels?first=8&query=row",
+        "/search/categories?first=8&query=row"
+      ]
+    }
+  },
+  {
+    "name": "channels that fail to load say so, next to the categories",
+    "given": {
+      "server": [
+        {
+          "asked": "/search/channels?first=8&query=row",
+          "status": 500
+        },
+        {
+          "asked": "/search/categories?first=8&query=row",
+          "gives": {
+            "categories": [
+              "Rowing"
+            ]
+          }
+        }
+      ]
+    },
+    "when": [
+      {
+        "types": "row"
+      },
+      {
+        "after": 0.3
+      }
+    ],
+    "then": {
+      "shows": [
+        "CHANNELS",
+        "Unable to load channels",
+        "CATEGORIES",
+        "Rowing"
+      ],
+      "loading": [],
+      "asked": [
+        "/search/channels?first=8&query=row",
+        "/search/categories?first=8&query=row"
+      ]
+    },
+    "note": "Going to the channel by name isn't offered either."
+  },
+  {
+    "name": "categories that fail to load say so, next to the channels",
+    "given": {
+      "server": [
+        {
+          "asked": "/search/channels?first=8&query=row",
+          "gives": {
+            "channels": [
+              "Rowan"
+            ]
+          }
+        },
+        {
+          "asked": "/search/categories?first=8&query=row",
+          "offline": true
+        }
+      ]
+    },
+    "when": [
+      {
+        "types": "row"
+      },
+      {
+        "after": 0.3
+      }
+    ],
+    "then": {
+      "shows": [
+        "CHANNELS",
+        "Rowan",
+        "Go to channel \"row\"",
+        "CATEGORIES",
+        "Unable to load categories"
+      ],
+      "loading": [],
+      "asked": [
+        "/search/channels?first=8&query=row",
+        "/search/categories?first=8&query=row"
+      ]
+    }
+  },
+  {
+    "name": "a search that failed works on the next try",
+    "given": {
+      "server": [
+        {
+          "asked": "/search/channels?first=8&query=row",
+          "status": 500
+        },
+        {
+          "asked": "/search/categories?first=8&query=row",
+          "status": 500
+        }
+      ]
+    },
+    "when": [
+      {
+        "types": "row"
+      },
+      {
+        "after": 0.3
+      },
+      {
+        "server": [
+          {
+            "asked": "/search/channels?first=8&query=row",
+            "gives": {
+              "channels": [
+                "Rowan"
+              ]
+            }
+          },
+          {
+            "asked": "/search/categories?first=8&query=row",
+            "gives": {
+              "categories": [
+                "Rowing"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "presses": "Enter"
+      }
+    ],
+    "then": {
+      "shows": [
+        "CHANNELS",
+        "Rowan",
+        "Go to channel \"row\"",
+        "CATEGORIES",
+        "Rowing"
+      ],
+      "loading": [],
+      "asked": [
+        "/search/channels?first=8&query=row",
+        "/search/categories?first=8&query=row",
+        "/search/channels?first=8&query=row",
+        "/search/categories?first=8&query=row"
+      ]
+    }
+  },
+  {
+    "name": "blocked people are not found",
+    "given": {
+      "blocked": [
+        "Rowan"
+      ],
+      "server": [
+        {
+          "asked": "/search/channels?first=8&query=row",
+          "gives": {
+            "channels": [
+              "Rowan",
+              "Rowdy"
+            ]
+          }
+        },
+        {
+          "asked": "/search/categories?first=8&query=row",
+          "gives": {
+            "categories": []
+          }
+        }
+      ]
+    },
+    "when": [
+      {
+        "types": "row"
+      },
+      {
+        "after": 0.3
+      }
+    ],
+    "then": {
+      "shows": [
+        "CHANNELS",
+        "Rowdy",
+        "Go to channel \"row\"",
+        "CATEGORIES",
+        "No matching categories"
+      ],
+      "loading": [],
+      "asked": [
+        "/search/channels?first=8&query=row",
+        "/search/categories?first=8&query=row"
+      ]
+    }
+  },
+  {
+    "name": "a name in other letters is shown with the login",
+    "given": {
+      "server": [
+        {
+          "asked": "/search/channels?first=8&query=row",
+          "gives": {
+            "channels": [
+              {
+                "name": "テスト",
+                "login": "rowena"
+              }
+            ]
+          }
+        },
+        {
+          "asked": "/search/categories?first=8&query=row",
+          "gives": {
+            "categories": []
+          }
+        }
+      ]
+    },
+    "when": [
+      {
+        "types": "row"
+      },
+      {
+        "after": 0.3
+      }
+    ],
+    "then": {
+      "shows": [
+        "CHANNELS",
+        "テスト (rowena)",
+        "Go to channel \"row\"",
+        "CATEGORIES",
+        "No matching categories"
+      ],
+      "loading": [],
+      "asked": [
+        "/search/channels?first=8&query=row",
+        "/search/categories?first=8&query=row"
+      ]
+    }
+  },
+  {
+    "name": "tapping an earlier search asks at once",
+    "given": {
+      "saved": [
+        "oak",
+        "row"
+      ],
+      "server": [
+        {
+          "asked": "/search/channels?first=8&query=row",
+          "gives": {
+            "channels": [
+              "Rowan"
+            ]
+          }
+        },
+        {
+          "asked": "/search/categories?first=8&query=row",
+          "gives": {
+            "categories": [
+              "Rowing"
+            ]
+          }
+        }
+      ]
+    },
+    "when": [
+      {
+        "taps": "row"
+      }
+    ],
+    "then": {
+      "shows": [
+        "CHANNELS",
+        "Rowan",
+        "Go to channel \"row\"",
+        "CATEGORIES",
+        "Rowing"
+      ],
+      "loading": [],
+      "asked": [
+        "/search/channels?first=8&query=row",
+        "/search/categories?first=8&query=row"
+      ]
+    }
+  },
+  {
+    "name": "a space at the end is searched for, too",
+    "given": {
+      "server": [
+        {
+          "asked": "/search/channels?first=8&query=row ",
+          "gives": {
+            "channels": []
+          }
+        },
+        {
+          "asked": "/search/categories?first=8&query=row ",
+          "gives": {
+            "categories": []
+          }
+        }
+      ]
+    },
+    "when": [
+      {
+        "types": "row "
+      },
+      {
+        "after": 0.3
+      }
+    ],
+    "then": {
+      "shows": [
+        "CHANNELS",
+        "Go to channel \"row \"",
+        "CATEGORIES",
+        "No matching categories"
+      ],
+      "loading": [],
+      "asked": [
+        "/search/channels?first=8&query=row ",
+        "/search/categories?first=8&query=row "
+      ]
+    },
+    "bug": "Keyboards add a space after a word they complete, and no login has one, so going to the channel by name fails. The words should be trimmed."
+  },
+  {
+    "name": "spaces alone are searched for",
+    "given": {
+      "server": [
+        {
+          "asked": "/search/channels?first=8&query=  ",
+          "gives": {
+            "channels": []
+          }
+        },
+        {
+          "asked": "/search/categories?first=8&query=  ",
+          "gives": {
+            "categories": []
+          }
+        }
+      ]
+    },
+    "when": [
+      {
+        "types": "  "
+      },
+      {
+        "after": 0.3
+      }
+    ],
+    "then": {
+      "shows": [
+        "CHANNELS",
+        "Go to channel \"  \"",
+        "CATEGORIES",
+        "No matching categories"
+      ],
+      "loading": [],
+      "asked": [
+        "/search/channels?first=8&query=  ",
+        "/search/categories?first=8&query=  "
+      ]
+    },
+    "bug": "Spaces alone should count as nothing typed."
+  }
+]

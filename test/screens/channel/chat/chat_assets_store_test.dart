@@ -8,9 +8,9 @@ import 'package:mobx/mobx.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../support/cases.dart';
+import '../../../support/fake_emotes.dart';
 import '../../../support/records.dart';
 import '../../../support/test_app.dart';
-import 'fake_emotes.dart';
 
 const _channelIds = {'Maple': '2002', 'Birch': '3003', 'Cedar': '4004'};
 
@@ -92,7 +92,7 @@ void main() {
     await withApp(tester, (app) async {
       final given = c.given;
       offer(app.http, given['offered']);
-      answerEmoteSets(app.http, given['sets'], given['owners']);
+      answerOwnedEmoteSets(app.http, given['sets'], given['owners']);
       final assets = await app.openAssets();
       var failed = false;
 

@@ -4,6 +4,7 @@ library;
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
+import 'package:flutter_test/flutter_test.dart';
 import 'package:frosty/apis/dio_client.dart';
 import 'package:http_mock_adapter/http_mock_adapter.dart';
 
@@ -19,15 +20,19 @@ class FakeHttp {
   /// Needs [fakeFirebase] first, since the app times every request.
   FakeHttp() {
     mock = DioAdapter(dio: dio);
-    dio.httpClientAdapter = _Recorder(mock, requests);
+    dio.httpClientAdapter = _Recorder(this);
   }
 
   /// The same client the app builds, with its headers and timeouts.
   final dio = DioClient.createClient();
 
-  /// Where a test says what a server answers, by full URL. A request nobody
-  /// answers fails the way a dead network does.
+  /// Where a test says what a server answers, by full URL. The last answer to
+  /// a URL wins. A request that nobody answers fails with an error the app
+  /// can't explain, and its URL is printed when the test fails.
   late final DioAdapter mock;
+
+  /// While true, no request gets through, like a phone in flight mode.
+  bool offline = false;
 
   /// Every request as it left the app, in order, answered or not.
   final requests = <RequestOptions>[];
@@ -40,21 +45,31 @@ class FakeHttp {
 }
 
 class _Recorder implements HttpClientAdapter {
-  _Recorder(this._next, this._requests);
+  _Recorder(this._http);
 
-  final HttpClientAdapter _next;
-  final List<RequestOptions> _requests;
+  final FakeHttp _http;
 
   @override
   Future<ResponseBody> fetch(
     RequestOptions options,
     Stream<Uint8List>? requestStream,
     Future<void>? cancelFuture,
-  ) {
-    _requests.add(options);
-    return _next.fetch(options, requestStream, cancelFuture);
+  ) async {
+    _http.requests.add(options);
+    if (_http.offline) {
+      throw DioException.connectionError(
+        requestOptions: options,
+        reason: 'offline',
+      );
+    }
+    try {
+      return await _http.mock.fetch(options, requestStream, cancelFuture);
+    } on AssertionError {
+      printOnFailure('Nobody answered ${options.method} ${options.uri}');
+      rethrow;
+    }
   }
 
   @override
-  void close({bool force = false}) => _next.close(force: force);
+  void close({bool force = false}) => _http.mock.close(force: force);
 }

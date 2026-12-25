@@ -1,0 +1,48 @@
+[
+  {
+    "name": "the best quality is at the top, under auto",
+    "given": { "player": "native", "offered": ["160p30", "480p30", "720p60", "1080p60"] },
+    "then": { "choices": ["Auto", "1080p60", "720p60", "480p30", "160p30"], "chosen": "Auto", "subscribersOnly": [] },
+    "note": "The video player lists them from worst to best."
+  },
+  {
+    "name": "picking a quality switches to it and saves it for this channel",
+    "given": { "player": "native", "offered": ["480p30", "720p60"] },
+    "when": [{ "pick": "720p60" }],
+    "then": { "choices": ["Auto", "720p60", "480p30"], "chosen": "720p60", "subscribersOnly": [], "asked": "720p60", "remembered": "720p60" }
+  },
+  {
+    "name": "going back to auto is saved too",
+    "given": { "player": "native", "offered": ["480p30", "720p60"] },
+    "when": [{ "pick": "720p60" }, { "pick": "Auto" }],
+    "then": { "choices": ["Auto", "720p60", "480p30"], "chosen": "Auto", "subscribersOnly": [], "asked": "Auto", "remembered": "Auto" }
+  },
+  {
+    "name": "qualities for subscribers are listed last and can't be picked",
+    "given": { "player": "native", "offered": ["480p30", "720p60"], "forSubscribers": ["1440p60", "1080p60"] },
+    "when": [{ "pick": "1440p60" }],
+    "then": { "choices": ["Auto", "720p60", "480p30"], "chosen": "Auto", "subscribersOnly": ["1440p60", "1080p60"], "asked": null, "remembered": null }
+  },
+  {
+    "name": "a stream with only one quality offers auto",
+    "given": { "player": "native", "offered": [] },
+    "then": { "choices": ["Auto"], "chosen": "Auto", "subscribersOnly": [] }
+  },
+  {
+    "name": "before Twitch's page has said its qualities the list is empty",
+    "given": { "player": "web", "offered": [] },
+    "then": { "choices": [], "chosen": null, "subscribersOnly": [] }
+  },
+  {
+    "name": "the web player shows the qualities in Twitch's own order",
+    "given": { "player": "web", "offered": ["Auto", "1080p60 (Source)", "720p60"] },
+    "then": { "choices": ["Auto", "1080p60 (Source)", "720p60"], "chosen": "Auto", "subscribersOnly": [] }
+  },
+  {
+    "name": "picking in the web player picks the same row on Twitch's page",
+    "given": { "player": "web", "offered": ["Auto", "1080p60 (Source)", "720p60"] },
+    "when": [{ "pick": "720p60" }],
+    "then": { "choices": ["Auto", "1080p60 (Source)", "720p60"], "chosen": "720p60", "subscribersOnly": [], "asked": "row 2", "remembered": "720p60" },
+    "note": "Rows count from 0."
+  }
+]

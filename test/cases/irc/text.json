@@ -1,0 +1,326 @@
+[
+  {
+    "name": "a message is split into words",
+    "given": {
+      "line": "@id=m1 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Good morning all"
+    },
+    "then": {
+      "text": "Good morning all",
+      "words": [
+        "Good",
+        "morning",
+        "all"
+      ],
+      "action": false
+    }
+  },
+  {
+    "name": "extra spaces are dropped",
+    "given": {
+      "line": "@id=m1 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :  Good   morning "
+    },
+    "then": {
+      "text": "Good morning",
+      "words": [
+        "Good",
+        "morning"
+      ],
+      "action": false
+    }
+  },
+  {
+    "name": "an empty message has no words",
+    "given": {
+      "line": "@id=m1 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :"
+    },
+    "then": {
+      "text": "",
+      "words": [],
+      "action": false
+    }
+  },
+  {
+    "name": "the invisible character some chat apps add to repeat a message is removed",
+    "given": {
+      "line": "@id=m1 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Hello \udb40\udc00"
+    },
+    "then": {
+      "text": "Hello",
+      "words": [
+        "Hello"
+      ],
+      "action": false
+    }
+  },
+  {
+    "name": "that invisible character is removed inside a word too",
+    "given": {
+      "line": "@id=m1 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Hel\udb40\udc00lo"
+    },
+    "then": {
+      "text": "Hello",
+      "words": [
+        "Hello"
+      ],
+      "action": false
+    }
+  },
+  {
+    "name": "a message of only that invisible character is empty",
+    "given": {
+      "line": "@id=m1 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :\udb40\udc00"
+    },
+    "then": {
+      "text": "",
+      "words": [],
+      "action": false
+    }
+  },
+  {
+    "name": "a /me message loses its markers and is an action",
+    "given": {
+      "line": "@id=m1 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :\u0001ACTION waters the tree\u0001"
+    },
+    "then": {
+      "text": "waters the tree",
+      "words": [
+        "waters",
+        "the",
+        "tree"
+      ],
+      "action": true
+    }
+  },
+  {
+    "name": "a /me message with no text is an empty action",
+    "given": {
+      "line": "@id=m1 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :\u0001ACTION \u0001"
+    },
+    "then": {
+      "text": "",
+      "words": [],
+      "action": true
+    }
+  },
+  {
+    "name": "typing the word ACTION does not make an action",
+    "given": {
+      "line": "@id=m1 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :ACTION hero"
+    },
+    "then": {
+      "text": "ACTION hero",
+      "words": [
+        "ACTION",
+        "hero"
+      ],
+      "action": false
+    }
+  },
+  {
+    "name": "a message that only starts like an action is not one",
+    "given": {
+      "line": "@id=m1 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :\u0001ACTION waters"
+    },
+    "then": {
+      "text": "\u0001ACTION waters",
+      "words": [
+        "\u0001ACTION",
+        "waters"
+      ],
+      "action": false
+    }
+  },
+  {
+    "name": "a message that only ends like an action is not one",
+    "given": {
+      "line": "@id=m1 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :waters the tree\u0001"
+    },
+    "then": {
+      "text": "waters the tree\u0001",
+      "words": [
+        "waters",
+        "the",
+        "tree\u0001"
+      ],
+      "action": false
+    }
+  },
+  {
+    "name": "an emoji at the start is its own word",
+    "given": {
+      "line": "@id=m1 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :😀 morning"
+    },
+    "then": {
+      "text": "😀 morning",
+      "words": [
+        "😀",
+        "morning"
+      ],
+      "action": false
+    }
+  },
+  {
+    "name": "an emoji at the end leaves an empty word before it",
+    "given": {
+      "line": "@id=m1 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :morning 😀"
+    },
+    "then": {
+      "text": "morning 😀",
+      "words": [
+        "morning",
+        "",
+        "😀"
+      ],
+      "action": false
+    },
+    "bug": "The space before the emoji becomes an empty word, so it shows as two spaces. The words should be \"morning\" and the emoji."
+  },
+  {
+    "name": "an emoji between words leaves an empty word before it",
+    "given": {
+      "line": "@id=m1 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Good 😀 morning"
+    },
+    "then": {
+      "text": "Good 😀 morning",
+      "words": [
+        "Good",
+        "",
+        "😀",
+        "morning"
+      ],
+      "action": false
+    },
+    "bug": "The space before the emoji becomes an empty word, so it shows as two spaces. The words should be \"Good\", the emoji and \"morning\"."
+  },
+  {
+    "name": "emoji side by side stay together",
+    "given": {
+      "line": "@id=m1 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :😀🎉"
+    },
+    "then": {
+      "text": "😀🎉",
+      "words": [
+        "😀🎉"
+      ],
+      "action": false
+    }
+  },
+  {
+    "name": "emoji with a space between them leave empty words between them",
+    "given": {
+      "line": "@id=m1 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :😀 🎉"
+    },
+    "then": {
+      "text": "😀 🎉",
+      "words": [
+        "😀",
+        "",
+        "",
+        "🎉"
+      ],
+      "action": false
+    },
+    "bug": "The space becomes two empty words, so three spaces show. The words should be the two emoji."
+  },
+  {
+    "name": "an emoji inside a word splits the word",
+    "given": {
+      "line": "@id=m1 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :a😀b"
+    },
+    "then": {
+      "text": "a😀b",
+      "words": [
+        "a",
+        "😀",
+        "b"
+      ],
+      "action": false
+    },
+    "note": "So it is shown with spaces around the emoji."
+  },
+  {
+    "name": "an address with an emoji in it is split and is no longer whole",
+    "given": {
+      "line": "@id=m1 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :https://example.com/🌳/map"
+    },
+    "then": {
+      "text": "https://example.com/🌳/map",
+      "words": [
+        "https://example.com/",
+        "🌳",
+        "/map"
+      ],
+      "action": false
+    },
+    "bug": "The link opens only the part before the emoji. The whole address should stay one word."
+  },
+  {
+    "name": "an emoji made of several people is one word",
+    "given": {
+      "line": "@id=m1 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :👩\u200d👩\u200d👧 hi"
+    },
+    "then": {
+      "text": "👩\u200d👩\u200d👧 hi",
+      "words": [
+        "👩\u200d👩\u200d👧",
+        "hi"
+      ],
+      "action": false
+    }
+  },
+  {
+    "name": "an emoji with a skin tone is one word",
+    "given": {
+      "line": "@id=m1 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :👋🏽 hi"
+    },
+    "then": {
+      "text": "👋🏽 hi",
+      "words": [
+        "👋🏽",
+        "hi"
+      ],
+      "action": false
+    }
+  },
+  {
+    "name": "a flag is one word",
+    "given": {
+      "line": "@id=m1 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :🇨🇦 hi"
+    },
+    "then": {
+      "text": "🇨🇦 hi",
+      "words": [
+        "🇨🇦",
+        "hi"
+      ],
+      "action": false
+    }
+  },
+  {
+    "name": "letters outside the first Unicode plane are ordinary text",
+    "given": {
+      "line": "@id=m1 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :𝓱𝓲 there"
+    },
+    "then": {
+      "text": "𝓱𝓲 there",
+      "words": [
+        "𝓱𝓲",
+        "there"
+      ],
+      "action": false
+    }
+  },
+  {
+    "name": "text without spaces is one word",
+    "given": {
+      "line": "@id=m1 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :おはようございます"
+    },
+    "then": {
+      "text": "おはようございます",
+      "words": [
+        "おはようございます"
+      ],
+      "action": false
+    }
+  }
+]

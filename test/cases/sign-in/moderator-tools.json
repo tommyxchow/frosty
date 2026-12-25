@@ -1,0 +1,343 @@
+[
+  {
+    "name": "a guest is told to log in first",
+    "given": {
+      "saved": {
+        "default_token": "FAKE-GUEST"
+      },
+      "tokens": {
+        "FAKE-GUEST": {}
+      }
+    },
+    "when": [
+      {
+        "app": "starts"
+      },
+      {
+        "person": "allows moderator tools",
+        "token": "FAKE-WILLOW-MOD"
+      }
+    ],
+    "then": {
+      "signedIn": false,
+      "token": "FAKE-GUEST",
+      "saved": {
+        "default_token": "FAKE-GUEST"
+      },
+      "asked": [
+        "GET /validate as FAKE-GUEST"
+      ],
+      "dialog": [
+        "Moderator tools not enabled",
+        "Log in first, then enable moderator tools from a channel you moderate.",
+        "OK"
+      ]
+    }
+  },
+  {
+    "name": "someone who allows moderator tools gets them, and the channels they moderate",
+    "given": {
+      "saved": {
+        "user_token": "FAKE-WILLOW"
+      },
+      "tokens": {
+        "FAKE-WILLOW": {
+          "id": "9001",
+          "name": "Willow",
+          "permissions": [
+            "chat:read"
+          ]
+        },
+        "FAKE-WILLOW-MOD": {
+          "id": "9001",
+          "name": "Willow",
+          "permissions": [
+            "chat:read",
+            "user:read:moderated_channels",
+            "moderator:manage:chat_messages",
+            "moderator:manage:banned_users"
+          ]
+        }
+      },
+      "moderates": [
+        "2002"
+      ]
+    },
+    "when": [
+      {
+        "app": "starts"
+      },
+      {
+        "person": "allows moderator tools",
+        "token": "FAKE-WILLOW-MOD"
+      }
+    ],
+    "then": {
+      "signedIn": true,
+      "token": "FAKE-WILLOW-MOD",
+      "moderatorTools": true,
+      "moderates": [
+        "2002"
+      ],
+      "saved": {
+        "user_token": "FAKE-WILLOW-MOD",
+        "last_user_id": "9001",
+        "moderator_scopes_opt_in_user_id": "9001"
+      },
+      "asked": [
+        "GET /validate as FAKE-WILLOW",
+        "GET /users as FAKE-WILLOW",
+        "GET /users/blocks as FAKE-WILLOW",
+        "GET /validate as FAKE-WILLOW-MOD",
+        "GET /moderation/channels as FAKE-WILLOW-MOD"
+      ],
+      "dialog": []
+    }
+  },
+  {
+    "name": "someone whose sign-in already has moderator tools can allow them again, which loads their channels",
+    "given": {
+      "saved": {
+        "user_token": "FAKE-WILLOW"
+      },
+      "tokens": {
+        "FAKE-WILLOW": {
+          "id": "9001",
+          "name": "Willow",
+          "permissions": [
+            "user:read:moderated_channels",
+            "moderator:manage:chat_messages",
+            "moderator:manage:banned_users"
+          ]
+        },
+        "FAKE-WILLOW-MOD": {
+          "id": "9001",
+          "name": "Willow",
+          "permissions": [
+            "user:read:moderated_channels",
+            "moderator:manage:chat_messages",
+            "moderator:manage:banned_users"
+          ]
+        }
+      },
+      "moderates": [
+        "2002"
+      ]
+    },
+    "when": [
+      {
+        "app": "starts"
+      },
+      {
+        "twitch": "makes them a moderator of",
+        "channel": "2003"
+      },
+      {
+        "person": "allows moderator tools",
+        "token": "FAKE-WILLOW-MOD"
+      }
+    ],
+    "then": {
+      "signedIn": true,
+      "user": "9001",
+      "token": "FAKE-WILLOW-MOD",
+      "moderatorTools": true,
+      "moderates": [
+        "2002",
+        "2003"
+      ],
+      "saved": {
+        "user_token": "FAKE-WILLOW-MOD",
+        "last_user_id": "9001",
+        "moderator_scopes_opt_in_user_id": "9001"
+      },
+      "dialog": []
+    }
+  },
+  {
+    "name": "allowing moderator tools as another account changes nothing",
+    "given": {
+      "saved": {
+        "user_token": "FAKE-WILLOW"
+      },
+      "tokens": {
+        "FAKE-WILLOW": {
+          "id": "9001",
+          "name": "Willow",
+          "permissions": [
+            "user:read:moderated_channels",
+            "moderator:manage:chat_messages",
+            "moderator:manage:banned_users"
+          ]
+        },
+        "FAKE-HAZEL": {
+          "id": "9002",
+          "name": "Hazel",
+          "permissions": [
+            "chat:read"
+          ]
+        }
+      }
+    },
+    "when": [
+      {
+        "app": "starts"
+      },
+      {
+        "person": "allows moderator tools",
+        "token": "FAKE-HAZEL"
+      }
+    ],
+    "then": {
+      "signedIn": true,
+      "user": "9001",
+      "token": "FAKE-WILLOW",
+      "saved": {
+        "user_token": "FAKE-WILLOW",
+        "last_user_id": "9001"
+      },
+      "dialog": [
+        "Moderator tools not enabled",
+        "Log in with the same Twitch account to enable moderator tools. Your current session was kept.",
+        "OK"
+      ]
+    }
+  },
+  {
+    "name": "someone who tried with another account first can still allow moderator tools",
+    "given": {
+      "saved": {
+        "user_token": "FAKE-WILLOW"
+      },
+      "tokens": {
+        "FAKE-WILLOW": {
+          "id": "9001",
+          "name": "Willow",
+          "permissions": [
+            "chat:read"
+          ]
+        },
+        "FAKE-HAZEL": {
+          "id": "9002",
+          "name": "Hazel",
+          "permissions": [
+            "chat:read"
+          ]
+        },
+        "FAKE-WILLOW-MOD": {
+          "id": "9001",
+          "name": "Willow",
+          "permissions": [
+            "chat:read",
+            "user:read:moderated_channels",
+            "moderator:manage:chat_messages",
+            "moderator:manage:banned_users"
+          ]
+        }
+      }
+    },
+    "when": [
+      {
+        "app": "starts"
+      },
+      {
+        "person": "allows moderator tools",
+        "token": "FAKE-HAZEL"
+      },
+      {
+        "person": "allows moderator tools",
+        "token": "FAKE-WILLOW-MOD"
+      }
+    ],
+    "then": {
+      "user": "9001",
+      "token": "FAKE-WILLOW-MOD",
+      "moderatorTools": true
+    }
+  },
+  {
+    "name": "allowing moderator tools with a sign-in that ran out keeps things as they are",
+    "given": {
+      "saved": {
+        "user_token": "FAKE-WILLOW"
+      },
+      "tokens": {
+        "FAKE-WILLOW": {
+          "id": "9001",
+          "name": "Willow",
+          "permissions": [
+            "chat:read"
+          ]
+        }
+      }
+    },
+    "when": [
+      {
+        "app": "starts"
+      },
+      {
+        "twitch": "revokes",
+        "token": "FAKE-WILLOW"
+      },
+      {
+        "person": "allows moderator tools",
+        "token": "FAKE-WILLOW-MOD"
+      }
+    ],
+    "then": {
+      "signedIn": true,
+      "token": "FAKE-WILLOW",
+      "saved": {
+        "user_token": "FAKE-WILLOW",
+        "last_user_id": "9001"
+      },
+      "dialog": [
+        "Moderator tools not enabled",
+        "Could not validate the new Twitch permissions. Your current session was kept.",
+        "OK"
+      ]
+    }
+  },
+  {
+    "name": "allowing moderator tools with no connection keeps things as they are",
+    "given": {
+      "saved": {
+        "user_token": "FAKE-WILLOW"
+      },
+      "tokens": {
+        "FAKE-WILLOW": {
+          "id": "9001",
+          "name": "Willow",
+          "permissions": [
+            "chat:read"
+          ]
+        }
+      }
+    },
+    "when": [
+      {
+        "app": "starts"
+      },
+      {
+        "phone": "goes offline"
+      },
+      {
+        "person": "allows moderator tools",
+        "token": "FAKE-WILLOW-MOD"
+      }
+    ],
+    "then": {
+      "signedIn": true,
+      "token": "FAKE-WILLOW",
+      "saved": {
+        "user_token": "FAKE-WILLOW",
+        "last_user_id": "9001"
+      },
+      "dialog": [
+        "Moderator tools not enabled",
+        "Could not enable moderator tools. Your current session was kept.",
+        "OK"
+      ]
+    }
+  }
+]

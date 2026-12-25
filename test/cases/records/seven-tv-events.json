@@ -1,0 +1,755 @@
+[
+  {
+    "name": "an added emote is read with who added it",
+    "given": {
+      "message": {
+        "op": 0,
+        "t": 1767268800000,
+        "s": 3,
+        "d": {
+          "type": "emote_set.update",
+          "body": {
+            "id": "FAKESET",
+            "kind": 3,
+            "actor": {
+              "id": "FAKEACTOR",
+              "username": "willow",
+              "display_name": "Willow"
+            },
+            "pushed": [
+              {
+                "key": "emotes",
+                "index": 0,
+                "type": "object",
+                "old_value": null,
+                "value": {
+                  "id": "FAKE7TV",
+                  "name": "treeWave",
+                  "flags": 0,
+                  "timestamp": 1767268800000,
+                  "data": {
+                    "id": "FAKE7TV",
+                    "name": "treeWave",
+                    "flags": 0,
+                    "lifecycle": 3,
+                    "animated": true,
+                    "host": {
+                      "url": "//cdn.7tv.app/emote/FAKE7TV",
+                      "files": [
+                        {
+                          "name": "1x.avif",
+                          "static_name": "1x_static.avif",
+                          "width": 30,
+                          "height": 32,
+                          "frame_count": 1,
+                          "size": 900,
+                          "format": "AVIF"
+                        },
+                        {
+                          "name": "1x.webp",
+                          "static_name": "1x_static.webp",
+                          "width": 30,
+                          "height": 32,
+                          "frame_count": 1,
+                          "size": 900,
+                          "format": "WEBP"
+                        },
+                        {
+                          "name": "2x.avif",
+                          "static_name": "2x_static.avif",
+                          "width": 60,
+                          "height": 64,
+                          "frame_count": 1,
+                          "size": 900,
+                          "format": "AVIF"
+                        },
+                        {
+                          "name": "2x.webp",
+                          "static_name": "2x_static.webp",
+                          "width": 60,
+                          "height": 64,
+                          "frame_count": 1,
+                          "size": 900,
+                          "format": "WEBP"
+                        },
+                        {
+                          "name": "4x.webp",
+                          "static_name": "4x_static.webp",
+                          "width": 120,
+                          "height": 128,
+                          "frame_count": 1,
+                          "size": 900,
+                          "format": "WEBP"
+                        },
+                        {
+                          "name": "4x.avif",
+                          "static_name": "4x_static.avif",
+                          "width": 120,
+                          "height": 128,
+                          "frame_count": 1,
+                          "size": 900,
+                          "format": "AVIF"
+                        }
+                      ]
+                    },
+                    "owner": {
+                      "id": "FAKEOWNER",
+                      "username": "birch",
+                      "display_name": "Birch",
+                      "avatar_url": ""
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "then": {
+      "kind": "emote_set.update",
+      "by": "Willow",
+      "added": [
+        "treeWave"
+      ],
+      "removed": null
+    }
+  },
+  {
+    "name": "a removed emote is read with who removed it",
+    "given": {
+      "message": {
+        "op": 0,
+        "t": 1767268800000,
+        "s": 3,
+        "d": {
+          "type": "emote_set.update",
+          "body": {
+            "id": "FAKESET",
+            "kind": 3,
+            "actor": {
+              "id": "FAKEACTOR",
+              "username": "willow",
+              "display_name": "Willow"
+            },
+            "pulled": [
+              {
+                "key": "emotes",
+                "index": 0,
+                "type": "object",
+                "old_value": {
+                  "id": "FAKE7TV",
+                  "name": "treeWave",
+                  "flags": 0,
+                  "timestamp": 1767268800000,
+                  "data": {
+                    "id": "FAKE7TV",
+                    "name": "treeWave",
+                    "flags": 0,
+                    "lifecycle": 3,
+                    "animated": true,
+                    "host": {
+                      "url": "//cdn.7tv.app/emote/FAKE7TV",
+                      "files": [
+                        {
+                          "name": "1x.avif",
+                          "static_name": "1x_static.avif",
+                          "width": 30,
+                          "height": 32,
+                          "frame_count": 1,
+                          "size": 900,
+                          "format": "AVIF"
+                        },
+                        {
+                          "name": "1x.webp",
+                          "static_name": "1x_static.webp",
+                          "width": 30,
+                          "height": 32,
+                          "frame_count": 1,
+                          "size": 900,
+                          "format": "WEBP"
+                        },
+                        {
+                          "name": "2x.avif",
+                          "static_name": "2x_static.avif",
+                          "width": 60,
+                          "height": 64,
+                          "frame_count": 1,
+                          "size": 900,
+                          "format": "AVIF"
+                        },
+                        {
+                          "name": "2x.webp",
+                          "static_name": "2x_static.webp",
+                          "width": 60,
+                          "height": 64,
+                          "frame_count": 1,
+                          "size": 900,
+                          "format": "WEBP"
+                        },
+                        {
+                          "name": "4x.webp",
+                          "static_name": "4x_static.webp",
+                          "width": 120,
+                          "height": 128,
+                          "frame_count": 1,
+                          "size": 900,
+                          "format": "WEBP"
+                        },
+                        {
+                          "name": "4x.avif",
+                          "static_name": "4x_static.avif",
+                          "width": 120,
+                          "height": 128,
+                          "frame_count": 1,
+                          "size": 900,
+                          "format": "AVIF"
+                        }
+                      ]
+                    },
+                    "owner": {
+                      "id": "FAKEOWNER",
+                      "username": "birch",
+                      "display_name": "Birch",
+                      "avatar_url": ""
+                    }
+                  }
+                },
+                "value": null
+              }
+            ]
+          }
+        }
+      }
+    },
+    "then": {
+      "kind": "emote_set.update",
+      "by": "Willow",
+      "added": null,
+      "removed": [
+        "treeWave"
+      ]
+    }
+  },
+  {
+    "name": "several added emotes are all read",
+    "given": {
+      "message": {
+        "op": 0,
+        "t": 1767268800000,
+        "s": 3,
+        "d": {
+          "type": "emote_set.update",
+          "body": {
+            "id": "FAKESET",
+            "kind": 3,
+            "actor": {
+              "id": "FAKEACTOR",
+              "username": "willow",
+              "display_name": "Willow"
+            },
+            "pushed": [
+              {
+                "key": "emotes",
+                "index": 0,
+                "type": "object",
+                "old_value": null,
+                "value": {
+                  "id": "FAKE7TV",
+                  "name": "treeWave",
+                  "flags": 0,
+                  "timestamp": 1767268800000,
+                  "data": {
+                    "id": "FAKE7TV",
+                    "name": "treeWave",
+                    "flags": 0,
+                    "lifecycle": 3,
+                    "animated": true,
+                    "host": {
+                      "url": "//cdn.7tv.app/emote/FAKE7TV",
+                      "files": [
+                        {
+                          "name": "1x.avif",
+                          "static_name": "1x_static.avif",
+                          "width": 30,
+                          "height": 32,
+                          "frame_count": 1,
+                          "size": 900,
+                          "format": "AVIF"
+                        },
+                        {
+                          "name": "1x.webp",
+                          "static_name": "1x_static.webp",
+                          "width": 30,
+                          "height": 32,
+                          "frame_count": 1,
+                          "size": 900,
+                          "format": "WEBP"
+                        },
+                        {
+                          "name": "2x.avif",
+                          "static_name": "2x_static.avif",
+                          "width": 60,
+                          "height": 64,
+                          "frame_count": 1,
+                          "size": 900,
+                          "format": "AVIF"
+                        },
+                        {
+                          "name": "2x.webp",
+                          "static_name": "2x_static.webp",
+                          "width": 60,
+                          "height": 64,
+                          "frame_count": 1,
+                          "size": 900,
+                          "format": "WEBP"
+                        },
+                        {
+                          "name": "4x.webp",
+                          "static_name": "4x_static.webp",
+                          "width": 120,
+                          "height": 128,
+                          "frame_count": 1,
+                          "size": 900,
+                          "format": "WEBP"
+                        },
+                        {
+                          "name": "4x.avif",
+                          "static_name": "4x_static.avif",
+                          "width": 120,
+                          "height": 128,
+                          "frame_count": 1,
+                          "size": 900,
+                          "format": "AVIF"
+                        }
+                      ]
+                    },
+                    "owner": {
+                      "id": "FAKEOWNER",
+                      "username": "birch",
+                      "display_name": "Birch",
+                      "avatar_url": ""
+                    }
+                  }
+                }
+              },
+              {
+                "key": "emotes",
+                "index": 0,
+                "type": "object",
+                "old_value": null,
+                "value": {
+                  "id": "FAKE7TV",
+                  "name": "leafDance",
+                  "flags": 0,
+                  "timestamp": 1767268800000,
+                  "data": {
+                    "id": "FAKE7TV",
+                    "name": "treeWave",
+                    "flags": 0,
+                    "lifecycle": 3,
+                    "animated": true,
+                    "host": {
+                      "url": "//cdn.7tv.app/emote/FAKE7TV",
+                      "files": [
+                        {
+                          "name": "1x.avif",
+                          "static_name": "1x_static.avif",
+                          "width": 30,
+                          "height": 32,
+                          "frame_count": 1,
+                          "size": 900,
+                          "format": "AVIF"
+                        },
+                        {
+                          "name": "1x.webp",
+                          "static_name": "1x_static.webp",
+                          "width": 30,
+                          "height": 32,
+                          "frame_count": 1,
+                          "size": 900,
+                          "format": "WEBP"
+                        },
+                        {
+                          "name": "2x.avif",
+                          "static_name": "2x_static.avif",
+                          "width": 60,
+                          "height": 64,
+                          "frame_count": 1,
+                          "size": 900,
+                          "format": "AVIF"
+                        },
+                        {
+                          "name": "2x.webp",
+                          "static_name": "2x_static.webp",
+                          "width": 60,
+                          "height": 64,
+                          "frame_count": 1,
+                          "size": 900,
+                          "format": "WEBP"
+                        },
+                        {
+                          "name": "4x.webp",
+                          "static_name": "4x_static.webp",
+                          "width": 120,
+                          "height": 128,
+                          "frame_count": 1,
+                          "size": 900,
+                          "format": "WEBP"
+                        },
+                        {
+                          "name": "4x.avif",
+                          "static_name": "4x_static.avif",
+                          "width": 120,
+                          "height": 128,
+                          "frame_count": 1,
+                          "size": 900,
+                          "format": "AVIF"
+                        }
+                      ]
+                    },
+                    "owner": {
+                      "id": "FAKEOWNER",
+                      "username": "birch",
+                      "display_name": "Birch",
+                      "avatar_url": ""
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "then": {
+      "kind": "emote_set.update",
+      "by": "Willow",
+      "added": [
+        "treeWave",
+        "leafDance"
+      ],
+      "removed": null
+    }
+  },
+  {
+    "name": "an added emote without details has no name",
+    "given": {
+      "message": {
+        "op": 0,
+        "t": 1767268800000,
+        "s": 3,
+        "d": {
+          "type": "emote_set.update",
+          "body": {
+            "id": "FAKESET",
+            "kind": 3,
+            "actor": {
+              "id": "FAKEACTOR",
+              "username": "willow",
+              "display_name": "Willow"
+            },
+            "pushed": [
+              {
+                "key": "emotes",
+                "index": 0,
+                "type": "object",
+                "old_value": null,
+                "value": null
+              }
+            ]
+          }
+        }
+      }
+    },
+    "then": {
+      "kind": "emote_set.update",
+      "by": "Willow",
+      "added": [
+        null
+      ],
+      "removed": null
+    }
+  },
+  {
+    "name": "a change that adds and removes nothing is read",
+    "given": {
+      "message": {
+        "op": 0,
+        "t": 1767268800000,
+        "s": 3,
+        "d": {
+          "type": "emote_set.update",
+          "body": {
+            "id": "FAKESET",
+            "kind": 3,
+            "actor": {
+              "id": "FAKEACTOR",
+              "username": "willow",
+              "display_name": "Willow"
+            }
+          }
+        }
+      }
+    },
+    "then": {
+      "kind": "emote_set.update",
+      "by": "Willow",
+      "added": null,
+      "removed": null
+    }
+  },
+  {
+    "name": "a renamed emote reads as no change",
+    "given": {
+      "message": {
+        "op": 0,
+        "t": 1767268800000,
+        "s": 3,
+        "d": {
+          "type": "emote_set.update",
+          "body": {
+            "id": "FAKESET",
+            "kind": 3,
+            "actor": {
+              "id": "FAKEACTOR",
+              "username": "willow",
+              "display_name": "Willow"
+            },
+            "updated": [
+              {
+                "key": "emotes",
+                "index": 0,
+                "type": "object",
+                "old_value": {
+                  "id": "FAKE7TV",
+                  "name": "treeWave",
+                  "flags": 0,
+                  "timestamp": 1767268800000,
+                  "data": {
+                    "id": "FAKE7TV",
+                    "name": "treeWave",
+                    "flags": 0,
+                    "lifecycle": 3,
+                    "animated": true,
+                    "host": {
+                      "url": "//cdn.7tv.app/emote/FAKE7TV",
+                      "files": [
+                        {
+                          "name": "1x.avif",
+                          "static_name": "1x_static.avif",
+                          "width": 30,
+                          "height": 32,
+                          "frame_count": 1,
+                          "size": 900,
+                          "format": "AVIF"
+                        },
+                        {
+                          "name": "1x.webp",
+                          "static_name": "1x_static.webp",
+                          "width": 30,
+                          "height": 32,
+                          "frame_count": 1,
+                          "size": 900,
+                          "format": "WEBP"
+                        },
+                        {
+                          "name": "2x.avif",
+                          "static_name": "2x_static.avif",
+                          "width": 60,
+                          "height": 64,
+                          "frame_count": 1,
+                          "size": 900,
+                          "format": "AVIF"
+                        },
+                        {
+                          "name": "2x.webp",
+                          "static_name": "2x_static.webp",
+                          "width": 60,
+                          "height": 64,
+                          "frame_count": 1,
+                          "size": 900,
+                          "format": "WEBP"
+                        },
+                        {
+                          "name": "4x.webp",
+                          "static_name": "4x_static.webp",
+                          "width": 120,
+                          "height": 128,
+                          "frame_count": 1,
+                          "size": 900,
+                          "format": "WEBP"
+                        },
+                        {
+                          "name": "4x.avif",
+                          "static_name": "4x_static.avif",
+                          "width": 120,
+                          "height": 128,
+                          "frame_count": 1,
+                          "size": 900,
+                          "format": "AVIF"
+                        }
+                      ]
+                    },
+                    "owner": {
+                      "id": "FAKEOWNER",
+                      "username": "birch",
+                      "display_name": "Birch",
+                      "avatar_url": ""
+                    }
+                  }
+                },
+                "value": {
+                  "id": "FAKE7TV",
+                  "name": "leafDance",
+                  "flags": 0,
+                  "timestamp": 1767268800000,
+                  "data": {
+                    "id": "FAKE7TV",
+                    "name": "treeWave",
+                    "flags": 0,
+                    "lifecycle": 3,
+                    "animated": true,
+                    "host": {
+                      "url": "//cdn.7tv.app/emote/FAKE7TV",
+                      "files": [
+                        {
+                          "name": "1x.avif",
+                          "static_name": "1x_static.avif",
+                          "width": 30,
+                          "height": 32,
+                          "frame_count": 1,
+                          "size": 900,
+                          "format": "AVIF"
+                        },
+                        {
+                          "name": "1x.webp",
+                          "static_name": "1x_static.webp",
+                          "width": 30,
+                          "height": 32,
+                          "frame_count": 1,
+                          "size": 900,
+                          "format": "WEBP"
+                        },
+                        {
+                          "name": "2x.avif",
+                          "static_name": "2x_static.avif",
+                          "width": 60,
+                          "height": 64,
+                          "frame_count": 1,
+                          "size": 900,
+                          "format": "AVIF"
+                        },
+                        {
+                          "name": "2x.webp",
+                          "static_name": "2x_static.webp",
+                          "width": 60,
+                          "height": 64,
+                          "frame_count": 1,
+                          "size": 900,
+                          "format": "WEBP"
+                        },
+                        {
+                          "name": "4x.webp",
+                          "static_name": "4x_static.webp",
+                          "width": 120,
+                          "height": 128,
+                          "frame_count": 1,
+                          "size": 900,
+                          "format": "WEBP"
+                        },
+                        {
+                          "name": "4x.avif",
+                          "static_name": "4x_static.avif",
+                          "width": 120,
+                          "height": 128,
+                          "frame_count": 1,
+                          "size": 900,
+                          "format": "AVIF"
+                        }
+                      ]
+                    },
+                    "owner": {
+                      "id": "FAKEOWNER",
+                      "username": "birch",
+                      "display_name": "Birch",
+                      "avatar_url": ""
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "then": {
+      "kind": "emote_set.update",
+      "by": "Willow",
+      "added": null,
+      "removed": null
+    },
+    "bug": "7TV sends renames under \"updated\", which the app does not read. Chat keeps the old name until it is opened again."
+  },
+  {
+    "name": "the hello of the server is no change",
+    "given": {
+      "message": {
+        "op": 1,
+        "t": 1767268800000,
+        "d": {
+          "heartbeat_interval": 25000,
+          "session_id": "FAKE-SESSION",
+          "subscription_limit": 500
+        }
+      }
+    },
+    "then": {
+      "kind": null,
+      "by": null,
+      "added": null,
+      "removed": null
+    }
+  },
+  {
+    "name": "a heartbeat is no change",
+    "given": {
+      "message": {
+        "op": 2,
+        "d": {
+          "count": 4
+        }
+      }
+    },
+    "then": {
+      "kind": null,
+      "by": null,
+      "added": null,
+      "removed": null
+    }
+  },
+  {
+    "name": "the answer to a subscription is no change",
+    "given": {
+      "message": {
+        "op": 5,
+        "t": 1767268800000,
+        "d": {
+          "command": "SUBSCRIBE",
+          "data": {
+            "type": "emote_set.update",
+            "condition": {
+              "object_id": "FAKESET"
+            }
+          }
+        }
+      }
+    },
+    "then": {
+      "kind": null,
+      "by": null,
+      "added": null,
+      "removed": null
+    }
+  }
+]

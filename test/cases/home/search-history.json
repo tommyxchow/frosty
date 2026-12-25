@@ -1,0 +1,335 @@
+[
+  {
+    "name": "a search goes on top",
+    "given": {
+      "saved": [
+        "oak"
+      ]
+    },
+    "when": [
+      {
+        "types": "elm"
+      },
+      {
+        "presses": "Enter"
+      }
+    ],
+    "then": {
+      "saved": [
+        "elm",
+        "oak"
+      ]
+    }
+  },
+  {
+    "name": "a repeated search moves to the top and isn't listed twice",
+    "given": {
+      "saved": [
+        "ash",
+        "oak",
+        "elm"
+      ]
+    },
+    "when": [
+      {
+        "types": "elm"
+      },
+      {
+        "presses": "Enter"
+      }
+    ],
+    "then": {
+      "saved": [
+        "elm",
+        "ash",
+        "oak"
+      ]
+    }
+  },
+  {
+    "name": "the ninth search pushes out the oldest",
+    "given": {
+      "saved": [
+        "ash",
+        "bay",
+        "cork",
+        "date",
+        "elm",
+        "fig",
+        "gum",
+        "hop"
+      ]
+    },
+    "when": [
+      {
+        "types": "iris"
+      },
+      {
+        "presses": "Enter"
+      }
+    ],
+    "then": {
+      "saved": [
+        "iris",
+        "ash",
+        "bay",
+        "cork",
+        "date",
+        "elm",
+        "fig",
+        "gum"
+      ]
+    }
+  },
+  {
+    "name": "repeating a search when eight are saved pushes nothing out",
+    "given": {
+      "saved": [
+        "ash",
+        "bay",
+        "cork",
+        "date",
+        "elm",
+        "fig",
+        "gum",
+        "hop"
+      ]
+    },
+    "when": [
+      {
+        "types": "hop"
+      },
+      {
+        "presses": "Enter"
+      }
+    ],
+    "then": {
+      "saved": [
+        "hop",
+        "ash",
+        "bay",
+        "cork",
+        "date",
+        "elm",
+        "fig",
+        "gum"
+      ]
+    }
+  },
+  {
+    "name": "one search too many is dropped when the list is read",
+    "given": {
+      "saved": [
+        "ash",
+        "bay",
+        "cork",
+        "date",
+        "elm",
+        "fig",
+        "gum",
+        "hop",
+        "iris"
+      ]
+    },
+    "then": {
+      "saved": [
+        "ash",
+        "bay",
+        "cork",
+        "date",
+        "elm",
+        "fig",
+        "gum",
+        "hop"
+      ]
+    }
+  },
+  {
+    "name": "a longer list loses only one search each time it is read",
+    "given": {
+      "saved": [
+        "ash",
+        "bay",
+        "cork",
+        "date",
+        "elm",
+        "fig",
+        "gum",
+        "hop",
+        "iris",
+        "jute"
+      ]
+    },
+    "then": {
+      "saved": [
+        "ash",
+        "bay",
+        "cork",
+        "date",
+        "elm",
+        "fig",
+        "gum",
+        "hop",
+        "iris"
+      ]
+    },
+    "note": "Only a list saved by another version can be this long.",
+    "bug": "It should go down to eight at once."
+  },
+  {
+    "name": "capitals make it another search",
+    "given": {
+      "saved": [
+        "Oak"
+      ]
+    },
+    "when": [
+      {
+        "types": "oak"
+      },
+      {
+        "presses": "Enter"
+      }
+    ],
+    "then": {
+      "saved": [
+        "oak",
+        "Oak"
+      ]
+    }
+  },
+  {
+    "name": "a search that finds nothing or fails is still saved",
+    "given": {
+      "saved": []
+    },
+    "when": [
+      {
+        "types": "oak"
+      },
+      {
+        "presses": "Enter"
+      }
+    ],
+    "then": {
+      "saved": [
+        "oak"
+      ]
+    }
+  },
+  {
+    "name": "tapping an earlier search moves it to the top",
+    "given": {
+      "saved": [
+        "ash",
+        "oak",
+        "elm"
+      ]
+    },
+    "when": [
+      {
+        "taps": "elm"
+      }
+    ],
+    "then": {
+      "saved": [
+        "elm",
+        "ash",
+        "oak"
+      ]
+    }
+  },
+  {
+    "name": "Clear removes every search",
+    "given": {
+      "saved": [
+        "ash",
+        "oak"
+      ]
+    },
+    "when": [
+      {
+        "taps": "Clear"
+      }
+    ],
+    "then": {
+      "saved": []
+    }
+  },
+  {
+    "name": "words are saved after a pause, without Enter",
+    "given": {
+      "saved": []
+    },
+    "when": [
+      {
+        "types": "oak"
+      },
+      {
+        "after": 0.3
+      }
+    ],
+    "then": {
+      "saved": [
+        "oak"
+      ]
+    }
+  },
+  {
+    "name": "words cleared before the pause ends are not saved",
+    "given": {
+      "saved": []
+    },
+    "when": [
+      {
+        "types": "oak"
+      },
+      {
+        "after": 0.29
+      },
+      {
+        "types": ""
+      }
+    ],
+    "then": {
+      "saved": []
+    }
+  },
+  {
+    "name": "every pause while typing saves the unfinished word",
+    "given": {
+      "saved": [
+        "elm"
+      ]
+    },
+    "when": [
+      {
+        "types": "min"
+      },
+      {
+        "after": 0.3
+      },
+      {
+        "types": "minec"
+      },
+      {
+        "after": 0.3
+      },
+      {
+        "types": "minecraft"
+      },
+      {
+        "after": 0.3
+      }
+    ],
+    "then": {
+      "saved": [
+        "minecraft",
+        "minec",
+        "min",
+        "elm"
+      ]
+    },
+    "bug": "Unfinished words use up the eight places. Only a finished search should be saved."
+  }
+]

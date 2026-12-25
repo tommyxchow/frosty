@@ -1,0 +1,207 @@
+[
+  {
+    "name": "each tag is kept under its name",
+    "given": {
+      "line": "@id=m1;mod=0;color=#1E90FF :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Hello"
+    },
+    "then": {
+      "tags": {
+        "id": "m1",
+        "mod": "0",
+        "color": "#1E90FF"
+      }
+    }
+  },
+  {
+    "name": "the order of the tags does not matter",
+    "given": {
+      "line": "@color=#1E90FF;id=m1;mod=0 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Hello"
+    },
+    "then": {
+      "tags": {
+        "id": "m1",
+        "mod": "0",
+        "color": "#1E90FF"
+      }
+    }
+  },
+  {
+    "name": "an empty tag counts as missing",
+    "given": {
+      "line": "@badges=;id=m1;emotes= :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Hello"
+    },
+    "then": {
+      "tags": {
+        "id": "m1"
+      }
+    }
+  },
+  {
+    "name": "a tag without an equals sign counts as missing",
+    "given": {
+      "line": "@emotes;id=m1;flags :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Hello"
+    },
+    "then": {
+      "tags": {
+        "id": "m1"
+      }
+    },
+    "note": "Message history writes empty tags this way."
+  },
+  {
+    "name": "an equals sign inside a value stays in it",
+    "given": {
+      "line": "@id=m1;note=a=b= :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Hello"
+    },
+    "then": {
+      "tags": {
+        "id": "m1",
+        "note": "a=b="
+      }
+    }
+  },
+  {
+    "name": "a repeated tag keeps its last value",
+    "given": {
+      "line": "@id=m1;id=m2 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Hello"
+    },
+    "then": {
+      "tags": {
+        "id": "m2"
+      }
+    }
+  },
+  {
+    "name": "a tag the app has never heard of is kept",
+    "given": {
+      "line": "@future-tag=yes;id=m1 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Hello"
+    },
+    "then": {
+      "tags": {
+        "future-tag": "yes",
+        "id": "m1"
+      }
+    }
+  },
+  {
+    "name": "an escaped space becomes a space",
+    "given": {
+      "line": "@system-msg=Rowan\\ssubscribed\\sat\\sTier\\s1. :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Hello"
+    },
+    "then": {
+      "tags": {
+        "system-msg": "Rowan subscribed at Tier 1."
+      }
+    }
+  },
+  {
+    "name": "an escaped semicolon becomes a semicolon and does not end the tag",
+    "given": {
+      "line": "@note=left\\:right;id=m1 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Hello"
+    },
+    "then": {
+      "tags": {
+        "note": "left;right",
+        "id": "m1"
+      }
+    }
+  },
+  {
+    "name": "an escaped backslash becomes one backslash",
+    "given": {
+      "line": "@note=a\\\\b :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Hello"
+    },
+    "then": {
+      "tags": {
+        "note": "a\\b"
+      }
+    }
+  },
+  {
+    "name": "an escaped line end becomes a line end",
+    "given": {
+      "line": "@note=a\\r\\nb :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Hello"
+    },
+    "then": {
+      "tags": {
+        "note": "a\r\nb"
+      }
+    }
+  },
+  {
+    "name": "an escaped backslash before an s is not a space",
+    "given": {
+      "line": "@note=a\\\\sb :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Hello"
+    },
+    "then": {
+      "tags": {
+        "note": "a\\sb"
+      }
+    }
+  },
+  {
+    "name": "a needless escape is dropped",
+    "given": {
+      "line": "@note=a\\bc :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Hello"
+    },
+    "then": {
+      "tags": {
+        "note": "abc"
+      }
+    }
+  },
+  {
+    "name": "a lone backslash at the end is dropped",
+    "given": {
+      "line": "@note=abc\\ :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Hello"
+    },
+    "then": {
+      "tags": {
+        "note": "abc"
+      }
+    }
+  },
+  {
+    "name": "a first message and a highlighted message are marked by tags",
+    "given": {
+      "line": "@first-msg=1;id=m1;msg-id=highlighted-message :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Hello"
+    },
+    "then": {
+      "tags": {
+        "first-msg": "1",
+        "id": "m1",
+        "msg-id": "highlighted-message"
+      }
+    }
+  },
+  {
+    "name": "a gifted subscription says who gave it to whom",
+    "given": {
+      "line": "@display-name=Willow;login=willow;msg-id=subgift;msg-param-recipient-display-name=Rowan;msg-param-sub-plan=1000;system-msg=Willow\\sgifted\\sa\\ssub\\sto\\sRowan! :tmi.twitch.tv USERNOTICE #mapletree"
+    },
+    "then": {
+      "tags": {
+        "display-name": "Willow",
+        "login": "willow",
+        "msg-id": "subgift",
+        "msg-param-recipient-display-name": "Rowan",
+        "msg-param-sub-plan": "1000",
+        "system-msg": "Willow gifted a sub to Rowan!"
+      }
+    }
+  },
+  {
+    "name": "a reply says who and what it answers",
+    "given": {
+      "line": "@id=m2;reply-parent-display-name=Willow;reply-parent-msg-body=Good\\smorning\\:);reply-parent-msg-id=m1 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Hello"
+    },
+    "then": {
+      "tags": {
+        "id": "m2",
+        "reply-parent-display-name": "Willow",
+        "reply-parent-msg-body": "Good morning;)",
+        "reply-parent-msg-id": "m1"
+      }
+    }
+  }
+]

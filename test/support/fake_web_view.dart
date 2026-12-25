@@ -58,6 +58,12 @@ class FakeWebView extends PlatformWebViewController {
   /// While set, running a script on the page fails with this.
   Object? scriptError;
 
+  /// Called with each script as the app runs it.
+  void Function(String script)? onScript;
+
+  /// Whether the page may run scripts, which it can't unless the app says so.
+  bool allowsScripts = false;
+
   final _channels = <String, void Function(JavaScriptMessage)>{};
   _Navigation? _navigation;
 
@@ -75,7 +81,14 @@ class FakeWebView extends PlatformWebViewController {
     return decision == NavigationDecision.navigate;
   }
 
+  void startPage(String url) => _navigation?.onStarted?.call(url);
   void finishPage(String url) => _navigation?.onFinished?.call(url);
+
+  /// Loads a page all the way, start included.
+  void loadPage(String url) {
+    startPage(url);
+    finishPage(url);
+  }
 
   void failPage(String description) => _navigation?.onError?.call(
     WebResourceError(errorCode: -1, description: description),
@@ -91,7 +104,9 @@ class FakeWebView extends PlatformWebViewController {
   @override
   Future<void> runJavaScript(String javaScript) async {
     if (scriptError case final error?) throw error;
+    if (!allowsScripts) throw StateError('This page may not run scripts');
     scripts.add(javaScript);
+    onScript?.call(javaScript);
   }
 
   @override
@@ -108,7 +123,8 @@ class FakeWebView extends PlatformWebViewController {
       this.userAgent = userAgent;
 
   @override
-  Future<void> setJavaScriptMode(JavaScriptMode javaScriptMode) async {}
+  Future<void> setJavaScriptMode(JavaScriptMode javaScriptMode) async =>
+      allowsScripts = javaScriptMode == JavaScriptMode.unrestricted;
 
   @override
   Future<void> setBackgroundColor(Color color) async {}
@@ -118,6 +134,7 @@ class _Navigation extends PlatformNavigationDelegate {
   _Navigation(super.params) : super.implementation();
 
   NavigationRequestCallback? onRequest;
+  PageEventCallback? onStarted;
   PageEventCallback? onFinished;
   WebResourceErrorCallback? onError;
 
@@ -135,7 +152,8 @@ class _Navigation extends PlatformNavigationDelegate {
       onError = callback;
 
   @override
-  Future<void> setOnPageStarted(PageEventCallback callback) async {}
+  Future<void> setOnPageStarted(PageEventCallback callback) async =>
+      onStarted = callback;
 
   @override
   Future<void> setOnProgress(ProgressCallback callback) async {}

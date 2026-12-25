@@ -4,7 +4,6 @@
 
 - `cases/`: what the app does, as JSON that any language can read
 - `support/`: fakes and helpers
-- `fixtures/`: bigger sample replies that several tests share
 
 ## Shared cases
 
@@ -35,6 +34,12 @@ runCases('chat/names', (c) {
 });
 ```
 
+Some mistakes only show on a whole screen, and no short `given` can set that up. Those are in `<area>/known-bugs.json`, with `given`, `when` and `then` in plain words, and one Dart test acts each out by name:
+
+```dart
+runWidgetCase('home/known-bugs', 'a failed refresh hides the streams from before', (tester, c) async { ... });
+```
+
 Each case becomes a test with the same name, and a failure starts with the file and the case. The loader refuses an empty file, a repeated name and an unknown field, and `support/cases_test.dart` fails on a file that no test runs.
 
 **From Swift or Kotlin**, read the same files. Decode the list, loop over it, and call your own code with `given` (and each step of `when`):
@@ -51,10 +56,12 @@ Each case becomes a test with the same name, and a failure starts with the file 
 | a function | `runCases` in `cases.dart`, or `runWidgetCases` when a case needs time or the app |
 | a screen, a store or chat | `withApp` in `test_app.dart` |
 | an API client | `fakeHttp()` in `fake_http.dart` |
+| emotes, badges and shared chats | `offer`, `answerEmoteSets` and `answerSharedChat` in `fake_emotes.dart` |
+| an error nobody in the app handles | `crashesFrom` in `uncaught.dart` |
 | one plugin | its own function in `fake_phone.dart`, like `fakeSecureStorage()` |
 | a timer on its own | `fakeAsync` from `fake_async.dart` |
 
-`withApp` starts a fresh, signed-out app with real stores and closes it afterwards. Only the edges are fake:
+`withApp` starts a signed-out app with real stores and closes it afterwards. Only the edges are fake:
 
 ```dart
 testWidgets('chat shows a message', (tester) async {
@@ -70,17 +77,27 @@ testWidgets('chat shows a message', (tester) async {
 });
 ```
 
-- **HTTP**: `app.http.mock.onGet('https://full.url', ...)`. Later answers win, unanswered requests fail, and `app.http.requests` has everything the app sent. Emotes and badges start out empty.
-- **Sockets**: `app.sockets.chat` and `.events` (live 7TV changes) can `send`, turn away new connections with `refusing = true`, and end an open one with `latest.close()` or `latest.drop()`.
+- **HTTP**: `app.http.mock.onGet('https://full.url', ...)`. The last answer to a URL wins, a request nobody answers fails, and `app.http.requests` has everything the app sent. Emotes and badges start out empty. `app.http.offline = true` cuts the network.
+- **Sockets**: `app.sockets.chat` and `.events` (live 7TV changes) can `send`, turn away new connections with `refusing = true`, and end an open one with `latest.close()` or `latest.drop()`. They also serve every picture, as one see-through pixel.
 - **Phone**: `app.phone` has storage, cookies, web views, the native player, picture-in-picture, links, clipboard, vibration, crash reports and the rest.
-- **Screens**: `app.show(screen, size:, dark:, textScale:, rightToLeft:)`.
+- **Screens**: `app.show(screen, size:, dark:, textScale:, rightToLeft:)`, or `app.showWholeApp()` for startup, onboarding and deep links.
 - **Records**: `userJson()`, `streamJson()`, `emote()`, `chatLine()` and others in `records.dart`.
 - **A store you make yourself**: pass its dispose to `app.onClose(...)`, or its timers fail the test.
 
+The app remembers a profile picture's address for the whole test file, so a test that counts those requests needs a login no other test uses.
+
 ## Time
 
-Inside `testWidgets` the clock stands still until you pump it. So `await tester.pump(const Duration(seconds: 8))` waits out a timer for free, and a plain `await` on a request hangs. Wrap those in `tester.pumpThrough(...)`. `pumpUntil` is only for the sockets, which are real.
+Inside `testWidgets` the clock stands still until you pump it. So `await tester.pump(const Duration(seconds: 8))` waits out a timer for free, and a plain `await` on a request hangs. Wrap those in `tester.pumpThrough(...)`. `pumpUntil` is only for sockets and pictures, which are real.
 
-Two things stay real. `DateTime.now()` ignores the pumped clock, so code that compares it with a timer can't be sped up. `Platform.isIOS` and `Platform.isAndroid` are both false on a computer, so those branches don't run.
+With a chat open, use `app.passTime(...)` for anything over a minute. A long `pump` gives the server no chance to answer the app's pings, so the app hangs up.
+
+`DateTime.now()` ignores the pumped clock, so the code that compares times takes a clock that a test can pass:
+
+- `app.openChat()` gives chat the pumped clock by itself, or another one as `now`.
+- `VideoStore`, `NativeVideoStore`, `StreamInfoPoller`, `StreamsList`, `Categories` and their stores take `now`. Pass `tester.binding.clock.now`.
+- Anything else still reads the real clock, like the time live on a stream card. Give it a start time counted back from `DateTime.now()`.
+
+`Platform.isIOS` and `Platform.isAndroid` are both false on a computer. The two players take `operatingSystem`, `ios` or `android`. Anywhere else those branches don't run.
 
 A chat line's `tmi-sent-ts` is shown in local time, so compare it with the same moment turned local, never with a fixed "12:00".

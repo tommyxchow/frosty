@@ -1,0 +1,63 @@
+[
+  {
+    "name": "the first reading is used even when it is tiny",
+    "given": { "following": true, "delay": 0 },
+    "when": [{ "reading": 0.5 }],
+    "then": 0.5
+  },
+  {
+    "name": "a reading two seconds longer is close enough",
+    "given": { "following": true, "delay": 5 },
+    "when": [{ "reading": 7 }],
+    "then": 5,
+    "note": "Each change makes chat stop or jump, so small ones are ignored."
+  },
+  {
+    "name": "a reading more than two seconds longer is used",
+    "given": { "following": true, "delay": 5 },
+    "when": [{ "reading": 7.1 }],
+    "then": 7.1
+  },
+  {
+    "name": "a reading two seconds shorter is close enough",
+    "given": { "following": true, "delay": 5 },
+    "when": [{ "reading": 3 }],
+    "then": 5
+  },
+  {
+    "name": "a reading more than two seconds shorter is used",
+    "given": { "following": true, "delay": 5 },
+    "when": [{ "reading": 2.9 }],
+    "then": 2.9
+  },
+  {
+    "name": "slow drift is measured from the delay in use, not from the last reading",
+    "given": { "following": true, "delay": 0 },
+    "when": [{ "reading": 5 }, { "reading": 6.5 }, { "reading": 8 }],
+    "then": 8
+  },
+  {
+    "name": "readings are ignored when chat does not follow the video",
+    "given": { "following": false, "delay": 5 },
+    "when": [{ "reading": 12 }],
+    "then": 5
+  },
+  {
+    "name": "starting over clears the delay",
+    "given": { "following": true, "delay": 7.5 },
+    "when": [{ "start over": true }],
+    "then": 0
+  },
+  {
+    "name": "the first reading after starting over is used even when it is close to the old delay",
+    "given": { "following": true, "delay": 5 },
+    "when": [{ "start over": true }, { "reading": 1 }],
+    "then": 1
+  },
+  {
+    "name": "starting over changes nothing when chat does not follow the video",
+    "given": { "following": false, "delay": 7.5 },
+    "when": [{ "start over": true }],
+    "then": 7.5
+  }
+]
