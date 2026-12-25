@@ -200,7 +200,11 @@
     "name": "turning the video off and on after leaving starts nothing",
     "given": { "playing": true },
     "when": [{ "at": 5, "leave": true }, { "at": 10, "videoOn": false }, { "at": 11, "videoOn": true }],
-    "then": { "asks": [{ "at": 5, "ask": "pause" }, { "at": 5.1, "ask": "shut down" }], "until": 20 }
+    "then": {
+      "asks": [{ "at": 5, "ask": "pause" }, { "at": 5.1, "ask": "shut down" }],
+      "shows": [{ "at": 12, "loading": false }],
+      "until": 20
+    }
   },
   {
     "name": "turning the video off and on after leaving starts nothing on Android",
@@ -212,6 +216,7 @@
         { "at": 5, "ask": "forbid automatic picture in picture" },
         { "at": 5.1, "ask": "shut down" }
       ],
+      "shows": [{ "at": 12, "loading": false }],
       "until": 20
     }
   },

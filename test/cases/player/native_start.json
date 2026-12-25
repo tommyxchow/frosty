@@ -140,6 +140,19 @@
     }
   },
   {
+    "name": "refreshing while a refused stream waits for its next try drops that try",
+    "given": { "permission": "refused" },
+    "when": [{ "at": 0.5, "permission": "granted" }, { "at": 1, "tap": "refresh" }],
+    "then": {
+      "asks": [
+        { "at": 0, "ask": "permission", "as": "guest" },
+        { "at": 1, "ask": "permission", "as": "guest" },
+        { "at": 1, "ask": "load" }
+      ],
+      "until": 20
+    }
+  },
+  {
     "name": "a stream the player won't take is tried again like one Twitch refuses",
     "given": { "loads": "fail" },
     "when": [{ "at": 2, "loads": "work" }],
