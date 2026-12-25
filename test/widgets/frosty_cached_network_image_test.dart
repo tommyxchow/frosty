@@ -2,13 +2,20 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:frosty/widgets/frosty_cached_network_image.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../support/test_app.dart';
 import 'fake_images.dart';
 
-Widget _image(String url, {String? cacheKey, bool keepOld = false}) => Scaffold(
+Widget _image(
+  String url, {
+  String? cacheKey,
+  bool keepOld = false,
+  bool retries = false,
+}) => Scaffold(
   body: FrostyCachedNetworkImage(
     imageUrl: url,
     cacheKey: cacheKey,
     useOldImageOnUrlChange: keepOld,
+    retriesOnUpdate: retries,
     placeholder: (context, url) => const Text('Loading'),
   ),
 );
@@ -41,6 +48,31 @@ void main() {
       );
       await images.waitFor(1);
       expect(images.downloads, isEmpty);
+    });
+  });
+
+  testWidgets('an image that failed is downloaded again at the next refresh', (
+    tester,
+  ) async {
+    await withImages(tester, (app, images) async {
+      const url = 'https://example.com/ash.png';
+      images.failing = true;
+      await app.show(_image(url, cacheKey: 'ash', retries: true));
+      await tester.pumpUntil(
+        () => images.downloads.isNotEmpty && imageCache.pendingImageCount == 0,
+        waitingFor: 'the download to fail',
+      );
+      expect(FakeImages.shown, findsNothing);
+
+      images.failing = false;
+      await app.show(_image(url, cacheKey: 'ash', retries: true));
+      await images.waitFor(1);
+      expect(images.downloads, [url, url]);
+
+      // One that loaded isn't asked for again.
+      await app.show(_image(url, cacheKey: 'ash', retries: true));
+      await tester.pumpAndSettle();
+      expect(images.downloads, hasLength(2));
     });
   });
 

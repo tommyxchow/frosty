@@ -75,6 +75,7 @@ class CategoryCard extends StatelessWidget {
                     ),
                     placeholder: (context, url) =>
                         const SkeletonLoader(borderRadius: kCardBorderRadius),
+                    retriesOnUpdate: true,
                   ),
                 ),
               ),
