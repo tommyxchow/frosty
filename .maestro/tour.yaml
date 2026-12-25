@@ -50,7 +50,12 @@ appId: com.tommychow.frosty
     file: both-looks.yaml
     env:
       NAME: 05-search
+# Enter puts the keyboard away, which covers the row below it.
+- pressKey: Enter
 - tapOn: Go to channel "monstercat"
+- extendedWaitUntil:
+    visible: Log in to chat
+    timeout: 20000
 - waitForAnimationToEnd:
     timeout: 10000
 - runFlow:

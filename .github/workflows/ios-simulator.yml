@@ -1,5 +1,6 @@
 # Builds a branch on a GitHub Mac, opens it in the iPhone simulator, and runs a
-# Maestro flow from .maestro/. The run's artifact holds its pictures and a video. How to start it is in AGENTS.md.
+# Maestro flow from .maestro/. The run's artifact holds the flow's pictures and a
+# video of it. How to start it is in AGENTS.md.
 name: iOS simulator
 on:
   # TEMPORARY, to try it before this file is on main.
@@ -53,23 +54,23 @@ jobs:
           mkdir -p -m 700 "$services"
           jq -Rn '[inputs | select(startswith("com.")) | {(.): true}] | add' .github/ios-simulator-services-off.txt |
             plutil -convert xml1 -o "$services/disabled.plist" -
-          (date; xcrun simctl bootstatus "$device" -b; date) > "$RUNNER_TEMP/boot.log" 2>&1 &
-          (date; curl -fsSL -o "$RUNNER_TEMP/maestro.part" "https://github.com/mobile-dev-inc/Maestro/releases/download/cli-$MAESTRO_VERSION/maestro.zip" &&
-            mv "$RUNNER_TEMP/maestro.part" "$RUNNER_TEMP/maestro.zip"; date) > "$RUNNER_TEMP/curl.log" 2>&1 &
+          xcrun simctl bootstatus "$device" -b > "$RUNNER_TEMP/boot.log" 2>&1 &
+          (curl -fsSL --retry 3 -o "$RUNNER_TEMP/maestro.part" "https://github.com/mobile-dev-inc/Maestro/releases/download/cli-$MAESTRO_VERSION/maestro.zip" &&
+            mv "$RUNNER_TEMP/maestro.part" "$RUNNER_TEMP/maestro.zip") > "$RUNNER_TEMP/curl.log" 2>&1 &
       # The app without its Dart code, which all sits in App.framework. It only
-      # changes with the packages, the ios folder, the workflow, or Xcode.
-      - name: Find the last native build
-        id: key
-        run: echo "native=ios-simulator-app-$(xcodebuild -version | shasum | cut -c1-8)-$FILES" >> "$GITHUB_OUTPUT"
+      # changes with the packages, the ios folder, this workflow, or Xcode.
+      # Never cache App.framework or the finished app: they hold the Twitch
+      # secret, and a pull request from a fork can read main's caches.
+      - name: Name the native build after what goes into it
+        run: echo "NATIVE_KEY=ios-simulator-app-$(xcodebuild -version | shasum | cut -c1-8)-$FILES" >> "$GITHUB_ENV"
         env:
           FILES: ${{ hashFiles('pubspec.*', 'ios/**', '.github/workflows/ios-simulator.yml') }}
-      # Never cache App.framework or build/ as a whole: they hold the Twitch
-      # secret, and a pull request from a fork can read main's caches.
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         id: native
         with:
           path: native-app
-          key: ${{ steps.key.outputs.native }}
+          key: ${{ env.NATIVE_KEY }}
+      # Swift packages, and native code compiled from the same sources before.
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         if: steps.native.outputs.cache-hit != 'true'
         with:
@@ -77,7 +78,6 @@ jobs:
             build/ios/SourcePackages
             ${{ runner.temp }}/xcode-cache
           key: ios-simulator-packages-${{ hashFiles('pubspec.lock', 'ios/**/Package.resolved') }}
-          restore-keys: ios-simulator-packages-
       - run: flutter pub get
       - name: Build the native app
         if: steps.native.outputs.cache-hit != 'true'
@@ -85,12 +85,18 @@ jobs:
           flutter build ios --simulator --debug
           mkdir native-app
           mv build/ios/iphonesimulator/Runner.app native-app/
-          mv native-app/Runner.app/Frameworks/App.framework "$RUNNER_TEMP/xcode-App.framework"
+          rm -r native-app/Runner.app/Frameworks/App.framework
         env:
           # Flutter passes FLUTTER_XCODE_ variables to Xcode as build settings.
           FLUTTER_XCODE_ARCHS: arm64
           FLUTTER_XCODE_COMPILATION_CACHE_ENABLE_CACHING: 'YES'
           FLUTTER_XCODE_COMPILATION_CACHE_CAS_PATH: ${{ runner.temp }}/xcode-cache
+      # Saved before the flow runs, so a flow that fails doesn't lose the build.
+      - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        if: steps.native.outputs.cache-hit != 'true'
+        with:
+          path: native-app
+          key: ${{ env.NATIVE_KEY }}
       # What Xcode runs to build App.framework, without the rest of Xcode's build.
       - name: Build the Dart code and add it to the app
         run: |
@@ -101,35 +107,35 @@ jobs:
             -dTargetPlatform=ios -dTargetFile=lib/main.dart -dBuildMode=debug -dIosArchs=arm64 \
             -dSdkRoot="$(xcrun --sdk iphonesimulator --show-sdk-path)" -dTrackWidgetCreation=true \
             --DartDefines="$(printf 'CLIENT_ID=%s' "$CLIENT_ID" | base64),$secret" debug_ios_bundle_flutter_assets
-          cp -R native-app/Runner.app "$RUNNER_TEMP/Runner.app"
+          mv native-app/Runner.app "$RUNNER_TEMP/"
           cp -R "$RUNNER_TEMP/dart/App.framework" "$RUNNER_TEMP/Runner.app/Frameworks/"
           codesign --force --sign - --preserve-metadata=entitlements "$RUNNER_TEMP/Runner.app"
-          ls -R native-app | head -60; du -sh native-app "$RUNNER_TEMP/dart"/* "$RUNNER_TEMP/xcode-cache" build/ios/SourcePackages || true
-          diff -rq "$RUNNER_TEMP/xcode-App.framework" "$RUNNER_TEMP/dart/App.framework" || true
-          diff -rq native-app/Runner.app/Frameworks "$RUNNER_TEMP/dart" || true
         env:
           CLIENT_ID: ${{ secrets.CLIENT_ID }}
           SECRET: ${{ secrets.SECRET }}
       - name: Run the flow
         run: |
-          date; sysctl -n vm.loadavg; cat "$RUNNER_TEMP/boot.log" "$RUNNER_TEMP/curl.log"; du -sh "$FLUTTER_ROOT"/bin/cache/*  "$FLUTTER_ROOT"/bin/cache/artifacts/engine/* "$FLUTTER_ROOT/.git" | sort -h | tail -30
-          until [ -f "$RUNNER_TEMP/maestro.zip" ]; do sleep 2; done
+          for _ in {1..90}; do [ -f "$RUNNER_TEMP/maestro.zip" ] && break; sleep 2; done
           echo "$MAESTRO_SHA256  $RUNNER_TEMP/maestro.zip" | shasum -a 256 -c
           unzip -q "$RUNNER_TEMP/maestro.zip" -d "$RUNNER_TEMP"
-          date
           xcrun simctl bootstatus "$DEVICE" -b
-          date
+          # A new simulator ignores Maestro's setDarkMode until its look has changed twice.
+          xcrun simctl ui "$DEVICE" appearance dark
+          xcrun simctl ui "$DEVICE" appearance light
+          # Skips the card about sliding to type, which covers the first keyboard.
+          xcrun simctl spawn "$DEVICE" defaults write com.apple.keyboard.preferences DidShowContinuousPathIntroduction -bool true
           xcrun simctl install "$DEVICE" "$RUNNER_TEMP/Runner.app"
-          date
-          mkdir pictures
-          xcrun simctl io "$DEVICE" recordVideo --codec h264 "pictures/$FLOW.mp4" &
+          xcrun simctl io "$DEVICE" recordVideo --codec h264 "$RUNNER_TEMP/video.mp4" &
           video=$!
           "$RUNNER_TEMP/maestro/bin/maestro" --device "$DEVICE" test \
             --test-output-dir "$RUNNER_TEMP/output" ".maestro/$FLOW.yaml" || failed=1
           kill -INT $video
           wait $video || true
+          mkdir pictures
           find "$RUNNER_TEMP/output" -name '*.png' -exec cp {} pictures/ \;
-          ls -l pictures
+          # Smaller, since the full-size video is most of the download.
+          avconvert --source "$RUNNER_TEMP/video.mp4" --preset Preset1920x1080 --output "pictures/$FLOW.mp4"
+          ls -l pictures "$RUNNER_TEMP/video.mp4"
           exit ${failed:-0}
       # Pictures and videos only. Anyone can download a public repo's artifacts,
       # and logs or the app itself could hold the Twitch secret.
