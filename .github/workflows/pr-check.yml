@@ -7,11 +7,11 @@ jobs:
     name: Check and test
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - run: node --test scripts/claude-review.test.mjs
       # Match the JDK the release workflows build with, so the release-mode APK
       # check below faithfully catches what would break a real release.
-      - uses: actions/setup-java@v5
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: 21
@@ -24,11 +24,11 @@ jobs:
       # Fail if committed generated files (*.g.dart) are stale — CI never runs
       # build_runner otherwise, so forgetting to regenerate after editing a MobX
       # store or @JsonSerializable model slips past analyze/test/build.
-      - run: dart run build_runner build --delete-conflicting-outputs
+      - run: dart run build_runner build
       - name: Verify generated files are up to date
         run: |
           if [ -n "$(git status --porcelain)" ]; then
-            echo '::error::Generated files are out of date. Run `dart run build_runner build --delete-conflicting-outputs` and commit the result.'
+            echo '::error::Generated files are out of date. Run `dart run build_runner build` and commit the result.'
             git status --porcelain
             git diff
             exit 1

@@ -36,7 +36,7 @@ pnpm nuke         # Delete .next, .open-next, node_modules, and pnpm-lock.yaml
 - `src/app/` - App Router pages and layouts
 - `src/components/` - React components (`ui/` subdirectory for shadcn `base-vega` style — add with `pnpm dlx shadcn@latest add <component>`)
 - `src/lib/` - Utilities (`cn()` for className merging, `constants.ts` for external links)
-- `src/assets/` - Static images (screenshots)
+- `src/assets/` - Static images (screenshots). Nothing resizes them (`images.unoptimized`), so save new ones as WebP, 828px wide
 
 ## Key Configuration
 
@@ -65,7 +65,7 @@ Not yet enabled — `cacheComponents` is not set in `next.config.ts` and no `"us
 
 ## ESLint Rules
 
-Config: `eslint.config.mjs`. Ignores `src/components/ui/`.
+Config: `eslint.config.mjs`. Ignores `src/components/ui/` and the `.open-next/` build output.
 
 Notable strict rules enforced:
 
@@ -76,7 +76,7 @@ Notable strict rules enforced:
 - `@typescript-eslint/consistent-type-imports` - Use `import type` for types (`fixStyle: 'inline-type-imports'`)
 - `@typescript-eslint/no-unnecessary-condition` - No redundant conditions
 - `@typescript-eslint/no-misused-promises` - Prevent floating promises (`checksVoidReturn.attributes` disabled for JSX)
-- `@eslint-react/jsx-shorthand-boolean` - Use shorthand boolean JSX props
+- `react/jsx-boolean-value` - Use shorthand boolean JSX props
 - `@eslint-react/no-array-index-key` - Warn on array index as key
 - `react-you-might-not-need-an-effect` - Avoid unnecessary useEffect
 - Unused variables must be prefixed with `_`
@@ -86,6 +86,7 @@ Notable strict rules enforced:
 - **shadcn uses @base-ui/react**: Not Radix UI — component primitives differ from older shadcn examples. `button.tsx` is a `'use client'` module with no `asChild` prop. Check `src/components/ui/` before building custom UI.
 - **`useSearchParams()` needs Suspense**: Always wrap components using `useSearchParams()` in a `<Suspense>` boundary — required for production builds.
 - **Never remove `tw-animate-css`**: Required by shadcn/ui components for animations. Check shadcn dependencies before removing any package.
+- **TypeScript stays on 6.0**: `typescript-eslint` and `eslint-config-next` require it below 6.1. Move to 7 once both accept it.
 - **No `pnpm` prefix inside package.json scripts**: The package manager is already the script runner. Use bare commands (e.g., `next build`, not `pnpm next build`).
 
 ## Dev Tooling

@@ -1,0 +1,11 @@
+onlyBuiltDependencies:
+  - esbuild
+  - msw
+  - sharp
+  - unrs-resolver
+  - workerd
+
+overrides:
+  # next-devtools-mcp pins an old MCP SDK with open high alerts. Remove this once
+  # a newer next-devtools-mcp asks for 1.32.0 or later itself.
+  'next-devtools-mcp>@modelcontextprotocol/sdk': ^1.32.0
