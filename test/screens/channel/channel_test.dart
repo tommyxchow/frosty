@@ -1114,6 +1114,43 @@ void main() {
       });
     }
 
+    testWidgets('the sleep timer also stops a channel opened on top of it', (
+      tester,
+    ) async {
+      await _watching(tester, (app, screen) async {
+        await screen.tapButton('More');
+        await tester.tap(find.text('Sleep timer'));
+        await screen.settle();
+        await tester.tap(find.text('5 minutes'));
+        await screen.settle();
+
+        await screen.openAnother(id: '1002', name: 'Sage');
+        screen.report(playing: true);
+        await screen.settle();
+        app.phone.player.calls.clear();
+        for (final state in [
+          AppLifecycleState.inactive,
+          AppLifecycleState.hidden,
+          AppLifecycleState.paused,
+        ]) {
+          tester.binding.handleAppLifecycleStateChanged(state);
+        }
+        await tester.pump(const Duration(minutes: 5));
+        expect(app.phone.player.callsTo('pause'), isNotEmpty);
+
+        for (final state in [
+          AppLifecycleState.hidden,
+          AppLifecycleState.inactive,
+          AppLifecycleState.resumed,
+        ]) {
+          tester.binding.handleAppLifecycleStateChanged(state);
+        }
+        await screen.settle();
+        _expectHome(screen);
+        expect(app.phone.player.callsTo('play'), isEmpty);
+      });
+    });
+
     testWidgets('leaving before anything has loaded is fine', (tester) async {
       await _opened(tester, (app, screen) async {
         await screen.goBack();
