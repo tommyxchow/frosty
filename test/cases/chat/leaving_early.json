@@ -1,6 +1,6 @@
 [
   {
-    "name": "leaving before recent messages load still joins chat",
+    "name": "leaving before recent messages load never joins chat",
     "given": {
       "settings": {
         "showRecentMessages": true
@@ -17,9 +17,31 @@
       }
     ],
     "then": {
-      "openLines": 1,
-      "tries": 1
+      "openLines": 0,
+      "tries": 0
+    }
+  },
+  {
+    "name": "leaving while new emotes load never asks 7TV for changes",
+    "given": {
+      "sevenTvAnswersAfter": 2
     },
-    "bug": "Nothing should connect after leaving. The line stays open until the server ends it."
+    "when": [
+      {
+        "userChanges": {
+          "showBTTVEmotes": false
+        }
+      },
+      {
+        "userLeaves": true
+      },
+      {
+        "after": 3
+      }
+    ],
+    "then": {
+      "openLines": 0,
+      "sentToSevenTv": []
+    }
   }
 ]

@@ -106,29 +106,13 @@
     }
   },
   {
-    "name": "at zero the menu says nothing more",
+    "name": "at zero the app goes back to its first page",
     "given": {
       "minutes": 5
     },
     "when": [
       {
         "after": 300
-      }
-    ],
-    "then": {
-      "shown": "Sleep timer",
-      "leaves": false
-    },
-    "bug": "The time is up, so the app should leave the channel now and not a second later."
-  },
-  {
-    "name": "a second later the app goes back to its first page",
-    "given": {
-      "minutes": 5
-    },
-    "when": [
-      {
-        "after": 301
       }
     ],
     "then": {

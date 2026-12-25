@@ -122,7 +122,7 @@
     }
   },
   {
-    "name": "a capital letter finds nobody",
+    "name": "capitals do not matter when searching",
     "given": {
       "wrote": [
         "Rowan",
@@ -133,9 +133,11 @@
     },
     "then": {
       "title": null,
-      "names": [],
-      "message": "No matching chatters"
-    },
-    "bug": "Logins have no capitals, but people type them. It should find rowan and rowena."
+      "names": [
+        "rowan",
+        "rowena"
+      ],
+      "message": null
+    }
   }
 ]

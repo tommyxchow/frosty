@@ -245,21 +245,20 @@
     }
   },
   {
-    "name": "picking an emote for a word in the middle replaces the last word",
+    "name": "picking an emote for a word in the middle finishes that word",
     "given": {
       "typed": "tre dan",
       "cursor": 3
     },
     "when": [
       {
-        "tap": "oakDance"
+        "tap": "treeWave"
       }
     ],
     "then": {
       "emotes": [],
       "names": [],
-      "typed": "tre oakDance "
-    },
-    "bug": "Only the end of the text is looked at. With the cursor after \"tre\" it should offer treeWave and finish that word."
+      "typed": "treeWave dan"
+    }
   }
 ]

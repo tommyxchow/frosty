@@ -378,7 +378,7 @@
     }
   },
   {
-    "name": "a shorter delay shows new messages before older ones",
+    "name": "a shorter delay keeps messages in order",
     "given": {
       "settings": {
         "chatDelay": 5.0
@@ -408,16 +408,49 @@
     ],
     "then": {
       "shown": [
-        "Hazel: Hi",
-        "Rowan: Good morning"
+        "Rowan: Good morning",
+        "Hazel: Hi"
       ],
       "removed": {},
       "sent": []
     },
-    "bug": "Older messages should come first. Automatic sync shortens the delay by itself, so this can happen without touching anything."
+    "note": "Automatic sync changes the delay by itself, so this happens without touching anything."
   },
   {
-    "name": "messages held back when the line is lost never show",
+    "name": "a longer delay holds back what is already waiting",
+    "given": {
+      "settings": {
+        "chatDelay": 2.0
+      }
+    },
+    "when": [
+      {
+        "after": 6
+      },
+      {
+        "server": "@display-name=Rowan;id=m1;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Good morning"
+      },
+      {
+        "after": 1
+      },
+      {
+        "userChanges": {
+          "chatDelay": 5
+        }
+      },
+      {
+        "after": 3.9
+      }
+    ],
+    "then": {
+      "shown": [],
+      "removed": {},
+      "sent": []
+    },
+    "note": "The video is now that far behind, so the message would give away what is to come."
+  },
+  {
+    "name": "messages held back when the line is lost show when their time comes",
     "given": {
       "settings": {
         "chatDelay": 5.0
@@ -444,7 +477,8 @@
     "then": {
       "shown": [
         "Reconnected (1 attempt, 0s)",
-        "Welcome to MapleTree's chat!"
+        "Welcome to MapleTree's chat!",
+        "Rowan: Good morning"
       ],
       "removed": {},
       "sent": [
@@ -453,11 +487,10 @@
         "NICK justinfan888",
         "JOIN #mapletree"
       ]
-    },
-    "bug": "They had already arrived, so they should show when their time comes."
+    }
   },
   {
-    "name": "choosing Reconnect in the menu loses what was held back",
+    "name": "choosing Reconnect in the menu keeps what was held back",
     "given": {
       "settings": {
         "chatDelay": 5.0
@@ -483,7 +516,8 @@
     ],
     "then": {
       "shown": [
-        "Welcome to MapleTree's chat!"
+        "Welcome to MapleTree's chat!",
+        "Rowan: Good morning"
       ],
       "removed": {},
       "sent": [
@@ -492,8 +526,7 @@
         "NICK justinfan888",
         "JOIN #mapletree"
       ]
-    },
-    "bug": "The message had already arrived, so it should show when its time comes."
+    }
   },
   {
     "name": "the emote sets the server names are loaded at once",

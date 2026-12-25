@@ -9,6 +9,13 @@ part of 'chat_store.dart';
 // ignore_for_file: non_constant_identifier_names, unnecessary_brace_in_string_interps, unnecessary_lambdas, prefer_expression_function_bodies, lines_longer_than_80_chars, avoid_as, avoid_annotating_with_dynamic, no_leading_underscores_for_local_identifiers
 
 mixin _$ChatStore on ChatStoreBase, Store {
+  Computed<bool>? _$hasMissedMessagesComputed;
+
+  @override
+  bool get hasMissedMessages => (_$hasMissedMessagesComputed ??= Computed<bool>(
+    () => super.hasMissedMessages,
+    name: 'ChatStoreBase.hasMissedMessages',
+  )).value;
   Computed<List<IRCMessage>>? _$renderMessagesComputed;
 
   @override
@@ -429,6 +436,30 @@ mixin _$ChatStore on ChatStoreBase, Store {
   }
 
   @override
+  void _handleDisconnect() {
+    final _$actionInfo = _$ChatStoreBaseActionController.startAction(
+      name: 'ChatStoreBase._handleDisconnect',
+    );
+    try {
+      return super._handleDisconnect();
+    } finally {
+      _$ChatStoreBaseActionController.endAction(_$actionInfo);
+    }
+  }
+
+  @override
+  void _reconnectNow() {
+    final _$actionInfo = _$ChatStoreBaseActionController.startAction(
+      name: 'ChatStoreBase._reconnectNow',
+    );
+    try {
+      return super._reconnectNow();
+    } finally {
+      _$ChatStoreBaseActionController.endAction(_$actionInfo);
+    }
+  }
+
+  @override
   void addMessages() {
     final _$actionInfo = _$ChatStoreBaseActionController.startAction(
       name: 'ChatStoreBase.addMessages',
@@ -471,6 +502,18 @@ mixin _$ChatStore on ChatStoreBase, Store {
     );
     try {
       return super.sendMessage(message);
+    } finally {
+      _$ChatStoreBaseActionController.endAction(_$actionInfo);
+    }
+  }
+
+  @override
+  void _settleUnconfirmedSend() {
+    final _$actionInfo = _$ChatStoreBaseActionController.startAction(
+      name: 'ChatStoreBase._settleUnconfirmedSend',
+    );
+    try {
+      return super._settleUnconfirmedSend();
     } finally {
       _$ChatStoreBaseActionController.endAction(_$actionInfo);
     }
@@ -572,6 +615,7 @@ mixin _$ChatStore on ChatStoreBase, Store {
 timeRemaining: ${timeRemaining},
 expandChat: ${expandChat},
 replyingToMessage: ${replyingToMessage},
+hasMissedMessages: ${hasMissedMessages},
 renderMessages: ${renderMessages},
 matchingEmotes: ${matchingEmotes},
 matchingChatters: ${matchingChatters},

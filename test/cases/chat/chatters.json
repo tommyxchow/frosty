@@ -66,7 +66,7 @@
     }
   },
   {
-    "name": "searching with a capital letter finds nobody",
+    "name": "searching with a capital letter works too",
     "given": {},
     "when": [
       {
@@ -82,9 +82,11 @@
       }
     ],
     "then": {
-      "found": []
+      "found": [
+        "hazel"
+      ]
     },
-    "bug": "It should find hazel. Phones start with a capital letter by themselves."
+    "note": "Phones start with a capital letter by themselves."
   },
   {
     "name": "someone whose message was hidden is still listed",

@@ -490,5 +490,40 @@
         "3003"
       ]
     }
+  },
+  {
+    "name": "hiding a busy channel does not empty the chat",
+    "given": {
+      "sharedWith": [
+        "3003"
+      ]
+    },
+    "when": [
+      {
+        "server": [
+          "@display-name=Rowan;id=m1;user-id=1001;room-id=2002;source-room-id=2002 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Number 1",
+          "@display-name=Rowan;id=m2;user-id=1001;room-id=2002;source-room-id=2002 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Number 2"
+        ]
+      },
+      {
+        "serverRepeats": {
+          "line": "@display-name=Hazel;id=h{n};user-id=1002;room-id=2002;source-room-id=3003 :hazel!hazel@hazel.tmi.twitch.tv PRIVMSG #mapletree :Number {n}",
+          "times": 150
+        }
+      },
+      {
+        "after": 0.2
+      },
+      {
+        "userHides": "3003"
+      }
+    ],
+    "then": {
+      "shown": [
+        "Rowan: Number 1",
+        "Rowan: Number 2"
+      ]
+    },
+    "note": "The newest 100 lines that can be seen are drawn, not what is left of the newest 100."
   }
 ]

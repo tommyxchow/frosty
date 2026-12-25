@@ -49,5 +49,36 @@
       "connected": false,
       "joinedBefore": false
     }
+  },
+  {
+    "name": "recent messages that take long do not keep chat waiting",
+    "given": {
+      "settings": {
+        "showRecentMessages": true
+      },
+      "history": [
+        "@historical=1;rm-received-ts=1;display-name=Rowan;user-id=1001;tmi-sent-ts=1420070300000 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Long ago"
+      ],
+      "historyAnswersAfter": 12
+    },
+    "when": [
+      {
+        "after": 7
+      },
+      {
+        "server": ":tmi.twitch.tv 001 willow :Welcome, GLHF!"
+      },
+      {
+        "after": 6
+      }
+    ],
+    "then": {
+      "shown": [
+        "Connecting to chat...",
+        "Welcome to MapleTree's chat!"
+      ],
+      "connected": true
+    },
+    "note": "Too late to stand above the live messages, so they are left out."
   }
 ]

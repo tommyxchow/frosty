@@ -684,6 +684,7 @@ abstract class ChatTabsStoreBase with Store {
     final tab = _tabs[index];
     final store = tab.chatStore;
     if (store == null) return false;
+    if (store.hasMissedMessages) return true;
     final latest = _latestMessageId(store.messages);
     if (latest == null) return false;
     return latest != tab.lastSeenMessageId;
