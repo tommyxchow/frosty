@@ -1144,6 +1144,15 @@ class IRCMessage {
       }
     }
 
+    // Check if IRC actions like "/me" were called.
+    var action = false;
+    if (message != null &&
+        message.startsWith(_ircActionPrefix) &&
+        message.endsWith(_ircActionSuffix)) {
+      action = true;
+      message = message.substring(_ircActionPrefixLength, message.length - 1);
+    }
+
     // Now process any Twitch emotes contained in the message tags.
     // The map containing emotes from the user's tags to their URL.
     // This may include sub emotes that they can access but other users cannot.
@@ -1153,6 +1162,9 @@ class IRCMessage {
     if (emoteTags != null && message != null) {
       // Emotes and their indices are separated by '/' so split them there.
       final emotes = emoteTags.split('/');
+
+      // Twitch counts an emoji as one character, but Dart counts it as two.
+      final characters = message.runes.toList();
 
       for (final emoteIdAndPosition in emotes) {
         final indexBetweenIdAndPositions = emoteIdAndPosition.indexOf(':');
@@ -1179,7 +1191,9 @@ class IRCMessage {
         final startIndex = int.parse(indexSplit[0]);
         final endIndex = int.parse(indexSplit[1]);
 
-        final emoteWord = message.substring(startIndex, endIndex + 1);
+        final emoteWord = String.fromCharCodes(
+          characters.sublist(startIndex, endIndex + 1),
+        );
 
         // Store the emote word and its associated URL for later use.
         localEmotes[emoteWord] = Emote(
@@ -1191,17 +1205,9 @@ class IRCMessage {
       }
     }
 
-    var action = false;
     var mention = false;
     List<String>? split;
     if (message != null) {
-      // Check if IRC actions like "/me" were called.
-      if (message.startsWith(_ircActionPrefix) &&
-          message.endsWith(_ircActionSuffix)) {
-        action = true;
-        message = message.substring(_ircActionPrefixLength, message.length - 1);
-      }
-
       // Check if the message mentions the logged-in user
       if (userLogin != null) {
         mention = message.toLowerCase().contains(userLogin);
