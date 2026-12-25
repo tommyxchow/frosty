@@ -44,6 +44,13 @@ abstract class NativeVideoStoreBase
   @override
   final SettingsStore settingsStore;
 
+  /// The clock and the phone's system, as named by [Platform.operatingSystem].
+  /// Only tests pass their own.
+  final DateTime Function() _now;
+  final String _operatingSystem;
+  bool get _isAndroid => _operatingSystem == 'android';
+  bool get _isIOS => _operatingSystem == 'ios';
+
   @readonly
   NativeVideoPlayerController? _controller;
 
@@ -167,7 +174,10 @@ abstract class NativeVideoStoreBase
     required this.twitchGqlApi,
     required this.authStore,
     required this.settingsStore,
-  }) {
+    @visibleForTesting DateTime Function() now = DateTime.now,
+    @visibleForTesting String? operatingSystem,
+  }) : _now = now,
+       _operatingSystem = operatingSystem ?? Platform.operatingSystem {
     _chatLatencySync.reset();
     _scheduleOverlayHide();
     updateStreamInfo();
@@ -198,7 +208,7 @@ abstract class NativeVideoStoreBase
       },
     );
 
-    if (Platform.isAndroid) {
+    if (_isAndroid) {
       // Explicit reaction on showVideo only (vs autorun, which re-runs on any
       // observable the closure happens to read). Caches the auto-PiP
       // availability check — it doesn't change within a session.
@@ -506,7 +516,7 @@ abstract class NativeVideoStoreBase
   /// `mediaOnlyPause` layout started with, and `onPipAction` — which toggles
   /// blind — then does the opposite of what the button shows.
   void _syncPipPlaybackState({required bool isPlaying}) {
-    if (!Platform.isAndroid) return;
+    if (!_isAndroid) return;
     _pip.setIsPlaying(isPlaying);
   }
 
@@ -520,7 +530,7 @@ abstract class NativeVideoStoreBase
     _isQualitySwitching = false;
     _stallRecoveryTimer?.cancel();
     _stallRecoveryAttempt = 0;
-    _lastPlayingStart = DateTime.now();
+    _lastPlayingStart = _now();
     _scheduleHealthyPlaybackRecoveryReset(_lastPlayingStart!);
     if (_pendingQualityIndex != null) {
       final index = _pendingQualityIndex!;
@@ -766,7 +776,7 @@ abstract class NativeVideoStoreBase
     _healthyPlaybackTimer?.cancel();
     final start = _lastPlayingStart;
     if (start == null) return;
-    final elapsed = DateTime.now().difference(start);
+    final elapsed = _now().difference(start);
     if (elapsed <= VideoTimingConstants.shortPlayWindow) {
       _shortPlayBounceCount++;
     } else {
@@ -799,7 +809,7 @@ abstract class NativeVideoStoreBase
     final idx = _totalRefreshAttempts
         .clamp(0, VideoTimingConstants.refreshBackoff.length - 1);
     final required = VideoTimingConstants.refreshBackoff[idx];
-    final elapsed = DateTime.now().difference(_lastRefreshTime!);
+    final elapsed = _now().difference(_lastRefreshTime!);
     final remaining = required - elapsed;
     return remaining > Duration.zero ? remaining : Duration.zero;
   }
@@ -1009,7 +1019,7 @@ abstract class NativeVideoStoreBase
         _totalRefreshAttempts = 0;
         _shortPlayBounceCount = 0;
       }
-      _lastRefreshTime = DateTime.now();
+      _lastRefreshTime = _now();
       // PiP state is preserved here: the light path reuses the controller
       // (flags must stay in sync with the native player) and the hard path
       // resets it via _disposeController below. _highLatencyCount survives
@@ -1056,7 +1066,7 @@ abstract class NativeVideoStoreBase
 
   @override
   void requestPictureInPicture() {
-    if (Platform.isAndroid) {
+    if (_isAndroid) {
       // autoEnter for future background transitions is managed by the showVideo
       // reaction (setAutoPipMode) — don't also pass it here.
       _pip.enterPipMode();
@@ -1077,7 +1087,7 @@ abstract class NativeVideoStoreBase
     if (_isInPipMode) {
       // iOS has a programmatic exit; Android does not — the user must close
       // the PiP window themselves, so the toggle is a no-op there.
-      if (Platform.isIOS) _controller?.exitPictureInPicture();
+      if (_isIOS) _controller?.exitPictureInPicture();
       return;
     }
     requestPictureInPicture();
@@ -1140,13 +1150,13 @@ abstract class NativeVideoStoreBase
         quality != null && quality.width == 0 && quality.height == 0;
     if (isAudioOnly != _isAudioOnlyMode) {
       _isAudioOnlyMode = isAudioOnly;
-      if (Platform.isIOS) {
+      if (_isIOS) {
         if (isAudioOnly) {
           controller.disableAutomaticInlinePip();
         } else {
           controller.enableAutomaticInlinePip();
         }
-      } else if (Platform.isAndroid && _autoPipAvailable == true) {
+      } else if (_isAndroid && _autoPipAvailable == true) {
         if (isAudioOnly) {
           _pip.setAutoPipMode(autoEnter: false);
         } else if (settingsStore.showVideo) {
@@ -1230,7 +1240,7 @@ abstract class NativeVideoStoreBase
   void dispose() {
     _disposed = true;
 
-    if (Platform.isAndroid && _autoPipAvailable == true) {
+    if (_isAndroid && _autoPipAvailable == true) {
       _pip.setAutoPipMode(autoEnter: false);
     }
 
