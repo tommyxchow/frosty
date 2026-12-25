@@ -42,8 +42,7 @@ void main() {
 
       expect({
         'title': take(
-          (line) =>
-              line.endsWith('chatters found') && line.startsWith(RegExp(r'\d')),
+          (line) => RegExp(r'^\d.* chatters? found$').hasMatch(line),
         ),
         'message': take((line) => line.startsWith('No ')),
         'names': shown,
@@ -78,7 +77,7 @@ void main() {
     await withChat(tester, (screen) async {
       await _openList(screen, ['Rowan']);
       await screen.receive([chatLine('hi', from: 'Fern', id: 'message-9')]);
-      expect(_shown(), ['1 chatters found', 'rowan']);
+      expect(_shown(), ['1 chatter found', 'rowan']);
 
       await tester.fling(find.text('rowan'), const Offset(0, 400), 1000);
       await screen.settle();
@@ -117,20 +116,14 @@ void main() {
     });
   });
 
-  testWidgets('tapping someone who no longer exists does nothing', (
-    tester,
-  ) async {
+  testWidgets('tapping someone who no longer exists says so', (tester) async {
     await withChat(tester, (screen) async {
       screen.doesNotKnow('rowan');
       await _openList(screen, ['Rowan']);
-      // Known bug, pinned as is: the lookup's failure is not handled, so it is
-      // reported as a crash. It should say that the lookup failed.
-      expect(
-        await crashesFrom(tester, () => screen.tap(find.text('rowan'))),
-        hasLength(1),
-      );
+      await screen.tap(find.text('rowan'));
+      expect(screen.notification, 'There\'s no one named "rowan"');
       expect(find.byType(ChatUserModal), findsNothing);
-      expect(_list, findsOneWidget);
+      expect(_list, findsNothing, reason: 'it would cover what chat says');
     });
   });
 }

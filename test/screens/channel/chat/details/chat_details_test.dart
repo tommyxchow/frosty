@@ -169,11 +169,29 @@ void main() {
         await screen.tap(find.text('Save'));
         expect(screen.asked(_colorUrl).last, 'PUT user_id=9001&color=coral');
         expect(find.text('Save'), findsNothing);
-        // Known bug, pinned as is: the open menu covers this message, and the
-        // one about a color that could not be saved.
-        final message = find.text('Chat color updated successfully!');
-        expect(message, findsOneWidget);
-        expect(message.hitTestable(), findsNothing);
+        expect(
+          find.text('Chat color updated successfully!').hitTestable(),
+          findsOneWidget,
+        );
+      });
+    });
+
+    testWidgets('a color that could not be saved says so', (tester) async {
+      await withChat(tester, (screen) async {
+        screen.app.http.mock.onPut(
+          _colorUrl,
+          (server) => server.reply(500, null),
+        );
+        await screen.receive([userState()]);
+        await _openColors(screen, current: '#8a2be2');
+        await screen.tap(find.text('Coral'));
+        await screen.tap(find.text('Save'));
+        expect(
+          find
+              .text('Failed to update chat color. Please try again.')
+              .hitTestable(),
+          findsOneWidget,
+        );
       });
     });
 

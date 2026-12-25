@@ -43,7 +43,7 @@
     }
   },
   {
-    "name": "an emoji is shown as text, with an extra space before it",
+    "name": "an emoji is shown between the words",
     "given": {
       "lines": [
         "@display-name=Rowan;id=message-1;room-id=2002;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Good 🎄 morning"
@@ -51,11 +51,10 @@
     },
     "then": {
       "shown": [
-        "Rowan: Good  🎄 morning"
+        "Rowan: Good 🎄 morning"
       ],
       "highlighted": false
-    },
-    "bug": "The space before an emoji is doubled. It should read \"Good 🎄 morning\"."
+    }
   },
   {
     "name": "Twitch badges come before the name, in the order Twitch sends them",
@@ -235,7 +234,7 @@
     }
   },
   {
-    "name": "a bot badge is shown before the time",
+    "name": "a bot badge is shown after the time",
     "given": {
       "sentAt": "2026-01-01T15:05:00",
       "badges": {
@@ -254,11 +253,10 @@
     },
     "then": {
       "shown": [
-        "[Bot] 15:05 Rowan: Good morning"
+        "15:05 [Bot] Rowan: Good morning"
       ],
       "highlighted": false
-    },
-    "bug": "Every other badge comes after the time, so this one should too: \"15:05 [Bot] Rowan: Good morning\"."
+    }
   },
   {
     "name": "emotes from every service are shown as pictures",
@@ -468,7 +466,7 @@
     "note": "Twitch marks where its emotes are, so they work without knowing the emote."
   },
   {
-    "name": "a Twitch emote marked in the message is shown even with Twitch emotes turned off",
+    "name": "a Twitch emote marked in the message is text with Twitch emotes turned off",
     "given": {
       "settings": {
         "showTwitchEmotes": false
@@ -479,11 +477,10 @@
     },
     "then": {
       "shown": [
-        "Rowan: [leafHug]"
+        "Rowan: leafHug"
       ],
       "highlighted": false
-    },
-    "bug": "The setting only covers emotes the app looked up. It should show the text \"leafHug\"."
+    }
   },
   {
     "name": "an emote name in other capitals is text",
@@ -926,7 +923,7 @@
     }
   },
   {
-    "name": "a message that names them inside a longer word stands out too",
+    "name": "a message that has their name inside a longer word does not stand out",
     "given": {
       "lines": [
         "@display-name=Rowan;id=message-1;room-id=2002;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :hello willowtree"
@@ -936,9 +933,8 @@
       "shown": [
         "Rowan: hello willowtree"
       ],
-      "highlighted": true
-    },
-    "bug": "It is about someone else, so it should not stand out."
+      "highlighted": false
+    }
   },
   {
     "name": "no message stands out by name when signed out",
@@ -1062,7 +1058,7 @@
     }
   },
   {
-    "name": "messages from someone timed out and then banned still show the timeout",
+    "name": "messages from someone timed out and then banned say they are banned",
     "given": {
       "lines": [
         "@display-name=Rowan;id=message-1;room-id=2002;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Good morning",
@@ -1072,12 +1068,11 @@
     },
     "then": {
       "shown": [
-        "Timed out for 600 seconds",
+        "Permanently banned",
         "Rowan: <message deleted>"
       ],
       "highlighted": false
-    },
-    "bug": "The old length is never forgotten. It should say \"Permanently banned\"."
+    }
   },
   {
     "name": "clearing the chat removes every message",

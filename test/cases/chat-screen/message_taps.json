@@ -25,20 +25,18 @@
     }
   },
   {
-    "name": "a link without https does nothing",
+    "name": "a link without https opens the full address",
     "given": {
       "text": "see example.com/tree",
       "tapped": "example.com/tree"
     },
     "then": {
-      "opens": null,
-      "reportsCrash": true
-    },
-    "note": "With \"reportsCrash\" the app stays open, but the failure is reported as a crash because nothing handled it.",
-    "bug": "Opening it inside the app needs an http or https address, so the tap fails without a word. It should open https://example.com/tree."
+      "opens": "https://example.com/tree",
+      "in": "app"
+    }
   },
   {
-    "name": "a link without https reaches the browser as it is",
+    "name": "a link without https reaches the browser as a full address",
     "given": {
       "text": "see example.com/tree",
       "tapped": "example.com/tree",
@@ -47,46 +45,54 @@
       }
     },
     "then": {
-      "opens": "example.com/tree",
+      "opens": "https://example.com/tree",
       "in": "browser"
-    },
-    "bug": "A phone does not know what to do with that address. It should open https://example.com/tree."
+    }
   },
   {
-    "name": "a link in parentheses does nothing",
+    "name": "a link in parentheses opens without them",
     "given": {
       "text": "(https://example.com/tree)",
       "tapped": "(https://example.com/tree)"
     },
     "then": {
-      "opens": null,
-      "reportsCrash": true
-    },
-    "bug": "The parentheses are taken as part of the address. It should open https://example.com/tree."
+      "opens": "https://example.com/tree",
+      "in": "app"
+    }
   },
   {
-    "name": "a comma after a link is opened with it",
+    "name": "a comma after a link is left out",
     "given": {
       "text": "https://example.com/tree, look",
       "tapped": "https://example.com/tree,"
     },
     "then": {
-      "opens": "https://example.com/tree,",
+      "opens": "https://example.com/tree",
       "in": "app"
-    },
-    "bug": "The comma is taken as part of the address. It should open https://example.com/tree."
+    }
   },
   {
-    "name": "a file name is a link too, and does nothing",
+    "name": "a file name looks like a link, and says that nothing opens",
     "given": {
       "text": "open tree.pdf",
       "tapped": "tree.pdf"
     },
     "then": {
       "opens": null,
-      "reportsCrash": true
+      "says": "Can't open \"tree.pdf\""
     },
-    "bug": "It is no web address. It should be plain text, or say that it cannot be opened."
+    "note": "File names people post in chat look like links on purpose."
+  },
+  {
+    "name": "an email address says that nothing opens",
+    "given": {
+      "text": "write to rowan@example.com",
+      "tapped": "rowan@example.com"
+    },
+    "then": {
+      "opens": null,
+      "says": "Can't open \"rowan@example.com\""
+    }
   },
   {
     "name": "tapping a name with @ looks that person up",
@@ -111,40 +117,37 @@
     }
   },
   {
-    "name": "an exclamation mark after a name with @ is looked up with it",
+    "name": "an exclamation mark after a name with @ is left out",
     "given": {
       "text": "hi @fern!",
       "tapped": "@fern!"
     },
     "then": {
       "opens": null,
-      "looksUp": "fern!"
-    },
-    "bug": "Nobody has that name, so nothing opens. It should look up \"fern\"."
+      "looksUp": "fern"
+    }
   },
   {
-    "name": "a period after a name with @ is looked up with it",
+    "name": "a period after a name with @ is left out",
     "given": {
       "text": "hi @fern.",
       "tapped": "@fern."
     },
     "then": {
       "opens": null,
-      "looksUp": "fern."
-    },
-    "bug": "Nobody has that name, so nothing opens. It should look up \"fern\"."
+      "looksUp": "fern"
+    }
   },
   {
-    "name": "a colon after a name with @ is looked up with it",
+    "name": "a colon after a name with @ is left out",
     "given": {
       "text": "hi @fern:",
       "tapped": "@fern:"
     },
     "then": {
       "opens": null,
-      "looksUp": "fern:"
-    },
-    "bug": "Nobody has that name, so nothing opens. It should look up \"fern\"."
+      "looksUp": "fern"
+    }
   },
   {
     "name": "tapping plain text does nothing",

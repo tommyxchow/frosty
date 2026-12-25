@@ -90,10 +90,7 @@ void main() {
       expect(_chips(), isEmpty);
       await _addBySearch(screen, '1002', 'Fern');
       await screen.joined('fern');
-      // Known bug, pinned as is: the menu the search was opened from stays open
-      // over the new chat. It should close, as it does for other entries.
-      expect(find.text('Reconnect'), findsOneWidget);
-      await screen.tapAway();
+      expect(find.text('Reconnect'), findsNothing, reason: 'the menu closes');
       expect(_chips(), ['MapleTree', 'Fern']);
       expect(_selected(tester), 'Fern');
     });
@@ -103,11 +100,10 @@ void main() {
     await withChat(tester, (screen) async {
       await screen.addChat();
       await _addBySearch(screen, '2002', 'MapleTree');
-      // Known bug, pinned as is: the open menu covers the message that says so.
-      final message = find.text('Channel already open, switched to it');
-      expect(message, findsOneWidget);
-      expect(message.hitTestable(), findsNothing);
-      await screen.tapAway();
+      expect(
+        find.text('Channel already open, switched to it').hitTestable(),
+        findsOneWidget,
+      );
       expect(_chips(), ['MapleTree', 'Fern']);
       expect(_selected(tester), 'MapleTree');
     });
@@ -125,16 +121,14 @@ void main() {
       (screen) async {
         await _addBySearch(screen, '1002', 'Fern');
         await screen.joined('fern');
-        await screen.tapAway();
         expect(screen.tabs.tabs, hasLength(10));
 
         await screen.tap(find.byTooltip('More').hitTestable());
         await screen.tap(find.text('Add chat'));
-        // Known bug, pinned as is: the open menu covers the message that says
-        // so, and nothing seems to happen.
-        final message = find.text('Maximum 10 chats open');
-        expect(message, findsOneWidget);
-        expect(message.hitTestable(), findsNothing);
+        expect(
+          find.text('Maximum 10 chats open').hitTestable(),
+          findsOneWidget,
+        );
         expect(find.text('Search for a channel'), findsNothing);
       },
     );
