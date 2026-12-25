@@ -44,6 +44,15 @@ class UnauthorizedException extends ApiException {
     : super(message, 401, DioExceptionType.badResponse);
 }
 
+/// The part of an address that is safe to put in a report. What comes after it
+/// can hold the client secret, a token or who someone is.
+Uri withoutQuery(Uri uri) => Uri(
+  scheme: uri.scheme,
+  host: uri.host,
+  port: uri.hasPort ? uri.port : null,
+  path: uri.path,
+);
+
 /// Base API client to eliminate code duplication across API services
 abstract class BaseApiClient {
   final Dio _dio;
@@ -184,7 +193,8 @@ abstract class BaseApiClient {
         FirebaseCrashlytics.instance.recordError(
           exception,
           error.stackTrace,
-          reason: '${error.requestOptions.method} ${error.requestOptions.uri}',
+          reason: '${error.requestOptions.method} '
+              '${withoutQuery(error.requestOptions.uri)}',
         );
       } catch (_) {
         // Firebase may not be initialized (e.g., in tests).
