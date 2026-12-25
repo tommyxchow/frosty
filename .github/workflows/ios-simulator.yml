@@ -6,6 +6,7 @@ on:
   # TEMPORARY, to try it before this file is on main.
   push:
     branches: [tommyxchow/ios-from-pc]
+    paths: ['.maestro/**']
   workflow_dispatch:
     inputs:
       flow:
