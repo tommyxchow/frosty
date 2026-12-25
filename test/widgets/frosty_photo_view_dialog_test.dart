@@ -284,9 +284,7 @@ void main() {
     });
   });
 
-  // Bug: it should only close the photo. The flick closes whatever is on top
-  // when it ends, and by then that is the page behind.
-  testWidgets('tapping the X right after a flick also closes the page behind', (
+  testWidgets('tapping the X right after a flick closes only the photo', (
     tester,
   ) async {
     await withImages(tester, (app, images) async {
@@ -296,7 +294,7 @@ void main() {
       await tester.tap(find.byIcon(Icons.close));
       await tester.pumpAndSettle();
       expect(_photo, findsNothing);
-      expect(find.text('Open'), findsNothing);
+      expect(find.text('Open'), findsOneWidget);
     });
   });
 }

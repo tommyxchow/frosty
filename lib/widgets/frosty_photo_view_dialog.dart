@@ -140,9 +140,12 @@ class _FrostyPhotoViewDialogState extends State<FrostyPhotoViewDialog>
                     // run exit animation: translate in swipe direction by 30% of screen and fade out
                     _exitController
                       ..value = 0.0
-                      ..forward().whenComplete(
-                        () => Navigator.of(context).pop(),
-                      );
+                      ..forward().whenComplete(() {
+                        // The X may have closed it meanwhile.
+                        if (ModalRoute.of(context)?.isCurrent ?? false) {
+                          Navigator.of(context).pop();
+                        }
+                      });
                     return;
                   }
 
