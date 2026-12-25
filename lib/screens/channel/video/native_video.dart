@@ -19,7 +19,7 @@ class NativeVideo extends StatelessWidget {
 
         final isOffline =
             !nativeVideoStore.loading &&
-            nativeVideoStore.streamInfo == null &&
+            nativeVideoStore.offlineChannelInfo != null &&
             error == null;
 
         return ColoredBox(

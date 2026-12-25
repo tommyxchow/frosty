@@ -86,6 +86,44 @@
     }
   },
   {
+    "name": "an error while Twitch can't be reached blames the connection, and the stream loads once it is back",
+    "given": { "playing": true },
+    "when": [
+      { "at": 4, "channel": "unreachable" },
+      { "at": 5, "player": "error", "message": "Source error" },
+      { "at": 40, "channel": "live" }
+    ],
+    "then": {
+      "asks": [{ "at": 60, "ask": "permission", "as": "guest" }, { "at": 60, "ask": "load" }],
+      "shows": [
+        { "at": 6.9, "error": null },
+        {
+          "at": 7,
+          "error": "Can't reach Twitch. Check your connection.",
+          "controls": true,
+          "loading": false,
+          "player": true
+        },
+        { "at": 60, "error": null, "loading": true }
+      ]
+    },
+    "note": "Android's player gives up after about 6 seconds without a connection."
+  },
+  {
+    "name": "an error is shown when Twitch answers again before the app has asked twice",
+    "given": { "channel": "unreachable" },
+    "when": [
+      { "at": 3, "player": "play" },
+      { "at": 5, "player": "error", "message": "Source error" },
+      { "at": 6, "channel": "live" }
+    ],
+    "then": {
+      "asks": [{ "at": 0, "ask": "permission", "as": "guest" }, { "at": 0, "ask": "load" }],
+      "shows": [{ "at": 7, "error": "Source error", "controls": true }],
+      "until": 40
+    }
+  },
+  {
     "name": "an error during a stall calls off the recovery",
     "given": { "playing": true },
     "when": [

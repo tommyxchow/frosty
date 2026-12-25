@@ -535,6 +535,19 @@
     }
   },
   {
+    "name": "a stall is handled even when Twitch was never able to say whether the channel is live",
+    "given": { "channel": "unreachable" },
+    "when": [{ "at": 3, "player": "play" }, { "at": 5, "player": "buffering" }],
+    "then": {
+      "asks": [
+        { "at": 0, "ask": "permission", "as": "guest" },
+        { "at": 0, "ask": "load" },
+        { "at": 15, "ask": "jump to live" },
+        { "at": 15, "ask": "play" }
+      ]
+    }
+  },
+  {
     "name": "a message about a stall goes away when the video starts again by itself",
     "given": { "playing": true },
     "when": [
@@ -554,6 +567,36 @@
         { "at": 25, "paused": false, "error": null, "controls": true },
         { "at": 30, "controls": false }
       ]
+    }
+  },
+  {
+    "name": "giving up on a stall without a connection blames the connection, until the video starts again by itself",
+    "given": { "playing": true },
+    "when": [
+      { "at": 2, "player": "error", "statusCode": 404 },
+      { "at": 3, "player": "error", "statusCode": 404 },
+      { "at": 4, "player": "error", "statusCode": 404 },
+      { "at": 5, "player": "buffering" },
+      { "at": 14, "channel": "unreachable" },
+      { "at": 40, "channel": "live" },
+      { "at": 41, "player": "play" }
+    ],
+    "then": {
+      "asks": [
+        { "at": 2, "ask": "permission", "as": "guest" },
+        { "at": 2, "ask": "load" },
+        { "at": 3, "ask": "permission", "as": "guest" },
+        { "at": 3, "ask": "load" },
+        { "at": 4, "ask": "permission", "as": "guest" },
+        { "at": 4, "ask": "load" },
+        { "at": 13, "ask": "jump to live" },
+        { "at": 13, "ask": "play" }
+      ],
+      "shows": [
+        { "at": 23, "error": "Can't reach Twitch. Check your connection.", "controls": true },
+        { "at": 41, "error": null }
+      ],
+      "until": 120
     }
   }
 ]

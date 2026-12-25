@@ -91,6 +91,15 @@ abstract class NativeVideoStoreBase
   /// paused (e.g. the playback session expired mid-pause). Consumed by
   /// [handlePausePlay] to refresh instead of playing a dead session.
   var _pendingRefreshOnResume = false;
+
+  /// Set when the stream the player holds is over (the channel went offline)
+  /// or never came because Twitch couldn't be reached. The next check that
+  /// finds the channel live loads it, whatever that check was for.
+  var _reloadWhenLive = false;
+
+  /// Whether Twitch couldn't be reached the last time it was asked about the
+  /// channel.
+  var _lastCheckFailed = false;
   var _initGeneration = 0;
   static final _bareResolutionRe = RegExp(r'^(\d+)p$');
 
@@ -138,6 +147,9 @@ abstract class NativeVideoStoreBase
 
   @readonly
   Channel? _offlineChannelInfo;
+
+  /// Whether Twitch said so. A check that fails leaves this as it was.
+  bool get _isOffline => _offlineChannelInfo != null;
 
   @readonly
   var _availableStreamQualities = <String>[];
@@ -474,13 +486,12 @@ abstract class NativeVideoStoreBase
     runInAction(() {
       _loading = false;
       _paused = true;
-      // Only show the error if the stream is actually live — an offline
-      // channel is expected to fail here and the overlay handles it.
-      if (_streamInfo != null) {
-        _showErrorOverlay(
-          'Native player failed to load. Try $_legacyWebViewInSettings.',
-        );
-      }
+      // An offline channel is expected to fail here and the overlay handles
+      // it.
+      if (_isOffline) return;
+      _showErrorOrNoConnection(
+        'Native player failed to load. Try $_legacyWebViewInSettings.',
+      );
     });
   }
 
@@ -533,6 +544,7 @@ abstract class NativeVideoStoreBase
     _stallRecoveryAttempt = 0;
     if (_error != null) {
       _error = null;
+      _reloadWhenLive = false;
       _scheduleOverlayHide();
     }
     _lastPlayingStart = _now();
@@ -633,10 +645,21 @@ abstract class NativeVideoStoreBase
               if (statusCode != null) 'statusCode=$statusCode',
             ],
           );
-          _showErrorOverlay(errorMessage);
         }
+        if (!_isOffline) _showErrorOrNoConnection(errorMessage);
       });
     });
+  }
+
+  /// Shows [message], unless the last check couldn't reach Twitch either. Then
+  /// the connection is to blame, and the stream loads once it is back.
+  void _showErrorOrNoConnection(String message) {
+    _reloadWhenLive = _lastCheckFailed;
+    _showErrorOverlay(
+      _lastCheckFailed
+          ? "Can't reach Twitch. Check your connection."
+          : message,
+    );
   }
 
   /// Surfaces [message] on the video overlay and pins it (cancels auto-hide).
@@ -736,7 +759,7 @@ abstract class NativeVideoStoreBase
     // offline — the overlay handles that state.
     final generation = _initGeneration;
     await updateStreamInfo(forceUpdate: true);
-    if (_disposed || generation != _initGeneration || _streamInfo == null) {
+    if (_disposed || generation != _initGeneration || _isOffline) {
       return;
     }
 
@@ -776,7 +799,7 @@ abstract class NativeVideoStoreBase
         VideoTimingConstants.shortPlayLoopThreshold;
     runInAction(() {
       _loading = false;
-      _showErrorOverlay(
+      _showErrorOrNoConnection(
         bouncing
             ? 'Twitch is having trouble with this channel right now. Try again in a moment, or switch to $_legacyWebViewInSettings.'
             : 'Stream stalled. Try refreshing or switch to $_legacyWebViewInSettings.',
@@ -839,27 +862,13 @@ abstract class NativeVideoStoreBase
     _streamInfoTimer?.cancel();
     _streamInfoTimer = Timer.periodic(
       VideoTimingConstants.nativeStreamInfoInterval,
-      (_) => _pollStreamInfoAndRecoverIfNeeded(),
+      (_) => updateStreamInfo(forceUpdate: true),
     );
   }
 
   void _stopStreamInfoTimer() {
     _streamInfoTimer?.cancel();
     _streamInfoTimer = null;
-  }
-
-  Future<void> _pollStreamInfoAndRecoverIfNeeded() async {
-    if (_disposed) return;
-    final wasOffline = _streamInfo == null;
-    await updateStreamInfo(forceUpdate: true);
-    if (_disposed) return;
-
-    if (wasOffline && _streamInfo != null && settingsStore.showVideo && !_userPaused) {
-      debugPrint(
-        'NativeVideoStore: stream detected back online, auto-refreshing',
-      );
-      _handleRefresh(userInitiated: false);
-    }
   }
 
   void _startLatencyPolling() {
@@ -993,6 +1002,13 @@ abstract class NativeVideoStoreBase
 
   @override
   void handlePausePlay() {
+    if (_isOffline && settingsStore.showVideo) {
+      // What the player holds is over. If the channel is back, this check
+      // loads it.
+      _userPaused = false;
+      updateStreamInfo(forceUpdate: true);
+      return;
+    }
     if (_needsReloadToPlay) {
       _reloadToPlay();
       return;
@@ -1204,12 +1220,16 @@ abstract class NativeVideoStoreBase
     final result = await _streamInfoPoller.fetch(forceUpdate: forceUpdate);
     if (_disposed || result == null) return;
     runInAction(() {
+      _lastCheckFailed = result.stream == null && result.offlineChannel == null;
+      if (_lastCheckFailed) return;
       if (result.stream != null) {
         _streamInfo = result.stream;
         _offlineChannelInfo = null;
-        return;
-      }
-      if (result.offlineChannel == null) {
+        if (_reloadWhenLive && settingsStore.showVideo) {
+          debugPrint('NativeVideoStore: channel is live again, loading it');
+          _reloadWhenLive = false;
+          _handleRefresh(userInitiated: false);
+        }
         return;
       }
       _overlayTimer?.cancel();
@@ -1217,6 +1237,11 @@ abstract class NativeVideoStoreBase
       _stallRecoveryTimer?.cancel();
       _healthyPlaybackTimer?.cancel();
       _loading = false;
+      // The video leaves the screen here, and its player says no more.
+      _paused = true;
+      _isStalled = false;
+      _error = null;
+      _reloadWhenLive = true;
       _latency = null;
       _streamInfo = null;
       _offlineChannelInfo = result.offlineChannel;
@@ -1232,7 +1257,7 @@ abstract class NativeVideoStoreBase
     if (_isInPipMode) return;
     _highLatencyCount = 0;
     updateStreamInfo(forceUpdate: true);
-    if (_userPaused) return;
+    if (_userPaused || _isOffline) return;
     if (_needsReloadToPlay) {
       _reloadToPlay();
     } else if (!_initializing) {
@@ -1312,6 +1337,7 @@ abstract class NativeVideoStoreBase
     _hasPlayedOnce = false;
     _userPaused = false;
     _pendingRefreshOnResume = false;
+    _reloadWhenLive = false;
     _paused = true;
     _isStalled = false;
     _isAdBreakActive = false;

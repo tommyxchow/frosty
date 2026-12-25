@@ -77,7 +77,7 @@ Times are to the nearest tenth of a second. When something falls on the same ten
 | `controlsAllowed` | they may show at all. Holding the video changes this |
 | `error` | the message over the video |
 | `title` | the stream's title |
-| `offline` | Twitch said that the channel is offline. With no answer from Twitch this stays false, though the viewer sees the same picture as for an offline channel |
+| `offline` | Twitch said that the channel is offline. With no answer from Twitch this stays false |
 | `player` | the video is on screen |
 | `quality`, `qualities` | the one picked, and all to pick from |
 | `subscribersOnly` | the qualities marked as for subscribers |
