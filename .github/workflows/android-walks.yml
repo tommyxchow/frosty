@@ -58,6 +58,9 @@ jobs:
       - run: >-
           flutter build apk --debug --target-platform android-x64
           --dart-define=TEST_SERVER=10.0.2.2:4000 --dart-define=CLIENT_ID=pretend
+        env:
+          # Without a signing key even a debug build stops, unless this is set.
+          ALLOW_DEBUG_SIGNED_RELEASE: '1'
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: test-app
