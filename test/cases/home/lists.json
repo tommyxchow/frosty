@@ -1160,7 +1160,7 @@
     }
   },
   {
-    "name": "a next page that arrives after a quick refresh goes under it",
+    "name": "a next page that arrives after a quick refresh is thrown away",
     "given": {
       "list": "top",
       "server": [
@@ -1216,8 +1216,135 @@
     "then": {
       "shown": [
         "Cedar",
-        "Rowan",
-        "Aspen"
+        "Rowan"
+      ],
+      "message": null,
+      "loading": false,
+      "more": true,
+      "asked": [
+        "/streams",
+        "/streams?after=page-2",
+        "/streams"
+      ]
+    },
+    "note": "It belongs to the list from before. The new list asks for its own next page."
+  },
+  {
+    "name": "a next page of categories that arrives after a quick refresh is thrown away",
+    "given": {
+      "list": "categories",
+      "server": [
+        {
+          "asked": "/games/top",
+          "gives": {
+            "categories": [
+              "Gardening"
+            ],
+            "next": "page-2"
+          }
+        },
+        {
+          "asked": "/games/top?after=page-2",
+          "gives": {
+            "categories": [
+              "Baking"
+            ],
+            "next": "page-3"
+          },
+          "takes": 3
+        }
+      ]
+    },
+    "when": [
+      {
+        "do": "load more"
+      },
+      {
+        "after": 1,
+        "server": [
+          {
+            "asked": "/games/top",
+            "gives": {
+              "categories": [
+                "Knitting"
+              ],
+              "next": "page-2"
+            },
+            "takes": 1
+          }
+        ]
+      },
+      {
+        "do": "refresh"
+      },
+      {
+        "after": 3
+      }
+    ],
+    "then": {
+      "shown": [
+        "Knitting"
+      ],
+      "message": null,
+      "loading": false,
+      "more": true,
+      "asked": [
+        "/games/top",
+        "/games/top?after=page-2",
+        "/games/top"
+      ]
+    }
+  },
+  {
+    "name": "a next page that fails after a quick refresh is not an error",
+    "given": {
+      "list": "top",
+      "server": [
+        {
+          "asked": "/streams",
+          "gives": {
+            "streams": [
+              "Rowan"
+            ],
+            "next": "page-2"
+          }
+        },
+        {
+          "asked": "/streams?after=page-2",
+          "status": 500,
+          "takes": 3
+        }
+      ]
+    },
+    "when": [
+      {
+        "do": "load more"
+      },
+      {
+        "after": 1,
+        "server": [
+          {
+            "asked": "/streams",
+            "gives": {
+              "streams": [
+                "Cedar"
+              ],
+              "next": "page-2"
+            },
+            "takes": 1
+          }
+        ]
+      },
+      {
+        "do": "refresh"
+      },
+      {
+        "after": 3
+      }
+    ],
+    "then": {
+      "shown": [
+        "Cedar"
       ],
       "message": null,
       "loading": false,
@@ -1364,7 +1491,7 @@
     }
   },
   {
-    "name": "a stream that slid to the next page meanwhile is shown twice",
+    "name": "a stream that slid to the next page meanwhile is shown once",
     "given": {
       "list": "top",
       "server": [
@@ -1398,7 +1525,6 @@
       "shown": [
         "Rowan",
         "Maple",
-        "Maple",
         "Aspen"
       ],
       "message": null,
@@ -1409,11 +1535,10 @@
         "/streams?after=page-2"
       ]
     },
-    "note": "Twitch sorts by viewers at the moment of asking, so a stream that loses viewers moves down.",
-    "bug": "Each stream should be shown once."
+    "note": "Twitch sorts by viewers at the moment of asking, so a stream that loses viewers moves down."
   },
   {
-    "name": "a category that slid to the next page meanwhile is shown twice",
+    "name": "a category that slid to the next page meanwhile is shown once",
     "given": {
       "list": "categories",
       "server": [
@@ -1447,7 +1572,6 @@
       "shown": [
         "Gardening",
         "Baking",
-        "Baking",
         "Knitting"
       ],
       "message": null,
@@ -1457,8 +1581,7 @@
         "/games/top",
         "/games/top?after=page-2"
       ]
-    },
-    "bug": "Each category should be shown once."
+    }
   },
   {
     "name": "a category that fails to load stops its streams at the first page",

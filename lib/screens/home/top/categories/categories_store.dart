@@ -1,9 +1,6 @@
-import 'dart:io';
-
-import 'package:flutter/foundation.dart';
-import 'package:frosty/apis/base_api_client.dart';
 import 'package:frosty/apis/twitch_api.dart';
 import 'package:frosty/models/category.dart';
+import 'package:frosty/screens/home/load_error.dart';
 import 'package:frosty/screens/settings/stores/auth_store.dart';
 import 'package:mobx/mobx.dart';
 
@@ -23,6 +20,10 @@ abstract class CategoriesStoreBase with Store {
 
   /// The clock, which a test can set.
   final DateTime Function() now;
+
+  /// Counts the requests. Only the answer to the last one counts, since an older
+  /// one is about a list that is gone.
+  var _request = 0;
 
   /// The last time the categories were refreshed/updated.
   DateTime lastTimeRefreshed;
@@ -60,29 +61,28 @@ abstract class CategoriesStoreBase with Store {
   @action
   Future<void> getCategories({bool fromStart = false}) async {
     final cursor = fromStart ? null : _categoriesCursor;
+    final request = ++_request;
     _isLoading = true;
 
     try {
       final result = await twitchApi.getTopCategories(cursor: cursor);
 
-      if (cursor == null) {
-        _categories = result.data.asObservable();
-      } else {
-        _categories.addAll(result.data);
-      }
+      if (request != _request) return;
+
+      // A category that lost viewers meanwhile can be on the next page again.
+      final loaded = cursor == null ? <CategoryTwitch>[] : _categories;
+      final ids = {for (final category in loaded) category.id};
+      _categories = [
+        ...loaded,
+        ...result.data.where((category) => ids.add(category.id)),
+      ].asObservable();
       _categoriesCursor = result.pagination?['cursor'];
 
       _error = null;
       _nextPageFailed = false;
-    } on SocketException {
-      _error = 'Unable to connect to Twitch';
-      debugPrint('Categories SocketException: No internet connection');
-    } on ApiException catch (e) {
-      _error = e.message;
-      debugPrint('Categories ApiException: $e');
     } catch (e) {
-      _error = 'Something went wrong loading categories';
-      debugPrint('Categories error: $e');
+      if (request != _request) return;
+      _error = describeLoadError(e, 'categories');
     }
 
     if (_error != null && cursor != null) _nextPageFailed = true;

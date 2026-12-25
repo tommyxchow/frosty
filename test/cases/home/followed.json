@@ -402,6 +402,66 @@
     }
   },
   {
+    "name": "an offline channel that slid to the next page meanwhile is shown once",
+    "given": {
+      "pinned": [],
+      "blocked": [],
+      "server": [
+        {
+          "asked": "/streams/followed?user_id=9001",
+          "gives": {
+            "streams": [
+              "Rowan"
+            ]
+          }
+        },
+        {
+          "asked": "/channels/followed?user_id=9001&first=20",
+          "gives": {
+            "followed": [
+              "Hazel"
+            ],
+            "next": "page-2"
+          }
+        },
+        {
+          "asked": "/channels/followed?user_id=9001&first=20&after=page-2",
+          "gives": {
+            "followed": [
+              "Hazel",
+              "Birch"
+            ]
+          }
+        }
+      ]
+    },
+    "when": [
+      {
+        "do": "open the offline channels"
+      },
+      {
+        "do": "load more offline channels"
+      }
+    ],
+    "then": {
+      "live": [
+        "Rowan"
+      ],
+      "pinned": [],
+      "offline": [
+        "Hazel",
+        "Birch"
+      ],
+      "message": null,
+      "loading": false,
+      "asked": [
+        "/streams/followed?user_id=9001",
+        "/channels/followed?user_id=9001&first=20",
+        "/channels/followed?user_id=9001&first=20&after=page-2"
+      ]
+    }
+  },
+  {
     "name": "closing the offline section forgets it, and opening it asks again from the start",
     "given": {
       "pinned": [],

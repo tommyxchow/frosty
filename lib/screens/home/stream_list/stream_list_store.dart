@@ -1,11 +1,9 @@
-import 'dart:io';
-
 import 'package:flutter/widgets.dart';
-import 'package:frosty/apis/base_api_client.dart';
 import 'package:frosty/apis/twitch_api.dart';
 import 'package:frosty/models/category.dart';
 import 'package:frosty/models/followed_channel.dart';
 import 'package:frosty/models/stream.dart';
+import 'package:frosty/screens/home/load_error.dart';
 import 'package:frosty/screens/settings/stores/auth_store.dart';
 import 'package:frosty/screens/settings/stores/settings_store.dart';
 import 'package:mobx/mobx.dart';
@@ -41,6 +39,11 @@ abstract class ListStoreBase with Store {
 
   /// The clock, which a test can set.
   final DateTime Function() now;
+
+  /// Counts the requests of each part of the page. Only the answer to the last
+  /// one counts, since an older one is about a list that is gone.
+  var _streamsRequest = 0;
+  var _offlineChannelsRequest = 0;
 
   /// The last time the streams were refreshed/updated.
   DateTime lastTimeRefreshed;
@@ -225,6 +228,7 @@ abstract class ListStoreBase with Store {
   @action
   Future<void> getStreams({bool fromStart = false}) async {
     final cursor = fromStart ? null : _streamsCursor;
+    final request = ++_streamsRequest;
     _isAllStreamsLoading = true;
 
     try {
@@ -247,24 +251,22 @@ abstract class ListStoreBase with Store {
           break;
       }
 
-      if (cursor == null) {
-        _allStreams = newStreams.data.asObservable();
-      } else {
-        _allStreams.addAll(newStreams.data);
-      }
+      if (request != _streamsRequest) return;
+
+      // A stream that lost viewers meanwhile can be on the next page again.
+      final loaded = cursor == null ? <StreamTwitch>[] : _allStreams;
+      final ids = {for (final stream in loaded) stream.userId};
+      _allStreams = [
+        ...loaded,
+        ...newStreams.data.where((stream) => ids.add(stream.userId)),
+      ].asObservable();
       _streamsCursor = newStreams.pagination['cursor'];
 
       _streamsError = null;
       _nextPageFailed = false;
-    } on SocketException {
-      _streamsError = 'Unable to connect to Twitch';
-      debugPrint('Streams SocketException: No internet connection');
-    } on ApiException catch (e) {
-      _streamsError = e.message;
-      debugPrint('Streams ApiException: $e');
     } catch (e) {
-      _streamsError = 'Something went wrong loading streams';
-      debugPrint('Streams error: $e');
+      if (request != _streamsRequest) return;
+      _streamsError = describeLoadError(e, 'streams');
     }
 
     if (_streamsError != null && cursor != null) _nextPageFailed = true;
@@ -287,15 +289,8 @@ abstract class ListStoreBase with Store {
       )).data.asObservable();
 
       _pinnedStreamsError = null;
-    } on SocketException {
-      _pinnedStreamsError = 'Unable to connect to Twitch';
-      debugPrint('Pinned streams SocketException: No internet connection');
-    } on ApiException catch (e) {
-      _pinnedStreamsError = e.message;
-      debugPrint('Pinned streams ApiException: $e');
     } catch (e) {
-      _pinnedStreamsError = 'Something went wrong loading pinned streams';
-      debugPrint('Pinned streams error: $e');
+      _pinnedStreamsError = describeLoadError(e, 'pinned streams');
     }
 
     _isPinnedStreamsLoading = false;
@@ -304,6 +299,7 @@ abstract class ListStoreBase with Store {
   @action
   Future<void> getOfflineChannels({bool fromStart = false}) async {
     final cursor = fromStart ? null : _offlineChannelsCursor;
+    final request = ++_offlineChannelsRequest;
     _isOfflineChannelsLoading = true;
 
     try {
@@ -312,23 +308,22 @@ abstract class ListStoreBase with Store {
         cursor: cursor,
       );
 
-      if (cursor == null) {
-        _allOfflineChannels = followedChannels.data.asObservable();
-      } else {
-        _allOfflineChannels.addAll(followedChannels.data);
-      }
+      if (request != _offlineChannelsRequest) return;
+
+      final loaded = cursor == null ? <FollowedChannel>[] : _allOfflineChannels;
+      final ids = {for (final channel in loaded) channel.broadcasterId};
+      _allOfflineChannels = [
+        ...loaded,
+        ...followedChannels.data.where(
+          (channel) => ids.add(channel.broadcasterId),
+        ),
+      ].asObservable();
       _offlineChannelsCursor = followedChannels.pagination['cursor'];
 
       _offlineChannelsError = null;
-    } on SocketException {
-      _offlineChannelsError = 'Unable to connect to Twitch';
-      debugPrint('Offline channels SocketException: No internet connection');
-    } on ApiException catch (e) {
-      _offlineChannelsError = e.message;
-      debugPrint('Offline channels ApiException: $e');
     } catch (e) {
-      _offlineChannelsError = 'Something went wrong loading offline channels';
-      debugPrint('Offline channels error: $e');
+      if (request != _offlineChannelsRequest) return;
+      _offlineChannelsError = describeLoadError(e, 'offline channels');
     }
 
     _isOfflineChannelsLoading = false;
