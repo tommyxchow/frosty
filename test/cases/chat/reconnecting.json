@@ -1,0 +1,962 @@
+[
+  {
+    "name": "a lost line is tried again at once",
+    "given": {
+      "signedInAs": "willow"
+    },
+    "when": [
+      {
+        "after": 3,
+        "connection": "drops"
+      }
+    ],
+    "then": {
+      "timeline": [
+        [
+          3,
+          "Reconnecting... (attempt 1 of 5)"
+        ]
+      ],
+      "tries": 2,
+      "connected": false
+    }
+  },
+  {
+    "name": "a line the server closes is tried again at once",
+    "given": {
+      "signedInAs": "willow"
+    },
+    "when": [
+      {
+        "after": 3,
+        "connection": "closes"
+      }
+    ],
+    "then": {
+      "timeline": [
+        [
+          3,
+          "Reconnecting... (attempt 1 of 5)"
+        ]
+      ],
+      "tries": 2,
+      "connected": false
+    }
+  },
+  {
+    "name": "coming back says how many tries and how long it took",
+    "given": {
+      "signedInAs": "willow"
+    },
+    "when": [
+      {
+        "after": 3,
+        "connection": "drops"
+      },
+      {
+        "after": 0.5,
+        "server": ":tmi.twitch.tv 001 willow :Welcome, GLHF!"
+      }
+    ],
+    "then": {
+      "timeline": [
+        [
+          3,
+          "Reconnecting... (attempt 1 of 5)"
+        ],
+        [
+          3.5,
+          "Reconnected (1 attempt, 0s)"
+        ]
+      ],
+      "tries": 2,
+      "connected": true
+    }
+  },
+  {
+    "name": "five failed tries wait 0, 1, 2, 4 and 8 seconds, then one follows every 30 seconds",
+    "given": {
+      "signedInAs": "willow"
+    },
+    "when": [
+      {
+        "connection": "is refused"
+      },
+      {
+        "connection": "drops"
+      },
+      {
+        "after": 60
+      }
+    ],
+    "then": {
+      "timeline": [
+        [
+          0,
+          "Reconnecting... (attempt 1 of 5)"
+        ],
+        [
+          0,
+          "Reconnecting in 1s... (attempt 2 of 5)"
+        ],
+        [
+          1,
+          "Reconnecting... (attempt 2 of 5)"
+        ],
+        [
+          1,
+          "Reconnecting in 2s... (attempt 3 of 5)"
+        ],
+        [
+          2,
+          "Reconnecting in 1s... (attempt 3 of 5)"
+        ],
+        [
+          3,
+          "Reconnecting... (attempt 3 of 5)"
+        ],
+        [
+          3,
+          "Reconnecting in 4s... (attempt 4 of 5)"
+        ],
+        [
+          4,
+          "Reconnecting in 3s... (attempt 4 of 5)"
+        ],
+        [
+          5,
+          "Reconnecting in 2s... (attempt 4 of 5)"
+        ],
+        [
+          6,
+          "Reconnecting in 1s... (attempt 4 of 5)"
+        ],
+        [
+          7,
+          "Reconnecting... (attempt 4 of 5)"
+        ],
+        [
+          7,
+          "Reconnecting in 8s... (attempt 5 of 5)"
+        ],
+        [
+          8,
+          "Reconnecting in 7s... (attempt 5 of 5)"
+        ],
+        [
+          9,
+          "Reconnecting in 6s... (attempt 5 of 5)"
+        ],
+        [
+          10,
+          "Reconnecting in 5s... (attempt 5 of 5)"
+        ],
+        [
+          11,
+          "Reconnecting in 4s... (attempt 5 of 5)"
+        ],
+        [
+          12,
+          "Reconnecting in 3s... (attempt 5 of 5)"
+        ],
+        [
+          13,
+          "Reconnecting in 2s... (attempt 5 of 5)"
+        ],
+        [
+          14,
+          "Reconnecting in 1s... (attempt 5 of 5)"
+        ],
+        [
+          15,
+          "Reconnecting... (attempt 5 of 5)"
+        ],
+        [
+          15,
+          "Chat disconnected. Please check your connection."
+        ]
+      ],
+      "tries": 7,
+      "connected": false
+    },
+    "note": "The first try is instant to get past a short hiccup. Seven tries are the first join, five quick ones and one slow one."
+  },
+  {
+    "name": "a server that comes back during the third wait is joined at the end of it",
+    "given": {
+      "signedInAs": "willow"
+    },
+    "when": [
+      {
+        "connection": "is refused"
+      },
+      {
+        "connection": "drops"
+      },
+      {
+        "after": 2
+      },
+      {
+        "connection": "is accepted"
+      },
+      {
+        "after": 1
+      },
+      {
+        "server": ":tmi.twitch.tv 001 willow :Welcome, GLHF!"
+      }
+    ],
+    "then": {
+      "timeline": [
+        [
+          0,
+          "Reconnecting... (attempt 1 of 5)"
+        ],
+        [
+          0,
+          "Reconnecting in 1s... (attempt 2 of 5)"
+        ],
+        [
+          1,
+          "Reconnecting... (attempt 2 of 5)"
+        ],
+        [
+          1,
+          "Reconnecting in 2s... (attempt 3 of 5)"
+        ],
+        [
+          2,
+          "Reconnecting in 1s... (attempt 3 of 5)"
+        ],
+        [
+          3,
+          "Reconnecting... (attempt 3 of 5)"
+        ],
+        [
+          3,
+          "Reconnected (3 attempts, 3s)"
+        ]
+      ],
+      "tries": 4,
+      "connected": true
+    }
+  },
+  {
+    "name": "a second loss after coming back starts counting from one",
+    "given": {
+      "signedInAs": "willow"
+    },
+    "when": [
+      {
+        "connection": "is refused"
+      },
+      {
+        "connection": "drops"
+      },
+      {
+        "connection": "is accepted"
+      },
+      {
+        "after": 1
+      },
+      {
+        "server": ":tmi.twitch.tv 001 willow :Welcome, GLHF!"
+      },
+      {
+        "after": 1,
+        "connection": "drops"
+      },
+      {
+        "connection": "closes"
+      }
+    ],
+    "then": {
+      "timeline": [
+        [
+          0,
+          "Reconnecting... (attempt 1 of 5)"
+        ],
+        [
+          0,
+          "Reconnecting in 1s... (attempt 2 of 5)"
+        ],
+        [
+          1,
+          "Reconnecting... (attempt 2 of 5)"
+        ],
+        [
+          1,
+          "Reconnected (2 attempts, 1s)"
+        ],
+        [
+          2,
+          "Reconnecting... (attempt 1 of 5)"
+        ],
+        [
+          2,
+          "Reconnecting in 1s... (attempt 2 of 5)"
+        ]
+      ],
+      "tries": 4,
+      "connected": false
+    }
+  },
+  {
+    "name": "a line that closes before the welcome counts as a failed try",
+    "given": {
+      "signedInAs": "willow"
+    },
+    "when": [
+      {
+        "connection": "drops"
+      },
+      {
+        "connection": "closes"
+      },
+      {
+        "after": 0.9
+      }
+    ],
+    "then": {
+      "timeline": [
+        [
+          0,
+          "Reconnecting... (attempt 1 of 5)"
+        ],
+        [
+          0,
+          "Reconnecting in 1s... (attempt 2 of 5)"
+        ]
+      ],
+      "tries": 2,
+      "connected": false
+    }
+  },
+  {
+    "name": "tapping Reconnect after the quick tries joins at once",
+    "given": {
+      "signedInAs": "willow"
+    },
+    "when": [
+      {
+        "connection": "is refused"
+      },
+      {
+        "connection": "drops"
+      },
+      {
+        "after": 20
+      },
+      {
+        "connection": "is accepted"
+      },
+      {
+        "userTaps": "Reconnect"
+      },
+      {
+        "server": ":tmi.twitch.tv 001 willow :Welcome, GLHF!"
+      }
+    ],
+    "then": {
+      "timeline": [
+        [
+          0,
+          "Reconnecting... (attempt 1 of 5)"
+        ],
+        [
+          0,
+          "Reconnecting in 1s... (attempt 2 of 5)"
+        ],
+        [
+          1,
+          "Reconnecting... (attempt 2 of 5)"
+        ],
+        [
+          1,
+          "Reconnecting in 2s... (attempt 3 of 5)"
+        ],
+        [
+          2,
+          "Reconnecting in 1s... (attempt 3 of 5)"
+        ],
+        [
+          3,
+          "Reconnecting... (attempt 3 of 5)"
+        ],
+        [
+          3,
+          "Reconnecting in 4s... (attempt 4 of 5)"
+        ],
+        [
+          4,
+          "Reconnecting in 3s... (attempt 4 of 5)"
+        ],
+        [
+          5,
+          "Reconnecting in 2s... (attempt 4 of 5)"
+        ],
+        [
+          6,
+          "Reconnecting in 1s... (attempt 4 of 5)"
+        ],
+        [
+          7,
+          "Reconnecting... (attempt 4 of 5)"
+        ],
+        [
+          7,
+          "Reconnecting in 8s... (attempt 5 of 5)"
+        ],
+        [
+          8,
+          "Reconnecting in 7s... (attempt 5 of 5)"
+        ],
+        [
+          9,
+          "Reconnecting in 6s... (attempt 5 of 5)"
+        ],
+        [
+          10,
+          "Reconnecting in 5s... (attempt 5 of 5)"
+        ],
+        [
+          11,
+          "Reconnecting in 4s... (attempt 5 of 5)"
+        ],
+        [
+          12,
+          "Reconnecting in 3s... (attempt 5 of 5)"
+        ],
+        [
+          13,
+          "Reconnecting in 2s... (attempt 5 of 5)"
+        ],
+        [
+          14,
+          "Reconnecting in 1s... (attempt 5 of 5)"
+        ],
+        [
+          15,
+          "Reconnecting... (attempt 5 of 5)"
+        ],
+        [
+          15,
+          "Chat disconnected. Please check your connection."
+        ],
+        [
+          20,
+          "Reconnecting... (attempt 1 of 5)"
+        ],
+        [
+          20,
+          "Reconnected (1 attempt, 0s)"
+        ]
+      ],
+      "tries": 7,
+      "connected": true
+    }
+  },
+  {
+    "name": "tapping Reconnect while the server is still away starts five new tries",
+    "given": {
+      "signedInAs": "willow"
+    },
+    "when": [
+      {
+        "connection": "is refused"
+      },
+      {
+        "connection": "drops"
+      },
+      {
+        "after": 20
+      },
+      {
+        "userTaps": "Reconnect"
+      },
+      {
+        "after": 20
+      }
+    ],
+    "then": {
+      "timeline": [
+        [
+          0,
+          "Reconnecting... (attempt 1 of 5)"
+        ],
+        [
+          0,
+          "Reconnecting in 1s... (attempt 2 of 5)"
+        ],
+        [
+          1,
+          "Reconnecting... (attempt 2 of 5)"
+        ],
+        [
+          1,
+          "Reconnecting in 2s... (attempt 3 of 5)"
+        ],
+        [
+          2,
+          "Reconnecting in 1s... (attempt 3 of 5)"
+        ],
+        [
+          3,
+          "Reconnecting... (attempt 3 of 5)"
+        ],
+        [
+          3,
+          "Reconnecting in 4s... (attempt 4 of 5)"
+        ],
+        [
+          4,
+          "Reconnecting in 3s... (attempt 4 of 5)"
+        ],
+        [
+          5,
+          "Reconnecting in 2s... (attempt 4 of 5)"
+        ],
+        [
+          6,
+          "Reconnecting in 1s... (attempt 4 of 5)"
+        ],
+        [
+          7,
+          "Reconnecting... (attempt 4 of 5)"
+        ],
+        [
+          7,
+          "Reconnecting in 8s... (attempt 5 of 5)"
+        ],
+        [
+          8,
+          "Reconnecting in 7s... (attempt 5 of 5)"
+        ],
+        [
+          9,
+          "Reconnecting in 6s... (attempt 5 of 5)"
+        ],
+        [
+          10,
+          "Reconnecting in 5s... (attempt 5 of 5)"
+        ],
+        [
+          11,
+          "Reconnecting in 4s... (attempt 5 of 5)"
+        ],
+        [
+          12,
+          "Reconnecting in 3s... (attempt 5 of 5)"
+        ],
+        [
+          13,
+          "Reconnecting in 2s... (attempt 5 of 5)"
+        ],
+        [
+          14,
+          "Reconnecting in 1s... (attempt 5 of 5)"
+        ],
+        [
+          15,
+          "Reconnecting... (attempt 5 of 5)"
+        ],
+        [
+          15,
+          "Chat disconnected. Please check your connection."
+        ],
+        [
+          20,
+          "Reconnecting... (attempt 1 of 5)"
+        ],
+        [
+          20,
+          "Reconnecting in 1s... (attempt 2 of 5)"
+        ],
+        [
+          21,
+          "Reconnecting... (attempt 2 of 5)"
+        ],
+        [
+          21,
+          "Reconnecting in 2s... (attempt 3 of 5)"
+        ],
+        [
+          22,
+          "Reconnecting in 1s... (attempt 3 of 5)"
+        ],
+        [
+          23,
+          "Reconnecting... (attempt 3 of 5)"
+        ],
+        [
+          23,
+          "Reconnecting in 4s... (attempt 4 of 5)"
+        ],
+        [
+          24,
+          "Reconnecting in 3s... (attempt 4 of 5)"
+        ],
+        [
+          25,
+          "Reconnecting in 2s... (attempt 4 of 5)"
+        ],
+        [
+          26,
+          "Reconnecting in 1s... (attempt 4 of 5)"
+        ],
+        [
+          27,
+          "Reconnecting... (attempt 4 of 5)"
+        ],
+        [
+          27,
+          "Reconnecting in 8s... (attempt 5 of 5)"
+        ],
+        [
+          28,
+          "Reconnecting in 7s... (attempt 5 of 5)"
+        ],
+        [
+          29,
+          "Reconnecting in 6s... (attempt 5 of 5)"
+        ],
+        [
+          30,
+          "Reconnecting in 5s... (attempt 5 of 5)"
+        ],
+        [
+          31,
+          "Reconnecting in 4s... (attempt 5 of 5)"
+        ],
+        [
+          32,
+          "Reconnecting in 3s... (attempt 5 of 5)"
+        ],
+        [
+          33,
+          "Reconnecting in 2s... (attempt 5 of 5)"
+        ],
+        [
+          34,
+          "Reconnecting in 1s... (attempt 5 of 5)"
+        ],
+        [
+          35,
+          "Reconnecting... (attempt 5 of 5)"
+        ],
+        [
+          35,
+          "Chat disconnected. Please check your connection."
+        ]
+      ],
+      "tries": 11,
+      "connected": false
+    }
+  },
+  {
+    "name": "a server about to restart is left and joined again at once",
+    "given": {
+      "signedInAs": "willow"
+    },
+    "when": [
+      {
+        "server": ":tmi.twitch.tv RECONNECT"
+      },
+      {
+        "server": ":tmi.twitch.tv 001 willow :Welcome, GLHF!"
+      }
+    ],
+    "then": {
+      "timeline": [
+        [
+          0,
+          "Reconnecting... (attempt 1 of 5)"
+        ],
+        [
+          0,
+          "Reconnected (1 attempt, 0s)"
+        ]
+      ],
+      "tries": 2,
+      "connected": true
+    }
+  },
+  {
+    "name": "a server that stops answering is given up after two minutes",
+    "given": {
+      "signedInAs": "willow"
+    },
+    "when": [
+      {
+        "connection": "goes silent"
+      },
+      {
+        "after": 120
+      },
+      {
+        "server": ":tmi.twitch.tv 001 willow :Welcome, GLHF!"
+      }
+    ],
+    "then": {
+      "timeline": [
+        [
+          120,
+          "Reconnecting... (attempt 1 of 5)"
+        ],
+        [
+          120,
+          "Reconnected (1 attempt, 0s)"
+        ]
+      ],
+      "tries": 2,
+      "connected": true
+    },
+    "note": "After a quiet minute the app checks the line, and waits another minute for the answer."
+  },
+  {
+    "name": "a server that stops answering is still trusted just before two minutes",
+    "given": {
+      "signedInAs": "willow"
+    },
+    "when": [
+      {
+        "connection": "goes silent"
+      },
+      {
+        "after": 119.9
+      }
+    ],
+    "then": {
+      "timeline": [],
+      "tries": 1,
+      "connected": true
+    }
+  },
+  {
+    "name": "a quiet chat stays connected",
+    "given": {
+      "signedInAs": "willow"
+    },
+    "when": [
+      {
+        "after": 3600
+      }
+    ],
+    "then": {
+      "timeline": [],
+      "tries": 1,
+      "connected": true
+    }
+  },
+  {
+    "name": "choosing Reconnect in the menu opens a new line without counting a try",
+    "given": {
+      "signedInAs": "willow"
+    },
+    "when": [
+      {
+        "userReconnects": true
+      },
+      {
+        "server": ":tmi.twitch.tv 001 willow :Welcome, GLHF!"
+      }
+    ],
+    "then": {
+      "timeline": [],
+      "tries": 2,
+      "connected": true
+    }
+  },
+  {
+    "name": "choosing Reconnect in the menu ends the wait",
+    "given": {
+      "signedInAs": "willow"
+    },
+    "when": [
+      {
+        "connection": "is refused"
+      },
+      {
+        "connection": "drops"
+      },
+      {
+        "connection": "is accepted"
+      },
+      {
+        "userReconnects": true
+      },
+      {
+        "server": ":tmi.twitch.tv 001 willow :Welcome, GLHF!"
+      },
+      {
+        "after": 1
+      }
+    ],
+    "then": {
+      "timeline": [
+        [
+          0,
+          "Reconnecting... (attempt 1 of 5)"
+        ],
+        [
+          0,
+          "Reconnecting in 1s... (attempt 2 of 5)"
+        ],
+        [
+          0,
+          "Reconnected (2 attempts, 0s)"
+        ]
+      ],
+      "tries": 3,
+      "connected": true
+    }
+  },
+  {
+    "name": "leaving during a wait stops the countdown and the tries",
+    "given": {
+      "signedInAs": "willow"
+    },
+    "when": [
+      {
+        "connection": "is refused"
+      },
+      {
+        "connection": "drops"
+      },
+      {
+        "after": 3.5
+      },
+      {
+        "userLeaves": true
+      },
+      {
+        "after": 60
+      }
+    ],
+    "then": {
+      "timeline": [
+        [
+          0,
+          "Reconnecting... (attempt 1 of 5)"
+        ],
+        [
+          0,
+          "Reconnecting in 1s... (attempt 2 of 5)"
+        ],
+        [
+          1,
+          "Reconnecting... (attempt 2 of 5)"
+        ],
+        [
+          1,
+          "Reconnecting in 2s... (attempt 3 of 5)"
+        ],
+        [
+          2,
+          "Reconnecting in 1s... (attempt 3 of 5)"
+        ],
+        [
+          3,
+          "Reconnecting... (attempt 3 of 5)"
+        ],
+        [
+          3,
+          "Reconnecting in 4s... (attempt 4 of 5)"
+        ]
+      ],
+      "tries": 4,
+      "connected": false
+    }
+  },
+  {
+    "name": "each return is timed from its own loss",
+    "given": {
+      "signedInAs": "willow"
+    },
+    "when": [
+      {
+        "connection": "drops"
+      },
+      {
+        "server": ":tmi.twitch.tv 001 willow :Welcome, GLHF!"
+      },
+      {
+        "after": 5,
+        "connection": "drops"
+      },
+      {
+        "after": 1,
+        "server": ":tmi.twitch.tv 001 willow :Welcome, GLHF!"
+      }
+    ],
+    "then": {
+      "timeline": [
+        [
+          0,
+          "Reconnecting... (attempt 1 of 5)"
+        ],
+        [
+          0,
+          "Reconnected (1 attempt, 0s)"
+        ],
+        [
+          5,
+          "Reconnecting... (attempt 1 of 5)"
+        ],
+        [
+          6,
+          "Reconnected (1 attempt, 1s)"
+        ]
+      ],
+      "tries": 3,
+      "connected": true
+    }
+  },
+  {
+    "name": "a server about to restart is left at once even with a chat delay",
+    "given": {
+      "signedInAs": "willow",
+      "settings": {
+        "chatDelay": 5.0
+      }
+    },
+    "when": [
+      {
+        "after": 6
+      },
+      {
+        "server": ":tmi.twitch.tv RECONNECT"
+      }
+    ],
+    "then": {
+      "timeline": [
+        [
+          0,
+          "Chat will sync in 5s..."
+        ],
+        [
+          1,
+          "Chat will sync in 4s..."
+        ],
+        [
+          2,
+          "Chat will sync in 3s..."
+        ],
+        [
+          3,
+          "Chat will sync in 2s..."
+        ],
+        [
+          4,
+          "Chat will sync in 1s..."
+        ],
+        [
+          6,
+          "Reconnecting... (attempt 1 of 5)"
+        ]
+      ],
+      "tries": 2,
+      "connected": false
+    }
+  }
+]

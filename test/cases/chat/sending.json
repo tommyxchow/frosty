@@ -1,0 +1,624 @@
+[
+  {
+    "name": "a message stays in the text field until the server confirms it",
+    "given": {
+      "signedInAs": "willow"
+    },
+    "when": [
+      {
+        "server": "@color=#1E90FF;display-name=Willow;mod=0 :tmi.twitch.tv USERSTATE #mapletree"
+      },
+      {
+        "userSends": "Hello"
+      },
+      {
+        "after": 0.2
+      }
+    ],
+    "then": {
+      "sent": [
+        "PRIVMSG #mapletree :Hello"
+      ],
+      "shown": [],
+      "sending": true,
+      "typed": "Hello",
+      "notification": null,
+      "vibrations": []
+    }
+  },
+  {
+    "name": "a confirmed message shows and empties the text field",
+    "given": {
+      "signedInAs": "willow"
+    },
+    "when": [
+      {
+        "server": "@color=#1E90FF;display-name=Willow;mod=0 :tmi.twitch.tv USERSTATE #mapletree"
+      },
+      {
+        "userSends": "Hello"
+      },
+      {
+        "server": "@color=#1E90FF;display-name=Willow;id=sent-1;mod=0 :tmi.twitch.tv USERSTATE #mapletree"
+      },
+      {
+        "after": 0.2
+      }
+    ],
+    "then": {
+      "sent": [
+        "PRIVMSG #mapletree :Hello"
+      ],
+      "shown": [
+        "Willow: Hello"
+      ],
+      "sending": false,
+      "typed": "",
+      "notification": null,
+      "vibrations": []
+    }
+  },
+  {
+    "name": "a message sent before the server said who you are shows once confirmed",
+    "given": {
+      "signedInAs": "willow"
+    },
+    "when": [
+      {
+        "userSends": "Hello"
+      },
+      {
+        "server": "@color=#1E90FF;display-name=Willow;id=sent-1;mod=0 :tmi.twitch.tv USERSTATE #mapletree"
+      },
+      {
+        "after": 0.2
+      }
+    ],
+    "then": {
+      "sent": [
+        "PRIVMSG #mapletree :Hello"
+      ],
+      "shown": [
+        "Willow: Hello"
+      ],
+      "sending": false,
+      "typed": "",
+      "notification": null,
+      "vibrations": []
+    }
+  },
+  {
+    "name": "an empty message is not sent",
+    "given": {
+      "signedInAs": "willow"
+    },
+    "when": [
+      {
+        "server": "@color=#1E90FF;display-name=Willow;mod=0 :tmi.twitch.tv USERSTATE #mapletree"
+      },
+      {
+        "userSends": ""
+      },
+      {
+        "after": 0.2
+      }
+    ],
+    "then": {
+      "sent": [],
+      "shown": [],
+      "sending": false,
+      "typed": "",
+      "notification": null,
+      "vibrations": []
+    }
+  },
+  {
+    "name": "a second message waits its turn",
+    "given": {
+      "signedInAs": "willow"
+    },
+    "when": [
+      {
+        "server": "@color=#1E90FF;display-name=Willow;mod=0 :tmi.twitch.tv USERSTATE #mapletree"
+      },
+      {
+        "userSends": "Hello"
+      },
+      {
+        "userSends": "Again"
+      }
+    ],
+    "then": {
+      "sent": [
+        "PRIVMSG #mapletree :Hello"
+      ],
+      "shown": [],
+      "sending": true,
+      "typed": "Again",
+      "notification": "Please wait, sending previous message...",
+      "vibrations": [
+        "mediumImpact"
+      ]
+    }
+  },
+  {
+    "name": "a message can follow once the first is confirmed",
+    "given": {
+      "signedInAs": "willow"
+    },
+    "when": [
+      {
+        "server": "@color=#1E90FF;display-name=Willow;mod=0 :tmi.twitch.tv USERSTATE #mapletree"
+      },
+      {
+        "userSends": "Hello"
+      },
+      {
+        "server": "@color=#1E90FF;display-name=Willow;id=sent-1;mod=0 :tmi.twitch.tv USERSTATE #mapletree"
+      },
+      {
+        "userSends": "Again"
+      },
+      {
+        "server": "@color=#1E90FF;display-name=Willow;id=sent-2;mod=0 :tmi.twitch.tv USERSTATE #mapletree"
+      },
+      {
+        "after": 0.2
+      }
+    ],
+    "then": {
+      "sent": [
+        "PRIVMSG #mapletree :Hello",
+        "PRIVMSG #mapletree :Again"
+      ],
+      "shown": [
+        "Willow: Hello",
+        "Willow: Again"
+      ],
+      "sending": false,
+      "typed": "",
+      "notification": null,
+      "vibrations": []
+    }
+  },
+  {
+    "name": "an unconfirmed message is still waiting just before 10 seconds",
+    "given": {
+      "signedInAs": "willow"
+    },
+    "when": [
+      {
+        "server": "@color=#1E90FF;display-name=Willow;mod=0 :tmi.twitch.tv USERSTATE #mapletree"
+      },
+      {
+        "userSends": "Hello"
+      },
+      {
+        "after": 9.99
+      }
+    ],
+    "then": {
+      "sent": [
+        "PRIVMSG #mapletree :Hello"
+      ],
+      "shown": [],
+      "sending": true,
+      "typed": "Hello",
+      "notification": null,
+      "vibrations": []
+    }
+  },
+  {
+    "name": "an unconfirmed message counts as sent after 10 seconds",
+    "given": {
+      "signedInAs": "willow"
+    },
+    "when": [
+      {
+        "server": "@color=#1E90FF;display-name=Willow;mod=0 :tmi.twitch.tv USERSTATE #mapletree"
+      },
+      {
+        "userSends": "Hello"
+      },
+      {
+        "after": 10.2
+      }
+    ],
+    "then": {
+      "sent": [
+        "PRIVMSG #mapletree :Hello"
+      ],
+      "shown": [
+        "Willow: Hello"
+      ],
+      "sending": false,
+      "typed": "",
+      "notification": null,
+      "vibrations": []
+    },
+    "note": "Twitch sometimes skips the confirmation for a message everyone saw. Calling that a failure made people post twice."
+  },
+  {
+    "name": "a late confirmation does not show the message twice",
+    "given": {
+      "signedInAs": "willow"
+    },
+    "when": [
+      {
+        "server": "@color=#1E90FF;display-name=Willow;mod=0 :tmi.twitch.tv USERSTATE #mapletree"
+      },
+      {
+        "userSends": "Hello"
+      },
+      {
+        "after": 10.2
+      },
+      {
+        "server": "@color=#1E90FF;display-name=Willow;id=sent-1;mod=0 :tmi.twitch.tv USERSTATE #mapletree"
+      },
+      {
+        "after": 0.2
+      }
+    ],
+    "then": {
+      "sent": [
+        "PRIVMSG #mapletree :Hello"
+      ],
+      "shown": [
+        "Willow: Hello"
+      ],
+      "sending": false,
+      "typed": "",
+      "notification": null,
+      "vibrations": []
+    }
+  },
+  {
+    "name": "an unconfirmed message waits longer by the chat delay",
+    "given": {
+      "settings": {
+        "chatDelay": 5.0,
+        "showVideo": false
+      },
+      "signedInAs": "willow"
+    },
+    "when": [
+      {
+        "server": "@color=#1E90FF;display-name=Willow;mod=0 :tmi.twitch.tv USERSTATE #mapletree"
+      },
+      {
+        "userSends": "Hello"
+      },
+      {
+        "after": 14.9
+      }
+    ],
+    "then": {
+      "sent": [
+        "PRIVMSG #mapletree :Hello"
+      ],
+      "shown": [],
+      "sending": true,
+      "typed": "Hello",
+      "notification": null,
+      "vibrations": []
+    }
+  },
+  {
+    "name": "an unconfirmed message counts as sent after 10 seconds and the chat delay",
+    "given": {
+      "settings": {
+        "chatDelay": 5.0,
+        "showVideo": false
+      },
+      "signedInAs": "willow"
+    },
+    "when": [
+      {
+        "server": "@color=#1E90FF;display-name=Willow;mod=0 :tmi.twitch.tv USERSTATE #mapletree"
+      },
+      {
+        "userSends": "Hello"
+      },
+      {
+        "after": 15.2
+      }
+    ],
+    "then": {
+      "sent": [
+        "PRIVMSG #mapletree :Hello"
+      ],
+      "shown": [
+        "Willow: Hello"
+      ],
+      "sending": false,
+      "typed": "",
+      "notification": null,
+      "vibrations": []
+    }
+  },
+  {
+    "name": "an action shows without the command",
+    "given": {
+      "signedInAs": "willow"
+    },
+    "when": [
+      {
+        "server": "@color=#1E90FF;display-name=Willow;mod=0 :tmi.twitch.tv USERSTATE #mapletree"
+      },
+      {
+        "userSends": "/me waves"
+      },
+      {
+        "server": "@color=#1E90FF;display-name=Willow;id=sent-1;mod=0 :tmi.twitch.tv USERSTATE #mapletree"
+      },
+      {
+        "after": 0.2
+      }
+    ],
+    "then": {
+      "sent": [
+        "PRIVMSG #mapletree :/me waves"
+      ],
+      "shown": [
+        "Willow waves"
+      ],
+      "sending": false,
+      "typed": "",
+      "notification": null,
+      "vibrations": []
+    }
+  },
+  {
+    "name": "a word that only begins like an action is a normal message",
+    "given": {
+      "signedInAs": "willow"
+    },
+    "when": [
+      {
+        "server": "@color=#1E90FF;display-name=Willow;mod=0 :tmi.twitch.tv USERSTATE #mapletree"
+      },
+      {
+        "userSends": "/mean it"
+      },
+      {
+        "server": "@color=#1E90FF;display-name=Willow;id=sent-1;mod=0 :tmi.twitch.tv USERSTATE #mapletree"
+      },
+      {
+        "after": 0.2
+      }
+    ],
+    "then": {
+      "sent": [
+        "PRIVMSG #mapletree :/mean it"
+      ],
+      "shown": [
+        "Willow: /mean it"
+      ],
+      "sending": false,
+      "typed": "",
+      "notification": null,
+      "vibrations": []
+    }
+  },
+  {
+    "name": "your own muted word still shows",
+    "given": {
+      "settings": {
+        "mutedWords": [
+          "spoiler"
+        ]
+      },
+      "signedInAs": "willow"
+    },
+    "when": [
+      {
+        "server": "@color=#1E90FF;display-name=Willow;mod=0 :tmi.twitch.tv USERSTATE #mapletree"
+      },
+      {
+        "userSends": "spoiler ahead"
+      },
+      {
+        "server": "@color=#1E90FF;display-name=Willow;id=sent-1;mod=0 :tmi.twitch.tv USERSTATE #mapletree"
+      },
+      {
+        "after": 0.2
+      }
+    ],
+    "then": {
+      "sent": [
+        "PRIVMSG #mapletree :spoiler ahead"
+      ],
+      "shown": [
+        "Willow: spoiler ahead"
+      ],
+      "sending": false,
+      "typed": "",
+      "notification": null,
+      "vibrations": []
+    }
+  },
+  {
+    "name": "a confirmation without a message changes nothing",
+    "given": {
+      "signedInAs": "willow"
+    },
+    "when": [
+      {
+        "server": "@color=#1E90FF;display-name=Willow;mod=0 :tmi.twitch.tv USERSTATE #mapletree"
+      },
+      {
+        "after": 0.2
+      }
+    ],
+    "then": {
+      "sent": [],
+      "shown": [],
+      "sending": false,
+      "typed": "",
+      "notification": null,
+      "vibrations": []
+    }
+  },
+  {
+    "name": "a pasted line break splits the message into a second chat command",
+    "given": {
+      "signedInAs": "willow"
+    },
+    "when": [
+      {
+        "server": "@color=#1E90FF;display-name=Willow;mod=0 :tmi.twitch.tv USERSTATE #mapletree"
+      },
+      {
+        "userSends": "Hello\r\nJOIN #hazel"
+      }
+    ],
+    "then": {
+      "sent": [
+        "PRIVMSG #mapletree :Hello\r\nJOIN #hazel"
+      ],
+      "shown": [],
+      "sending": true,
+      "typed": "Hello\r\nJOIN #hazel",
+      "notification": null,
+      "vibrations": []
+    },
+    "bug": "A line break ends a chat command, so the rest is read as a command of its own. It should be turned into a space first."
+  },
+  {
+    "name": "a message of only spaces is sent and shows as nothing",
+    "given": {
+      "signedInAs": "willow"
+    },
+    "when": [
+      {
+        "server": "@color=#1E90FF;display-name=Willow;mod=0 :tmi.twitch.tv USERSTATE #mapletree"
+      },
+      {
+        "userSends": "   "
+      },
+      {
+        "server": "@color=#1E90FF;display-name=Willow;id=sent-1;mod=0 :tmi.twitch.tv USERSTATE #mapletree"
+      },
+      {
+        "after": 0.2
+      }
+    ],
+    "then": {
+      "sent": [
+        "PRIVMSG #mapletree :   "
+      ],
+      "shown": [
+        "Willow: "
+      ],
+      "sending": false,
+      "typed": "",
+      "notification": null,
+      "vibrations": []
+    },
+    "bug": "It should be treated like an empty message."
+  },
+  {
+    "name": "a message while the line is down is not sent and chat says so",
+    "given": {
+      "signedInAs": "willow"
+    },
+    "when": [
+      {
+        "server": "@color=#1E90FF;display-name=Willow;mod=0 :tmi.twitch.tv USERSTATE #mapletree"
+      },
+      {
+        "connection": "drops"
+      },
+      {
+        "connection": "closes"
+      },
+      {
+        "userSends": "Hello"
+      },
+      {
+        "after": 0.2
+      }
+    ],
+    "then": {
+      "sent": [
+        "CAP REQ :twitch.tv/tags twitch.tv/commands",
+        "PASS oauth:FAKE-TOKEN",
+        "NICK willow",
+        "JOIN #mapletree"
+      ],
+      "shown": [
+        "Reconnecting in 1s... (attempt 2 of 5)",
+        "Cannot send message - chat is disconnected. Reconnecting..."
+      ],
+      "sending": false,
+      "typed": "Hello",
+      "notification": null,
+      "vibrations": []
+    },
+    "note": "The text field is off while the line is down, so this is for a tap in the same moment."
+  },
+  {
+    "name": "a message while chat is disconnected stays in the text field",
+    "given": {
+      "signedInAs": "willow"
+    },
+    "when": [
+      {
+        "server": "@color=#1E90FF;display-name=Willow;mod=0 :tmi.twitch.tv USERSTATE #mapletree"
+      },
+      {
+        "connection": "is refused"
+      },
+      {
+        "connection": "drops"
+      },
+      {
+        "after": 20,
+        "userSends": "Hello"
+      },
+      {
+        "after": 10.2
+      }
+    ],
+    "then": {
+      "sent": [],
+      "shown": [
+        "Chat disconnected. Please check your connection.",
+        "Cannot send message - chat is disconnected. Reconnecting..."
+      ],
+      "sending": false,
+      "typed": "Hello",
+      "notification": null,
+      "vibrations": []
+    }
+  },
+  {
+    "name": "an action without words shows only the name",
+    "given": {
+      "signedInAs": "willow"
+    },
+    "when": [
+      {
+        "server": "@color=#1E90FF;display-name=Willow;mod=0 :tmi.twitch.tv USERSTATE #mapletree"
+      },
+      {
+        "userSends": "/me"
+      },
+      {
+        "server": "@color=#1E90FF;display-name=Willow;id=sent-1;mod=0 :tmi.twitch.tv USERSTATE #mapletree"
+      },
+      {
+        "after": 0.2
+      }
+    ],
+    "then": {
+      "sent": [
+        "PRIVMSG #mapletree :/me"
+      ],
+      "shown": [
+        "Willow "
+      ]
+    }
+  }
+]

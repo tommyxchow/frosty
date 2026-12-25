@@ -1,0 +1,78 @@
+[
+  {
+    "name": "joining loads the emotes of the channel once",
+    "given": {},
+    "then": {
+      "asksForEmotes": 1
+    }
+  },
+  {
+    "name": "coming back loads them again",
+    "given": {},
+    "when": [
+      {
+        "connection": "drops"
+      },
+      {
+        "server": ":tmi.twitch.tv 001 willow :Welcome, GLHF!"
+      }
+    ],
+    "then": {
+      "asksForEmotes": 2
+    },
+    "note": "They may have changed meanwhile."
+  },
+  {
+    "name": "changing any other kind of emote or badge loads them again",
+    "given": {},
+    "when": [
+      {
+        "userChanges": {
+          "showTwitchEmotes": false
+        }
+      },
+      {
+        "userChanges": {
+          "showTwitchBadges": false
+        }
+      },
+      {
+        "userChanges": {
+          "showBTTVEmotes": false
+        }
+      },
+      {
+        "userChanges": {
+          "showBTTVBadges": false
+        }
+      },
+      {
+        "userChanges": {
+          "showFFZEmotes": false
+        }
+      },
+      {
+        "userChanges": {
+          "showFFZBadges": false
+        }
+      }
+    ],
+    "then": {
+      "asksForEmotes": 7
+    }
+  },
+  {
+    "name": "changing something else does not",
+    "given": {},
+    "when": [
+      {
+        "userChanges": {
+          "matchWholeWord": false
+        }
+      }
+    ],
+    "then": {
+      "asksForEmotes": 1
+    }
+  }
+]

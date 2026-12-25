@@ -1,0 +1,314 @@
+[
+  {
+    "name": "a message with a muted word is hidden",
+    "given": {
+      "settings": {
+        "mutedWords": [
+          "spoiler"
+        ],
+        "matchWholeWord": true
+      }
+    },
+    "when": [
+      {
+        "server": "@display-name=Rowan;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :big spoiler ahead"
+      },
+      {
+        "after": 0.2
+      }
+    ],
+    "then": {
+      "shown": []
+    }
+  },
+  {
+    "name": "capital letters in the message do not matter",
+    "given": {
+      "settings": {
+        "mutedWords": [
+          "spoiler"
+        ],
+        "matchWholeWord": true
+      }
+    },
+    "when": [
+      {
+        "server": "@display-name=Rowan;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :SPOILER ahead"
+      },
+      {
+        "after": 0.2
+      }
+    ],
+    "then": {
+      "shown": []
+    }
+  },
+  {
+    "name": "capital letters in the muted word do not matter",
+    "given": {
+      "settings": {
+        "mutedWords": [
+          "SpoiLer"
+        ],
+        "matchWholeWord": true
+      }
+    },
+    "when": [
+      {
+        "server": "@display-name=Rowan;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :a spoiler"
+      },
+      {
+        "after": 0.2
+      }
+    ],
+    "then": {
+      "shown": []
+    }
+  },
+  {
+    "name": "spaces around a muted word do not matter",
+    "given": {
+      "settings": {
+        "mutedWords": [
+          "  spoiler "
+        ],
+        "matchWholeWord": true
+      }
+    },
+    "when": [
+      {
+        "server": "@display-name=Rowan;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :a spoiler"
+      },
+      {
+        "after": 0.2
+      }
+    ],
+    "then": {
+      "shown": []
+    }
+  },
+  {
+    "name": "a blank muted word hides nothing",
+    "given": {
+      "settings": {
+        "mutedWords": [
+          "",
+          "  "
+        ],
+        "matchWholeWord": false
+      }
+    },
+    "when": [
+      {
+        "server": "@display-name=Rowan;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Good morning"
+      },
+      {
+        "after": 0.2
+      }
+    ],
+    "then": {
+      "shown": [
+        "Rowan: Good morning"
+      ]
+    }
+  },
+  {
+    "name": "any of several muted words hides a message",
+    "given": {
+      "settings": {
+        "mutedWords": [
+          "ending",
+          "spoiler"
+        ],
+        "matchWholeWord": true
+      }
+    },
+    "when": [
+      {
+        "server": "@display-name=Rowan;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :a spoiler"
+      },
+      {
+        "after": 0.2
+      }
+    ],
+    "then": {
+      "shown": []
+    }
+  },
+  {
+    "name": "part of a word is not hidden when matching whole words",
+    "given": {
+      "settings": {
+        "mutedWords": [
+          "spoil"
+        ],
+        "matchWholeWord": true
+      }
+    },
+    "when": [
+      {
+        "server": "@display-name=Rowan;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :a spoiler"
+      },
+      {
+        "after": 0.2
+      }
+    ],
+    "then": {
+      "shown": [
+        "Rowan: a spoiler"
+      ]
+    }
+  },
+  {
+    "name": "part of a word is hidden when matching anywhere",
+    "given": {
+      "settings": {
+        "mutedWords": [
+          "spoil"
+        ],
+        "matchWholeWord": false
+      }
+    },
+    "when": [
+      {
+        "server": "@display-name=Rowan;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :a spoiler"
+      },
+      {
+        "after": 0.2
+      }
+    ],
+    "then": {
+      "shown": []
+    }
+  },
+  {
+    "name": "a muted phrase is hidden when matching anywhere",
+    "given": {
+      "settings": {
+        "mutedWords": [
+          "the end"
+        ],
+        "matchWholeWord": false
+      }
+    },
+    "when": [
+      {
+        "server": "@display-name=Rowan;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :this is the end of it"
+      },
+      {
+        "after": 0.2
+      }
+    ],
+    "then": {
+      "shown": []
+    }
+  },
+  {
+    "name": "a muted phrase is never hidden when matching whole words",
+    "given": {
+      "settings": {
+        "mutedWords": [
+          "the end"
+        ],
+        "matchWholeWord": true
+      }
+    },
+    "when": [
+      {
+        "server": "@display-name=Rowan;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :this is the end of it"
+      },
+      {
+        "after": 0.2
+      }
+    ],
+    "then": {
+      "shown": [
+        "Rowan: this is the end of it"
+      ]
+    },
+    "bug": "It should be hidden. Whole words is the default, and it compares one word at a time."
+  },
+  {
+    "name": "a muted word next to a comma or a full stop is not hidden",
+    "given": {
+      "settings": {
+        "mutedWords": [
+          "spoiler"
+        ],
+        "matchWholeWord": true
+      }
+    },
+    "when": [
+      {
+        "server": "@display-name=Rowan;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :spoiler, sorry"
+      },
+      {
+        "after": 0.2
+      }
+    ],
+    "then": {
+      "shown": [
+        "Rowan: spoiler, sorry"
+      ]
+    },
+    "bug": "It should be hidden. Only spaces end a word."
+  },
+  {
+    "name": "one muted message does not hide the rest sent with it",
+    "given": {
+      "settings": {
+        "mutedWords": [
+          "spoiler"
+        ]
+      }
+    },
+    "when": [
+      {
+        "server": [
+          "@display-name=Rowan;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :a spoiler",
+          "@display-name=Hazel;id=m2;user-id=1002 :hazel!hazel@hazel.tmi.twitch.tv PRIVMSG #mapletree :Hi"
+        ]
+      },
+      {
+        "after": 0.2
+      }
+    ],
+    "then": {
+      "shown": [
+        "Hazel: Hi"
+      ]
+    }
+  },
+  {
+    "name": "a word muted while watching hides only new messages",
+    "given": {
+      "settings": {}
+    },
+    "when": [
+      {
+        "server": "@display-name=Rowan;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :a spoiler"
+      },
+      {
+        "after": 0.2
+      },
+      {
+        "userChanges": {
+          "mutedWords": [
+            "spoiler"
+          ]
+        }
+      },
+      {
+        "server": "@display-name=Hazel;user-id=1002 :hazel!hazel@hazel.tmi.twitch.tv PRIVMSG #mapletree :more spoiler"
+      },
+      {
+        "after": 0.2
+      }
+    ],
+    "then": {
+      "shown": [
+        "Rowan: a spoiler"
+      ]
+    }
+  }
+]

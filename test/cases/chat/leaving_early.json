@@ -1,0 +1,24 @@
+[
+  {
+    "name": "leaving before recent messages load never joins chat",
+    "given": {
+      "settings": {
+        "showRecentMessages": true
+      },
+      "history": [],
+      "historyAnswersAfter": 2
+    },
+    "when": [
+      {
+        "userLeaves": true
+      },
+      {
+        "after": 3
+      }
+    ],
+    "then": {
+      "openLines": 0,
+      "tries": 0
+    }
+  }
+]

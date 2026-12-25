@@ -141,6 +141,9 @@ abstract class ChatStoreBase with Store {
   /// The channel's display name to show on widgets.
   final String displayName;
 
+  /// What time it is. Only a test passes its own.
+  final DateTime Function() now;
+
   var _shouldDisconnect = false;
 
   /// The Twitch IRC WebSocket channel.
@@ -350,7 +353,7 @@ abstract class ChatStoreBase with Store {
   /// Whether [userId] is currently banned or within an unexpired timeout
   /// (as observed from CLEARCHAT in this session).
   bool isUserBannedOrTimedOut(String userId) =>
-      _bannedUserTracker.isBannedOrTimedOut(userId, DateTime.now());
+      _bannedUserTracker.isBannedOrTimedOut(userId, now());
 
   /// Forget a user's ban state after a successful unban so the action hides.
   void clearUserBanState(String userId) => _bannedUserTracker.clear(userId);
@@ -468,6 +471,7 @@ abstract class ChatStoreBase with Store {
     required this.channelName,
     required this.channelId,
     required this.displayName,
+    this.now = DateTime.now,
   }) {
     // Create a reaction that will reconnect to chat when logging in or out.
     // Closing the channel will trigger a reconnect with the new credentials.
@@ -621,10 +625,7 @@ abstract class ChatStoreBase with Store {
     void Function() callback,
   ) {
     queue.add(
-      _DelayedCallback(
-        releaseAt: DateTime.now().add(_chatDelay),
-        callback: callback,
-      ),
+      _DelayedCallback(releaseAt: now().add(_chatDelay), callback: callback),
     );
   }
 
@@ -636,11 +637,11 @@ abstract class ChatStoreBase with Store {
   void _flushDueDelayedCallbacksForQueue(List<_DelayedCallback> queue) {
     if (queue.isEmpty) return;
 
-    final now = DateTime.now();
+    final currentTime = now();
     final readyCallbacks = <_DelayedCallback>[];
 
     queue.removeWhere((delayedCallback) {
-      final isReady = !delayedCallback.releaseAt.isAfter(now);
+      final isReady = !delayedCallback.releaseAt.isAfter(currentTime);
       if (isReady) {
         readyCallbacks.add(delayedCallback);
       }
@@ -823,7 +824,7 @@ abstract class ChatStoreBase with Store {
                 _bannedUserTracker.recordTimeout(
                   clearedUserId,
                   Duration(seconds: seconds),
-                  DateTime.now(),
+                  now(),
                 );
               } else {
                 _bannedUserTracker.recordBan(clearedUserId);
@@ -941,9 +942,7 @@ abstract class ChatStoreBase with Store {
 
         // Transform reconnect message to summary on successful connection
         if (_reconnectMessage != null && _reconnectStartTime != null) {
-          final elapsed = DateTime.now()
-              .difference(_reconnectStartTime!)
-              .inSeconds;
+          final elapsed = now().difference(_reconnectStartTime!).inSeconds;
           final attempts = _retries;
           final index = _messages.indexOf(_reconnectMessage!);
           if (index != -1) {
@@ -1345,7 +1344,7 @@ abstract class ChatStoreBase with Store {
   void _reconnectNow() {
     _retries = 0;
     _backoffTime = 0;
-    _reconnectStartTime = DateTime.now();
+    _reconnectStartTime = now();
     _scheduleRetry();
   }
 
@@ -1364,7 +1363,7 @@ abstract class ChatStoreBase with Store {
   /// Updates the single reconnect message in place, or adds it if first time.
   void _updateReconnectMessage(String text) {
     final msg = IRCMessage.createNotice(message: text);
-    _reconnectStartTime ??= DateTime.now(); // Record when reconnection started
+    _reconnectStartTime ??= now(); // Record when reconnection started
     final index = _reconnectMessage == null
         ? -1
         : _messages.indexOf(_reconnectMessage!);
@@ -1381,7 +1380,7 @@ abstract class ChatStoreBase with Store {
   /// takes the place of the reconnect message, and goes away the same way.
   void _showDisconnected(String text) {
     _messages.remove(_reconnectMessage);
-    _reconnectStartTime ??= DateTime.now();
+    _reconnectStartTime ??= now();
     _reconnectMessage = IRCMessage.createNotice(
       message: text,
       actionCallback: _reconnectNow,
@@ -1591,7 +1590,7 @@ abstract class ChatStoreBase with Store {
       toSend!.tags['id'] =
           serverMessageId ??
           toSend!.tags['id'] ??
-          'local-${DateTime.now().millisecondsSinceEpoch}';
+          'local-${now().millisecondsSinceEpoch}';
       messageBuffer.add(toSend!);
       toSend = null;
     }
@@ -1633,8 +1632,7 @@ abstract class ChatStoreBase with Store {
     }
 
     // Ensure a timestamp so merged-mode sorting works correctly.
-    userChatMessage.tags['tmi-sent-ts'] ??=
-        '${DateTime.now().millisecondsSinceEpoch}';
+    userChatMessage.tags['tmi-sent-ts'] ??= '${now().millisecondsSinceEpoch}';
 
     return userChatMessage;
   }
