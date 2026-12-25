@@ -20,6 +20,12 @@ void main() {
     final leaveOut = c.given['leaveOut'] ?? const [];
 
     await withApp(tester, (app) async {
+      // The first one to listen sets the clock. That has to be before the start
+      // times below are worked out, since a slow first frame takes a while.
+      final clock = SharedTimerService.instance;
+      void listen() {}
+      clock.addListener(listen);
+      addTearDown(() => clock.removeListener(listen));
       await app.show(
         Scaffold(
           body: StreamInfoBar(
@@ -38,7 +44,7 @@ void main() {
                       title: live['title'],
                       game: live['game'],
                       viewers: live['viewers'],
-                      startedAt: SharedTimerService.instance.currentTime
+                      startedAt: clock.currentTime
                           .subtract(Duration(seconds: live['liveFor']))
                           .toUtc()
                           .toIso8601String(),
