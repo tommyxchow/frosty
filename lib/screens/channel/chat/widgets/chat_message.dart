@@ -53,8 +53,11 @@ class ChatMessage extends StatelessWidget {
     if (isModal) return;
 
     // Ignore if long-pressing own username.
-    if (ircMessage.user == null ||
-        ircMessage.user == chatStore.auth.user.details?.login) {
+    final username = ircMessage.user;
+    final userId = ircMessage.tags['user-id'];
+    if (username == null ||
+        userId == null ||
+        username == chatStore.auth.user.details?.login) {
       return;
     }
 
@@ -63,9 +66,9 @@ class ChatMessage extends StatelessWidget {
       context: context,
       builder: (context) => ChatUserModal(
         chatStore: chatStore,
-        username: ircMessage.user!,
-        userId: ircMessage.tags['user-id']!,
-        displayName: ircMessage.tags['display-name']!,
+        username: username,
+        userId: userId,
+        displayName: ircMessage.tags['display-name'] ?? username,
         onActivateSourceTab: onActivateSourceTab,
       ),
     );

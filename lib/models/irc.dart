@@ -509,7 +509,8 @@ class IRCMessage {
     // Adjust color for theme contrast using the common utility
     color = utils.adjustChatNameColor(context, color);
 
-    final displayName = tags['display-name']!;
+    // Twitch leaves the name out when it's empty.
+    final displayName = tags['display-name'] ?? user ?? '';
     span.add(
       TextSpan(
         text: user != null

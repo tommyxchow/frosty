@@ -896,14 +896,21 @@
     "note": "The line about me does not say my login, so there is none to show."
   },
   {
-    "name": "a message without a display name cannot be shown",
+    "name": "a message without a display name shows the login",
     "given": {
       "line": "@id=m1 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Hi",
       "emotes": []
     },
     "then": {
-      "pieces": null
+      "pieces": [
+        {
+          "tappable": "rowan"
+        },
+        {
+          "text": ": Hi"
+        }
+      ]
     },
-    "bug": "Twitch says the name may be empty. It should fall back to the login."
+    "note": "Twitch says the name may be empty."
   }
 ]

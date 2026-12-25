@@ -151,6 +151,17 @@ void main() {
     });
   });
 
+  testWidgets('someone without a display name can be tapped', (tester) async {
+    await withChat(tester, (screen) async {
+      await screen.receive([
+        chatLine('Good morning', tags: {'display-name': ''}),
+      ]);
+      expect(screen.messages.last, ['rowan: Good morning']);
+      await screen.tapText('rowan');
+      expect(linesIn(find.byType(ChatUserModal)).first, 'rowan');
+    });
+  });
+
   testWidgets('tapping a message puts the keyboard and the emote menu away', (
     tester,
   ) async {

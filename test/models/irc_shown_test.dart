@@ -255,11 +255,7 @@ void main() {
         IRCMessage.fromString(c.given['line']),
         deleted: c.given['deleted'] ?? false,
       );
-      if (c.then['pieces'] == null) {
-        expect(tester.takeException(), isNotNull);
-      } else {
-        expect(stage.pieces, _expected(c.then['pieces']));
-      }
+      expect(stage.pieces, _expected(c.then['pieces']));
     });
   });
 
