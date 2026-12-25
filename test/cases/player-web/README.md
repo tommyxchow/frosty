@@ -27,6 +27,10 @@ Each case starts with a person on the channel of `mapletree`, and `then` holds o
 
 `person repeatedly` does something that many times in a row.
 
+## Controls
+
+`controls shown` is what the player remembers, not all a person sees. The screen always draws the controls while the video is paused, loading or has no stream info, and draws none in chat only. So "count as hidden" means they hide as soon as the video plays and is shown.
+
 ## Messages from the page
 
 | In a case | Channel | Text |

@@ -102,7 +102,7 @@
         "list the qualities"
       ]
     },
-    "bug": "Nothing should be measured until the video is back. The page is blank by then, so these scripts fail on it."
+    "bug": "Nothing should be measured until the video is back. The page is blank by then: most of these scripts fail on it, and the latency one keeps trying."
   },
   {
     "name": "switching to chat only stops measuring latency",
@@ -111,15 +111,81 @@
     "then": { "asked of the page": ["stop measuring latency"] }
   },
   {
-    "name": "switching to chat only gives showing controls five more seconds",
+    "name": "switching to chat only starts the five seconds of the controls over",
     "given": {},
     "when": [{ "after": 3 }, { "settings": { "showVideo": false } }, { "after": 4.999 }],
     "then": { "controls shown": true }
   },
   {
-    "name": "in chat only the controls hide after five seconds",
+    "name": "in chat only the controls count as hidden after five seconds",
     "given": {},
     "when": [{ "after": 3 }, { "settings": { "showVideo": false } }, { "after": 5 }],
     "then": { "controls shown": false }
+  },
+  {
+    "name": "bringing the video back from chat only still shows the quality of the old page",
+    "given": {},
+    "when": [
+      { "page says": { "qualities": ["Auto", "1080p60 (Source)", "720p60"] } },
+      { "person picks quality": "720p60" },
+      { "settings": { "showVideo": false } },
+      { "settings": { "showVideo": true } },
+      { "app loads": "the player" },
+      { "page starts loading": null },
+      { "page finishes loading": null },
+      { "page says": { "qualities": ["Auto", "1080p60 (Source)", "720p60"] } }
+    ],
+    "then": {
+      "quality": "720p60",
+      "asked of the page": [
+        "choose quality number 2",
+        "stop measuring latency",
+        "get ready and play",
+        "hide the Twitch controls",
+        "list the qualities",
+        "accept the content warning"
+      ]
+    },
+    "bug": "A new page plays on auto, so 720p60 should be chosen on it again, as after a refresh."
+  },
+  {
+    "name": "bringing the video back from chat only does not show it as loading",
+    "given": {},
+    "when": [
+      { "settings": { "showVideo": false } },
+      { "settings": { "showVideo": true } },
+      { "app loads": "the player" },
+      { "page starts loading": null },
+      { "page finishes loading": null }
+    ],
+    "then": { "loading": false, "paused": false },
+    "bug": "It is a new page, so it should show as loading until the first frame, as after a refresh."
+  },
+  {
+    "name": "bringing the video back from chat only remembers a pause from before",
+    "given": {},
+    "when": [
+      { "person": "presses play or pause" },
+      { "page says": "the video is paused" },
+      { "settings": { "showVideo": false } },
+      { "settings": { "showVideo": true } },
+      { "app loads": "the player" },
+      { "page starts loading": null },
+      { "page finishes loading": null },
+      { "page says": "the video is playing" },
+      { "page says": "the video is paused" },
+      { "phone": "brings the app back" }
+    ],
+    "then": {
+      "asked of the page": [
+        "pause",
+        "stop measuring latency",
+        "get ready and play",
+        "hide the Twitch controls",
+        "list the qualities",
+        "accept the content warning"
+      ]
+    },
+    "bug": "The new page plays by itself, so the phone's pause should be undone with a play, as after a refresh."
   }
 ]

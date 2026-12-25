@@ -103,7 +103,7 @@
     }
   },
   {
-    "name": "a paused video may fall as far behind as it likes",
+    "name": "a paused video that falls behind is neither moved nor reloaded",
     "given": {},
     "when": [
       { "page says": "the video is paused" },
@@ -196,5 +196,24 @@
     "given": { "settings": { "showLatency": true } },
     "when": [{ "after": 3 }, { "person": "taps the video" }, { "after": 10 }],
     "then": { "asked of the page": ["rest from measuring latency"] }
+  },
+  {
+    "name": "chat falls further and further behind while the video is paused",
+    "given": { "settings": { "autoSyncChatDelay": true } },
+    "when": [
+      { "page says": { "latency": "5s" } },
+      { "page says": "the video is paused" },
+      { "page says": { "latency": "45s" } },
+      { "page says": { "latency": "90s" } }
+    ],
+    "then": { "chat delay": 90 },
+    "bug": "It should stay at 5 seconds. A paused video falls behind for as long as it is paused, so its readings should be ignored, as in the native player."
+  },
+  {
+    "name": "a reading with a decimal comma is taken for a hundred times as much",
+    "given": { "settings": { "autoSyncChatDelay": true } },
+    "when": [{ "page says": { "latency": "4,69 Sek." } }],
+    "then": { "chat delay": 0, "asked of the page": ["jump to live"] },
+    "bug": "Chat should wait 4.69 seconds and the video should be left alone. The comma is dropped, so it reads as 469 seconds, and the next reading would reload the page."
   }
 ]

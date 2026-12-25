@@ -165,5 +165,21 @@
       "channel checks": 1
     },
     "bug": "The video is still playing. A failed check should change nothing, as in the native player: the button should still pause, the title should stay, and the controls should hide after five seconds."
+  },
+  {
+    "name": "when Twitch can be reached again the title is back but the video still counts as paused",
+    "given": {},
+    "when": [
+      { "person": "taps the video" },
+      { "twitch": "unreachable" },
+      { "person": "taps the video" },
+      { "after": 2 },
+      { "twitch": "live" },
+      { "person": "taps the video" },
+      { "person": "taps the video" },
+      { "person": "presses play or pause" }
+    ],
+    "then": { "title": "Planting a tree", "paused": true, "asked of the page": ["play"] },
+    "bug": "The video never stopped, so the button should pause it. A video wrongly counted as paused is also not moved when it falls far behind."
   }
 ]

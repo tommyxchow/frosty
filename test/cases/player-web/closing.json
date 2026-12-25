@@ -56,5 +56,12 @@
       "asked of the page": ["stop measuring latency", "rest from measuring latency"]
     },
     "bug": "The page should hear nothing after the channel is left. The late answer starts the five seconds for the controls again, and their end talks to a page that is gone."
+  },
+  {
+    "name": "leaving a page that is gone is reported as a crash",
+    "given": {},
+    "when": [{ "page breaks": true }, { "person": "leaves the channel" }],
+    "then": { "crashes": 1 },
+    "bug": "It should be ignored, which is what the code tries to do."
   }
 ]

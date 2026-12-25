@@ -178,14 +178,21 @@
     "then": { "controls shown": false }
   },
   {
-    "name": "switching to chat only in picture-in-picture keeps the controls up",
+    "name": "an iPhone that doesn't report the end is stuck in picture-in-picture after a visit to chat only",
     "given": { "phone": "iPhone" },
     "when": [
       { "page says": "picture-in-picture started" },
       { "settings": { "showVideo": false } },
+      { "settings": { "showVideo": true } },
+      { "app loads": "the player" },
+      { "page starts loading": null },
+      { "page finishes loading": null },
+      { "page says": "the video is playing" },
+      { "person": "taps the video" },
       { "after": 60 }
     ],
-    "then": { "controls shown": true }
+    "then": { "in picture-in-picture": true, "controls shown": true },
+    "bug": "The new page is not in picture-in-picture, so the tap should hide the controls, as after a refresh. The old page is gone before it can be relied on to say that its window closed."
   },
   {
     "name": "refreshing on an iPhone ends picture-in-picture",
@@ -207,7 +214,7 @@
     "bug": "The small window belongs to the app, not to the page, so it is still open. Frosty should stay in picture-in-picture until Android says it ended."
   },
   {
-    "name": "coming back to the app does not play a video that stopped in Android's small window for being too small",
+    "name": "the end of Android's small window does not itself play a video that stopped in it",
     "given": { "phone": "Android" },
     "when": [
       { "phone": "enters picture-in-picture" },
@@ -215,6 +222,17 @@
       { "phone": "leaves picture-in-picture" }
     ],
     "then": { "asked of the page": [], "paused": true },
-    "note": "Twitch refuses to play in a window that small. The phone bringing the app back resumes it, not the end of picture-in-picture."
+    "note": "Twitch refuses to play in a window that small, so playing waits until the app is back."
+  },
+  {
+    "name": "coming back to the app plays a video that stopped in Android's small window",
+    "given": { "phone": "Android" },
+    "when": [
+      { "phone": "enters picture-in-picture" },
+      { "page says": "the video is paused" },
+      { "phone": "leaves picture-in-picture" },
+      { "phone": "brings the app back" }
+    ],
+    "then": { "asked of the page": ["play"] }
   }
 ]

@@ -165,9 +165,17 @@
     "then": { "timers left on the page": 0, "page": { "stats on": false } }
   },
   {
-    "name": "stats that were already on are read, not switched off",
+    "name": "stats the person had turned on are switched off after a reading",
     "given": { "settings": { "showLatency": true }, "page": { "stats": true } },
     "when": [{ "after": 3 }],
-    "then": { "app": { "latency": "5s" }, "page": { "stats on": false } }
+    "then": { "app": { "latency": "5s" }, "page": { "stats on": false } },
+    "bug": "The reading is right, but the person's own stats should be left on afterwards."
+  },
+  {
+    "name": "a reading with a decimal comma loses the part before it",
+    "given": { "settings": { "showLatency": true }, "page": { "latency": "4,69 sec." } },
+    "when": [{ "after": 3 }],
+    "then": { "app": { "latency": "69s" } },
+    "bug": "It should be 5s. At 69 seconds the app thinks the video is far behind and jumps to live."
   }
 ]

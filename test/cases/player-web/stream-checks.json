@@ -37,13 +37,13 @@
     "then": { "stream checks": 0 }
   },
   {
-    "name": "in chat only an offline channel hides its controls after five seconds",
+    "name": "in chat only the controls count as hidden five seconds after the channel is found offline",
     "given": { "settings": { "showVideo": false } },
     "when": [{ "twitch": "offline" }, { "phone": "brings the app back" }, { "after": 2 }, { "after": 5 }],
     "then": { "offline title": "Planting a tree", "controls shown": false }
   },
   {
-    "name": "in chat only controls that were up when the channel went offline get five seconds from then",
+    "name": "not before those five seconds",
     "given": { "settings": { "showVideo": false } },
     "when": [{ "twitch": "offline" }, { "phone": "brings the app back" }, { "after": 2 }, { "after": 4.999 }],
     "then": { "offline title": "Planting a tree", "controls shown": true }

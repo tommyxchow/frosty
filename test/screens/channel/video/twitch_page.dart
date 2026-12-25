@@ -23,6 +23,7 @@ class TwitchPages {
     _node.stderr.transform(utf8.decoder).listen(_errors.write);
     unawaited(
       _node.exitCode.then((code) {
+        _stopped = code;
         final waiting = _waiting;
         if (waiting != null && !waiting.isCompleted) {
           waiting.completeError(StateError('node stopped ($code): $_errors'));
@@ -48,8 +49,12 @@ class TwitchPages {
   final Process _node;
   final _errors = StringBuffer();
   Completer<Json>? _waiting;
+  int? _stopped;
 
   Future<Json> _ask(Json command) async {
+    if (_stopped case final code?) {
+      throw StateError('node stopped ($code): $_errors');
+    }
     final waiting = _waiting = Completer<Json>();
     _node.stdin.writeln(jsonEncode(command));
     final answer = await waiting.future;

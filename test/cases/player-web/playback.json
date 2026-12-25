@@ -135,7 +135,7 @@
     "then": { "controls shown": true }
   },
   {
-    "name": "after a refresh the controls hide after five seconds",
+    "name": "after a refresh the controls count as hidden after five seconds",
     "given": {},
     "when": [{ "after": 3 }, { "person": "refreshes" }, { "after": 5 }],
     "then": { "controls shown": false }
