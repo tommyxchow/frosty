@@ -37,10 +37,10 @@ const twitchScopeLabels = <String, String>{
   'user:read:follows': 'View followed channels',
   'user:read:blocked_users': 'View blocked users',
   'user:manage:blocked_users': 'Block and unblock users',
-  'user:manage:chat_color': 'Change chat name color',
+  'user:manage:chat_color': 'Change your username color',
   'user:read:moderated_channels': 'View channels you moderate',
   'moderator:manage:chat_messages': 'Delete chat messages as a moderator',
-  'moderator:manage:banned_users': 'Timeout and ban users as a moderator',
+  'moderator:manage:banned_users': 'Time out and ban users as a moderator',
 };
 
 /// Whether [granted] includes every moderator scope Frosty needs.
@@ -72,23 +72,20 @@ String unauthorizedDialogMessage({
   required bool isLoggedIn,
   required Iterable<String> grantedScopes,
 }) {
-  if (!isLoggedIn) {
-    return 'Your session has expired. Please log in again to continue.';
-  }
-
   final missing = missingTwitchScopes(granted: grantedScopes);
-  if (missing.isEmpty) {
-    return 'Your session has expired. Please log in again to continue.';
+  if (!isLoggedIn || missing.isEmpty) {
+    return 'Twitch does this now and then. '
+        'Log in again to bring back the channels you follow and to chat.';
   }
 
-  return 'Frosty needs additional Twitch permissions:\n\n'
+  return 'Your Twitch login doesn\'t cover this yet:\n\n'
       '${_scopeBullets(missing)}\n\n'
-      'Log in again to grant them.';
+      'Log in again to allow it.';
 }
 
 /// Copy for the explicit moderator-tools opt-in dialog.
 String enableModeratorToolsDialogMessage() {
-  return 'Enable moderator tools to manage chat in channels you moderate:\n\n'
+  return 'To moderate chat in Frosty, you need to allow this on Twitch:\n\n'
       '${_scopeBullets(twitchModeratorScopes)}\n\n'
-      'You will be asked to authorize these permissions with Twitch.';
+      'Twitch asks you about it next.';
 }

@@ -58,8 +58,8 @@ class _LoginWebViewState extends State<LoginWebView> {
       appBar: FrostyAppBar(
         title: Text(
           widget.upgradeModeratorScopes
-              ? 'Enable moderator tools'
-              : 'Connect with Twitch',
+              ? 'Turn on moderator tools'
+              : 'Log in with Twitch',
         ),
         actions: [
           IconButton(
@@ -68,9 +68,9 @@ class _LoginWebViewState extends State<LoginWebView> {
               context: context,
               builder: (context) {
                 return FrostyDialog(
-                  title: 'Workaround for the Twitch cookie banner',
+                  title: 'If a cookie banner is in the way',
                   message:
-                      'If the Twitch cookie banner is still blocking the login, try clicking one of the links in the cookie policy description and navigating until you reach the Twitch home page. From there, try logging in from the top-right profile icon. Once logged in, go back to the first onboarding step and try again.',
+                      'Tap a link inside the banner, and keep going until you reach Twitch\'s home page. Log in there with the profile icon at the top right. Then close this page in Frosty and log in again.',
                   actions: [
                     TextButton(
                       onPressed: Navigator.of(context).pop,

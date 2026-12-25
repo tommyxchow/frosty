@@ -94,7 +94,7 @@ void main() {
           _answerLists(app, down: true);
           await _show(app, list, now: () => now);
           await tester.settle();
-          expect(tester.shownText, [_down, 'Retry']);
+          expect(tester.shownText, [_down, 'Try again']);
 
           _answerLists(app);
           _leaveAndComeBack(tester);
@@ -381,7 +381,7 @@ void main() {
       tester,
     ) async {
       await shows(tester, 'followed', nobody, [
-        'No followed streams',
+        'No one you follow is live',
         'OFFLINE',
       ]);
     });
@@ -402,7 +402,7 @@ void main() {
         await _show(app, 'followed');
         await tester.settle();
         await tester.tapAndWait(find.text('OFFLINE'));
-        expect(tester.shownText, ['No followed streams', 'OFFLINE']);
+        expect(tester.shownText, ['No one you follow is live', 'OFFLINE']);
         await tester.after(2);
         expect(find.text('Hazel'), findsOneWidget);
       });
@@ -417,17 +417,17 @@ void main() {
         tester,
         'top',
         {'offline': true},
-        ['No internet connection. Please check your network.', 'Retry'],
+        ["Couldn't connect to Twitch. Check your internet connection.", 'Try again'],
       );
       await shows(
         tester,
         'followed',
         {'status': 500},
-        ['Server error. Please try again later', 'Retry', 'OFFLINE'],
+        ['Twitch has a problem right now. Try again later.', 'Try again', 'OFFLINE'],
       );
     });
 
-    testWidgets('Retry loads a list that failed', (tester) async {
+    testWidgets('Try again loads a list that failed', (tester) async {
       await withApp(tester, (app) async {
         app.twitchAnswers([
           {'asked': '/streams', 'offline': true},
@@ -442,9 +442,9 @@ void main() {
             },
           },
         ]);
-        await tester.tapAndWait(find.text('Retry'));
+        await tester.tapAndWait(find.text('Try again'));
         expect(find.text('Rowan'), findsOneWidget);
-        expect(find.text('Retry'), findsNothing);
+        expect(find.text('Try again'), findsNothing);
       });
     });
 
@@ -511,7 +511,7 @@ void main() {
           'Planting a tree',
           'Gardening',
           '1,234 viewers',
-          'Server error. Please try again later',
+          'Twitch has a problem right now. Try again later.',
         ]);
         expect(find.byType(SnackBar), findsOneWidget);
       });
@@ -572,7 +572,7 @@ void main() {
 
     testWidgets('a next page that fails keeps the streams and says so below '
         'them, and scrolling again tries again', (tester) async {
-      const message = 'No internet connection. Please check your network.';
+      const message = "Couldn't connect to Twitch. Check your internet connection.";
       await withApp(tester, (app) async {
         app.twitchAnswers([
           {'asked': '/streams?after=page-2', 'offline': true},
@@ -581,7 +581,7 @@ void main() {
         expect(tester.shownText.where(_isNameOrHeader), _names(5));
         expect(tester.shownText.skip(tester.shownText.length - 2), [
           message,
-          'Retry',
+          'Try again',
         ]);
         await tester.after(60);
         expect(app.asked, hasLength(2), reason: 'it waits for a scroll');
@@ -605,7 +605,7 @@ void main() {
       });
     });
 
-    testWidgets('Retry asks again for a next page that failed, once', (
+    testWidgets('Try again asks again for a next page that failed, once', (
       tester,
     ) async {
       await withApp(tester, (app) async {
@@ -622,12 +622,12 @@ void main() {
             'takes': 10,
           },
         ]);
-        await tester.tapAndWait(find.text('Retry'));
-        await tester.tapAndWait(find.text('Retry'));
+        await tester.tapAndWait(find.text('Try again'));
+        await tester.tapAndWait(find.text('Try again'));
         expect(app.asked, hasLength(3), reason: 'the second tap does nothing');
         await tester.after(10);
         expect(find.text('Last'), findsOneWidget);
-        expect(find.text('Retry'), findsNothing);
+        expect(find.text('Try again'), findsNothing);
       });
     });
 
@@ -827,7 +827,7 @@ void main() {
           await show(tester, app, live: [], offline: []);
           await tester.tapAndWait(find.text('OFFLINE'));
           expect(tester.shownText, [
-            'No followed streams',
+            'No one you follow is live',
             'OFFLINE',
             'Maple',
             'Pinned',
@@ -949,8 +949,8 @@ void main() {
           'Gardening',
           '1,234 viewers',
           'OFFLINE',
-          'Server error. Please try again later',
-          'Retry',
+          'Twitch has a problem right now. Try again later.',
+          'Try again',
         ]);
 
         // Scrolling on an empty section asks once more, not for good.
@@ -993,8 +993,8 @@ void main() {
           await tester.settle();
           expect(tester.shownText, [
             'PINNED',
-            'Server error. Please try again later',
-            'Retry',
+            'Twitch has a problem right now. Try again later.',
+            'Try again',
             'ALL',
             'Rowan',
             'Planting a tree',
@@ -1011,7 +1011,7 @@ void main() {
               },
             },
           ]);
-          await tester.tapAndWait(find.text('Retry'));
+          await tester.tapAndWait(find.text('Try again'));
           expect(find.text('Maple'), findsOneWidget);
         },
       );
@@ -1062,7 +1062,7 @@ void main() {
       await tester.holdAndWait(_card('Rowan'));
       expect(find.text('Pin Rowan'), findsNothing);
       await tester.tapAndWait(find.text('Block Rowan'));
-      await tester.tapAndWait(find.text('Yes'));
+      await tester.tapAndWait(find.text('Block'));
       expect(tester.shownText.where(_isNameOrHeader), ['Maple']);
     });
   });
@@ -1071,7 +1071,7 @@ void main() {
 /// A name in these tests is one word, and so is a header.
 bool _isNameOrHeader(String words) =>
     !words.contains(' ') &&
-    !['Gardening', '1,234', 'Retry'].contains(words);
+    !['Gardening', '1,234', 'Try again'].contains(words);
 
 List<String> _names(int count) => [
   for (var i = 1; i <= count; i++) 'Name${'$i'.padLeft(2, '0')}',
@@ -1127,7 +1127,7 @@ Future<void> _show(
   );
 }
 
-const _down = 'Server error. Please try again later';
+const _down = 'Twitch has a problem right now. Try again later.';
 
 /// Answers every list with [rows] rows, or fails when Twitch is [down].
 void _answerLists(

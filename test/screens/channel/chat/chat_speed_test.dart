@@ -137,7 +137,7 @@ void main() {
 
           for (final (seconds, says) in [
             (10, 'Timed out for 10 seconds'),
-            (600, 'Timed out for 600 seconds'),
+            (600, 'Timed out for 10 minutes'),
             (null, 'Permanently banned'),
           ]) {
             await screen.receive([_removed(seconds)]);

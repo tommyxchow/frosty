@@ -99,14 +99,17 @@ void main() {
         'choice of player, and keeps it', (tester) async {
       await withApp(tester, (app) async {
         await openPage(app, 'Video');
-        await tester.tap(find.text('Native player'));
+        await tester.tap(find.text("Use Frosty's player"));
         await tester.tap(find.text('Show video player'));
         await tester.pumpAndSettle();
-        expect(find.text('Native player'), findsNothing);
+        expect(find.text("Use Frosty's player"), findsNothing);
 
         await tester.tap(find.text('Show video player'));
         await tester.pumpAndSettle();
-        expect(tester.widget<Switch>(switchOf('Native player')).value, isFalse);
+        expect(
+          tester.widget<Switch>(switchOf("Use Frosty's player")).value,
+          isFalse,
+        );
       });
     });
 
@@ -114,11 +117,11 @@ void main() {
         'and keeps it', (tester) async {
       await withApp(tester, settings: {'chatDelay': 7.0}, (app) async {
         await openPage(app, 'Chat');
-        await tester.tap(find.text('Auto-sync chat delay'));
+        await tester.tap(find.text('Match chat delay to the video'));
         await tester.pumpAndSettle();
         expect(find.text('Chat delay'), findsNothing);
 
-        await tester.tap(find.text('Auto-sync chat delay'));
+        await tester.tap(find.text('Match chat delay to the video'));
         await tester.pumpAndSettle();
         expect(find.text('7 seconds'), findsOneWidget);
       });
@@ -171,7 +174,7 @@ void main() {
     ) async {
       await withApp(tester, (app) async {
         await openPage(app, 'Chat');
-        final sample = find.text("Hello! Here's a text preview.");
+        final sample = find.text("Hello, here's a text preview.");
         expect(sample, findsNothing);
         await tester.tap(find.text('Preview'));
         await tester.pumpAndSettle();
@@ -186,7 +189,9 @@ void main() {
           await tester.pumpAndSettle();
           expect(tester.getSize(sample).height, greaterThan(before));
         }
-        final other = find.text('And another for spacing without an emote!');
+        final other = find.text(
+          'And another one without an emote, for the spacing.',
+        );
         double gap() =>
             tester.getTopLeft(other).dy - tester.getBottomLeft(sample).dy;
         final before = gap();
@@ -245,7 +250,7 @@ void main() {
         await openPage(app, 'Settings');
         await tester.tap(find.text('Share crash logs and analytics'));
         await tester.pumpAndSettle();
-        await tapRow(tester, 'Reset settings');
+        await tapRow(tester, 'Reset all settings');
         await tester.tap(find.text('Reset'));
         await tester.pumpAndSettle();
 
@@ -280,7 +285,7 @@ void main() {
         'nativePlayerV52Migrated',
       });
       await openPage(app, 'Settings');
-      await tapRow(tester, 'Reset settings');
+      await tapRow(tester, 'Reset all settings');
       await tester.tap(find.text('Reset'));
       await tester.pumpAndSettle();
       expect(savedSettings(app), after);
@@ -292,14 +297,14 @@ void main() {
       'showVideo': false,
       'mutedWords': ['apples'],
     };
-    const question = 'Are you sure you want to reset all settings?';
+    const question = 'Reset all settings?';
 
     testWidgets('it asks first, and says so for 4 seconds when done', (
       tester,
     ) async {
       await withApp(tester, settings: changed, (app) async {
         await openPage(app, 'Settings');
-        await tapRow(tester, 'Reset settings');
+        await tapRow(tester, 'Reset all settings');
         expect(find.text(question), findsOneWidget);
         expect(app.settings.showVideo, isFalse, reason: 'It only asks so far');
 
@@ -326,7 +331,7 @@ void main() {
         await withApp(tester, settings: changed, (app) async {
           await openPage(app, 'Settings');
           final change = await changesFrom(app, () async {
-            await tapRow(tester, 'Reset settings');
+            await tapRow(tester, 'Reset all settings');
             await leave(tester);
           });
           expect(change, isEmpty);
@@ -339,7 +344,7 @@ void main() {
     testWidgets('the message can be closed early', (tester) async {
       await withApp(tester, (app) async {
         await openPage(app, 'Settings');
-        await tapRow(tester, 'Reset settings');
+        await tapRow(tester, 'Reset all settings');
         await tester.tap(find.text('Reset'));
         await tester.pumpAndSettle();
         await tester.tap(find.byTooltip('Close'));

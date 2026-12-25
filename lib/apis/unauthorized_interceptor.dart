@@ -51,9 +51,9 @@ class UnauthorizedInterceptor extends Interceptor {
       if (isTwitchModeratorActionPath(path) &&
           !_authStore.hasModeratorScopes) {
         _showAuthDialog(
-          title: 'Enable moderator tools',
+          title: 'Turn on moderator tools',
           message: enableModeratorToolsDialogMessage(),
-          primaryLabel: 'Enable',
+          primaryLabel: 'Turn on',
           onPrimary: () => openEnableModeratorTools(_authStore),
         );
         handler.reject(err);
@@ -90,7 +90,9 @@ class UnauthorizedInterceptor extends Interceptor {
     if (!hasEnded && !isMissingPermissions) return;
 
     await _showAuthDialog(
-      title: hasEnded ? 'Session expired' : 'Missing permissions',
+      title: hasEnded
+          ? 'Twitch ended your login'
+          : 'Frosty needs your permission',
       message: unauthorizedDialogMessage(
         isLoggedIn: _authStore.isLoggedIn,
         grantedScopes: _authStore.grantedScopes,
@@ -131,7 +133,7 @@ class UnauthorizedInterceptor extends Interceptor {
           actions: [
             TextButton(
               onPressed: Navigator.of(dialogContext).pop,
-              child: const Text('Cancel'),
+              child: const Text('Not now'),
             ),
             FilledButton(
               onPressed: () => Navigator.of(dialogContext).pop(true),

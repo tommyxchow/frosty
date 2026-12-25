@@ -129,7 +129,7 @@ void main() {
         await _search(tester, app, 'row', found);
         await tester.holdAndWait(find.text('Rowdy'));
         await tester.tapAndWait(find.text('Block Rowdy'));
-        await tester.tapAndWait(find.text('Yes'));
+        await tester.tapAndWait(find.text('Block'));
         expect(find.text('Rowdy'), findsNothing);
         expect(find.text('Rowan'), findsOneWidget);
       });
@@ -309,7 +309,27 @@ void main() {
       await fails(
         tester,
         answer: {'gives': <String, Object>{}},
-        says: 'User does not exist',
+        says: 'There\'s no channel named "hazel"',
+      );
+    });
+
+    for (final status in [400, 404]) {
+      testWidgets('says there is no such channel when Twitch answers $status', (
+        tester,
+      ) async {
+        await fails(
+          tester,
+          answer: {'status': status},
+          says: 'There\'s no channel named "hazel"',
+        );
+      });
+    }
+
+    testWidgets('says so when Twitch is down', (tester) async {
+      await fails(
+        tester,
+        answer: {'status': 500},
+        says: 'Twitch has a problem right now. Try again later.',
       );
     });
 
@@ -317,7 +337,7 @@ void main() {
       await fails(
         tester,
         answer: {'offline': true},
-        says: 'No internet connection. Please check your network.',
+        says: "Couldn't connect to Twitch. Check your internet connection.",
       );
     });
 
@@ -325,7 +345,7 @@ void main() {
       await fails(
         tester,
         answer: {'gives': 'nonsense'},
-        says: 'Unexpected reply from the server. Please try again later',
+        says: "Frosty couldn't read Twitch's answer. Try again later.",
       );
     });
 

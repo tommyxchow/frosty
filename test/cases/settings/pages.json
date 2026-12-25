@@ -11,8 +11,8 @@
           "title": "ACCOUNT",
           "rows": [
             {
-              "title": "Anonymous",
-              "description": "Log in to chat, view followed streams, and more."
+              "title": "Not logged in",
+              "description": "Log in to chat and see the channels you follow."
             }
           ]
         },
@@ -40,11 +40,11 @@
               "title": "Clear image cache"
             },
             {
-              "title": "Reset settings"
+              "title": "Reset all settings"
             },
             {
               "title": "Share crash logs and analytics",
-              "description": "Help improve Frosty by sending anonymous crash logs and analytics through Firebase."
+              "description": "Helps improve Frosty. They go through Google's Firebase, and crash logs include your Twitch user ID if you're logged in."
             }
           ]
         }
@@ -108,8 +108,8 @@
               "title": "Show video player"
             },
             {
-              "title": "Native player",
-              "description": "Picture-in-Picture, quality selection, and lower latency. Turn off to use the legacy WebView player."
+              "title": "Use Frosty's player",
+              "description": "Closer to live, with quality choices and picture-in-picture. Turn it off to use Twitch's player the next time you open a channel."
             },
             {
               "title": "Default to highest quality"
@@ -117,25 +117,25 @@
           ]
         },
         {
-          "title": "OVERLAY",
+          "title": "CONTROLS",
           "rows": [
             {
-              "title": "Use custom video overlay",
-              "description": "Replaces Twitch's default web overlay with a mobile-friendly version."
+              "title": "Show Frosty's video controls",
+              "description": "Made for phones. When off, Twitch's player shows its own controls, and Frosty's player shows none."
             },
             {
-              "title": "Toggle overlay on long-press",
-              "description": "Switch between Twitch's overlay and the custom overlay."
+              "title": "Hold to show or hide controls",
+              "description": "Hold a finger on the video to turn Frosty's controls on or off."
             },
             {
               "title": "Show latency",
-              "description": "Displays the stream latency in the video overlay."
+              "description": "Shows how far the video is behind live."
             }
           ]
         }
       ]
     },
-    "note": "On an iPhone \"Default to highest quality\" is left out (an iPad has it). On Android there is one more after it, \"Use fast video rendering\", which says \"Uses a faster WebView rendering method. Disable if you experience crashes while watching streams.\""
+    "note": "On an iPhone \"Default to highest quality\" is left out (an iPad has it). On Android there is one more after it, \"Use fast video rendering\", which says \"A faster way to show Twitch's player. Turn it off if Frosty crashes while you watch.\""
   },
   {
     "name": "with the video player off, only the choice of player goes away",
@@ -159,25 +159,25 @@
           ]
         },
         {
-          "title": "OVERLAY",
+          "title": "CONTROLS",
           "rows": [
             {
-              "title": "Use custom video overlay",
-              "description": "Replaces Twitch's default web overlay with a mobile-friendly version."
+              "title": "Show Frosty's video controls",
+              "description": "Made for phones. When off, Twitch's player shows its own controls, and Frosty's player shows none."
             },
             {
-              "title": "Toggle overlay on long-press",
-              "description": "Switch between Twitch's overlay and the custom overlay."
+              "title": "Hold to show or hide controls",
+              "description": "Hold a finger on the video to turn Frosty's controls on or off."
             },
             {
               "title": "Show latency",
-              "description": "Displays the stream latency in the video overlay."
+              "description": "Shows how far the video is behind live."
             }
           ]
         }
       ]
     },
-    "note": "On an iPhone \"Default to highest quality\" is left out (an iPad has it). On Android there is one more after it, \"Use fast video rendering\", which says \"Uses a faster WebView rendering method. Disable if you experience crashes while watching streams.\""
+    "note": "On an iPhone \"Default to highest quality\" is left out (an iPad has it). On Android there is one more after it, \"Use fast video rendering\", which says \"A faster way to show Twitch's player. Turn it off if Frosty crashes while you watch.\""
   },
   {
     "name": "the chat page lists its settings in order",
@@ -200,7 +200,7 @@
             },
             {
               "title": "Load recent messages",
-              "description": "Loads historical recent messages in chat through a third-party API service at https://recent-messages.robotty.de/"
+              "description": "Shows messages from before you opened a chat, using a service outside Twitch: https://recent-messages.robotty.de/"
             }
           ]
         },
@@ -232,7 +232,7 @@
           "rows": [
             {
               "title": "Show deleted messages",
-              "description": "Restores the original message of deleted messages."
+              "description": "Shows what deleted messages said."
             },
             {
               "title": "Show message dividers"
@@ -241,8 +241,8 @@
               "title": "Timestamps"
             },
             {
-              "title": "Show timestamps on historical messages",
-              "description": "Always show timestamps on messages loaded from chat history, even when timestamps are disabled above."
+              "title": "Show timestamps on recent messages",
+              "description": "Shows them on messages from before you opened a chat, even when timestamps are disabled above."
             },
             {
               "title": "Focus current channel",
@@ -254,11 +254,11 @@
           "title": "DELAY",
           "rows": [
             {
-              "title": "Auto-sync chat delay"
+              "title": "Match chat delay to the video"
             },
             {
               "title": "Chat delay",
-              "description": "Adds a delay before each message is rendered in chat."
+              "description": "Shows messages this much later, so chat matches the video."
             }
           ]
         },
@@ -283,7 +283,7 @@
             },
             {
               "title": "Remember chat tabs",
-              "description": "Secondary chat tabs are kept when switching channels."
+              "description": "Keeps the chats you added when you open another channel."
             }
           ]
         },
@@ -295,14 +295,14 @@
             },
             {
               "title": "Force vertical chat",
-              "description": "Intended for tablets and larger displays."
+              "description": "Keeps chat below the video. Made for large screens."
             },
             {
               "title": "Notch fill"
             },
             {
-              "title": "Overlay chat opacity",
-              "description": "Opacity of the chat overlay in fullscreen mode."
+              "title": "Chat overlay opacity",
+              "description": "How solid the chat's background is over the video."
             }
           ]
         },
@@ -310,11 +310,11 @@
           "title": "FILTERING",
           "rows": [
             {
-              "title": "Muted keywords"
+              "title": "Muted words"
             },
             {
               "title": "Match whole words",
-              "description": "Only matches whole words instead of partial matches."
+              "description": "Muting \"cat\" then doesn't hide \"category\"."
             }
           ]
         },
@@ -371,7 +371,7 @@
             },
             {
               "title": "Load recent messages",
-              "description": "Loads historical recent messages in chat through a third-party API service at https://recent-messages.robotty.de/"
+              "description": "Shows messages from before you opened a chat, using a service outside Twitch: https://recent-messages.robotty.de/"
             }
           ]
         },
@@ -403,7 +403,7 @@
           "rows": [
             {
               "title": "Show deleted messages",
-              "description": "Restores the original message of deleted messages."
+              "description": "Shows what deleted messages said."
             },
             {
               "title": "Show message dividers"
@@ -412,8 +412,8 @@
               "title": "Timestamps"
             },
             {
-              "title": "Show timestamps on historical messages",
-              "description": "Always show timestamps on messages loaded from chat history, even when timestamps are disabled above."
+              "title": "Show timestamps on recent messages",
+              "description": "Shows them on messages from before you opened a chat, even when timestamps are disabled above."
             },
             {
               "title": "Focus current channel",
@@ -425,7 +425,7 @@
           "title": "DELAY",
           "rows": [
             {
-              "title": "Auto-sync chat delay"
+              "title": "Match chat delay to the video"
             }
           ]
         },
@@ -450,7 +450,7 @@
             },
             {
               "title": "Remember chat tabs",
-              "description": "Secondary chat tabs are kept when switching channels."
+              "description": "Keeps the chats you added when you open another channel."
             }
           ]
         },
@@ -462,14 +462,14 @@
             },
             {
               "title": "Force vertical chat",
-              "description": "Intended for tablets and larger displays."
+              "description": "Keeps chat below the video. Made for large screens."
             },
             {
               "title": "Notch fill"
             },
             {
-              "title": "Overlay chat opacity",
-              "description": "Opacity of the chat overlay in fullscreen mode."
+              "title": "Chat overlay opacity",
+              "description": "How solid the chat's background is over the video."
             }
           ]
         },
@@ -477,11 +477,11 @@
           "title": "FILTERING",
           "rows": [
             {
-              "title": "Muted keywords"
+              "title": "Muted words"
             },
             {
               "title": "Match whole words",
-              "description": "Only matches whole words instead of partial matches."
+              "description": "Muting \"cat\" then doesn't hide \"category\"."
             }
           ]
         },

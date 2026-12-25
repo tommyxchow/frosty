@@ -47,7 +47,7 @@ class ChatSettings extends StatelessWidget {
             subtitle: Text.rich(
               TextSpan(
                 text:
-                    'Loads historical recent messages in chat through a third-party API service at ',
+                    'Shows messages from before you opened a chat, using a service outside Twitch: ',
                 children: [
                   TextSpan(
                     text: 'https://recent-messages.robotty.de/',
@@ -117,12 +117,12 @@ class ChatSettings extends StatelessWidget {
                       ),
                       SizedBox(height: settingsStore.messageSpacing),
                       Text(
-                        'Hello! Here\'s a text preview.',
+                        'Hello, here\'s a text preview.',
                         textScaler: settingsStore.messageScale.textScaler,
                       ),
                       SizedBox(height: settingsStore.messageSpacing),
                       Text(
-                        'And another for spacing without an emote!',
+                        'And another one without an emote, for the spacing.',
                         textScaler: settingsStore.messageScale.textScaler,
                       ),
                     ],
@@ -178,9 +178,7 @@ class ChatSettings extends StatelessWidget {
           const SectionHeader('Message appearance'),
           SettingsListSwitch(
             title: 'Show deleted messages',
-            subtitle: const Text(
-              'Restores the original message of deleted messages.',
-            ),
+            subtitle: const Text('Shows what deleted messages said.'),
             value: settingsStore.showDeletedMessages,
             onChanged: (newValue) =>
                 settingsStore.showDeletedMessages = newValue,
@@ -199,9 +197,9 @@ class ChatSettings extends StatelessWidget {
                 TimestampType.values[timestampNames.indexOf(newValue)],
           ),
           SettingsListSwitch(
-            title: 'Show timestamps on historical messages',
+            title: 'Show timestamps on recent messages',
             subtitle: const Text(
-              'Always show timestamps on messages loaded from chat history, '
+              'Shows them on messages from before you opened a chat, '
               'even when timestamps are disabled above.',
             ),
             value: settingsStore.showHistoricalTimestamps,
@@ -220,7 +218,7 @@ class ChatSettings extends StatelessWidget {
           ),
           const SectionHeader('Delay'),
           SettingsListSwitch(
-            title: 'Auto-sync chat delay',
+            title: 'Match chat delay to the video',
             value: settingsStore.autoSyncChatDelay,
             onChanged: (newValue) => settingsStore.autoSyncChatDelay = newValue,
           ),
@@ -232,7 +230,7 @@ class ChatSettings extends StatelessWidget {
                 final seconds => '$seconds seconds',
               },
               subtitle:
-                  'Adds a delay before each message is rendered in chat. ${Platform.isIOS ? '15 seconds is recommended for iOS.' : ''}',
+                  'Shows messages this much later, so chat matches the video.${Platform.isIOS ? ' 15 seconds is recommended for iOS.' : ''}',
               value: settingsStore.chatDelay,
               max: 30.0,
               divisions: 30,
@@ -266,7 +264,7 @@ class ChatSettings extends StatelessWidget {
           SettingsListSwitch(
             title: 'Remember chat tabs',
             subtitle: const Text(
-              'Secondary chat tabs are kept when switching channels.',
+              'Keeps the chats you added when you open another channel.',
             ),
             value: settingsStore.persistChatTabs,
             onChanged: (newValue) {
@@ -285,14 +283,16 @@ class ChatSettings extends StatelessWidget {
           ),
           SettingsListSwitch(
             title: 'Force vertical chat',
-            subtitle: const Text('Intended for tablets and larger displays.'),
+            subtitle: const Text(
+              'Keeps chat below the video. Made for large screens.',
+            ),
             value: settingsStore.landscapeForceVerticalChat,
             onChanged: (newValue) =>
                 settingsStore.landscapeForceVerticalChat = newValue,
           ),
           SettingsListSelect(
             title: 'Notch fill',
-            subtitle: 'Fills the display cutout area on the selected side.',
+            subtitle: 'Uses the space beside the camera, on the side you pick.',
             selectedOption:
                 landscapeCutoutNames[settingsStore.landscapeCutout.index],
             options: landscapeCutoutNames,
@@ -302,10 +302,10 @@ class ChatSettings extends StatelessWidget {
                 )],
           ),
           SettingsListSlider(
-            title: 'Overlay chat opacity',
+            title: 'Chat overlay opacity',
             trailing:
                 '${(settingsStore.fullScreenChatOverlayOpacity * 100).toStringAsFixed(0)}%',
-            subtitle: 'Opacity of the chat overlay in fullscreen mode.',
+            subtitle: "How solid the chat's background is over the video.",
             value: settingsStore.fullScreenChatOverlayOpacity,
             divisions: 10,
             onChanged: (newValue) =>
@@ -315,9 +315,7 @@ class ChatSettings extends StatelessWidget {
           SettingsMutedWords(settingsStore: settingsStore),
           SettingsListSwitch(
             title: 'Match whole words',
-            subtitle: const Text(
-              'Only matches whole words instead of partial matches.',
-            ),
+            subtitle: const Text('Muting "cat" then doesn\'t hide "category".'),
             value: settingsStore.matchWholeWord,
             onChanged: (newValue) => settingsStore.matchWholeWord = newValue,
           ),

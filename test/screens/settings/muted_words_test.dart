@@ -15,7 +15,7 @@ void main() {
 
   Future<void> openWords(TestApp app) async {
     await openPage(app, 'Chat', size: phonePortrait);
-    await tapRow(app.tester, 'Muted keywords');
+    await tapRow(app.tester, 'Muted words');
   }
 
   /// What the list shows, from the top.
@@ -62,7 +62,7 @@ void main() {
       }
 
       if (field.evaluate().isEmpty) {
-        await tapRow(tester, 'Muted keywords');
+        await tapRow(tester, 'Muted words');
         listedLast = listed(tester);
       }
       expect(listedLast, c.then['listed']);
@@ -73,14 +73,14 @@ void main() {
   testWidgets('an empty list says so, until there is a word', (tester) async {
     await withApp(tester, (app) async {
       await openWords(app);
-      expect(find.text('No muted keywords'), findsOneWidget);
+      expect(find.text('No muted words'), findsOneWidget);
       await tester.enterText(field, 'apples');
       await tapAdd(tester);
       await tester.pumpAndSettle();
-      expect(find.text('No muted keywords'), findsNothing);
+      expect(find.text('No muted words'), findsNothing);
       await tapRemove(tester, 0);
       await tester.pumpAndSettle();
-      expect(find.text('No muted keywords'), findsOneWidget);
+      expect(find.text('No muted words'), findsOneWidget);
     });
   });
 
@@ -119,7 +119,7 @@ void main() {
       await tester.enterText(field, 'apples');
       await tester.pumpAndSettle();
       expect(find.byTooltip('Cancel'), findsNothing);
-      expect(find.byTooltip('Add keyword'), findsOneWidget);
+      expect(find.byTooltip('Add word'), findsOneWidget);
     });
   });
 
@@ -162,7 +162,7 @@ void main() {
             expect(tester.testTextInput.isVisible, isFalse);
             // In the color of the other messages, which can be read.
             expect(
-              find.widgetWithText(AlertMessage, "Removed 'apples'"),
+              find.widgetWithText(AlertMessage, 'Removed "apples"'),
               findsOneWidget,
             );
             expect(find.text('Undo').hitTestable(), findsOneWidget);
@@ -173,7 +173,7 @@ void main() {
               await tester.pump(const Duration(seconds: 4));
             }
             await tester.pumpAndSettle();
-            expect(find.text("Removed 'apples'"), findsNothing);
+            expect(find.text('Removed "apples"'), findsNothing);
             expect(app.settings.mutedWords, [if (undo) 'apples']);
           }
         },

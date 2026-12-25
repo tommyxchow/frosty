@@ -231,8 +231,8 @@ class _ChatDetailsState extends State<ChatDetails> {
     Navigator.of(context).popUntil((route) => route is! PopupRoute);
 
     final message = success
-        ? 'Chat color updated successfully!'
-        : 'Failed to update chat color. Please try again.';
+        ? 'Username color changed'
+        : "Couldn't change your username color. Try again.";
     messenger.showSnackBar(SnackBar(content: Text(message)));
   }
 

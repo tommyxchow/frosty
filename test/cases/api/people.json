@@ -929,7 +929,7 @@
       ],
       "error": {
         "kind": "no network",
-        "message": "No internet connection. Please check your network."
+        "message": "Couldn't connect to Twitch. Check your internet connection."
       }
     },
     "note": "Half a list would look as if the other people were unblocked, and it would replace the whole list the app may already have."
@@ -993,7 +993,7 @@
       ],
       "error": {
         "kind": "signed out",
-        "message": "Please log in to continue",
+        "message": "Twitch didn't allow this. Try again, or log in.",
         "status": 401
       }
     }

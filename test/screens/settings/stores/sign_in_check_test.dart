@@ -35,7 +35,7 @@ void main() {
     await tester.settleRequests();
   }
 
-  final question = find.text('Session expired');
+  final question = find.text('Twitch ended your login');
 
   testWidgets('the sign-in is checked once an hour while the app is used', (
     tester,

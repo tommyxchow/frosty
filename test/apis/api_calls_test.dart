@@ -102,10 +102,18 @@ void main() {
           'servers': [answer],
         });
 
+        final Json passedOn = {...(failure.then as Json)['error'] as Json};
+        if (then['saysWho'] case final String who) {
+          passedOn['message'] = (passedOn['message'] as String).replaceFirst(
+            'Twitch',
+            who,
+          );
+        }
+
         expect(outcome.sent, hasLength(1), reason: failure.name);
         expect(outcome.ending, switch (expected) {
           Map() => expected,
-          'is passed on' => {'error': (failure.then as Json)['error']},
+          'is passed on' => {'error': passedOn},
           _ => throw ArgumentError('No test knows "$expected"'),
         }, reason: failure.name);
         expect(

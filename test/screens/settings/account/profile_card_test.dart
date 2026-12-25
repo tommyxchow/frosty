@@ -34,15 +34,15 @@ void main() {
     tester,
   ) async {
     await withCard(tester, {'default_token': 'FAKE-GUEST'}, (app, _) async {
-      expect(find.text('Anonymous'), findsOneWidget);
+      expect(find.text('Not logged in'), findsOneWidget);
       expect(
-        find.text('Log in to chat, view followed streams, and more.'),
+        find.text('Log in to chat and see the channels you follow.'),
         findsOneWidget,
       );
 
-      await tester.tap(find.text('Anonymous'));
+      await tester.tap(find.text('Not logged in'));
       await tester.pumpAndSettle();
-      expect(find.text('Connect with Twitch'), findsOneWidget);
+      expect(find.text('Log in with Twitch'), findsOneWidget);
       expect(findWebView(), findsOneWidget);
     });
   });
@@ -55,37 +55,37 @@ void main() {
       twitch,
     ) async {
       twitch.asked.clear();
-      await tester.longPress(find.text('Anonymous'));
+      await tester.longPress(find.text('Not logged in'));
       await tester.pumpAndSettle();
       expect(twitch.asked, isEmpty, reason: 'nothing was copied yet');
 
       app.phone.system.clipboard = 'FAKE-WILLOW';
-      await tester.longPress(find.text('Anonymous'));
+      await tester.longPress(find.text('Not logged in'));
       await tester.pumpAndSettle();
       expect(find.textContaining('Willow'), findsOneWidget);
-      expect(find.text('Anonymous'), findsNothing);
+      expect(find.text('Not logged in'), findsNothing);
     });
   });
 
-  testWidgets('a connection problem hides the account until Reconnect works', (
+  testWidgets('a connection problem hides the account until Try again works', (
     tester,
   ) async {
     await withCard(tester, {'default_token': 'FAKE-GUEST'}, offline: true, (
       app,
       twitch,
     ) async {
-      expect(find.text('Unable to connect to Twitch'), findsOneWidget);
-      expect(find.text('Anonymous'), findsNothing);
+      expect(find.text("Couldn't connect to Twitch"), findsOneWidget);
+      expect(find.text('Not logged in'), findsNothing);
 
-      await tester.tap(find.text('Reconnect'));
+      await tester.tap(find.text('Try again'));
       await tester.pumpAndSettle();
-      expect(find.text('Unable to connect to Twitch'), findsOneWidget);
+      expect(find.text("Couldn't connect to Twitch"), findsOneWidget);
 
       twitch.offline = false;
-      await tester.tap(find.text('Reconnect'));
+      await tester.tap(find.text('Try again'));
       await tester.pumpAndSettle();
-      expect(find.text('Unable to connect to Twitch'), findsNothing);
-      expect(find.text('Anonymous'), findsOneWidget);
+      expect(find.text("Couldn't connect to Twitch"), findsNothing);
+      expect(find.text('Not logged in'), findsOneWidget);
     });
   });
 
@@ -109,16 +109,16 @@ void main() {
       (app, _) async {
         await tester.tap(find.byIcon(Icons.check_circle_outline_rounded));
         await tester.pumpAndSettle();
-        expect(find.text('Web session'), findsOneWidget);
+        expect(find.text('Ads and subscriptions'), findsOneWidget);
         expect(
-          find.textContaining('Your Twitch web session is linked.'),
+          find.textContaining("Frosty's player is logged in to Twitch too"),
           findsOneWidget,
         );
         expect(find.text('Log in'), findsNothing);
 
-        await tester.tap(find.text('OK'));
+        await tester.tap(find.text('Close'));
         await tester.pumpAndSettle();
-        expect(find.text('Web session'), findsNothing);
+        expect(find.text('Ads and subscriptions'), findsNothing);
         expect(find.text('My channel'), findsNothing);
       },
     );
@@ -130,12 +130,12 @@ void main() {
         await tester.tap(find.byIcon(Icons.info_outline_rounded));
         await tester.pumpAndSettle();
         expect(
-          find.textContaining('Your Twitch web session is not linked.'),
+          find.textContaining("Frosty's player isn't logged in to Twitch"),
           findsOneWidget,
         );
         await tester.tap(find.text(answer));
         await tester.pumpAndSettle();
-        expect(find.text('Web session'), findsNothing);
+        expect(find.text('Ads and subscriptions'), findsNothing);
       }
 
       await askAndTap('Cancel');

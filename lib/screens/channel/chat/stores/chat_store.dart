@@ -259,9 +259,6 @@ abstract class ChatStoreBase with Store {
   // Reference to the reconnect message for in-place updates.
   IRCMessage? _reconnectMessage;
 
-  // Timestamp when reconnection started, for calculating elapsed time.
-  DateTime? _reconnectStartTime;
-
   /// The scroll controller that controls auto-scroll and resume-scroll behavior.
   late final scrollController = FollowingScrollController(
     isFollowing: () => _autoScroll,
@@ -1031,7 +1028,7 @@ abstract class ChatStoreBase with Store {
         messageBuffer.add(
           IRCMessage.createNotice(
             message:
-                "Welcome to ${getReadableName(displayName, channelName)}'s chat!",
+                "Welcome to ${getReadableName(displayName, channelName)}'s chat",
           ),
         );
 
@@ -1053,20 +1050,12 @@ abstract class ChatStoreBase with Store {
           _fetchAssets();
         }
 
-        // Transform reconnect message to summary on successful connection
-        if (_reconnectMessage != null && _reconnectStartTime != null) {
-          final elapsed = now().difference(_reconnectStartTime!).inSeconds;
-          final attempts = _retries;
-          _replaceLine(
-            _reconnectMessage,
-            IRCMessage.createNotice(
-              message:
-                  'Reconnected ($attempts ${attempts == 1 ? 'attempt' : 'attempts'}, ${elapsed}s)',
-            ),
-          );
-        }
+        // The reconnect message, if there is one, says that it worked.
+        _replaceLine(
+          _reconnectMessage,
+          IRCMessage.createNotice(message: 'Reconnected'),
+        );
         _reconnectMessage = null;
-        _reconnectStartTime = null;
 
         // Reset exponential backoff if successfully connected.
         _retries = 0;
@@ -1444,7 +1433,7 @@ abstract class ChatStoreBase with Store {
     }
 
     if (_isLoginRefused) {
-      _showDisconnected('Twitch refused your login. Please log in again.');
+      _showDisconnected("Twitch didn't accept your login. Log in again to use chat.");
       return;
     }
 
@@ -1462,7 +1451,7 @@ abstract class ChatStoreBase with Store {
         FirebaseCrashlytics.instance.log(
           'WebSocket reconnection failed after $_maxRetries attempts, channel=$channelName',
         );
-        _showDisconnected('Chat disconnected. Please check your connection.');
+        _showDisconnected('Chat is disconnected. Frosty will keep trying.');
       }
       _retryTimer = Timer(
         _slowRetryInterval,
@@ -1484,12 +1473,10 @@ abstract class ChatStoreBase with Store {
 
     var remainingSeconds = _backoffTime;
     void showCountdown() => _updateReconnectMessage(
-      'Reconnecting in ${remainingSeconds}s... (attempt $_retries of $_maxRetries)',
+      'Reconnecting in ${remainingSeconds}s...',
     );
     void attempt() {
-      _updateReconnectMessage(
-        'Reconnecting... (attempt $_retries of $_maxRetries)',
-      );
+      _updateReconnectMessage('Reconnecting...');
       connectToChat(isReconnect: true);
     }
 
@@ -1511,7 +1498,6 @@ abstract class ChatStoreBase with Store {
   void _reconnectNow() {
     _retries = 0;
     _backoffTime = 0;
-    _reconnectStartTime = now();
     _scheduleRetry();
   }
 
@@ -1530,7 +1516,6 @@ abstract class ChatStoreBase with Store {
   /// Updates the single reconnect message in place, or adds it if first time.
   void _updateReconnectMessage(String text) {
     final msg = IRCMessage.createNotice(message: text);
-    _reconnectStartTime ??= now(); // Record when reconnection started
     // Not there the first time, or lost (e.g., message limit cleanup)
     if (!_replaceLine(_reconnectMessage, msg)) _addLine(msg);
     _reconnectMessage = msg;
@@ -1539,7 +1524,6 @@ abstract class ChatStoreBase with Store {
   /// Says that chat is down in [text], with a button to try at once. The notice
   /// takes the place of the reconnect message, and goes away the same way.
   void _showDisconnected(String text) {
-    _reconnectStartTime ??= now();
     final msg = IRCMessage.createNotice(
       message: text,
       actionCallback: _reconnectNow,
@@ -1628,7 +1612,7 @@ abstract class ChatStoreBase with Store {
 
     // Create and store reference to the countdown message
     _countdownMessage = IRCMessage.createNotice(
-      message: 'Chat will sync in ${remainingSeconds}s...',
+      message: 'Chat delay is on. New messages show in ${remainingSeconds}s...',
     );
     _addLine(_countdownMessage!);
 
@@ -1645,7 +1629,7 @@ abstract class ChatStoreBase with Store {
         }
 
         final message = IRCMessage.createNotice(
-          message: 'Chat will sync in ${remainingSeconds}s...',
+          message: 'Chat delay is on. New messages show in ${remainingSeconds}s...',
         );
         if (_replaceLine(_countdownMessage, message)) {
           _countdownMessage = message;
@@ -1666,15 +1650,14 @@ abstract class ChatStoreBase with Store {
     // Prevent double-sending while waiting for server acknowledgment
     if (_isWaitingForAck) {
       HapticFeedback.mediumImpact();
-      updateNotification('Please wait, sending previous message...');
+      updateNotification('Your last message is still being sent');
       return;
     }
 
     if (!_isConnected || _channel?.closeCode != null) {
       messageBuffer.add(
         IRCMessage.createNotice(
-          message:
-              'Cannot send message - chat is disconnected. Reconnecting...',
+          message: "Your message wasn't sent, because chat isn't connected.",
         ),
       );
       return;

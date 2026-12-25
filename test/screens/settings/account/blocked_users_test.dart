@@ -138,10 +138,7 @@ void main() {
       (app, twitch) async {
         await tester.tap(find.text('Unblock'));
         await tester.pumpAndSettle();
-        expect(
-          find.text('Are you sure you want to unblock "Bramble"?'),
-          findsOneWidget,
-        );
+        expect(find.text('Unblock Bramble?'), findsOneWidget);
 
         await tester.tap(find.text('Cancel'));
         await tester.pumpAndSettle();
@@ -150,7 +147,7 @@ void main() {
 
         await tester.tap(find.text('Unblock'));
         await tester.pumpAndSettle();
-        await tester.tap(find.text('Yes'));
+        await tester.tap(find.widgetWithText(FilledButton, 'Unblock'));
         await tester.pumpAndSettle();
         expect(find.text('Bramble'), findsNothing);
         expect(find.text('No blocked users'), findsOneWidget);
@@ -163,7 +160,7 @@ void main() {
   ) async {
     await withList(tester, [], (app, twitch) async {
       final context = tester.element(find.byType(BlockedUsers));
-      for (final answer in ['Cancel', 'Yes']) {
+      for (final answer in ['Cancel', 'Block']) {
         app.auth
             .showBlockDialog(context, targetUser: 'Moss', targetUserId: '3002')
             .ignore();
@@ -171,8 +168,7 @@ void main() {
         expect(find.text('Block'), findsOneWidget);
         expect(
           find.text(
-            'Are you sure you want to block "Moss"? This will remove them '
-            'from channel lists, search results, and chat messages.',
+            "You won't see them in channel lists, search results, or chat.",
           ),
           findsOneWidget,
         );
@@ -182,7 +178,7 @@ void main() {
         expect(find.text('Block'), findsNothing);
         expect(
           find.text('Moss'),
-          answer == 'Yes' ? findsOneWidget : findsNothing,
+          answer == 'Block' ? findsOneWidget : findsNothing,
         );
       }
       expect(twitch.asked, [

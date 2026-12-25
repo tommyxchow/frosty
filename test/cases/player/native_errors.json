@@ -38,10 +38,10 @@
     }
   },
   {
-    "name": "status 399 shows the player's message instead",
+    "name": "status 399 shows a message instead",
     "given": { "playing": true },
     "when": [{ "at": 5, "player": "error", "statusCode": 399, "message": "Redirected" }],
-    "then": { "asks": [], "shows": [{ "at": 5, "error": "Redirected" }], "until": 25 }
+    "then": { "asks": [], "shows": [{ "at": 5, "error": "The video stopped. Tap refresh, or turn off Frosty's player in Settings, under Video." }], "until": 25 }
   },
   {
     "name": "an iPhone's own code for a refused stream loads it afresh",
@@ -62,24 +62,24 @@
     "note": "AVPlayer's numbers for HTTP 403 and 404."
   },
   {
-    "name": "another of an iPhone's own codes shows the player's message",
+    "name": "another of an iPhone's own codes shows a message",
     "given": { "playing": true },
     "when": [
       { "at": 5, "player": "error", "statusCode": -12661, "message": "Service unavailable" }
     ],
-    "then": { "asks": [], "shows": [{ "at": 5, "error": "Service unavailable" }], "until": 25 },
+    "then": { "asks": [], "shows": [{ "at": 5, "error": "The video stopped. Tap refresh, or turn off Frosty's player in Settings, under Video." }], "until": 25 },
     "note": "AVPlayer's number for HTTP 503."
   },
   {
-    "name": "a server failure shows the player's message and is left for the viewer to refresh",
+    "name": "a server failure shows a message and is left for the viewer to refresh",
     "given": { "playing": true },
     "when": [{ "at": 5, "player": "error", "statusCode": 500, "message": "Server failed" }],
     "then": {
       "asks": [],
       "checks": [5, 30, 60],
       "shows": [
-        { "at": 5, "loading": false, "paused": true, "controls": true, "error": "Server failed" },
-        { "at": 60, "controls": true, "error": "Server failed" }
+        { "at": 5, "loading": false, "paused": true, "controls": true, "error": "The video stopped. Tap refresh, or turn off Frosty's player in Settings, under Video." },
+        { "at": 60, "controls": true, "error": "The video stopped. Tap refresh, or turn off Frosty's player in Settings, under Video." }
       ],
       "reports": ["Native video player error"]
     }
@@ -93,7 +93,7 @@
       "shows": [
         {
           "at": 5,
-          "error": "Playback error. Try refreshing or switch to the legacy WebView player in Settings."
+          "error": "The video stopped. Tap refresh, or turn off Frosty's player in Settings, under Video."
         }
       ]
     }
@@ -126,7 +126,7 @@
         { "at": 6.9, "error": null },
         {
           "at": 7,
-          "error": "Can't reach Twitch. Check your connection.",
+          "error": "Couldn't connect to Twitch. The video starts by itself once Twitch answers.",
           "controls": true,
           "loading": false,
           "player": true
@@ -146,7 +146,7 @@
     ],
     "then": {
       "asks": [{ "at": 0, "ask": "permission", "as": "guest" }, { "at": 0, "ask": "load" }],
-      "shows": [{ "at": 7, "error": "Source error", "controls": true }],
+      "shows": [{ "at": 7, "error": "The video stopped. Tap refresh, or turn off Frosty's player in Settings, under Video.", "controls": true }],
       "until": 40
     }
   },
@@ -157,7 +157,7 @@
       { "at": 5, "player": "buffering" },
       { "at": 6, "player": "error", "message": "Broken" }
     ],
-    "then": { "asks": [], "shows": [{ "at": 25, "error": "Broken" }] }
+    "then": { "asks": [], "shows": [{ "at": 25, "error": "The video stopped. Tap refresh, or turn off Frosty's player in Settings, under Video." }] }
   },
   {
     "name": "a message that comes up while the stream is loaded afresh goes away once it has loaded",
@@ -169,8 +169,8 @@
     ],
     "then": {
       "shows": [
-        { "at": 11, "error": "Broken" },
-        { "at": 12.9, "error": "Broken" },
+        { "at": 11, "error": "The video stopped. Tap refresh, or turn off Frosty's player in Settings, under Video." },
+        { "at": 12.9, "error": "The video stopped. Tap refresh, or turn off Frosty's player in Settings, under Video." },
         { "at": 13, "error": null }
       ]
     }
@@ -183,7 +183,7 @@
       { "at": 5, "player": "error", "statusCode": 500, "message": "Broken" },
       { "at": 10, "tap": "refresh" }
     ],
-    "then": { "shows": [{ "at": 9.9, "error": "Broken" }, { "at": 10, "error": null, "loading": true }] }
+    "then": { "shows": [{ "at": 9.9, "error": "The video stopped. Tap refresh, or turn off Frosty's player in Settings, under Video." }, { "at": 10, "error": null, "loading": true }] }
   },
   {
     "name": "a player that carries on after an error before the first picture shows as loading again",
@@ -206,7 +206,7 @@
       "shows": [
         {
           "at": 4.9,
-          "error": "Playback error. Try refreshing or switch to the legacy WebView player in Settings."
+          "error": "The video stopped. Tap refresh, or turn off Frosty's player in Settings, under Video."
         },
         { "at": 5, "error": null, "loading": true }
       ]
@@ -225,7 +225,7 @@
         { "at": 0, "ask": "permission", "as": "guest" },
         { "at": 0, "ask": "load" }
       ],
-      "shows": [{ "at": 20, "error": "Broken", "covered": true }]
+      "shows": [{ "at": 20, "error": "The video stopped. Tap refresh, or turn off Frosty's player in Settings, under Video.", "covered": true }]
     }
   },
   {
@@ -248,7 +248,7 @@
       ],
       "shows": [
         { "at": 4, "error": null },
-        { "at": 5, "error": "Not found", "loading": false }
+        { "at": 5, "error": "The video stopped. Tap refresh, or turn off Frosty's player in Settings, under Video.", "loading": false }
       ],
       "until": 40
     }
@@ -271,7 +271,7 @@
       "shows": [
         { "at": 6, "error": null, "loading": true },
         { "at": 9, "error": null, "loading": true },
-        { "at": 10, "error": "Still not found" }
+        { "at": 10, "error": "The video stopped. Tap refresh, or turn off Frosty's player in Settings, under Video." }
       ],
       "vibrations": ["lightImpact"]
     }
@@ -299,12 +299,12 @@
       "shows": [
         {
           "at": 26,
-          "error": "Twitch is having trouble with this channel right now. Try again in a moment, or switch to the legacy WebView player in Settings."
+          "error": "The video keeps stopping. Try again in a moment, or turn off Frosty's player in Settings, under Video."
         },
         { "at": 97.9, "error": null },
         {
           "at": 98,
-          "error": "Stream stalled. Try refreshing or switch to the legacy WebView player in Settings."
+          "error": "The video is stuck. Tap refresh, or turn off Frosty's player in Settings, under Video."
         }
       ]
     }
@@ -319,7 +319,7 @@
       { "at": 5, "tap": "refresh" },
       { "at": 6, "player": "error", "statusCode": 404, "message": "Not found" }
     ],
-    "then": { "shows": [{ "at": 5, "error": null }, { "at": 6, "error": "Not found" }] }
+    "then": { "shows": [{ "at": 5, "error": null }, { "at": 6, "error": "The video stopped. Tap refresh, or turn off Frosty's player in Settings, under Video." }] }
   },
   {
     "name": "play after an error loads the stream afresh and allows 3 more automatic tries",
@@ -346,7 +346,7 @@
         { "at": 10, "ask": "load" }
       ],
       "shows": [
-        { "at": 8.9, "error": "Source error" },
+        { "at": 8.9, "error": "The video stopped. Tap refresh, or turn off Frosty's player in Settings, under Video." },
         { "at": 9, "error": null, "loading": true },
         { "at": 10, "error": null, "loading": true }
       ]
@@ -435,7 +435,7 @@
         { "at": 5, "ask": "permission", "as": "guest" },
         { "at": 5, "ask": "load" }
       ],
-      "shows": [{ "at": 5.9, "error": null }, { "at": 6, "error": "Not found" }]
+      "shows": [{ "at": 5.9, "error": null }, { "at": 6, "error": "The video stopped. Tap refresh, or turn off Frosty's player in Settings, under Video." }]
     }
   },
   {
@@ -488,7 +488,7 @@
       "shows": [
         {
           "at": 5,
-          "error": "Reset",
+          "error": "The video stopped. Tap refresh, or turn off Frosty's player in Settings, under Video.",
           "loading": false,
           "paused": true,
           "controls": true,

@@ -109,6 +109,21 @@ String getReadableName(String displayName, String username) {
   return '$displayName ($username)';
 }
 
+/// How long [seconds] is in words, like `10 minutes` or `1 hour 30 minutes`.
+String describeSeconds(int seconds) {
+  final time = Duration(seconds: seconds);
+  final counts = {
+    'day': time.inDays,
+    'hour': time.inHours % 24,
+    'minute': time.inMinutes % 60,
+    'second': time.inSeconds % 60,
+  };
+  return [
+    for (final MapEntry(key: unit, value: count) in counts.entries)
+      if (count > 0) '$count ${count == 1 ? unit : '${unit}s'}',
+  ].join(' ');
+}
+
 var _isIPad = false;
 
 bool isIPad() {

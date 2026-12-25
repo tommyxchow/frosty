@@ -8,9 +8,11 @@ import 'package:material_ui/material_ui.dart';
 String describeLoadError(Object error, String what) {
   debugPrint('Loading $what failed: $error');
   return switch (error) {
-    SocketException() => 'Unable to connect to Twitch',
+    SocketException() =>
+      "Couldn't connect to Twitch. "
+          'Check your internet connection.',
     ApiException(:final message) => message,
-    _ => 'Something went wrong loading $what',
+    _ => "Couldn't load $what",
   };
 }
 
@@ -28,7 +30,7 @@ class RetryButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) => TextButton(
     onPressed: isLoading ? null : onPressed,
-    child: const Text('Retry'),
+    child: const Text('Try again'),
   );
 }
 

@@ -51,7 +51,7 @@ void main() {
         expect(screen.messages, [
           ['Connecting to chat...'],
           ['Rowan: from before'],
-          ["Welcome to MapleTree's chat!"],
+          ["Welcome to MapleTree's chat"],
         ]);
       },
     );
@@ -92,7 +92,7 @@ void main() {
     await withChat(tester, (screen) async {
       final chat = screen.app.sockets.chat..refusing = true;
       final link = find.textContaining(
-        'Chat disconnected. Please check your connection. Reconnect',
+        'Chat is disconnected. Frosty will keep trying. Reconnect',
         findRichText: true,
       );
       screen.server.drop();
@@ -128,7 +128,7 @@ void main() {
           expect(_shows(screen, 'message 0'), isFalse);
           await screen.receive([_numbered(40)]);
           expect(_shows(screen, 'message 40'), isTrue);
-          expect(find.text('Resume scroll'), findsNothing);
+          expect(find.text('Go to newest'), findsNothing);
         });
       });
 
@@ -137,7 +137,7 @@ void main() {
       ) async {
         await withMessages(tester, (screen) async {
           await _scroll(screen, 300);
-          expect(find.text('Resume scroll'), findsOneWidget);
+          expect(find.text('Go to newest'), findsOneWidget);
           final before = screen.messages;
 
           await screen.receive([_numbered(40)]);
@@ -149,7 +149,7 @@ void main() {
           await screen.tap(find.text('2 new messages'));
           expect(_shows(screen, 'message 41'), isTrue);
           expect(find.textContaining('new message'), findsNothing);
-          expect(find.text('Resume scroll'), findsNothing);
+          expect(find.text('Go to newest'), findsNothing);
           await screen.receive([_numbered(43)]);
           expect(_shows(screen, 'message 43'), isTrue);
         });
@@ -161,7 +161,7 @@ void main() {
           await screen.receive([_numbered(40)]);
           await _scroll(screen, -600);
           expect(find.textContaining('new message'), findsNothing);
-          expect(find.text('Resume scroll'), findsNothing);
+          expect(find.text('Go to newest'), findsNothing);
           expect(_shows(screen, 'message 40'), isTrue);
         });
       });

@@ -32,7 +32,7 @@
     "then": {
       "offers": [
         "Delete",
-        "Timeout 10min",
+        "Time out 10 min",
         "Ban"
       ]
     }
@@ -48,7 +48,7 @@
     },
     "then": {
       "offers": [
-        "Timeout 10min",
+        "Time out 10 min",
         "Ban"
       ]
     }
@@ -62,7 +62,7 @@
     "then": {
       "offers": [
         "Delete",
-        "Timeout 10min",
+        "Time out 10 min",
         "Ban"
       ]
     }
@@ -75,7 +75,7 @@
     },
     "then": {
       "offers": [
-        "Enable moderator tools…"
+        "Turn on moderator tools"
       ]
     }
   },
@@ -87,7 +87,7 @@
     },
     "then": {
       "offers": [
-        "Enable moderator tools…"
+        "Turn on moderator tools"
       ]
     }
   },
@@ -100,7 +100,7 @@
     },
     "then": {
       "offers": [
-        "Enable moderator tools…"
+        "Turn on moderator tools"
       ]
     }
   },
@@ -129,7 +129,7 @@
     "then": {
       "offers": [
         "Delete",
-        "Timeout 10min",
+        "Time out 10 min",
         "Ban",
         "Remove ban or timeout"
       ]
@@ -149,7 +149,7 @@
     },
     "then": {
       "offers": [
-        "Timeout 10min",
+        "Time out 10 min",
         "Ban",
         "Remove ban or timeout"
       ]

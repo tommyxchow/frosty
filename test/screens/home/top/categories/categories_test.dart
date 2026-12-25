@@ -37,12 +37,12 @@ void main() {
         ]);
         await _openList(tester, app);
         expect(tester.shownText, [
-          'No internet connection. Please check your network.',
-          'Retry',
+          "Couldn't connect to Twitch. Check your internet connection.",
+          'Try again',
         ]);
 
         _answerTop(app, ['Gardening']);
-        await tester.tapAndWait(find.text('Retry'));
+        await tester.tapAndWait(find.text('Try again'));
         expect(tester.shownText, ['Gardening']);
       });
     });
@@ -84,7 +84,7 @@ void main() {
         await tester.pullDown();
         expect(tester.shownText, [
           'Gardening',
-          'Server error. Please try again later',
+          'Twitch has a problem right now. Try again later.',
         ]);
         expect(find.byType(SnackBar), findsOneWidget);
       });
@@ -100,8 +100,8 @@ void main() {
         await tester.after(60);
         expect(tester.shownText, [
           'Gardening',
-          'Server error. Please try again later',
-          'Retry',
+          'Twitch has a problem right now. Try again later.',
+          'Try again',
         ]);
         expect(app.asked, hasLength(2), reason: 'it waits for a scroll');
 

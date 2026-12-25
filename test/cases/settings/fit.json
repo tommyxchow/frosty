@@ -240,9 +240,9 @@
     }
   },
   {
-    "name": "the list of muted keywords fits on a small phone with Android's largest text, right to left",
+    "name": "the list of muted words fits on a small phone with Android's largest text, right to left",
     "given": {
-      "open": "Muted keywords",
+      "open": "Muted words",
       "screen": [
         320,
         568
@@ -256,9 +256,9 @@
     }
   },
   {
-    "name": "the list of muted keywords fits on a phone with the iPhone's largest text",
+    "name": "the list of muted words fits on a phone with the iPhone's largest text",
     "given": {
-      "open": "Muted keywords",
+      "open": "Muted words",
       "screen": [
         390,
         844
@@ -272,9 +272,9 @@
     }
   },
   {
-    "name": "the list of muted keywords fits on a phone held sideways with large text",
+    "name": "the list of muted words fits on a phone held sideways with large text",
     "given": {
-      "open": "Muted keywords",
+      "open": "Muted words",
       "screen": [
         844,
         390
@@ -290,7 +290,7 @@
   {
     "name": "the question before a reset fits on a small phone with Android's largest text, right to left",
     "given": {
-      "open": "Reset settings",
+      "open": "Reset all settings",
       "screen": [
         320,
         568
@@ -306,7 +306,7 @@
   {
     "name": "the question before a reset fits on a phone with the iPhone's largest text",
     "given": {
-      "open": "Reset settings",
+      "open": "Reset all settings",
       "screen": [
         390,
         844
@@ -322,7 +322,7 @@
   {
     "name": "the question before a reset fits on a phone held sideways with large text",
     "given": {
-      "open": "Reset settings",
+      "open": "Reset all settings",
       "screen": [
         844,
         390

@@ -85,7 +85,7 @@ class NativeVideo extends StatelessWidget {
                           ),
                           SizedBox(height: 8),
                           Text(
-                            'Audio Only',
+                            'Audio only',
                             style: TextStyle(
                               color: Colors.white24,
                               fontSize: 13,

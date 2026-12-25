@@ -190,7 +190,7 @@ abstract class AuthBase with Store {
         _loginPageAnswer = Future.value(false);
         if (upgradeModeratorScopes) {
           _showModeratorUpgradeFailed(
-            'Moderator permissions were not granted. Your current session was kept.',
+            "Frosty didn't get permission from Twitch. You're still logged in.",
           );
         } else if (error == 'access_denied') {
           _showMessage("Twitch login canceled. Frosty wasn't given access.");
@@ -332,10 +332,11 @@ abstract class AuthBase with Store {
         .where((blockedUser) => blockedUser.userId == targetUserId)
         .isNotEmpty;
 
-    final title = isBlocked ? 'Unblock' : 'Block';
+    final action = isBlocked ? 'Unblock' : 'Block';
 
-    final message =
-        'Are you sure you want to ${isBlocked ? 'unblock "$targetUser"?' : 'block "$targetUser"? This will remove them from channel lists, search results, and chat messages.'}';
+    final message = isBlocked
+        ? "You'll see them again in channel lists, search results, and chat."
+        : "You won't see them in channel lists, search results, or chat.";
 
     void onPressed() {
       if (isBlocked) {
@@ -349,14 +350,14 @@ abstract class AuthBase with Store {
     return showDialog(
       context: context,
       builder: (context) => FrostyDialog(
-        title: title,
+        title: '$action $targetUser?',
         message: message,
         actions: [
           TextButton(
             onPressed: Navigator.of(context).pop,
             child: const Text('Cancel'),
           ),
-          FilledButton(onPressed: onPressed, child: const Text('Yes')),
+          FilledButton(onPressed: onPressed, child: Text(action)),
         ],
       ),
     );
@@ -694,7 +695,9 @@ abstract class AuthBase with Store {
       _showMessage(
         isSaved
             ? "Couldn't load your account yet. Frosty will keep trying."
-            : "Couldn't log you in. Check your connection and try again.",
+            : e is NetworkException
+            ? "Couldn't log you in. Check your internet connection and try again."
+            : "Couldn't log you in. Try again in a moment.",
       );
     } finally {
       // The saved one is checked until Twitch answers, also when it is new.
@@ -709,7 +712,7 @@ abstract class AuthBase with Store {
   /// A snack bar and not a dialog, because the login page closes itself around
   /// the same time and would close a dialog instead.
   void _showLoginRefused() =>
-      _showMessage("Twitch didn't accept that login. Please try again.");
+      _showMessage("Twitch didn't accept that login. Try again.");
 
   void _showMessage(String message) {
     final context = navigatorKey.currentContext;
@@ -730,7 +733,7 @@ abstract class AuthBase with Store {
     final currentUserId = user.details?.id;
     if (currentUserId == null || !_isLoggedIn) {
       _showModeratorUpgradeFailed(
-        'Log in first, then enable moderator tools from a channel you moderate.',
+        'Log in first, then turn on moderator tools in a channel you moderate.',
       );
       return false;
     }
@@ -748,7 +751,7 @@ abstract class AuthBase with Store {
       if (_signOuts != signOuts) return false;
       if (info == null) {
         _showModeratorUpgradeFailed(
-          'Could not validate the new Twitch permissions. Your current session was kept.',
+          "Twitch didn't accept that login. You're still logged in, so you can try again.",
         );
         return false;
       }
@@ -758,14 +761,14 @@ abstract class AuthBase with Store {
         await _clearWebCookies();
         if (_signOuts != signOuts) return false;
         _showModeratorUpgradeFailed(
-          'Log in with the same Twitch account to enable moderator tools. Your current session was kept.',
+          "That's another Twitch account. Try again with the one you're logged in with.",
         );
         return false;
       }
 
       if (!twitch_scopes.hasModeratorScopes(info.scopes)) {
         _showModeratorUpgradeFailed(
-          'Moderator permissions were not granted. Your current session was kept.',
+          "Frosty didn't get permission from Twitch. You're still logged in.",
         );
         return false;
       }
@@ -785,7 +788,7 @@ abstract class AuthBase with Store {
     } catch (e) {
       debugPrint('Moderator upgrade failed due to $e');
       _showModeratorUpgradeFailed(
-        'Could not enable moderator tools. Your current session was kept.',
+        "Something went wrong. You're still logged in, so you can try again.",
       );
       return false;
     }
@@ -797,12 +800,12 @@ abstract class AuthBase with Store {
     showDialog(
       context: context,
       builder: (dialogContext) => FrostyDialog(
-        title: 'Moderator tools not enabled',
+        title: 'Moderator tools are still off',
         message: message,
         actions: [
           TextButton(
             onPressed: Navigator.of(dialogContext).pop,
-            child: const Text('OK'),
+            child: const Text('Close'),
           ),
         ],
       ),

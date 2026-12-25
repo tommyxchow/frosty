@@ -407,7 +407,7 @@
       "shows": [
         {
           "at": 26,
-          "error": "Stream stalled. Try refreshing or switch to the legacy WebView player in Settings."
+          "error": "The video is stuck. Tap refresh, or turn off Frosty's player in Settings, under Video."
         }
       ]
     }

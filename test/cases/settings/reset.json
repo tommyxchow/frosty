@@ -1,6 +1,6 @@
 [
   {
-    "name": "a reset puts every setting back, and the pinned channels, muted keywords and chat tabs are gone",
+    "name": "a reset puts every setting back, and the pinned channels, muted words and chat tabs are gone",
     "given": {
       "saved": {
         "themeType": "dark",

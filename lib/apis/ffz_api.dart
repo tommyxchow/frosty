@@ -7,6 +7,9 @@ import 'package:frosty/models/emotes.dart';
 class FFZApi extends BaseApiClient {
   FFZApi(Dio dio) : super(dio, 'https://api.frankerfacez.com/v1');
 
+  @override
+  String get service => 'FrankerFaceZ';
+
   /// Returns a map of global FFZ emotes to their URL.
   Future<List<Emote>> getEmotesGlobal() async {
     final data = await get<JsonMap>('/set/global');

@@ -46,11 +46,11 @@ void main() {
             );
             await tester.pumpAndSettle();
             await tester.tap(
-              find.text(app.auth.isLoggedIn ? 'Log in again' : 'Anonymous'),
+              find.text(app.auth.isLoggedIn ? 'Log in again' : 'Not logged in'),
             );
           case 'first run':
             await app.show(const OnboardingLogin());
-            await tester.tap(find.text('Connect with Twitch'));
+            await tester.tap(find.text('Log in with Twitch'));
           case 'moderator tools':
             await app.show(const SizedBox());
             openEnableModeratorTools(app.auth);
@@ -136,21 +136,15 @@ void main() {
       await app.show(const LoginWebView());
       await tester.tap(find.byIcon(Icons.help_rounded));
       await tester.pumpAndSettle();
+      expect(find.text('If a cookie banner is in the way'), findsOneWidget);
       expect(
-        find.text('Workaround for the Twitch cookie banner'),
-        findsOneWidget,
-      );
-      expect(
-        find.textContaining('navigating until you reach the Twitch home page'),
+        find.textContaining("keep going until you reach Twitch's home page"),
         findsOneWidget,
       );
 
       await tester.tap(find.text('Close'));
       await tester.pumpAndSettle();
-      expect(
-        find.text('Workaround for the Twitch cookie banner'),
-        findsNothing,
-      );
+      expect(find.text('If a cookie banner is in the way'), findsNothing);
       expect(app.phone.webViews.all, hasLength(1));
     });
   });

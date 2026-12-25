@@ -881,7 +881,7 @@
     "then": {
       "shows": [
         "CHANNELS",
-        "Unable to load channels",
+        "Couldn't load channels",
         "CATEGORIES",
         "Rowing"
       ],
@@ -925,7 +925,7 @@
         "Rowan",
         "Go to channel \"row\"",
         "CATEGORIES",
-        "Unable to load categories"
+        "Couldn't load categories"
       ],
       "loading": [],
       "asked": [

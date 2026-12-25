@@ -7,6 +7,9 @@ import 'package:frosty/models/emotes.dart';
 class BTTVApi extends BaseApiClient {
   BTTVApi(Dio dio) : super(dio, 'https://api.betterttv.net/3/cached');
 
+  @override
+  String get service => 'BetterTTV';
+
   /// Returns a map of global BTTV emotes to their URL.
   Future<List<Emote>> getEmotesGlobal() async {
     final data = await get<JsonList>('/emotes/global');

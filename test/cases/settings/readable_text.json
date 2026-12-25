@@ -12,13 +12,13 @@
   },
   {
     "name": "setting descriptions are readable on the light theme",
-    "given": { "page": "Settings", "text": "Log in to chat, view followed streams, and more.", "dark": false },
+    "given": { "page": "Settings", "text": "Log in to chat and see the channels you follow.", "dark": false },
     "then": { "readable": false },
     "bug": "They are too faint, at 3.9 to 1. They should reach 4.5 to 1."
   },
   {
     "name": "setting descriptions are readable on the dark theme",
-    "given": { "page": "Settings", "text": "Log in to chat, view followed streams, and more.", "dark": true },
+    "given": { "page": "Settings", "text": "Log in to chat and see the channels you follow.", "dark": true },
     "then": { "readable": true }
   },
   {

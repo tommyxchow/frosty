@@ -12,7 +12,7 @@ const _willow = (id: '9001', scopes: twitchUserScopes);
 const _willowMod = (id: '9001', scopes: twitchAllUserScopes);
 const _hazelMod = (id: '9002', scopes: twitchAllUserScopes);
 
-const _refused = "Twitch didn't accept that login. Please try again.";
+const _refused = "Twitch didn't accept that login. Try again.";
 
 void main() {
   late Route<void> loginPage;
@@ -205,7 +205,7 @@ void main() {
     expect(app.auth.user.moderatedChannels, ['2002']);
     expect(app.saved['user_token'], 'FAKE-WILLOW-MOD');
     expect(find.text('Home'), findsOneWidget);
-    expect(find.text('Moderator tools not enabled'), findsNothing);
+    expect(find.text('Moderator tools are still off'), findsNothing);
   });
 
   testWidgets('leaving the page while moderator tools turn on closes nothing '
@@ -254,7 +254,7 @@ void main() {
     expect(app.auth.token, 'FAKE-WILLOW-MOD');
     expect(app.saved['user_token'], 'FAKE-WILLOW-MOD');
     expect(
-      find.textContaining('Log in with the same Twitch account'),
+      find.textContaining("That's another Twitch account"),
       findsOneWidget,
     );
   });

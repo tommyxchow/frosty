@@ -10,7 +10,7 @@
       "typed": ""
     },
     "then": {
-      "title": "3 chatters found",
+      "title": "3 chatters so far",
       "names": [
         "fern",
         "rowan",
@@ -31,7 +31,7 @@
       "typed": ""
     },
     "then": {
-      "title": "2 chatters found",
+      "title": "2 chatters so far",
       "names": [
         "fern",
         "rowan"
@@ -48,7 +48,7 @@
       "typed": ""
     },
     "then": {
-      "title": "1 chatter found",
+      "title": "1 chatter so far",
       "names": [
         "rowan"
       ],
@@ -62,9 +62,9 @@
       "typed": ""
     },
     "then": {
-      "title": "0 chatters found",
+      "title": "0 chatters so far",
       "names": [],
-      "message": "No chatters found"
+      "message": "No chatters yet"
     }
   },
   {

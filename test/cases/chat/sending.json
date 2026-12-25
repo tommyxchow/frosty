@@ -135,7 +135,7 @@
       "shown": [],
       "sending": true,
       "typed": "Again",
-      "notification": "Please wait, sending previous message...",
+      "notification": "Your last message is still being sent",
       "vibrations": [
         "mediumImpact"
       ]
@@ -551,8 +551,8 @@
         "JOIN #mapletree"
       ],
       "shown": [
-        "Reconnecting in 1s... (attempt 2 of 5)",
-        "Cannot send message - chat is disconnected. Reconnecting..."
+        "Reconnecting in 1s...",
+        "Your message wasn't sent, because chat isn't connected."
       ],
       "sending": false,
       "typed": "Hello",
@@ -587,8 +587,8 @@
     "then": {
       "sent": [],
       "shown": [
-        "Chat disconnected. Please check your connection.",
-        "Cannot send message - chat is disconnected. Reconnecting..."
+        "Chat is disconnected. Frosty will keep trying.",
+        "Your message wasn't sent, because chat isn't connected."
       ],
       "sending": false,
       "typed": "Hello",

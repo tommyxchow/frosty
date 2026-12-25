@@ -9,7 +9,7 @@
     "then": {
       "menu": [
         "Copy message",
-        "Copy message and paste",
+        "Copy message to text box",
         "Reply to message"
       ],
       "copied": null
@@ -26,7 +26,7 @@
     "then": {
       "menu": [
         "Copy message",
-        "Copy message and paste",
+        "Copy message to text box",
         "Reply to message"
       ],
       "copied": null
@@ -43,7 +43,7 @@
     "then": {
       "menu": [
         "Copy message",
-        "Copy message and paste",
+        "Copy message to text box",
         "Reply to message"
       ],
       "copied": null
