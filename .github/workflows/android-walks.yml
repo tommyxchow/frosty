@@ -89,7 +89,7 @@ jobs:
           yes | "$tools/sdkmanager" --install "$IMAGE" emulator platform-tools > /dev/null
           echo no | "$tools/avdmanager" create avd --name walks --package "$IMAGE" --device pixel_6
           # The keyboard on screen is a lot to look at, and makes each step slower.
-          echo 'hw.keyboard=yes' >> "$ANDROID_AVD_HOME/walks.avd/config.ini"
+          sed -i 's/^hw.keyboard=.*/hw.keyboard=yes/' "$ANDROID_AVD_HOME/walks.avd/config.ini"
           nohup "$ANDROID_HOME/emulator/emulator" -avd walks -no-window -no-audio -no-boot-anim -no-snapshot \
             -gpu swiftshader_indirect -memory 4096 -cores 4 > "$RUNNER_TEMP/emulator.log" 2>&1 &
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
@@ -112,6 +112,9 @@ jobs:
           for scale in window_animation_scale transition_animation_scale animator_duration_scale; do
             "$adb" shell settings put global "$scale" 0
           done
+          # The same layout with a ninth of the pixels, since the processor draws them.
+          "$adb" shell wm size 360x800
+          "$adb" shell wm density 140
           "$adb" install app-debug.apk
       - name: Walk
         run: bun pretend-twitch/walks.ts --times "${TIMES:-1}" "$WALKS"
