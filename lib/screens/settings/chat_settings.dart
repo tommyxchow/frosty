@@ -358,11 +358,10 @@ class ChatSettings extends StatelessWidget {
             onChanged: (newValue) => settingsStore.showFFZBadges = newValue,
           ),
           SettingsListSwitch(
-            title: 'Disable emote animations',
-            subtitle: const Text('Shows static versions of animated emotes.'),
-            value: settingsStore.disableEmoteAnimations,
-            onChanged: (newValue) =>
-                settingsStore.disableEmoteAnimations = newValue,
+            title: 'Animated emotes',
+            subtitle: const Text('Plays emotes and badges that move.'),
+            value: settingsStore.animateEmotes,
+            onChanged: (newValue) => settingsStore.animateEmotes = newValue,
           ),
         ],
       ),

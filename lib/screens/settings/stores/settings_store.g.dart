@@ -55,7 +55,7 @@ SettingsStore _$SettingsStoreFromJson(
   ..showBTTVBadges = json['showBTTVBadges'] as bool? ?? true
   ..showFFZEmotes = json['showFFZEmotes'] as bool? ?? true
   ..showFFZBadges = json['showFFZBadges'] as bool? ?? true
-  ..disableEmoteAnimations = json['disableEmoteAnimations'] as bool? ?? false
+  ..animateEmotes = json['animateEmotes'] as bool? ?? true
   ..emoteMenuButtonOnLeft = json['emoteMenuButtonOnLeft'] as bool? ?? false
   ..persistChatTabs = json['persistChatTabs'] as bool? ?? true
   ..secondaryTabs =
@@ -131,7 +131,7 @@ Map<String, dynamic> _$SettingsStoreToJson(
   'showBTTVBadges': instance.showBTTVBadges,
   'showFFZEmotes': instance.showFFZEmotes,
   'showFFZBadges': instance.showFFZBadges,
-  'disableEmoteAnimations': instance.disableEmoteAnimations,
+  'animateEmotes': instance.animateEmotes,
   'emoteMenuButtonOnLeft': instance.emoteMenuButtonOnLeft,
   'persistChatTabs': instance.persistChatTabs,
   'secondaryTabs': instance.secondaryTabs,
@@ -762,26 +762,22 @@ mixin _$SettingsStore on _SettingsStoreBase, Store {
     });
   }
 
-  late final _$disableEmoteAnimationsAtom = Atom(
-    name: '_SettingsStoreBase.disableEmoteAnimations',
+  late final _$animateEmotesAtom = Atom(
+    name: '_SettingsStoreBase.animateEmotes',
     context: context,
   );
 
   @override
-  bool get disableEmoteAnimations {
-    _$disableEmoteAnimationsAtom.reportRead();
-    return super.disableEmoteAnimations;
+  bool get animateEmotes {
+    _$animateEmotesAtom.reportRead();
+    return super.animateEmotes;
   }
 
   @override
-  set disableEmoteAnimations(bool value) {
-    _$disableEmoteAnimationsAtom.reportWrite(
-      value,
-      super.disableEmoteAnimations,
-      () {
-        super.disableEmoteAnimations = value;
-      },
-    );
+  set animateEmotes(bool value) {
+    _$animateEmotesAtom.reportWrite(value, super.animateEmotes, () {
+      super.animateEmotes = value;
+    });
   }
 
   late final _$emoteMenuButtonOnLeftAtom = Atom(
@@ -1291,7 +1287,7 @@ showBTTVEmotes: ${showBTTVEmotes},
 showBTTVBadges: ${showBTTVBadges},
 showFFZEmotes: ${showFFZEmotes},
 showFFZBadges: ${showFFZBadges},
-disableEmoteAnimations: ${disableEmoteAnimations},
+animateEmotes: ${animateEmotes},
 emoteMenuButtonOnLeft: ${emoteMenuButtonOnLeft},
 persistChatTabs: ${persistChatTabs},
 secondaryTabs: ${secondaryTabs},

@@ -23,6 +23,7 @@ import 'package:frosty/screens/settings/stores/auth_store.dart';
 import 'package:frosty/screens/settings/stores/settings_store.dart';
 import 'package:frosty/stores/global_assets_store.dart';
 import 'package:frosty/theme.dart';
+import 'package:frosty/widgets/still_pictures.dart';
 import 'package:frosty/utils/twitch_oauth_scopes.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
@@ -313,7 +314,7 @@ class TestApp {
               textDirection: rightToLeft
                   ? TextDirection.rtl
                   : TextDirection.ltr,
-              child: child!,
+              child: StillPictures(child: child!),
             ),
           ),
           home: screen,

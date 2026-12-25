@@ -901,6 +901,35 @@
     }
   },
   {
+    "name": "\"Animated emotes\" shows it was left off, and each tap flips it",
+    "given": {
+      "page": "Chat",
+      "row": "Animated emotes",
+      "saved": {
+        "animateEmotes": false
+      }
+    },
+    "when": [
+      "tap",
+      "tap"
+    ],
+    "then": {
+      "shown": [
+        "off",
+        "on",
+        "off"
+      ],
+      "saves": [
+        {
+          "animateEmotes": true
+        },
+        {
+          "animateEmotes": false
+        }
+      ]
+    }
+  },
+  {
     "name": "\"Share crash logs and analytics\" shows it was left off, and each tap flips it",
     "given": {
       "page": "Settings",

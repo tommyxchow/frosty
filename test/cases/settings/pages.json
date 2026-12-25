@@ -341,6 +341,10 @@
             },
             {
               "title": "FFZ badges"
+            },
+            {
+              "title": "Animated emotes",
+              "subtitle": "Plays emotes and badges that move."
             }
           ]
         }
@@ -508,6 +512,10 @@
             },
             {
               "title": "FFZ badges"
+            },
+            {
+              "title": "Animated emotes",
+              "subtitle": "Plays emotes and badges that move."
             }
           ]
         }

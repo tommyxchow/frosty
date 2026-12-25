@@ -34,6 +34,7 @@
         "showBTTVBadges": false,
         "showFFZEmotes": false,
         "showFFZBadges": false,
+        "animateEmotes": false,
         "emoteMenuButtonOnLeft": true,
         "persistChatTabs": false,
         "secondaryTabs": [
@@ -102,6 +103,7 @@
         "showBTTVBadges": true,
         "showFFZEmotes": true,
         "showFFZBadges": true,
+        "animateEmotes": true,
         "emoteMenuButtonOnLeft": false,
         "persistChatTabs": true,
         "secondaryTabs": [],
