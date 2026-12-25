@@ -221,6 +221,39 @@ void main() {
     });
   }
 
+  testWidgets(
+    'with another chat open, a quality is still saved for the channel '
+    'that plays',
+    (tester) async {
+      await _watching(
+        tester,
+        qualities: ['720p60'],
+        settings: {
+          'persistChatTabs': true,
+          'secondaryTabs': [
+            {
+              'channelId': '1002',
+              'channelLogin': 'fern',
+              'displayName': 'Fern',
+            },
+          ],
+        },
+        (app, screen) async {
+          await tester.tap(find.widgetWithText(InputChip, 'Fern'));
+          await screen.settle();
+          await tester.tap(find.byIcon(Icons.settings));
+          await screen.wait(const Duration(milliseconds: 500));
+          await tester.tap(find.widgetWithText(ListTile, '720p60'));
+          await screen.wait(const Duration(milliseconds: 500));
+
+          final preferences = await SharedPreferences.getInstance();
+          expect(preferences.getString('last_stream_quality_rowan'), '720p60');
+          expect(preferences.getString('last_stream_quality_fern'), isNull);
+        },
+      );
+    },
+  );
+
   testWidgets('the picture-in-picture button asks the player for it', (
     tester,
   ) async {

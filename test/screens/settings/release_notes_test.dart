@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../support/cases.dart';
 import '../../support/test_app.dart';
 import 'settings_pages.dart';
 
@@ -38,25 +39,30 @@ void main() {
       });
     });
 
-    // Bug: leaving before the notes have loaded is an error, reported as a
-    // crash. Nothing should happen.
-    testWidgets('leaving before they load is an error', (tester) async {
-      await withApp(tester, (app) async {
-        final errors = <Object>[];
-        final file = holdNotes();
-        await runZonedGuarded(
-          () => openPage(app, 'Release notes'),
-          (error, _) => errors.add(error),
-        );
-        await tester.tap(find.byTooltip('Back'));
-        await tester.pumpAndSettle();
-        expect(errors, isEmpty);
+    runWidgetCase(
+      'settings/known-bugs',
+      'leaving the release notes before they load is reported as a crash',
+      (tester, c) async {
+        await withApp(tester, (app) async {
+          final errors = <Object>[];
+          final file = holdNotes();
+          await runZonedGuarded(
+            () => openPage(app, 'Release notes'),
+            (error, _) => errors.add(error),
+          );
+          await tester.tap(find.byTooltip('Back'));
+          await tester.pumpAndSettle();
+          expect(errors, isEmpty);
 
-        file.complete(notes);
-        await tester.pumpAndSettle();
-        expect('${errors.single}', contains('setState() called after dispose'));
-        expect(find.text('Settings'), findsOneWidget);
-      });
-    });
+          file.complete(notes);
+          await tester.pumpAndSettle();
+          expect(
+            '${errors.single}',
+            contains('setState() called after dispose'),
+          );
+          expect(find.text('Settings'), findsOneWidget);
+        });
+      },
+    );
   });
 }

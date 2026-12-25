@@ -1,0 +1,29 @@
+[
+  {
+    "name": "chat modes that are on have strong colors on a light page",
+    "given": {
+      "page": "light"
+    },
+    "then": {
+      "emotes only": "#FFB74D",
+      "followers only": "#F44336",
+      "slow": "#2196F3",
+      "subscribers only": "#4CAF50",
+      "no repeated messages": "#AB47BC"
+    },
+    "note": "These are the colors of the row of icons that shows which modes a chat has on."
+  },
+  {
+    "name": "chat modes that are on have softer colors on a dark page",
+    "given": {
+      "page": "dark"
+    },
+    "then": {
+      "emotes only": "#FFCC80",
+      "followers only": "#E57373",
+      "slow": "#64B5F6",
+      "subscribers only": "#81C784",
+      "no repeated messages": "#BA68C8"
+    }
+  }
+]

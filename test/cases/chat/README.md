@@ -64,6 +64,7 @@ Between two steps, wait until the app and the server have read everything sent s
 | `canUnban` | which of 1001 (Rowan), 1002 (Hazel) and 1003 (Aspen) can have their ban or timeout lifted |
 | `found` | names in the chatter list, after searching |
 | `emotes` | emotes that turn into pictures in chat, by name |
+| `channelEmotes` | the 7TV emotes the emote menu lists under Channel, not under Global |
 | `asks...` | what the app requested: how often, or for which ids |
 | `emotesInLast` | emotes the app itself marked as pictures in the last line |
 | `opened` | deleted messages whose text shows |

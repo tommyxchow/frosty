@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:frosty/utils/modal_bottom_sheet.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../support/cases.dart';
 import '../support/test_app.dart';
 
 /// A chat box with a button that opens a sheet. Returns what the sheets were
@@ -86,25 +87,26 @@ void main() {
     });
   });
 
-  // Bug: the keyboard should stay away, as it does when nothing was typed in
-  // the sheet.
-  testWidgets('after typing in a message and then in a sheet, closing the '
-      'sheet goes back to typing the message', (tester) async {
-    await withApp(tester, (app) async {
-      await _show(app, sheet: const TextField(key: Key('search')));
-      await tester.tap(find.byKey(const Key('message')));
-      await tester.pump();
-      await _open(tester);
-      await tester.tap(find.byKey(const Key('search')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Oak'));
-      await tester.pumpAndSettle();
-      expect(tester.testTextInput.isVisible, isTrue);
-      tester.testTextInput.enterText('Hello');
-      await tester.pump();
-      expect(find.text('Hello'), findsOneWidget);
-    });
-  });
+  runWidgetCase(
+    'settings/known-bugs',
+    'closing a sheet someone typed in brings the keyboard back for the message behind it',
+    (tester, c) async {
+      await withApp(tester, (app) async {
+        await _show(app, sheet: const TextField(key: Key('search')));
+        await tester.tap(find.byKey(const Key('message')));
+        await tester.pump();
+        await _open(tester);
+        await tester.tap(find.byKey(const Key('search')));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Oak'));
+        await tester.pumpAndSettle();
+        expect(tester.testTextInput.isVisible, isTrue);
+        tester.testTextInput.enterText('Hello');
+        await tester.pump();
+        expect(find.text('Hello'), findsOneWidget);
+      });
+    },
+  );
 
   testWidgets('a tap beside a sheet or a swipe down closes it with no answer', (
     tester,

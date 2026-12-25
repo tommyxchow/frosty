@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:frosty/screens/channel/chat/widgets/chat_user_modal.dart';
 import 'package:frosty/screens/channel/chat/widgets/reply_thread.dart';
 
 import '../chat_screen.dart';
@@ -65,6 +66,27 @@ void main() {
       await screen.receive([_replyTo('I do', from: 'Fern', id: 'message-2')]);
       await _open(screen, 'I do');
       expect(_thread(), ['REPLIES', 'Rowan: Who has seeds?', 'Fern: I do']);
+    });
+  });
+
+  testWidgets('names in the replies of a thread open nothing', (tester) async {
+    await withChat(tester, (screen) async {
+      screen.knows(userJson(id: '1003', name: 'Ivy'));
+      await screen.receive([
+        chatLine('Who has seeds?'),
+        _replyTo('ask @Ivy', from: 'Fern', id: 'message-2'),
+      ]);
+      await _open(screen, 'ask');
+      final before = screen.app.http.requests.length;
+      final reply = find.descendant(
+        of: find.byType(ReplyThread),
+        matching: find.textContaining('ask @Ivy', findRichText: true),
+      );
+      await screen.tapText('Fern', within: reply);
+      expect(find.byType(ChatUserModal), findsNothing);
+      await screen.tapText('@Ivy', within: reply);
+      expect(find.byType(ChatUserModal), findsNothing);
+      expect(screen.app.http.requests, hasLength(before));
     });
   });
 

@@ -19,7 +19,15 @@ const _settings = {
   'twitch badges': 'showTwitchBadges',
   '7tv emotes': 'show7TVEmotes',
   'bttv emotes': 'showBTTVEmotes',
+  'bttv badges': 'showBTTVBadges',
   'ffz emotes': 'showFFZEmotes',
+  'ffz badges': 'showFFZBadges',
+};
+
+/// Saved settings with the kinds in [off] turned off.
+Map<String, dynamic> _without(List<dynamic> off) => {
+  for (final kind in off)
+    _settings[kind] ?? (throw ArgumentError('No setting $kind')): false,
 };
 
 void main() {
@@ -85,6 +93,14 @@ void main() {
       );
       expect(emotes, then['emotes'], reason: 'emotes');
       expect(badges, then['badges'], reason: 'badges');
+    });
+  });
+
+  runWidgetCases('chat-tabs/turned-off', (tester, c) async {
+    await withApp(tester, settings: _without(c.given['off']), (app) async {
+      app.openChat();
+      await tester.pumpSeconds(1);
+      expect(asked(app.http.requests), c.then['asked']);
     });
   });
 
@@ -190,18 +206,17 @@ void main() {
 
   runWidgetCases('chat-tabs/shared-chat-emotes', (tester, c) async {
     final given = c.given;
-    final settings = {
-      for (final kind in given['off'] ?? const [])
-        _settings[kind] ?? (throw ArgumentError('No setting $kind')): false,
-    };
+    final settings = _without(given['off'] as List? ?? const []);
     await withApp(tester, settings: settings, (app) async {
       final slow = given['slow'] as Map? ?? const {};
+      final down = given['down'] as Map? ?? const {};
       final unknown = given['unknown'] as List? ?? const [];
       (given['offered'] as Map).forEach((channel, offered) {
         offer(
           app.http,
           offered,
           channelId: _channelIds[channel]!,
+          down: down[channel] ?? const [],
           slow: slow[channel] ?? const {},
           badgeTitle: channel,
         );

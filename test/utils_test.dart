@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frosty/utils.dart';
+import 'package:frosty/utils/context_extensions.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'support/cases.dart';
@@ -29,6 +30,20 @@ void main() {
       );
       expect(_hex(shown), c.then['shown']);
       expect(_contrast(shown, page), greaterThanOrEqualTo(4.5));
+    });
+  });
+
+  runWidgetCases('format/chat_mode_colors', (tester, c) async {
+    await withApp(tester, (app) async {
+      await app.show(const Scaffold(), dark: c.given['page'] == 'dark');
+      final colors = tester.element(find.byType(Scaffold)).frostyColors;
+      expect({
+        'emotes only': _hex(colors.emoteOnly),
+        'followers only': _hex(colors.followersOnly),
+        'slow': _hex(colors.slowMode),
+        'subscribers only': _hex(colors.subOnly),
+        'no repeated messages': _hex(colors.uniqueMode),
+      }, c.then);
     });
   });
 }

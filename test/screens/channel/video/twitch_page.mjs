@@ -134,6 +134,7 @@ class Page {
   // `captions`, `muted`: how the video starts.
   // `warning`: a content warning covers the player.
   // `menu`: false when the settings button never appears.
+  // `advanced`: false when the settings have no advanced page.
   // `stats`: Twitch's stats are already on.
   constructor({
     video = 'playing',
@@ -143,6 +144,7 @@ class Page {
     muted = false,
     warning = false,
     menu = true,
+    advanced = true,
     stats = false,
   } = {}) {
     this.now = 0;
@@ -154,6 +156,7 @@ class Page {
     this.qualities = qualities;
     this.quality = 0;
     this.latency = latency;
+    this.advanced = advanced;
     this.menuOpened = 0;
     this.statsOpened = 0;
     this.pip = null;
@@ -309,7 +312,7 @@ class Page {
       const advanced = new Element(this, 'button', target('menu-item-advanced'));
       this.menu = new Element(this, 'div', target('menu'), [
         ...(this.qualities ? [quality] : []),
-        advanced,
+        ...(this.advanced ? [advanced] : []),
       ]);
       const show = (...rows) => {
         for (const child of [...this.menu.children]) child.remove();

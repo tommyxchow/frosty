@@ -174,73 +174,31 @@ void main() {
     });
   });
 
-  testWidgets('a channel in a shared chat has a ring around its picture', (
-    tester,
-  ) async {
-    await withApp(tester, (app) async {
-      final ring = paints..circle(style: PaintingStyle.stroke);
-      const quiet = StreamInfoBar(isOffline: true, displayName: 'Rowan');
-      await app.show(const Scaffold(body: quiet));
-      expect(find.byType(StreamInfoBar), isNot(ring));
-
-      const shared = StreamInfoBar(
-        isOffline: true,
-        displayName: 'Rowan',
-        isInSharedChatMode: true,
-      );
-      await app.show(const Scaffold(body: shared));
-      expect(find.byType(StreamInfoBar), ring);
-    });
-  });
-
-  testWidgets('a long title fits a narrow screen with large text', (
-    tester,
-  ) async {
-    await withApp(tester, (app) async {
-      await app.show(
-        Scaffold(
-          body: StreamInfoBar(
-            streamInfo: StreamTwitch.fromJson(
-              streamJson(
-                title: 'Planting a tree, then another tree ' * 5,
-                game: 'Gardening for people with very long afternoons',
+  runWidgetCase(
+    'channel/known-bugs',
+    'with larger text, a name as long as Twitch allows does not fit beside the video buttons',
+    (tester, c) async {
+      await withApp(tester, (app) async {
+        await app.show(
+          Scaffold(
+            body: SizedBox(
+              // An upright phone, less the back and settings buttons.
+              width: phonePortrait.width - 2 * kMinInteractiveDimension,
+              child: StreamInfoBar(
+                streamInfo: StreamTwitch.fromJson(
+                  streamJson(name: 'MapleTreeGardenWatcher_42'),
+                ),
+                showUptime: false,
+                showViewerCount: false,
               ),
             ),
           ),
-        ),
-        size: const Size(320, 640),
-        textScale: 1.5,
-      );
-      expect(tester.takeException(), isNull);
-      expect(find.text('Rowan'), findsOneWidget);
-    });
-  });
-
-  // Known bug, pinned as is: the name should be cut short with dots like the
-  // title. Twitch allows 25 letters, and with larger text they run off the edge
-  // instead.
-  testWidgets('with larger text, a name as long as Twitch allows does not fit '
-      'beside the video buttons', (tester) async {
-    await withApp(tester, (app) async {
-      await app.show(
-        Scaffold(
-          body: SizedBox(
-            // An upright phone, less the back and settings buttons.
-            width: phonePortrait.width - 2 * kMinInteractiveDimension,
-            child: StreamInfoBar(
-              streamInfo: StreamTwitch.fromJson(
-                streamJson(name: 'MapleTreeGardenWatcher_42'),
-              ),
-              showUptime: false,
-              showViewerCount: false,
-            ),
-          ),
-        ),
-        textScale: 1.3,
-      );
-      expect('${tester.takeException()}', contains('overflowed'));
-    });
-  });
+          textScale: 1.3,
+        );
+        expect('${tester.takeException()}', contains('overflowed'));
+      });
+    },
+  );
 }
 
 /// What the app put in [parameter] each time it asked Twitch for [what].

@@ -2,8 +2,6 @@
 
 Cut a GitHub + Play + App Store release from `main`. Not a changelog dump. Not a docs rewrite.
 
-This playbook lives in the repo and loads only when you open this workspace and ask to release. It is not a global skill.
-
 Flow: **preflight → bump + notes → commit on `main` → tag → wait for workflows → publish the GitHub draft.**
 
 The tag is the mechanical trigger. This file is the judgment pass around it.
@@ -12,7 +10,7 @@ The tag is the mechanical trigger. This file is the judgment pass around it.
 
 Main CI green on current `HEAD`. Then `gh workflow run "Release dry-run"` on that `main` — the monthly heartbeat is not enough after a toolchain bump.
 
-Click any pending Apple agreement first (`developer.apple.com/account`, then App Store Connect Business) or the iOS job 403s. There is no API for that. On Play, glance Console Home and **Policy and programs > App content** (`Needs attention`); a DDA banner or new declaration can block the AAB the same way.
+Click any pending Apple agreement first (`developer.apple.com/account`, then App Store Connect Business) or the iOS job 403s. There is no API for that. On Play, glance Console Home and **Policy and programs > App content** (`Needs attention`); a banner about the Developer Distribution Agreement or a new declaration can block the AAB the same way.
 
 ## iOS signing certificate
 

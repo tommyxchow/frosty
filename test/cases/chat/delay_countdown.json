@@ -266,6 +266,35 @@
     }
   },
   {
+    "name": "tapping Reconnect after chat gave up starts no countdown",
+    "given": {
+      "settings": {
+        "chatDelay": 5.0
+      }
+    },
+    "when": [
+      {
+        "after": 6,
+        "connection": "is refused"
+      },
+      {
+        "connection": "drops"
+      },
+      {
+        "after": 20,
+        "connection": "is accepted"
+      },
+      {
+        "userTaps": "Reconnect"
+      }
+    ],
+    "then": {
+      "shown": [
+        "Chat disconnected. Please check your connection."
+      ]
+    }
+  },
+  {
     "name": "choosing Reconnect in the menu counts down again",
     "given": {
       "settings": {

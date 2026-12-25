@@ -21,28 +21,28 @@ void main() {
         'opens': opened?.url,
         if (opened != null) 'in': opened.inApp ? 'app' : 'browser',
         'looksUp': ?lookedUp?.queryParameters['login'],
-        // Looking up somebody who is not there has its own test.
+        // Looking up somebody who is not there has its own case.
         if (crashes.isNotEmpty && lookedUp == null) 'reportsCrash': true,
       }, c.then);
     });
   });
 
-  testWidgets('tapping a name with @ that nobody has does nothing', (
-    tester,
-  ) async {
-    await withChat(tester, (screen) async {
-      screen.doesNotKnow('nobody');
-      await screen.receive([chatLine('hi @nobody')]);
-      // Known bug, pinned as is: the lookup's failure is not handled, so it is
-      // reported as a crash. It should say that there is no such person.
-      expect(
-        await crashesFrom(tester, () => screen.tapText('@nobody')),
-        hasLength(1),
-      );
-      expect(find.byTooltip('More'), findsOneWidget);
-      expect(screen.notification, isNull);
-    });
-  });
+  runWidgetCase(
+    'chat-screen/known-bugs',
+    'tapping a name with @ that nobody has does nothing',
+    (tester, c) async {
+      await withChat(tester, (screen) async {
+        screen.doesNotKnow('nobody');
+        await screen.receive([chatLine('hi @nobody')]);
+        expect(
+          await crashesFrom(tester, () => screen.tapText('@nobody')),
+          hasLength(1),
+        );
+        expect(find.byTooltip('More'), findsOneWidget);
+        expect(screen.notification, isNull);
+      });
+    },
+  );
 
   testWidgets('tapping an emote or a badge says what it is', (tester) async {
     await withChat(
@@ -190,11 +190,22 @@ void main() {
       expect(screen.typed, 'Good morning');
       expect(screen.app.phone.system.clipboard, 'Good morning');
       expect(find.text('Copy message and paste'), findsNothing);
-      // Known bug, pinned as is: closing the menu takes the focus back, so the
-      // keyboard stays away. It should open.
-      expect(screen.isTyping, isFalse);
     });
   });
+
+  runWidgetCase(
+    'chat-screen/known-bugs',
+    'the keyboard stays away when pasting a message',
+    (tester, c) async {
+      await withChat(tester, (screen) async {
+        await screen.receive([chatLine('Good morning')]);
+        await screen.longPress(screen.message('Good morning'));
+        await screen.tap(find.text('Copy message and paste'));
+        expect(screen.typed, 'Good morning');
+        expect(screen.isTyping, isFalse);
+      });
+    },
+  );
 
   testWidgets('with a chat delay a message is copied but not pasted', (
     tester,

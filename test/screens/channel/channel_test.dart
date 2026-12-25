@@ -141,33 +141,33 @@ void main() {
     });
   });
 
-  // Known bug, pinned as is: letting go should always put the video back. The
-  // hint stays on top of it and takes every touch, so no button works, not even
-  // once the video plays again.
-  testWidgets('a video that pauses while it is pulled down stays down after '
-      'letting go', (tester) async {
-    await _watching(tester, (app, screen) async {
-      final home = tester.getCenter(screen.video);
-      final finger = await tester.startGesture(screen.emptySpot);
-      await finger.moveBy(const Offset(0, 40));
-      await finger.moveBy(const Offset(0, 50));
-      screen.report(playing: false);
-      await tester.pump();
+  runWidgetCase(
+    'channel/known-bugs',
+    'a video that pauses while it is pulled down stays down after letting go',
+    (tester, c) async {
+      await _watching(tester, (app, screen) async {
+        final home = tester.getCenter(screen.video);
+        final finger = await tester.startGesture(screen.emptySpot);
+        await finger.moveBy(const Offset(0, 40));
+        await finger.moveBy(const Offset(0, 50));
+        screen.report(playing: false);
+        await tester.pump();
 
-      await finger.up();
-      await screen.wait(const Duration(seconds: 10));
-      expect(screen.seesText(_pullHint), isTrue);
-      expect(tester.getCenter(screen.video).dy, greaterThan(home.dy));
+        await finger.up();
+        await screen.wait(const Duration(seconds: 10));
+        expect(screen.seesText(_pullHint), isTrue);
+        expect(tester.getCenter(screen.video).dy, greaterThan(home.dy));
 
-      screen.report(playing: true);
-      await tester.pump();
-      for (var taps = 0; taps < 2; taps++) {
-        expect(screen.hasControls, isFalse);
-        await screen.tapVideo();
-      }
-      expect(screen.seesText(_pullHint), isTrue);
-    });
-  });
+        screen.report(playing: true);
+        await tester.pump();
+        for (var taps = 0; taps < 2; taps++) {
+          expect(screen.hasControls, isFalse);
+          await screen.tapVideo();
+        }
+        expect(screen.seesText(_pullHint), isTrue);
+      });
+    },
+  );
 
   group('which player', () {
     testWidgets('the native player is used at first', (tester) async {
@@ -315,19 +315,22 @@ void main() {
       });
     });
 
-    // Known bug, pinned as is: it should turn on full screen, as it does while
-    // the video plays and just under the title. Halfway down, the controls let
-    // touches through to the player unless the video plays.
-    testWidgets('sideways, tapping a paused video twice halfway down does '
-        'not turn on full screen', (tester) async {
-      await _watching(tester, size: phoneLandscape, (app, screen) async {
-        screen.report(playing: false);
-        await tester.pump();
-        await screen.doubleTapVideo(spot: screen.middle);
-        expect(app.settings.fullScreen, isFalse);
+    runWidgetCase(
+      'channel/known-bugs',
+      'sideways, tapping a paused video twice halfway down does not turn on full screen',
+      (tester, c) async {
+        await _watching(tester, size: phoneLandscape, (app, screen) async {
+          screen.report(playing: false);
+          await tester.pump();
+          await screen.doubleTapVideo(spot: screen.middle);
+          expect(app.settings.fullScreen, isFalse);
+        });
+      },
+    );
 
-        screen.report(playing: true);
-        await tester.pump();
+    testWidgets('sideways, tapping a playing video twice halfway down turns '
+        'on full screen', (tester) async {
+      await _watching(tester, size: phoneLandscape, (app, screen) async {
         await screen.doubleTapVideo(spot: screen.middle);
         expect(app.settings.fullScreen, isTrue);
       });
@@ -361,26 +364,25 @@ void main() {
       });
     });
 
-    // Known bug, pinned as is: holding again should bring them back. The native
-    // player takes every touch before the app sees it, so the only way back is
-    // the setting.
-    testWidgets('holding the native player again does not bring them back', (
-      tester,
-    ) async {
-      await _watching(tester, settings: {'toggleableOverlay': true}, (
-        app,
-        screen,
-      ) async {
-        await screen.holdVideo();
-        await screen.holdVideo();
-        expect(screen.overlay, findsNothing);
-        expect(app.settings.showOverlay, isFalse);
+    runWidgetCase(
+      'channel/known-bugs',
+      'holding the native player again does not bring the controls back',
+      (tester, c) async {
+        await _watching(tester, settings: {'toggleableOverlay': true}, (
+          app,
+          screen,
+        ) async {
+          await screen.holdVideo();
+          await screen.holdVideo();
+          expect(screen.overlay, findsNothing);
+          expect(app.settings.showOverlay, isFalse);
 
-        app.settings.showOverlay = true;
-        await screen.settle();
-        expect(screen.hasControls, isTrue);
-      });
-    });
+          app.settings.showOverlay = true;
+          await screen.settle();
+          expect(screen.hasControls, isTrue);
+        });
+      },
+    );
 
     testWidgets('holding the video does nothing unless it is turned on', (
       tester,
@@ -403,21 +405,35 @@ void main() {
       });
     });
 
-    // Known bug, pinned as is: full screen should show the same loading sign.
-    // The picture is just black there until the video plays.
-    testWidgets('in full screen nothing says that the video loads', (
+    testWidgets('once the video plays, the hidden sign takes no battery', (
       tester,
     ) async {
-      await _opened(
-        tester,
-        size: phoneLandscape,
-        settings: {'fullScreen': true},
-        (app, screen) async {
-          expect(screen.spinner, findsNothing);
-          expect(find.byTooltip('Pause'), findsNothing);
-        },
-      );
+      // The app's own controls have a live dot that always moves.
+      await _watching(tester, settings: {'showOverlay': false}, (
+        app,
+        screen,
+      ) async {
+        await screen.connectChat();
+        await screen.settle();
+        expect(tester.hasRunningAnimations, isFalse);
+      });
     });
+
+    runWidgetCase(
+      'channel/known-bugs',
+      'in full screen nothing says that the video loads',
+      (tester, c) async {
+        await _opened(
+          tester,
+          size: phoneLandscape,
+          settings: {'fullScreen': true},
+          (app, screen) async {
+            expect(screen.spinner, findsNothing);
+            expect(find.byTooltip('Pause'), findsNothing);
+          },
+        );
+      },
+    );
   });
 
   group('the line between video and chat', () {
@@ -471,6 +487,14 @@ void main() {
             await screen.settle();
             expect(shown(), closeTo(0.2, 0.001));
             expect(app.settings.toJson()['chatWidth'], closeTo(0.2, 0.001));
+
+            // Any other change slides again, now that no finger leads it.
+            app.settings.chatWidth = 0.4;
+            await tester.pump();
+            await tester.pump(const Duration(milliseconds: 100));
+            expect(shown(), inExclusiveRange(0.21, 0.39));
+            await screen.settle();
+            expect(shown(), closeTo(0.4, 0.001));
           },
         );
       });
@@ -581,21 +605,22 @@ void main() {
       });
     }
 
-    // Known bug, pinned as is: the time live and the viewers should shrink or
-    // make way. A drag to the widest chat is all it takes to get here.
-    testWidgets('beside the widest chat, a sideways phone has no room for the '
-        'time live and the viewers', (tester) async {
-      final started = DateTime.now().subtract(const Duration(hours: 3));
-      await withApp(tester, settings: {'chatWidth': 0.6}, (app) async {
-        final screen = ChannelScreen(tester, app);
-        answerChannelInfo(
-          app,
-          stream: streamJson(startedAt: started.toUtc().toIso8601String()),
-        );
-        await screen.open(size: phoneLandscape);
-        expect('${tester.takeException()}', contains('overflowed'));
-      });
-    });
+    runWidgetCase(
+      'channel/known-bugs',
+      'beside the widest chat, a sideways phone has no room for the time live and the viewers',
+      (tester, c) async {
+        final started = DateTime.now().subtract(const Duration(hours: 3));
+        await withApp(tester, settings: {'chatWidth': 0.6}, (app) async {
+          final screen = ChannelScreen(tester, app);
+          answerChannelInfo(
+            app,
+            stream: streamJson(startedAt: started.toUtc().toIso8601String()),
+          );
+          await screen.open(size: phoneLandscape);
+          expect('${tester.takeException()}', contains('overflowed'));
+        });
+      },
+    );
   });
 
   group('chat', () {
@@ -689,18 +714,18 @@ void main() {
       });
     });
 
-    // Known bug, pinned as is: it should only put the keyboard away, the way it
-    // only closes the emote menu. The text field already drops the keyboard when
-    // the finger lands, so the tap then counts as one on the video.
-    testWidgets('a tap on the video puts the keyboard away and hides the '
-        'controls with it', (tester) async {
-      await _watching(tester, signedIn: true, (app, screen) async {
-        await screen.openKeyboard();
-        await screen.tapVideo();
-        expect(tester.testTextInput.isVisible, isFalse);
-        expect(screen.hasControls, isFalse);
-      });
-    });
+    runWidgetCase(
+      'channel/known-bugs',
+      'a tap on the video puts the keyboard away and hides the controls with it',
+      (tester, c) async {
+        await _watching(tester, signedIn: true, (app, screen) async {
+          await screen.openKeyboard();
+          await screen.tapVideo();
+          expect(tester.testTextInput.isVisible, isFalse);
+          expect(screen.hasControls, isFalse);
+        });
+      },
+    );
   });
 
   group('with the video off', () {
@@ -754,20 +779,20 @@ void main() {
       });
     });
 
-    // Known bug, pinned as is: it should say nothing until Twitch answers, and
-    // nothing when it can't. The channel may well be live.
-    testWidgets('a channel nobody could ask about says it is offline', (
-      tester,
-    ) async {
-      await withApp(tester, settings: chatOnly, (app) async {
-        final screen = ChannelScreen(tester, app);
-        answerChannelInfo(app);
-        await screen.open();
-        await screen.waitUntilOffline();
-        expect(screen.seesText('Rowan'), isTrue);
-        expect(screen.seesText('Offline'), isTrue);
-      });
-    });
+    runWidgetCase(
+      'channel/known-bugs',
+      'with the video off, a channel nobody could ask about says it is offline',
+      (tester, c) async {
+        await withApp(tester, settings: chatOnly, (app) async {
+          final screen = ChannelScreen(tester, app);
+          answerChannelInfo(app);
+          await screen.open();
+          await screen.waitUntilOffline();
+          expect(screen.seesText('Rowan'), isTrue);
+          expect(screen.seesText('Offline'), isTrue);
+        });
+      },
+    );
 
     testWidgets('nothing plays, and turning it on starts the video', (
       tester,
@@ -934,9 +959,11 @@ void main() {
           waitingFor: 'the player to go',
         );
         app.phone.player.calls.clear();
+        app.http.requests.clear();
         await _leaveAndReturn(tester);
         await screen.settle();
         expect(app.phone.player.calls, isEmpty);
+        expect(app.http.requests, isEmpty);
       });
     });
 
@@ -1015,14 +1042,19 @@ void main() {
           expect(find.text('Baking bread'), findsNothing);
         });
       });
+    }
 
-      // Known bug, pinned as is: the first video should pause while another
-      // covers it, and play on after. The app tells it nothing. On an iPhone both
-      // can be heard. On Android the native player pauses the first by itself,
-      // and it stays paused after going back.
-      testWidgets('the first video is not told to stop in the $name player', (
-        tester,
-      ) async {
+    for (final (name, settings) in [
+      (
+        'the first video is not told to stop when another channel opens in the native player',
+        <String, dynamic>{},
+      ),
+      (
+        'the first video is not told to stop when another channel opens in the web player',
+        webPlayer,
+      ),
+    ]) {
+      runWidgetCase('channel/known-bugs', name, (tester, c) async {
         await _watching(tester, settings: settings, (app, screen) async {
           app.phone.player.calls.clear();
           final first = app.phone.webViews.all.firstOrNull;
@@ -1038,38 +1070,39 @@ void main() {
       });
     }
 
-    // Known bug, pinned as is: they should be hidden again. Leaving the second
-    // channel shows them, and the first still thinks they are hidden.
-    testWidgets('sideways, going back to the first leaves the system bars on', (
-      tester,
-    ) async {
-      await _watching(tester, size: phoneLandscape, settings: webPlayer, (
-        app,
-        screen,
-      ) async {
-        await openSage(app, screen);
-        expect(screen.system.bars.last, 'hidden');
-        await screen.goBack();
-        await screen.settle();
-        expect(screen.system.bars.last, 'shown');
-      });
-    });
+    runWidgetCase(
+      'channel/known-bugs',
+      'sideways, going back to the first channel leaves the system bars on',
+      (tester, c) async {
+        await _watching(tester, size: phoneLandscape, settings: webPlayer, (
+          app,
+          screen,
+        ) async {
+          await openSage(app, screen);
+          expect(screen.system.bars.last, 'hidden');
+          await screen.goBack();
+          await screen.settle();
+          expect(screen.system.bars.last, 'shown');
+        });
+      },
+    );
   });
 
-  // Known bug, pinned as is: the setting is meant for tablets and foldables,
-  // and on a phone the chat should still get some room.
-  testWidgets('a sideways phone with chat kept below the video has no room for '
-      'the chat', (tester) async {
-    await withApp(tester, settings: {'landscapeForceVerticalChat': true}, (
-      app,
-    ) async {
-      final screen = ChannelScreen(tester, app);
-      answerChannelInfo(app, stream: streamJson());
-      await screen.open(size: phoneLandscape);
-      expect('${tester.takeException()}', contains('overflowed'));
-      expect(tester.getSize(screen.chat).height, 0);
-    });
-  });
+  runWidgetCase(
+    'channel/known-bugs',
+    'a sideways phone with chat kept below the video has no room for the chat',
+    (tester, c) async {
+      await withApp(tester, settings: {'landscapeForceVerticalChat': true}, (
+        app,
+      ) async {
+        final screen = ChannelScreen(tester, app);
+        answerChannelInfo(app, stream: streamJson());
+        await screen.open(size: phoneLandscape);
+        expect('${tester.takeException()}', contains('overflowed'));
+        expect(tester.getSize(screen.chat).height, 0);
+      });
+    },
+  );
 }
 
 /// Opens a live channel and runs [body] while the video is still loading.
