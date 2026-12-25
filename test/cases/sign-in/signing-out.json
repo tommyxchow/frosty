@@ -344,7 +344,7 @@
     }
   },
   {
-    "name": "signing out while a long block list is loading shows nothing",
+    "name": "signing out while a long block list is loading stops it",
     "given": {
       "saved": {
         "user_token": "FAKE-WILLOW",
@@ -389,7 +389,13 @@
     "then": {
       "signedIn": false,
       "blocked": [],
-      "dialog": []
+      "dialog": [],
+      "asked": [
+        "GET /validate as FAKE-WILLOW",
+        "GET /users as FAKE-WILLOW",
+        "GET /users/blocks as FAKE-WILLOW",
+        "GET /validate as FAKE-GUEST"
+      ]
     }
   },
   {

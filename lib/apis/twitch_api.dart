@@ -406,8 +406,12 @@ class TwitchApi extends BaseApiClient {
   }
 
   /// Returns a user's list of blocked users given their id.
+  ///
+  /// A long list takes a while. Once [isStillWanted] says no, like after
+  /// signing out, no more pages are asked for.
   Future<List<UserBlockedTwitch>> getUserBlockedList({
     required String id,
+    bool Function()? isStillWanted,
   }) async {
     final blocked = <UserBlockedTwitch>[];
     String? cursor;
@@ -423,6 +427,7 @@ class TwitchApi extends BaseApiClient {
       // With the Twitch API, we can make up to 800 requests per minute.
       // Waiting 150 milliseconds between requests will cap the rate here at 400 requests per minute.
       await Future.delayed(const Duration(milliseconds: 150));
+      if (isStillWanted?.call() == false) return blocked;
     }
   }
 

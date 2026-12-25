@@ -124,7 +124,10 @@ abstract class UserStoreBase with Store {
     if (id == null) return;
 
     final load = ++_blockedUsersLoads;
-    final loaded = await twitchApi.getUserBlockedList(id: id);
+    final loaded = await twitchApi.getUserBlockedList(
+      id: id,
+      isStillWanted: () => _details?.id == id,
+    );
     // They may have signed out while it loaded.
     if (_details?.id != id || load <= _lastBlockedUsersLoad) return;
     _lastBlockedUsersLoad = load;
