@@ -287,6 +287,24 @@ void main() {
       });
     });
 
+    testWidgets('hidden, they ask for no more frames', (tester) async {
+      await _watching(tester, (app, screen) async {
+        await screen.tapVideo();
+        await screen.settle();
+
+        var frames = 0;
+        for (var i = 0; i < 60; i++) {
+          if (tester.binding.hasScheduledFrame) frames++;
+          await tester.pump(const Duration(milliseconds: 16));
+        }
+        expect(frames, 0);
+
+        await screen.tapVideo();
+        await screen.settle();
+        expect(tester.binding.hasScheduledFrame, isTrue);
+      });
+    });
+
     testWidgets('a tap where a hidden button is only shows them', (
       tester,
     ) async {

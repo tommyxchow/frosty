@@ -82,22 +82,22 @@ class _VideoChatState extends State<VideoChat>
 
   late final VideoPlayerInterface _videoStore =
       context.settingsStore.useNativePlayer
-          ? NativeVideoStore(
-              userLogin: widget.userLogin,
-              userId: widget.userId,
-              displayName: widget.userName,
-              twitchApi: context.twitchApi,
-              twitchGqlApi: context.twitchGqlApi,
-              authStore: context.authStore,
-              settingsStore: context.settingsStore,
-            )
-          : VideoStore(
-              userLogin: widget.userLogin,
-              userId: widget.userId,
-              twitchApi: context.twitchApi,
-              authStore: context.authStore,
-              settingsStore: context.settingsStore,
-            );
+      ? NativeVideoStore(
+          userLogin: widget.userLogin,
+          userId: widget.userId,
+          displayName: widget.userName,
+          twitchApi: context.twitchApi,
+          twitchGqlApi: context.twitchGqlApi,
+          authStore: context.authStore,
+          settingsStore: context.settingsStore,
+        )
+      : VideoStore(
+          userLogin: widget.userLogin,
+          userId: widget.userId,
+          twitchApi: context.twitchApi,
+          authStore: context.authStore,
+          settingsStore: context.settingsStore,
+        );
 
   @override
   void initState() {
@@ -151,8 +151,10 @@ class _VideoChatState extends State<VideoChat>
 
     // Update the ValueNotifier directly — only the ListenableBuilder rebuilds,
     // not the entire channel scaffold.
-    _pipDragDistance.value =
-        (_pipDragDistance.value + details.delta.dy).clamp(0, _pipMaxDragDistance);
+    _pipDragDistance.value = (_pipDragDistance.value + details.delta.dy).clamp(
+      0,
+      _pipMaxDragDistance,
+    );
 
     final wasInTriggerZone = _isInPipTriggerZone;
     _isInPipTriggerZone = _pipDragDistance.value >= _pipTriggerDistance;
@@ -170,9 +172,7 @@ class _VideoChatState extends State<VideoChat>
     // The video can stop while it is pulled down. It has to go back all the
     // same.
     final canEnterPip =
-        !_videoStore.isInPipMode &&
-        !_videoStore.paused &&
-        !_videoStore.loading;
+        !_videoStore.isInPipMode && !_videoStore.paused && !_videoStore.loading;
     final velocity = details.velocity.pixelsPerSecond.dy;
     final shouldTriggerPip =
         canEnterPip &&
@@ -201,8 +201,8 @@ class _VideoChatState extends State<VideoChat>
   }
 
   void _animateSpringBack() {
-    _springBackAnimation =
-        Tween<double>(begin: _pipDragDistance.value, end: 0).animate(
+    _springBackAnimation = Tween<double>(begin: _pipDragDistance.value, end: 0)
+        .animate(
           CurvedAnimation(parent: _animationController, curve: Curves.easeOut),
         );
 
@@ -270,10 +270,9 @@ class _VideoChatState extends State<VideoChat>
                   Positioned.fill(
                     child: IgnorePointer(
                       child: AnimatedOpacity(
-                        opacity:
-                            (_isPipDragging && currentDragDistance > 0)
-                                ? 1.0
-                                : 0.0,
+                        opacity: (_isPipDragging && currentDragDistance > 0)
+                            ? 1.0
+                            : 0.0,
                         duration: const Duration(milliseconds: 150),
                         curve: Curves.easeOut,
                         child: Container(
@@ -330,10 +329,7 @@ class _VideoChatState extends State<VideoChat>
               key: _videoKey,
               nativeVideoStore: _videoStore,
             )
-          : Video(
-              key: _videoKey,
-              videoStore: _videoStore as VideoStore,
-            ),
+          : Video(key: _videoKey, videoStore: _videoStore as VideoStore),
     );
 
     final isNative = _videoStore is NativeVideoStore;
@@ -379,7 +375,11 @@ class _VideoChatState extends State<VideoChat>
               color: Colors.transparent,
               child: IgnorePointer(
                 ignoring: !_videoStore.overlayVisible,
-                child: videoOverlay,
+                // Faded out, the live dot would still ask for every frame.
+                child: TickerMode(
+                  enabled: _videoStore.overlayVisible,
+                  child: videoOverlay,
+                ),
               ),
             ),
           );
@@ -823,7 +823,8 @@ class _VideoChatState extends State<VideoChat>
       // Both players need this — the WebView store used to be skipped by a
       // NativeVideoPlayerInterface type check, so it never learned it was in
       // PiP on Android.
-      void notifyPip(bool isInPip) => _videoStore.handleAndroidPipChanged(isInPip);
+      void notifyPip(bool isInPip) =>
+          _videoStore.handleAndroidPipChanged(isInPip);
 
       return PipWidget(
         pipLayout: PipActionsLayout.mediaOnlyPause,
