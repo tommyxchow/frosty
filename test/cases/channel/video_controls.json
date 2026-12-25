@@ -2,59 +2,61 @@
   {
     "name": "upright and playing",
     "given": { "phone": "upright", "channel": "live", "video": "playing" },
-    "then": { "buttons": ["Back", "video settings", "Pause", "Enter picture-in-picture", "Refresh", "Enter landscape mode"], "shows": ["Rowan", "Planting a tree", "Gardening", "time live", "1,234"] },
-    "note": "Buttons are named by their label. The video settings button has none, so a screen reader can't name it."
+    "then": { "buttons": ["Back", "Video settings", "Pause", "Enter picture-in-picture", "Refresh", "Enter landscape mode"], "shows": ["Rowan", "Planting a tree", "Gardening", "time live", "1,234"] },
+    "note": "Buttons are named by their label, which a screen reader reads out."
   },
   {
     "name": "upright and playing in the web player",
     "given": { "player": "web", "phone": "upright", "channel": "live", "video": "playing" },
-    "then": { "buttons": ["Back", "video settings", "Pause", "Enter picture-in-picture", "Refresh", "Enter landscape mode"], "shows": ["Rowan", "Planting a tree", "Gardening", "time live", "1,234"] }
+    "then": { "buttons": ["Back", "Video settings", "Pause", "Enter picture-in-picture", "Refresh", "Enter landscape mode"], "shows": ["Rowan", "Planting a tree", "Gardening", "time live", "1,234"] }
   },
   {
     "name": "paused offers play",
     "given": { "phone": "upright", "channel": "live", "video": "paused" },
-    "then": { "buttons": ["Back", "video settings", "Play", "Enter picture-in-picture", "Refresh", "Enter landscape mode"], "shows": ["Rowan", "Planting a tree", "Gardening", "time live", "1,234"] }
+    "then": { "buttons": ["Back", "Video settings", "Play", "Enter picture-in-picture", "Refresh", "Enter landscape mode"], "shows": ["Rowan", "Planting a tree", "Gardening", "time live", "1,234"] }
   },
   {
     "name": "while the video loads there is nothing to play or pause",
     "given": { "phone": "upright", "channel": "live", "video": "loading" },
-    "then": { "buttons": ["Back", "video settings", "Enter picture-in-picture", "Refresh", "Enter landscape mode"], "shows": ["Rowan", "Planting a tree", "Gardening", "time live", "1,234"] }
+    "then": { "buttons": ["Back", "Video settings", "Enter picture-in-picture", "Refresh", "Enter landscape mode"], "shows": ["Rowan", "Planting a tree", "Gardening", "time live", "1,234"] }
   },
   {
     "name": "sideways adds full screen",
     "given": { "phone": "sideways", "channel": "live", "video": "playing" },
-    "then": { "buttons": ["Back", "video settings", "Pause", "Enter picture-in-picture", "Refresh", "Exit landscape mode", "Enter fullscreen mode"], "shows": ["Rowan", "Planting a tree", "Gardening", "time live", "1,234"] }
+    "then": { "buttons": ["Back", "Video settings", "Pause", "Enter picture-in-picture", "Refresh", "Exit landscape mode", "Enter fullscreen mode"], "shows": ["Rowan", "Planting a tree", "Gardening", "time live", "1,234"] }
   },
   {
     "name": "full screen adds a button for the chat over the video",
     "given": { "phone": "sideways", "settings": { "fullScreen": true, "fullScreenChatOverlay": true }, "channel": "live", "video": "playing" },
-    "then": { "buttons": ["Back", "Hide chat overlay", "video settings", "Pause", "Enter picture-in-picture", "Refresh", "Exit landscape mode", "Exit fullscreen mode"], "shows": ["Rowan", "Planting a tree", "Gardening", "time live", "1,234"] }
+    "then": { "buttons": ["Back", "Hide chat overlay", "Video settings", "Pause", "Enter picture-in-picture", "Refresh", "Exit landscape mode", "Exit fullscreen mode"], "shows": ["Rowan", "Planting a tree", "Gardening", "time live", "1,234"] }
   },
   {
     "name": "full screen starts with the chat hidden and offers to show it",
     "given": { "phone": "sideways", "settings": { "fullScreen": true }, "channel": "live", "video": "playing" },
-    "then": { "buttons": ["Back", "Show chat overlay", "video settings", "Pause", "Enter picture-in-picture", "Refresh", "Exit landscape mode", "Exit fullscreen mode"], "shows": ["Rowan", "Planting a tree", "Gardening", "time live", "1,234"] }
+    "then": { "buttons": ["Back", "Show chat overlay", "Video settings", "Pause", "Enter picture-in-picture", "Refresh", "Exit landscape mode", "Exit fullscreen mode"], "shows": ["Rowan", "Planting a tree", "Gardening", "time live", "1,234"] }
   },
   {
     "name": "upright ignores full screen left on from before",
     "given": { "phone": "upright", "settings": { "fullScreen": true }, "channel": "live", "video": "playing" },
-    "then": { "buttons": ["Back", "video settings", "Pause", "Enter picture-in-picture", "Refresh", "Enter landscape mode"], "shows": ["Rowan", "Planting a tree", "Gardening", "time live", "1,234"] }
+    "then": { "buttons": ["Back", "Video settings", "Pause", "Enter picture-in-picture", "Refresh", "Enter landscape mode"], "shows": ["Rowan", "Planting a tree", "Gardening", "time live", "1,234"] }
   },
   {
-    "name": "a tablet with chat kept below the video still offers full screen",
+    "name": "a tablet with chat kept below the video has no full screen to offer",
     "given": { "phone": "tablet sideways", "settings": { "landscapeForceVerticalChat": true }, "channel": "live", "video": "playing" },
-    "then": { "buttons": ["Back", "video settings", "Pause", "Enter picture-in-picture", "Refresh", "Exit landscape mode", "Enter fullscreen mode"], "shows": ["Rowan", "Planting a tree", "Gardening", "time live", "1,234"] },
-    "bug": "Full screen does nothing in this layout, so the button should be left out, or it should work."
+    "then": {
+      "buttons": ["Back", "Video settings", "Pause", "Enter picture-in-picture", "Refresh", "Exit landscape mode"],
+      "shows": ["Rowan", "Planting a tree", "Gardening", "time live", "1,234"]
+    }
   },
   {
     "name": "latency shows when asked for",
     "given": { "phone": "upright", "settings": { "showLatency": true }, "channel": "live", "video": "playing", "secondsBehind": 4.6 },
-    "then": { "buttons": ["Back", "video settings", "Pause", "Enter picture-in-picture", "Refresh", "Enter landscape mode"], "shows": ["Rowan", "Planting a tree", "Gardening", "time live", "1,234", "5s"] }
+    "then": { "buttons": ["Back", "Video settings", "Pause", "Enter picture-in-picture", "Refresh", "Enter landscape mode"], "shows": ["Rowan", "Planting a tree", "Gardening", "time live", "1,234", "5s"] }
   },
   {
     "name": "latency that isn't known yet is a dash",
     "given": { "phone": "upright", "settings": { "showLatency": true }, "channel": "live", "video": "playing" },
-    "then": { "buttons": ["Back", "video settings", "Pause", "Enter picture-in-picture", "Refresh", "Enter landscape mode"], "shows": ["Rowan", "Planting a tree", "Gardening", "time live", "1,234", "—"] }
+    "then": { "buttons": ["Back", "Video settings", "Pause", "Enter picture-in-picture", "Refresh", "Enter landscape mode"], "shows": ["Rowan", "Planting a tree", "Gardening", "time live", "1,234", "—"] }
   },
   {
     "name": "an offline channel can only be refreshed or turned",
@@ -70,6 +72,11 @@
     "name": "an offline channel in full screen keeps the chat button",
     "given": { "phone": "sideways", "settings": { "fullScreen": true, "fullScreenChatOverlay": true }, "channel": "offline" },
     "then": { "buttons": ["Back", "Hide chat overlay", "Refresh", "Exit landscape mode", "Exit fullscreen mode"], "shows": ["Rowan", "Planting a tree", "Offline", "Gardening"] }
+  },
+  {
+    "name": "an offline channel in that layout has no full screen to offer either",
+    "given": { "phone": "tablet sideways", "settings": { "landscapeForceVerticalChat": true, "fullScreen": true }, "channel": "offline" },
+    "then": { "buttons": ["Back", "Refresh", "Exit landscape mode"], "shows": ["Rowan", "Planting a tree", "Offline", "Gardening"] }
   },
   {
     "name": "an offline channel upright ignores full screen left on from before",

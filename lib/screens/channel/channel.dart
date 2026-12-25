@@ -301,6 +301,17 @@ class _VideoChatState extends State<VideoChat>
     );
   }
 
+  /// The video is as wide as the screen when the chat is below it. Sideways that
+  /// can leave the chat no room, on a phone or on a tablet with the keyboard
+  /// open. The chat then gets two fifths of the height.
+  double _videoWidthAboveChat(BoxConstraints space) {
+    const minChatHeight = 80;
+    final chatHeight = space.maxHeight - space.maxWidth * 9 / 16;
+    return chatHeight >= minChatHeight
+        ? space.maxWidth
+        : space.maxHeight * 3 / 5 * 16 / 9;
+  }
+
   /// Convenience getter for the currently active chat store.
   ChatStore get _chatStore => _chatTabsStore.activeChatStore;
 
@@ -326,7 +337,8 @@ class _VideoChatState extends State<VideoChat>
     );
 
     final isNative = _videoStore is NativeVideoStore;
-    final toggleFullScreen = context.isLandscape
+    final toggleFullScreen =
+        context.isLandscape && !settingsStore.landscapeForceVerticalChat
         ? () => settingsStore.fullScreen = !settingsStore.fullScreen
         : null;
 
@@ -509,6 +521,7 @@ class _VideoChatState extends State<VideoChat>
               streamInfo: streamInfo,
               offlineChannelInfo: _videoStore.offlineChannelInfo,
               displayName: _chatStore.displayName,
+              userLogin: _chatStore.channelName,
               isCompact: true,
               // Until Twitch answers, the channel may well be live.
               isOffline: _videoStore.offlineChannelInfo != null,
@@ -522,7 +535,6 @@ class _VideoChatState extends State<VideoChat>
           );
         }
 
-              userLogin: _chatStore.channelName,
         return Scaffold(
           extendBody: true,
           extendBodyBehindAppBar: true,
@@ -773,31 +785,32 @@ class _VideoChatState extends State<VideoChat>
                 // ensure video does not bleed into the system status bar.
                 top: settingsStore.showVideo,
                 bottom: false,
-                child: Stack(
-                  children: [
-                    Column(
-                      children: [
-                        if (settingsStore.showVideo) ...[
-                          AspectRatio(
-                            aspectRatio: 16 / 9,
-                            child: SizedBox(),
-                          ),
-                        ],
-                        Expanded(child: chat),
-                      ],
-                    ),
-                    if (settingsStore.showVideo)
-                      Positioned(
-                        top: 0,
-                        left: 0,
-                        right: 0,
-                        child: _buildPipGestureWrapper(
-                          child: video,
-                          aspectRatio: 16 / 9,
-                        ),
-                      ),
-                  ],
-                ),
+                child: settingsStore.showVideo
+                    ? LayoutBuilder(
+                        builder: (context, constraints) {
+                          final videoWidth = _videoWidthAboveChat(constraints);
+                          return Stack(
+                            children: [
+                              Column(
+                                children: [
+                                  SizedBox(height: videoWidth * 9 / 16),
+                                  Expanded(child: chat),
+                                ],
+                              ),
+                              Positioned(
+                                top: 0,
+                                left: (constraints.maxWidth - videoWidth) / 2,
+                                width: videoWidth,
+                                child: _buildPipGestureWrapper(
+                                  child: video,
+                                  aspectRatio: 16 / 9,
+                                ),
+                              ),
+                            ],
+                          );
+                        },
+                      )
+                    : chat,
               );
             },
           ),

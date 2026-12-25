@@ -79,6 +79,7 @@ class VideoOverlay extends StatelessWidget {
     );
 
     final videoSettingsButton = IconButton(
+      tooltip: 'Video settings',
       icon: Icon(Icons.settings, shadows: kOverlayShadow),
       color: surfaceColor,
       onPressed: () {
@@ -232,6 +233,10 @@ class VideoOverlay extends StatelessWidget {
         final topGradient = _overlayGradient(fromTop: true);
         final bottomGradient = _overlayGradient(fromTop: false);
 
+        // There is no full screen while the chat is kept below the video.
+        final hasFullScreen =
+            context.isLandscape && !settingsStore.landscapeForceVerticalChat;
+
         if (streamInfo == null) {
           return Stack(
             children: [
@@ -280,8 +285,7 @@ class VideoOverlay extends StatelessWidget {
                           ),
                         ),
                       ),
-                      if (videoStore.settingsStore.fullScreen &&
-                          context.isLandscape)
+                      if (settingsStore.fullScreen && hasFullScreen)
                         chatOverlayButton,
                     ],
                   ),
@@ -294,7 +298,7 @@ class VideoOverlay extends StatelessWidget {
                         // On iPad, hide the rotate button on the overlay
                         // Flutter doesn't allow programmatic rotation on iPad unless multitasking is disabled.
                         if (!isIPad()) rotateButton,
-                        if (context.isLandscape) fullScreenButton,
+                        if (hasFullScreen) fullScreenButton,
                       ],
                     ),
                   ),
@@ -351,8 +355,7 @@ class VideoOverlay extends StatelessWidget {
                         ),
                       ),
                     ),
-                    if (videoStore.settingsStore.fullScreen &&
-                        context.isLandscape)
+                    if (settingsStore.fullScreen && hasFullScreen)
                       chatOverlayButton,
                     if (!Platform.isIOS ||
                         isIPad() ||
@@ -395,89 +398,63 @@ class VideoOverlay extends StatelessWidget {
                             horizontal: 12,
                             vertical: 10,
                           ),
-                          child: Row(
-                            spacing: 8,
-                            children: [
-                              Tooltip(
-                                message: 'Stream uptime',
-                                preferBelow: false,
-                                triggerMode: TooltipTriggerMode.tap,
-                                child: Row(
-                                  spacing: 6,
-                                  children: [
-                                    const LiveIndicator(),
-                                    Uptime(
-                                      startTime: streamInfo.startedAt,
-                                      style: TextStyle(
-                                        color: surfaceColor,
-                                        fontWeight: FontWeight.w500,
-                                        shadows: kOverlayShadow,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              Tooltip(
-                                message: 'Viewer count',
-                                preferBelow: false,
-                                child: GestureDetector(
-                                  onTap: () =>
-                                      showModalBottomSheetWithProperFocus(
-                                        isScrollControlled: true,
-                                        context: context,
-                                        builder: (context) => GestureDetector(
-                                          onTap: FocusScope.of(context).unfocus,
-                                          child: ChattersList(
-                                            chatDetailsStore:
-                                                chatStore.chatDetailsStore,
-                                            chatStore: chatStore,
-                                            userLogin: streamInfo.userLogin,
-                                          ),
-                                        ),
-                                      ),
+                          // Beside a wide chat there may not be room.
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerLeft,
+                            child: Row(
+                              spacing: 8,
+                              children: [
+                                Tooltip(
+                                  message: 'Stream uptime',
+                                  preferBelow: false,
+                                  triggerMode: TooltipTriggerMode.tap,
                                   child: Row(
-                                    spacing: 4,
+                                    spacing: 6,
                                     children: [
-                                      Icon(
-                                        Icons.visibility,
-                                        size: 14,
-                                        shadows: kOverlayShadow,
-                                        color: surfaceColor,
-                                      ),
-                                      Text(
-                                        NumberFormat().format(
-                                          videoStore.streamInfo?.viewerCount,
-                                        ),
+                                      const LiveIndicator(),
+                                      Uptime(
+                                        startTime: streamInfo.startedAt,
                                         style: TextStyle(
                                           color: surfaceColor,
                                           fontWeight: FontWeight.w500,
-                                          fontFeatures: const [
-                                            FontFeature.tabularFigures(),
-                                          ],
                                           shadows: kOverlayShadow,
                                         ),
                                       ),
                                     ],
                                   ),
                                 ),
-                              ),
-                              if (settingsStore.showLatency)
                                 Tooltip(
-                                  message: 'Latency to broadcaster',
+                                  message: 'Viewer count',
                                   preferBelow: false,
-                                  triggerMode: TooltipTriggerMode.tap,
-                                  child: Row(
-                                    spacing: 4,
-                                    children: [
-                                      Icon(
-                                        Icons.speed_rounded,
-                                        size: 14,
-                                        color: surfaceColor,
-                                        shadows: kOverlayShadow,
-                                      ),
-                                      Observer(
-                                        builder: (context) => Text(
-                                          videoStore.latency ?? '—',
+                                  child: GestureDetector(
+                                    onTap: () =>
+                                        showModalBottomSheetWithProperFocus(
+                                          isScrollControlled: true,
+                                          context: context,
+                                          builder: (context) => GestureDetector(
+                                            onTap: FocusScope.of(context).unfocus,
+                                            child: ChattersList(
+                                              chatDetailsStore:
+                                                  chatStore.chatDetailsStore,
+                                              chatStore: chatStore,
+                                              userLogin: streamInfo.userLogin,
+                                            ),
+                                          ),
+                                        ),
+                                    child: Row(
+                                      spacing: 4,
+                                      children: [
+                                        Icon(
+                                          Icons.visibility,
+                                          size: 14,
+                                          shadows: kOverlayShadow,
+                                          color: surfaceColor,
+                                        ),
+                                        Text(
+                                          NumberFormat().format(
+                                            videoStore.streamInfo?.viewerCount,
+                                          ),
                                           style: TextStyle(
                                             color: surfaceColor,
                                             fontWeight: FontWeight.w500,
@@ -487,11 +464,42 @@ class VideoOverlay extends StatelessWidget {
                                             shadows: kOverlayShadow,
                                           ),
                                         ),
-                                      ),
-                                    ],
+                                      ],
+                                    ),
                                   ),
                                 ),
-                            ],
+                                if (settingsStore.showLatency)
+                                  Tooltip(
+                                    message: 'Latency to broadcaster',
+                                    preferBelow: false,
+                                    triggerMode: TooltipTriggerMode.tap,
+                                    child: Row(
+                                      spacing: 4,
+                                      children: [
+                                        Icon(
+                                          Icons.speed_rounded,
+                                          size: 14,
+                                          color: surfaceColor,
+                                          shadows: kOverlayShadow,
+                                        ),
+                                        Observer(
+                                          builder: (context) => Text(
+                                            videoStore.latency ?? '—',
+                                            style: TextStyle(
+                                              color: surfaceColor,
+                                              fontWeight: FontWeight.w500,
+                                              fontFeatures: const [
+                                                FontFeature.tabularFigures(),
+                                              ],
+                                              shadows: kOverlayShadow,
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                              ],
+                            ),
                           ),
                         ),
                       ),
@@ -523,7 +531,7 @@ class VideoOverlay extends StatelessWidget {
                       // On iPad, hide the rotate button on the overlay
                       // Flutter doesn't allow programmatic rotation on iPad unless multitasking is disabled.
                       if (!isIPad()) rotateButton,
-                      if (context.isLandscape) fullScreenButton,
+                      if (hasFullScreen) fullScreenButton,
                     ],
                   ),
                 ),

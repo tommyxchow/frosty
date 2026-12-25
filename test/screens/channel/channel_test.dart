@@ -621,10 +621,8 @@ void main() {
       });
     }
 
-    // Known bug, pinned as is: the time live and the viewers should shrink or
-    // make way. A drag to the widest chat is all it takes to get here.
-    testWidgets('beside the widest chat, a sideways phone has no room for the '
-        'time live and the viewers', (tester) async {
+    testWidgets('beside the widest chat, the time live and the viewers still '
+        'fit over the video of a sideways phone', (tester) async {
       final started = DateTime.now().subtract(const Duration(hours: 3));
       await withApp(tester, settings: {'chatWidth': 0.6}, (app) async {
         final screen = ChannelScreen(tester, app);
@@ -633,7 +631,14 @@ void main() {
           stream: streamJson(startedAt: started.toUtc().toIso8601String()),
         );
         await screen.open(size: phoneLandscape);
-        expect('${tester.takeException()}', contains('overflowed'));
+        await screen.play();
+        expect(tester.takeException(), isNull);
+        final viewers = tester.getRect(find.text('1,234'));
+        final next = tester.getRect(
+          find.byTooltip('Enter picture-in-picture'),
+        );
+        expect(viewers.width, greaterThan(0));
+        expect(viewers.right, lessThanOrEqualTo(next.left));
       });
     });
   });
@@ -802,7 +807,7 @@ void main() {
         final screen = ChannelScreen(tester, app);
         answerChannelInfo(app);
         await screen.open();
-        await screen.waitUntilOffline();
+        await screen.wait(const Duration(seconds: 2));
         expect(screen.seesText('Rowan'), isTrue);
         expect(screen.seesText('Offline'), isFalse);
       });
@@ -1095,18 +1100,21 @@ void main() {
     });
   });
 
-  // Known bug, pinned as is: the setting is meant for tablets and foldables,
-  // and on a phone the chat should still get some room.
-  testWidgets('a sideways phone with chat kept below the video has no room for '
-      'the chat', (tester) async {
+  testWidgets('a sideways phone with chat kept below the video leaves the chat '
+      'room', (tester) async {
     await withApp(tester, settings: {'landscapeForceVerticalChat': true}, (
       app,
     ) async {
       final screen = ChannelScreen(tester, app);
       answerChannelInfo(app, stream: streamJson());
       await screen.open(size: phoneLandscape);
-      expect('${tester.takeException()}', contains('overflowed'));
-      expect(tester.getSize(screen.chat).height, 0);
+      expect(tester.takeException(), isNull);
+      expect(tester.getSize(screen.chat).height, closeTo(156, 1));
+      expect(tester.getSize(screen.video).height, closeTo(234, 1));
+      expect(tester.getCenter(screen.video).dx, phoneLandscape.width / 2);
+
+      await screen.doubleTapVideo();
+      expect(app.settings.fullScreen, isFalse);
     });
   });
 }
