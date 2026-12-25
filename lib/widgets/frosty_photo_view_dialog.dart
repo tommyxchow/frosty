@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:frosty/cache_manager.dart';
 import 'package:frosty/utils/context_extensions.dart';
@@ -84,7 +86,15 @@ class _FrostyPhotoViewDialogState extends State<FrostyPhotoViewDialog>
     // If replacement yields the same URL, there is no full-res variant.
     final supportsFullRes = fullResUrl != widget.imageUrl;
 
-    final screenHeight = MediaQuery.of(context).size.height;
+    // The size the stream card asks for, in case it never got to load it.
+    final MediaQueryData(:size, :devicePixelRatio) = MediaQuery.of(context);
+    final thumbnailWidth = min((size.width * devicePixelRatio) ~/ 3, 1920);
+    final thumbnailUrl = widget.imageUrl.replaceFirst(
+      '{width}x{height}',
+      '${thumbnailWidth}x${thumbnailWidth * 9 ~/ 16}',
+    );
+
+    final screenHeight = size.height;
     final fadeDistance = screenHeight * 0.20; // 20% of screen height
     final buttonsOpacity = (1.0 - (_dragOffset.abs() / fadeDistance)).clamp(
       0.0,
@@ -159,7 +169,7 @@ class _FrostyPhotoViewDialogState extends State<FrostyPhotoViewDialog>
               opacity: _imageOpacity,
               child: PhotoView(
                 imageProvider: CachedNetworkImageProvider(
-                  _isFullResolution ? fullResUrl : widget.imageUrl,
+                  _isFullResolution ? fullResUrl : thumbnailUrl,
                   cacheKey: _currentCacheKey,
                   cacheManager: CustomCacheManager.instance,
                 ),

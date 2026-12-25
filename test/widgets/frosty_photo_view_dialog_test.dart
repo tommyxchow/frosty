@@ -252,13 +252,18 @@ void main() {
     });
   });
 
-  // Bug: the address still has its {width}x{height} blanks. It should ask for
-  // a real size, like the card does, or for the original.
-  testWidgets('a stream photo whose card never loaded asks for an address with '
-      'no size filled in', (tester) async {
+  testWidgets('a stream photo whose card never loaded asks for the size the '
+      'card would', (tester) async {
     await withImages(tester, (app, images) async {
-      await _open(tester, app, images, url: _streamUrl, cacheKey: 'card-1002');
-      expect(images.downloads.map(Uri.decodeFull), [_streamUrl]);
+      await _open(
+        tester,
+        app,
+        images,
+        url: 'https://example.com/1002-{width}x{height}.jpg',
+        cacheKey: 'card-1002',
+      );
+      expect(images.downloads, ['https://example.com/1002-130x73.jpg']);
+      expect(find.text('View original'), findsOneWidget);
     });
   });
 
