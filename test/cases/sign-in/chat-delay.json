@@ -1,0 +1,52 @@
+[
+  {
+    "name": "the chosen delay is used when automatic sync is off",
+    "given": {
+      "autoSync": false,
+      "chosen": 4.0,
+      "measured": 9.0
+    },
+    "then": {
+      "delay": 4.0
+    }
+  },
+  {
+    "name": "the measured delay is used when automatic sync is on",
+    "given": {
+      "autoSync": true,
+      "chosen": 4.0,
+      "measured": 9.0
+    },
+    "then": {
+      "delay": 9.0
+    }
+  },
+  {
+    "name": "automatic sync has no delay until one is measured",
+    "given": {
+      "autoSync": true,
+      "chosen": 4.0,
+      "measured": null
+    },
+    "then": {
+      "delay": 0.0
+    }
+  },
+  {
+    "name": "resetting chat settings forgets the chosen and the measured delay",
+    "given": {
+      "autoSync": true,
+      "chosen": 4.0,
+      "measured": 9.0
+    },
+    "when": [
+      {
+        "reset": "chat"
+      }
+    ],
+    "then": {
+      "delay": 0.0,
+      "delayWithAutoSync": 0.0
+    }
+  }
+]
