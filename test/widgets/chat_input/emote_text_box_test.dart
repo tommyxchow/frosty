@@ -122,12 +122,14 @@ void main() {
   testWidgets('pasting puts the text at the cursor and shows its emotes', (
     tester,
   ) async {
-    await open(tester);
-    clipboard = 'Kappa hello';
+    await open(tester, text: 'hello  world');
+    clipboard = 'Kappa';
     await openMenu(tester);
+    controller.selection = const TextSelection.collapsed(offset: 6);
+    await tester.pump();
     await tester.tap(find.text('Paste'));
     await tester.pumpAndSettle();
-    expect(controller.text, 'Kappa hello');
+    expect(controller.text, 'hello Kappa world');
     expect(controller.selection, const TextSelection.collapsed(offset: 11));
     expect(find.byType(FrostyCachedNetworkImage), findsOneWidget);
   }, variant: phones);
