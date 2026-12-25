@@ -1,0 +1,32 @@
+[
+  {
+    "name": "only the hats, masks and weather of BTTV go on top of other emotes",
+    "given": {
+      "codes": [
+        "SoSnowy",
+        "IceCold",
+        "SantaHat",
+        "TopHat",
+        "ReinDeer",
+        "CandyCane",
+        "cvMask",
+        "cvHazmat",
+        "treeWave",
+        "santahat"
+      ]
+    },
+    "then": {
+      "zeroWidth": [
+        "SoSnowy",
+        "IceCold",
+        "SantaHat",
+        "TopHat",
+        "ReinDeer",
+        "CandyCane",
+        "cvMask",
+        "cvHazmat"
+      ]
+    },
+    "note": "BTTV does not say so itself, so the app keeps this list."
+  }
+]

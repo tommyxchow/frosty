@@ -1,0 +1,119 @@
+[
+  {
+    "name": "an emote saved as twitchBits is called a Twitch bits emote",
+    "given": {
+      "saved": "twitchBits"
+    },
+    "then": {
+      "label": "Twitch bits emote"
+    }
+  },
+  {
+    "name": "an emote saved as twitchFollower is called a Twitch follower emote",
+    "given": {
+      "saved": "twitchFollower"
+    },
+    "then": {
+      "label": "Twitch follower emote"
+    }
+  },
+  {
+    "name": "an emote saved as twitchSub is called a Twitch sub emote",
+    "given": {
+      "saved": "twitchSub"
+    },
+    "then": {
+      "label": "Twitch sub emote"
+    }
+  },
+  {
+    "name": "an emote saved as twitchGlobal is called a Twitch global emote",
+    "given": {
+      "saved": "twitchGlobal"
+    },
+    "then": {
+      "label": "Twitch global emote"
+    }
+  },
+  {
+    "name": "an emote saved as twitchUnlocked is called a Twitch unlocked emote",
+    "given": {
+      "saved": "twitchUnlocked"
+    },
+    "then": {
+      "label": "Twitch unlocked emote"
+    }
+  },
+  {
+    "name": "an emote saved as twitchChannel is called a Twitch channel emote",
+    "given": {
+      "saved": "twitchChannel"
+    },
+    "then": {
+      "label": "Twitch channel emote"
+    }
+  },
+  {
+    "name": "an emote saved as ffzGlobal is called a FrankerFaceZ global emote",
+    "given": {
+      "saved": "ffzGlobal"
+    },
+    "then": {
+      "label": "FrankerFaceZ global emote"
+    }
+  },
+  {
+    "name": "an emote saved as ffzChannel is called a FrankerFaceZ channel emote",
+    "given": {
+      "saved": "ffzChannel"
+    },
+    "then": {
+      "label": "FrankerFaceZ channel emote"
+    }
+  },
+  {
+    "name": "an emote saved as bttvGlobal is called a BetterTTV global emote",
+    "given": {
+      "saved": "bttvGlobal"
+    },
+    "then": {
+      "label": "BetterTTV global emote"
+    }
+  },
+  {
+    "name": "an emote saved as bttvChannel is called a BetterTTV channel emote",
+    "given": {
+      "saved": "bttvChannel"
+    },
+    "then": {
+      "label": "BetterTTV channel emote"
+    }
+  },
+  {
+    "name": "an emote saved as bttvShared is called a BetterTTV shared emote",
+    "given": {
+      "saved": "bttvShared"
+    },
+    "then": {
+      "label": "BetterTTV shared emote"
+    }
+  },
+  {
+    "name": "an emote saved as sevenTVGlobal is called a 7TV global emote",
+    "given": {
+      "saved": "sevenTVGlobal"
+    },
+    "then": {
+      "label": "7TV global emote"
+    }
+  },
+  {
+    "name": "an emote saved as sevenTVChannel is called a 7TV channel emote",
+    "given": {
+      "saved": "sevenTVChannel"
+    },
+    "then": {
+      "label": "7TV channel emote"
+    }
+  }
+]

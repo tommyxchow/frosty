@@ -1,0 +1,155 @@
+[
+  {
+    "name": "tapping a pile names the bottom emote and the ones on top",
+    "given": {
+      "message": "treeWave mask snow",
+      "emotes": [
+        {
+          "name": "treeWave",
+          "image": "https://example.com/treeWave.webp",
+          "width": 28,
+          "height": 28,
+          "kind": "sevenTVChannel",
+          "zeroWidth": false
+        },
+        {
+          "name": "mask",
+          "image": "https://example.com/mask.webp",
+          "width": 28,
+          "height": 28,
+          "kind": "bttvGlobal",
+          "zeroWidth": true
+        },
+        {
+          "name": "snow",
+          "image": "https://example.com/snow.webp",
+          "width": 28,
+          "height": 28,
+          "kind": "bttvGlobal",
+          "zeroWidth": true
+        }
+      ]
+    },
+    "then": {
+      "title": "treeWave (7TV channel emote)",
+      "about": "with mask + snow",
+      "copiedName": "treeWave",
+      "copiedImage": "https://example.com/treeWave.webp"
+    }
+  },
+  {
+    "name": "tapping a pile on an emoji names the emoji and the ones on top",
+    "given": {
+      "message": "😀 mask snow",
+      "emotes": [
+        {
+          "name": "treeWave",
+          "image": "https://example.com/treeWave.webp",
+          "width": 28,
+          "height": 28,
+          "kind": "sevenTVChannel",
+          "zeroWidth": false
+        },
+        {
+          "name": "mask",
+          "image": "https://example.com/mask.webp",
+          "width": 28,
+          "height": 28,
+          "kind": "bttvGlobal",
+          "zeroWidth": true
+        },
+        {
+          "name": "snow",
+          "image": "https://example.com/snow.webp",
+          "width": 28,
+          "height": 28,
+          "kind": "bttvGlobal",
+          "zeroWidth": true
+        }
+      ]
+    },
+    "then": {
+      "title": "😀",
+      "about": "with mask + snow",
+      "copiedName": "😀",
+      "copiedImage": "https://example.com/mask.webp"
+    }
+  },
+  {
+    "name": "tapping a zero width emote at the start shows it like any other emote",
+    "given": {
+      "message": "mask hi",
+      "emotes": [
+        {
+          "name": "treeWave",
+          "image": "https://example.com/treeWave.webp",
+          "width": 28,
+          "height": 28,
+          "kind": "sevenTVChannel",
+          "zeroWidth": false
+        },
+        {
+          "name": "mask",
+          "image": "https://example.com/mask.webp",
+          "width": 28,
+          "height": 28,
+          "kind": "bttvGlobal",
+          "zeroWidth": true
+        },
+        {
+          "name": "snow",
+          "image": "https://example.com/snow.webp",
+          "width": 28,
+          "height": 28,
+          "kind": "bttvGlobal",
+          "zeroWidth": true
+        }
+      ]
+    },
+    "then": {
+      "title": "mask",
+      "about": "BetterTTV global emote",
+      "copiedName": "mask",
+      "copiedImage": "https://example.com/mask.webp"
+    }
+  },
+  {
+    "name": "tapping a zero width emote beside a word names it and ends in a bare \"with\"",
+    "given": {
+      "message": "hi mask",
+      "emotes": [
+        {
+          "name": "treeWave",
+          "image": "https://example.com/treeWave.webp",
+          "width": 28,
+          "height": 28,
+          "kind": "sevenTVChannel",
+          "zeroWidth": false
+        },
+        {
+          "name": "mask",
+          "image": "https://example.com/mask.webp",
+          "width": 28,
+          "height": 28,
+          "kind": "bttvGlobal",
+          "zeroWidth": true
+        },
+        {
+          "name": "snow",
+          "image": "https://example.com/snow.webp",
+          "width": 28,
+          "height": 28,
+          "kind": "bttvGlobal",
+          "zeroWidth": true
+        }
+      ]
+    },
+    "then": {
+      "title": "mask (BetterTTV global emote)",
+      "about": "with ",
+      "copiedName": "mask",
+      "copiedImage": "https://example.com/mask.webp"
+    },
+    "bug": "Nothing is on top of it, so the second line should not be there."
+  }
+]

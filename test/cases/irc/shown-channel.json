@@ -1,0 +1,189 @@
+[
+  {
+    "name": "outside a shared chat no channel is shown",
+    "given": {
+      "line": "@display-name=Rowan;id=m1;room-id=2002 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Hi",
+      "channels": {},
+      "openChannel": "2002"
+    },
+    "then": {
+      "pieces": [
+        {
+          "tappable": "Rowan"
+        },
+        {
+          "text": ": Hi"
+        }
+      ]
+    }
+  },
+  {
+    "name": "a message from the open channel says so",
+    "given": {
+      "line": "@display-name=Rowan;id=m1;room-id=2002;source-room-id=2002 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Hi",
+      "channels": {
+        "2002": {
+          "name": "MapleTree",
+          "picture": "https://example.com/2002.png"
+        },
+        "3003": {
+          "name": "BirchTree",
+          "picture": "https://example.com/3003.png"
+        }
+      },
+      "openChannel": "2002"
+    },
+    "then": {
+      "pieces": [
+        {
+          "channel": "Sent from MapleTree (current channel)",
+          "image": "https://example.com/2002.png"
+        },
+        {
+          "text": " "
+        },
+        {
+          "tappable": "Rowan"
+        },
+        {
+          "text": ": Hi"
+        }
+      ]
+    }
+  },
+  {
+    "name": "a message from the other channel names it",
+    "given": {
+      "line": "@display-name=Rowan;id=m1;room-id=2002;source-room-id=3003 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Hi",
+      "channels": {
+        "2002": {
+          "name": "MapleTree",
+          "picture": "https://example.com/2002.png"
+        },
+        "3003": {
+          "name": "BirchTree",
+          "picture": "https://example.com/3003.png"
+        }
+      },
+      "openChannel": "2002"
+    },
+    "then": {
+      "pieces": [
+        {
+          "channel": "Sent from BirchTree",
+          "image": "https://example.com/3003.png"
+        },
+        {
+          "text": " "
+        },
+        {
+          "tappable": "Rowan"
+        },
+        {
+          "text": ": Hi"
+        }
+      ]
+    }
+  },
+  {
+    "name": "a message without a source counts as from the open channel",
+    "given": {
+      "line": "@display-name=Rowan;id=m1;room-id=2002 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Hi",
+      "channels": {
+        "2002": {
+          "name": "MapleTree",
+          "picture": "https://example.com/2002.png"
+        },
+        "3003": {
+          "name": "BirchTree",
+          "picture": "https://example.com/3003.png"
+        }
+      },
+      "openChannel": "2002"
+    },
+    "then": {
+      "pieces": [
+        {
+          "channel": "Sent from MapleTree (current channel)",
+          "image": "https://example.com/2002.png"
+        },
+        {
+          "text": " "
+        },
+        {
+          "tappable": "Rowan"
+        },
+        {
+          "text": ": Hi"
+        }
+      ]
+    }
+  },
+  {
+    "name": "a message from a channel the app does not know shows none",
+    "given": {
+      "line": "@display-name=Rowan;id=m1;room-id=2002;source-room-id=4004 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Hi",
+      "channels": {
+        "2002": {
+          "name": "MapleTree",
+          "picture": "https://example.com/2002.png"
+        },
+        "3003": {
+          "name": "BirchTree",
+          "picture": "https://example.com/3003.png"
+        }
+      },
+      "openChannel": "2002"
+    },
+    "then": {
+      "pieces": [
+        {
+          "tappable": "Rowan"
+        },
+        {
+          "text": ": Hi"
+        }
+      ]
+    }
+  },
+  {
+    "name": "the channel comes after the history icon",
+    "given": {
+      "line": "@display-name=Rowan;id=m1;historical=1;room-id=2002;source-room-id=3003 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Hi",
+      "channels": {
+        "2002": {
+          "name": "MapleTree",
+          "picture": "https://example.com/2002.png"
+        },
+        "3003": {
+          "name": "BirchTree",
+          "picture": "https://example.com/3003.png"
+        }
+      },
+      "openChannel": "2002"
+    },
+    "then": {
+      "pieces": [
+        {
+          "icon": "Historical message"
+        },
+        {
+          "text": " "
+        },
+        {
+          "channel": "Sent from BirchTree",
+          "image": "https://example.com/3003.png"
+        },
+        {
+          "text": " "
+        },
+        {
+          "tappable": "Rowan"
+        },
+        {
+          "text": ": Hi"
+        }
+      ]
+    }
+  }
+]

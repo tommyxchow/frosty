@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io' show HttpClient;
 
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter/services.dart';
@@ -966,6 +967,8 @@ abstract class ChatStoreBase with Store {
     _sevenTVChannel = IOWebSocketChannel.connect(
       Uri.parse('wss://events.7tv.io/v3'),
       pingInterval: _pingInterval,
+      // Dart's default client, made here so tests can point it at a local server.
+      customClient: HttpClient(),
     );
 
     void listener(dynamic data) {
@@ -1055,6 +1058,7 @@ abstract class ChatStoreBase with Store {
     _channel = IOWebSocketChannel.connect(
       Uri.parse('wss://irc-ws.chat.twitch.tv:443'),
       pingInterval: _pingInterval,
+      customClient: HttpClient(),
     );
 
     // Only show chat delay countdown on initial connection or video toggle, not on reconnects
