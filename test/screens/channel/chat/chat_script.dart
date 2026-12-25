@@ -319,6 +319,13 @@ class ChatScript {
           },
         }),
       );
+    for (final id in ['2002', ...?given['sharedWith'] as List?]) {
+      app.http.mock.onGet(
+        'https://api.twitch.tv/helix/users',
+        queryParameters: {'id': id},
+        (server) => server.reply(200, reply([userJson(id: '$id')])),
+      );
+    }
     app.http.mock.onGet(
       _sharedChat,
       (server) => server.reply(
@@ -457,6 +464,10 @@ class ChatScript {
         chat.sendMessage('$value');
         // A silent server still reads, but nothing else waits for it.
         if (_silent) await _letLinesTalk();
+      case 'userSendsText':
+        chat.sendMessage(chat.textController.text);
+      case 'userMergesChats':
+        await app.show(const SizedBox());
       case 'userTypes':
         await tester.enterText(find.byType(TextField), '$value');
       case 'userReplacesText':

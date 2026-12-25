@@ -42,6 +42,8 @@ All optional.
 | `userTypes`, `userReplacesText` | types into the text field with the cursor at the end, or changes its text without touching it, like a menu does |
 | `userMovesCursor` | puts the cursor after that many characters |
 | `userSends` | types the text and sends it, so a message that isn't confirmed stays in the text field |
+| `userSendsText` | sends what is in the text field |
+| `userMergesChats` | shows the merged view, so this chat's own list leaves the screen |
 | `userPicksEmote`, `userPicksSuggestion` | taps an emote in the emote menu, or in the row of suggestions above the text field |
 | `userOpensDeleted` | taps a deleted message to read it |
 | `videoLag` | the player measured that the video is this many seconds behind |

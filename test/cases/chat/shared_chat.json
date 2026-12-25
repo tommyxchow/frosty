@@ -202,5 +202,75 @@
       "isShared": true,
       "asksWhoShares": 2
     }
+  },
+  {
+    "name": "a channel that was there from the start isn't asked about again",
+    "given": {
+      "sharedWith": [
+        "3003"
+      ]
+    },
+    "when": [
+      {
+        "server": "@display-name=Rowan;id=a;user-id=1001;room-id=2002;source-room-id=3003 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Hi"
+      },
+      {
+        "after": 0.2
+      },
+      {
+        "server": "@display-name=Rowan;id=b;user-id=1001;room-id=2002;source-room-id=3003 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Hi"
+      },
+      {
+        "after": 0.2
+      }
+    ],
+    "then": {
+      "isShared": true,
+      "asksWhoShares": 1
+    }
+  },
+  {
+    "name": "a late channel is asked about again in the next shared chat",
+    "given": {
+      "sharedWith": [
+        "3003"
+      ]
+    },
+    "when": [
+      {
+        "server": "@display-name=Rowan;id=a;user-id=1001;room-id=2002;source-room-id=3003 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Hi"
+      },
+      {
+        "after": 0.2
+      },
+      {
+        "server": "@display-name=Rowan;id=b;user-id=1001;room-id=2002;source-room-id=4004 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Hi"
+      },
+      {
+        "after": 0.2
+      },
+      {
+        "server": "@display-name=Rowan;id=c;user-id=1001;room-id=2002 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Hi"
+      },
+      {
+        "after": 0.2
+      },
+      {
+        "server": "@display-name=Rowan;id=d;user-id=1001;room-id=2002;source-room-id=3003 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Hi"
+      },
+      {
+        "after": 0.2
+      },
+      {
+        "server": "@display-name=Rowan;id=e;user-id=1001;room-id=2002;source-room-id=4004 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Hi"
+      },
+      {
+        "after": 0.2
+      }
+    ],
+    "then": {
+      "isShared": true,
+      "asksWhoShares": 4
+    }
   }
 ]

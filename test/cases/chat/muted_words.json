@@ -277,6 +277,27 @@
     }
   },
   {
+    "name": "a muted word in a subscription message hides it",
+    "given": {
+      "settings": {
+        "mutedWords": [
+          "spoiler"
+        ]
+      }
+    },
+    "when": [
+      {
+        "server": "@display-name=Rowan;id=m1;login=rowan;msg-id=resub;system-msg=Rowan\\ssubscribed;user-id=1001 :tmi.twitch.tv USERNOTICE #mapletree :a spoiler"
+      },
+      {
+        "after": 0.2
+      }
+    ],
+    "then": {
+      "shown": []
+    }
+  },
+  {
     "name": "a muted word inside a longer one stays when matching whole words",
     "given": {
       "settings": {
