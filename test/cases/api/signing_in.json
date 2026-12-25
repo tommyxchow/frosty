@@ -288,7 +288,7 @@
       ],
       "result": "FAKE-ANONYMOUS-TOKEN"
     },
-    "bug": "The request also claims a token called \"null\". It should carry none, since there is none yet. Twitch ignores it."
+    "bug": "The request also claims a token called \"null\". It should carry none, since there is none yet. Signing in works today, so Twitch seems to ignore it."
   },
   {
     "name": "Twitch fails to hand out an anonymous token",
