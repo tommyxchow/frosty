@@ -142,14 +142,14 @@ mixin _$AuthStore on AuthBase, Store {
     return _$_initAsyncAction.run(() => super._init());
   }
 
-  late final _$loginAsyncAction = AsyncAction(
-    'AuthBase.login',
+  late final _$_loginAsyncAction = AsyncAction(
+    'AuthBase._login',
     context: context,
   );
 
   @override
-  Future<void> login({required String token}) {
-    return _$loginAsyncAction.run(() => super.login(token: token));
+  Future<void> _login(String token, {required Future<void>? after}) {
+    return _$_loginAsyncAction.run(() => super._login(token, after: after));
   }
 
   late final _$completeModeratorUpgradeAsyncAction = AsyncAction(
@@ -162,16 +162,6 @@ mixin _$AuthStore on AuthBase, Store {
     return _$completeModeratorUpgradeAsyncAction.run(
       () => super.completeModeratorUpgrade(token: token),
     );
-  }
-
-  late final _$logoutAsyncAction = AsyncAction(
-    'AuthBase.logout',
-    context: context,
-  );
-
-  @override
-  Future<void> logout() {
-    return _$logoutAsyncAction.run(() => super.logout());
   }
 
   late final _$_signOutAsyncAction = AsyncAction(
@@ -196,6 +186,30 @@ mixin _$AuthStore on AuthBase, Store {
     );
     try {
       return super.init();
+    } finally {
+      _$AuthBaseActionController.endAction(_$actionInfo);
+    }
+  }
+
+  @override
+  Future<void> login({required String token}) {
+    final _$actionInfo = _$AuthBaseActionController.startAction(
+      name: 'AuthBase.login',
+    );
+    try {
+      return super.login(token: token);
+    } finally {
+      _$AuthBaseActionController.endAction(_$actionInfo);
+    }
+  }
+
+  @override
+  Future<void> logout() {
+    final _$actionInfo = _$AuthBaseActionController.startAction(
+      name: 'AuthBase.logout',
+    );
+    try {
+      return super.logout();
     } finally {
       _$AuthBaseActionController.endAction(_$actionInfo);
     }

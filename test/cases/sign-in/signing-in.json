@@ -572,5 +572,65 @@
       "user": "9002",
       "token": "FAKE-HAZEL"
     }
+  },
+  {
+    "name": "signing in while the last sign-out is still going on wins",
+    "given": {
+      "saved": {
+        "user_token": "FAKE-WILLOW",
+        "default_token": "FAKE-GUEST"
+      },
+      "tokens": {
+        "FAKE-WILLOW": {
+          "id": "9001",
+          "name": "Willow",
+          "permissions": [
+            "chat:read"
+          ]
+        },
+        "FAKE-HAZEL": {
+          "id": "9002",
+          "name": "Hazel",
+          "permissions": [
+            "chat:read"
+          ]
+        },
+        "FAKE-GUEST": {}
+      }
+    },
+    "when": [
+      {
+        "app": "starts"
+      },
+      {
+        "twitch": "is slow",
+        "at": "/validate",
+        "by": 5
+      },
+      {
+        "person": "signs out",
+        "after": 1
+      },
+      {
+        "twitch": "is slow",
+        "at": "/validate",
+        "by": 0
+      },
+      {
+        "person": "signs in",
+        "token": "FAKE-HAZEL",
+        "after": 10
+      }
+    ],
+    "then": {
+      "signedIn": true,
+      "user": "9002",
+      "token": "FAKE-HAZEL",
+      "saved": {
+        "user_token": "FAKE-HAZEL",
+        "default_token": "FAKE-GUEST",
+        "last_user_id": "9002"
+      }
+    }
   }
 ]
