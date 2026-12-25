@@ -1196,10 +1196,10 @@ abstract class ChatStoreBase with Store {
       final body = event.d.body;
       if (event.d.type != 'emote_set.update' || body == null) return;
 
-      final actor = getReadableName(
-        body.actor.displayName,
-        body.actor.username,
-      );
+      final actor = switch (body.actor) {
+        final actor? => getReadableName(actor.displayName, actor.username),
+        null => 'Someone',
+      };
       void say(String what) =>
           messageBuffer.add(IRCMessage.createNotice(message: '$actor $what'));
 

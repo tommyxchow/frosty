@@ -517,7 +517,7 @@
     }
   },
   {
-    "name": "a 7TV change needs to say who made it",
+    "name": "a 7TV change that names someone needs both of their names",
     "given": {
       "record": "7TV event",
       "reply": {
@@ -629,7 +629,6 @@
       "required": [
         "op",
         "d",
-        "d.body.actor",
         "d.body.actor.username",
         "d.body.actor.display_name"
       ],
@@ -637,6 +636,7 @@
         "t",
         "d.type",
         "d.body",
+        "d.body.actor",
         "d.body.pushed",
         "d.body.pushed.0.value",
         "d.body.pulled"

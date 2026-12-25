@@ -91,6 +91,74 @@
     }
   },
   {
+    "name": "a change without a name still counts",
+    "given": {},
+    "when": [
+      {
+        "sevenTv": {
+          "op": 0,
+          "d": {
+            "type": "emote_set.update",
+            "body": {
+              "id": "emote-set-1",
+              "pushed": [
+                {
+                  "key": "emotes",
+                  "value": {
+                    "id": "id-treeWave",
+                    "name": "treeWave",
+                    "data": {
+                      "id": "id-treeWave",
+                      "name": "treeWave",
+                      "flags": 0,
+                      "owner": null,
+                      "host": {
+                        "url": "//cdn.example.com/treeWave",
+                        "files": [
+                          {
+                            "name": "1x.webp",
+                            "width": 32,
+                            "height": 32,
+                            "format": "WEBP"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "after": 0.2
+      }
+    ],
+    "then": {
+      "shown": [
+        "Someone added 7TV emote \"treeWave\" to chat"
+      ],
+      "emotes": [
+        "treeWave"
+      ],
+      "channelEmotes": [
+        "treeWave"
+      ],
+      "sentToSevenTv": [
+        {
+          "op": 35,
+          "d": {
+            "type": "emote_set.update",
+            "condition": {
+              "object_id": "emote-set-1"
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
     "name": "a name in other letters comes with the login",
     "given": {},
     "when": [
