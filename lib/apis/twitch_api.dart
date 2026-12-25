@@ -567,9 +567,12 @@ class TwitchApi extends BaseApiClient {
   /// Returns a list of broadcaster IDs for channels the authenticated user
   /// moderates, following pagination so moderators of more than one page of
   /// channels aren't silently truncated at the first 100.
+  ///
+  /// [onPage] gets each page as it comes in, since a later one can still fail.
   Future<List<String>> getModeratedChannels({
     required String id,
     String? cursor,
+    void Function(List<String> page)? onPage,
   }) async {
     // Default page size is 20; request the max to keep the request count low.
     final data = await get<JsonMap>(
@@ -587,12 +590,18 @@ class TwitchApi extends BaseApiClient {
       ),
     );
 
+    onPage?.call([...result]);
+
     if (paginationCursor != null && result.isNotEmpty) {
       // Throttle between pages to stay under Twitch's rate limit, matching
       // getUserBlockedList above.
       await Future.delayed(const Duration(milliseconds: 150));
       result.addAll(
-        await getModeratedChannels(id: id, cursor: paginationCursor),
+        await getModeratedChannels(
+          id: id,
+          cursor: paginationCursor,
+          onPage: onPage,
+        ),
       );
     }
 

@@ -84,4 +84,40 @@ void main() {
       }
     });
   });
+
+  testWidgets('the channels loaded before a page fails count as well', (
+    tester,
+  ) async {
+    await withApp(tester, (app) async {
+      await app.signIn(moderator: true, moderates: ['2001']);
+      app.http.mock
+        ..onGet(
+          '$_moderation/channels',
+          queryParameters: {
+            'user_id': app.auth.user.details!.id,
+            'first': '100',
+          },
+          (server) => server.reply(200, {
+            'data': [
+              {'broadcaster_id': '2002'},
+            ],
+            'pagination': {'cursor': 'FAKE-CURSOR-2'},
+          }),
+        )
+        ..onGet(
+          '$_moderation/channels',
+          queryParameters: {
+            'user_id': app.auth.user.details!.id,
+            'first': '100',
+            'after': 'FAKE-CURSOR-2',
+          },
+          (server) => server.reply(503, {'message': 'Try later'}),
+        );
+      await tester.runAsync(app.auth.user.refreshModeratedChannels);
+
+      expect(app.auth.user.isModerator('2002'), isTrue);
+      // It could be on the page that failed.
+      expect(app.auth.user.isModerator('2001'), isTrue);
+    });
+  });
 }
