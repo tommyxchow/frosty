@@ -903,7 +903,7 @@ abstract class ChatStoreBase with Store {
         }
       } else if (message == 'PING :tmi.twitch.tv') {
         _channel?.sink.add('PONG :tmi.twitch.tv');
-        return;
+        continue;
       } else if (_awaitedPong != null &&
           message.contains(' PONG ') &&
           message.endsWith(_awaitedPong!)) {

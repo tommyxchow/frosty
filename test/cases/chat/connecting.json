@@ -90,7 +90,7 @@
     }
   },
   {
-    "name": "messages sent together with a ping are lost",
+    "name": "messages sent together with a ping still show",
     "given": {
       "signedInAs": "willow"
     },
@@ -119,10 +119,10 @@
       "connected": true,
       "shown": [
         "Connecting to chat...",
-        "Welcome to MapleTree's chat!"
+        "Welcome to MapleTree's chat!",
+        "Rowan: Good morning"
       ]
-    },
-    "bug": "The message after the ping should show too. Reading stops at the ping."
+    }
   },
   {
     "name": "recent messages show above the new ones when that is on",
