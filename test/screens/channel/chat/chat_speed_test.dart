@@ -157,6 +157,25 @@ void main() {
           expect('${screen.messages}', isNot(contains('leaf number 50')));
         });
       });
+
+      testWidgets('a new badge size changes the icon above a message at once', (
+        tester,
+      ) async {
+        await withMessage(tester, (screen) async {
+          double size() => tester
+              .widget<Icon>(
+                find.descendant(
+                  of: screen.message('first one'),
+                  matching: find.byIcon(Icons.auto_awesome_rounded),
+                ),
+              )
+              .size!;
+          final before = size();
+          screen.app.settings.badgeScale *= 2;
+          await screen.settle();
+          expect(size(), before * 2);
+        });
+      });
     });
   }
 
