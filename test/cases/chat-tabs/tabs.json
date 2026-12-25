@@ -192,17 +192,79 @@
     }
   },
   {
-    "name": "changing the chats while watching a saved one drops it from the saved list",
+    "name": "changing the chats while watching a saved one keeps it saved",
     "given": { "channel": "Birch", "saved": ["Birch", "Cedar"] },
     "when": [{"do": "open", "chat": "Aspen"}],
     "then": {
       "tabs": ["Birch", "Cedar", "Aspen"],
       "active": "Aspen",
       "connected": ["Birch", "Aspen"],
-      "saved": ["Cedar", "Aspen"],
+      "saved": ["Birch", "Cedar", "Aspen"],
       "refused": []
+    }
+  },
+  {
+    "name": "a saved chat without a tab keeps its place when the ones around it change",
+    "given": { "channel": "Birch", "saved": ["Cedar", "Birch", "Elm"] },
+    "when": [{"do": "close", "chat": "Elm"}, {"do": "open", "chat": "Aspen"}],
+    "then": {
+      "tabs": ["Birch", "Cedar", "Aspen"],
+      "active": "Aspen",
+      "connected": ["Birch", "Aspen"],
+      "saved": ["Cedar", "Birch", "Aspen"],
+      "refused": []
+    }
+  },
+  {
+    "name": "a saved chat that there was no room for stays saved",
+    "given": {
+      "channel": "Maple",
+      "saved": [
+        "Birch", "Cedar", "Aspen", "Elm", "Fir", "Hazel", "Larch", "Oak",
+        "Pine", "Willow"
+      ]
     },
-    "bug": "Nobody closed Birch, so it should still be saved. It is gone the next time another channel is watched."
+    "when": [{"do": "close", "chat": "Birch"}],
+    "then": {
+      "tabs": [
+        "Maple", "Cedar", "Aspen", "Elm", "Fir", "Hazel", "Larch", "Oak",
+        "Pine"
+      ],
+      "active": "Maple",
+      "connected": ["Maple"],
+      "saved": [
+        "Cedar", "Aspen", "Elm", "Fir", "Hazel", "Larch", "Oak", "Pine",
+        "Willow"
+      ],
+      "refused": []
+    }
+  },
+  {
+    "name": "a saved chat that there was no room for can be opened and closed like any other",
+    "given": {
+      "channel": "Maple",
+      "saved": [
+        "Birch", "Cedar", "Aspen", "Elm", "Fir", "Hazel", "Larch", "Oak",
+        "Pine", "Willow"
+      ]
+    },
+    "when": [
+      { "do": "close", "chat": "Birch" },
+      { "do": "open", "chat": "Willow" },
+      { "do": "close", "chat": "Willow" }
+    ],
+    "then": {
+      "tabs": [
+        "Maple", "Cedar", "Aspen", "Elm", "Fir", "Hazel", "Larch", "Oak",
+        "Pine"
+      ],
+      "active": "Pine",
+      "connected": ["Maple", "Pine"],
+      "saved": [
+        "Cedar", "Aspen", "Elm", "Fir", "Hazel", "Larch", "Oak", "Pine"
+      ],
+      "refused": []
+    }
   },
   {
     "name": "a saved list that is too long fills the ten places",

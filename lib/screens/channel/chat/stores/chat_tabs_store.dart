@@ -188,6 +188,10 @@ abstract class ChatTabsStoreBase with Store {
   @observable
   var mergedMode = false;
 
+  /// Saved chats that have no tab here, because the channel is the one being
+  /// watched or there was no room. Nobody closed them, so they stay saved.
+  final _savedWithoutTab = <String>{};
+
   /// Channel profiles for badge rendering in merged view.
   final _tabChannelProfiles = ObservableMap<String, UserTwitch>();
 
@@ -197,6 +201,9 @@ abstract class ChatTabsStoreBase with Store {
   /// is on top of the one before it, which goes on when it closes.
   static var _keepingAwake = 0;
   late final bool _keepsAwake;
+
+  /// The channels whose profile is on its way.
+  final _profilesAskedFor = <String>{};
 
   /// Scroll controller for the merged chat view.
   final mergedScrollController = ScrollController();
@@ -379,11 +386,24 @@ abstract class ChatTabsStoreBase with Store {
   }
 
   /// Takes the messages of a chat that is about to close out of the merged list.
+  /// A shared one stays if another chat has a copy.
   void _removeFromMerged(ChatStore? store) {
     if (store == null) return;
+    final copies = <String, MergedMessage>{
+      for (final tab in _tabs)
+        if (tab.chatStore case final other? when other != store)
+          for (final line in [...other.messages, ...other.messageBuffer])
+            ?line.tags['source-id']: MergedMessage(
+              ircMessage: line,
+              chatStore: other,
+            ),
+    };
     List<MergedMessage> without(List<MergedMessage> messages) => [
       for (final message in messages)
-        if (message.chatStore != store) message,
+        if (message.chatStore != store)
+          message
+        else
+          ?copies[message.ircMessage.tags['source-id']],
     ];
 
     _mergedRenderedMessages = without(_mergedRenderedMessages);
@@ -558,11 +578,14 @@ abstract class ChatTabsStoreBase with Store {
   /// Fetches the channel profile for badge rendering in merged view.
   Future<void> _fetchTabChannelProfile(ChatTabInfo tab) async {
     if (_tabChannelProfiles.containsKey(tab.channelId)) return;
+    if (!_profilesAskedFor.add(tab.channelId)) return;
     try {
       final user = await twitchApi.getUser(id: tab.channelId);
       _tabChannelProfiles[tab.channelId] = user;
     } catch (e) {
       debugPrint('Failed to fetch profile for ${tab.channelLogin}: $e');
+    } finally {
+      _profilesAskedFor.remove(tab.channelId);
     }
   }
 
@@ -607,14 +630,11 @@ abstract class ChatTabsStoreBase with Store {
   /// Restores secondary tabs from settings (lazy - no ChatStore created).
   void _restoreSecondaryTabs({required String primaryChannelId}) {
     for (final persisted in settingsStore.secondaryTabs) {
-      // Skip if this is the same as the primary tab (already added)
-      if (persisted.channelId == primaryChannelId) {
+      // Skip if this is the same as the primary tab (already added), or if at
+      // max capacity
+      if (persisted.channelId == primaryChannelId || _tabs.length >= maxTabs) {
+        _savedWithoutTab.add(persisted.channelId);
         continue;
-      }
-
-      // Skip if at max capacity
-      if (_tabs.length >= maxTabs) {
-        break;
       }
 
       // Add tab without ChatStore (lazy loading)
@@ -638,6 +658,21 @@ abstract class ChatTabsStoreBase with Store {
         .where((tab) => !tab.isPrimary)
         .map(PersistedChatTab.fromChatTabInfo)
         .toList();
+
+    // Put the saved chats without a tab back behind the one they came after.
+    _savedWithoutTab.removeAll(secondaryTabs.map((tab) => tab.channelId));
+    String? previousId;
+    for (final saved in settingsStore.secondaryTabs) {
+      if (_savedWithoutTab.contains(saved.channelId)) {
+        final previous = secondaryTabs.indexWhere(
+          (tab) => tab.channelId == previousId,
+        );
+        secondaryTabs.insert(previous + 1, saved);
+      }
+      if (secondaryTabs.any((tab) => tab.channelId == saved.channelId)) {
+        previousId = saved.channelId;
+      }
+    }
 
     // Update settings (autorun will handle persistence)
     settingsStore.secondaryTabs = secondaryTabs;
@@ -675,13 +710,7 @@ abstract class ChatTabsStoreBase with Store {
     );
 
     // Switch to the new tab, snapshotting the outgoing tab's lastSeenMessageId.
-    final newIndex = _tabs.length - 1;
-    setActiveTab(newIndex);
-
-    // If in merged mode, fetch the new tab's channel profile
-    if (mergedMode) {
-      _fetchTabChannelProfile(_tabs[newIndex]);
-    }
+    setActiveTab(_tabs.length - 1);
 
     // Sync to settings for persistence
     _syncSecondaryTabsToSettings();
@@ -700,6 +729,7 @@ abstract class ChatTabsStoreBase with Store {
 
     // If this is the active tab, switch to primary
     if (index == activeTabIndex) {
+      if (mergedMode) _moveInput(from: tab.chatStore, to: _tabs[0].chatStore);
       activeTabIndex = 0;
     }
 
@@ -734,11 +764,9 @@ abstract class ChatTabsStoreBase with Store {
     _tabChannelProfiles.remove(_tabs[index].channelId);
     _removeFromMerged(_tabs[index].chatStore);
 
-    // Dispose the ChatStore before removing (if activated)
-    _tabs[index].chatStore?.dispose();
-
     // Remove the tab
-    _tabs.removeAt(index);
+    final wasActive = index == activeTabIndex;
+    final removedStore = _tabs.removeAt(index).chatStore;
 
     // Adjust active index if necessary
     if (activeTabIndex >= _tabs.length) {
@@ -749,7 +777,13 @@ abstract class ChatTabsStoreBase with Store {
 
     // Ensure the new active tab is activated (in case it was lazy)
     activateTab(activeTabIndex);
+    if (mergedMode && wasActive) {
+      _moveInput(from: removedStore, to: activeChatStore);
+    }
+
+    removedStore?.dispose();
     _endMergedModeIfAlone();
+    if (mergedMode) _fetchTabChannelProfile(activeTab);
 
     // Sync to settings for persistence
     _syncSecondaryTabsToSettings();
@@ -815,20 +849,21 @@ abstract class ChatTabsStoreBase with Store {
         }
       }
 
+      final outgoingStore = _tabs[activeTabIndex].chatStore;
+
       // Clear text input and emote menu when switching tabs.
       // Skip in merged mode — tabs act as send-target selectors, not
       // view switches, so draft/reply state should be preserved.
       if (index != activeTabIndex && !silent && !mergedMode) {
-        final currentStore = _tabs[activeTabIndex].chatStore;
-        if (currentStore != null) {
+        if (outgoingStore != null) {
           // Close emote menu if open
-          currentStore.assetsStore.showEmoteMenu = false;
+          outgoingStore.assetsStore.showEmoteMenu = false;
           // Unfocus input
-          currentStore.unfocusInput();
+          outgoingStore.unfocusInput();
           // Clear text input
-          currentStore.textController.clear();
+          outgoingStore.textController.clear();
           // Clear reply state
-          currentStore.replyingToMessage = null;
+          outgoingStore.replyingToMessage = null;
         }
       }
 
@@ -837,9 +872,31 @@ abstract class ChatTabsStoreBase with Store {
 
       if (mergedMode) {
         _fetchTabChannelProfile(_tabs[index]);
+        if (!silent) {
+          _moveInput(from: outgoingStore, to: _tabs[index].chatStore);
+        }
       }
 
       activeTabIndex = index;
+    }
+  }
+
+  /// Takes what the user is typing along to another chat, for merged mode, where
+  /// all chats look like one but each has its own text box. A reply stays, since
+  /// it answers a message in its own chat.
+  void _moveInput({required ChatStore? from, required ChatStore? to}) {
+    if (from == null || to == null || from == to) return;
+
+    // What is being sent stays in its box until Twitch confirms it.
+    if (!from.isWaitingForAck && to.textController.text.isEmpty) {
+      to.textController.value = from.textController.value;
+      from.textController.clear();
+    }
+    if (from.textFieldFocusNode.hasFocus) {
+      to.safeRequestFocus();
+    } else if (from.assetsStore.showEmoteMenu) {
+      from.assetsStore.showEmoteMenu = false;
+      to.assetsStore.showEmoteMenu = true;
     }
   }
 

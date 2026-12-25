@@ -557,7 +557,7 @@
     }
   },
   {
-    "name": "an answer that makes no sense says something went wrong",
+    "name": "an answer that makes no sense says so",
     "given": {
       "list": "top",
       "server": [
@@ -569,7 +569,7 @@
     },
     "then": {
       "shown": [],
-      "message": "Something went wrong loading streams",
+      "message": "Unexpected reply from the server. Please try again later",
       "loading": false,
       "more": false,
       "asked": [
@@ -578,7 +578,7 @@
     }
   },
   {
-    "name": "an answer that makes no sense says something went wrong for categories",
+    "name": "an answer that makes no sense says so for categories",
     "given": {
       "list": "categories",
       "server": [
@@ -590,7 +590,7 @@
     },
     "then": {
       "shown": [],
-      "message": "Something went wrong loading categories",
+      "message": "Unexpected reply from the server. Please try again later",
       "loading": false,
       "more": false,
       "asked": [

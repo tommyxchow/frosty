@@ -174,6 +174,7 @@ void answerSharedChat(
   FakeHttp http,
   List<String> channelIds, {
   String? askedFor,
+  int seconds = 0,
 }) {
   http.mock.onGet(
     sharedChatUrl,
@@ -192,6 +193,7 @@ void answerSharedChat(
             'updated_at': recordTime,
           },
       ]),
+      delay: Duration(seconds: seconds),
     ),
   );
 }
@@ -207,8 +209,9 @@ void answerEmoteSets(FakeHttp http, Map<String, List<Json>> sets) {
   });
 }
 
-/// [sets] are Twitch's emote sets by id, and [owners] the channels behind them
-/// by id. A set or owner that is missing is one Twitch doesn't know.
+/// Like [answerEmoteSets], with [sets] as a case spells them out and [owners]
+/// as the channels behind them by id. A set or owner that is missing is one
+/// Twitch doesn't know.
 void answerOwnedEmoteSets(
   FakeHttp http,
   Map<String, dynamic> sets,

@@ -351,16 +351,14 @@ void main() {
       });
     });
 
-    testWidgets("refreshing shows the channel's emotes twice", (tester) async {
+    testWidgets("refreshing shows the channel's emotes once", (tester) async {
       await withChat(tester, answers: channelEmote, (screen) async {
         await screen.tap(find.byTooltip('More'));
         await screen.tap(find.text('Refresh emotes and badges'));
         await tester.pump(const Duration(seconds: 3));
         await screen.tapAway();
         await openTwitch(screen);
-        // Known bug, pinned as is: the new list is added to the old one. Each
-        // emote should be there once.
-        expect(_emotes(), ['mapleHi', 'mapleHi']);
+        expect(_emotes(), ['mapleHi']);
       });
     });
   });
