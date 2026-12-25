@@ -114,7 +114,7 @@
     }
   },
   {
-    "name": "a message shared between two open chats shows twice",
+    "name": "a message shared between two open chats shows once",
     "given": { "chats": ["Maple", "Birch"] },
     "when": [
       {
@@ -144,11 +144,11 @@
     ],
     "then": {
       "merged": true,
-      "shown": ["Maple: hi", "Birch: hi"],
+      "shown": ["Maple: hi"],
       "following": true,
       "new": 0
     },
-    "bug": "Channel 2000 is Maple. Twitch gives each copy its own id and puts the first one's in source-id (dev.twitch.tv/docs/chat/irc). The copies should show once."
+    "note": "Channel 2000 is Maple. Twitch gives each copy its own id and puts the first one's in source-id (dev.twitch.tv/docs/chat/irc)."
   },
   {
     "name": "the merged list keeps the latest 100 messages of all chats together",
@@ -567,7 +567,7 @@
     "bug": "The same as closing it: Birch's messages should go, and new should be 10."
   },
   {
-    "name": "a line about the room jumps to the top of the merged list",
+    "name": "a line about the room goes last, where it is in its own chat",
     "given": { "chats": ["Maple", "Birch"] },
     "when": [
       { "do": "message", "chat": "Maple", "text": "one", "at": 1 },
@@ -584,12 +584,65 @@
     "then": {
       "merged": true,
       "shown": [
-        "Birch: This room is now in emote-only mode.", "Maple: one",
-        "Birch: two", "Maple: three"
+        "Maple: one", "Birch: two", "Maple: three",
+        "Birch: This room is now in emote-only mode."
       ],
       "following": true,
       "new": 0
     },
-    "bug": "Twitch sends no time with these, and no time sorts as the oldest. It should be last, where it is in Birch's own chat."
+    "note": "Twitch sends no time with these."
+  },
+  {
+    "name": "a line about the room keeps its place when more messages follow",
+    "given": { "chats": ["Maple", "Birch"] },
+    "when": [
+      { "do": "merge" },
+      { "do": "message", "chat": "Maple", "text": "one", "at": 1 },
+      {
+        "do": "room notice",
+        "chat": "Maple",
+        "text": "This room is now in emote-only mode."
+      },
+      { "do": "wait", "seconds": 0.4 },
+      { "do": "message", "chat": "Birch", "text": "two", "at": 2 },
+      { "do": "message", "chat": "Maple", "text": "three", "at": 3 },
+      { "do": "wait", "seconds": 0.4 }
+    ],
+    "then": {
+      "merged": true,
+      "shown": [
+        "Maple: one", "Maple: This room is now in emote-only mode.",
+        "Birch: two", "Maple: three"
+      ],
+      "following": true,
+      "new": 0
+    }
+  },
+  {
+    "name": "a line about the room from before merging goes right before the next message of its chat",
+    "given": { "chats": ["Maple", "Birch"] },
+    "when": [
+      { "do": "message", "chat": "Maple", "text": "one", "at": 1 },
+      {
+        "do": "room notice",
+        "chat": "Maple",
+        "text": "This room is now in emote-only mode."
+      },
+      { "do": "message", "chat": "Birch", "text": "two", "at": 2 },
+      { "do": "message", "chat": "Maple", "text": "three", "at": 3 },
+      { "do": "message", "chat": "Birch", "text": "four", "at": 4 },
+      { "do": "wait", "seconds": 0.2 },
+      { "do": "merge" }
+    ],
+    "then": {
+      "merged": true,
+      "shown": [
+        "Maple: one", "Birch: two",
+        "Maple: This room is now in emote-only mode.", "Maple: three",
+        "Birch: four"
+      ],
+      "following": true,
+      "new": 0
+    }
   }
 ]

@@ -1,5 +1,7 @@
 import 'dart:async';
+import 'dart:math';
 
+import 'package:collection/collection.dart';
 import 'package:frosty/apis/bttv_api.dart';
 import 'package:frosty/apis/ffz_api.dart';
 import 'package:frosty/apis/seventv_api.dart';
@@ -207,6 +209,9 @@ abstract class ChatTabsStoreBase with Store {
   /// Total message count across all tabs when the snapshot was taken.
   int _mergedSnapshotTotalCount = 0;
 
+  /// Where a line without a time goes in the merged list, once that is settled.
+  final _placedAt = Expando<int>();
+
   /// Combined channel-to-user map for merged view badge rendering.
   @computed
   Map<String, UserTwitch> get mergedChannelIdToUserTwitch {
@@ -220,73 +225,66 @@ abstract class ChatTabsStoreBase with Store {
     return merged;
   }
 
-  static int _compareByTimestamp(MergedMessage a, MergedMessage b) {
-    final aTs = int.tryParse(a.ircMessage.tags['tmi-sent-ts'] ?? '') ?? 0;
-    final bTs = int.tryParse(b.ircMessage.tags['tmi-sent-ts'] ?? '') ?? 0;
-    return aTs.compareTo(bTs);
-  }
+  /// Collects the messages of all tabs in the order they were sent, without the
+  /// copies of a shared one. [tailCount] limits how many each tab adds, so
+  /// autoscroll sorts at most k*100 messages instead of all 50k.
+  List<MergedMessage> _collectMergedMessages({int? tailCount}) {
+    final collected = <({MergedMessage message, int? sentAt})>[];
+    final seenIds = <String>{};
+    for (final tab in _tabs) {
+      final store = tab.chatStore;
+      if (store == null) continue;
 
-  /// Adds messages from [store] to [out], deduplicating by message ID
-  /// (handles Twitch shared chat where the same message arrives on multiple
-  /// IRC connections). Includes messageBuffer only when the tab's own
-  /// autoScroll is off (paused tabs whose timer won't flush).
-  void _collectMessages(
-    ChatStore store,
-    List<MergedMessage> out,
-    Set<String> seenIds, {
-    int? tailCount,
-  }) {
-    final msgs = store.messages;
-    final start = tailCount != null && msgs.length > tailCount
-        ? msgs.length - tailCount
-        : 0;
-    for (var i = start; i < msgs.length; i++) {
-      final id = msgs[i].tags['id'];
-      if (id != null && !seenIds.add(id)) continue;
-      out.add(MergedMessage(ircMessage: msgs[i], chatStore: store));
-    }
-    // Only read messageBuffer for paused tabs — their timer won't flush
-    // so these messages would otherwise be invisible in merged view.
-    if (!store.autoScroll) {
-      for (final msg in store.messageBuffer) {
-        final id = msg.tags['id'];
+      final messages = store.messages;
+      final lines = [
+        ...messages.skip(
+          tailCount == null ? 0 : max(0, messages.length - tailCount),
+        ),
+        // Only read messageBuffer for paused tabs — their timer won't flush
+        // so these messages would otherwise be invisible in merged view.
+        if (!store.autoScroll) ...store.messageBuffer,
+      ];
+
+      // Twitch sends no time with a line about the room, so it takes the time
+      // of the line after it.
+      final times = List<int?>.filled(lines.length, null);
+      int? next;
+      for (var i = lines.length - 1; i >= 0; i--) {
+        next = times[i] =
+            int.tryParse(lines[i].tags['tmi-sent-ts'] ?? '') ??
+            _placedAt[lines[i]] ??
+            next;
+      }
+
+      for (final (index, line) in lines.indexed) {
+        // In a shared chat every channel gets its own copy, with its own id.
+        final id = line.tags['source-id'] ?? line.tags['id'];
         if (id != null && !seenIds.add(id)) continue;
-        out.add(MergedMessage(ircMessage: msg, chatStore: store));
+        collected.add((
+          message: MergedMessage(ircMessage: line, chatStore: store),
+          sentAt: times[index],
+        ));
       }
     }
+
+    // One with nothing after it is the latest. It keeps that place, so it
+    // doesn't slide along with the messages that follow in other chats.
+    final latest = collected.fold(
+      0,
+      (time, line) => max(time, line.sentAt ?? 0),
+    );
+    int timeOf(({MergedMessage message, int? sentAt}) line) =>
+        line.sentAt ?? (_placedAt[line.message.ircMessage] ??= latest + 1);
+
+    // Unlike sort, this keeps lines with the same time in the order they came.
+    mergeSort(collected, compare: (a, b) => timeOf(a).compareTo(timeOf(b)));
+    return [for (final line in collected) line.message];
   }
 
-  /// Collects, sorts, and caps all messages from all tabs.
-  List<MergedMessage> _computeAllMergedMessages() {
-    final allMessages = <MergedMessage>[];
-    final seenIds = <String>{};
-    for (final tab in _tabs) {
-      if (tab.chatStore == null) continue;
-      _collectMessages(tab.chatStore!, allMessages, seenIds);
-    }
-    allMessages.sort(_compareByTimestamp);
-    return allMessages;
-  }
-
-  /// Fast path: only collects the tail of each tab's messages for autoscroll.
-  /// Instead of sorting all 50k messages, sorts at most k*100 items.
-  List<MergedMessage> _computeRecentMergedMessages() {
-    final recent = <MergedMessage>[];
-    final seenIds = <String>{};
-    for (final tab in _tabs) {
-      if (tab.chatStore == null) continue;
-      _collectMessages(
-        tab.chatStore!,
-        recent,
-        seenIds,
-        tailCount: _mergedRenderLimit,
-      );
-    }
-    recent.sort(_compareByTimestamp);
-    if (recent.length > _mergedRenderLimit) {
-      return recent.sublist(recent.length - _mergedRenderLimit);
-    }
-    return recent;
+  /// The latest messages of all tabs together, for when the list follows chat.
+  List<MergedMessage> _collectLatestMergedMessages() {
+    final messages = _collectMergedMessages(tailCount: _mergedRenderLimit);
+    return messages.sublist(max(0, messages.length - _mergedRenderLimit));
   }
 
   /// Interleaved messages from all activated tabs, sorted by timestamp.
@@ -307,7 +305,7 @@ abstract class ChatTabsStoreBase with Store {
     // Hold the rendered list still while the user is touching it so a
     // long-press target stays put for the duration of the press.
     if (!_mergedAutoScroll || _interactionPause.isPaused) return;
-    _mergedRenderedMessages = _computeRecentMergedMessages();
+    _mergedRenderedMessages = _collectLatestMergedMessages();
   }
 
   /// Count of new messages since the user scrolled up (for "N new messages").
@@ -388,7 +386,7 @@ abstract class ChatTabsStoreBase with Store {
         } else if (mergedScrollController.position.pixels > 0) {
           if (_mergedAutoScroll) {
             // Capture snapshot so the list stays frozen while scrolling
-            _mergedSnapshot = _computeAllMergedMessages();
+            _mergedSnapshot = _collectMergedMessages();
             _mergedSnapshotTotalCount = _totalMessageCount();
             _mergedAutoScroll = false;
           }
