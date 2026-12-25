@@ -1,0 +1,87 @@
+[
+  {
+    "name": "dragging away from the chat on the left makes it wider",
+    "given": { "chatSide": "left", "screenWidth": 1000, "chatShare": 0.3 },
+    "when": [{ "drag": 100 }],
+    "then": { "chatShare": [0.4], "vibrations": 0 }
+  },
+  {
+    "name": "dragging toward the chat on the left makes it narrower",
+    "given": { "chatSide": "left", "screenWidth": 1000, "chatShare": 0.4 },
+    "when": [{ "drag": -100 }],
+    "then": { "chatShare": [0.3], "vibrations": 0 }
+  },
+  {
+    "name": "dragging away from the chat on the right makes it wider",
+    "given": { "chatSide": "right", "screenWidth": 1000, "chatShare": 0.3 },
+    "when": [{ "drag": -100 }],
+    "then": { "chatShare": [0.4], "vibrations": 0 }
+  },
+  {
+    "name": "dragging toward the chat on the right makes it narrower",
+    "given": { "chatSide": "right", "screenWidth": 1000, "chatShare": 0.4 },
+    "when": [{ "drag": 100 }],
+    "then": { "chatShare": [0.3], "vibrations": 0 }
+  },
+  {
+    "name": "the same drag moves the chat by a smaller share on a wider screen",
+    "given": { "chatSide": "left", "screenWidth": 2000, "chatShare": 0.3 },
+    "when": [{ "drag": 100 }],
+    "then": { "chatShare": [0.35], "vibrations": 0 },
+    "note": "The divider stays under the finger on any screen."
+  },
+  {
+    "name": "each move counts from where the last one ended",
+    "given": { "chatSide": "left", "screenWidth": 1000, "chatShare": 0.3 },
+    "when": [{ "drag": 50 }, { "drag": 50 }, { "drag": -20 }],
+    "then": { "chatShare": [0.35, 0.4, 0.38], "vibrations": 0 }
+  },
+  {
+    "name": "moving only up or down changes nothing",
+    "given": { "chatSide": "left", "screenWidth": 1000, "chatShare": 0.3 },
+    "when": [{ "drag": 0, "down": 80 }],
+    "then": { "chatShare": [0.3], "vibrations": 0 }
+  },
+  {
+    "name": "the chat stops at its widest and the phone vibrates once",
+    "given": { "chatSide": "left", "screenWidth": 1000, "chatShare": 0.5 },
+    "when": [{ "drag": 90 }, { "drag": 200 }, { "drag": 10 }],
+    "then": { "chatShare": [0.59, 0.6, 0.6], "vibrations": 1 }
+  },
+  {
+    "name": "the chat stops at its narrowest and the phone vibrates once",
+    "given": { "chatSide": "left", "screenWidth": 1000, "chatShare": 0.3 },
+    "when": [{ "drag": -90 }, { "drag": -200 }, { "drag": -10 }],
+    "then": { "chatShare": [0.21, 0.2, 0.2], "vibrations": 1 }
+  },
+  {
+    "name": "going from one end to the other vibrates at both",
+    "given": { "chatSide": "left", "screenWidth": 1000, "chatShare": 0.3 },
+    "when": [{ "drag": -300 }, { "drag": 500 }],
+    "then": { "chatShare": [0.2, 0.6], "vibrations": 2 }
+  },
+  {
+    "name": "coming back to the same end in one drag doesn't vibrate again",
+    "given": { "chatSide": "left", "screenWidth": 1000, "chatShare": 0.5 },
+    "when": [{ "drag": 200 }, { "drag": -100 }, { "drag": 200 }],
+    "then": { "chatShare": [0.6, 0.5, 0.6], "vibrations": 1 }
+  },
+  {
+    "name": "a new drag vibrates at the same end again",
+    "given": { "chatSide": "left", "screenWidth": 1000, "chatShare": 0.5 },
+    "when": [{ "drag": 200 }, { "liftFinger": true }, { "drag": 50 }],
+    "then": { "chatShare": [0.6, 0.6], "vibrations": 2 }
+  },
+  {
+    "name": "a new drag vibrates at the narrow end again too",
+    "given": { "chatSide": "left", "screenWidth": 1000, "chatShare": 0.3 },
+    "when": [{ "drag": -200 }, { "liftFinger": true }, { "drag": -50 }],
+    "then": { "chatShare": [0.2, 0.2], "vibrations": 2 }
+  },
+  {
+    "name": "a saved width past the limit comes back inside on the first move",
+    "given": { "chatSide": "left", "screenWidth": 1000, "chatShare": 0.9 },
+    "when": [{ "drag": -10 }],
+    "then": { "chatShare": [0.6], "vibrations": 1 }
+  }
+]
