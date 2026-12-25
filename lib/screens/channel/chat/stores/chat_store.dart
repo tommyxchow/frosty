@@ -1493,7 +1493,7 @@ abstract class ChatStoreBase with Store {
   @action
   void sendMessage(String message) {
     // Do not send if the message is blank/empty.
-    if (message.isEmpty) return;
+    if (message.trim().isEmpty) return;
 
     // Prevent double-sending while waiting for server acknowledgment
     if (_isWaitingForAck) {

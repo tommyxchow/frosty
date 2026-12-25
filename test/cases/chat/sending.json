@@ -494,7 +494,7 @@
     "note": "A line break ends a chat command, so the rest would be read as a command of its own."
   },
   {
-    "name": "a message of only spaces is sent and shows as nothing",
+    "name": "a message of only spaces is not sent",
     "given": {
       "signedInAs": "willow"
     },
@@ -513,18 +513,13 @@
       }
     ],
     "then": {
-      "sent": [
-        "PRIVMSG #mapletree :   "
-      ],
-      "shown": [
-        "Willow: "
-      ],
+      "sent": [],
+      "shown": [],
       "sending": false,
-      "typed": "",
+      "typed": "   ",
       "notification": null,
       "vibrations": []
-    },
-    "bug": "It should be treated like an empty message."
+    }
   },
   {
     "name": "a message while the line is down is not sent and chat says so",
