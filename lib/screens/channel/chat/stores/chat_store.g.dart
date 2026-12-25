@@ -406,6 +406,18 @@ mixin _$ChatStore on ChatStoreBase, Store {
   }
 
   @override
+  void _follow() {
+    final _$actionInfo = _$ChatStoreBaseActionController.startAction(
+      name: 'ChatStoreBase._follow',
+    );
+    try {
+      return super._follow();
+    } finally {
+      _$ChatStoreBaseActionController.endAction(_$actionInfo);
+    }
+  }
+
+  @override
   void listenToSevenTVEmoteSet({required String emoteSetId}) {
     final _$actionInfo = _$ChatStoreBaseActionController.startAction(
       name: 'ChatStoreBase.listenToSevenTVEmoteSet',

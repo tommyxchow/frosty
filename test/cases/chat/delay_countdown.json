@@ -734,8 +734,77 @@
       }
     ],
     "then": {
-      "missed": 500,
+      "missed": 501,
       "first": "Rowan: Good morning"
+    }
+  },
+  {
+    "name": "a countdown that ends takes its line away only once someone reading back is down again",
+    "given": {
+      "settings": {
+        "chatDelay": 5.0
+      }
+    },
+    "when": [
+      {
+        "after": 2
+      },
+      {
+        "userScrolls": "up"
+      },
+      {
+        "after": 10
+      }
+    ],
+    "then": {
+      "timeline": [
+        [
+          0,
+          "Chat will sync in 5s..."
+        ],
+        [
+          1,
+          "Chat will sync in 4s..."
+        ],
+        [
+          2,
+          "Chat will sync in 3s..."
+        ],
+        [
+          3,
+          "Chat will sync in 2s..."
+        ],
+        [
+          4,
+          "Chat will sync in 1s..."
+        ]
+      ],
+      "last": "Chat will sync in 1s..."
+    }
+  },
+  {
+    "name": "scrolling back down takes the ended countdown away",
+    "given": {
+      "settings": {
+        "chatDelay": 5.0
+      }
+    },
+    "when": [
+      {
+        "after": 2
+      },
+      {
+        "userScrolls": "up"
+      },
+      {
+        "after": 10
+      },
+      {
+        "userScrolls": "down"
+      }
+    ],
+    "then": {
+      "shown": []
     }
   }
 ]
