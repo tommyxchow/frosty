@@ -47,6 +47,18 @@ void main() {
       expect(options.headers['Client-Id'], 'test_client_id');
     });
 
+    test('keeps the token a request already carries', () {
+      final options = RequestOptions(
+        path: 'https://id.twitch.tv/oauth2/validate',
+        headers: {'authorization': 'Bearer FAKE-NEW-TOKEN'},
+      );
+
+      interceptor.onRequest(options, RequestInterceptorHandler());
+
+      expect(options.headers['Authorization'], 'Bearer FAKE-NEW-TOKEN');
+      expect(options.headers['Client-Id'], 'test_client_id');
+    });
+
     test('does not add headers for BTTV API requests', () {
       final options = RequestOptions(
         path: 'https://api.betterttv.net/3/cached/emotes/global',

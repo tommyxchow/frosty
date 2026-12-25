@@ -10,6 +10,7 @@ import 'package:frosty/main.dart';
 import 'package:frosty/screens/settings/stores/user_store.dart';
 import 'package:frosty/services/cookie_extractor.dart';
 import 'package:frosty/utils/twitch_oauth_scopes.dart' as twitch_scopes;
+import 'package:frosty/widgets/alert_message.dart';
 import 'package:frosty/widgets/frosty_dialog.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mobx/mobx.dart';
@@ -395,7 +396,11 @@ abstract class AuthBase with Store {
     try {
       // Validate the custom token.
       final info = await twitchApi.validateToken(token: token);
-      if (info == null) return;
+      // A token without a user belongs to an app, so nobody can sign in with it.
+      if (info == null || info.userId == null) {
+        _showLoginRefused();
+        return;
+      }
       _setGrantedScopes(info.scopes);
 
       // Replace the current default token with the new custom token.
@@ -405,11 +410,22 @@ abstract class AuthBase with Store {
       await _storage.write(key: _userTokenKey, value: token);
 
       // Initialize the user with the new token.
-      await user.init();
+      try {
+        await user.init();
+      } catch (_) {
+        // The old account's profile must not stay on the new account's token.
+        if (user.details?.id != info.userId) {
+          user.dispose();
+          _isLoggedIn = false;
+        }
+        rethrow;
+      }
 
       // Set the login status to logged in.
       if (user.details != null) {
         _isLoggedIn = true;
+        // Otherwise a failed start keeps hiding the account in settings.
+        _error = null;
         await _persistLastUserId(user.details!.id);
         // A fresh login that already includes mod scopes (re-auth after opt-in)
         // should keep the opt-in flag for this account.
@@ -423,6 +439,21 @@ abstract class AuthBase with Store {
     } catch (e) {
       debugPrint('Login failed due to $e');
     }
+  }
+
+  /// A snack bar and not a dialog, because the login page closes itself around
+  /// the same time and would close a dialog instead.
+  void _showLoginRefused() {
+    final context = navigatorKey.currentContext;
+    if (context == null) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: AlertMessage(
+          message: "Twitch didn't accept that login. Please try again.",
+          centered: false,
+        ),
+      ),
+    );
   }
 
   /// Atomically upgrades the current session with moderator OAuth scopes.
@@ -439,6 +470,13 @@ abstract class AuthBase with Store {
       );
       return false;
     }
+
+    Route<dynamic>? loginPage;
+    navigatorKey.currentState?.popUntil((route) {
+      // Only looks at the page on top. Returning true closes nothing.
+      loginPage = route;
+      return true;
+    });
 
     try {
       final info = await twitchApi.validateToken(token: token);
@@ -472,7 +510,8 @@ abstract class AuthBase with Store {
       ]);
       await user.refreshModeratedChannels();
 
-      navigatorKey.currentState?.pop();
+      // Someone who already left it is on another page, which has to stay open.
+      if (loginPage?.isCurrent ?? false) navigatorKey.currentState?.pop();
       return true;
     } catch (e) {
       debugPrint('Moderator upgrade failed due to $e');
