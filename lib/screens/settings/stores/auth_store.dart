@@ -45,6 +45,9 @@ abstract class AuthBase with Store {
   /// Timer used to retry authentication when offline or on transient failures.
   Timer? _reconnectTimer;
 
+  /// The last start, which may still be under way.
+  Future<void>? _initAttempt;
+
   /// The reconnection attempt under way, if there is one.
   Future<void>? _reconnectAttempt;
 
@@ -391,7 +394,10 @@ abstract class AuthBase with Store {
 
   /// Initialize by retrieving a token if it does not already exist.
   @action
-  Future<void> init() async {
+  Future<void> init() => _initAttempt = _init();
+
+  @action
+  Future<void> _init() async {
     try {
       try {
         _token = await _readSavedSignIn();
@@ -459,6 +465,7 @@ abstract class AuthBase with Store {
   @action
   Future<void> login({required String token}) async {
     // An attempt to restore the old sign-in must not finish on top of this one.
+    await _initAttempt;
     final wasReconnecting = _reconnectTimer != null;
     _stopReconnectLoop();
     await _reconnectAttempt;

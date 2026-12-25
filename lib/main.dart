@@ -123,7 +123,8 @@ void main() async {
   final firstRun = prefs.getBool('first_run') ?? true;
 
   // Workaround for clearing stored tokens on uninstall.
-  // If first time running app, will clear all tokens in the secure storage.
+  // If first time running app, will clear all tokens in the secure storage. Only
+  // once per install, since someone can sign in and leave before the last step.
   // Run non-blocking to avoid ANR on slow Android devices (especially Android 14).
   if (firstRun && !prefs.containsKey(_secureStorageClearedKey)) {
     debugPrint('Clearing secure storage...');
@@ -190,13 +191,22 @@ void main() async {
   // Add the unauthorized interceptor to catch 401 errors
   dioClient.interceptors.add(UnauthorizedInterceptor(authStore));
 
-  await authStore.init();
-  FirebaseCrashlytics.instance.setCustomKey(
-    'is_logged_in',
-    authStore.isLoggedIn,
-  );
-  if (authStore.isLoggedIn && authStore.user.details != null) {
-    FirebaseCrashlytics.instance.setUserIdentifier(authStore.user.details!.id);
+  final signIn = authStore.init().then((_) {
+    FirebaseCrashlytics.instance.setCustomKey(
+      'is_logged_in',
+      authStore.isLoggedIn,
+    );
+    if (authStore.isLoggedIn && authStore.user.details != null) {
+      FirebaseCrashlytics.instance.setUserIdentifier(
+        authStore.user.details!.id,
+      );
+    }
+  });
+  // Twitch can take up to 15 seconds for each answer. The home page picks up a
+  // sign-in that comes later, but can't load anything without a token.
+  await signIn.timeout(const Duration(seconds: 2), onTimeout: () {});
+  if (!firstRun) {
+    await Future.any([signIn, asyncWhen((_) => authStore.token != null)]);
   }
 
   runApp(
@@ -219,16 +229,6 @@ void main() async {
 // Navigator key for sleep timer. Allows navigation popping without context.
 final navigatorKey = GlobalKey<NavigatorState>();
 
-class MyApp extends StatefulWidget {
-  final bool firstRun;
-
-  const MyApp({super.key, this.firstRun = false});
-
-  @override
-  State<MyApp> createState() => _MyAppState();
-}
-
-class _MyAppState extends State<MyApp> {
 /// First parts of a Twitch address that are a page of its own and not a channel.
 const _twitchPages = {
   'clip',
@@ -260,6 +260,16 @@ bool _isChannelLink(Uri uri) => switch (uri.pathSegments) {
   _ => true,
 };
 
+class MyApp extends StatefulWidget {
+  final bool firstRun;
+
+  const MyApp({super.key, this.firstRun = false});
+
+  @override
+  State<MyApp> createState() => _MyAppState();
+}
+
+class _MyAppState extends State<MyApp> {
   final AppLinks _appLinks = AppLinks();
   StreamSubscription<Uri>? _linkSubscription;
 
@@ -334,16 +344,6 @@ bool _isChannelLink(Uri uri) => switch (uri.pathSegments) {
       ),
     );
 
-    // Handle channel links
-    if (uri.pathSegments.isNotEmpty) {
-      final channelName = uri.pathSegments.first;
-
-      try {
-        final twitchApi = context.read<TwitchApi>();
-
-        final user = await twitchApi.getUser(userLogin: channelName);
-
-        final route = MaterialPageRoute(
     void showFailure() {
       if (navigatorKey.currentContext == null) return;
       ScaffoldMessenger.of(
@@ -362,6 +362,16 @@ bool _isChannelLink(Uri uri) => switch (uri.pathSegments) {
       return;
     }
 
+    // Handle channel links
+    if (uri.pathSegments.isNotEmpty) {
+      final channelName = uri.pathSegments.first;
+
+      try {
+        final twitchApi = context.read<TwitchApi>();
+
+        final user = await twitchApi.getUser(userLogin: channelName);
+
+        final route = MaterialPageRoute(
           settings: const RouteSettings(name: VideoChat.routeName),
           builder: (context) => VideoChat(
             userId: user.id,

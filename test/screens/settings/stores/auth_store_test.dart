@@ -110,6 +110,11 @@ Future<void> _play(
   switch (step) {
     case {'app': 'starts'}:
       await run(() => app.auth.init());
+    case {'app': 'is starting'}:
+      app.auth.init().ignore();
+    case {'person': 'signs in', 'after': final num seconds}:
+      app.auth.login(token: token!).ignore();
+      await tester.pump(Duration(milliseconds: (seconds * 1000).round()));
     case {'person': 'signs in'}:
       await run(() => app.auth.login(token: token!));
     case {'person': 'allows moderator tools'}:

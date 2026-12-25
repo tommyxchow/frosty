@@ -319,7 +319,7 @@ class TestApp {
     required bool dark,
     required double textScale,
   }) async {
-    await tester.runAsync(_loadAppFont);
+    await tester.runAsync(loadAppFont);
     tester.view
       ..devicePixelRatio = 1
       ..physicalSize = size;
@@ -416,7 +416,7 @@ var _fontLoaded = false;
 
 /// Without the real font every letter is a square, and rows that fit on a
 /// phone overflow.
-Future<void> _loadAppFont() async {
+Future<void> loadAppFont() async {
   if (_fontLoaded) return;
   _fontLoaded = true;
   final loader = FontLoader('Inter');

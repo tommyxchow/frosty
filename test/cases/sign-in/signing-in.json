@@ -535,5 +535,42 @@
         "moderator_scopes_opt_in_user_id": "9001"
       }
     }
+  },
+  {
+    "name": "signing in while the app is still checking the saved token wins",
+    "given": {
+      "saved": {
+        "default_token": "FAKE-GUEST"
+      },
+      "tokens": {
+        "FAKE-HAZEL": {
+          "id": "9002",
+          "name": "Hazel",
+          "permissions": [
+            "chat:read"
+          ]
+        }
+      }
+    },
+    "when": [
+      {
+        "twitch": "is slow",
+        "at": "/token",
+        "by": 5
+      },
+      {
+        "app": "is starting"
+      },
+      {
+        "person": "signs in",
+        "token": "FAKE-HAZEL",
+        "after": 6
+      }
+    ],
+    "then": {
+      "signedIn": true,
+      "user": "9002",
+      "token": "FAKE-HAZEL"
+    }
   }
 ]
