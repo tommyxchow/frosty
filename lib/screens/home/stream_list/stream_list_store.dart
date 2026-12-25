@@ -214,8 +214,14 @@ abstract class ListStoreBase with Store {
       for (final channel in otherPinned) channel.broadcasterId,
     };
 
+    // One that is followed further down has its date there.
+    final followed = {
+      for (final channel in _allOfflineChannels) channel.broadcasterId: channel,
+    };
+
     return [
-          ...otherPinned,
+          for (final channel in otherPinned)
+            followed[channel.broadcasterId] ?? channel,
           ..._allOfflineChannels.where(
             (channel) => !otherPinnedIds.contains(channel.broadcasterId),
           ),

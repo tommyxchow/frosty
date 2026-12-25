@@ -1475,6 +1475,9 @@
         "Maple",
         "Hazel"
       ],
+      "notFollowed": [
+        "Maple"
+      ],
       "message": null,
       "loading": false,
       "asked": [
@@ -1486,7 +1489,7 @@
     "note": "Only its id is saved, so its name is looked up."
   },
   {
-    "name": "a pinned channel that turns out to be followed further down is shown once",
+    "name": "a pinned channel that turns out to be followed further down is shown once, as followed",
     "given": {
       "pinned": [
         "maple"
@@ -1551,6 +1554,7 @@
         "Hazel",
         "Birch"
       ],
+      "notFollowed": [],
       "message": null,
       "loading": false,
       "asked": [
