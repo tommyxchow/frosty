@@ -62,7 +62,7 @@
       {
         "server": [
           "@display-name=Rowan;id=m1;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Good morning",
-          "@display-name=Aspen;user-id=1003;emotes=broken :aspen!aspen@aspen.tmi.twitch.tv PRIVMSG #mapletree :hi",
+          "@display-name=Aspen;user-id=1003 :aspen!aspen@aspen.tmi.twitch.tv PRIVMSG #mapletree :\u0001ACTION\u0001",
           "@display-name=Hazel;user-id=1002 :hazel!hazel@hazel.tmi.twitch.tv PRIVMSG #mapletree :Hi"
         ]
       },

@@ -57,6 +57,13 @@ final _regexMention = RegExp(r'^@([\p{L}\p{N}_]+)', unicode: true);
 /// The start of an address that says how to open it, like `https://`.
 final _regexScheme = RegExp('[A-Za-z][A-Za-z0-9+.-]*://');
 
+final _regexWebScheme = RegExp('https?://', caseSensitive: false);
+final _regexWebSchemeEnd = RegExp(r'https?$', caseSensitive: false);
+
+/// The rest of an email address, like `+chat@example.com` in
+/// `willow.tree+chat@example.com`.
+final _regexEmailRest = RegExp(r'[A-Za-z0-9._%+-]*@[A-Za-z0-9-]+\.[A-Za-z]');
+
 /// The letters of an address right before the part [regexLink] matched, which
 /// has only English ones.
 final _regexAddressStart = RegExp(r'[\p{Script=Latin}0-9.-]*$', unicode: true);
@@ -75,13 +82,26 @@ Uri? _addressIn(String word) {
   final link = regexLink.firstMatch(word);
   if (link == null) return null;
 
+  // Somebody may forget the space in front, like in `wow.https://example.com`,
+  // where the match is `wow.https`.
+  final glued = _regexWebSchemeEnd.firstMatch(link[0]!);
+  if (glued != null && word.startsWith('://', link.end)) {
+    return Uri.tryParse(
+      _withoutPunctuation(word.substring(link.start + glued.start)),
+    );
+  }
+
   final before = word.substring(0, link.start);
-  final scheme = _regexScheme.firstMatch(before);
+  final scheme =
+      _regexWebScheme.firstMatch(before) ?? _regexScheme.firstMatch(before);
   if (scheme != null) {
     return Uri.tryParse(_withoutPunctuation(word.substring(scheme.start)));
   }
 
-  if (before.endsWith('@')) return null;
+  // An email address, where the match is either side of the `@`.
+  if (before.endsWith('@') || word.startsWith(_regexEmailRest, link.end)) {
+    return null;
+  }
   // The match leaves out a query right after the name, like `example.com?a=1`.
   final hasQuery = word.startsWith(RegExp('[?#]'), link.end);
   final address = _withoutPunctuation(
@@ -1224,30 +1244,26 @@ class IRCMessage {
       final characters = message.runes.toList();
 
       for (final emoteIdAndPosition in emotes) {
-        final indexBetweenIdAndPositions = emoteIdAndPosition.indexOf(':');
-        final emoteId = emoteIdAndPosition.substring(
-          0,
-          indexBetweenIdAndPositions,
-        );
+        final [emoteId, ...positions] = emoteIdAndPosition.split(':');
 
         // Parse the range to extract the associated word.
-        // If there is more than one index, use the first.
-        // Otherwise, use the provided index.
-        final String range;
-        if (emoteIdAndPosition.contains(',')) {
-          range = emoteIdAndPosition.substring(
-            indexBetweenIdAndPositions + 1,
-            emoteIdAndPosition.indexOf(','),
-          );
-        } else {
-          range = emoteIdAndPosition.substring(indexBetweenIdAndPositions + 1);
+        // If there is more than one range, use the first.
+        final range = positions.firstOrNull?.split(',').first.split('-');
+        final (startIndex, endIndex) = switch (range) {
+          [final start, final end] => (int.tryParse(start), int.tryParse(end)),
+          _ => (null, null),
+        };
+
+        // Leave the emote as text rather than lose the whole message.
+        if (startIndex == null ||
+            endIndex == null ||
+            startIndex < 0 ||
+            startIndex > endIndex ||
+            endIndex >= characters.length) {
+          continue;
         }
 
         // Extract the word associated with this emoteId by using the provided indices.
-        final indexSplit = range.split('-');
-        final startIndex = int.parse(indexSplit[0]);
-        final endIndex = int.parse(indexSplit[1]);
-
         final emoteWord = String.fromCharCodes(
           characters.sublist(startIndex, endIndex + 1),
         );

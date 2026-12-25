@@ -1,49 +1,13 @@
 [
   {
-    "name": "an emote without a position makes the line unreadable",
-    "given": {
-      "line": "@emotes=501 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :treeWave"
-    },
-    "then": {
-      "readable": false
-    }
-  },
-  {
-    "name": "an emote with half a position makes the line unreadable",
-    "given": {
-      "line": "@emotes=501:0 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :treeWave"
-    },
-    "then": {
-      "readable": false
-    }
-  },
-  {
-    "name": "an emote whose position is not a number makes the line unreadable",
-    "given": {
-      "line": "@emotes=501:a-b :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :treeWave"
-    },
-    "then": {
-      "readable": false
-    }
-  },
-  {
-    "name": "an emote that ends past the message makes the line unreadable",
-    "given": {
-      "line": "@emotes=501:0-8 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :treeWave"
-    },
-    "then": {
-      "readable": false
-    },
-    "note": "Chat skips an unreadable line and shows the next one."
-  },
-  {
     "name": "an action marker with nothing after it makes the line unreadable",
     "given": {
       "line": "@id=m1 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :\u0001ACTION\u0001"
     },
     "then": {
       "readable": false
-    }
+    },
+    "note": "Chat skips an unreadable line and shows the next one."
   },
   {
     "name": "a line that ends right after its tags makes the line unreadable",

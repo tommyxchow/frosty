@@ -69,6 +69,7 @@ class ChatMessage extends StatelessWidget {
         username: username,
         userId: userId,
         displayName: ircMessage.tags['display-name'] ?? username,
+        inputChatStore: inputChatStore,
         onActivateSourceTab: onActivateSourceTab,
       ),
     );
@@ -82,6 +83,7 @@ class ChatMessage extends StatelessWidget {
       context,
       login: nickname,
       chatStore: chatStore,
+      inputChatStore: inputChatStore,
       onActivateSourceTab: onActivateSourceTab,
       onFailed: _effectiveInputStore.updateNotification,
     );
@@ -232,6 +234,14 @@ class ChatMessage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final defaultTextStyle = DefaultTextStyle.of(context).style;
+    final messageHeaderIconSize =
+        defaultBadgeSize * chatStore.settings.badgeScale;
+    final messageHeaderTextColor = defaultTextStyle.color?.withValues(
+      alpha: 0.5,
+    );
+    const messageHeaderFontWeight = FontWeight.w600;
+
     // The list hands over every message again whenever one is added.
     return _KeptWhileSame(
       values: (
@@ -247,397 +257,399 @@ class ChatMessage extends StatelessWidget {
         overrideChannelIdToUserTwitch,
         overrideCurrentChannelId,
         inputChatStore,
+        defaultTextStyle,
+        messageHeaderIconSize,
       ),
-      child: Observer(builder: _buildMessage),
-    );
-  }
+      builder: (context) {
+        Color? highlightColor;
+        final Widget renderMessage;
 
-  Widget _buildMessage(BuildContext context) {
-    final defaultTextStyle = DefaultTextStyle.of(context).style;
-    final messageHeaderIconSize =
-        defaultBadgeSize * chatStore.settings.badgeScale;
-    final messageHeaderTextColor = defaultTextStyle.color?.withValues(
-      alpha: 0.5,
-    );
-    const messageHeaderFontWeight = FontWeight.w600;
+        switch (ircMessage.command) {
+          case Command.privateMessage:
+          case Command.userState:
+            final shouldHighlightFirstMessage =
+                chatStore.settings.highlightFirstTimeChatter &&
+                ircMessage.tags['first-msg'] == '1';
+            final shouldHighlightMessage =
+                chatStore.settings.showUserNotices &&
+                ircMessage.tags['msg-id'] == 'highlighted-message';
 
-    Color? highlightColor;
-    final Widget renderMessage;
-
-    switch (ircMessage.command) {
-      case Command.privateMessage:
-      case Command.userState:
-        final shouldHighlightFirstMessage =
-            chatStore.settings.highlightFirstTimeChatter &&
-            ircMessage.tags['first-msg'] == '1';
-        final shouldHighlightMessage =
-            chatStore.settings.showUserNotices &&
-            ircMessage.tags['msg-id'] == 'highlighted-message';
-
-        final messageSpan = Text.rich(
-          TextSpan(
-            children: _spans(
-              context,
-              style: defaultTextStyle,
-              onTapName: () => onTapName(context),
-            ),
-          ),
-        );
-
-        // Check if the message is replying to another message.
-        final replyUser = ircMessage.tags['reply-parent-display-name'];
-        final replyBody = ircMessage.tags['reply-parent-msg-body'];
-
-        Widget? messageHeaderIcon;
-        Widget? messageHeader;
-        if (replyUser != null && replyBody != null && showReplyHeader) {
-          messageHeaderIcon = Icon(
-            Icons.chat_rounded,
-            size: messageHeaderIconSize,
-            color: messageHeaderTextColor,
-          );
-          messageHeader = GestureDetector(
-            onTap: isModal
-                ? null
-                : () => showModalBottomSheetWithProperFocus(
-                    context: context,
-                    builder: (context) {
-                      return ReplyThread(
-                        selectedMessage: ircMessage,
-                        chatStore: chatStore,
-                      );
-                    },
-                  ),
-            child: Text.rich(
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
+            final messageSpan = Text.rich(
               TextSpan(
-                children: [
-                  TextSpan(
-                    text: replyUser,
-                    style: TextStyle(
-                      fontWeight: FontWeight.w600,
-                      color: messageHeaderTextColor,
-                    ),
-                  ),
-                  TextSpan(
-                    text: ': $replyBody',
-                    style: TextStyle(color: messageHeaderTextColor),
-                  ),
-                ],
-              ),
-            ),
-          );
-        } else if (shouldHighlightFirstMessage) {
-          highlightColor = context.frostyColors.highlightedMessage;
-          messageHeaderIcon = Icon(
-            Icons.auto_awesome_rounded,
-            size: messageHeaderIconSize,
-            color: messageHeaderTextColor,
-          );
-          messageHeader = Text(
-            'First message',
-            style: TextStyle(
-              fontWeight: messageHeaderFontWeight,
-              color: messageHeaderTextColor,
-            ),
-          );
-        } else if (shouldHighlightMessage) {
-          highlightColor = context.frostyColors.highlightedMessage;
-          messageHeader = Text(
-            'Highlighted message',
-            style: TextStyle(
-              fontWeight: messageHeaderFontWeight,
-              color: messageHeaderTextColor,
-            ),
-          );
-        }
-
-        // If user is being mentioned in the message, highlight it red.
-        if (ircMessage.mention == true) {
-          highlightColor = context.colorScheme.error;
-        }
-
-        if (messageHeader != null) {
-          renderMessage = Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: 4,
-            children: [
-              if (messageHeaderIcon != null)
-                Row(
-                  spacing: 4,
-                  children: [
-                    messageHeaderIcon,
-                    Flexible(child: messageHeader),
-                  ],
-                )
-              else
-                messageHeader,
-              messageSpan,
-            ],
-          );
-        } else {
-          renderMessage = messageSpan;
-        }
-
-        break;
-      case Command.clearChat:
-      case Command.clearMessage:
-        // Render timeouts and bans
-        final banDuration = ircMessage.tags['ban-duration'];
-
-        renderMessage = Opacity(
-          opacity: 0.5,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: 4,
-            children: [
-              if (banDuration == null)
-                if (ircMessage.command == Command.clearMessage)
-                  const Text(
-                    'Message deleted',
-                    style: TextStyle(fontWeight: messageHeaderFontWeight),
-                  )
-                else
-                  const Text(
-                    'Permanently banned',
-                    style: TextStyle(fontWeight: messageHeaderFontWeight),
-                  )
-              else
-                Text(
-                  'Timed out for $banDuration ${int.parse(banDuration) > 1 ? 'seconds' : 'second'}',
-                  style: const TextStyle(fontWeight: messageHeaderFontWeight),
-                ),
-              Text.rich(
-                TextSpan(
-                  children: _spans(
-                    context,
-                    style: defaultTextStyle,
-                    onTapName: () => onTapName(context),
-                    showMessage:
-                        chatStore.settings.showDeletedMessages ||
-                        chatStore.revealedMessageIds.contains(
-                          ircMessage.tags['id'],
-                        ),
-                    onTapDeletedMessage: () {
-                      if (ircMessage.tags['id'] != null) {
-                        chatStore.revealMessage(ircMessage.tags['id']!);
-                      }
-                    },
-                  ),
+                children: _spans(
+                  context,
+                  style: defaultTextStyle,
+                  onTapName: () => onTapName(context),
                 ),
               ),
-            ],
-          ),
-        );
-        break;
-      case Command.notice:
-        // Use tabular figures so countdown numbers don't shift horizontally
-        final noticeStyle = TextStyle(
-          color: messageHeaderTextColor,
-          fontFeatures: const [FontFeature.tabularFigures()],
-        );
-        if (ircMessage.actionCallback != null &&
-            ircMessage.actionLabel != null) {
-          renderMessage = Text.rich(
-            TextSpan(
-              children: [
-                TextSpan(text: ircMessage.message ?? '', style: noticeStyle),
-                TextSpan(text: ' '),
-                TextSpan(
-                  text: ircMessage.actionLabel!,
-                  style: TextStyle(
-                    color: Theme.of(context).colorScheme.primary,
-                    fontWeight: FontWeight.w600,
-                    decoration: TextDecoration.underline,
-                    decorationColor: Theme.of(context).colorScheme.primary,
-                  ),
-                  recognizer: TapGestureRecognizer()
-                    ..onTap = ircMessage.actionCallback,
-                ),
-              ],
-            ),
-          );
-        } else {
-          renderMessage = Text.rich(
-            TextSpan(text: ircMessage.message),
-            style: noticeStyle,
-          );
-        }
-        break;
-      case Command.userNotice:
-        if (chatStore.settings.showUserNotices) {
-          highlightColor = context.frostyColors.highlightedMessage;
-          Widget? messageHeaderIcon;
-          Widget? messageHeader;
+            );
 
-          if (ircMessage.tags.containsKey('system-msg')) {
-            final messageId = ircMessage.tags['msg-id'];
-            final isGift = messageId?.contains('gift') == true;
-            final isSub = messageId?.contains('sub') == true;
-            final isRaid = messageId?.contains('raid') == true;
-            final isPrime = ircMessage.tags['msg-param-sub-plan'] == 'Prime';
+            // Check if the message is replying to another message.
+            final replyUser = ircMessage.tags['reply-parent-display-name'];
+            final replyBody = ircMessage.tags['reply-parent-msg-body'];
 
-            IconData? icon;
-            if (isGift) {
-              icon = Icons.card_giftcard_rounded;
-            } else if (isPrime) {
-              icon = Icons.workspace_premium_rounded;
-            } else if (isSub) {
-              icon = Icons.star_rounded;
-            } else if (isRaid) {
-              icon = Icons.people_rounded;
-            }
-
-            if (icon != null) {
+            Widget? messageHeaderIcon;
+            Widget? messageHeader;
+            if (replyUser != null && replyBody != null && showReplyHeader) {
               messageHeaderIcon = Icon(
-                icon,
+                Icons.chat_rounded,
                 size: messageHeaderIconSize,
                 color: messageHeaderTextColor,
               );
-            }
-
-            messageHeader = Text(
-              ircMessage.tags['system-msg']!,
-              style: TextStyle(
-                fontWeight: messageHeaderFontWeight,
-                color: messageHeaderTextColor,
-              ),
-            );
-          } else if (ircMessage.tags['msg-id'] == 'announcement') {
-            messageHeaderIcon = Icon(
-              Icons.campaign_rounded,
-              size: messageHeaderIconSize,
-              color: messageHeaderTextColor,
-            );
-            messageHeader = Text(
-              'Announcement',
-              style: TextStyle(
-                fontWeight: messageHeaderFontWeight,
-                color: messageHeaderTextColor,
-              ),
-            );
-          }
-
-          renderMessage = Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: 4,
-            children: [
-              if (messageHeader != null)
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: 4,
-                  children: [
-                    if (messageHeaderIcon != null) ...[messageHeaderIcon],
-                    Expanded(child: messageHeader),
-                  ],
-                ),
-              if (ircMessage.message != null) ...[
-                Text.rich(
+              messageHeader = GestureDetector(
+                onTap: isModal
+                    ? null
+                    : () => showModalBottomSheetWithProperFocus(
+                        context: context,
+                        builder: (context) {
+                          return ReplyThread(
+                            selectedMessage: ircMessage,
+                            chatStore: chatStore,
+                            inputChatStore: inputChatStore,
+                            onActivateSourceTab: onActivateSourceTab,
+                          );
+                        },
+                      ),
+                child: Text.rich(
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   TextSpan(
-                    children: _spans(
-                      context,
-                      style: defaultTextStyle,
-                      onTapName: () => onTapName(context),
-                    ),
+                    children: [
+                      TextSpan(
+                        text: replyUser,
+                        style: TextStyle(
+                          fontWeight: FontWeight.w600,
+                          color: messageHeaderTextColor,
+                        ),
+                      ),
+                      TextSpan(
+                        text: ': $replyBody',
+                        style: TextStyle(color: messageHeaderTextColor),
+                      ),
+                    ],
                   ),
                 ),
-              ],
-            ],
-          );
-        } else {
-          renderMessage = const SizedBox();
-        }
-        break;
-      default:
-        renderMessage = const SizedBox();
-    }
-
-    // Check if this is a reply message in reply thread context for indentation
-    final isReplyInThread =
-        isInReplyThread &&
-        ircMessage.tags['reply-parent-display-name'] != null &&
-        ircMessage.tags['reply-parent-msg-body'] != null;
-
-    // Add reply icon for messages in reply thread
-    final messageWithIcon = isReplyInThread
-        ? Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Padding(
-                padding: const EdgeInsets.only(right: 8.0, top: 2.0),
-                child: Icon(
-                  Icons.subdirectory_arrow_right_rounded,
-                  size: 16,
+              );
+            } else if (shouldHighlightFirstMessage) {
+              highlightColor = context.frostyColors.highlightedMessage;
+              messageHeaderIcon = Icon(
+                Icons.auto_awesome_rounded,
+                size: messageHeaderIconSize,
+                color: messageHeaderTextColor,
+              );
+              messageHeader = Text(
+                'First message',
+                style: TextStyle(
+                  fontWeight: messageHeaderFontWeight,
                   color: messageHeaderTextColor,
                 ),
+              );
+            } else if (shouldHighlightMessage) {
+              highlightColor = context.frostyColors.highlightedMessage;
+              messageHeader = Text(
+                'Highlighted message',
+                style: TextStyle(
+                  fontWeight: messageHeaderFontWeight,
+                  color: messageHeaderTextColor,
+                ),
+              );
+            }
+
+            // If user is being mentioned in the message, highlight it red.
+            if (ircMessage.mention == true) {
+              highlightColor = context.colorScheme.error;
+            }
+
+            if (messageHeader != null) {
+              renderMessage = Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: 4,
+                children: [
+                  if (messageHeaderIcon != null)
+                    Row(
+                      spacing: 4,
+                      children: [
+                        messageHeaderIcon,
+                        Flexible(child: messageHeader),
+                      ],
+                    )
+                  else
+                    messageHeader,
+                  messageSpan,
+                ],
+              );
+            } else {
+              renderMessage = messageSpan;
+            }
+
+            break;
+          case Command.clearChat:
+          case Command.clearMessage:
+            // Render timeouts and bans
+            final banDuration = ircMessage.tags['ban-duration'];
+
+            renderMessage = Opacity(
+              opacity: 0.5,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: 4,
+                children: [
+                  if (banDuration == null)
+                    if (ircMessage.command == Command.clearMessage)
+                      const Text(
+                        'Message deleted',
+                        style: TextStyle(fontWeight: messageHeaderFontWeight),
+                      )
+                    else
+                      const Text(
+                        'Permanently banned',
+                        style: TextStyle(fontWeight: messageHeaderFontWeight),
+                      )
+                  else
+                    Text(
+                      'Timed out for $banDuration ${int.parse(banDuration) > 1 ? 'seconds' : 'second'}',
+                      style: const TextStyle(
+                        fontWeight: messageHeaderFontWeight,
+                      ),
+                    ),
+                  Text.rich(
+                    TextSpan(
+                      children: _spans(
+                        context,
+                        style: defaultTextStyle,
+                        onTapName: () => onTapName(context),
+                        showMessage:
+                            chatStore.settings.showDeletedMessages ||
+                            chatStore.revealedMessageIds.contains(
+                              ircMessage.tags['id'],
+                            ),
+                        onTapDeletedMessage: () {
+                          if (ircMessage.tags['id'] != null) {
+                            chatStore.revealMessage(ircMessage.tags['id']!);
+                          }
+                        },
+                      ),
+                    ),
+                  ),
+                ],
               ),
-              Expanded(child: renderMessage),
-            ],
-          )
-        : renderMessage;
+            );
+            break;
+          case Command.notice:
+            // Use tabular figures so countdown numbers don't shift horizontally
+            final noticeStyle = TextStyle(
+              color: messageHeaderTextColor,
+              fontFeatures: const [FontFeature.tabularFigures()],
+            );
+            if (ircMessage.actionCallback != null &&
+                ircMessage.actionLabel != null) {
+              renderMessage = Text.rich(
+                TextSpan(
+                  children: [
+                    TextSpan(
+                      text: ircMessage.message ?? '',
+                      style: noticeStyle,
+                    ),
+                    TextSpan(text: ' '),
+                    TextSpan(
+                      text: ircMessage.actionLabel!,
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.primary,
+                        fontWeight: FontWeight.w600,
+                        decoration: TextDecoration.underline,
+                        decorationColor: Theme.of(context).colorScheme.primary,
+                      ),
+                      recognizer: TapGestureRecognizer()
+                        ..onTap = ircMessage.actionCallback,
+                    ),
+                  ],
+                ),
+              );
+            } else {
+              renderMessage = Text.rich(
+                TextSpan(text: ircMessage.message),
+                style: noticeStyle,
+              );
+            }
+            break;
+          case Command.userNotice:
+            if (chatStore.settings.showUserNotices) {
+              highlightColor = context.frostyColors.highlightedMessage;
+              Widget? messageHeaderIcon;
+              Widget? messageHeader;
 
-    final paddedMessage = Padding(
-      padding: EdgeInsets.only(
-        top: chatStore.settings.messageSpacing / 2,
-        bottom: chatStore.settings.messageSpacing / 2,
-        left: isReplyInThread ? 16 : (highlightColor == null ? 12 : 0),
-        right: highlightColor == null ? 12 : 0,
-      ),
-      child: messageWithIcon,
-    );
+              if (ircMessage.tags.containsKey('system-msg')) {
+                final messageId = ircMessage.tags['msg-id'];
+                final isGift = messageId?.contains('gift') == true;
+                final isSub = messageId?.contains('sub') == true;
+                final isRaid = messageId?.contains('raid') == true;
+                final isPrime =
+                    ircMessage.tags['msg-param-sub-plan'] == 'Prime';
 
-    // Add a divider above the message if dividers are enabled.
-    final dividedMessage = chatStore.settings.showChatMessageDividers
-        ? Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [paddedMessage, const Divider()],
-          )
-        : paddedMessage;
+                IconData? icon;
+                if (isGift) {
+                  icon = Icons.card_giftcard_rounded;
+                } else if (isPrime) {
+                  icon = Icons.workspace_premium_rounded;
+                } else if (isSub) {
+                  icon = Icons.star_rounded;
+                } else if (isRaid) {
+                  icon = Icons.people_rounded;
+                }
 
-    // Color the message if the color has been set.
-    final coloredMessage = highlightColor == null
-        ? dividedMessage
-        : Container(
-            padding: const EdgeInsets.only(left: 8, right: 12),
-            decoration: BoxDecoration(
-              color: highlightColor.withValues(alpha: 0.1),
-              border: Border(left: BorderSide(color: highlightColor, width: 4)),
-            ),
-            child: dividedMessage,
-          );
+                if (icon != null) {
+                  messageHeaderIcon = Icon(
+                    icon,
+                    size: messageHeaderIconSize,
+                    color: messageHeaderTextColor,
+                  );
+                }
 
-    final shouldFade = chatStore.shouldFadeMessage(
-      sourceChannelId: ircMessage.sourceChannelId,
-      overrideCurrentChannelId: overrideCurrentChannelId,
-    );
+                messageHeader = Text(
+                  ircMessage.tags['system-msg']!,
+                  style: TextStyle(
+                    fontWeight: messageHeaderFontWeight,
+                    color: messageHeaderTextColor,
+                  ),
+                );
+              } else if (ircMessage.tags['msg-id'] == 'announcement') {
+                messageHeaderIcon = Icon(
+                  Icons.campaign_rounded,
+                  size: messageHeaderIconSize,
+                  color: messageHeaderTextColor,
+                );
+                messageHeader = Text(
+                  'Announcement',
+                  style: TextStyle(
+                    fontWeight: messageHeaderFontWeight,
+                    color: messageHeaderTextColor,
+                  ),
+                );
+              }
 
-    final fadedMessage = shouldFade
-        ? Opacity(opacity: 0.55, child: coloredMessage)
-        : coloredMessage;
-
-    final finalMessage = InkWell(
-      onTap: () {
-        FocusScope.of(context).unfocus();
-        if (_effectiveInputStore.assetsStore.showEmoteMenu) {
-          _effectiveInputStore.assetsStore.showEmoteMenu = false;
+              renderMessage = Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: 4,
+                children: [
+                  if (messageHeader != null)
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      spacing: 4,
+                      children: [
+                        if (messageHeaderIcon != null) ...[messageHeaderIcon],
+                        Expanded(child: messageHeader),
+                      ],
+                    ),
+                  if (ircMessage.message != null) ...[
+                    Text.rich(
+                      TextSpan(
+                        children: _spans(
+                          context,
+                          style: defaultTextStyle,
+                          onTapName: () => onTapName(context),
+                        ),
+                      ),
+                    ),
+                  ],
+                ],
+              );
+            } else {
+              renderMessage = const SizedBox();
+            }
+            break;
+          default:
+            renderMessage = const SizedBox();
         }
-      },
-      onLongPress: () => onLongPressMessage(context, defaultTextStyle),
-      child: fadedMessage,
-    );
 
-    return finalMessage;
+        // Check if this is a reply message in reply thread context for indentation
+        final isReplyInThread =
+            isInReplyThread &&
+            ircMessage.tags['reply-parent-display-name'] != null &&
+            ircMessage.tags['reply-parent-msg-body'] != null;
+
+        // Add reply icon for messages in reply thread
+        final messageWithIcon = isReplyInThread
+            ? Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.only(right: 8.0, top: 2.0),
+                    child: Icon(
+                      Icons.subdirectory_arrow_right_rounded,
+                      size: 16,
+                      color: messageHeaderTextColor,
+                    ),
+                  ),
+                  Expanded(child: renderMessage),
+                ],
+              )
+            : renderMessage;
+
+        final paddedMessage = Padding(
+          padding: EdgeInsets.only(
+            top: chatStore.settings.messageSpacing / 2,
+            bottom: chatStore.settings.messageSpacing / 2,
+            left: isReplyInThread ? 16 : (highlightColor == null ? 12 : 0),
+            right: highlightColor == null ? 12 : 0,
+          ),
+          child: messageWithIcon,
+        );
+
+        // Add a divider above the message if dividers are enabled.
+        final dividedMessage = chatStore.settings.showChatMessageDividers
+            ? Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [paddedMessage, const Divider()],
+              )
+            : paddedMessage;
+
+        // Color the message if the color has been set.
+        final coloredMessage = highlightColor == null
+            ? dividedMessage
+            : Container(
+                padding: const EdgeInsets.only(left: 8, right: 12),
+                decoration: BoxDecoration(
+                  color: highlightColor.withValues(alpha: 0.1),
+                  border: Border(
+                    left: BorderSide(color: highlightColor, width: 4),
+                  ),
+                ),
+                child: dividedMessage,
+              );
+
+        final shouldFade = chatStore.shouldFadeMessage(
+          sourceChannelId: ircMessage.sourceChannelId,
+          overrideCurrentChannelId: overrideCurrentChannelId,
+        );
+
+        final fadedMessage = shouldFade
+            ? Opacity(opacity: 0.55, child: coloredMessage)
+            : coloredMessage;
+
+        final finalMessage = InkWell(
+          onTap: () {
+            FocusScope.of(context).unfocus();
+            if (_effectiveInputStore.assetsStore.showEmoteMenu) {
+              _effectiveInputStore.assetsStore.showEmoteMenu = false;
+            }
+          },
+          onLongPress: () => onLongPressMessage(context, defaultTextStyle),
+          child: fadedMessage,
+        );
+
+        return finalMessage;
+      },
+    );
   }
 }
 
-/// Keeps showing the same [child] until one of the [values] is another one, so
-/// that building this again costs next to nothing.
+/// Watches what [builder] reads, like [Observer], and otherwise only builds
+/// again once one of the [values] is another one.
 class _KeptWhileSame extends StatefulWidget {
   final Record values;
-  final Widget child;
+  final WidgetBuilder builder;
 
-  const _KeptWhileSame({required this.values, required this.child});
+  const _KeptWhileSame({required this.values, required this.builder});
 
   @override
   State<_KeptWhileSame> createState() => _KeptWhileSameState();
@@ -645,13 +657,13 @@ class _KeptWhileSame extends StatefulWidget {
 
 class _KeptWhileSameState extends State<_KeptWhileSame> {
   late var _values = widget.values;
-  late var _child = widget.child;
+  late var _child = Observer(builder: widget.builder);
 
   @override
   Widget build(BuildContext context) {
     if (widget.values != _values) {
       _values = widget.values;
-      _child = widget.child;
+      _child = Observer(builder: widget.builder);
     }
     return _child;
   }

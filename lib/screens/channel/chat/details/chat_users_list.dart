@@ -59,8 +59,10 @@ class _ChattersListState extends State<ChattersList> {
       login: login,
       chatStore: widget.chatStore,
       onFailed: (reason) {
-        // The list covers the notification.
-        Navigator.of(context).popUntil((route) => route is! PopupRoute);
+        // The list covers the notification, but leave a sheet opened since then.
+        if (ModalRoute.isCurrentOf(context) ?? false) {
+          Navigator.of(context).popUntil((route) => route is! PopupRoute);
+        }
         widget.chatStore.updateNotification(reason);
       },
     ),

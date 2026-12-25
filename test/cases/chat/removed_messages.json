@@ -355,7 +355,7 @@
     "note": "Muted words hide what people write, not what the server says about them."
   },
   {
-    "name": "a ban after a timeout still says timed out",
+    "name": "a ban after a timeout says banned",
     "given": {},
     "when": [
       {
@@ -376,9 +376,8 @@
         "Rowan: Good morning"
       ],
       "removed": {
-        "m1": "timed out for 10 seconds"
+        "m1": "banned"
       }
-    },
-    "bug": "It should say banned. The old length is never taken away."
+    }
   }
 ]

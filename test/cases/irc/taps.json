@@ -415,6 +415,139 @@
     }
   },
   {
+    "name": "a full address after a dot without a space opens",
+    "given": {
+      "line": "@display-name=Rowan;id=m1 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :wow.https://example.com/map",
+      "emotes": [],
+      "openLinksIn": "app"
+    },
+    "when": [
+      {
+        "tap": "wow.https://example.com/map"
+      }
+    ],
+    "then": {
+      "opens": {
+        "link": "https://example.com/map",
+        "in": "app"
+      }
+    }
+  },
+  {
+    "name": "a full address after two dots without a space opens",
+    "given": {
+      "line": "@display-name=Rowan;id=m1 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :wow..https://example.com/map",
+      "emotes": [],
+      "openLinksIn": "app"
+    },
+    "when": [
+      {
+        "tap": "wow..https://example.com/map"
+      }
+    ],
+    "then": {
+      "opens": {
+        "link": "https://example.com/map",
+        "in": "app"
+      }
+    }
+  },
+  {
+    "name": "a full address after a word without a space opens",
+    "given": {
+      "line": "@display-name=Rowan;id=m1 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :linkHTTPS://example.com/map",
+      "emotes": [],
+      "openLinksIn": "app"
+    },
+    "when": [
+      {
+        "tap": "linkHTTPS://example.com/map"
+      }
+    ],
+    "then": {
+      "opens": {
+        "link": "https://example.com/map",
+        "in": "app"
+      }
+    }
+  },
+  {
+    "name": "an address inside the query of another one stays part of it",
+    "given": {
+      "line": "@display-name=Rowan;id=m1 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :example.com/?to=https://example.org/map",
+      "emotes": [],
+      "openLinksIn": "app"
+    },
+    "when": [
+      {
+        "tap": "example.com/?to=https://example.org/map"
+      }
+    ],
+    "then": {
+      "opens": {
+        "link": "https://example.com/?to=https://example.org/map",
+        "in": "app"
+      }
+    }
+  },
+  {
+    "name": "a full address after a slash and a dot opens",
+    "given": {
+      "line": "@display-name=Rowan;id=m1 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :24/7.https://example.com/map",
+      "emotes": [],
+      "openLinksIn": "app"
+    },
+    "when": [
+      {
+        "tap": "24/7.https://example.com/map"
+      }
+    ],
+    "then": {
+      "opens": {
+        "link": "https://example.com/map",
+        "in": "app"
+      }
+    }
+  },
+  {
+    "name": "the first of two addresses in one word opens",
+    "given": {
+      "line": "@display-name=Rowan;id=m1 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :example.com,https://example.org/map",
+      "emotes": [],
+      "openLinksIn": "app"
+    },
+    "when": [
+      {
+        "tap": "example.com,https://example.org/map"
+      }
+    ],
+    "then": {
+      "opens": {
+        "link": "https://example.com",
+        "in": "app"
+      }
+    }
+  },
+  {
+    "name": "an address with a mention right after it opens",
+    "given": {
+      "line": "@display-name=Rowan;id=m1 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :example.com@willow",
+      "emotes": [],
+      "openLinksIn": "app"
+    },
+    "when": [
+      {
+        "tap": "example.com@willow"
+      }
+    ],
+    "then": {
+      "opens": {
+        "link": "https://example.com",
+        "in": "app"
+      }
+    }
+  },
+  {
     "name": "an email address opens nothing",
     "given": {
       "line": "@display-name=Rowan;id=m1 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :see rowan@example.com",
@@ -424,6 +557,38 @@
     "when": [
       {
         "tap": "rowan@example.com"
+      }
+    ],
+    "then": {
+      "opens": null
+    }
+  },
+  {
+    "name": "an email address with a dot in its name opens nothing",
+    "given": {
+      "line": "@display-name=Rowan;id=m1 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :willow.tree@example.com",
+      "emotes": [],
+      "openLinksIn": "app"
+    },
+    "when": [
+      {
+        "tap": "willow.tree@example.com"
+      }
+    ],
+    "then": {
+      "opens": null
+    }
+  },
+  {
+    "name": "an email address with a tag opens nothing",
+    "given": {
+      "line": "@display-name=Rowan;id=m1 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :willow.tree+chat@example.com",
+      "emotes": [],
+      "openLinksIn": "app"
+    },
+    "when": [
+      {
+        "tap": "willow.tree+chat@example.com"
       }
     ],
     "then": {
