@@ -847,7 +847,13 @@ class _VideoChatState extends State<VideoChat>
                             children: [
                               Column(
                                 children: [
-                                  SizedBox(height: videoWidth * 9 / 16),
+                                  Container(
+                                    height: videoWidth * 9 / 16,
+                                    // Beside a narrower video.
+                                    color: videoWidth < constraints.maxWidth
+                                        ? Colors.black
+                                        : null,
+                                  ),
                                   Expanded(child: chat),
                                 ],
                               ),
