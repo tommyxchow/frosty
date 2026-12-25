@@ -76,6 +76,10 @@ abstract class ChatStoreBase with Store {
     'unrecognized_cmd',
   };
 
+  /// How long chat waits for recent messages before it connects without them.
+  /// They have to come first, or they would show below live ones.
+  static const _historyTimeout = Duration(seconds: 7);
+
   /// Fallback height used to pad the message list for one frame, until the
   /// real bottom bar reports its measured height via [setBottomBarHeight].
   static const _baseBottomBarHeight = 68.0;
@@ -1878,9 +1882,9 @@ abstract class ChatStoreBase with Store {
   @action
   Future<void> getRecentMessage() async {
     try {
-      final recentMessages = await twitchApi.getRecentMessages(
-        userLogin: channelName,
-      );
+      final recentMessages = await twitchApi
+          .getRecentMessages(userLogin: channelName)
+          .timeout(_historyTimeout);
 
       for (final message in recentMessages) {
         _handleIRCData(message);

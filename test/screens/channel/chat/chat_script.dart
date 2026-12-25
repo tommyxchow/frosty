@@ -678,7 +678,9 @@ class ChatScript {
 
   /// Whether a try is on its way that the server has yet to answer.
   bool get _isWaitingForServer {
-    if (_server.attempts == 0 && _historyIsPending) return false;
+    if (_server.attempts == 0 && _historyIsPending && _seconds() < 7) {
+      return false;
+    }
     if (_server.connections.isNotEmpty && _server.latest.isOpen) {
       return _server.latest.received.length < 4;
     }
