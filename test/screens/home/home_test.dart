@@ -242,7 +242,7 @@ void main() {
       ('Top', true),
       ('Following', true),
     ]) {
-      testWidgets('and scrolls the hidden search page when $tab is empty, '
+      testWidgets('and leaves the hidden search page alone when $tab is empty, '
           '${signedIn ? 'signed in' : 'signed out'}', (tester) async {
         await _withHome(
           tester,
@@ -259,7 +259,7 @@ void main() {
             await tester.tapAndWait(_tab(tab));
             await tester.tapAndWait(_tab(tab));
             await tester.tapAndWait(_tab('Search'));
-            expect(find.text('search 1').hitTestable(), findsOneWidget);
+            expect(find.text('search 8').hitTestable(), findsOneWidget);
           },
         );
       });
