@@ -505,6 +505,11 @@ abstract class ChatStoreBase with Store {
   @readonly
   var _hasConnected = false;
 
+  /// Whether the text field works before chat has first connected. Set when
+  /// someone picks this chat in the middle of typing, to keep their keyboard up.
+  @observable
+  var canTypeWhileConnecting = false;
+
   /// The logged-in user's appearance in chat.
   @readonly
   var _userState = const USERSTATE();

@@ -370,6 +370,28 @@ void main() {
       });
     });
 
+    testWidgets('picking a chat that is still connecting keeps the keyboard', (
+      tester,
+    ) async {
+      await withMerged(tester, (screen, fern) async {
+        await screen.type('hello');
+        screen.tabs.addTab(
+          channelId: '3001',
+          channelLogin: 'birch',
+          displayName: 'Birch',
+        );
+        await screen.settle();
+        expect(screen.typed, 'hello');
+        expect(screen.isTyping, isTrue);
+
+        final birch = await screen.joined('birch');
+        expect(screen.isTyping, isTrue);
+        await screen.tap(find.byTooltip('Send'));
+        await tester.pumpUntilCaughtUp(birch);
+        expect(birch.received, contains('PRIVMSG #birch :hello'));
+      });
+    });
+
     testWidgets('replying goes to the chat the message is from', (
       tester,
     ) async {

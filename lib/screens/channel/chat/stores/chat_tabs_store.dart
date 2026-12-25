@@ -942,6 +942,7 @@ abstract class ChatTabsStoreBase with Store {
       from.textController.clear();
     }
     if (from.textFieldFocusNode.hasFocus) {
+      to.canTypeWhileConnecting = true;
       to.safeRequestFocus();
     } else if (from.assetsStore.showEmoteMenu) {
       from.assetsStore.showEmoteMenu = false;

@@ -261,7 +261,11 @@ class ChatBottomBar extends StatelessWidget {
                           final isConnected = chatStore.isConnected;
                           final hasConnected = chatStore.hasConnected;
                           final isEnabled =
-                              isLoggedIn && !isWaitingForAck && isConnected;
+                              isLoggedIn &&
+                              !isWaitingForAck &&
+                              (isConnected ||
+                                  !hasConnected &&
+                                      chatStore.canTypeWhileConnecting);
 
                           return GestureDetector(
                             onTap: !isLoggedIn
