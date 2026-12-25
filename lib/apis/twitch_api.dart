@@ -371,9 +371,14 @@ class TwitchApi extends BaseApiClient {
         // With the Twitch API, we can make up to 800 requests per minute.
         // Waiting 150 milliseconds between requests will cap the rate here at 400 requests per minute.
         await Future.delayed(const Duration(milliseconds: 150));
-        result.addAll(
-          await getUserBlockedList(id: id, cursor: paginationCursor),
-        );
+        try {
+          result.addAll(
+            await getUserBlockedList(id: id, cursor: paginationCursor),
+          );
+        } on ApiException catch (e) {
+          // Blocking most of them beats blocking nobody.
+          debugPrint('Failed to get the rest of the block list: $e');
+        }
       }
 
       return result;

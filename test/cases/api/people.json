@@ -654,7 +654,7 @@
     }
   },
   {
-    "name": "a later page of the block list fails",
+    "name": "a later page of the block list fails, and the pages before it still count",
     "given": {
       "call": "blocked users",
       "with": {
@@ -710,12 +710,14 @@
           "at": 0.15
         }
       ],
-      "error": {
-        "kind": "no network",
-        "message": "No internet connection. Please check your network."
-      }
-    },
-    "bug": "The users already loaded are thrown away, so nobody stays blocked. It should keep the pages it has, like the list of moderated channels does."
+      "result": [
+        {
+          "userId": "3001",
+          "login": "thorn",
+          "name": "Thorn"
+        }
+      ]
+    }
   },
   {
     "name": "blocking a user",
