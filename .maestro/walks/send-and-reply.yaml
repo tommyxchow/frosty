@@ -4,25 +4,37 @@ appId: com.tommychow.frosty
 name: send-and-reply
 ---
 - runFlow: parts/in-chat.yaml
-- tapOn: Chat
+- tapOn:
+    text: Chat
+    waitToSettleTimeoutMs: 500
 - inputText: I can help
-- tapOn: Send
+- tapOn:
+    text: Send
+    waitToSettleTimeoutMs: 500
 - extendedWaitUntil:
     visible: '.*: I can help'
     timeout: 20000
-- longPressOn: .*Who wants to help rake\?.*
+- longPressOn:
+    text: .*Who wants to help rake\?.*
+    waitToSettleTimeoutMs: 500
 - extendedWaitUntil:
     visible: Reply to message
     timeout: 10000
 - waitForAnimationToEnd:
     timeout: 5000
-- tapOn: Reply to message
+- tapOn:
+    text: Reply to message
+    waitToSettleTimeoutMs: 500
 - waitForAnimationToEnd:
     timeout: 5000
 # The keyboard doesn't open by itself yet, which is in the cases' known-bugs.json.
-- tapOn: Reply
+- tapOn:
+    text: Reply
+    waitToSettleTimeoutMs: 500
 - inputText: See you at noon
-- tapOn: Send
+- tapOn:
+    text: Send
+    waitToSettleTimeoutMs: 500
 - extendedWaitUntil:
     visible: '.*: See you at noon'
     timeout: 20000

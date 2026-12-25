@@ -2,7 +2,11 @@
 appId: com.tommychow.frosty
 ---
 - runFlow: signed-in.yaml
-- tapOn: .*Raking leaves.*
+# The clock over the video never stands still, and Android would wait for that
+# after each tap here, up to a minute.
+- tapOn:
+    text: .*Raking leaves.*
+    waitToSettleTimeoutMs: 500
 - extendedWaitUntil:
     visible: .*Who wants to help rake\?.*
     timeout: 30000

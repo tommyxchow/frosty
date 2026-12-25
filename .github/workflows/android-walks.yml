@@ -88,6 +88,8 @@ jobs:
           tools="$ANDROID_HOME/cmdline-tools/latest/bin"
           yes | "$tools/sdkmanager" --install "$IMAGE" emulator platform-tools > /dev/null
           echo no | "$tools/avdmanager" create avd --name walks --package "$IMAGE" --device pixel_6
+          # The keyboard on screen is a lot to look at, and makes each step slower.
+          echo 'hw.keyboard=yes' >> "$ANDROID_AVD_HOME/walks.avd/config.ini"
           nohup "$ANDROID_HOME/emulator/emulator" -avd walks -no-window -no-audio -no-boot-anim -no-snapshot \
             -gpu swiftshader_indirect -memory 4096 -cores 4 > "$RUNNER_TEMP/emulator.log" 2>&1 &
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0

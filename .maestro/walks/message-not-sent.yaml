@@ -7,9 +7,13 @@ name: message-not-sent
     file: parts/tell.js
     env:
       ORDER: '{"do": "lose a message"}'
-- tapOn: Chat
+- tapOn:
+    text: Chat
+    waitToSettleTimeoutMs: 500
 - inputText: I can help
-- tapOn: Send
+- tapOn:
+    text: Send
+    waitToSettleTimeoutMs: 500
 # The app waits 10 seconds for an answer, then opens a new line to chat.
 - runScript:
     file: parts/tell.js
@@ -25,7 +29,9 @@ name: message-not-sent
 - assertVisible: I can help
 - assertNotVisible: '.*: I can help'
 - takeScreenshot: message-not-sent
-- tapOn: Send
+- tapOn:
+    text: Send
+    waitToSettleTimeoutMs: 500
 - extendedWaitUntil:
     visible: '.*: I can help'
     timeout: 20000
