@@ -89,9 +89,7 @@ dependencies:
             ref: 76305e9b115f0b41dc0d23e7a4f651df454fea89
     native_device_orientation: ^2.1.0
     better_native_video_player:
-        git:
-            url: https://github.com/tommyxchow/flutter-native-video-player.git
-            ref: frosty-patches
+        path: packages/better_native_video_player
     material_ui: ^1.14.0
 
 dev_dependencies:
