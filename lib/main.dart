@@ -78,6 +78,11 @@ const _secureStorageClearedKey = 'secure_storage_cleared';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
+  // Flutter counts one frame of an animated emote, but keeps its whole file. At
+  // the default of 1,000 pictures a busy chat holds hundreds of MB. Pictures
+  // that are on screen don't count, so this only limits those from before.
+  PaintingBinding.instance.imageCache.maximumSize = 250;
+
   CustomCacheManager.removeOrphanedCacheFiles();
 
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
