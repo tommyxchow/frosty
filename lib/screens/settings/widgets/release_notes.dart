@@ -32,6 +32,7 @@ class _ReleaseNotesState extends State<ReleaseNotes> {
     super.initState();
 
     rootBundle.loadString('assets/release-notes.md').then((changelog) {
+      if (!mounted) return;
       setState(() {
         releaseNotes = changelog;
       });

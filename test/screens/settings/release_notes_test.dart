@@ -38,9 +38,7 @@ void main() {
       });
     });
 
-    // Bug: leaving before the notes have loaded is an error, reported as a
-    // crash. Nothing should happen.
-    testWidgets('leaving before they load is an error', (tester) async {
+    testWidgets('can be left before they load', (tester) async {
       await withApp(tester, (app) async {
         final errors = <Object>[];
         final file = holdNotes();
@@ -54,7 +52,7 @@ void main() {
 
         file.complete(notes);
         await tester.pumpAndSettle();
-        expect('${errors.single}', contains('setState() called after dispose'));
+        expect(errors, isEmpty);
         expect(find.text('Settings'), findsOneWidget);
       });
     });
