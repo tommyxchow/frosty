@@ -63,28 +63,37 @@ abstract class UserStoreBase with Store {
     final id = _details?.id;
     if (!await twitchApi.blockUser(userId: targetId)) return;
 
-    // Chat hides messages by login, and the name shown can be another one.
-    UserBlockedTwitch blocked;
-    var isLookedUp = true;
-    try {
-      final user = await twitchApi.getUser(id: targetId);
-      blocked = UserBlockedTwitch(user.id, user.login, user.displayName);
-    } on ApiException {
-      isLookedUp = false;
-      blocked = UserBlockedTwitch(
-        targetId,
-        displayName.toLowerCase(),
-        displayName,
-      );
-    }
     if (_details?.id != id) return;
 
-    _justBlocked.add(blocked);
-    _showBlockedUsers([
-      ..._blockedUsers.where((user) => user.userId != targetId),
-      blocked,
-    ]);
-    if (!isLookedUp) unawaited(_loadBlockedUsers());
+    void show(UserBlockedTwitch blocked) {
+      _justBlocked
+        ..removeWhere((user) => user.userId == targetId)
+        ..add(blocked);
+      _showBlockedUsers([
+        ..._blockedUsers.where((user) => user.userId != targetId),
+        blocked,
+      ]);
+    }
+
+    show(UserBlockedTwitch(targetId, displayName.toLowerCase(), displayName));
+
+    // Chat hides messages by login, and the name shown can be another one.
+    UserTwitch? user;
+    try {
+      user = await twitchApi.getUser(id: targetId);
+    } on ApiException catch (e) {
+      debugPrint('Failed to look up who was blocked: $e');
+    }
+    // Nothing to correct after signing out, unblocking them again, or loading
+    // the list from Twitch.
+    if (_details?.id != id) return;
+    if (!_justBlocked.any((user) => user.userId == targetId)) return;
+
+    if (user?.id == targetId) {
+      show(UserBlockedTwitch(user!.id, user.login, user.displayName));
+    } else {
+      unawaited(_loadBlockedUsers());
+    }
   }
 
   @action

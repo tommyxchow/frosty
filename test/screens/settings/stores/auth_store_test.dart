@@ -121,6 +121,14 @@ Future<void> _play(
       await run(() => app.auth.completeModeratorUpgrade(token: token!));
     case {'person': 'signs out'}:
       await run(() => app.auth.logout());
+    case {'person': 'blocks', 'after': final num seconds}:
+      app.auth.user
+          .block(
+            targetId: step['id'] as String,
+            displayName: step['name'] as String,
+          )
+          .ignore();
+      await tester.pump(Duration(milliseconds: (seconds * 1000).round()));
     case {'person': 'blocks'}:
       await run(
         () => app.auth.user.block(
