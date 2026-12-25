@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:collection';
 import 'dart:convert';
 import 'dart:io' show HttpClient;
-import 'dart:math' show min;
+import 'dart:math' show max, min;
 
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter/services.dart';
@@ -1833,15 +1833,14 @@ abstract class ChatStoreBase with Store {
 
     // Set a periodic timer that will update the time remaining every second.
     sleepTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      // Decrement the time remaining.
+      timeRemaining = Duration(seconds: max(timeRemaining.inSeconds - 1, 0));
+
       // If the timer is up, cancel the timer and exit the app.
-      if (timeRemaining.inSeconds == 0) {
+      if (timeRemaining == Duration.zero) {
         timer.cancel();
         onTimerFinished();
-        return;
       }
-
-      // Decrement the time remaining.
-      timeRemaining = Duration(seconds: timeRemaining.inSeconds - 1);
     });
   }
 

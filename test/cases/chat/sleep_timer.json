@@ -16,24 +16,23 @@
     }
   },
   {
-    "name": "the sleep timer has not ended when it reaches zero",
+    "name": "the sleep timer ends when it reaches zero",
     "given": {},
     "when": [
       {
         "userSetsSleepTimer": 3
       },
       {
-        "after": 3.9
+        "after": 3
       }
     ],
     "then": {
       "sleepLeft": 0,
-      "sleepFinished": 0
-    },
-    "bug": "It should end now."
+      "sleepFinished": 1
+    }
   },
   {
-    "name": "the sleep timer ends one second after zero, once",
+    "name": "the sleep timer ends only once",
     "given": {},
     "when": [
       {
@@ -46,8 +45,7 @@
     "then": {
       "sleepLeft": 0,
       "sleepFinished": 1
-    },
-    "bug": "A 3 second timer should end after 3 seconds, not 4."
+    }
   },
   {
     "name": "cancelling the sleep timer stops it",
