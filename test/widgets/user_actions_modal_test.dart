@@ -119,9 +119,8 @@ void main() {
       app.http.mock
         ..onDelete(_blocksUrl, (server) => server.reply(204, null))
         ..onGet(_blocksUrl, (server) => server.reply(200, reply([])));
-      // Known bug, pinned as is: the menu offers to block someone who already
-      // is. It should say "Unblock Rowan", as the question does.
-      await _tap(tester, 'Block Rowan');
+      await tester.tap(find.byIcon(Icons.block_rounded));
+      await tester.pumpAndSettle();
       expect(
         find.text('Are you sure you want to unblock "Rowan"?'),
         findsOneWidget,
@@ -130,6 +129,21 @@ void main() {
       expect(app.auth.user.blockedUsers, isEmpty);
     });
   });
+
+  runWidgetCase(
+    'chat-screen/known-bugs',
+    'the menu offers to block someone who is blocked already',
+    (tester, c) async {
+      await _withMenu(tester, blocked: [_blockedRowan], (app) async {
+        expect(find.text('Unblock Rowan'), findsNothing);
+        await _tap(tester, 'Block Rowan');
+        expect(
+          find.text('Are you sure you want to unblock "Rowan"?'),
+          findsOneWidget,
+        );
+      });
+    },
+  );
 
   testWidgets("reporting opens Twitch's page about the person", (tester) async {
     await _withMenu(tester, (app) async {

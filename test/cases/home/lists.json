@@ -1457,7 +1457,8 @@
       "asked": [
         "/games?id=gardening",
         "/streams?game_id=gardening"
-      ]
+      ],
+      "uncaught": 1
     },
     "bug": "The failure is never handled, so the list says it is loading for good and never asks for more. It should show the streams it can and keep paging."
   },
@@ -1498,7 +1499,8 @@
       "asked": [
         "/games?id=gardening",
         "/streams?game_id=gardening"
-      ]
+      ],
+      "uncaught": 1
     },
     "bug": "The list says it is loading for good. It should keep paging without the category's name."
   }

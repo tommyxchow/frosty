@@ -332,26 +332,26 @@ void main() {
       });
     });
 
-    testWidgets('emotes of a channel with "Channel" in its name are locked', (
-      tester,
-    ) async {
-      await withChat(tester, (screen) async {
-        screen.knows(userJson(id: '1003', name: 'TreeChannel'));
-        await openTwitch(
-          screen,
-          sets: {
-            'tree': [
-              {'name': 'treeHi', 'type': 'subscriptions', 'owner': '1003'},
-            ],
-          },
-        );
-        await _openTab(screen, 'TreeChannel');
-        await screen.tapPicture('treeHi');
-        // Known bug, pinned as is: only the page of this chat's own channel
-        // should need a subscription here. It should write "treeHi ".
-        expect(screen.typed, isEmpty);
-      });
-    });
+    runWidgetCase(
+      'chat-screen/known-bugs',
+      'emotes of a channel with "Channel" in its name are locked',
+      (tester, c) async {
+        await withChat(tester, (screen) async {
+          screen.knows(userJson(id: '1003', name: 'TreeChannel'));
+          await openTwitch(
+            screen,
+            sets: {
+              'tree': [
+                {'name': 'treeHi', 'type': 'subscriptions', 'owner': '1003'},
+              ],
+            },
+          );
+          await _openTab(screen, 'TreeChannel');
+          await screen.tapPicture('treeHi');
+          expect(screen.typed, isEmpty);
+        });
+      },
+    );
 
     testWidgets("refreshing shows the channel's emotes twice", (tester) async {
       await withChat(tester, answers: channelEmote, (screen) async {
@@ -360,12 +360,41 @@ void main() {
         await tester.pump(const Duration(seconds: 3));
         await screen.tapAway();
         await openTwitch(screen);
-        // Known bug, pinned as is: the new list is added to the old one. Each
-        // emote should be there once.
+        // A bug: chat-tabs/emote-menu.json has it, as "loading the channel
+        // again lists its Twitch emotes twice".
         expect(_emotes(), ['mapleHi', 'mapleHi']);
       });
     });
   });
+
+  for (final (where, size, settings, across) in [
+    ('upright', phonePortrait, <String, Object>{}, 8),
+    ('sideways beside the video', phoneLandscape, {'chatWidth': 0.4}, 6),
+    ('sideways without the video', phoneLandscape, {'showVideo': false}, 16),
+  ]) {
+    testWidgets('$where, $across emotes fit side by side', (tester) async {
+      await withChat(
+        tester,
+        size: size,
+        settings: settings,
+        answers: (app) => answerEmotes(app, {
+          '7TV channel': [for (var i = 10; i < 30; i++) 'emote$i'],
+        }),
+        (screen) async {
+          await _toggle(screen);
+          await _openTab(screen, '7TV');
+          final heights = [
+            for (final name in _emotes())
+              tester.getCenter(findPicture(name)).dy,
+          ];
+          expect(
+            heights.where((height) => height == heights.first).length,
+            across,
+          );
+        },
+      );
+    });
+  }
 
   group('in the text field', () {
     testWidgets('a whole emote name is drawn as its picture', (tester) async {

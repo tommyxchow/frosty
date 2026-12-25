@@ -200,14 +200,16 @@ void main() {
     });
   });
 
-  // Bug: the name runs off the screen and pushes the title out. It should be
-  // cut off with dots, as on a small card.
-  testWidgets('a large card does not fit a long name', (tester) async {
-    await withApp(tester, settings: {'largeStreamCard': true}, (app) async {
-      await _showStream(tester, app, {'name': _longName});
-      expect('${tester.takeException()}', contains('overflowed'));
-    });
-  });
+  runWidgetCase(
+    'home/known-bugs',
+    'a large card with a long name runs off the screen',
+    (tester, c) async {
+      await withApp(tester, settings: {'largeStreamCard': true}, (app) async {
+        await _showStream(tester, app, {'name': _longName});
+        expect('${tester.takeException()}', contains('overflowed'));
+      });
+    },
+  );
 
   group("a card's category", () {
     void answerCategory(TestApp app) => app.twitchAnswers([

@@ -167,9 +167,6 @@ void main() {
       await screen.receive([userState(), chatLine('How are you?')]);
       await screen.longPress(screen.message('How are you?'));
       await screen.tap(find.text('Reply to message'));
-      // Known bug, pinned as is: closing the menu takes the focus back from the
-      // text field, so the keyboard stays away. It should open.
-      expect(screen.isTyping, isFalse);
       expect(find.byTooltip('Cancel reply'), findsOneWidget);
       expect(find.byTooltip('How are you?'), findsOneWidget);
 
@@ -191,20 +188,35 @@ void main() {
     });
   });
 
-  testWidgets('a /me reply is shown without its first word', (tester) async {
-    await withChat(tester, (screen) async {
-      await screen.receive([userState(), chatLine('How are you?')]);
-      await screen.longPress(screen.message('How are you?'));
-      await screen.tap(find.text('Reply to message'));
-      await screen.type('/me waves back');
-      await screen.tap(find.byTooltip('Send'));
-      await screen.receive([userState(id: 'message-9')]);
-      // Known bug, pinned as is: a reply starts with the name it answers, and
-      // that word is always hidden, but a /me reply is kept without the name.
-      // It should read "Willow waves back".
-      expect(screen.messages.last, ['Rowan: How are you?', 'Willow back']);
-    });
-  });
+  runWidgetCase(
+    'chat-screen/known-bugs',
+    'the keyboard stays away when replying to a message',
+    (tester, c) async {
+      await withChat(tester, (screen) async {
+        await screen.receive([chatLine('How are you?')]);
+        await screen.longPress(screen.message('How are you?'));
+        await screen.tap(find.text('Reply to message'));
+        expect(find.byTooltip('Cancel reply'), findsOneWidget);
+        expect(screen.isTyping, isFalse);
+      });
+    },
+  );
+
+  runWidgetCase(
+    'chat-screen/known-bugs',
+    'a /me reply is shown without its first word',
+    (tester, c) async {
+      await withChat(tester, (screen) async {
+        await screen.receive([userState(), chatLine('How are you?')]);
+        await screen.longPress(screen.message('How are you?'));
+        await screen.tap(find.text('Reply to message'));
+        await screen.type('/me waves back');
+        await screen.tap(find.byTooltip('Send'));
+        await screen.receive([userState(id: 'message-9')]);
+        expect(screen.messages.last, ['Rowan: How are you?', 'Willow back']);
+      });
+    },
+  );
 
   testWidgets('a reply can be called off without losing the text', (
     tester,
@@ -335,11 +347,9 @@ void main() {
       });
     });
 
-    // Known bug, pinned as is: without the video there is no button to send,
-    // only the one on the keyboard.
-    for (final (why, settings, canSend) in [
-      ('in a wider chat', {'chatWidth': 0.3}, true),
-      ('without the video', {'showVideo': false}, false),
+    for (final (why, settings) in [
+      ('in a wider chat', {'chatWidth': 0.3}),
+      ('without the video', {'showVideo': false}),
     ]) {
       testWidgets('$why the text field is there at once', (tester) async {
         await withChat(tester, settings: settings, size: phoneLandscape, (
@@ -347,13 +357,36 @@ void main() {
         ) async {
           expect(find.byType(ChatTextField), findsOneWidget);
           expect(find.byTooltip('Enter a message'), findsNothing);
-          await screen.type('hello');
-          expect(
-            find.byTooltip('Send'),
-            canSend ? findsOneWidget : findsNothing,
-          );
         });
       });
     }
+
+    testWidgets('a wider chat has a button to send', (tester) async {
+      await withChat(
+        tester,
+        settings: {'chatWidth': 0.3},
+        size: phoneLandscape,
+        (screen) async {
+          await screen.type('hello');
+          expect(find.byTooltip('Send'), findsOneWidget);
+        },
+      );
+    });
+
+    runWidgetCase(
+      'chat-screen/known-bugs',
+      'sideways without the video there is no button to send',
+      (tester, c) async {
+        await withChat(
+          tester,
+          settings: {'showVideo': false},
+          size: phoneLandscape,
+          (screen) async {
+            await screen.type('hello');
+            expect(find.byTooltip('Send'), findsNothing);
+          },
+        );
+      },
+    );
   });
 }

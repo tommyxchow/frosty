@@ -160,23 +160,42 @@ void main() {
     });
   });
 
-  testWidgets('a slow answer to an older search takes over', (tester) async {
+  testWidgets('leaving before the search starts means no search', (
+    tester,
+  ) async {
     await withChat(tester, (screen) async {
-      _answer(screen, 'fer', [
-        _found('1004', 'Ferret'),
-      ], delay: const Duration(seconds: 5));
-      _answer(screen, 'fern', [_found('1002', 'Fern')]);
       await _openSearch(screen);
-      await _search(tester, 'fer');
-      await _search(tester, 'fern');
-      expect(find.widgetWithText(ListTile, 'Fern'), findsOneWidget);
-
-      await tester.pump(const Duration(seconds: 5));
-      await screen.settle();
-      // Known bug, pinned as is: the text says "fern", so the late answer
-      // should be left out.
-      expect(find.widgetWithText(ListTile, 'Ferret'), findsOneWidget);
-      expect(find.widgetWithText(ListTile, 'Fern'), findsNothing);
+      await _search(tester, 'fern', wait: Duration.zero);
+      // The sheet is gone before the 300 milliseconds without typing are over.
+      Navigator.of(tester.element(_field)).pop();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 250));
+      await tester.pump();
+      expect(find.byType(AddChatSheet), findsNothing);
+      await tester.pump(const Duration(seconds: 1));
+      expect(_searched(screen), isEmpty);
     });
   });
+
+  runWidgetCase(
+    'chat-screen/known-bugs',
+    'a slow answer to an older search takes over',
+    (tester, c) async {
+      await withChat(tester, (screen) async {
+        _answer(screen, 'fer', [
+          _found('1004', 'Ferret'),
+        ], delay: const Duration(seconds: 5));
+        _answer(screen, 'fern', [_found('1002', 'Fern')]);
+        await _openSearch(screen);
+        await _search(tester, 'fer');
+        await _search(tester, 'fern');
+        expect(find.widgetWithText(ListTile, 'Fern'), findsOneWidget);
+
+        await tester.pump(const Duration(seconds: 5));
+        await screen.settle();
+        expect(find.widgetWithText(ListTile, 'Ferret'), findsOneWidget);
+        expect(find.widgetWithText(ListTile, 'Fern'), findsNothing);
+      });
+    },
+  );
 }

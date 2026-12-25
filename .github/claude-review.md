@@ -4,9 +4,11 @@ Edit this file to change the reviews. Everything here goes into Claude's prompt 
 
 ## What to report
 
-Report what will go wrong for someone using, building, or releasing the app: a crash, wrong behavior, lost data, a leak, a security hole, stutter in a busy chat, or a break of a rule in AGENTS.md.
+Report what will go wrong for someone using, building, or releasing the app: a crash, wrong behavior, lost data, a leak, a security hole, stutter in a busy chat, or a break of a rule in AGENTS.md or the `docs/` file it names for that code.
 
 First follow the code until you can say what the person did and what they saw. Open the callers and the code the change replaces, since the cause is often outside the diff. If it depends on something you couldn't check, leave it out, and search for every other place before you write "only" or "never".
+
+In a workflow that holds a secret or a signing key, also look for a pull request's code running in the same job, a cache that other jobs can write to, more permissions than the job needs, and the secret ending up in a log, a cache, or an upload.
 
 Give at most seven problems, worst first. The same mistake in several places is one problem. No problems is a normal result.
 
@@ -20,7 +22,7 @@ Each one is at one of two levels, which the summary lists apart:
 - Style, naming, refactoring, missing tests, and advice to double check something.
 - What CI already catches: analyzer warnings, failing tests, and stale `.g.dart` files.
 - A bug that was there before and that this change doesn't make worse.
-- The Gotchas in AGENTS.md, which are deliberate. A change that undoes one is a problem.
+- The Gotchas in AGENTS.md, `docs/channel.md`, and `docs/native-and-packages.md`, which are deliberate. A change that undoes one is a problem.
 
 ## What has broken here before
 
@@ -32,7 +34,7 @@ Each of these has shipped as a bug more than once. Check the ones the change tou
 - **Chat delay.** Anything shown from chat waits as long as the video does. What the user sends doesn't.
 - **Data from Twitch, 7TV, BTTV, and FFZ.** Fields go missing, arrive empty, or change shape, and one bad message or emote must not drop the rest. Twitch lists stop at 100 until the next page is asked for.
 - **Fast chat.** Work repeated for every message, lists with no limit, effects drawn on every row, and rows that move under a finger.
-- **Sign-in.** It runs in a web view that Twitch changes, and a slow or failed request afterwards must not block it.
+- **Sign-in.** It runs in a web view that Twitch changes, and a slow or failed request afterwards must not block it. When a step fails halfway through signing in, switching account, or signing out, the old account's name, id, or token must not be left mixed with the new one. Being offline must not sign anyone out.
 - **One platform only.** An Android or iOS call that runs on the other, or on a version without it.
 - **Landscape, the notch, and the keyboard.** They cover the send button or the last messages.
 - **Settings.** A new one that the reset misses, or a change that does nothing until the channel is reopened.
