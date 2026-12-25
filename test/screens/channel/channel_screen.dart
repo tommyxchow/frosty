@@ -150,10 +150,13 @@ class SystemCalls {
 
 /// A person on the channel screen.
 class ChannelScreen {
-  ChannelScreen(this.tester, this.app);
+  ChannelScreen(this.tester, this.app, {this.phone});
 
   final WidgetTester tester;
   final TestApp app;
+
+  /// `ios` or `android`, or null when it makes no difference.
+  final String? phone;
   late final system = SystemCalls();
 
   /// Opens [name]'s channel from a home screen, the way a tap on a stream does.
@@ -189,6 +192,7 @@ class ChannelScreen {
               userId: id,
               userName: name,
               userLogin: login ?? name.toLowerCase(),
+              operatingSystem: phone,
             ),
           ),
         )

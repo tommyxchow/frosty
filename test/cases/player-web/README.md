@@ -16,7 +16,7 @@ Each case starts with a person on the channel of `mapletree`, and `then` holds o
 
 - `so far`: `the channel is opening` means no page yet, and `the page has loaded` means no frame yet. In both, `then` counts everything since the channel opened. Without it the video plays, and `then` counts only what the case caused.
 - `settings`: saved settings. The rest have their defaults.
-- `phone`: `iPhone` or `Android`, where it matters. `shrinks by itself` is false on an Android older than 12.
+- `phone`: `iPhone` or `Android`, where it matters. `shrinks by itself` is false on an Android older than 12, and `has picture-in-picture` on one older than 8.
 - `twitch`: `live`, `offline` or `unreachable`.
 - `last quality`: what the person picked before, by channel.
 - `page`: what is on the page, in the `page-` files. `twitch_page.mjs` lists what it can be.

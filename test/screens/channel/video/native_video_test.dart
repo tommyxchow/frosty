@@ -1,5 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:frosty/screens/channel/video/native_video.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../support/records.dart';
@@ -12,16 +13,22 @@ void main() {
   testWidgets('a live channel plays, with nothing over the picture', (
     tester,
   ) async {
-    // The app's own controls would lie over it.
-    await withApp(tester, settings: {'showOverlay': false}, (app) async {
+    // Black that hides whatever the player shows before the first picture.
+    final cover = find.descendant(
+      of: find.byType(NativeVideo),
+      matching: find.byWidgetPredicate(
+        (widget) => widget is ColoredBox && widget.child is SizedBox,
+      ),
+    );
+    await withApp(tester, (app) async {
       final screen = ChannelScreen(tester, app);
       answerChannelInfo(app, stream: streamJson());
       await screen.open();
       expect(screen.video, findsOneWidget);
-      expect(screen.video.hitTestable(), findsNothing);
+      expect(cover, findsOneWidget);
 
       await screen.play();
-      expect(screen.video.hitTestable(), findsOneWidget);
+      expect(cover, findsNothing);
       expect(app.phone.player.playing, contains('/channel/hls/rowan.m3u8'));
       expect(find.byIcon(Icons.tv_off_rounded), findsNothing);
       expect(find.byIcon(Icons.error_outline_rounded), findsNothing);

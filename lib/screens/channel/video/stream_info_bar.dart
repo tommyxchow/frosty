@@ -25,7 +25,10 @@ class StreamInfoBar extends StatelessWidget {
   final bool isInSharedChatMode;
   final bool isOffline;
   final bool showTextShadows;
+
+  /// The name and login the channel was opened with, for until Twitch answers.
   final String? displayName;
+  final String? userLogin;
 
   const StreamInfoBar({
     super.key,
@@ -44,8 +47,8 @@ class StreamInfoBar extends StatelessWidget {
     this.isOffline = false,
     this.showTextShadows = true,
     this.displayName,
+    this.userLogin,
   });
-
 
   TextStyle _getBaseTextStyle(
     BuildContext context,
@@ -78,17 +81,20 @@ class StreamInfoBar extends StatelessWidget {
     final streamTitle = isOffline
         ? (offlineChannelInfo?.title.trim() ?? '')
         : (streamInfo?.title.trim() ?? '');
-    final streamerName = isOffline
-        ? getReadableName(
-            offlineChannelInfo?.broadcasterName.isNotEmpty == true
-                ? offlineChannelInfo?.broadcasterName ?? ''
-                : displayName ?? '',
-            offlineChannelInfo?.broadcasterLogin ?? '',
-          )
-        : getReadableName(
-            streamInfo?.userName ?? '',
-            streamInfo?.userLogin ?? '',
-          );
+    final isKnown = streamInfo != null || offlineChannelInfo != null;
+    final knownLogin = isOffline
+        ? offlineChannelInfo?.broadcasterLogin
+        : streamInfo?.userLogin;
+    final knownName = isOffline
+        ? offlineChannelInfo?.broadcasterName
+        : streamInfo?.userName;
+    final login = knownLogin?.isNotEmpty == true
+        ? knownLogin!
+        : userLogin ?? '';
+    final streamerName = getReadableName(
+      knownName?.isNotEmpty == true ? knownName! : displayName ?? '',
+      login,
+    );
     final secondLineSize = isCompact ? 13.0 : 14.0;
 
     return Padding(
@@ -110,14 +116,7 @@ class StreamInfoBar extends StatelessWidget {
               padding: isInSharedChatMode
                   ? const EdgeInsets.all(1.5)
                   : EdgeInsets.zero,
-              child: ProfilePicture(
-                userLogin: isOffline
-                    ? (offlineChannelInfo?.broadcasterLogin.isNotEmpty == true
-                          ? offlineChannelInfo?.broadcasterLogin ?? ''
-                          : displayName ?? '')
-                    : (streamInfo?.userLogin ?? ''),
-                radius: 16,
-              ),
+              child: ProfilePicture(userLogin: login, radius: 16),
             ),
           ),
           Expanded(
@@ -126,44 +125,55 @@ class StreamInfoBar extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 // Top row: Streamer name + stream title
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.baseline,
-                  textBaseline: TextBaseline.alphabetic,
-                  spacing: 4,
-                  children: [
-                    Tooltip(
-                      message: streamerName,
-                      triggerMode: tooltipTriggerMode,
-                      child: Text(
-                        streamerName,
-                        style: _getBaseTextStyle(context, 14, FontWeight.w600),
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                    if (streamTitle.isNotEmpty) ...[
-                      Flexible(
-                        child: Tooltip(
-                          message: streamTitle,
-                          triggerMode: tooltipTriggerMode,
+                LayoutBuilder(
+                  builder: (context, space) => Row(
+                    crossAxisAlignment: CrossAxisAlignment.baseline,
+                    textBaseline: TextBaseline.alphabetic,
+                    spacing: 4,
+                    children: [
+                      Tooltip(
+                        message: streamerName,
+                        triggerMode: tooltipTriggerMode,
+                        child: ConstrainedBox(
+                          constraints: BoxConstraints(
+                            maxWidth: space.maxWidth - 4,
+                          ),
                           child: Text(
-                            streamTitle,
-                            style: _getSecondaryTextStyle(context, 14),
-                            overflow: TextOverflow.ellipsis,
+                            streamerName,
+                            style: _getBaseTextStyle(
+                              context,
+                              14,
+                              FontWeight.w600,
+                            ),
                             maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                           ),
                         ),
                       ),
+                      if (streamTitle.isNotEmpty) ...[
+                        Flexible(
+                          child: Tooltip(
+                            message: streamTitle,
+                            triggerMode: tooltipTriggerMode,
+                            child: Text(
+                              streamTitle,
+                              style: _getSecondaryTextStyle(context, 14),
+                              overflow: TextOverflow.ellipsis,
+                              maxLines: 1,
+                            ),
+                          ),
+                        ),
+                      ],
                     ],
-                  ],
+                  ),
                 ),
                 // Bottom row: Live indicator, uptime, viewer count, game name or Offline text
-                if (isOffline ||
-                    (!isOffline && showUptime) ||
-                    (!isOffline && showViewerCount) ||
-                    (showCategory &&
-                        (isOffline
-                            ? (offlineChannelInfo?.gameName.isNotEmpty ?? false)
-                            : (streamInfo?.gameName.isNotEmpty ?? false)))) ...[
+                if (isKnown &&
+                    (isOffline ||
+                        showUptime ||
+                        showViewerCount ||
+                        (showCategory &&
+                            (streamInfo?.gameName.isNotEmpty ?? false)))) ...[
                   Row(
                     children: [
                       if (isOffline && showOfflineIndicator) ...[
@@ -202,7 +212,9 @@ class StreamInfoBar extends StatelessWidget {
                                         Navigator.push(
                                           context,
                                           MaterialPageRoute(
-                                            settings: const RouteSettings(name: CategoryStreams.routeName),
+                                            settings: const RouteSettings(
+                                              name: CategoryStreams.routeName,
+                                            ),
                                             builder: (context) =>
                                                 CategoryStreams(
                                                   categoryId:
@@ -294,7 +306,9 @@ class StreamInfoBar extends StatelessWidget {
                                       onDoubleTap: () => Navigator.push(
                                         context,
                                         MaterialPageRoute(
-                                          settings: const RouteSettings(name: CategoryStreams.routeName),
+                                          settings: const RouteSettings(
+                                            name: CategoryStreams.routeName,
+                                          ),
                                           builder: (context) => CategoryStreams(
                                             categoryId:
                                                 streamInfo?.gameId ?? '',

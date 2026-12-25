@@ -28,6 +28,7 @@ class VideoTimingConstants {
   /// A "play" event arriving within this window after a previous one is
   /// treated as a failed-recovery bounce rather than a fresh successful start.
   static const shortPlayWindow = Duration(seconds: 10);
+
   /// Number of short-play bounces required before surfacing a tailored error.
   static const int shortPlayLoopThreshold = 3;
 
@@ -52,6 +53,11 @@ class VideoTimingConstants {
   /// Helix transiently drops live streams from results; a single failed
   /// check isn't enough to tear down healthy playback.
   static const offlineConfirmationDelay = Duration(seconds: 2);
+
+  /// How long Twitch may go on calling a channel live after its stream ran
+  /// out. During it the app tries for a restarted stream without a word when
+  /// there is none.
+  static const endedStreamGrace = Duration(minutes: 5);
 
   // Overlay
   static const overlayAutoHide = Duration(seconds: 5);

@@ -25,9 +25,8 @@
     "then": { "shown": "0:01:30" }
   },
   {
-    "name": "a phone whose clock is behind shows a time below zero",
+    "name": "a phone whose clock is behind shows zero",
     "given": { "started": "2026-01-01T12:00:05Z", "now": "2026-01-01T12:00:00Z" },
-    "then": { "shown": "-0:00:05" },
-    "bug": "It should show 0:00:00. A phone's clock is often a few seconds off, so this shows on a stream that just went live."
+    "then": { "shown": "0:00:00" }
   }
 ]

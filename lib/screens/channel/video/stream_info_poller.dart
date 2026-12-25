@@ -36,6 +36,10 @@ class StreamInfoPoller {
 
   DateTime? _lastUpdate;
   Future<StreamInfoResult>? _inFlight;
+  var _stopped = false;
+
+  /// The viewer left. A check that is waiting to ask again no longer does.
+  void stop() => _stopped = true;
 
   /// Fetches the latest stream info, returning `null` if the call was
   /// debounced (caller should skip updating state). Concurrent calls await
@@ -75,10 +79,12 @@ class StreamInfoPoller {
         await Future<void>.delayed(
           VideoTimingConstants.offlineConfirmationDelay,
         );
+        if (_stopped) return const StreamInfoResult();
         final info = await twitchApi.getStream(userLogin: userLogin);
         return StreamInfoResult(stream: info);
       } catch (_) {
         try {
+          if (_stopped) return const StreamInfoResult();
           final channel = await twitchApi.getChannel(userId: userId);
           return StreamInfoResult(offlineChannel: channel);
         } catch (_) {

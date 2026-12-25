@@ -171,14 +171,5 @@
     ],
     "then": "Twitch is asked for the pinned channels twice, once by the list that is gone.",
     "bug": "A closed list keeps listening for good. Only the one on the screen should ask."
-  },
-  {
-    "name": "a large card with a long name runs off the screen",
-    "given": "Large cards, and a streamer whose name is as long and wide as a name on Twitch gets.",
-    "when": [
-      "The card shows."
-    ],
-    "then": "The name runs off the side of the screen and pushes the title out.",
-    "bug": "It should be cut off with dots, as on a small card."
   }
 ]

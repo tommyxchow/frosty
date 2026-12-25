@@ -168,12 +168,9 @@
     }
   },
   {
-    "name": "with no connection at all, nothing is tried until Twitch answers again",
+    "name": "with no connection the viewer is told so, and the stream loads once Twitch answers",
     "given": { "channel": "unreachable", "permission": "refused" },
-    "when": [
-      { "at": 20, "channel": "live" },
-      { "at": 20, "permission": "granted" }
-    ],
+    "when": [{ "at": 20, "channel": "live" }, { "at": 20, "permission": "granted" }],
     "then": {
       "asks": [
         { "at": 0, "ask": "permission", "as": "guest" },
@@ -181,11 +178,41 @@
         { "at": 30, "ask": "load" }
       ],
       "shows": [
-        { "at": 2, "loading": false, "offline": false, "player": false, "error": null },
-        { "at": 30, "loading": true, "player": true }
+        { "at": 1.9, "loading": true },
+        {
+          "at": 2,
+          "loading": false,
+          "offline": false,
+          "error": "Can't reach Twitch. Check your connection.",
+          "controls": true
+        },
+        { "at": 30, "loading": true, "player": true, "error": null }
       ]
-    },
-    "bug": "Without a connection the viewer sees the same picture as for an offline channel. It should say that it can't connect."
+    }
+  },
+  {
+    "name": "losing the connection while a refused stream is tried again says so too",
+    "given": { "permission": "refused" },
+    "when": [
+      { "at": 1, "channel": "unreachable" },
+      { "at": 33, "channel": "live" },
+      { "at": 33, "permission": "granted" }
+    ],
+    "then": {
+      "asks": [
+        { "at": 0, "ask": "permission", "as": "guest" },
+        { "at": 3, "ask": "permission", "as": "guest" },
+        { "at": 8, "ask": "permission", "as": "guest" },
+        { "at": 13, "ask": "permission", "as": "guest" },
+        { "at": 60, "ask": "permission", "as": "guest" },
+        { "at": 60, "ask": "load" }
+      ],
+      "shows": [
+        { "at": 14.9, "error": null, "loading": true },
+        { "at": 15, "error": "Can't reach Twitch. Check your connection.", "loading": false },
+        { "at": 60, "error": null, "loading": true }
+      ]
+    }
   },
   {
     "name": "refreshing while Twitch is slow uses only the newest answer",

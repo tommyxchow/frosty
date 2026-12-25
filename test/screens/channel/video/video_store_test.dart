@@ -25,6 +25,7 @@ Future<void> runPlayerCase(WidgetTester tester, Case c) async {
         app,
         phone: given['phone'] as String?,
         twitch: given['twitch'] as String? ?? 'live',
+        hasPip: given['has picture-in-picture'] as bool? ?? true,
         autoPip: given['shrinks by itself'] as bool? ?? true,
       );
       switch (given['so far']) {

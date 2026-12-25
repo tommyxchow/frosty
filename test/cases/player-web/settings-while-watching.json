@@ -91,18 +91,10 @@
     }
   },
   {
-    "name": "switching to Frosty's controls in chat only starts measuring a video nobody sees",
+    "name": "switching to Frosty's controls in chat only asks nothing of the page that isn't there",
     "given": { "settings": { "showVideo": false, "showOverlay": false, "showLatency": true } },
     "when": [{ "settings": { "showOverlay": true } }],
-    "then": {
-      "asked of the page": [
-        "hide the Twitch controls",
-        "measure latency",
-        "keep measuring latency",
-        "list the qualities"
-      ]
-    },
-    "bug": "Nothing should be measured until the video is back. The page is blank by then: most of these scripts fail on it, and the latency one keeps trying."
+    "then": { "asked of the page": [] }
   },
   {
     "name": "switching to chat only stops measuring latency",
@@ -123,11 +115,10 @@
     "then": { "controls shown": false }
   },
   {
-    "name": "bringing the video back from chat only still shows the quality of the old page",
-    "given": {},
+    "name": "bringing the video back from chat only chooses the last quality again",
+    "given": { "last quality": { "mapletree": "720p60" } },
     "when": [
       { "page says": { "qualities": ["Auto", "1080p60 (Source)", "720p60"] } },
-      { "person picks quality": "720p60" },
       { "settings": { "showVideo": false } },
       { "settings": { "showVideo": true } },
       { "app loads": "the player" },
@@ -143,13 +134,13 @@
         "get ready and play",
         "hide the Twitch controls",
         "list the qualities",
-        "accept the content warning"
+        "accept the content warning",
+        "choose quality number 2"
       ]
-    },
-    "bug": "A new page plays on auto, so 720p60 should be chosen on it again, as after a refresh."
+    }
   },
   {
-    "name": "bringing the video back from chat only does not show it as loading",
+    "name": "bringing the video back from chat only shows it as loading",
     "given": {},
     "when": [
       { "settings": { "showVideo": false } },
@@ -158,11 +149,10 @@
       { "page starts loading": null },
       { "page finishes loading": null }
     ],
-    "then": { "loading": false, "paused": false },
-    "bug": "It is a new page, so it should show as loading until the first frame, as after a refresh."
+    "then": { "loading": true, "paused": true }
   },
   {
-    "name": "bringing the video back from chat only remembers a pause from before",
+    "name": "bringing the video back from chat only forgets a pause from before",
     "given": {},
     "when": [
       { "person": "presses play or pause" },
@@ -183,9 +173,9 @@
         "get ready and play",
         "hide the Twitch controls",
         "list the qualities",
-        "accept the content warning"
+        "accept the content warning",
+        "play"
       ]
-    },
-    "bug": "The new page plays by itself, so the phone's pause should be undone with a play, as after a refresh."
+    }
   }
 ]
