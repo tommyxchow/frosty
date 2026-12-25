@@ -2,6 +2,9 @@
 # channels. Every walk starts here.
 appId: com.tommychow.frosty
 ---
+# Android cleans up a second after an open app is wiped, and would then close the
+# one that was just started. So the app is closed first.
+- stopApp
 - runScript:
     file: tell.js
     env:
