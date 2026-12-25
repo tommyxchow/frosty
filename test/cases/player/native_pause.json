@@ -170,7 +170,7 @@
     "then": { "asks": [], "checks": [], "until": 20 }
   },
   {
-    "name": "after pausing in the app and playing from the lock screen, stalls are never dealt with",
+    "name": "after pausing in the app and playing from the lock screen, stalls are dealt with",
     "given": { "playing": true },
     "when": [
       { "at": 5, "tap": "play or pause" },
@@ -179,9 +179,35 @@
       { "at": 12, "player": "buffering" }
     ],
     "then": {
-      "asks": [{ "at": 5, "ask": "pause" }],
-      "shows": [{ "at": 60, "paused": false, "error": null }]
-    },
-    "bug": "The stream is playing again, so a stall should be dealt with as usual. The app still thinks the viewer wants it paused, which also stops catching up to live, chat sync and loading a channel that comes back."
+      "asks": [
+        { "at": 5, "ask": "pause" },
+        { "at": 20, "ask": "jump to live" },
+        { "at": 20, "ask": "play" }
+      ],
+      "shows": [{ "at": 10, "paused": false }]
+    }
+  },
+  {
+    "name": "the player saying once more that it plays right after a tap on pause doesn't undo the pause",
+    "given": { "playing": true },
+    "when": [
+      { "at": 5, "tap": "play or pause" },
+      { "at": 5.1, "player": "play" },
+      { "at": 5.2, "player": "pause" },
+      { "at": 10, "app": "comes back" }
+    ],
+    "then": { "asks": [{ "at": 5, "ask": "pause" }], "until": 25 }
+  },
+  {
+    "name": "a stream turned away while paused that then plays from the lock screen can be paused",
+    "given": { "playing": true },
+    "when": [
+      { "at": 5, "tap": "play or pause" },
+      { "at": 5.1, "player": "pause" },
+      { "at": 8, "player": "error", "statusCode": 403 },
+      { "at": 10, "lockScreen": "play" },
+      { "at": 12, "tap": "play or pause" }
+    ],
+    "then": { "asks": [{ "at": 5, "ask": "pause" }, { "at": 12, "ask": "pause" }], "until": 25 }
   }
 ]

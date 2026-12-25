@@ -538,6 +538,13 @@ abstract class NativeVideoStoreBase
   }
 
   void _onPlaying() {
+    // It had stopped and plays again, so it was started from somewhere else,
+    // like the lock screen. A player that hadn't stopped yet only says once
+    // more that it plays, and is about to do as the viewer asked.
+    if (_paused) {
+      _userPaused = false;
+      _pendingRefreshOnResume = false;
+    }
     _loading = false;
     _paused = false;
     _syncPipPlaybackState(isPlaying: true);
@@ -1029,7 +1036,9 @@ abstract class NativeVideoStoreBase
       return;
     }
     if (_controller == null) return;
-    if (_paused) {
+    // An iPhone's player doesn't say that it paused while in picture in
+    // picture, so _paused alone would ask for a second pause.
+    if (_paused || _userPaused) {
       _userPaused = false;
       _controller!.play();
     } else {

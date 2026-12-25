@@ -51,6 +51,17 @@
     "then": { "asks": [{ "at": 6, "ask": "start picture in picture" }] }
   },
   {
+    "name": "on an iPhone, the button pauses during picture in picture and plays again",
+    "given": { "playing": true, "phone": "ios" },
+    "when": [
+      { "at": 2, "player": "picture in picture starts" },
+      { "at": 5, "tap": "play or pause" },
+      { "at": 10, "tap": "play or pause" }
+    ],
+    "then": { "asks": [{ "at": 5, "ask": "pause" }, { "at": 10, "ask": "play" }] },
+    "note": "An iPhone's player doesn't say that it paused while in picture in picture."
+  },
+  {
     "name": "the controls stay up during picture in picture and hide 5 seconds after it",
     "given": { "playing": true },
     "when": [
