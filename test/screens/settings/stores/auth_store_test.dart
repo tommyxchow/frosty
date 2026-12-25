@@ -84,6 +84,7 @@ Future<void> _playCase(WidgetTester tester, Case c) async {
       expect(then.keys, everyElement(isIn(now.keys)));
       expect({for (final key in then.keys) key: now[key]}, then);
       // Someone offline is tried again until Twitch answers.
+      twitch.slow.clear();
       await tester.pumpThrough(auth.logout());
     },
   );
@@ -117,10 +118,26 @@ Future<void> _play(
       await tester.pump(Duration(milliseconds: (seconds * 1000).round()));
     case {'person': 'signs in'}:
       await run(() => app.auth.login(token: token!));
+    case {'person': 'pastes a token'}:
+      await run(() => app.auth.login(token: token!, isPasted: true));
+    case {'person': 'allows moderator tools', 'after': final num seconds}:
+      app.auth.completeModeratorUpgrade(token: token!).ignore();
+      await tester.pump(Duration(milliseconds: (seconds * 1000).round()));
     case {'person': 'allows moderator tools'}:
       await run(() => app.auth.completeModeratorUpgrade(token: token!));
+    case {'person': 'signs out', 'after': final num seconds}:
+      app.auth.logout().ignore();
+      await tester.pump(Duration(milliseconds: (seconds * 1000).round()));
     case {'person': 'signs out'}:
       await run(() => app.auth.logout());
+    case {'person': 'blocks', 'after': final num seconds}:
+      app.auth.user
+          .block(
+            targetId: step['id'] as String,
+            displayName: step['name'] as String,
+          )
+          .ignore();
+      await tester.pump(Duration(milliseconds: (seconds * 1000).round()));
     case {'person': 'blocks'}:
       await run(
         () => app.auth.user.block(
@@ -130,6 +147,9 @@ Future<void> _play(
       );
     case {'person': 'unblocks'}:
       await run(() => app.auth.user.unblock(targetId: step['id'] as String));
+    case {'person': 'refreshes the block list', 'after': final num seconds}:
+      app.auth.user.refreshBlockedUsers().ignore();
+      await tester.pump(Duration(milliseconds: (seconds * 1000).round()));
     case {'person': 'refreshes the block list'}:
       await run(() => app.auth.user.refreshBlockedUsers());
     case {'phone': 'fails to read cookies'}:

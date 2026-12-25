@@ -85,6 +85,11 @@ Color adjustChatNameColor(
 }
 
 String getReadableName(String displayName, String username) {
+  // Twitch has no display name for someone who never set one
+  if (displayName.isEmpty) {
+    return username;
+  }
+
   // If display name equals username, don't add redundant parentheses
   if (displayName == username) {
     return displayName;

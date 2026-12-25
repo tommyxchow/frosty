@@ -21,6 +21,14 @@ class OtherSettings extends StatefulWidget {
 }
 
 class _OtherSettingsState extends State<OtherSettings> {
+  /// Tells Firebase what the sharing setting says now.
+  void _applySharing() {
+    final share = widget.settingsStore.shareCrashLogsAndAnalytics;
+    FirebaseCrashlytics.instance.setCrashlyticsCollectionEnabled(share);
+    FirebaseAnalytics.instance.setAnalyticsCollectionEnabled(share);
+    FirebasePerformance.instance.setPerformanceCollectionEnabled(share);
+  }
+
   Future<void> _showConfirmDialog(BuildContext context) {
     return showDialog(
       context: context,
@@ -37,6 +45,7 @@ class _OtherSettingsState extends State<OtherSettings> {
               HapticFeedback.heavyImpact();
 
               widget.settingsStore.resetAllSettings();
+              _applySharing();
 
               Navigator.pop(context);
 
@@ -105,16 +114,7 @@ class _OtherSettingsState extends State<OtherSettings> {
             value: widget.settingsStore.shareCrashLogsAndAnalytics,
             onChanged: (newValue) {
               widget.settingsStore.shareCrashLogsAndAnalytics = newValue;
-
-              FirebaseCrashlytics.instance.setCrashlyticsCollectionEnabled(
-                newValue,
-              );
-              FirebaseAnalytics.instance.setAnalyticsCollectionEnabled(
-                newValue,
-              );
-              FirebasePerformance.instance.setPerformanceCollectionEnabled(
-                newValue,
-              );
+              _applySharing();
             },
           ),
         ),

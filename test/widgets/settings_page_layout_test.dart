@@ -99,9 +99,7 @@ void main() {
     },
   );
 
-  // Bug: a short page should refresh too. Someone with two blocked users can't
-  // pull that list to update it.
-  testWidgets('a page whose rows all fit cannot be pulled to refresh', (
+  testWidgets('a page whose rows all fit can be pulled to refresh too', (
     tester,
   ) async {
     await withApp(tester, (app) async {
@@ -116,7 +114,7 @@ void main() {
       );
       await tester.fling(find.text('Rowan'), const Offset(0, 400), 1000);
       await tester.pumpAndSettle();
-      expect(refreshes, 0);
+      expect(refreshes, 1);
     });
   });
 }

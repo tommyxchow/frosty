@@ -9,7 +9,17 @@ class TwitchAuthInterceptor extends Interceptor {
   const TwitchAuthInterceptor(this._authStore);
 
   @override
-  void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
+  Future<void> onRequest(
+    RequestOptions options,
+    RequestInterceptorHandler handler,
+  ) async {
+    // Checking and getting a token happens at the other address, so that goes
+    // through. Almost always there is no check, and nothing to wait for.
+    while (_authStore.tokenCheck != null &&
+        options.uri.host == 'api.twitch.tv') {
+      await _authStore.tokenCheck;
+    }
+
     // Check if this is a Twitch API request that needs authentication
     if (_shouldAddTwitchHeaders(options.uri)) {
       // A request that brings its own token keeps it, like the check of a new

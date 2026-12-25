@@ -227,7 +227,10 @@ class ChatSettings extends StatelessWidget {
           if (!settingsStore.autoSyncChatDelay)
             SettingsListSlider(
               title: 'Chat delay',
-              trailing: '${settingsStore.chatDelay.toInt()} seconds',
+              trailing: switch (settingsStore.chatDelay.toInt()) {
+                1 => '1 second',
+                final seconds => '$seconds seconds',
+              },
               subtitle:
                   'Adds a delay before each message is rendered in chat. ${Platform.isIOS ? '15 seconds is recommended for iOS.' : ''}',
               value: settingsStore.chatDelay,

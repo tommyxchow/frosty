@@ -357,5 +357,94 @@
       "user": "9001",
       "webSession": "FAKE-WILLOW-WEB"
     }
+  },
+  {
+    "name": "someone else's pasted token doesn't get the web session a sign-in that ran out left behind",
+    "given": {
+      "saved": {
+        "user_token": "FAKE-WILLOW",
+        "default_token": "FAKE-GUEST",
+        "gql_token": "FAKE-WILLOW-WEB",
+        "last_user_id": "9001"
+      },
+      "tokens": {
+        "FAKE-HAZEL": {
+          "id": "9002",
+          "name": "Hazel",
+          "permissions": [
+            "chat:read"
+          ]
+        },
+        "FAKE-GUEST": {}
+      },
+      "webCookie": "FAKE-WILLOW-WEB"
+    },
+    "when": [
+      {
+        "app": "starts"
+      },
+      {
+        "person": "pastes a token",
+        "token": "FAKE-HAZEL"
+      },
+      {
+        "app": "starts"
+      }
+    ],
+    "then": {
+      "user": "9002",
+      "webSession": null
+    },
+    "note": "A pasted token never went through Twitch's login page, so whoever that page still knows is someone else."
+  },
+  {
+    "name": "someone who signs in after the phone couldn't read its storage doesn't get the last one's web session",
+    "given": {
+      "saved": {
+        "user_token": "FAKE-WILLOW",
+        "default_token": "FAKE-GUEST",
+        "gql_token": "FAKE-WILLOW-WEB",
+        "last_user_id": "9001"
+      },
+      "tokens": {
+        "FAKE-WILLOW": {
+          "id": "9001",
+          "name": "Willow",
+          "permissions": [
+            "chat:read"
+          ]
+        },
+        "FAKE-HAZEL": {
+          "id": "9002",
+          "name": "Hazel",
+          "permissions": [
+            "chat:read"
+          ]
+        },
+        "FAKE-GUEST": {}
+      }
+    },
+    "when": [
+      {
+        "phone": "locks its storage"
+      },
+      {
+        "app": "starts"
+      },
+      {
+        "phone": "unlocks its storage"
+      },
+      {
+        "person": "signs in",
+        "token": "FAKE-HAZEL"
+      },
+      {
+        "app": "starts"
+      }
+    ],
+    "then": {
+      "user": "9002",
+      "webSession": null
+    }
   }
 ]

@@ -1,9 +1,11 @@
 import 'dart:async';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_colorpicker/flutter_colorpicker.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frosty/screens/settings/settings.dart';
 import 'package:frosty/widgets/accent_color_picker_dialog.dart';
+import 'package:frosty/widgets/accent_color_setting.dart';
 import 'package:frosty/widgets/frosty_cached_network_image.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -236,10 +238,7 @@ void main() {
       });
     });
 
-    // Bug: a reset turns sharing back on, but nothing tells Firebase, so the
-    // switch says on while nothing is shared until the app is started again.
-    // It should do what a tap on the switch does, or leave this choice alone.
-    testWidgets('a reset turns the switch on without sharing anything', (
+    testWidgets('a reset turns the switch on and tells them too', (
       tester,
     ) async {
       await withApp(tester, (app) async {
@@ -253,13 +252,38 @@ void main() {
         final row = switchOf('Share crash logs and analytics');
         expect(tester.widget<Switch>(row).value, isTrue);
         expect(app.phone.firebase.collecting, {
-          'crashlytics': false,
-          'analytics': false,
-          'performance': false,
+          'crashlytics': true,
+          'analytics': true,
+          'performance': true,
         });
       });
     });
   });
+
+  // The iPhone only looks at how bright the page is, Android at the icons.
+  for (final page in ['Settings', 'General', 'Release notes']) {
+    testWidgets('the clock and battery stay readable on $page when the phone '
+        'turns dark', (tester) async {
+      await withApp(tester, (app) async {
+        await openPage(app, page);
+        for (final dark in [false, true]) {
+          tester.platformDispatcher.platformBrightnessTestValue = dark
+              ? Brightness.dark
+              : Brightness.light;
+          await tester.pumpAndSettle();
+          final style = SystemChrome.latestStyle!;
+          expect(
+            style.statusBarBrightness,
+            dark ? Brightness.dark : Brightness.light,
+          );
+          expect(
+            style.statusBarIconBrightness,
+            dark ? Brightness.light : Brightness.dark,
+          );
+        }
+      });
+    });
+  }
 
   runWidgetCases('settings/reset', (tester, c) async {
     final saved = Json.from(c.given['saved']);
@@ -401,19 +425,37 @@ void main() {
       });
     });
 
-    // Bug: Cancel closes the picker and keeps the new color. It should go back
-    // to the color from before.
-    testWidgets('Cancel keeps the new color', (tester) async {
+    testWidgets('Cancel goes back to the color from before', (tester) async {
       await withApp(tester, settings: {'accentColor': 0xff00aa55}, (app) async {
-        await openPicker(app);
+        // The whole app, because a new color rebuilds it, the picker included.
+        await app.showWholeApp();
+        final navigator = tester.state<NavigatorState>(find.byType(Navigator));
+        navigator
+            .push(
+              MaterialPageRoute<void>(
+                builder: (context) => Scaffold(
+                  body: AccentColorSetting(settingsStore: app.settings),
+                ),
+              ),
+            )
+            .ignore();
+        Future<void> wait() async {
+          for (var i = 0; i < 5; i++) {
+            await tester.pump(const Duration(milliseconds: 200));
+          }
+        }
+
+        await wait();
+        await tester.tap(find.byType(CircleAvatar));
+        await wait();
         await tester.tap(find.text('Random'));
-        final picked = app.settings.accentColor;
-        expect(picked, isNot(0xff00aa55));
+        await wait();
+        expect(app.settings.accentColor, isNot(0xff00aa55));
 
         await tester.tap(find.text('Cancel'));
-        await tester.pumpAndSettle();
+        await wait();
         expect(find.byType(AccentColorPickerDialog), findsNothing);
-        expect(app.settings.accentColor, picked);
+        expect(app.settings.accentColor, 0xff00aa55);
       });
     });
   });

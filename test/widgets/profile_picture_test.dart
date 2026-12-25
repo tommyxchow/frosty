@@ -79,7 +79,7 @@ void main() {
     });
   });
 
-  testWidgets('when the person changes, the old picture goes before the new '
+  testWidgets('when the person changes, there is no picture until the new '
       'person is found', (tester) async {
     await withImages(tester, (app, images) async {
       _hasUser(app, 'hazel');

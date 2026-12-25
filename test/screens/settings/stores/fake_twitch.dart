@@ -24,6 +24,7 @@ class FakeTwitch implements HttpClientAdapter {
     List<dynamic> moderates = const [],
     this.channels = const {},
     this.people = const {},
+    this.live = const [],
   }) : _next = http.dio.httpClientAdapter,
        moderates = [...moderates],
        _guestTokens = [...guestTokens],
@@ -52,6 +53,10 @@ class FakeTwitch implements HttpClientAdapter {
 
   /// The same people by id, like `{"3002": {"name": "コケ", "login": "moss"}}`.
   final Map<String, dynamic> people;
+
+  /// Names of the channels that are live. While this is empty, `http.mock`
+  /// answers for them.
+  final List<dynamic> live;
 
   /// While true nothing gets through, like in a tunnel.
   bool offline = false;
@@ -191,6 +196,12 @@ class FakeTwitch implements HttpClientAdapter {
               userJson(id: 'id-of-$login', name: name, login: login),
           ]),
         );
+      case 'GET /streams' when live.isNotEmpty:
+        if (account == null) return (401, _error(401));
+        return (
+          200,
+          reply([for (final name in live) streamJson(name: name as String)]),
+        );
       case 'GET /users/blocks':
         if (!isPerson) return (401, _error(401));
         final page = int.parse(uri.queryParameters['after'] ?? '0');
@@ -198,7 +209,8 @@ class FakeTwitch implements HttpClientAdapter {
         return (
           200,
           reply(
-            _blockedPages[page],
+            // As it is now, however long the answer takes.
+            [..._blockedPages[page]],
             cursor: page + 1 < _blockedPages.length ? '${page + 1}' : null,
           ),
         );

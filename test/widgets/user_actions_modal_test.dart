@@ -94,8 +94,9 @@ void main() {
       app.http.mock.onPut(_blocksUrl, (server) => server.reply(204, null));
       await _tap(tester, 'Block Rowan');
       await _tap(tester, 'Yes');
-      final request = app.http.requestsTo(_blocksUrl).last;
-      expect(request.method, 'PUT');
+      final request = app.http
+          .requestsTo(_blocksUrl)
+          .singleWhere((request) => request.method == 'PUT');
       expect(request.uri.queryParameters, {'target_user_id': '1001'});
       expect(app.auth.user.blockedUsers.single.userId, '1001');
       expect(find.text('Block Rowan'), findsNothing);
@@ -180,16 +181,13 @@ void main() {
       });
     });
 
-    testWidgets('someone blocked whose name has a capital is still seen', (
+    testWidgets('someone blocked whose name has a capital is not seen', (
       tester,
     ) async {
       await withChat(tester, (screen) async {
-        // Known bug, pinned as is: the app remembers the name as it is shown,
-        // and compares it with the login, which has no capitals. The message
-        // should be left out, as it is after the app starts again.
         expect(
           await writesAfterBlocking(screen, chatLine('Good morning')),
-          hasLength(1),
+          isEmpty,
         );
       });
     });

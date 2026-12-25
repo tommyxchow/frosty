@@ -32,6 +32,10 @@ abstract class UserStoreBase with Store {
   /// was asked for before the block doesn't.
   final _justBlocked = <UserBlockedTwitch>[];
 
+  /// Goes up with every unblock. A block list that was asked for before one
+  /// still has that person.
+  var _unblocks = 0;
+
   Timer? _blockedUsersRetry;
 
   UserStoreBase({required this.twitchApi, required this.hasModeratorScopes});
@@ -63,34 +67,44 @@ abstract class UserStoreBase with Store {
     final id = _details?.id;
     if (!await twitchApi.blockUser(userId: targetId)) return;
 
-    // Chat hides messages by login, and the name shown can be another one.
-    UserBlockedTwitch blocked;
-    var isLookedUp = true;
-    try {
-      final user = await twitchApi.getUser(id: targetId);
-      blocked = UserBlockedTwitch(user.id, user.login, user.displayName);
-    } on ApiException {
-      isLookedUp = false;
-      blocked = UserBlockedTwitch(
-        targetId,
-        displayName.toLowerCase(),
-        displayName,
-      );
-    }
     if (_details?.id != id) return;
 
-    _justBlocked.add(blocked);
-    _showBlockedUsers([
-      ..._blockedUsers.where((user) => user.userId != targetId),
-      blocked,
-    ]);
-    if (!isLookedUp) unawaited(_loadBlockedUsers());
+    void show(UserBlockedTwitch blocked) {
+      _justBlocked
+        ..removeWhere((user) => user.userId == targetId)
+        ..add(blocked);
+      _showBlockedUsers([
+        ..._blockedUsers.where((user) => user.userId != targetId),
+        blocked,
+      ]);
+    }
+
+    show(UserBlockedTwitch(targetId, displayName.toLowerCase(), displayName));
+
+    // Chat hides messages by login, and the name shown can be another one.
+    UserTwitch? user;
+    try {
+      user = await twitchApi.getUser(id: targetId);
+    } on ApiException catch (e) {
+      debugPrint('Failed to look up who was blocked: $e');
+    }
+    // Nothing to correct after signing out, unblocking them again, or loading
+    // the list from Twitch.
+    if (_details?.id != id) return;
+    if (!_justBlocked.any((user) => user.userId == targetId)) return;
+
+    if (user?.id == targetId) {
+      show(UserBlockedTwitch(user!.id, user.login, user.displayName));
+    } else {
+      unawaited(_loadBlockedUsers());
+    }
   }
 
   @action
   Future<void> unblock({required String targetId}) async {
     if (!await twitchApi.unblockUser(userId: targetId)) return;
 
+    _unblocks++;
     _justBlocked.removeWhere((user) => user.userId == targetId);
     _blockedUsers.removeWhere((user) => user.userId == targetId);
     unawaited(_loadBlockedUsers());
@@ -101,9 +115,11 @@ abstract class UserStoreBase with Store {
     final id = _details?.id;
     if (id == null) return;
 
+    final unblocks = _unblocks;
     final loaded = await twitchApi.getUserBlockedList(id: id);
-    // They may have signed out while it loaded.
-    if (_details?.id != id) return;
+    // They may have signed out while it loaded, or unblocked someone, which
+    // loads the list again.
+    if (_details?.id != id || _unblocks != unblocks) return;
 
     final loadedIds = {for (final user in loaded) user.userId};
     _justBlocked.removeWhere((user) => loadedIds.contains(user.userId));

@@ -235,7 +235,7 @@
     }
   },
   {
-    "name": "the keyboard's done key with nothing typed adds an empty entry",
+    "name": "the keyboard's done key with nothing typed adds nothing",
     "given": {
       "saved": [
         "apples"
@@ -246,14 +246,12 @@
     ],
     "then": {
       "listed": [
-        "apples",
-        ""
+        "apples"
       ]
-    },
-    "bug": "It should add nothing, like the add button. The chat skips empty entries, so it is only a blank row."
+    }
   },
   {
-    "name": "only spaces adds an entry that looks empty",
+    "name": "only spaces adds nothing",
     "given": {
       "saved": []
     },
@@ -264,14 +262,11 @@
       "tap add"
     ],
     "then": {
-      "listed": [
-        "   "
-      ]
-    },
-    "bug": "It should add nothing. The chat skips it, so it is only a blank row."
+      "listed": []
+    }
   },
   {
-    "name": "a word that is already muted is listed twice",
+    "name": "a word that is already muted stays listed once",
     "given": {
       "saved": [
         "apples"
@@ -285,11 +280,29 @@
     ],
     "then": {
       "listed": [
-        "apples",
+        "apples"
+      ]
+    }
+  },
+  {
+    "name": "a word that differs only in capitals or spaces around it is already muted",
+    "given": {
+      "saved": [
         "apples"
       ]
     },
-    "bug": "It should stay listed once."
+    "when": [
+      {
+        "type": " Apples "
+      },
+      "tap add"
+    ],
+    "then": {
+      "listed": [
+        "apples"
+      ]
+    },
+    "note": "The chat ignores both when it looks for the word."
   },
   {
     "name": "removing a word leaves the others in order",
@@ -362,7 +375,6 @@
       {
         "remove": 0
       },
-      "close",
       "undo"
     ],
     "then": {
@@ -388,12 +400,34 @@
         "type": "pears"
       },
       "tap add",
-      "close",
       "undo"
     ],
     "then": {
       "listed": [
         "pears",
+        "apples"
+      ]
+    }
+  },
+  {
+    "name": "undo adds nothing when the word was typed again since",
+    "given": {
+      "saved": [
+        "apples"
+      ]
+    },
+    "when": [
+      {
+        "remove": 0
+      },
+      {
+        "type": "apples"
+      },
+      "tap add",
+      "undo"
+    ],
+    "then": {
+      "listed": [
         "apples"
       ]
     }
@@ -414,7 +448,6 @@
       {
         "remove": 0
       },
-      "close",
       "undo",
       "undo"
     ],

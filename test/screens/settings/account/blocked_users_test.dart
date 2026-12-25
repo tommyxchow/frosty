@@ -81,8 +81,6 @@ void main() {
     );
   });
 
-  // Known bug, pinned as is: only a list too long for the screen can be pulled
-  // down. An empty or short one should load again too.
   for (final (what, page, shown) in [
     ('an empty list', <Json>[], 'No blocked users'),
     (
@@ -91,11 +89,23 @@ void main() {
       'Bramble',
     ),
   ]) {
-    testWidgets('pulling $what down does nothing', (tester) async {
+    testWidgets('pulling $what down loads it again', (tester) async {
       await withList(tester, [page], (app, twitch) async {
         await tester.fling(find.text(shown), const Offset(0, 400), 1000);
         await tester.pumpAndSettle();
-        expect(twitch.asked, isEmpty);
+        expect(twitch.asked, ['GET /users/blocks as FAKE-WILLOW']);
+      });
+    });
+
+    testWidgets('pulling $what down with no connection says so', (
+      tester,
+    ) async {
+      await withList(tester, [page], (app, twitch) async {
+        twitch.offline = true;
+        await tester.fling(find.text(shown), const Offset(0, 400), 1000);
+        await tester.pumpAndSettle();
+        expect(find.text("Couldn't load your blocked users"), findsOneWidget);
+        expect(find.text(shown), findsOneWidget);
       });
     });
   }

@@ -86,10 +86,8 @@ void main() {
     });
   });
 
-  // Bug: the keyboard should stay away, as it does when nothing was typed in
-  // the sheet.
   testWidgets('after typing in a message and then in a sheet, closing the '
-      'sheet goes back to typing the message', (tester) async {
+      'sheet keeps the keyboard away', (tester) async {
     await withApp(tester, (app) async {
       await _show(app, sheet: const TextField(key: Key('search')));
       await tester.tap(find.byKey(const Key('message')));
@@ -99,10 +97,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Oak'));
       await tester.pumpAndSettle();
-      expect(tester.testTextInput.isVisible, isTrue);
-      tester.testTextInput.enterText('Hello');
-      await tester.pump();
-      expect(find.text('Hello'), findsOneWidget);
+      expect(tester.testTextInput.isVisible, isFalse);
     });
   });
 

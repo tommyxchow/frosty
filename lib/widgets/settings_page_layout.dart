@@ -52,6 +52,10 @@ class _SettingsPageLayoutState extends State<SettingsPageLayout> {
           padding: EdgeInsets.only(top: borderTop.toDouble()),
           child: ListView(
             controller: _scrollController,
+            // A page that fits the screen has to move to be pulled down.
+            physics: widget.onRefresh != null
+                ? const AlwaysScrollableScrollPhysics()
+                : null,
             padding: widget.additionalPadding != null
                 ? widget.additionalPadding!.add(listPadding)
                 : listPadding,

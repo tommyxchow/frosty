@@ -200,9 +200,7 @@ void main() {
     });
   });
 
-  // Bug: a zoomed photo should move up and down too. It can only be moved
-  // sideways, since the drag that closes a photo still catches the finger.
-  testWidgets('a zoomed photo cannot be moved up and down', (tester) async {
+  testWidgets('a zoomed photo can be moved up and down', (tester) async {
     await withImages(tester, (app, images) async {
       await _open(tester, app, images);
       await _doubleTap(tester);
@@ -214,7 +212,7 @@ void main() {
         const Duration(milliseconds: 300),
       );
       await tester.pumpAndSettle();
-      expect(_center(tester), before);
+      expect(_center(tester).dy, greaterThan(before.dy));
     }, size: const Size(100, 1000));
   });
 
@@ -252,13 +250,18 @@ void main() {
     });
   });
 
-  // Bug: the address still has its {width}x{height} blanks. It should ask for
-  // a real size, like the card does, or for the original.
-  testWidgets('a stream photo whose card never loaded asks for an address with '
-      'no size filled in', (tester) async {
+  testWidgets('a stream photo whose card never loaded asks for the size the '
+      'card would', (tester) async {
     await withImages(tester, (app, images) async {
-      await _open(tester, app, images, url: _streamUrl, cacheKey: 'card-1002');
-      expect(images.downloads.map(Uri.decodeFull), [_streamUrl]);
+      await _open(
+        tester,
+        app,
+        images,
+        url: 'https://example.com/1002-{width}x{height}.jpg',
+        cacheKey: 'card-1002',
+      );
+      expect(images.downloads, ['https://example.com/1002-130x73.jpg']);
+      expect(find.text('View original'), findsOneWidget);
     });
   });
 
@@ -279,9 +282,7 @@ void main() {
     });
   });
 
-  // Bug: it should only close the photo. The flick closes whatever is on top
-  // when it ends, and by then that is the page behind.
-  testWidgets('tapping the X right after a flick also closes the page behind', (
+  testWidgets('tapping the X right after a flick closes only the photo', (
     tester,
   ) async {
     await withImages(tester, (app, images) async {
@@ -291,7 +292,7 @@ void main() {
       await tester.tap(find.byIcon(Icons.close));
       await tester.pumpAndSettle();
       expect(_photo, findsNothing);
-      expect(find.text('Open'), findsNothing);
+      expect(find.text('Open'), findsOneWidget);
     });
   });
 }
