@@ -28,9 +28,10 @@ abstract class ChatAssetsStoreBase with Store {
   /// What the other channels of a shared chat add, by channel id.
   final _guests = ObservableMap<String, _ChannelAssets>();
 
-  /// The latest question to Twitch about who shares the chat, until it is
-  /// answered or the chat stops being shared. Answers to others are ignored.
-  Object? _guestsQuestion;
+  /// The questions to Twitch about who shares the chat that wait for an answer,
+  /// oldest first. An answer settles the older ones too, and none are left once
+  /// the chat stops being shared.
+  final _guestsQuestions = <Object>[];
 
   /// Contains any custom FFZ mod and vip badges for the channel.
   RoomFFZ? get ffzRoomInfo => _own.ffz.value.$1;
@@ -82,12 +83,11 @@ abstract class ChatAssetsStoreBase with Store {
   @observable
   var _userEmoteSets = <String, _UserEmoteSet>{};
 
-  /// The latest request for them. An answer to an older one is ignored, and so
-  /// is one that arrives after signing out.
-  var _userEmotesRequest = Object();
+  /// The sets Twitch listed last.
+  var _userEmoteSetIds = const <String>[];
 
   /// Every set that loaded since the user signed in, for when a later request
-  /// for it fails.
+  /// for it fails. Replaced on sign-out, so late answers are ignored.
   var _knownEmoteSets = <String, _UserEmoteSet>{};
 
   /// The names of the channels behind the user's emotes, by user id.
@@ -212,17 +212,19 @@ abstract class ChatAssetsStoreBase with Store {
     bool showFFZBadges = true,
     bool force = false,
   }) async {
-    final question = _guestsQuestion = Object();
+    final question = Object();
+    _guestsQuestions.add(question);
     final SharedChatSession? session;
     try {
       session = await twitchApi.getSharedChatSession(broadcasterId: channelId);
     } catch (e) {
-      if (question == _guestsQuestion) _guestsQuestion = null;
+      _guestsQuestions.remove(question);
       onBadgeError(e);
       return;
     }
-    if (question != _guestsQuestion) return;
-    _guestsQuestion = null;
+    final place = _guestsQuestions.indexOf(question);
+    if (place < 0) return;
+    _guestsQuestions.removeRange(0, place + 1);
 
     final ids = {
       for (final participant in session?.participants ?? const <Participant>[])
@@ -258,13 +260,13 @@ abstract class ChatAssetsStoreBase with Store {
   /// Whether any shared chat participant assets have been merged in, or may be
   /// once Twitch says who shares the chat.
   bool get hasLoadedSharedChatAssets =>
-      _guests.isNotEmpty || _guestsQuestion != null;
+      _guests.isNotEmpty || _guestsQuestions.isNotEmpty;
 
   /// Drops the assets of the other channels, for when a chat stops being shared.
   /// Must run within a MobX action.
   void resetSharedChatAssets() {
     _guests.clear();
-    _guestsQuestion = null;
+    _guestsQuestions.clear();
   }
 
   Future<void> _fetchProfile(String id, {required Function onError}) async {
@@ -325,7 +327,7 @@ abstract class ChatAssetsStoreBase with Store {
     required Map<String, String> headers,
     required Function onError,
   }) async {
-    final request = _userEmotesRequest = Object();
+    _userEmoteSetIds = emoteSets;
     final known = _knownEmoteSets;
     await Future.wait([
       for (final setId in emoteSets)
@@ -346,15 +348,16 @@ abstract class ChatAssetsStoreBase with Store {
         }(),
     ]);
 
-    if (request != _userEmotesRequest) return;
+    if (known != _knownEmoteSets) return;
 
-    _userEmoteSets = {for (final setId in emoteSets) setId: ?known[setId]};
+    _userEmoteSets = {
+      for (final setId in _userEmoteSetIds) setId: ?known[setId],
+    };
   }
 
   /// Drops the user's own emotes, for when they sign out.
   @action
   void clearUserEmotes() {
-    _userEmotesRequest = Object();
     _knownEmoteSets = {};
     _userEmoteSets = {};
   }
@@ -440,32 +443,36 @@ class _Asset<T> {
 
   final T _nothing;
   late final _value = Observable<T>(_nothing);
-  Object? _latestRequest;
+
+  /// How many requests there were, and the latest that settled [value]. An
+  /// answer to one before that is too old.
+  var _requests = 0;
+  var _settled = 0;
 
   T get value => _value.value;
   set value(T newValue) => runInAction(() => _value.value = newValue);
 
   /// Replaces [value] with what [ask] gives, or with nothing when this is off
   /// or the service doesn't know the channel. When it can't answer, [value]
-  /// stays. Never fails.
+  /// stays, and an earlier request may still fill it. Never fails.
   Future<void> load({
     required bool isOn,
     required Future<T> Function() ask,
     required Function onError,
   }) async {
-    final request = _latestRequest = Object();
-    if (!isOn) {
-      value = _nothing;
-      return;
+    final request = ++_requests;
+    void settle(T newValue) {
+      if (request < _settled) return;
+      _settled = request;
+      value = newValue;
     }
 
+    if (!isOn) return settle(_nothing);
+
     try {
-      final answer = await ask();
-      if (request == _latestRequest) value = answer;
+      settle(await ask());
     } catch (error) {
-      if (request == _latestRequest && error is NotFoundException) {
-        value = _nothing;
-      }
+      if (error is NotFoundException) settle(_nothing);
       onError(error);
     }
   }

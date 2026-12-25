@@ -533,6 +533,27 @@
     }
   },
   {
+    "name": "a slow answer still counts when loading again fails first",
+    "given": {
+      "offered": { "bttv channel": ["treeBTTV"] }
+    },
+    "when": [
+      { "do": "load", "slow": {"bttv channel": 5} },
+      { "do": "wait", "seconds": 1 },
+      { "do": "load", "down": ["bttv channel"] },
+      { "do": "wait", "seconds": 5 }
+    ],
+    "then": {
+      "asked": [
+        "7tv channel", "7tv channel", "bttv channel", "bttv channel",
+        "ffz channel", "ffz channel", "twitch channel", "twitch channel",
+        "twitch channel badges", "twitch channel badges"
+      ],
+      "emotes": { "treeBTTV": "bttv channel" },
+      "badges": {}
+    }
+  },
+  {
     "name": "turning Twitch badges off and loading again removes them",
     "given": {
       "offered": {
