@@ -222,6 +222,35 @@
     "note": "Without this, a chat left scrolled up would pile up missed messages forever."
   },
   {
+    "name": "a paused chat inside the merged view lets missed messages in",
+    "given": {},
+    "when": [
+      {
+        "server": "@display-name=Rowan;id=m1;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Good morning"
+      },
+      {
+        "after": 0.2
+      },
+      {
+        "userScrolls": "up"
+      },
+      {
+        "userMergesChats": true
+      },
+      {
+        "serverRepeats": {
+          "line": "@display-name=Rowan;id=m{n} :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Number {n}",
+          "times": 1000
+        }
+      }
+    ],
+    "then": {
+      "kept": 1003,
+      "missed": 0
+    },
+    "note": "Its own list isn't on the screen, so nobody is moved. The merged view keeps its place by itself."
+  },
+  {
     "name": "coming back to a pile of missed messages shows the newest",
     "given": {},
     "when": [

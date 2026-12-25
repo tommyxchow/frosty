@@ -296,8 +296,6 @@ void main() {
         await tester.pump(const Duration(seconds: 298));
         await screen.settle();
         expect(find.byType(Settings), findsOneWidget);
-        // Known bug, pinned as is: it takes one second longer than the time
-        // that was set.
         await tester.pump(const Duration(seconds: 1));
         await screen.settle();
         expect(find.byType(Settings), findsNothing);

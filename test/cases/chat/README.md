@@ -42,6 +42,8 @@ All optional.
 | `userTypes`, `userReplacesText` | types into the text field with the cursor at the end, or changes its text without touching it, like a menu does |
 | `userMovesCursor` | puts the cursor after that many characters |
 | `userSends` | types the text and sends it, so a message that isn't confirmed stays in the text field |
+| `userSendsText` | sends what is in the text field |
+| `userMergesChats` | shows the merged view, so this chat's own list leaves the screen |
 | `userPicksEmote`, `userPicksSuggestion` | taps an emote in the emote menu, or in the row of suggestions above the text field |
 | `userOpensDeleted` | taps a deleted message to read it |
 | `videoLag` | the player measured that the video is this many seconds behind |
@@ -71,6 +73,7 @@ Between two steps, wait until the app and the server have read everything sent s
 | `canUnban` | which of 1001 (Rowan), 1002 (Hazel) and 1003 (Aspen) can have their ban or timeout lifted |
 | `found` | names in the chatter list, after searching |
 | `emotes` | emotes that turn into pictures in chat, by name |
+| `otherNames` | what those emotes are called elsewhere, when a channel gave them a name of its own |
 | `asks...` | what the app requested: how often, or for which ids |
 | `emotesInLast` | emotes the app itself marked as pictures in the last line |
 | `opened` | deleted messages whose text shows |

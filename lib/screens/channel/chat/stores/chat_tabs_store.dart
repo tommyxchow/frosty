@@ -97,7 +97,7 @@ class ChatTabInfo {
 /// system messages, which have no id.
 ///
 /// While a chat is scrolled up, new messages wait in its buffer. They count
-/// unless [shownOnly] is set.
+/// unless [shownOnly] is set, or you wrote them all yourself.
 String? latestMessageId(ChatStore store, {bool shownOnly = false}) {
   String? latestIn(List<IRCMessage> messages) {
     for (var i = messages.length - 1; i >= 0; i--) {
@@ -107,7 +107,7 @@ String? latestMessageId(ChatStore store, {bool shownOnly = false}) {
     return null;
   }
 
-  final waiting = !shownOnly && !store.autoScroll
+  final waiting = !shownOnly && store.hasMissedMessages
       ? latestIn(store.messageBuffer)
       : null;
   return waiting ?? latestIn(store.messages);

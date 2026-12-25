@@ -292,7 +292,10 @@ void main() {
           expect(screen.isTyping, isTrue, reason: 'the keyboard stays');
           expect(
             screen.chat.textController.selection,
-            TextSelection.collapsed(offset: screen.typed.length),
+            TextSelection.collapsed(
+              offset: screen.typed.indexOf('$choice ') + choice.length + 1,
+            ),
+            reason: 'typing goes on behind the choice',
           );
         }
 

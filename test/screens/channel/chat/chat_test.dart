@@ -98,8 +98,7 @@ void main() {
       screen.server = await screen.joined('mapletree');
       await screen.receive([chatLine('hello')]);
       expect(screen.messages.last, ['Rowan: hello']);
-      // Known bug, pinned as is: each refused try is reported as a crash too.
-      expect(screen.app.uncaught, isNotEmpty);
+      expect(screen.app.uncaught, isEmpty);
     });
   });
 

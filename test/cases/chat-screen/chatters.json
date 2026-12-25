@@ -121,7 +121,7 @@
     }
   },
   {
-    "name": "capitals don't matter",
+    "name": "capitals do not matter when searching",
     "given": {
       "wrote": [
         "Rowan",

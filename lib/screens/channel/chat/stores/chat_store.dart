@@ -197,10 +197,12 @@ abstract class ChatStoreBase with Store {
   /// The subscription that handles the 7TV WebSocket connection.
   StreamSubscription? _sevenTVChannelListener;
 
-  /// The wait before the 7TV line is opened again, and how many tries have
-  /// failed since it last said something.
+  /// The wait before the 7TV line is opened again, and how many lines in a row
+  /// were lost within a minute of their hello, or never got one. Otherwise a
+  /// struggling server would be asked every second.
   Timer? _sevenTVRetryTimer;
   var _sevenTVRetries = 0;
+  DateTime? _sevenTVGreetedAt;
   var _isSevenTVOutageReported = false;
 
   static const _maxRetries = 5;
@@ -286,6 +288,9 @@ abstract class ChatStoreBase with Store {
   /// What the text field and the reply held when that message was sent. Only
   /// these are cleared once it is confirmed, not what came after.
   var _sentInput = '';
+
+  /// What picked emotes added behind it since.
+  var _addedWhileSending = '';
   IRCMessage? _sentReply;
 
   /// The answer the server still owes since the last send, or null once it has
@@ -316,6 +321,16 @@ abstract class ChatStoreBase with Store {
 
   /// Pending delayed 7TV payloads waiting to be rendered.
   final _pendingSevenTVCallbacks = Queue<_DelayedCallback>();
+
+  /// Whether messages from others wait because the person is reading back.
+  @computed
+  bool get hasMissedMessages =>
+      !_autoScroll &&
+      messageBuffer.any(
+        (message) =>
+            message.tags['id'] != null &&
+            message.user != auth.user.details?.login,
+      );
 
   /// The set of message IDs that have been revealed by the user (for deleted messages).
   final revealedMessageIds = ObservableSet<String>();
@@ -495,10 +510,11 @@ abstract class ChatStoreBase with Store {
     return offset < 0 ? textController.text.length : offset;
   }
 
-  /// Emotes matching the current autocomplete search term.
+  /// Emotes matching the current autocomplete search term. None while a message
+  /// is on its way, since picking one would change the text being sent.
   @computed
   List<Emote> get matchingEmotes {
-    if (!_showEmoteAutocomplete) return const [];
+    if (!_showEmoteAutocomplete || _isWaitingForAck) return const [];
     final searchTerm = _emoteSearch.value.toLowerCase();
     if (searchTerm.isEmpty) return const [];
 
@@ -510,10 +526,11 @@ abstract class ChatStoreBase with Store {
     ].where((emote) => emote.name.toLowerCase().contains(searchTerm)).toList();
   }
 
-  /// Chatters matching the current mention autocomplete search term.
+  /// Chatters matching the current mention autocomplete search term. None while
+  /// a message is on its way, like [matchingEmotes].
   @computed
   List<String> get matchingChatters {
-    if (!_showMentionAutocomplete) return const [];
+    if (!_showMentionAutocomplete || _isWaitingForAck) return const [];
     final searchTerm = _inputText
         .split(' ')
         .last
@@ -1128,7 +1145,10 @@ abstract class ChatStoreBase with Store {
   /// every line when it restarts. While chat itself is away nothing is tried,
   /// since its welcome opens the line anyway.
   void _retrySevenTV() {
-    if (_shouldDisconnect || !settings.show7TVEmotes) return;
+    if (_sevenTVGreetedAt case final greetedAt?
+        when now().difference(greetedAt) > const Duration(minutes: 1)) {
+      _sevenTVRetries = 0;
+    }
     final wait = Duration(seconds: 1 << min(_sevenTVRetries, 8));
     _sevenTVRetries++;
     _sevenTVRetryTimer = Timer(wait, () {
@@ -1150,6 +1170,7 @@ abstract class ChatStoreBase with Store {
     _sevenTVChannelListener?.cancel();
     _sevenTVRetryTimer?.cancel();
     _sevenTVChannel?.sink.close(1000);
+    _sevenTVGreetedAt = null;
     _sevenTVChannel = IOWebSocketChannel.connect(
       Uri.parse('wss://events.7tv.io/v3'),
       pingInterval: _pingInterval,
@@ -1194,10 +1215,11 @@ abstract class ChatStoreBase with Store {
         assetsStore.removeChannelEmote(emote.name);
       }
       for (final (:emote, :to) in renamed) {
+        final realName = emote.realName ?? emote.name;
         assetsStore.addChannelEmote(
           Emote(
             name: to,
-            realName: emote.realName ?? emote.name,
+            realName: realName == to ? null : realName,
             width: emote.width,
             height: emote.height,
             zeroWidth: emote.zeroWidth,
@@ -1219,7 +1241,7 @@ abstract class ChatStoreBase with Store {
 
     _sevenTVChannelListener = _sevenTVChannel?.stream.listen(
       (data) {
-        _sevenTVRetries = 0;
+        _sevenTVGreetedAt ??= now();
         _isSevenTVOutageReported = false;
         if (!_hasActiveChatDelay) {
           listener(data);
@@ -1544,10 +1566,7 @@ abstract class ChatStoreBase with Store {
     _cancelChatDelayCountdown();
 
     // Flush any buffered messages first to ensure countdown is at the bottom
-    if (messageBuffer.isNotEmpty) {
-      _messages.addAll(messageBuffer);
-      messageBuffer.clear();
-    }
+    _showBufferedMessages();
 
     var remainingSeconds = _chatDelay.inSeconds;
     if (remainingSeconds == 0) {
@@ -1675,6 +1694,7 @@ abstract class ChatStoreBase with Store {
     // text is retained so that deferred build is possible.
     _pendingSentMessageText = text;
     _sentInput = message;
+    _addedWhileSending = '';
     toSend = _buildLocalEcho(text);
   }
 
@@ -1732,14 +1752,11 @@ abstract class ChatStoreBase with Store {
     _sentReply = null;
   }
 
-  /// Takes the sent message out of the text field, but not an emote picked or
-  /// a new message begun since.
+  /// Takes the sent message out of the text field, but not an emote picked
+  /// since. Any other text was put there in its place, and stays.
   void _clearSentInput() {
-    final input = textController.text;
-    if (input == _sentInput) {
-      textController.clear();
-    } else if (input.startsWith('$_sentInput ')) {
-      textController.text = input.substring(_sentInput.length).trimLeft();
+    if (textController.text == '$_sentInput$_addedWhileSending') {
+      textController.text = _addedWhileSending.trimLeft();
     }
   }
 
@@ -1811,6 +1828,7 @@ abstract class ChatStoreBase with Store {
       before += ' ';
     }
     before += '${emote.name} ';
+    if (_isWaitingForAck) _addedWhileSending += before.substring(cursor);
 
     textController.value = TextEditingValue(
       text: before + (after.startsWith(' ') ? after.substring(1) : after),

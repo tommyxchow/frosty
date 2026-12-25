@@ -290,6 +290,13 @@ class ChatScript {
           },
         }),
       );
+    for (final id in ['2002', ...?given['sharedWith'] as List?]) {
+      app.http.mock.onGet(
+        'https://api.twitch.tv/helix/users',
+        queryParameters: {'id': id},
+        (server) => server.reply(200, reply([userJson(id: '$id')])),
+      );
+    }
     answerSharedChat(app.http, [
       if (given['sharedWith'] case final List<dynamic> partners) ...[
         '2002',
@@ -404,6 +411,10 @@ class ChatScript {
         chat.sendMessage('$value');
         // A silent server still reads, but nothing else waits for it.
         if (_silent) await _letLinesTalk();
+      case 'userSendsText':
+        chat.sendMessage(chat.textController.text);
+      case 'userMergesChats':
+        await app.show(const SizedBox());
       case 'userTypes':
         await tester.enterText(find.byType(TextField), '$value');
       case 'userReplacesText':
@@ -780,6 +791,11 @@ class ChatScript {
     ],
     'sevenTvTries' => app.sockets.events.attempts,
     'emotes' => chat.assetsStore.emoteToObject.keys.toList()..sort(),
+    'otherNames' => {
+      for (final MapEntry(:key, :value)
+          in chat.assetsStore.emoteToObject.entries)
+        key: ?value.realName,
+    },
     'asksWhatYouModerate' =>
       app.http.requestsTo(_moderated).length - _askedWhatYouModerate,
     'asksForEmoteSets' => [

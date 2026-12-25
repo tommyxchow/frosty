@@ -150,6 +150,23 @@
     "note": "It began an hour before chat opened."
   },
   {
+    "name": "a live timeout starts now, even when the phone's clock is an hour ahead",
+    "given": {},
+    "when": [
+      {
+        "server": "@ban-duration=60;target-user-id=1001;tmi-sent-ts=1420066800000 :tmi.twitch.tv CLEARCHAT #mapletree :rowan"
+      },
+      {
+        "after": 30
+      }
+    ],
+    "then": {
+      "canUnban": [
+        "1001"
+      ]
+    }
+  },
+  {
     "name": "a timeout from recent messages counts from when it was given",
     "given": {
       "settings": {

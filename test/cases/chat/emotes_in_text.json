@@ -168,5 +168,187 @@
         "leafDance"
       ]
     }
+  },
+  {
+    "name": "an emote picked while a suggestion is still sending stays",
+    "given": {
+      "signedInAs": "willow",
+      "emotes": [
+        "treeWave"
+      ]
+    },
+    "when": [
+      {
+        "server": "@color=#1E90FF;display-name=Willow;mod=0 :tmi.twitch.tv USERSTATE #mapletree"
+      },
+      {
+        "userTypes": "hi tree"
+      },
+      {
+        "userPicksSuggestion": "treeWave"
+      },
+      {
+        "userSendsText": true
+      },
+      {
+        "userPicksEmote": "leafDance"
+      },
+      {
+        "server": "@color=#1E90FF;display-name=Willow;id=sent-1;mod=0 :tmi.twitch.tv USERSTATE #mapletree"
+      },
+      {
+        "after": 0.2
+      }
+    ],
+    "then": {
+      "typed": "leafDance ",
+      "sending": false,
+      "shown": [
+        "Willow: hi treeWave"
+      ]
+    }
+  },
+  {
+    "name": "no emote is suggested while a message is sending",
+    "given": {
+      "signedInAs": "willow",
+      "emotes": [
+        "treeWave"
+      ]
+    },
+    "when": [
+      {
+        "server": "@color=#1E90FF;display-name=Willow;mod=0 :tmi.twitch.tv USERSTATE #mapletree"
+      },
+      {
+        "userTypes": "hi tree"
+      },
+      {
+        "userSendsText": true
+      }
+    ],
+    "then": {
+      "emoteChoices": [],
+      "sending": true
+    },
+    "note": "Picking one would change the text being sent."
+  },
+  {
+    "name": "no name is suggested while a message is sending",
+    "given": {
+      "signedInAs": "willow",
+      "chatters": [
+        "rowan"
+      ]
+    },
+    "when": [
+      {
+        "server": "@color=#1E90FF;display-name=Willow;mod=0 :tmi.twitch.tv USERSTATE #mapletree"
+      },
+      {
+        "userTypes": "hi @rowan"
+      },
+      {
+        "userSendsText": true
+      }
+    ],
+    "then": {
+      "chatterChoices": [],
+      "sending": true
+    }
+  },
+  {
+    "name": "emotes are suggested again after a refusal",
+    "given": {
+      "signedInAs": "willow",
+      "emotes": [
+        "treeWave"
+      ]
+    },
+    "when": [
+      {
+        "server": "@color=#1E90FF;display-name=Willow;mod=0 :tmi.twitch.tv USERSTATE #mapletree"
+      },
+      {
+        "userTypes": "hi tree"
+      },
+      {
+        "userSendsText": true
+      },
+      {
+        "server": "@msg-id=msg_slowmode :tmi.twitch.tv NOTICE #mapletree :This room is in slow mode."
+      }
+    ],
+    "then": {
+      "emoteChoices": [
+        "treeWave"
+      ],
+      "typed": "hi tree",
+      "sending": false
+    }
+  },
+  {
+    "name": "an emote kept after a refusal is sent with the next try",
+    "given": {
+      "signedInAs": "willow",
+      "emotes": [
+        "treeWave"
+      ]
+    },
+    "when": [
+      {
+        "server": "@color=#1E90FF;display-name=Willow;mod=0 :tmi.twitch.tv USERSTATE #mapletree"
+      },
+      {
+        "userSends": "Hello"
+      },
+      {
+        "userPicksEmote": "leafDance"
+      },
+      {
+        "server": "@msg-id=msg_slowmode :tmi.twitch.tv NOTICE #mapletree :This room is in slow mode."
+      },
+      {
+        "userSendsText": true
+      },
+      {
+        "server": "@color=#1E90FF;display-name=Willow;id=sent-1;mod=0 :tmi.twitch.tv USERSTATE #mapletree"
+      },
+      {
+        "after": 0.2
+      }
+    ],
+    "then": {
+      "typed": "",
+      "sending": false,
+      "shown": [
+        "This room is in slow mode.",
+        "Willow: Hello leafDance"
+      ]
+    }
+  },
+  {
+    "name": "a message pasted while sending stays whole",
+    "given": {
+      "signedInAs": "willow"
+    },
+    "when": [
+      {
+        "server": "@color=#1E90FF;display-name=Willow;mod=0 :tmi.twitch.tv USERSTATE #mapletree"
+      },
+      {
+        "userSends": "Hello"
+      },
+      {
+        "userReplacesText": "Hello Hello Hello"
+      },
+      {
+        "server": "@color=#1E90FF;display-name=Willow;id=sent-1;mod=0 :tmi.twitch.tv USERSTATE #mapletree"
+      }
+    ],
+    "then": {
+      "typed": "Hello Hello Hello",
+      "sending": false
+    }
   }
 ]
