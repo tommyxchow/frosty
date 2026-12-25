@@ -63,6 +63,23 @@ void main() {
     );
   });
 
+  testWidgets('the last person is clear of the navigation bar', (tester) async {
+    tester.showNavigationBar();
+    await withList(
+      tester,
+      [
+        [
+          for (var i = 10; i < 40; i++)
+            FakeTwitch.blocked(id: '30$i', name: 'Leaf$i'),
+        ],
+      ],
+      (_, _) => tester.expectLastClearOfNavigationBar(
+        find.widgetWithText(ListTile, 'Leaf39'),
+        list: find.byType(ListView),
+      ),
+    );
+  });
+
   testWidgets('pulling a long list down loads it again', (tester) async {
     await withList(
       tester,

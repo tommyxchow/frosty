@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/services.dart';
+import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../support/test_app.dart';
@@ -35,6 +36,26 @@ void main() {
         expect(find.text('v9.9.9'), findsOneWidget);
         expect(find.text('Added a tree.'), findsOneWidget);
         expect(find.text('Fixed a leaf.'), findsOneWidget);
+      });
+    });
+
+    testWidgets('end clear of the navigation bar', (tester) async {
+      await withApp(tester, (app) async {
+        final file = holdNotes();
+        tester.showNavigationBar();
+        await openPage(app, 'Release notes', size: phonePortrait);
+        file.complete(
+          ByteData.sublistView(
+            utf8.encode(
+              [for (var i = 1; i <= 90; i++) '- Leaf $i.'].join('\n'),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        await tester.expectLastClearOfNavigationBar(
+          find.text('Leaf 90.'),
+          list: find.byType(Markdown),
+        );
       });
     });
 

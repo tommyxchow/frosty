@@ -225,7 +225,6 @@ class _AddChatSheetState extends State<AddChatSheet> {
 
     return ListView.builder(
       controller: _scrollController,
-      padding: EdgeInsets.zero,
       itemCount: _results.length,
       itemBuilder: (context, index) {
         final channel = _results[index];

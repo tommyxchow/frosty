@@ -42,6 +42,11 @@ List<String> _tabs() => [
 /// The emotes on the open page of the menu.
 List<String> _emotes() => picturesIn(find.byType(EmoteMenuSection));
 
+/// What someone taps to pick the emote called [name].
+Finder _tapArea(String name) => find
+    .ancestor(of: findPicture(name).last, matching: find.byType(InkWell))
+    .first;
+
 void main() {
   runWidgetCases('chat-screen/emote_menu', (tester, c) async {
     await withChat(
@@ -168,6 +173,39 @@ void main() {
       expect(screen.app.phone.system.haptics, contains('lightImpact'));
     });
   });
+
+  for (final (where, size, settings) in [
+    ('upright', phonePortrait, <String, Object>{}),
+    ('sideways beside the video', phoneLandscape, {'chatWidth': 0.4}),
+  ]) {
+    testWidgets('$where, the last emotes are clear of the navigation bar', (
+      tester,
+    ) async {
+      final names = [for (var i = 100; i < 300; i++) 'emote$i'];
+      tester.showNavigationBar();
+      await withChat(
+        tester,
+        size: size,
+        settings: settings,
+        preferences: _recent([
+          for (final name in names.take(48)) emote(name: name),
+        ]),
+        answers: (app) => answerEmotes(app, {'7TV channel': names}),
+        (screen) async {
+          await _toggle(screen);
+          await tester.expectLastClearOfNavigationBar(
+            _tapArea(names[47]),
+            list: find.byType(RecentEmotesPanel),
+          );
+          await _openTab(screen, '7TV');
+          await tester.expectLastClearOfNavigationBar(
+            _tapArea(names.last),
+            list: find.byType(EmoteMenuSection),
+          );
+        },
+      );
+    });
+  }
 
   group('recent emotes', () {
     testWidgets('nothing was used yet', (tester) async {

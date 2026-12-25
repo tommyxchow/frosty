@@ -106,6 +106,23 @@ void main() {
     });
   });
 
+  testWidgets('the last channel is clear of the navigation bar', (
+    tester,
+  ) async {
+    tester.showNavigationBar();
+    await withChat(tester, size: phoneLandscape, (screen) async {
+      _answer(screen, 'fern', [
+        for (var i = 1; i <= 8; i++) _found('100$i', 'Fern$i'),
+      ]);
+      await _openSearch(screen);
+      await _search(tester, 'fern');
+      await tester.expectLastClearOfNavigationBar(
+        find.widgetWithText(ListTile, 'Fern8'),
+        list: find.byType(ListView).last,
+      );
+    });
+  });
+
   testWidgets('nobody is found', (tester) async {
     await withChat(tester, (screen) async {
       _answer(screen, 'nobody', []);

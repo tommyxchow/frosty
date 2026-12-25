@@ -87,6 +87,37 @@ void main() {
     });
   });
 
+  testWidgets('the last name is clear of the navigation bar', (tester) async {
+    tester.showNavigationBar();
+    await withChat(tester, (screen) async {
+      await _openList(screen, _crowd);
+      await tester.expectLastClearOfNavigationBar(
+        find.widgetWithText(InkWell, _crowd.last),
+        list: find.descendant(
+          of: _list,
+          matching: find.byType(CustomScrollView),
+        ),
+      );
+    });
+  });
+
+  testWidgets('a list with no names stays put above the navigation bar', (
+    tester,
+  ) async {
+    tester.showNavigationBar();
+    await withChat(tester, (screen) async {
+      await _openList(screen, ['Rowan']);
+      await tester.enterText(_filter, 'nobody');
+      await screen.settle();
+      await tester.drag(
+        find.text('No matching chatters'),
+        const Offset(0, -45),
+      );
+      await screen.settle();
+      expect(find.byTooltip('Scroll to top'), findsNothing);
+    });
+  });
+
   testWidgets('a button goes back to the top of a long list', (tester) async {
     await withChat(tester, (screen) async {
       await _openList(screen, _crowd);
