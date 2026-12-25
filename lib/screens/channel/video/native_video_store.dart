@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:math';
 
 import 'package:better_native_video_player/better_native_video_player.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
@@ -71,7 +72,10 @@ abstract class NativeVideoStoreBase
   var _lastPipWasAutomatic = false;
   List<NativeVideoPlayerQuality> _qualityObjects = [];
   var _firstTimeSettingQuality = true;
-  int? _pendingQualityIndex;
+
+  /// The quality to switch to with the first picture. By name, since its place
+  /// in the list can change until then.
+  String? _pendingQuality;
   var _disposed = false;
   var _initializing = true;
   var _initInFlight = false;
@@ -342,26 +346,32 @@ abstract class NativeVideoStoreBase
             );
           });
 
+          final picked = streamQuality;
+
           // Reverse so highest quality comes first.
           _qualityObjects = filtered.reversed.toList();
           _availableStreamQualities = [
             'Auto',
             ..._qualityObjects.map((q) => q.label),
           ];
+          _streamQualityIndex =
+              max(0, _availableStreamQualities.indexOf(picked));
 
           if (_firstTimeSettingQuality && qualities.isNotEmpty) {
             _firstTimeSettingQuality = false;
             if (settingsStore.defaultToHighestQuality) {
-              _queueOrApplyInitialQualityIndex(1);
+              final best = _availableStreamQualities.elementAtOrNull(1);
+              if (best != null) _queueOrApplyInitialQuality(best);
             } else {
               SharedPreferences.getInstance().then((prefs) {
-                if (_disposed || _pendingQualityIndex != null) return;
+                if (_disposed || _pendingQuality != null) return;
+                // The viewer was quicker.
+                if (_streamQualityIndex != 0) return;
                 final lastQuality =
                     prefs.getString(lastStreamQualityKey(userLogin));
                 if (lastQuality == null) return;
-                final index = _availableStreamQualities.indexOf(lastQuality);
-                if (index != -1) {
-                  runInAction(() => _queueOrApplyInitialQualityIndex(index));
+                if (_availableStreamQualities.contains(lastQuality)) {
+                  runInAction(() => _queueOrApplyInitialQuality(lastQuality));
                 }
               }).catchError((e) {
                 debugPrint('NativeVideoStore: failed to read last quality: $e');
@@ -561,11 +571,7 @@ abstract class NativeVideoStoreBase
     }
     _lastPlayingStart = _now();
     _scheduleHealthyPlaybackRecoveryReset(_lastPlayingStart!);
-    if (_pendingQualityIndex != null) {
-      final index = _pendingQualityIndex!;
-      _pendingQualityIndex = null;
-      _setStreamQualityIndex(index);
-    }
+    if (_pendingQuality case final quality?) setStreamQuality(quality);
     _updateLatency();
   }
 
@@ -1084,6 +1090,8 @@ abstract class NativeVideoStoreBase
       // _error == null, preserving the cap.
       if (userInitiated && _error != null) _forgetFailures();
       _lastRefreshTime = _now();
+      // The stream comes back as video, in the saved or an automatic quality.
+      if (_isAudioOnlyMode) _allowAutoPip(true);
       // PiP state is preserved here: the light path reuses the controller
       // (flags must stay in sync with the native player) and the hard path
       // resets it via _disposeController below. _highLatencyCount survives
@@ -1166,6 +1174,8 @@ abstract class NativeVideoStoreBase
   @override
   @action
   Future<void> setStreamQuality(String quality) async {
+    // A pick wins over the saved quality that waits for the first picture.
+    _pendingQuality = null;
     final index = _availableStreamQualities.indexOf(quality);
     if (index == -1) return;
     await _setStreamQualityIndex(index);
@@ -1214,27 +1224,29 @@ abstract class NativeVideoStoreBase
         quality != null && quality.width == 0 && quality.height == 0;
     if (isAudioOnly != _isAudioOnlyMode) {
       _isAudioOnlyMode = isAudioOnly;
-      if (_isIOS) {
-        if (isAudioOnly) {
-          controller.disableAutomaticInlinePip();
-        } else {
-          controller.enableAutomaticInlinePip();
-        }
-      } else if (_isAndroid && _autoPipAvailable == true) {
-        if (isAudioOnly) {
-          _pip.setAutoPipMode(autoEnter: false);
-        } else if (settingsStore.showVideo) {
-          _pip.setAutoPipMode();
-        }
-      }
+      _allowAutoPip(!isAudioOnly);
     }
   }
 
-  void _queueOrApplyInitialQualityIndex(int index) {
+  /// Whether the phone may open picture in picture by itself when the viewer
+  /// goes to another app.
+  void _allowAutoPip(bool allow) {
+    if (_isIOS) {
+      if (allow) {
+        _controller?.enableAutomaticInlinePip();
+      } else {
+        _controller?.disableAutomaticInlinePip();
+      }
+    } else if (_isAndroid && _autoPipAvailable == true) {
+      _pip.setAutoPipMode(autoEnter: allow && settingsStore.showVideo);
+    }
+  }
+
+  void _queueOrApplyInitialQuality(String quality) {
     if (_hasPlayedOnce) {
-      unawaited(_setStreamQualityIndex(index));
+      unawaited(setStreamQuality(quality));
     } else {
-      _pendingQualityIndex = index;
+      _pendingQuality = quality;
     }
   }
 
@@ -1372,7 +1384,7 @@ abstract class NativeVideoStoreBase
     _stallRecoveryAttempt = 0;
     if (!preserveHighLatencyCount) _highLatencyCount = 0;
     _firstTimeSettingQuality = true;
-    _pendingQualityIndex = null;
+    _pendingQuality = null;
     _streamQualityIndex = 0;
     _availableStreamQualities = [];
     _qualityObjects = [];
