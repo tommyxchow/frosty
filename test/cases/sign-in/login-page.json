@@ -155,6 +155,38 @@
     "note": "The home page is the sign that Twitch has also set its web cookies."
   },
   {
+    "name": "coming back from Google signs the person in too",
+    "given": {
+      "saved": {
+        "default_token": "FAKE-GUEST"
+      },
+      "tokens": {
+        "FAKE-GUEST": {},
+        "FAKE-WILLOW": {
+          "id": "9001",
+          "name": "Willow",
+          "permissions": [
+            "chat:read"
+          ]
+        }
+      },
+      "from": "settings"
+    },
+    "when": [
+      {
+        "page": "https://accounts.google.com/o/oauth2/auth?client_id=FAKE-CLIENT"
+      },
+      {
+        "page": "https://twitch.tv/login#access_token=FAKE-WILLOW&scope=chat%3Aread&token_type=bearer"
+      }
+    ],
+    "then": {
+      "signedIn": true,
+      "pageOpen": true
+    },
+    "note": "The first Twitch address after Google waits until the browser name has changed back."
+  },
+  {
     "name": "Twitch's home page closes the login page and picks up the web session",
     "given": {
       "saved": {

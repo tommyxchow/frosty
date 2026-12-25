@@ -61,6 +61,13 @@ class FakeWebView extends PlatformWebViewController {
   /// The scripts the app ran on the page, in order.
   final scripts = <String>[];
 
+  /// The name the phone itself gives its web view.
+  String phoneUserAgent =
+      'Mozilla/5.0 (Linux; Android 12; WEB-W09 Build/HUAWEIWEB-W09; wv) '
+      'AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/114.0.5735.196 '
+      'Mobile Safari/537.36';
+
+  /// The name the app gave it instead, if any.
   String? userAgent;
 
   /// While set, running a script on the page fails with this.
@@ -129,6 +136,9 @@ class FakeWebView extends PlatformWebViewController {
   @override
   Future<void> setUserAgent(String? userAgent) async =>
       this.userAgent = userAgent;
+
+  @override
+  Future<String?> getUserAgent() async => userAgent ?? phoneUserAgent;
 
   @override
   Future<void> setJavaScriptMode(JavaScriptMode javaScriptMode) async =>

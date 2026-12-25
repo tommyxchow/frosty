@@ -1,0 +1,75 @@
+[
+  {
+    "name": "Twitch sees the name the phone itself sends",
+    "given": {
+      "phone": "Mozilla/5.0 (Linux; Android 12; WEB-W09 Build/HUAWEIWEB-W09; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/114.0.5735.196 Mobile Safari/537.36"
+    },
+    "when": [
+      { "opens": "https://www.twitch.tv/login?client_id=FAKE-CLIENT" }
+    ],
+    "then": {
+      "seen": [
+        "Mozilla/5.0 (Linux; Android 12; WEB-W09 Build/HUAWEIWEB-W09; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/114.0.5735.196 Mobile Safari/537.36"
+      ]
+    },
+    "note": "Twitch checks that the browser is what it says it is, and refuses a password from one it doubts with \"Your browser is not currently supported\"."
+  },
+  {
+    "name": "Google sees the same browser, without the marks of a page inside an app",
+    "given": {
+      "phone": "Mozilla/5.0 (Linux; Android 12; WEB-W09 Build/HUAWEIWEB-W09; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/114.0.5735.196 Mobile Safari/537.36"
+    },
+    "when": [
+      { "opens": "https://accounts.google.com/o/oauth2/auth?client_id=FAKE-CLIENT" },
+      { "opens": "https://accounts.google.com/v3/signin/identifier" }
+    ],
+    "then": {
+      "seen": [
+        "Mozilla/5.0 (Linux; Android 12; WEB-W09 Build/HUAWEIWEB-W09) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/114.0.5735.196 Mobile Safari/537.36",
+        "Mozilla/5.0 (Linux; Android 12; WEB-W09 Build/HUAWEIWEB-W09) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/114.0.5735.196 Mobile Safari/537.36"
+      ]
+    },
+    "note": "Google refuses to sign anyone in from a page inside an app, which Android marks with \"wv\" and \"Version/4.0\". The phone, the engine and its version stay true."
+  },
+  {
+    "name": "back from Google, Twitch sees the phone's own name again",
+    "given": {
+      "phone": "Mozilla/5.0 (Linux; Android 10; K; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/143.0.0.0 Mobile Safari/537.36"
+    },
+    "when": [
+      { "opens": "https://accounts.google.com/o/oauth2/auth?client_id=FAKE-CLIENT" },
+      { "opens": "https://accounts.youtube.com/accounts/SetSID" },
+      { "opens": "https://www.twitch.tv/login?client_id=FAKE-CLIENT" },
+      { "opens": "https://accounts.google.com/o/oauth2/auth?client_id=FAKE-CLIENT" },
+      { "opens": "https://id.twitch.tv/oauth2/authorize" }
+    ],
+    "then": {
+      "seen": [
+        "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Mobile Safari/537.36",
+        "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Mobile Safari/537.36",
+        "Mozilla/5.0 (Linux; Android 10; K; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/143.0.0.0 Mobile Safari/537.36",
+        "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Mobile Safari/537.36",
+        "Mozilla/5.0 (Linux; Android 10; K; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/143.0.0.0 Mobile Safari/537.36"
+      ]
+    },
+    "note": "Someone who gives up on Google can still type a password. Google's sign-in passes through other addresses of its own, so the name only changes back at Twitch."
+  },
+  {
+    "name": "other ways to sign in see the phone's own name",
+    "given": {
+      "phone": "Mozilla/5.0 (Linux; Android 10; K; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/143.0.0.0 Mobile Safari/537.36"
+    },
+    "when": [
+      { "opens": "https://appleid.apple.com/auth/authorize" },
+      { "opens": "https://www.amazon.com/ap/oa" },
+      { "opens": "https://accounts.google.com.example.com/" }
+    ],
+    "then": {
+      "seen": [
+        "Mozilla/5.0 (Linux; Android 10; K; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/143.0.0.0 Mobile Safari/537.36",
+        "Mozilla/5.0 (Linux; Android 10; K; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/143.0.0.0 Mobile Safari/537.36",
+        "Mozilla/5.0 (Linux; Android 10; K; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/143.0.0.0 Mobile Safari/537.36"
+      ]
+    }
+  }
+]

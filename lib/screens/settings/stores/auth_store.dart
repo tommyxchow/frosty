@@ -130,7 +130,7 @@ abstract class AuthBase with Store {
   Future<bool>? _loginPageAnswer;
 
   /// Navigation handler for the login webview. Fires on every navigation request (whenever the URL changes).
-  FutureOr<NavigationDecision> handleNavigation({
+  NavigationDecision handleNavigation({
     required NavigationRequest request,
     Widget? routeAfter,
     bool upgradeModeratorScopes = false,
@@ -192,15 +192,18 @@ abstract class AuthBase with Store {
   }) {
     _loginPageAnswer = null;
     final webViewController = WebViewController()
-      ..setJavaScriptMode(JavaScriptMode.unrestricted)
-      // Use platform-specific user agents to allow Google OAuth sign-in.
-      // Google blocks OAuth in embedded WebViews (error 403: disallowed_useragent)
-      // by detecting WebView markers. These standard browser UAs work around that.
-      ..setUserAgent(
-        Platform.isIOS
-            ? 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1'
-            : 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/135.0.0.0 Mobile Safari/537.36',
+      ..setJavaScriptMode(JavaScriptMode.unrestricted);
+    if (Platform.isIOS) {
+      // Google refuses to sign anyone in from a page inside an app (error 403:
+      // disallowed_useragent), so this gives the name of Safari.
+      webViewController.setUserAgent(
+        'Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1',
       );
+    }
+
+    final browserName = Platform.isIOS
+        ? null
+        : _AndroidBrowserName(webViewController);
 
     final scopeQuery = upgradeModeratorScopes || _shouldIncludeModeratorScopes
         ? twitch_scopes.twitchAllUserScopeQuery
@@ -209,11 +212,16 @@ abstract class AuthBase with Store {
     return webViewController
       ..setNavigationDelegate(
         NavigationDelegate(
-          onNavigationRequest: (request) => handleNavigation(
-            request: request,
-            routeAfter: routeAfter,
-            upgradeModeratorScopes: upgradeModeratorScopes,
-          ),
+          onNavigationRequest: (request) {
+            NavigationDecision decide() => handleNavigation(
+              request: request,
+              routeAfter: routeAfter,
+              upgradeModeratorScopes: upgradeModeratorScopes,
+            );
+            // Waiting here holds the page back until it gets the right name.
+            return browserName?.changeFor(request)?.then((_) => decide()) ??
+                decide();
+          },
           onWebResourceError: (error) {
             debugPrint('Auth WebView error: ${error.description}');
           },
@@ -853,5 +861,41 @@ abstract class AuthBase with Store {
     _reconnectTimer?.cancel();
     _reconnectTimer = null;
     _reconnectAttempts = 0;
+  }
+}
+
+/// Decides which browser name (user agent) each page of the login gets on
+/// Android.
+///
+/// Twitch gets the phone's own. It checks that a browser is what it says it is,
+/// and answers a password from one it doubts with "Your browser is not
+/// currently supported". A made-up name fails that on some phones.
+///
+/// Google refuses to sign anyone in from a page inside an app (error 403:
+/// disallowed_useragent), so it gets the same name without the marks of one.
+class _AndroidBrowserName {
+  _AndroidBrowserName(this._webView);
+
+  final WebViewController _webView;
+  var _isUnmarked = false;
+
+  /// Changes the name when the page of [request] needs another one. Null when
+  /// it doesn't.
+  Future<void>? changeFor(NavigationRequest request) {
+    final host = Uri.tryParse(request.url)?.host ?? '';
+    final isTwitch = host == 'twitch.tv' || host.endsWith('.twitch.tv');
+    // Google's sign-in passes through more addresses of its own, so only
+    // Twitch changes the name back.
+    final unmark = host == 'accounts.google.com' || (_isUnmarked && !isTwitch);
+    if (unmark == _isUnmarked) return null;
+    _isUnmarked = unmark;
+    return unmark ? _unmark() : _webView.setUserAgent(null);
+  }
+
+  Future<void> _unmark() async {
+    final own = await _webView.getUserAgent();
+    await _webView.setUserAgent(
+      own?.replaceFirst('; wv', '').replaceFirst(' Version/4.0', ''),
+    );
   }
 }
