@@ -1,0 +1,94 @@
+[
+  {
+    "name": "upright phone: video on top, chat below",
+    "given": { "screen": "phone upright" },
+    "then": { "video": "top", "chat": "below the video", "divider": false, "systemBars": "shown" },
+    "note": "Settings are written as the app saves them. The ones left out have their first value."
+  },
+  {
+    "name": "upright tablet: the same as a phone",
+    "given": { "screen": "tablet upright" },
+    "then": { "video": "top", "chat": "below the video", "divider": false, "systemBars": "shown" }
+  },
+  {
+    "name": "a square window counts as upright",
+    "given": { "screen": "square" },
+    "then": { "video": "top", "chat": "below the video", "divider": false, "systemBars": "shown" }
+  },
+  {
+    "name": "sideways phone: chat on the right takes a fifth",
+    "given": { "screen": "phone sideways" },
+    "then": { "video": "left", "chat": "right", "chatShare": 0.2, "divider": true, "systemBars": "hidden" }
+  },
+  {
+    "name": "sideways phone: a saved chat width is kept",
+    "given": { "screen": "phone sideways", "settings": { "chatWidth": 0.45 } },
+    "then": { "video": "left", "chat": "right", "chatShare": 0.45, "divider": true, "systemBars": "hidden" }
+  },
+  {
+    "name": "sideways phone: chat on the left",
+    "given": { "screen": "phone sideways", "settings": { "landscapeChatLeftSide": true, "chatWidth": 0.3 } },
+    "then": { "video": "right", "chat": "left", "chatShare": 0.3, "divider": true, "systemBars": "hidden" }
+  },
+  {
+    "name": "sideways tablet: side by side like a phone",
+    "given": { "screen": "tablet sideways", "settings": { "chatWidth": 0.3 } },
+    "then": { "video": "left", "chat": "right", "chatShare": 0.3, "divider": true, "systemBars": "hidden" }
+  },
+  {
+    "name": "sideways tablet with chat kept below the video",
+    "given": { "screen": "tablet sideways", "settings": { "landscapeForceVerticalChat": true } },
+    "then": { "video": "top", "chat": "below the video", "divider": false, "systemBars": "shown" }
+  },
+  {
+    "name": "sideways tablet with chat kept below the video ignores full screen",
+    "given": { "screen": "tablet sideways", "settings": { "landscapeForceVerticalChat": true, "fullScreen": true, "fullScreenChatOverlay": true } },
+    "then": { "video": "top", "chat": "below the video", "divider": false, "systemBars": "shown" }
+  },
+  {
+    "name": "full screen: only the video",
+    "given": { "screen": "phone sideways", "settings": { "fullScreen": true } },
+    "then": { "video": "whole screen", "chat": "hidden", "divider": false, "systemBars": "hidden" }
+  },
+  {
+    "name": "full screen with chat over the right of the video",
+    "given": { "screen": "phone sideways", "settings": { "fullScreen": true, "fullScreenChatOverlay": true, "chatWidth": 0.3 } },
+    "then": { "video": "whole screen", "chat": "over the right of the video", "chatShare": 0.3, "divider": true, "systemBars": "hidden" }
+  },
+  {
+    "name": "full screen with chat over the left of the video",
+    "given": { "screen": "phone sideways", "settings": { "fullScreen": true, "fullScreenChatOverlay": true, "landscapeChatLeftSide": true, "chatWidth": 0.3 } },
+    "then": { "video": "whole screen", "chat": "over the left of the video", "chatShare": 0.3, "divider": true, "systemBars": "hidden" }
+  },
+  {
+    "name": "full screen with the app's own controls off has no chat over the video",
+    "given": { "screen": "phone sideways", "settings": { "fullScreen": true, "fullScreenChatOverlay": true, "showOverlay": false } },
+    "then": { "video": "whole screen", "chat": "hidden", "divider": false, "systemBars": "hidden" },
+    "bug": "The chat was turned on, so it should show. There is also no button left to leave full screen; the phone has to be turned upright."
+  },
+  {
+    "name": "an upright phone ignores full screen and chat on the left",
+    "given": { "screen": "phone upright", "settings": { "fullScreen": true, "fullScreenChatOverlay": true, "landscapeChatLeftSide": true } },
+    "then": { "video": "top", "chat": "below the video", "divider": false, "systemBars": "shown" }
+  },
+  {
+    "name": "video off: chat fills an upright phone",
+    "given": { "screen": "phone upright", "settings": { "showVideo": false } },
+    "then": { "video": "hidden", "chat": "whole screen", "divider": false, "systemBars": "shown" }
+  },
+  {
+    "name": "video off: chat fills a sideways phone",
+    "given": { "screen": "phone sideways", "settings": { "showVideo": false, "fullScreen": true } },
+    "then": { "video": "hidden", "chat": "below the title", "divider": false, "systemBars": "hidden" }
+  },
+  {
+    "name": "the web player is laid out the same upright",
+    "given": { "screen": "phone upright", "settings": { "useNativePlayer": false, "nativePlayerV52Migrated": true } },
+    "then": { "video": "top", "chat": "below the video", "divider": false, "systemBars": "shown" }
+  },
+  {
+    "name": "the web player is laid out the same sideways",
+    "given": { "screen": "phone sideways", "settings": { "useNativePlayer": false, "nativePlayerV52Migrated": true } },
+    "then": { "video": "left", "chat": "right", "chatShare": 0.2, "divider": true, "systemBars": "hidden" }
+  }
+]
