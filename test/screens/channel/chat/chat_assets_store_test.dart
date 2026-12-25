@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:frosty/models/badges.dart';
 import 'package:frosty/models/emotes.dart';
 import 'package:frosty/screens/channel/chat/stores/chat_assets_store.dart';
+import 'package:mobx/mobx.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../support/cases.dart';
@@ -27,6 +28,8 @@ void main() {
       offer(app.http, c.given['offered']);
       final assets = await app.openAssets();
       await tester.pumpThrough(assets.load());
+      late Map<String, String> emotes;
+      app.onClose(autorun((_) => emotes = sources(assets.emoteToObject)).call);
 
       for (final step in c.when) {
         switch (step['do']) {
@@ -39,13 +42,22 @@ void main() {
         }
       }
 
-      expect(sources(assets.emoteToObject), c.then);
+      expect(emotes, c.then);
     });
   });
 
   runWidgetCases('chat-tabs/channel-emotes', (tester, c) async {
     await withApp(tester, (app) async {
       final assets = await app.openAssets();
+      // Collected the way a screen does, so a change that goes unannounced
+      // shows up as an old answer.
+      late Map<String, String> emotes, badges;
+      app.onClose(
+        autorun((_) {
+          emotes = sources(assets.emoteToObject);
+          badges = badgeSources(assets.twitchBadgesToObject);
+        }).call,
+      );
 
       for (final step in c.when) {
         switch (step['do']) {
@@ -71,12 +83,8 @@ void main() {
         then['asked'],
         reason: 'asked',
       );
-      expect(sources(assets.emoteToObject), then['emotes'], reason: 'emotes');
-      expect(
-        badgeSources(assets.twitchBadgesToObject),
-        then['badges'],
-        reason: 'badges',
-      );
+      expect(emotes, then['emotes'], reason: 'emotes');
+      expect(badges, then['badges'], reason: 'badges');
     });
   });
 

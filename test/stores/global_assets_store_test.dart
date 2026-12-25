@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mobx/mobx.dart';
 
 import '../screens/channel/chat/fake_emotes.dart';
 import '../support/cases.dart';
@@ -63,6 +64,48 @@ void main() {
         reason: 'crash reports',
       );
       expect((store.isLoaded, store.isLoading), (true, false));
+    });
+  });
+
+  testWidgets('each service shows its emotes as soon as they arrive', (
+    tester,
+  ) async {
+    await withApp(tester, (app) async {
+      offer(
+        app.http,
+        {
+          'twitch global': ['waveTwitch'],
+          '7tv global': ['wave7TV'],
+          'bttv global': ['waveBTTV'],
+          'ffz global': ['waveFFZ'],
+        },
+        slow: {
+          'ffz global': 1,
+          'bttv global': 2,
+          '7tv global': 3,
+          'twitch global': 4,
+        },
+      );
+      // Collected the way a screen does, by being told of each change.
+      final seen = <Set<String>>[];
+      app.onClose(
+        autorun(
+          (_) => seen.add({...app.globalAssets.globalEmoteMap.keys}),
+        ).call,
+      );
+
+      app.globalAssets.ensureLoaded().ignore();
+      for (var second = 0; second < 5; second++) {
+        await tester.pump(const Duration(seconds: 1));
+      }
+
+      expect(seen, [
+        <String>{},
+        {'waveFFZ'},
+        {'waveFFZ', 'waveBTTV'},
+        {'waveFFZ', 'waveBTTV', 'wave7TV'},
+        {'waveFFZ', 'waveBTTV', 'wave7TV', 'waveTwitch'},
+      ]);
     });
   });
 

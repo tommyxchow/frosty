@@ -31,7 +31,7 @@
       },
       "reports": 0
     },
-    "note": "Each emote and badge is named with the list it came from. People are Twitch user ids. Reports are the crash reports about these lists. The app's web client sends its own for a failed request."
+    "note": "Each emote and badge is named with the list it came from. twitch global is api.twitch.tv/helix/chat/emotes/global, 7tv global is 7tv.io/v3/emote-sets/global, bttv global and bttv badges are api.betterttv.net/3/cached/emotes/global and /badges, ffz global and ffz badges are api.frankerfacez.com/v1/set/global and /badges/ids, and twitch global badges is api.twitch.tv/helix/chat/badges/global. Asked is every request, in name order. People are Twitch user ids. Reports are the crash reports about these lists. The app's web client sends its own for a failed request."
   },
   {
     "name": "a second chat uses what the first one loaded",
@@ -684,7 +684,42 @@
       },
       "reports": 0
     },
-    "note": "Nothing in the app calls this yet. It is what the three bugs about settings and failures need."
+    "note": "Nothing in the app calls this yet. It would fix two of the bugs above: a service that was down, and one turned on later."
+  },
+  {
+    "name": "a reload with a service turned off keeps showing what it had",
+    "given": {
+      "offered": {
+        "twitch global": ["waveTwitch"],
+        "7tv global": ["wave7TV"],
+        "bttv global": ["waveBTTV"],
+        "ffz global": ["waveFFZ"],
+        "twitch global badges": ["moderator/1"],
+        "bttv badges": ["1001"],
+        "ffz badges": ["1001", "1002"]
+      }
+    },
+    "when": [{"do": "open chats"}, {"do": "reload", "off": ["bttv emotes"]}],
+    "then": {
+      "asked": [
+        "7tv global", "7tv global", "bttv badges", "bttv badges", "bttv global",
+        "ffz badges", "ffz badges", "ffz global", "ffz global", "twitch global",
+        "twitch global", "twitch global badges", "twitch global badges"
+      ],
+      "emotes": {
+        "waveTwitch": "twitch global",
+        "wave7TV": "7tv global",
+        "waveBTTV": "bttv global",
+        "waveFFZ": "ffz global"
+      },
+      "badges": { "moderator/1": "twitch global badges" },
+      "people": {
+        "1001": ["bttv badges", "ffz badges"],
+        "1002": ["ffz badges"]
+      },
+      "reports": 0
+    },
+    "bug": "A service that is off should show nothing. It isn't asked, but what it gave before is never cleared."
   },
   {
     "name": "a reload that fails drops what that service had loaded",

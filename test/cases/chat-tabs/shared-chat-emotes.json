@@ -57,7 +57,7 @@
       "badges": { "subscriber/0": "Birch", "bits/1": "Birch" },
       "people": ["Maple", "Birch", "Cedar"]
     },
-    "bug": "Birch answers last, so its subscriber badge replaces Maple's and Maple's subscribers get the wrong one. Each message should use the badges of the channel it came from. Maple is also asked for twice."
+    "bug": "Birch answers last, so its subscriber badge replaces Maple's and Maple's subscribers get the wrong one. The app reads a message's badges tag, which is about the open channel, so Maple's badge should win. The sending channel's badges are in the source-badges tag. Maple is also asked for twice."
   },
   {
     "name": "in a shared chat the channel that answers last wins a name both have",
@@ -89,7 +89,7 @@
       "badges": { "subscriber/0": "Maple", "bits/1": "Birch" },
       "people": ["Maple", "Birch"]
     },
-    "bug": "Same channels as the case before, other answer times, and now Maple wins. The open channel should always win its own names."
+    "bug": "This time Maple answers last, so Maple wins. The open channel should always win its own names."
   },
   {
     "name": "more shared messages don't load anything again",
@@ -363,6 +363,6 @@
       "badges": { "subscriber/0": "Maple" },
       "people": ["Maple", "Birch"]
     },
-    "bug": "Birch's emotes and badges should stay while the chat is shared. They turn into plain text until the shared chat ends and starts again."
+    "bug": "Birch's emotes and badges should stay while the chat is shared. Its emotes turn into plain text and its badges go, until a load where Maple isn't last."
   }
 ]

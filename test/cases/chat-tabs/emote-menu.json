@@ -1,6 +1,6 @@
 [
   {
-    "name": "each service's page has its emotes for every channel, then the channel's",
+    "name": "each service's emotes are listed with the ones for every channel first, then the channel's",
     "given": {
       "offered": {
         "bttv global": ["waveBTTV"],
@@ -24,10 +24,10 @@
       "mine": {},
       "failed": false
     },
-    "note": "Mine are the Twitch emotes the signed-in user may use, which someone signed out has none of. Failed means the app hit an error it doesn't catch."
+    "note": "Mine are the Twitch emotes the signed-in user may use, which someone signed out has none of. Failed means the app hit an error it doesn't catch. The menu splits a service's list into a Channel page and then a Global one, and suggestions while typing use the order here."
   },
   {
-    "name": "an emote that lost its name to another service is missing from its own page",
+    "name": "an emote that lost its name to another service is missing from its own list",
     "given": {
       "offered": { "bttv channel": ["treeWave"], "ffz channel": ["treeWave"] },
       "sets": {},
@@ -203,7 +203,7 @@
     }
   },
   {
-    "name": "when two sets share a name, the later one is sent",
+    "name": "when two sets share a name, the later one is drawn in the user's own messages",
     "given": {
       "offered": {},
       "sets": {
