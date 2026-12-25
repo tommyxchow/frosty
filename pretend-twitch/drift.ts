@@ -43,12 +43,18 @@ function typeOf(value: unknown): string {
   return name[0].toUpperCase() + name.slice(1);
 }
 
-/** Every field inside [value], with a list standing for what is in it. */
+/** FrankerFaceZ gives these as an object with an id for each name. */
+const namedById = /(^|\.)(sets|users)$/;
+
+/** Every field inside [value]. A list stands for what is in it, and `*` for a name that is an id. */
 function* fieldsOf(value: unknown, path = ''): Generator<[path: string, type: string]> {
   if (path) yield [path, typeOf(value)];
   if (Array.isArray(value)) for (const it of value) yield* fieldsOf(it, path).filter(([inner]) => inner !== path);
   else if (value && typeof value === 'object') {
-    for (const [key, inner] of Object.entries(value)) yield* fieldsOf(inner, path ? `${path}.${key}` : key);
+    for (const [name, inner] of Object.entries(value)) {
+      const key = namedById.test(path) ? '*' : name;
+      yield* fieldsOf(inner, path ? `${path}.${key}` : key);
+    }
   }
 }
 

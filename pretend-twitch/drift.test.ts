@@ -79,19 +79,19 @@ describe("Twitch's reference", () => {
 });
 
 describe('a real answer', () => {
-  const ours = { set: { '3': [{ id: 'a', owner: { name: 'Rowan' }, artist: null }] } };
+  const ours = { sets: { '3': [{ id: 'a', owner: { name: 'Rowan' }, artist: null }] } };
 
-  test('may have more than ours, and other values', () => {
-    expect(compareWithReal(ours, { set: { '3': [{ id: 'b', owner: { name: 'x', id: 2 }, artist: 'y' }] }, more: 1 })).toEqual([]);
+  test('may have more than ours, and other values and ids', () => {
+    expect(compareWithReal(ours, { sets: { '9': [{ id: 'b', owner: { name: 'x', id: 2 }, artist: 'y' }] }, more: 1 })).toEqual([]);
   });
 
   test('that lost a field is told', () => {
-    expect(compareWithReal(ours, { set: { '3': [{ id: 'b', owner: {}, artist: null }] } })).toEqual(['no longer has set.3.owner.name']);
+    expect(compareWithReal(ours, { sets: { '9': [{ id: 'b', owner: {}, artist: null }] } })).toEqual(['no longer has sets.*.owner.name']);
   });
 
   test('with a field of another type is told', () => {
-    expect(compareWithReal(ours, { set: { '3': [{ id: 5, owner: { name: 'x' }, artist: null }] } })).toEqual([
-      'has set.3.id as Integer, not String',
+    expect(compareWithReal(ours, { sets: { '9': [{ id: 5, owner: { name: 'x' }, artist: null }] } })).toEqual([
+      'has sets.*.id as Integer, not String',
     ]);
   });
 
