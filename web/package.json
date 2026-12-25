@@ -14,7 +14,7 @@
     "typecheck": "tsc --noEmit",
     "format": "prettier . --write",
     "clean": "node -e \"['.next','.open-next','node_modules'].forEach(p=>require('fs').rmSync(p,{recursive:true,force:true}))\"",
-    "nuke": "node -e \"['.next','.open-next','node_modules','pnpm-lock.yaml'].forEach(p=>require('fs').rmSync(p,{recursive:true,force:true}))\""
+    "nuke": "node -e \"['.next','.open-next','node_modules','bun.lock'].forEach(p=>require('fs').rmSync(p,{recursive:true,force:true}))\""
   },
   "dependencies": {
     "@base-ui/react": "^1.10.0",
@@ -55,5 +55,15 @@
     "typescript-eslint": "^8.77.0",
     "wrangler": "^4.177.0"
   },
-  "packageManager": "pnpm@10.34.10"
+  "overrides": {
+    "next-devtools-mcp>@modelcontextprotocol/sdk": "^1.32.0"
+  },
+  "trustedDependencies": [
+    "esbuild",
+    "msw",
+    "sharp",
+    "unrs-resolver",
+    "workerd"
+  ],
+  "packageManager": "bun@1.5.0"
 }
