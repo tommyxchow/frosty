@@ -324,6 +324,453 @@
     }
   },
   {
+    "name": "every emote someone may use comes in pages, and an empty page isn't the last one",
+    "given": {
+      "call": "my emotes",
+      "with": {
+        "userId": "9001"
+      },
+      "servers": [
+        {
+          "status": 200,
+          "body": {
+            "data": [
+              {
+                "id": "31",
+                "name": "treeWave",
+                "emote_type": "globals",
+                "emote_set_id": "0",
+                "owner_id": "0"
+              },
+              {
+                "id": "32",
+                "name": "rowanLove",
+                "emote_type": "subscriptions",
+                "emote_set_id": "301",
+                "owner_id": "1001"
+              }
+            ],
+            "pagination": {
+              "cursor": "FAKE-PAGE-2"
+            }
+          }
+        },
+        {
+          "status": 200,
+          "body": {
+            "data": [],
+            "pagination": {
+              "cursor": "FAKE-PAGE-3"
+            }
+          }
+        },
+        {
+          "status": 200,
+          "body": {
+            "data": [
+              {
+                "id": "33",
+                "name": "hyped",
+                "emote_type": "hypetrain",
+                "emote_set_id": "",
+                "owner_id": "1002"
+              },
+              {
+                "id": "34",
+                "name": "pointy",
+                "emote_type": "channelpoints",
+                "emote_set_id": "",
+                "owner_id": "1003"
+              },
+              {
+                "id": "35",
+                "name": "plain",
+                "emote_type": "none",
+                "emote_set_id": "",
+                "owner_id": ""
+              }
+            ],
+            "pagination": {}
+          }
+        }
+      ]
+    },
+    "then": {
+      "requests": [
+        {
+          "method": "GET",
+          "url": "https://api.twitch.tv/helix/chat/emotes/user",
+          "query": {
+            "user_id": "9001"
+          },
+          "headers": {
+            "authorization": "Bearer FAKE-APP-TOKEN",
+            "client-id": "{client id}"
+          }
+        },
+        {
+          "method": "GET",
+          "url": "https://api.twitch.tv/helix/chat/emotes/user",
+          "query": {
+            "user_id": "9001",
+            "after": "FAKE-PAGE-2"
+          },
+          "headers": {
+            "authorization": "Bearer FAKE-APP-TOKEN",
+            "client-id": "{client id}"
+          },
+          "at": 0.15
+        },
+        {
+          "method": "GET",
+          "url": "https://api.twitch.tv/helix/chat/emotes/user",
+          "query": {
+            "user_id": "9001",
+            "after": "FAKE-PAGE-3"
+          },
+          "headers": {
+            "authorization": "Bearer FAKE-APP-TOKEN",
+            "client-id": "{client id}"
+          },
+          "at": 0.3
+        }
+      ],
+      "result": [
+        {
+          "name": "treeWave",
+          "type": "Twitch global emote",
+          "url": "https://static-cdn.jtvnw.net/emoticons/v2/31/default/dark/3.0",
+          "ownerId": "0"
+        },
+        {
+          "name": "rowanLove",
+          "type": "Twitch sub emote",
+          "url": "https://static-cdn.jtvnw.net/emoticons/v2/32/default/dark/3.0",
+          "ownerId": "1001"
+        },
+        {
+          "name": "hyped",
+          "type": "Twitch unlocked emote",
+          "url": "https://static-cdn.jtvnw.net/emoticons/v2/33/default/dark/3.0",
+          "ownerId": "1002"
+        },
+        {
+          "name": "pointy",
+          "type": "Twitch unlocked emote",
+          "url": "https://static-cdn.jtvnw.net/emoticons/v2/34/default/dark/3.0",
+          "ownerId": "1003"
+        },
+        {
+          "name": "plain",
+          "type": "Twitch unlocked emote",
+          "url": "https://static-cdn.jtvnw.net/emoticons/v2/35/default/dark/3.0",
+          "ownerId": ""
+        }
+      ]
+    },
+    "note": "Twitch goes through everything a person has a few at a time, so pages can be small or empty. Only a missing cursor means the end."
+  },
+  {
+    "name": "an emote that can't be read doesn't cost the others someone may use",
+    "given": {
+      "call": "my emotes",
+      "with": {
+        "userId": "9001"
+      },
+      "servers": [
+        {
+          "status": 200,
+          "body": {
+            "data": [
+              {
+                "id": "31"
+              },
+              {
+                "id": "33",
+                "name": "hyped",
+                "emote_type": "hypetrain",
+                "emote_set_id": "",
+                "owner_id": "1002"
+              }
+            ],
+            "pagination": {}
+          }
+        }
+      ]
+    },
+    "then": {
+      "requests": [
+        {
+          "method": "GET",
+          "url": "https://api.twitch.tv/helix/chat/emotes/user",
+          "query": {
+            "user_id": "9001"
+          },
+          "headers": {
+            "authorization": "Bearer FAKE-APP-TOKEN",
+            "client-id": "{client id}"
+          }
+        }
+      ],
+      "result": [
+        {
+          "name": "hyped",
+          "type": "Twitch unlocked emote",
+          "url": "https://static-cdn.jtvnw.net/emoticons/v2/33/default/dark/3.0",
+          "ownerId": "1002"
+        }
+      ]
+    }
+  },
+  {
+    "name": "a later page of someone's emotes that fails is asked for again",
+    "given": {
+      "call": "my emotes",
+      "with": {
+        "userId": "9001"
+      },
+      "servers": [
+        {
+          "status": 200,
+          "body": {
+            "data": [
+              {
+                "id": "31",
+                "name": "treeWave",
+                "emote_type": "globals",
+                "emote_set_id": "0",
+                "owner_id": "0"
+              }
+            ],
+            "pagination": {
+              "cursor": "FAKE-PAGE-2"
+            }
+          }
+        },
+        {
+          "status": 503
+        },
+        {
+          "status": 200,
+          "body": {
+            "data": [
+              {
+                "id": "33",
+                "name": "hyped",
+                "emote_type": "hypetrain",
+                "emote_set_id": "",
+                "owner_id": "1002"
+              }
+            ],
+            "pagination": {}
+          }
+        }
+      ]
+    },
+    "then": {
+      "requests": [
+        {
+          "method": "GET",
+          "url": "https://api.twitch.tv/helix/chat/emotes/user",
+          "query": {
+            "user_id": "9001"
+          },
+          "headers": {
+            "authorization": "Bearer FAKE-APP-TOKEN",
+            "client-id": "{client id}"
+          }
+        },
+        {
+          "method": "GET",
+          "url": "https://api.twitch.tv/helix/chat/emotes/user",
+          "query": {
+            "user_id": "9001",
+            "after": "FAKE-PAGE-2"
+          },
+          "headers": {
+            "authorization": "Bearer FAKE-APP-TOKEN",
+            "client-id": "{client id}"
+          },
+          "at": 0.15
+        },
+        {
+          "method": "GET",
+          "url": "https://api.twitch.tv/helix/chat/emotes/user",
+          "query": {
+            "user_id": "9001",
+            "after": "FAKE-PAGE-2"
+          },
+          "headers": {
+            "authorization": "Bearer FAKE-APP-TOKEN",
+            "client-id": "{client id}"
+          },
+          "at": 1.15
+        }
+      ],
+      "result": [
+        {
+          "name": "treeWave",
+          "type": "Twitch global emote",
+          "url": "https://static-cdn.jtvnw.net/emoticons/v2/31/default/dark/3.0",
+          "ownerId": "0"
+        },
+        {
+          "name": "hyped",
+          "type": "Twitch unlocked emote",
+          "url": "https://static-cdn.jtvnw.net/emoticons/v2/33/default/dark/3.0",
+          "ownerId": "1002"
+        }
+      ],
+      "crashReports": [
+        {
+          "error": "Service maintenance. Please try again later",
+          "request": "GET https://api.twitch.tv/helix/chat/emotes/user"
+        }
+      ]
+    }
+  },
+  {
+    "name": "a page of someone's emotes that points at itself ends the list",
+    "given": {
+      "call": "my emotes",
+      "with": {
+        "userId": "9001"
+      },
+      "servers": [
+        {
+          "status": 200,
+          "body": {
+            "data": [
+              {
+                "id": "31",
+                "name": "treeWave",
+                "emote_type": "globals",
+                "emote_set_id": "0",
+                "owner_id": "0"
+              }
+            ],
+            "pagination": {
+              "cursor": "FAKE-PAGE-2"
+            }
+          }
+        },
+        {
+          "status": 200,
+          "body": {
+            "data": [],
+            "pagination": {
+              "cursor": "FAKE-PAGE-2"
+            }
+          }
+        }
+      ]
+    },
+    "then": {
+      "requests": [
+        {
+          "method": "GET",
+          "url": "https://api.twitch.tv/helix/chat/emotes/user",
+          "query": {
+            "user_id": "9001"
+          },
+          "headers": {
+            "authorization": "Bearer FAKE-APP-TOKEN",
+            "client-id": "{client id}"
+          }
+        },
+        {
+          "method": "GET",
+          "url": "https://api.twitch.tv/helix/chat/emotes/user",
+          "query": {
+            "user_id": "9001",
+            "after": "FAKE-PAGE-2"
+          },
+          "headers": {
+            "authorization": "Bearer FAKE-APP-TOKEN",
+            "client-id": "{client id}"
+          },
+          "at": 0.15
+        }
+      ],
+      "result": [
+        {
+          "name": "treeWave",
+          "type": "Twitch global emote",
+          "url": "https://static-cdn.jtvnw.net/emoticons/v2/31/default/dark/3.0",
+          "ownerId": "0"
+        }
+      ]
+    },
+    "note": "Otherwise the app would ask forever."
+  },
+  {
+    "name": "the emotes someone may use in a channel for following it are on the first page",
+    "given": {
+      "call": "my follower emotes",
+      "with": {
+        "userId": "9001",
+        "channelId": "2002"
+      },
+      "servers": [
+        {
+          "status": 200,
+          "body": {
+            "data": [
+              {
+                "id": "41",
+                "name": "mapleHi",
+                "emote_type": "follower",
+                "emote_set_id": "401",
+                "owner_id": "2002"
+              },
+              {
+                "id": "31",
+                "name": "treeWave",
+                "emote_type": "globals",
+                "emote_set_id": "0",
+                "owner_id": "0"
+              },
+              {
+                "id": "42",
+                "name": "fernHi",
+                "emote_type": "follower",
+                "emote_set_id": "402",
+                "owner_id": "1002"
+              }
+            ],
+            "pagination": {
+              "cursor": "FAKE-PAGE-2"
+            }
+          }
+        }
+      ]
+    },
+    "then": {
+      "requests": [
+        {
+          "method": "GET",
+          "url": "https://api.twitch.tv/helix/chat/emotes/user",
+          "query": {
+            "user_id": "9001",
+            "broadcaster_id": "2002"
+          },
+          "headers": {
+            "authorization": "Bearer FAKE-APP-TOKEN",
+            "client-id": "{client id}"
+          }
+        }
+      ],
+      "result": [
+        {
+          "name": "mapleHi",
+          "type": "Twitch follower emote",
+          "url": "https://static-cdn.jtvnw.net/emoticons/v2/41/default/dark/3.0",
+          "ownerId": "2002"
+        }
+      ]
+    }
+  },
+  {
     "name": "Twitch's badges are found by their kind and version",
     "given": {
       "call": "global badges",

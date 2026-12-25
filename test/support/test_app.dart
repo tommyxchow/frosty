@@ -24,6 +24,7 @@ import 'package:frosty/screens/settings/stores/settings_store.dart';
 import 'package:frosty/stores/global_assets_store.dart';
 import 'package:frosty/theme.dart';
 import 'package:frosty/utils/twitch_oauth_scopes.dart';
+import 'package:frosty/widgets/still_pictures.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:web_socket_channel/web_socket_channel.dart';
@@ -129,6 +130,7 @@ class TestApp {
     final answers = <Pattern, Object>{
       '$twitch/emotes/global': reply([]),
       '$twitch/emotes': reply([]),
+      '$twitch/emotes/user': reply([]),
       '$twitch/badges/global': reply([]),
       '$twitch/badges': reply([]),
       '$bttv/emotes/global': <Object>[],
@@ -172,6 +174,7 @@ class TestApp {
     bttvApi: bttvApi,
     ffzApi: ffzApi,
     sevenTVApi: sevenTVApi,
+    now: tester.binding.clock.now,
   );
 
   /// Failed socket connections that nothing in the app handled.
@@ -183,11 +186,14 @@ class TestApp {
   /// test made itself, like `app.onClose(videoStore.dispose)`.
   void onClose(void Function() close) => _closers.add(close);
 
-  /// Signs in as [user] with `FAKE-TOKEN`, through the app's own sign-in.
+  /// Signs in as [user] with `FAKE-TOKEN`, through the app's own sign-in. An
+  /// [old] one is from before the app asked for the permission to see every
+  /// emote.
   Future<void> signIn({
     Json? user,
     List<Json> blocked = const [],
     bool moderator = false,
+    bool old = false,
     List<String> moderates = const [],
   }) async {
     final me = user ?? userJson(id: '9001', name: 'Willow');
@@ -196,7 +202,13 @@ class TestApp {
         'https://id.twitch.tv/oauth2/validate',
         (server) => server.reply(200, {
           'user_id': me['id'],
-          'scopes': moderator ? twitchAllUserScopes : twitchUserScopes,
+          'scopes': [
+            for (final scope in twitchSignInScopes(
+              extra: {if (moderator) TwitchFeature.moderatorTools},
+            ))
+              if (!old || !TwitchFeature.everyEmote.scopes.contains(scope))
+                scope,
+          ],
         }),
       )
       ..onGet(
@@ -313,7 +325,7 @@ class TestApp {
               textDirection: rightToLeft
                   ? TextDirection.rtl
                   : TextDirection.ltr,
-              child: child!,
+              child: StillPictures(child: child!),
             ),
           ),
           home: screen,

@@ -245,7 +245,7 @@
     }
   },
   {
-    "name": "another channel on top pauses this one, and going back plays it",
+    "name": "another channel on top pauses this one, and going back plays it from live",
     "given": { "playing": true },
     "when": [
       { "at": 10, "anotherChannel": "opens on top" },
@@ -253,7 +253,14 @@
       { "at": 60, "app": "comes back" },
       { "at": 100, "anotherChannel": "goes away" }
     ],
-    "then": { "asks": [{ "at": 10, "ask": "pause" }, { "at": 100, "ask": "play" }], "until": 110 }
+    "then": {
+      "asks": [
+        { "at": 10, "ask": "pause" },
+        { "at": 100, "ask": "jump to live" },
+        { "at": 100, "ask": "play" }
+      ],
+      "until": 110
+    }
   },
   {
     "name": "a video the viewer paused stays paused after another channel",
@@ -281,6 +288,7 @@
         { "at": 0, "ask": "load" },
         { "at": 1, "ask": "pause" },
         { "at": 2, "ask": "pause" },
+        { "at": 60, "ask": "jump to live" },
         { "at": 60, "ask": "play" }
       ],
       "until": 70
@@ -315,6 +323,7 @@
     "then": {
       "asks": [
         { "at": 10, "ask": "pause" },
+        { "at": 100, "ask": "jump to live" },
         { "at": 100, "ask": "play" },
         { "at": 100, "ask": "allow automatic picture in picture" }
       ],
@@ -355,6 +364,7 @@
     "then": {
       "asks": [
         { "at": 6, "ask": "pause" },
+        { "at": 20, "ask": "jump to live" },
         { "at": 20, "ask": "play" },
         { "at": 28, "ask": "jump to live" },
         { "at": 28, "ask": "play" }

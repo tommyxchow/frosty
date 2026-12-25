@@ -1,0 +1,18 @@
+# Opening a channel from the list, and reading its chat while people write.
+appId: com.tommychow.frosty
+name: read-chat
+---
+- runFlow: parts/in-chat.yaml
+- assertVisible: .*Welcome to MapleTree's chat!.*
+- assertVisible: .*Good morning everyone.*
+- assertVisible: .*Rowan.*
+- assertVisible: .*The leaves look great today.*
+- assertVisible: .*Hazel.*
+- runScript:
+    file: parts/tell.js
+    env:
+      ORDER: '{"do": "say", "channel": "mapletree", "from": "Hazel", "text": "Me, right after lunch"}'
+- extendedWaitUntil:
+    visible: .*Me, right after lunch.*
+    timeout: 10000
+- takeScreenshot: read-chat

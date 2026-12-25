@@ -1136,6 +1136,14 @@ abstract class NativeVideoStoreBase
     _shortPlayBounceCount = 0;
   }
 
+  /// Plays a paused stream from live, not from where the pause began. Android's
+  /// player would take that gap as the distance to keep and never catch up.
+  void _playFromLive() {
+    // Before the first picture there is nothing to be behind on.
+    if (_hasPlayedOnce) _controller?.seekToLiveEdge();
+    _controller?.play();
+  }
+
   @override
   void handlePausePlay() {
     if (_isOffline && settingsStore.showVideo) {
@@ -1154,7 +1162,7 @@ abstract class NativeVideoStoreBase
     // picture, so _paused alone would ask for a second pause.
     if (_paused || _userPaused) {
       _userPaused = false;
-      _controller!.play();
+      _playFromLive();
     } else {
       _userPaused = true;
       // The same goes for this pause, so the button wouldn't show it.
@@ -1447,7 +1455,13 @@ abstract class NativeVideoStoreBase
     if (_needsReloadToPlay) {
       _reloadToPlay();
     } else if (!_initializing) {
-      _controller?.play();
+      // The screen turning off or another app can have paused it. One that
+      // still plays, like sound in the background, would only load again.
+      if (_paused) {
+        _playFromLive();
+      } else {
+        _controller?.play();
+      }
     }
   }
 

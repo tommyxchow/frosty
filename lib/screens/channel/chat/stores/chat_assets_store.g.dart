@@ -47,6 +47,14 @@ mixin _$ChatAssetsStore on ChatAssetsStoreBase, Store {
         () => super.twitchBadgesToObject,
         name: 'ChatAssetsStoreBase.twitchBadgesToObject',
       )).value;
+  Computed<List<Emote>>? _$_moreUserEmotesComputed;
+
+  @override
+  List<Emote> get _moreUserEmotes =>
+      (_$_moreUserEmotesComputed ??= Computed<List<Emote>>(
+        () => super._moreUserEmotes,
+        name: 'ChatAssetsStoreBase._moreUserEmotes',
+      )).value;
   Computed<Map<String, Emote>>? _$userEmoteToObjectComputed;
 
   @override
@@ -54,6 +62,14 @@ mixin _$ChatAssetsStore on ChatAssetsStoreBase, Store {
       (_$userEmoteToObjectComputed ??= Computed<Map<String, Emote>>(
         () => super.userEmoteToObject,
         name: 'ChatAssetsStoreBase.userEmoteToObject',
+      )).value;
+  Computed<Set<String>>? _$userEmoteUrlsComputed;
+
+  @override
+  Set<String> get userEmoteUrls =>
+      (_$userEmoteUrlsComputed ??= Computed<Set<String>>(
+        () => super.userEmoteUrls,
+        name: 'ChatAssetsStoreBase.userEmoteUrls',
       )).value;
   Computed<Map<String, List<Emote>>>? _$userEmoteSectionToEmotesComputed;
 
@@ -81,6 +97,42 @@ mixin _$ChatAssetsStore on ChatAssetsStoreBase, Store {
   set _userEmoteSets(Map<String, ({List<Emote> emotes, String title})> value) {
     _$_userEmoteSetsAtom.reportWrite(value, super._userEmoteSets, () {
       super._userEmoteSets = value;
+    });
+  }
+
+  late final _$_channelIdAtom = Atom(
+    name: 'ChatAssetsStoreBase._channelId',
+    context: context,
+  );
+
+  @override
+  String? get _channelId {
+    _$_channelIdAtom.reportRead();
+    return super._channelId;
+  }
+
+  @override
+  set _channelId(String? value) {
+    _$_channelIdAtom.reportWrite(value, super._channelId, () {
+      super._channelId = value;
+    });
+  }
+
+  late final _$_userIdAtom = Atom(
+    name: 'ChatAssetsStoreBase._userId',
+    context: context,
+  );
+
+  @override
+  String? get _userId {
+    _$_userIdAtom.reportRead();
+    return super._userId;
+  }
+
+  @override
+  set _userId(String? value) {
+    _$_userIdAtom.reportWrite(value, super._userId, () {
+      super._userId = value;
     });
   }
 
@@ -194,6 +246,28 @@ mixin _$ChatAssetsStore on ChatAssetsStoreBase, Store {
     );
   }
 
+  late final _$loadMoreUserEmotesAsyncAction = AsyncAction(
+    'ChatAssetsStoreBase.loadMoreUserEmotes',
+    context: context,
+  );
+
+  @override
+  Future<void> loadMoreUserEmotes({
+    required String userId,
+    required String channelId,
+    required bool Function() isStillWanted,
+    bool force = false,
+  }) {
+    return _$loadMoreUserEmotesAsyncAction.run(
+      () => super.loadMoreUserEmotes(
+        userId: userId,
+        channelId: channelId,
+        isStillWanted: isStillWanted,
+        force: force,
+      ),
+    );
+  }
+
   late final _$ChatAssetsStoreBaseActionController = ActionController(
     name: 'ChatAssetsStoreBase',
     context: context,
@@ -245,6 +319,7 @@ sevenTVEmotes: ${sevenTVEmotes},
 emoteToObject: ${emoteToObject},
 twitchBadgesToObject: ${twitchBadgesToObject},
 userEmoteToObject: ${userEmoteToObject},
+userEmoteUrls: ${userEmoteUrls},
 userEmoteSectionToEmotes: ${userEmoteSectionToEmotes}
     ''';
   }

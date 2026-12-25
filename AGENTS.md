@@ -8,6 +8,7 @@ Read the one your work needs, first:
 - `docs/running.md` before running the app on an emulator or a phone.
 - `docs/native-and-packages.md` before changing `pubspec.yaml`, `android/`, or `ios/`.
 - `docs/release.md` before cutting a store or GitHub release.
+- `docs/pretend-twitch.md` before changing sign-in, `lib/addresses.dart`, `pretend-twitch/`, or `.maestro/walks/`.
 
 ## Never
 
@@ -34,7 +35,7 @@ Don't run `dart format` on a folder. Many files on `main` aren't formatted, and 
 
 ## Before a pull request
 
-Run `flutter analyze` and the tests for what you changed. CI then runs every test, checks the `.g.dart` files, and builds a release APK, in about 10 minutes. It doesn't check `web/`.
+Run `flutter analyze` and the tests for what you changed. CI then runs every test, checks the `.g.dart` files, and builds a release APK, in about 10 minutes. It also walks through the app on an Android emulator, against a pretend Twitch. It doesn't check `web/`.
 
 New or changed logic (stores, API clients, parsing, utils) ships with tests, and touching tested code means extending its tests. Pure UI or config may skip them.
 
@@ -44,6 +45,7 @@ New or changed logic (stores, API clients, parsing, utils) ships with tests, and
 - `lib/models/`: data from Twitch and the emote services.
 - `lib/screens/{feature}/`: screens, with their stores beside them or in `stores/`.
 - `lib/stores/`: only what the whole app shares. Don't add a feature's store here.
+- `pretend-twitch/`: a made-up Twitch that a test build asks, so it can sign in and chat without an account.
 - `test/` mirrors `lib/`. What the app does is plain JSON in `test/cases/`, and the fakes are in `test/support/`.
 
 Put state, reactions, and actions in a store when that leaves the widget only drawing. `lib/screens/home/search/search_store.dart` is a good one to copy: it cancels its timer and its reaction in `dispose`.
@@ -66,7 +68,7 @@ gh run watch "$run" --exit-status >/dev/null; gh run download "$run" -D "build/i
 ```
 
 - `flow=home` saves the Top page, and `flow=tour` walks through eight screens and takes about three minutes longer. To check something else, add a flow to `.maestro/` on your branch and name it in `flow`. Start it like `home.yaml`: `start.yaml` gets past the first screens, and `both-looks.yaml` saves a screen in light and dark. After a tap that slides to another screen, add `waitForAnimationToEnd`, since a tap during the slide can do nothing. A flow finds things by the text on screen or a `Semantics` label, never by a widget `Key`, so it still works if the app is rewritten.
-- The repo is public, so anyone can see a run's logs, pictures, and videos. Never sign in to an account in a flow. To check something signed in, use the Android emulator or TestFlight, where Tommy signs in by hand.
+- The repo is public, so anyone can see a run's logs, pictures, and videos. Never sign in to an account in a flow. To check something signed in, run the walks with `-f walks=all`, which sign in to a pretend Twitch. For the real one, use the Android emulator or TestFlight, where Tommy signs in by hand.
 - It's a debug build on a simulator, so judge speed, video playback, and push on a real iPhone. Keep a flow off live channels unless the check needs one: a playing stream makes every step about ten times slower.
 - A change to only Dart code reuses the last native build. After a change to `pubspec.*` or `ios/`, a branch's first run takes about five minutes longer.
 

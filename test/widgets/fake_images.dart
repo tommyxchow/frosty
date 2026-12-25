@@ -2,6 +2,7 @@
 library;
 
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
@@ -113,7 +114,14 @@ class FakeImages {
 
   final WidgetTester _tester;
   final HttpServer _server;
-  final Uint8List _bytes;
+  Uint8List _bytes;
+
+  /// From now on, every image is red and blue in turn, each for a tenth of a
+  /// second.
+  void startMoving() => _bytes = base64Decode(
+    'R0lGODlhAQABAIEAAP8AAAAAAAAAAAAAACH/C05FVFNDQVBFMi4wAwEAAAAh+QQACgAAACwA'
+    'AAAAAQABAAAIBAABBAQAIfkEAQoAAQAsAAAAAAEAAQCBAAD/AAAAAAAAAAAACAQAAQQEADs=',
+  );
 
   /// While true, every download fails.
   bool failing = false;

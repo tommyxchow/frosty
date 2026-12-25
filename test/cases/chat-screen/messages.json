@@ -909,6 +909,65 @@
     }
   },
   {
+    "name": "a message by someone the viewer highlighted stands out",
+    "given": {
+      "settings": {
+        "highlightedChatters": [
+          "1001"
+        ]
+      },
+      "lines": [
+        "@display-name=Rowan;id=message-1;room-id=2002;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Good morning"
+      ]
+    },
+    "then": {
+      "shown": [
+        "Rowan: Good morning"
+      ],
+      "highlighted": true
+    }
+  },
+  {
+    "name": "someone the viewer highlighted still stands out after changing their Twitch name",
+    "given": {
+      "settings": {
+        "highlightedChatters": [
+          "1001"
+        ]
+      },
+      "lines": [
+        "@display-name=Rowan_Tree;id=message-1;room-id=2002;user-id=1001 :rowan_tree!rowan_tree@rowan_tree.tmi.twitch.tv PRIVMSG #mapletree :Good morning"
+      ]
+    },
+    "then": {
+      "shown": [
+        "Rowan_Tree: Good morning"
+      ],
+      "highlighted": true
+    },
+    "note": "The people are saved by their Twitch id, which stays when a name changes."
+  },
+  {
+    "name": "highlighting someone leaves people whose Twitch id looks alike alone",
+    "given": {
+      "settings": {
+        "highlightedChatters": [
+          "10010",
+          "100"
+        ]
+      },
+      "lines": [
+        "@display-name=Rowan;id=message-1;room-id=2002;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Good morning"
+      ]
+    },
+    "then": {
+      "shown": [
+        "Rowan: Good morning"
+      ],
+      "highlighted": false
+    }
+  },
+  {
     "name": "a message that names the signed-in person stands out",
     "given": {
       "lines": [

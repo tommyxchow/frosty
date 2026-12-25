@@ -1,0 +1,24 @@
+# Compares the pretend Twitch with what Twitch's reference and the real services
+# say today. It fails when something Frosty relies on changed, and names the call.
+# It has no secret and no account, which is why it isn't a job of the release
+# dry run on the same day.
+name: Twitch drift
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 9 1 * *' # 1st of the month, 09:00 UTC
+permissions:
+  contents: read
+jobs:
+  compare:
+    name: Compare with the real Twitch
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: 1.5.0
+      - run: bun pretend-twitch/drift.ts

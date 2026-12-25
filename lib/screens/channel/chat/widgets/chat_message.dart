@@ -339,6 +339,12 @@ class ChatMessage extends StatelessWidget {
               );
             }
 
+            if (chatStore.settings.highlightedChatters.contains(
+              ircMessage.tags['user-id'],
+            )) {
+              highlightColor = context.colorScheme.primary;
+            }
+
             // If user is being mentioned in the message, highlight it red.
             if (ircMessage.mention == true) {
               highlightColor = context.colorScheme.error;

@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:material_ui/material_ui.dart';
 
 class FrostyPageView extends StatefulWidget {
@@ -25,8 +27,12 @@ class _FrostyPageViewState extends State<FrostyPageView>
 
   void _handleTabChange() => setState(() {});
 
-  void _initTabController(int length) {
-    _tabController = TabController(length: length, vsync: this);
+  void _initTabController(int length, {int openPage = 0}) {
+    _tabController = TabController(
+      length: length,
+      initialIndex: openPage,
+      vsync: this,
+    );
     _tabController.addListener(_handleTabChange);
   }
 
@@ -40,9 +46,15 @@ class _FrostyPageViewState extends State<FrostyPageView>
   void didUpdateWidget(FrostyPageView oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (_tabController.length != widget.headers.length) {
+      // Pages can arrive while someone looks at one, like more emotes. The first
+      // one is where they start, so there they didn't pick it.
+      final index = _tabController.index;
+      final openPage = index == 0
+          ? 0
+          : max(0, widget.headers.indexOf(oldWidget.headers[index]));
       _tabController.removeListener(_handleTabChange);
       _tabController.dispose();
-      _initTabController(widget.headers.length);
+      _initTabController(widget.headers.length, openPage: openPage);
     }
   }
 
@@ -79,8 +91,7 @@ class _FrostyPageViewState extends State<FrostyPageView>
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
                     ),
-                    labelPadding:
-                        const EdgeInsets.symmetric(horizontal: 12),
+                    labelPadding: const EdgeInsets.symmetric(horizontal: 12),
                     tabs: widget.headers
                         .map((header) => Tab(text: header))
                         .toList(),
