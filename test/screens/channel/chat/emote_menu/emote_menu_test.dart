@@ -236,13 +236,6 @@ void main() {
       await _openTab(screen, 'Twitch');
     }
 
-    void owner(ChatScreen screen, String id, String name) =>
-        screen.app.http.mock.onGet(
-          usersUrl,
-          queryParameters: {'id': id},
-          (server) => server.reply(200, reply([userJson(id: id, name: name)])),
-        );
-
     void channelEmote(TestApp app) => answerEmotes(app, {
       'Twitch channel': [
         {'name': 'mapleHi', 'type': 'subscriptions', 'owner': '2002'},
@@ -251,7 +244,7 @@ void main() {
 
     testWidgets("each channel's emotes have their own page", (tester) async {
       await withChat(tester, answers: channelEmote, (screen) async {
-        owner(screen, '1002', 'Fern');
+        screen.knows(userJson(id: '1002', name: 'Fern'));
         await openTwitch(
           screen,
           sets: {
@@ -311,7 +304,7 @@ void main() {
 
     testWidgets("the channel's own page is not there twice", (tester) async {
       await withChat(tester, answers: channelEmote, (screen) async {
-        owner(screen, '2002', 'MapleTree');
+        screen.knows(userJson(id: '2002', name: 'MapleTree'));
         await openTwitch(
           screen,
           subscriber: true,
@@ -329,7 +322,7 @@ void main() {
       tester,
     ) async {
       await withChat(tester, (screen) async {
-        owner(screen, '1003', 'TreeChannel');
+        screen.knows(userJson(id: '1003', name: 'TreeChannel'));
         await openTwitch(
           screen,
           sets: {

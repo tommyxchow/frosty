@@ -1,0 +1,492 @@
+import 'package:flutter/gestures.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:frosty/screens/channel/chat/widgets/chat_tabs.dart';
+import 'package:frosty/widgets/chat_input/chat_text_field.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../chat_screen.dart';
+
+const _sessionUrl = 'https://api.twitch.tv/helix/shared_chat/session';
+
+Finder _chip(String name) => find.widgetWithText(InputChip, name);
+
+/// The names in the bar above chat, left to right.
+List<String> _chips() => [
+  for (final chip in find.byType(InputChip).evaluate())
+    linesIn(find.byWidget(chip.widget)).single,
+];
+
+/// The one that stands out.
+String? _selected(WidgetTester tester) => [
+  for (final chip in tester.widgetList<InputChip>(find.byType(InputChip)))
+    if (chip.selected) linesIn(find.byWidget(chip)).single,
+].singleOrNull;
+
+bool _hasDot(WidgetTester tester, String name) => tester
+    .widget<Badge>(
+      find.descendant(of: _chip(name), matching: find.byType(Badge)),
+    )
+    .isLabelVisible;
+
+Future<void> _openTabOptions(ChatScreen screen, String name) => screen.tap(
+  find.descendant(of: _chip(name), matching: find.byTooltip('Tab options')),
+);
+
+Future<void> _waitForLeaving(ChatScreen screen, FakeConnection server) async {
+  await screen.tester.pumpUntil(
+    () => !server.isOpen,
+    waitingFor: 'the app to leave',
+  );
+  await screen.settle();
+}
+
+/// Searches for [name] and chooses it. The menu is still open afterwards.
+Future<void> _addBySearch(ChatScreen screen, String id, String name) async {
+  screen.app.http.mock.onGet(
+    'https://api.twitch.tv/helix/search/channels',
+    (server) => server.reply(
+      200,
+      reply([
+        {
+          'id': id,
+          'broadcaster_login': name.toLowerCase(),
+          'display_name': name,
+          'is_live': false,
+          'started_at': '',
+        },
+      ]),
+    ),
+  );
+  await screen.tap(find.byTooltip('More'));
+  await screen.tap(find.text('Add chat'));
+  await screen.tester.enterText(find.byType(TextField).last, name);
+  await screen.settle();
+  await screen.tap(find.widgetWithText(ListTile, name));
+}
+
+Json _savedChat(String id, String name) => {
+  'channelId': id,
+  'channelLogin': name.toLowerCase(),
+  'displayName': name,
+};
+
+void main() {
+  testWidgets('one chat has no bar, and adding another shows both', (
+    tester,
+  ) async {
+    await withChat(tester, (screen) async {
+      expect(_chips(), isEmpty);
+      await _addBySearch(screen, '1002', 'Fern');
+      await screen.joined('fern');
+      // Known bug, pinned as is: the menu the search was opened from stays open
+      // over the new chat. It should close, as it does for other entries.
+      expect(find.text('Reconnect'), findsOneWidget);
+      await screen.tapAway();
+      expect(_chips(), ['MapleTree', 'Fern']);
+      expect(_selected(tester), 'Fern');
+    });
+  });
+
+  testWidgets('adding a chat that is open goes to it', (tester) async {
+    await withChat(tester, (screen) async {
+      await screen.addChat();
+      await _addBySearch(screen, '2002', 'MapleTree');
+      // Known bug, pinned as is: the open menu covers the message that says so.
+      final message = find.text('Channel already open, switched to it');
+      expect(message, findsOneWidget);
+      expect(message.hitTestable(), findsNothing);
+      await screen.tapAway();
+      expect(_chips(), ['MapleTree', 'Fern']);
+      expect(_selected(tester), 'MapleTree');
+    });
+  });
+
+  testWidgets('ten chats are the most that can be open', (tester) async {
+    await withChat(
+      tester,
+      settings: {
+        'persistChatTabs': true,
+        'secondaryTabs': [
+          for (var i = 1; i <= 8; i++) _savedChat('300$i', 'Tree$i'),
+        ],
+      },
+      (screen) async {
+        await _addBySearch(screen, '1002', 'Fern');
+        await screen.joined('fern');
+        await screen.tapAway();
+        expect(screen.tabs.tabs, hasLength(10));
+
+        await screen.tap(find.byTooltip('More').hitTestable());
+        await screen.tap(find.text('Add chat'));
+        // Known bug, pinned as is: the open menu covers the message that says
+        // so, and nothing seems to happen.
+        final message = find.text('Maximum 10 chats open');
+        expect(message, findsOneWidget);
+        expect(message.hitTestable(), findsNothing);
+        expect(find.text('Search for a channel'), findsNothing);
+      },
+    );
+  });
+
+  testWidgets('each chat shows its own messages and its own text', (
+    tester,
+  ) async {
+    await withChat(tester, (screen) async {
+      final fern = await screen.addChat();
+      await screen.receive([
+        chatLine('at the fern', channel: 'fern', tags: {'room-id': '1002'}),
+      ], from: fern);
+      expect(screen.messages.last, ['Rowan: at the fern']);
+      await screen.type('unsent');
+
+      await screen.tap(_chip('MapleTree'));
+      await screen.receive([chatLine('at the maple')]);
+      expect(_selected(tester), 'MapleTree');
+      expect(screen.messages.last, ['Rowan: at the maple']);
+      expect(screen.typed, isEmpty);
+      expect(screen.app.phone.system.haptics, contains('selectionClick'));
+
+      await screen.tap(_chip('Fern'));
+      expect(screen.messages.last, ['Rowan: at the fern']);
+      expect(screen.typed, isEmpty, reason: 'leaving a chat drops its text');
+    });
+  });
+
+  testWidgets('a dot marks a chat with something new', (tester) async {
+    await withChat(tester, (screen) async {
+      await screen.receive([chatLine('seen')]);
+      await screen.addChat();
+      expect(_hasDot(tester, 'MapleTree'), isFalse);
+      await screen.receive([chatLine('new', id: 'message-2')]);
+      expect(_hasDot(tester, 'MapleTree'), isTrue);
+      expect(_hasDot(tester, 'Fern'), isFalse);
+
+      await screen.tap(_chip('MapleTree'));
+      expect(_hasDot(tester, 'MapleTree'), isFalse);
+      await screen.tap(_chip('Fern'));
+      expect(_hasDot(tester, 'MapleTree'), isFalse);
+    });
+  });
+
+  testWidgets('a chat can be disconnected and connected again', (tester) async {
+    await withChat(tester, (screen) async {
+      final fern = await screen.addChat();
+      expect(find.byTooltip('Chat options'), findsOneWidget);
+      await _openTabOptions(screen, 'Fern');
+      await screen.tap(find.text('Disconnect'));
+      await _waitForLeaving(screen, fern);
+      expect(_chips(), ['MapleTree', 'Fern']);
+      expect(_selected(tester), 'MapleTree');
+      expect(
+        find.byTooltip('Chat options'),
+        findsNothing,
+        reason: 'there is nothing to merge',
+      );
+
+      await _openTabOptions(screen, 'Fern');
+      expect(find.text('Disconnect'), findsNothing);
+      expect(find.text('Remove'), findsOneWidget);
+      await screen.tapAway();
+      await screen.tap(_chip('Fern'));
+      await screen.joined('fern');
+      expect(_selected(tester), 'Fern');
+    });
+  });
+
+  testWidgets('a chat can be removed, but not the first', (tester) async {
+    await withChat(tester, (screen) async {
+      final fern = await screen.addChat();
+      expect(find.byTooltip('Tab options'), findsOneWidget);
+      await _openTabOptions(screen, 'Fern');
+      await screen.tap(find.text('Remove'));
+      await _waitForLeaving(screen, fern);
+      expect(_chips(), isEmpty);
+      await screen.receive([chatLine('at the maple')]);
+      expect(screen.messages.last, ['Rowan: at the maple']);
+    });
+  });
+
+  testWidgets('chats from last time connect once they are opened', (
+    tester,
+  ) async {
+    await withChat(
+      tester,
+      settings: {
+        'persistChatTabs': true,
+        'secondaryTabs': [_savedChat('1002', 'Fern')],
+      },
+      (screen) async {
+        expect(_chips(), ['MapleTree', 'Fern']);
+        expect(_selected(tester), 'MapleTree');
+        expect(screen.app.sockets.chat.connections, hasLength(1));
+        await screen.tap(_chip('Fern'));
+        await screen.joined('fern');
+      },
+    );
+  });
+
+  testWidgets('holding a chat in the bar moves it, but never the first', (
+    tester,
+  ) async {
+    Future<void> move(ChatScreen screen, String name, double pixels) async {
+      final finger = await tester.startGesture(tester.getCenter(_chip(name)));
+      await tester.pump(kLongPressTimeout + kPressTimeout);
+      await finger.moveBy(Offset(pixels / 2, 0));
+      await tester.pump();
+      await finger.moveBy(Offset(pixels / 2, 0));
+      await tester.pump(const Duration(milliseconds: 300));
+      await finger.up();
+      await screen.settle();
+    }
+
+    await withChat(tester, (screen) async {
+      await screen.addChat();
+      await screen.addChat(id: '1003', name: 'Ivy');
+      await move(screen, 'Ivy', -100);
+      expect(_chips(), ['MapleTree', 'Ivy', 'Fern']);
+      expect(_selected(tester), 'Ivy');
+      await move(screen, 'MapleTree', 200);
+      expect(_chips(), ['MapleTree', 'Ivy', 'Fern']);
+    });
+  });
+
+  group('chats shown as one', () {
+    /// Shows MapleTree's and Fern's chats as one, with Fern's open and a
+    /// message in each.
+    Future<void> withMerged(
+      WidgetTester tester,
+      Future<void> Function(ChatScreen screen, FakeConnection fern) body,
+    ) => withChat(tester, (screen) async {
+      screen
+        ..knows(userJson(id: '2002', name: 'MapleTree'))
+        ..knows(userJson(id: '1002', name: 'Fern'));
+      final fern = await screen.addChat();
+      await screen.receive([
+        chatLine(
+          'second',
+          channel: 'fern',
+          id: 'fern-1',
+          tags: {'room-id': '1002', 'tmi-sent-ts': '1767268801000'},
+        ),
+      ], from: fern);
+      await screen.receive([
+        chatLine('first', tags: {'tmi-sent-ts': '1767268800000'}),
+        chatLine(
+          'third',
+          id: 'maple-2',
+          tags: {'tmi-sent-ts': '1767268802000'},
+        ),
+      ]);
+      await screen.toggleOption('Merge chats');
+      await body(screen, fern);
+    });
+
+    List<List<String>> said(ChatScreen screen) => [
+      for (final lines in screen.messages)
+        if (lines.last.contains('Rowan')) lines,
+    ];
+
+    testWidgets('messages are in order and say where they are from', (
+      tester,
+    ) async {
+      await withMerged(tester, (screen, fern) async {
+        expect(said(screen), [
+          ['[Sent from MapleTree] Rowan: first'],
+          ['[Sent from Fern (current channel)] Rowan: second'],
+          ['[Sent from MapleTree] Rowan: third'],
+        ]);
+
+        await screen.toggleOption('Merge chats');
+        expect(said(screen), [
+          ['Rowan: second'],
+        ]);
+      });
+    });
+
+    testWidgets('the chat that is picked is the one written to', (
+      tester,
+    ) async {
+      await withMerged(tester, (screen, fern) async {
+        expect(find.text('Chat in Fern'), findsOneWidget);
+        await screen.type('hello');
+        await screen.tap(_chip('MapleTree'));
+        expect(find.text('Chat in MapleTree'), findsWidgets);
+        expect(said(screen), hasLength(3));
+
+        await screen.type('to the maple');
+        await screen.tap(find.byTooltip('Send'));
+        await tester.pumpUntilCaughtUp(screen.server);
+        expect(
+          screen.server.received,
+          contains('PRIVMSG #mapletree :to the maple'),
+        );
+        expect(fern.received.where((l) => l.startsWith('PRIVMSG')), isEmpty);
+      });
+    });
+
+    testWidgets('replying goes to the chat the message is from', (
+      tester,
+    ) async {
+      await withMerged(tester, (screen, fern) async {
+        await screen.longPress(screen.message('first'));
+        await screen.tap(find.text('Reply to message'));
+        expect(_selected(tester), 'MapleTree');
+        expect(find.text('Reply in MapleTree'), findsWidgets);
+
+        await screen.longPress(screen.message('second'));
+        await screen.tap(find.text('Copy message and paste'));
+        expect(_selected(tester), 'Fern');
+        expect(screen.typed, 'second');
+
+        await screen.tapText('Rowan', within: screen.message('first'));
+        await screen.tap(find.byTooltip('Reply'));
+        expect(_selected(tester), 'MapleTree');
+        expect(screen.typed, '@rowan ');
+      });
+    });
+
+    testWidgets('the other chats can be made fainter', (tester) async {
+      await withMerged(tester, (screen, fern) async {
+        List<bool> faint() => [
+          for (final text in ['first', 'second', 'third'])
+            isFaint(screen.message(text)),
+        ];
+        expect(faint(), [false, false, false]);
+        await screen.toggleOption('Focus current channel');
+        expect(faint(), [true, false, true]);
+        await screen.tap(_chip('MapleTree'));
+        expect(faint(), [false, true, false]);
+        expect(screen.app.settings.focusCurrentChannel, isTrue);
+      });
+    });
+
+    testWidgets('removing the other chat ends it', (tester) async {
+      await withMerged(tester, (screen, fern) async {
+        await _openTabOptions(screen, 'Fern');
+        await screen.tap(find.text('Remove'));
+        await _waitForLeaving(screen, fern);
+        expect(said(screen), [
+          ['Rowan: first'],
+          ['Rowan: third'],
+        ]);
+        expect(find.text('Chat'), findsOneWidget);
+      });
+    });
+  });
+
+  group('channels that stream together', () {
+    String from(String id, String text) => chatLine(
+      text,
+      id: '$id-$text',
+      tags: {'source-room-id': id, 'source-id': '$id-$text'},
+    );
+
+    /// MapleTree streaming with Fern and Ivy, and a message from each chat.
+    Future<void> withTogether(
+      WidgetTester tester,
+      Future<void> Function(ChatScreen screen) body,
+    ) => withChat(tester, (screen) async {
+      final channels = {'2002': 'MapleTree', '1002': 'Fern', '1003': 'Ivy'};
+      channels.forEach(
+        (id, name) => screen.knows(userJson(id: id, name: name)),
+      );
+      screen.app.http.mock.onGet(
+        _sessionUrl,
+        queryParameters: {'broadcaster_id': '2002'},
+        (server) => server.reply(
+          200,
+          reply([
+            {
+              'session_id': 'session-1',
+              'host_broadcaster_id': '2002',
+              'created_at': recordTime,
+              'updated_at': recordTime,
+              'participants': [
+                for (final id in channels.keys) {'broadcaster_id': id},
+              ],
+            },
+          ]),
+        ),
+      );
+      await screen.receive([
+        from('2002', 'maple'),
+        from('1002', 'fern'),
+        from('1003', 'ivy'),
+      ]);
+      await body(screen);
+    });
+
+    List<String> said(ChatScreen screen) => [
+      for (final lines in screen.messages)
+        if (lines.last.split(' Rowan: ') case [_, final text]) text,
+    ];
+    List<bool> faint(ChatScreen screen) => [
+      for (final text in said(screen)) isFaint(screen.message(text)),
+    ];
+
+    testWidgets('the others are in the bar until it ends', (tester) async {
+      await withTogether(tester, (screen) async {
+        expect(_chips(), ['MapleTree', 'Fern', 'Ivy']);
+        expect(screen.messages.last, ['[Sent from Ivy] Rowan: ivy']);
+        await screen.receive([chatLine('alone again', id: 'message-9')]);
+        expect(_chips(), isEmpty);
+      });
+    });
+
+    testWidgets('tapping one makes the rest fainter', (tester) async {
+      await withTogether(tester, (screen) async {
+        expect(faint(screen), [false, false, false]);
+        await screen.tap(_chip('Fern'));
+        expect(faint(screen), [false, false, true]);
+        await screen.tap(_chip('Ivy'));
+        expect(faint(screen), [false, false, false]);
+        await screen.tap(_chip('Fern'));
+        await screen.tap(_chip('Ivy'));
+        expect(faint(screen), [false, false, false]);
+      });
+    });
+
+    testWidgets('one can be hidden and shown again', (tester) async {
+      await withTogether(tester, (screen) async {
+        Finder options() => find.descendant(
+          of: _chip('Fern'),
+          matching: find.byTooltip('Channel options'),
+        );
+        await screen.tap(options());
+        await screen.tap(find.text('Hide channel'));
+        expect(said(screen), ['maple', 'ivy']);
+
+        await screen.tap(options());
+        expect(find.text('Hide channel'), findsNothing);
+        await screen.tap(find.text('Show channel'));
+        expect(said(screen), ['maple', 'fern', 'ivy']);
+      });
+    });
+  });
+
+  testWidgets(
+    'going back closes the emote menu, then the keyboard, then chat',
+    (tester) async {
+      await withChat(tester, (screen) async {
+        Future<void> goBack() async {
+          await tester.binding.handlePopRoute();
+          await screen.settle();
+        }
+
+        await screen.tap(find.byTooltip('Emote menu'));
+        expect(find.text('Recent'), findsOneWidget);
+        await goBack();
+        expect(find.text('Recent'), findsNothing);
+
+        await screen.type('hello');
+        await goBack();
+        expect(screen.isTyping, isFalse);
+        expect(find.byType(ChatTextField), findsOneWidget);
+        expect(screen.typed, 'hello');
+
+        await goBack();
+        expect(find.byType(ChatTabs), findsNothing);
+      });
+    },
+  );
+}

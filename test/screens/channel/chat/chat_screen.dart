@@ -143,6 +143,23 @@ class ChatScreen {
     return screen;
   }
 
+  /// Opens a second chat, and waits until the app is in it.
+  Future<FakeConnection> addChat({String id = '1002', String name = 'Fern'}) {
+    tabs.addTab(
+      channelId: id,
+      channelLogin: name.toLowerCase(),
+      displayName: name,
+    );
+    return joined(name.toLowerCase());
+  }
+
+  /// Ticks or unticks [option] in the menu beside the open chats.
+  Future<void> toggleOption(String option) async {
+    await tap(find.byTooltip('Chat options'));
+    await tap(find.text(option));
+    await tapAway();
+  }
+
   /// Lets the app into the chat of [login], and waits for its emotes.
   Future<FakeConnection> joined(String login) async {
     FakeConnection? connection() => app.sockets.chat.connections
@@ -249,12 +266,16 @@ class ChatScreen {
       '${request.method} ${Uri.decodeQueryComponent(request.uri.query)}',
   ];
 
-  /// Answers a lookup of one person by login.
-  void knows(Json user) => app.http.mock.onGet(
-    usersUrl,
-    queryParameters: {'login': user['login']},
-    (server) => server.reply(200, reply([user])),
-  );
+  /// Answers a lookup of one person, by login or by id.
+  void knows(Json user) {
+    for (final key in ['login', 'id']) {
+      app.http.mock.onGet(
+        usersUrl,
+        queryParameters: {key: user[key]},
+        (server) => server.reply(200, reply([user])),
+      );
+    }
+  }
 
   /// Makes a lookup of [login] find nobody.
   void doesNotKnow(String login) => app.http.mock.onGet(
@@ -270,7 +291,8 @@ List<String> linesIn(Finder finder) {
   final lines = <String>[];
   void visit(Element element) {
     final widget = element.widget;
-    if (widget is Icon) return;
+    // A picture that failed to load says so, but only in a test.
+    if (widget is Icon || widget is CachedNetworkImage) return;
     if (widget is RichText) {
       final line = _read(element, widget.text).trim();
       if (line.isNotEmpty) lines.add(line);
@@ -515,6 +537,15 @@ void answerBadges(TestApp app, Map<String, dynamic> byService) {
     },
   });
 }
+
+/// Whether [message] is drawn fainter than the others.
+bool isFaint(Finder message) => find
+    .descendant(
+      of: message,
+      matching: find.byWidgetPredicate((w) => w is Opacity && w.opacity < 1),
+    )
+    .evaluate()
+    .isNotEmpty;
 
 /// Whether [message] has the colored edge that makes it stand out.
 bool isHighlighted(Finder message) => find

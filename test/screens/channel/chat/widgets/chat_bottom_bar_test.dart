@@ -4,20 +4,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../chat_screen.dart';
 
-/// Opens a second chat, so that chats can be merged, and comes back.
-Future<void> _mergeWithFern(ChatScreen screen) async {
-  screen.tabs.addTab(
-    channelId: '1002',
-    channelLogin: 'fern',
-    displayName: 'Fern',
-  );
-  await screen.joined('fern');
-  await screen.tap(find.widgetWithText(InputChip, 'MapleTree'));
-  await screen.tap(find.byTooltip('Chat options'));
-  await screen.tap(find.text('Merge chats'));
-  await screen.tapAway();
-}
-
 /// The gray text in the empty field.
 String _hint(WidgetTester tester) =>
     tester.widget<ChatTextField>(find.byType(ChatTextField).first).hintText;
@@ -44,7 +30,11 @@ void main() {
       signedIn: given['signedIn'] != false,
       join: connection != 'connecting',
       (screen) async {
-        if (given['merged'] == true) await _mergeWithFern(screen);
+        if (given['merged'] == true) {
+          await screen.addChat();
+          await screen.tap(find.widgetWithText(InputChip, 'MapleTree'));
+          await screen.toggleOption('Merge chats');
+        }
         if (given['room'] case final String room) await screen.receive([room]);
         if (given['replying'] == true) {
           await screen.receive([chatLine('Good morning')]);

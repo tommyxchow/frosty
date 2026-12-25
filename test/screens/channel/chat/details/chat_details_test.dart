@@ -169,7 +169,11 @@ void main() {
         await screen.tap(find.text('Save'));
         expect(screen.asked(_colorUrl).last, 'PUT user_id=9001&color=coral');
         expect(find.text('Save'), findsNothing);
-        expect(find.text('Chat color updated successfully!'), findsOneWidget);
+        // Known bug, pinned as is: the open menu covers this message, and the
+        // one about a color that could not be saved.
+        final message = find.text('Chat color updated successfully!');
+        expect(message, findsOneWidget);
+        expect(message.hitTestable(), findsNothing);
       });
     });
 
