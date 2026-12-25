@@ -69,6 +69,18 @@ void main() {
     );
   });
 
+  testWidgets('a screen reader can say what the emote button does', (
+    tester,
+  ) async {
+    await withChat(tester, (screen) async {
+      final button = find.ancestor(
+        of: find.byIcon(Icons.emoji_emotions_outlined),
+        matching: find.byType(IconButton),
+      );
+      expect(tester.getSemantics(button).tooltip, 'Emote menu');
+    });
+  });
+
   testWidgets('signed out, tapping the field says to log in', (tester) async {
     await withChat(tester, signedIn: false, (screen) async {
       expect(await _canWrite(screen), isFalse);

@@ -14,6 +14,7 @@ import 'package:frosty/utils.dart';
 import 'package:frosty/utils/context_extensions.dart';
 import 'package:frosty/utils/modal_bottom_sheet.dart';
 import 'package:frosty/widgets/live_indicator.dart';
+import 'package:frosty/widgets/named_button.dart';
 import 'package:frosty/widgets/section_header.dart';
 import 'package:frosty/widgets/uptime.dart';
 import 'package:intl/intl.dart';
@@ -142,8 +143,8 @@ class VideoOverlay extends StatelessWidget {
       },
     );
 
-    final refreshButton = _ButtonName(
-      message: 'Refresh',
+    final refreshButton = NamedButton(
+      name: 'Refresh',
       child: IconButton(
         icon: Icon(
           Icons.refresh_rounded,
@@ -155,8 +156,8 @@ class VideoOverlay extends StatelessWidget {
     );
 
     final fullScreenButton = Observer(
-      builder: (_) => _ButtonName(
-        message: videoStore.settingsStore.fullScreen
+      builder: (_) => NamedButton(
+        name: videoStore.settingsStore.fullScreen
             ? 'Exit fullscreen mode'
             : 'Enter fullscreen mode',
         child: IconButton(
@@ -173,8 +174,8 @@ class VideoOverlay extends StatelessWidget {
       ),
     );
 
-    final rotateButton = _ButtonName(
-      message: context.isPortrait
+    final rotateButton = NamedButton(
+      name: context.isPortrait
           ? 'Enter landscape mode'
           : 'Exit landscape mode',
       child: IconButton(
@@ -366,8 +367,8 @@ class VideoOverlay extends StatelessWidget {
                 ),
                 if (!videoStore.loading)
                   Center(
-                    child: _ButtonName(
-                      message: videoStore.paused ? 'Play' : 'Pause',
+                    child: NamedButton(
+                      name: videoStore.paused ? 'Play' : 'Pause',
                       child: IconButton(
                         iconSize: 56,
                         icon: Icon(
@@ -512,8 +513,8 @@ class VideoOverlay extends StatelessWidget {
                             final isIOS = Platform.isIOS;
                             final showExitState = isIOS && videoStore.isInPipMode;
 
-                            return _ButtonName(
-                              message: showExitState
+                            return NamedButton(
+                              name: showExitState
                                   ? 'Exit picture-in-picture'
                                   : 'Enter picture-in-picture',
                               child: IconButton(
@@ -544,19 +545,4 @@ class VideoOverlay extends StatelessWidget {
       },
     );
   }
-}
-
-/// Shows what the button in [child] does while a finger rests on it, and says it
-/// to a screen reader. A [Tooltip] around a button alone leaves the button itself
-/// without a name.
-class _ButtonName extends StatelessWidget {
-  final String message;
-  final Widget child;
-
-  const _ButtonName({required this.message, required this.child});
-
-  @override
-  Widget build(BuildContext context) => MergeSemantics(
-    child: Tooltip(message: message, preferBelow: false, child: child),
-  );
 }
