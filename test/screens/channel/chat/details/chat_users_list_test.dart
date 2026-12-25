@@ -126,4 +126,27 @@ void main() {
       expect(_list, findsNothing, reason: 'it would cover what chat says');
     });
   });
+
+  testWidgets('a lookup that fails late leaves the sheet of somebody else', (
+    tester,
+  ) async {
+    await withChat(tester, (screen) async {
+      screen.knows(userJson());
+      screen.app.http.mock.onGet(
+        usersUrl,
+        queryParameters: {'login': 'fern'},
+        (server) =>
+            server.reply(200, reply([]), delay: const Duration(seconds: 5)),
+      );
+      await _openList(screen, ['Rowan', 'Fern']);
+      await screen.tap(find.text('fern'));
+      await screen.tap(find.text('rowan'));
+      expect(find.byType(ChatUserModal), findsOneWidget);
+
+      await tester.pump(const Duration(seconds: 5));
+      await screen.settle();
+      expect(screen.notification, 'There\'s no one named "fern"');
+      expect(find.byType(ChatUserModal), findsOneWidget);
+    });
+  });
 }
