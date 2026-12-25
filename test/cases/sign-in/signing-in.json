@@ -578,7 +578,7 @@
     "given": {
       "saved": {
         "user_token": "FAKE-WILLOW",
-        "default_token": "FAKE-GUEST"
+        "default_token": "FAKE-OLD-GUEST"
       },
       "tokens": {
         "FAKE-WILLOW": {
@@ -594,8 +594,7 @@
           "permissions": [
             "chat:read"
           ]
-        },
-        "FAKE-GUEST": {}
+        }
       }
     },
     "when": [
@@ -628,8 +627,69 @@
       "token": "FAKE-HAZEL",
       "saved": {
         "user_token": "FAKE-HAZEL",
-        "default_token": "FAKE-GUEST",
+        "default_token": "FAKE-NEW-GUEST",
         "last_user_id": "9002"
+      }
+    },
+    "note": "The sign-out gets a new guest token at the end, which must not replace the new sign-in."
+  },
+  {
+    "name": "the last of two sign-ins wins, even when the first takes longer",
+    "given": {
+      "saved": {
+        "default_token": "FAKE-GUEST"
+      },
+      "tokens": {
+        "FAKE-WILLOW": {
+          "id": "9001",
+          "name": "Willow",
+          "permissions": [
+            "chat:read"
+          ]
+        },
+        "FAKE-HAZEL": {
+          "id": "9002",
+          "name": "Hazel",
+          "permissions": [
+            "chat:read"
+          ]
+        },
+        "FAKE-GUEST": {}
+      }
+    },
+    "when": [
+      {
+        "app": "starts"
+      },
+      {
+        "twitch": "is slow",
+        "at": "/validate",
+        "by": 5
+      },
+      {
+        "person": "signs in",
+        "token": "FAKE-HAZEL",
+        "after": 1
+      },
+      {
+        "twitch": "is slow",
+        "at": "/validate",
+        "by": 0
+      },
+      {
+        "person": "signs in",
+        "token": "FAKE-WILLOW",
+        "after": 10
+      }
+    ],
+    "then": {
+      "signedIn": true,
+      "user": "9001",
+      "token": "FAKE-WILLOW",
+      "saved": {
+        "user_token": "FAKE-WILLOW",
+        "default_token": "FAKE-GUEST",
+        "last_user_id": "9001"
       }
     }
   }

@@ -32,9 +32,13 @@ abstract class UserStoreBase with Store {
   /// was asked for before the block doesn't.
   final _justBlocked = <UserBlockedTwitch>[];
 
-  /// Goes up with every unblock. A block list that was asked for before one
-  /// still has that person.
-  var _unblocks = 0;
+  /// Counts the block lists that were asked for, and which of them was the last
+  /// to count. An older one can arrive late.
+  var _blockedUsersLoads = 0;
+  var _lastBlockedUsersLoad = 0;
+
+  /// Goes up when the person is forgotten.
+  var _generation = 0;
 
   Timer? _blockedUsersRetry;
 
@@ -43,7 +47,10 @@ abstract class UserStoreBase with Store {
   @action
   Future<void> init() async {
     // Get and update the current user's info.
+    final generation = _generation;
     final details = await twitchApi.getUserInfo();
+    // They signed out while it loaded.
+    if (_generation != generation) return;
     if (details.id != _details?.id) _clearLists();
     _details = details;
 
@@ -104,7 +111,8 @@ abstract class UserStoreBase with Store {
   Future<void> unblock({required String targetId}) async {
     if (!await twitchApi.unblockUser(userId: targetId)) return;
 
-    _unblocks++;
+    // Every list asked for so far still has them.
+    _lastBlockedUsersLoad = _blockedUsersLoads;
     _justBlocked.removeWhere((user) => user.userId == targetId);
     _blockedUsers.removeWhere((user) => user.userId == targetId);
     unawaited(_loadBlockedUsers());
@@ -115,11 +123,11 @@ abstract class UserStoreBase with Store {
     final id = _details?.id;
     if (id == null) return;
 
-    final unblocks = _unblocks;
+    final load = ++_blockedUsersLoads;
     final loaded = await twitchApi.getUserBlockedList(id: id);
-    // They may have signed out while it loaded, or unblocked someone, which
-    // loads the list again.
-    if (_details?.id != id || _unblocks != unblocks) return;
+    // They may have signed out while it loaded.
+    if (_details?.id != id || load <= _lastBlockedUsersLoad) return;
+    _lastBlockedUsersLoad = load;
 
     final loadedIds = {for (final user in loaded) user.userId};
     _justBlocked.removeWhere((user) => loadedIds.contains(user.userId));
@@ -229,6 +237,7 @@ abstract class UserStoreBase with Store {
 
   @action
   void dispose() {
+    _generation++;
     _details = null;
     _clearLists();
   }
