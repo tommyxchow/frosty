@@ -24,6 +24,7 @@ import 'package:frosty/apis/twitch_gql_api.dart';
 import 'package:frosty/apis/unauthorized_interceptor.dart';
 import 'package:frosty/cache_manager.dart';
 import 'package:frosty/constants.dart';
+import 'package:frosty/crash_reports.dart';
 import 'package:frosty/firebase_options.dart';
 import 'package:frosty/screens/channel/channel.dart';
 import 'package:frosty/screens/home/home.dart';
@@ -75,11 +76,7 @@ void main() async {
     final isNonFatal =
         _isNonFatalError(details.exception) ||
         details.exceptionAsString().contains('overflowed');
-    if (isNonFatal) {
-      FirebaseCrashlytics.instance.recordFlutterError(details);
-    } else {
-      FirebaseCrashlytics.instance.recordFlutterFatalError(details);
-    }
+    reportFlutterError(details, fatal: !isNonFatal);
   };
 
   // Pass uncaught asynchronous errors to Crashlytics. Expected transient errors
@@ -87,7 +84,9 @@ void main() async {
   // grouping engine a real signal so distinct errors don't collapse into one
   // catch-all issue under this handler frame.
   PlatformDispatcher.instance.onError = (error, stack) {
-    FirebaseCrashlytics.instance.recordError(
+    // Reports leave out the message, so print it for whoever is debugging.
+    if (kDebugMode) debugPrint('Uncaught error: $error');
+    reportError(
       error,
       stack,
       reason: error.runtimeType.toString(),

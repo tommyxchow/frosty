@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter/services.dart';
 import 'package:frosty/apis/twitch_api.dart';
+import 'package:frosty/crash_reports.dart';
 import 'package:frosty/models/badges.dart';
 import 'package:frosty/models/emotes.dart';
 import 'package:frosty/models/events.dart';
@@ -1023,7 +1024,7 @@ abstract class ChatStoreBase with Store {
       },
       onError: (error) {
         debugPrint('7TV events error: ${error.toString()}');
-        FirebaseCrashlytics.instance.recordError(
+        reportError(
           error,
           StackTrace.current,
           reason: '7TV WebSocket error, channel=$channelName',
@@ -1092,7 +1093,7 @@ abstract class ChatStoreBase with Store {
       },
       onError: (error) {
         debugPrint('Chat error: ${error.toString()}');
-        FirebaseCrashlytics.instance.recordError(
+        reportError(
           error,
           StackTrace.current,
           reason: 'IRC WebSocket error, channel=$channelName',

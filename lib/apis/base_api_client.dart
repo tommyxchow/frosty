@@ -1,5 +1,5 @@
 import 'package:dio/dio.dart';
-import 'package:firebase_crashlytics/firebase_crashlytics.dart';
+import 'package:frosty/crash_reports.dart';
 
 /// Common type aliases to reduce repetition
 typedef JsonMap = Map<String, dynamic>;
@@ -180,15 +180,13 @@ abstract class BaseApiClient {
     if (exception is ServerException ||
         error.type == DioExceptionType.unknown ||
         error.type == DioExceptionType.badCertificate) {
-      try {
-        FirebaseCrashlytics.instance.recordError(
-          exception,
-          error.stackTrace,
-          reason: '${error.requestOptions.method} ${error.requestOptions.uri}',
-        );
-      } catch (_) {
-        // Firebase may not be initialized (e.g., in tests).
-      }
+      // Only the method, host, and path of the address go in a report.
+      final uri = error.requestOptions.uri;
+      reportError(
+        exception,
+        error.stackTrace,
+        reason: '${error.requestOptions.method} ${uri.host}${uri.path}',
+      );
     }
 
     return exception;

@@ -2,12 +2,12 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:better_native_video_player/better_native_video_player.dart';
-import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter/services.dart';
 import 'package:frosty/apis/base_api_client.dart';
 import 'package:frosty/apis/twitch_api.dart';
 import 'package:frosty/apis/twitch_gql_api.dart';
 import 'package:frosty/constants.dart';
+import 'package:frosty/crash_reports.dart';
 import 'package:frosty/models/channel.dart';
 import 'package:frosty/models/playback_access_token.dart';
 import 'package:frosty/models/stream.dart';
@@ -431,10 +431,10 @@ abstract class NativeVideoStoreBase
     if (_disposed || generation != _initGeneration) return;
     debugPrint('NativeVideoStore load error: $e');
     if (_streamInfo != null) {
-      _recordNativePlaybackError(
+      reportError(
         e,
         stackTrace,
-        'Native video load failed',
+        reason: 'Native video load failed',
         information: [
           'channel=$userLogin',
           'attempt=$_totalRefreshAttempts',
@@ -601,10 +601,10 @@ abstract class NativeVideoStoreBase
       if (_disposed || generation != _initGeneration) return;
       runInAction(() {
         if (_streamInfo != null) {
-          _recordNativePlaybackError(
+          reportError(
             StateError(errorMessage),
             StackTrace.current,
-            'Native video player error',
+            reason: 'Native video player error',
             information: [
               'channel=$userLogin',
               if (errorCode != null) 'code=$errorCode',
@@ -623,24 +623,6 @@ abstract class NativeVideoStoreBase
     _error = message;
     _overlayVisible = true;
     _overlayTimer?.cancel();
-  }
-
-  void _recordNativePlaybackError(
-    Object error,
-    StackTrace stackTrace,
-    String reason, {
-    List<Object> information = const [],
-  }) {
-    try {
-      FirebaseCrashlytics.instance.recordError(
-        error,
-        stackTrace,
-        reason: reason,
-        information: information,
-      );
-    } catch (_) {
-      // Firebase may not be initialized (e.g., in tests).
-    }
   }
 
   void _handleMediaServicesReset(String errorMessage) {

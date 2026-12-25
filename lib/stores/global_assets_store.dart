@@ -1,9 +1,9 @@
-import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter/foundation.dart';
 import 'package:frosty/apis/bttv_api.dart';
 import 'package:frosty/apis/ffz_api.dart';
 import 'package:frosty/apis/seventv_api.dart';
 import 'package:frosty/apis/twitch_api.dart';
+import 'package:frosty/crash_reports.dart';
 import 'package:frosty/models/badges.dart';
 import 'package:frosty/models/emotes.dart';
 import 'package:mobx/mobx.dart';
@@ -169,11 +169,7 @@ abstract class GlobalAssetsStoreBase with Store {
   }) async {
     void onAssetError(dynamic error, StackTrace stack) {
       debugPrint('GlobalAssetsStore error: $error');
-      FirebaseCrashlytics.instance.recordError(
-        error,
-        stack,
-        reason: 'Global asset fetch failed',
-      );
+      reportError(error, stack, reason: 'Global asset fetch failed');
     }
 
     await Future.wait([
