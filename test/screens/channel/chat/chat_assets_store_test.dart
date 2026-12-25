@@ -566,6 +566,71 @@ void main() {
     },
   );
 
+  testWidgets('a set that fails on a quick reconnect keeps what the first '
+      'connection loaded', (tester) async {
+    await withApp(tester, (app) async {
+      void answer(int status, int seconds) => app.http.mock.onGet(
+        'https://api.twitch.tv/helix/chat/emotes/set',
+        queryParameters: {'emote_set_id': '1'},
+        (server) => server.reply(
+          status,
+          reply([
+            {'id': '1', 'name': 'wave', 'emote_type': 'globals'},
+          ]),
+          delay: Duration(seconds: seconds),
+        ),
+      );
+      final assets = await app.openAssets();
+      void connect() => assets
+          .userEmotesFuture(
+            emoteSets: ['1'],
+            headers: const {},
+            onError: _noEmotes,
+          )
+          .ignore();
+
+      answer(200, 2);
+      connect();
+      await tester.pumpSeconds(1);
+      answer(429, 3);
+      connect();
+      await tester.pumpSeconds(5);
+
+      expect(assets.userEmoteToObject.keys, ['wave']);
+    });
+  });
+
+  testWidgets('an older answer about who shares the chat is ignored', (
+    tester,
+  ) async {
+    await withApp(tester, (app) async {
+      final birch = _channelIds['Birch']!;
+      offer(app.http, {
+        'bttv channel': ['birchWave'],
+      }, channelId: birch);
+      final assets = await app.openAssets();
+      void ask() => assets
+          .fetchSharedChatAssets(
+            channelId: _channelIds['Maple']!,
+            headers: const {},
+            onEmoteError: _noEmotes,
+            onBadgeError: (Object _) => <String, ChatBadge>{},
+          )
+          .ignore();
+
+      answerSharedChat(app.http, [], seconds: 2);
+      ask();
+      await tester.pumpSeconds(1);
+      answerSharedChat(app.http, [_channelIds['Maple']!, birch], seconds: 3);
+      ask();
+      await tester.pumpSeconds(2);
+      expect(assets.hasLoadedSharedChatAssets, isTrue, reason: 'still asking');
+      await tester.pumpSeconds(3);
+
+      expect(assets.emoteToObject.keys, ['birchWave']);
+    });
+  });
+
   testWidgets('a shared chat that ends before Twitch says who shares it brings '
       'no emotes', (tester) async {
     await withApp(tester, (app) async {
