@@ -167,7 +167,7 @@
     }
   },
   {
-    "name": "signing out with no connection leaves the app signed in as nobody",
+    "name": "signing out with no connection still signs out",
     "given": {
       "saved": {
         "user_token": "FAKE-WILLOW",
@@ -197,19 +197,66 @@
       }
     ],
     "then": {
-      "signedIn": true,
+      "signedIn": false,
       "user": null,
       "token": "FAKE-GUEST",
       "webSession": null,
       "saved": {
         "default_token": "FAKE-GUEST",
         "last_user_id": "9001"
+      },
+      "connectionProblem": true,
+      "crashLabels": {
+        "is_logged_in": "false",
+        "user": ""
       }
     },
-    "bug": "Checking the guest token fails before the app counts itself signed out, so the Following tab and the chat box stay with nobody behind them. It should be signed out whatever the network does."
+    "note": "The guest token can't be checked, so settings offer to reconnect."
   },
   {
-    "name": "signing out when the phone can't change its storage changes nothing",
+    "name": "a sign-in found revoked by reconnecting clears the connection problem",
+    "given": {
+      "saved": {
+        "user_token": "FAKE-WILLOW",
+        "default_token": "FAKE-GUEST"
+      },
+      "tokens": {
+        "FAKE-WILLOW": {
+          "id": "9001",
+          "name": "Willow",
+          "permissions": [
+            "chat:read"
+          ]
+        },
+        "FAKE-GUEST": {}
+      }
+    },
+    "when": [
+      {
+        "twitch": "fails",
+        "at": "/users",
+        "with": 500
+      },
+      {
+        "app": "starts"
+      },
+      {
+        "twitch": "revokes",
+        "token": "FAKE-WILLOW"
+      },
+      {
+        "app": "starts"
+      }
+    ],
+    "then": {
+      "signedIn": false,
+      "token": "FAKE-GUEST",
+      "connectionProblem": false,
+      "dialog": []
+    }
+  },
+  {
+    "name": "signing out when the phone can't change its storage signs out for now and says so",
     "given": {
       "saved": {
         "user_token": "FAKE-WILLOW"
@@ -236,18 +283,21 @@
       }
     ],
     "then": {
-      "signedIn": true,
-      "user": "9001",
-      "token": "FAKE-WILLOW",
+      "signedIn": false,
+      "user": null,
+      "token": "FAKE-NEW-GUEST",
       "saved": {
         "user_token": "FAKE-WILLOW",
         "last_user_id": "9001"
-      }
-    },
-    "bug": "The person confirmed and is still signed in, without a word. It should sign out for now, or say that it failed."
+      },
+      "connectionProblem": false,
+      "dialog": [
+        "You're logged out, but this phone couldn't delete your saved login. Frosty may log you back in the next time it opens."
+      ]
+    }
   },
   {
-    "name": "a block list that arrives after signing out is kept",
+    "name": "a block list that arrives after signing out is dropped",
     "given": {
       "saved": {
         "user_token": "FAKE-WILLOW",
@@ -290,11 +340,8 @@
     ],
     "then": {
       "signedIn": false,
-      "blocked": [
-        "Bramble"
-      ]
-    },
-    "bug": "A guest then has Willow's blocked channels hidden, and so does the next person to sign in until their own list loads. A list that arrives after signing out should be dropped."
+      "blocked": []
+    }
   },
   {
     "name": "signing out while a long block list is loading says the session expired",
@@ -347,11 +394,8 @@
         "Your session has expired. Please log in again to continue.",
         "Cancel",
         "Log in"
-      ],
-      "uncaught": [
-        "ApiException: Please log in to continue"
       ]
     },
-    "bug": "The next page is asked for as a guest and refused. Loading should stop at sign-out, with nothing shown."
+    "bug": "The next page is asked for as a guest and refused. Loading should stop at sign-out, with nothing shown. The app asks for every page in one go, so whoever reads the pages has to check."
   }
 ]

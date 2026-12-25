@@ -9,10 +9,39 @@ class SettingsStore extends _SettingsStoreBase with _$SettingsStore {
   SettingsStore();
 
   factory SettingsStore.fromJson(Map<String, dynamic> json) {
-    final store = _$SettingsStoreFromJson(json);
+    SettingsStore store;
+    try {
+      store = _$SettingsStoreFromJson(json);
+    } catch (_) {
+      // One damaged setting must not cost the others, or stop the app from
+      // opening.
+      store = _$SettingsStoreFromJson(_withoutDamage(json));
+    }
     store._migrateNativePlayerDefault();
     return store;
   }
+
+  /// Leaves out every setting, and every item of a list, that can't be read.
+  static Map<String, dynamic> _withoutDamage(Map<String, dynamic> json) {
+    bool canRead(String name, Object? value) {
+      try {
+        _$SettingsStoreFromJson({name: value});
+        return true;
+      } catch (_) {
+        return false;
+      }
+    }
+
+    final kept = <String, dynamic>{};
+    json.forEach((name, value) {
+      final readable = value is List
+          ? value.where((item) => canRead(name, [item])).toList()
+          : value;
+      if (canRead(name, readable)) kept[name] = readable;
+    });
+    return kept;
+  }
+
   Map<String, dynamic> toJson() => _$SettingsStoreToJson(this);
 }
 

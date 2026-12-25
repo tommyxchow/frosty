@@ -32,8 +32,7 @@ class ChatSettings extends StatelessWidget {
               'Prevents the screen from sleeping while a channel is open.',
             ),
             value: settingsStore.keepScreenAwake,
-            onChanged: (newValue) =>
-                settingsStore.keepScreenAwake = newValue,
+            onChanged: (newValue) => settingsStore.keepScreenAwake = newValue,
           ),
           SettingsListSwitch(
             title: 'Autocomplete',
@@ -41,8 +40,7 @@ class ChatSettings extends StatelessWidget {
               'Shows matching emotes and mentions while typing.',
             ),
             value: settingsStore.autocomplete,
-            onChanged: (newValue) =>
-                settingsStore.autocomplete = newValue,
+            onChanged: (newValue) => settingsStore.autocomplete = newValue,
           ),
           SettingsListSwitch(
             title: 'Load recent messages',
@@ -60,9 +58,7 @@ class ChatSettings extends StatelessWidget {
                     ),
                     recognizer: TapGestureRecognizer()
                       ..onTap = () => launchUrl(
-                        Uri.parse(
-                          'https://recent-messages.robotty.de/',
-                        ),
+                        Uri.parse('https://recent-messages.robotty.de/'),
                         mode: settingsStore.launchUrlExternal
                             ? LaunchMode.externalApplication
                             : LaunchMode.inAppBrowserView,
@@ -98,27 +94,21 @@ class ChatSettings extends StatelessWidget {
                                 imageUrl:
                                     'https://static-cdn.jtvnw.net/badges/v1/bbbe0db0-a598-423e-86d0-f9fb98ca1933/3',
                                 height:
-                                    defaultBadgeSize *
-                                    settingsStore.badgeScale,
+                                    defaultBadgeSize * settingsStore.badgeScale,
                                 width:
-                                    defaultBadgeSize *
-                                    settingsStore.badgeScale,
+                                    defaultBadgeSize * settingsStore.badgeScale,
                               ),
                             ),
-                            const TextSpan(
-                              text: ' Badge and emote preview. ',
-                            ),
+                            const TextSpan(text: ' Badge and emote preview. '),
                             WidgetSpan(
                               alignment: PlaceholderAlignment.middle,
                               child: FrostyCachedNetworkImage(
                                 imageUrl:
                                     'https://static-cdn.jtvnw.net/emoticons/v2/425618/default/dark/3.0',
                                 height:
-                                    defaultEmoteSize *
-                                    settingsStore.emoteScale,
+                                    defaultEmoteSize * settingsStore.emoteScale,
                                 width:
-                                    defaultEmoteSize *
-                                    settingsStore.emoteScale,
+                                    defaultEmoteSize * settingsStore.emoteScale,
                               ),
                             ),
                           ],
@@ -170,13 +160,11 @@ class ChatSettings extends StatelessWidget {
           ),
           SettingsListSlider(
             title: 'Message spacing',
-            trailing:
-                '${settingsStore.messageSpacing.toStringAsFixed(0)}px',
+            trailing: '${settingsStore.messageSpacing.toStringAsFixed(0)}px',
             value: settingsStore.messageSpacing,
             max: 30.0,
             divisions: 15,
-            onChanged: (newValue) =>
-                settingsStore.messageSpacing = newValue,
+            onChanged: (newValue) => settingsStore.messageSpacing = newValue,
           ),
           SettingsListSlider(
             title: 'Font size',
@@ -205,8 +193,7 @@ class ChatSettings extends StatelessWidget {
           ),
           SettingsListSelect(
             title: 'Timestamps',
-            selectedOption:
-                timestampNames[settingsStore.timestampType.index],
+            selectedOption: timestampNames[settingsStore.timestampType.index],
             options: timestampNames,
             onChanged: (newValue) => settingsStore.timestampType =
                 TimestampType.values[timestampNames.indexOf(newValue)],
@@ -235,8 +222,7 @@ class ChatSettings extends StatelessWidget {
           SettingsListSwitch(
             title: 'Auto-sync chat delay',
             value: settingsStore.autoSyncChatDelay,
-            onChanged: (newValue) =>
-                settingsStore.autoSyncChatDelay = newValue,
+            onChanged: (newValue) => settingsStore.autoSyncChatDelay = newValue,
           ),
           if (!settingsStore.autoSyncChatDelay)
             SettingsListSlider(
@@ -247,8 +233,7 @@ class ChatSettings extends StatelessWidget {
               value: settingsStore.chatDelay,
               max: 30.0,
               divisions: 30,
-              onChanged: (newValue) =>
-                  settingsStore.chatDelay = newValue,
+              onChanged: (newValue) => settingsStore.chatDelay = newValue,
             ),
           const SectionHeader('Alerts'),
           SettingsListSwitch(
@@ -263,8 +248,7 @@ class ChatSettings extends StatelessWidget {
               'Shows notices such as subs, announcements, and raids.',
             ),
             value: settingsStore.showUserNotices,
-            onChanged: (newValue) =>
-                settingsStore.showUserNotices = newValue,
+            onChanged: (newValue) => settingsStore.showUserNotices = newValue,
           ),
           const SectionHeader('Layout'),
           SettingsListSwitch(
@@ -298,17 +282,14 @@ class ChatSettings extends StatelessWidget {
           ),
           SettingsListSwitch(
             title: 'Force vertical chat',
-            subtitle: const Text(
-              'Intended for tablets and larger displays.',
-            ),
+            subtitle: const Text('Intended for tablets and larger displays.'),
             value: settingsStore.landscapeForceVerticalChat,
             onChanged: (newValue) =>
                 settingsStore.landscapeForceVerticalChat = newValue,
           ),
           SettingsListSelect(
             title: 'Notch fill',
-            subtitle:
-                'Fills the display cutout area on the selected side.',
+            subtitle: 'Fills the display cutout area on the selected side.',
             selectedOption:
                 landscapeCutoutNames[settingsStore.landscapeCutout.index],
             options: landscapeCutoutNames,
@@ -321,8 +302,7 @@ class ChatSettings extends StatelessWidget {
             title: 'Overlay chat opacity',
             trailing:
                 '${(settingsStore.fullScreenChatOverlayOpacity * 100).toStringAsFixed(0)}%',
-            subtitle:
-                'Opacity of the chat overlay in fullscreen mode.',
+            subtitle: 'Opacity of the chat overlay in fullscreen mode.',
             value: settingsStore.fullScreenChatOverlayOpacity,
             divisions: 10,
             onChanged: (newValue) =>
@@ -336,51 +316,43 @@ class ChatSettings extends StatelessWidget {
               'Only matches whole words instead of partial matches.',
             ),
             value: settingsStore.matchWholeWord,
-            onChanged: (newValue) =>
-                settingsStore.matchWholeWord = newValue,
+            onChanged: (newValue) => settingsStore.matchWholeWord = newValue,
           ),
           const SectionHeader('Emotes and badges'),
           SettingsListSwitch(
             title: 'Twitch emotes',
             value: settingsStore.showTwitchEmotes,
-            onChanged: (newValue) =>
-                settingsStore.showTwitchEmotes = newValue,
+            onChanged: (newValue) => settingsStore.showTwitchEmotes = newValue,
           ),
           SettingsListSwitch(
             title: 'Twitch badges',
             value: settingsStore.showTwitchBadges,
-            onChanged: (newValue) =>
-                settingsStore.showTwitchBadges = newValue,
+            onChanged: (newValue) => settingsStore.showTwitchBadges = newValue,
           ),
           SettingsListSwitch(
             title: '7TV emotes',
             value: settingsStore.show7TVEmotes,
-            onChanged: (newValue) =>
-                settingsStore.show7TVEmotes = newValue,
+            onChanged: (newValue) => settingsStore.show7TVEmotes = newValue,
           ),
           SettingsListSwitch(
             title: 'BTTV emotes',
             value: settingsStore.showBTTVEmotes,
-            onChanged: (newValue) =>
-                settingsStore.showBTTVEmotes = newValue,
+            onChanged: (newValue) => settingsStore.showBTTVEmotes = newValue,
           ),
           SettingsListSwitch(
             title: 'BTTV badges',
             value: settingsStore.showBTTVBadges,
-            onChanged: (newValue) =>
-                settingsStore.showBTTVBadges = newValue,
+            onChanged: (newValue) => settingsStore.showBTTVBadges = newValue,
           ),
           SettingsListSwitch(
             title: 'FFZ emotes',
             value: settingsStore.showFFZEmotes,
-            onChanged: (newValue) =>
-                settingsStore.showFFZEmotes = newValue,
+            onChanged: (newValue) => settingsStore.showFFZEmotes = newValue,
           ),
           SettingsListSwitch(
             title: 'FFZ badges',
             value: settingsStore.showFFZBadges,
-            onChanged: (newValue) =>
-                settingsStore.showFFZBadges = newValue,
+            onChanged: (newValue) => settingsStore.showFFZBadges = newValue,
           ),
         ],
       ),

@@ -47,9 +47,12 @@
       },
       "asked": [
         "POST /token"
-      ]
+      ],
+      "keeps": {
+        "secure_storage_cleared": true
+      }
     },
-    "note": "Uninstalling clears ordinary settings but not always secure storage, so a missing first_run means whatever is stored is from before."
+    "note": "Uninstalling clears ordinary settings but not always secure storage, so without secure_storage_cleared whatever is stored is from before."
   },
   {
     "name": "a reinstall on a phone whose secure storage is damaged still opens",
@@ -141,10 +144,10 @@
     }
   },
   {
-    "name": "signing in and quitting before the last step signs the person out",
+    "name": "signing in and quitting before the last step keeps the sign-in",
     "given": {
       "preferences": {
-        "settings": "{}"
+        "secure_storage_cleared": true
       },
       "saved": {
         "user_token": "FAKE-WILLOW",
@@ -163,12 +166,13 @@
     },
     "then": {
       "shows": "first run",
-      "signedIn": false,
+      "signedIn": true,
       "saved": {
-        "default_token": "FAKE-NEW-GUEST"
+        "user_token": "FAKE-WILLOW",
+        "default_token": "FAKE-GUEST",
+        "last_user_id": "9001"
       }
-    },
-    "bug": "The first run counts as done only on its last step, and until then every open clears the sign-in as if the app were reinstalled. It should clear once per install."
+    }
   },
   {
     "name": "the home page opens with no connection",
@@ -215,7 +219,7 @@
     }
   },
   {
-    "name": "nothing shows while Twitch takes its time",
+    "name": "the home page shows after two seconds when Twitch takes its time",
     "given": {
       "preferences": {
         "first_run": false
@@ -240,16 +244,152 @@
     },
     "when": [
       {
+        "after": 2
+      }
+    ],
+    "then": {
+      "shows": "home",
+      "signedIn": false
+    },
+    "note": "Most sign-ins are checked sooner, and waiting for those keeps the signed-out page from flashing by."
+  },
+  {
+    "name": "nothing shows for the first two seconds",
+    "given": {
+      "preferences": {
+        "first_run": false
+      },
+      "saved": {
+        "user_token": "FAKE-WILLOW",
+        "default_token": "FAKE-GUEST"
+      },
+      "tokens": {
+        "FAKE-WILLOW": {
+          "id": "9001",
+          "name": "Willow",
+          "permissions": [
+            "chat:read"
+          ]
+        },
+        "FAKE-GUEST": {}
+      },
+      "slow": {
+        "/validate": 10
+      }
+    },
+    "when": [
+      {
+        "after": 1.9
+      }
+    ],
+    "then": {
+      "shows": "nothing"
+    }
+  },
+  {
+    "name": "the sign-in follows once Twitch answers",
+    "given": {
+      "preferences": {
+        "first_run": false
+      },
+      "saved": {
+        "user_token": "FAKE-WILLOW",
+        "default_token": "FAKE-GUEST"
+      },
+      "tokens": {
+        "FAKE-WILLOW": {
+          "id": "9001",
+          "name": "Willow",
+          "permissions": [
+            "chat:read"
+          ]
+        },
+        "FAKE-GUEST": {}
+      },
+      "slow": {
+        "/validate": 10
+      }
+    },
+    "when": [
+      {
+        "after": 2
+      },
+      {
+        "after": 8
+      }
+    ],
+    "then": {
+      "shows": "home",
+      "signedIn": true,
+      "crashLabels": {
+        "is_logged_in": "true",
+        "user": "9001"
+      }
+    }
+  },
+  {
+    "name": "the home page waits for a token, which it can't load anything without",
+    "given": {
+      "preferences": {
+        "first_run": false
+      },
+      "saved": {},
+      "slow": {
+        "/token": 10
+      }
+    },
+    "when": [
+      {
         "after": 9.9
       }
     ],
     "then": {
       "shows": "nothing"
-    },
-    "bug": "The person looks at the opening screen for as long as Twitch takes, up to 15 seconds for each answer. The home page should show at once and the sign-in follow."
+    }
   },
   {
-    "name": "a Twitch that never answers is given up on after 15 seconds, and the app opens",
+    "name": "the home page opens as soon as there is a token",
+    "given": {
+      "preferences": {
+        "first_run": false
+      },
+      "saved": {},
+      "slow": {
+        "/token": 10
+      }
+    },
+    "when": [
+      {
+        "after": 10
+      }
+    ],
+    "then": {
+      "shows": "home",
+      "saved": {
+        "default_token": "FAKE-NEW-GUEST"
+      }
+    }
+  },
+  {
+    "name": "the first run needs no token and shows after two seconds",
+    "given": {
+      "preferences": {},
+      "saved": {},
+      "slow": {
+        "/token": 10
+      }
+    },
+    "when": [
+      {
+        "after": 2
+      }
+    ],
+    "then": {
+      "shows": "first run"
+    }
+  },
+  {
+    "name": "a Twitch that never answers doesn't cost anyone their sign-in",
     "given": {
       "preferences": {
         "first_run": false
@@ -346,7 +486,7 @@
     "note": "Not every channel has every quality. Each channel now remembers its own."
   },
   {
-    "name": "settings cut off halfway stop the app from opening",
+    "name": "settings cut off halfway open the app with the defaults",
     "given": {
       "preferences": {
         "first_run": false,
@@ -368,13 +508,13 @@
       }
     },
     "then": {
-      "shows": "nothing",
-      "everOpens": false
-    },
-    "bug": "Nothing ever shows, at this open or any later one, until the app is reinstalled. It should use the defaults."
+      "shows": "home",
+      "signedIn": true,
+      "dark": false
+    }
   },
   {
-    "name": "settings that aren't a set of names and values stop the app from opening",
+    "name": "settings that aren't a set of names and values open the app with the defaults",
     "given": {
       "preferences": {
         "first_run": false,
@@ -396,9 +536,9 @@
       }
     },
     "then": {
-      "shows": "nothing",
-      "everOpens": false
-    },
-    "bug": "Nothing ever shows, at this open or any later one, until the app is reinstalled. It should use the defaults."
+      "shows": "home",
+      "signedIn": true,
+      "dark": false
+    }
   }
 ]

@@ -63,12 +63,12 @@ class _OtherSettingsState extends State<OtherSettings> {
         ListTile(
           leading: const Icon(Icons.notes_rounded),
           title: const Text('Release notes'),
-          onTap: () => Navigator.of(
-            context,
-          ).push(MaterialPageRoute(
-            settings: const RouteSettings(name: ReleaseNotes.routeName),
-            builder: (context) => const ReleaseNotes(),
-          )),
+          onTap: () => Navigator.of(context).push(
+            MaterialPageRoute(
+              settings: const RouteSettings(name: ReleaseNotes.routeName),
+              builder: (context) => const ReleaseNotes(),
+            ),
+          ),
         ),
         ListTile(
           leading: const Icon(Icons.delete_outline_rounded),

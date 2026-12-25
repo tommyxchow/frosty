@@ -1,7 +1,7 @@
 import 'dart:async';
 
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../support/cases.dart';
 import '../../../support/test_app.dart';
@@ -41,9 +41,10 @@ Future<void> _playCase(WidgetTester tester, Case c) async {
             ],
         ],
         moderates: given['moderates'] as List? ?? [],
+        people: given['people'] as Map<String, dynamic>? ?? {},
       );
       app.phone.cookies.twitchToken = given['webCookie'] as String?;
-      await app.show(const SizedBox());
+      await app.show(const Scaffold());
       final uncaught = <Object>[];
 
       for (final step in c.when.cast<Map<String, dynamic>>()) {
@@ -82,6 +83,8 @@ Future<void> _playCase(WidgetTester tester, Case c) async {
       final then = {'uncaught': <String>[], ...c.then as Map<String, dynamic>};
       expect(then.keys, everyElement(isIn(now.keys)));
       expect({for (final key in then.keys) key: now[key]}, then);
+      // Someone offline is tried again until Twitch answers.
+      await tester.pumpThrough(auth.logout());
     },
   );
 }
@@ -107,6 +110,11 @@ Future<void> _play(
   switch (step) {
     case {'app': 'starts'}:
       await run(() => app.auth.init());
+    case {'app': 'is starting'}:
+      app.auth.init().ignore();
+    case {'person': 'signs in', 'after': final num seconds}:
+      app.auth.login(token: token!).ignore();
+      await tester.pump(Duration(milliseconds: (seconds * 1000).round()));
     case {'person': 'signs in'}:
       await run(() => app.auth.login(token: token!));
     case {'person': 'allows moderator tools'}:

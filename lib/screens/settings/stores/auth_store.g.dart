@@ -132,11 +132,14 @@ mixin _$AuthStore on AuthBase, Store {
     );
   }
 
-  late final _$initAsyncAction = AsyncAction('AuthBase.init', context: context);
+  late final _$_initAsyncAction = AsyncAction(
+    'AuthBase._init',
+    context: context,
+  );
 
   @override
-  Future<void> init() {
-    return _$initAsyncAction.run(() => super.init());
+  Future<void> _init() {
+    return _$_initAsyncAction.run(() => super._init());
   }
 
   late final _$loginAsyncAction = AsyncAction(
@@ -169,6 +172,33 @@ mixin _$AuthStore on AuthBase, Store {
   @override
   Future<void> logout() {
     return _$logoutAsyncAction.run(() => super.logout());
+  }
+
+  late final _$_signOutAsyncAction = AsyncAction(
+    'AuthBase._signOut',
+    context: context,
+  );
+
+  @override
+  Future<bool> _signOut() {
+    return _$_signOutAsyncAction.run(() => super._signOut());
+  }
+
+  late final _$AuthBaseActionController = ActionController(
+    name: 'AuthBase',
+    context: context,
+  );
+
+  @override
+  Future<void> init() {
+    final _$actionInfo = _$AuthBaseActionController.startAction(
+      name: 'AuthBase.init',
+    );
+    try {
+      return super.init();
+    } finally {
+      _$AuthBaseActionController.endAction(_$actionInfo);
+    }
   }
 
   @override

@@ -33,6 +33,14 @@ class FakeWebViews extends WebViewPlatform {
     return webView;
   }
 
+  /// Called when the app clears the cookies of every web view.
+  void Function()? onCookiesCleared;
+
+  @override
+  PlatformWebViewCookieManager createPlatformCookieManager(
+    PlatformWebViewCookieManagerCreationParams params,
+  ) => _Cookies(params, () => onCookiesCleared?.call());
+
   @override
   PlatformNavigationDelegate createPlatformNavigationDelegate(
     PlatformNavigationDelegateCreationParams params,
@@ -128,6 +136,18 @@ class FakeWebView extends PlatformWebViewController {
 
   @override
   Future<void> setBackgroundColor(Color color) async {}
+}
+
+class _Cookies extends PlatformWebViewCookieManager {
+  _Cookies(super.params, this._onCleared) : super.implementation();
+
+  final void Function() _onCleared;
+
+  @override
+  Future<bool> clearCookies() async {
+    _onCleared();
+    return true;
+  }
 }
 
 class _Navigation extends PlatformNavigationDelegate {

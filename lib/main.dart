@@ -59,6 +59,22 @@ bool _isNonFatalError(Object error) {
       (error is DioException && error.type != DioExceptionType.badResponse);
 }
 
+/// The saved settings, or the defaults when there are none or the save is
+/// damaged. The app has to open either way.
+SettingsStore _readSettings(String? saved) {
+  Object? json;
+  try {
+    json = jsonDecode(saved ?? '{}');
+  } on FormatException catch (e) {
+    debugPrint('Saved settings are damaged: $e');
+  }
+  return SettingsStore.fromJson(json is Map<String, dynamic> ? json : {});
+}
+
+/// The shared_preferences key that says this install dropped the sign-in an
+/// earlier one left in secure storage.
+const _secureStorageClearedKey = 'secure_storage_cleared';
+
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
@@ -107,29 +123,29 @@ void main() async {
   final firstRun = prefs.getBool('first_run') ?? true;
 
   // Workaround for clearing stored tokens on uninstall.
-  // If first time running app, will clear all tokens in the secure storage.
+  // If first time running app, will clear all tokens in the secure storage. Only
+  // once per install, since someone can sign in and leave before the last step.
   // Run non-blocking to avoid ANR on slow Android devices (especially Android 14).
-  if (firstRun) {
+  if (firstRun && !prefs.containsKey(_secureStorageClearedKey)) {
     debugPrint('Clearing secure storage...');
     const storage = FlutterSecureStorage();
 
     // Don't block - run in background after app starts.
     // This is safe because first run means no active session depends on this data.
     unawaited(
-      storage.deleteAll().catchError((e) {
-        debugPrint('Error clearing secure storage: $e');
-      }),
+      storage
+          .deleteAll()
+          .then((_) => prefs.setBool(_secureStorageClearedKey, true))
+          .catchError((e) {
+            debugPrint('Error clearing secure storage: $e');
+            return false;
+          }),
     );
   }
 
   await initUtils();
 
-  // With the shared preferences instance, obtain the existing user settings if it exists.
-  // If default settings don't exist, use an empty JSON string to use the default values.
-  final userSettings = prefs.getString('settings') ?? '{}';
-
-  // Initialize a settings store from the settings JSON string.
-  final settingsStore = SettingsStore.fromJson(jsonDecode(userSettings));
+  final settingsStore = _readSettings(prefs.getString('settings'));
 
   // Disable Firebase collection in debug builds to avoid polluting production data.
   // In release builds, respect the user's preference.
@@ -175,10 +191,22 @@ void main() async {
   // Add the unauthorized interceptor to catch 401 errors
   dioClient.interceptors.add(UnauthorizedInterceptor(authStore));
 
-  await authStore.init();
-  FirebaseCrashlytics.instance.setCustomKey('is_logged_in', authStore.isLoggedIn);
-  if (authStore.isLoggedIn && authStore.user.details != null) {
-    FirebaseCrashlytics.instance.setUserIdentifier(authStore.user.details!.id);
+  final signIn = authStore.init().then((_) {
+    FirebaseCrashlytics.instance.setCustomKey(
+      'is_logged_in',
+      authStore.isLoggedIn,
+    );
+    if (authStore.isLoggedIn && authStore.user.details != null) {
+      FirebaseCrashlytics.instance.setUserIdentifier(
+        authStore.user.details!.id,
+      );
+    }
+  });
+  // Twitch can take up to 15 seconds for each answer. The home page picks up a
+  // sign-in that comes later, but can't load anything without a token.
+  await signIn.timeout(const Duration(seconds: 2), onTimeout: () {});
+  if (!firstRun) {
+    await Future.any([signIn, asyncWhen((_) => authStore.token != null)]);
   }
 
   runApp(
@@ -200,6 +228,37 @@ void main() async {
 
 // Navigator key for sleep timer. Allows navigation popping without context.
 final navigatorKey = GlobalKey<NavigatorState>();
+
+/// First parts of a Twitch address that are a page of its own and not a channel.
+const _twitchPages = {
+  'clip',
+  'collections',
+  'directory',
+  'downloads',
+  'drops',
+  'embed',
+  'inventory',
+  'jobs',
+  'login',
+  'moderator',
+  'p',
+  'popout',
+  'search',
+  'settings',
+  'subscriptions',
+  'team',
+  'turbo',
+  'videos',
+  'wallet',
+};
+
+/// Whether [uri] leads to a channel, or to Twitch's home page.
+bool _isChannelLink(Uri uri) => switch (uri.pathSegments) {
+  [final page, ...] when _twitchPages.contains(page.toLowerCase()) => false,
+  // A clip or a video under the name of its channel.
+  [_, 'clip' || 'video' || 'v', _, ...] => false,
+  _ => true,
+};
 
 class MyApp extends StatefulWidget {
   final bool firstRun;
@@ -251,9 +310,7 @@ class _MyAppState extends State<MyApp> {
               ? ThemeMode.light
               : ThemeMode.dark,
           navigatorObservers: [
-            FirebaseAnalyticsObserver(
-              analytics: FirebaseAnalytics.instance,
-            ),
+            FirebaseAnalyticsObserver(analytics: FirebaseAnalytics.instance),
           ],
           home: widget.firstRun ? const OnboardingIntro() : const Home(),
           navigatorKey: navigatorKey,
@@ -262,25 +319,13 @@ class _MyAppState extends State<MyApp> {
     );
   }
 
-  Future<void> _initDeepLinks() async {
-    try {
-      // Handle links when app is already open
-      _linkSubscription = _appLinks.uriLinkStream.listen((uri) {
-        handleDeepLink(uri);
-      });
-
-      // Handle the initial link if app was opened from a link.
-      // Add timeout to prevent indefinite blocking on certain Android lifecycle states.
-      final initialLink = await _appLinks.getInitialLink().timeout(
-        const Duration(seconds: 3),
-        onTimeout: () => null,
-      );
-      if (initialLink != null) {
-        handleDeepLink(initialLink);
-      }
-    } catch (e) {
-      debugPrint('Failed to initialize deep links: $e');
-    }
+  void _initDeepLinks() {
+    // The link that started the app comes through here too, so asking for it as
+    // well would open it twice.
+    _linkSubscription = _appLinks.uriLinkStream.listen(
+      handleDeepLink,
+      onError: (Object e) => debugPrint('Failed to receive a deep link: $e'),
+    );
   }
 
   Future<void> handleDeepLink(Uri uri) async {
@@ -298,6 +343,24 @@ class _MyAppState extends State<MyApp> {
         },
       ),
     );
+
+    void showFailure() {
+      if (navigatorKey.currentContext == null) return;
+      ScaffoldMessenger.of(
+        navigatorKey.currentContext!,
+      ).showSnackBar(failureSnackbar);
+    }
+
+    // Videos, clips and Twitch's other pages have no screen in the app.
+    if (!_isChannelLink(uri)) {
+      try {
+        if (await launchUrl(uri, mode: LaunchMode.inAppWebView)) return;
+      } catch (e) {
+        debugPrint('Failed to open link $uri due to error: $e');
+      }
+      showFailure();
+      return;
+    }
 
     // Handle channel links
     if (uri.pathSegments.isNotEmpty) {
@@ -317,28 +380,17 @@ class _MyAppState extends State<MyApp> {
           ),
         );
 
-        if (navigatorKey.currentState == null) return;
-
-        WidgetsBinding.instance.addPostFrameCallback(
-          (_) => navigatorKey.currentState?.push(route),
-        );
+        navigatorKey.currentState?.push(route);
       } catch (e) {
         // If we get here, there was most likely an error with the Twitch API call and/or this isn't really a channel link
         debugPrint('Failed to open link $uri due to error: $e');
-
-        if (navigatorKey.currentContext == null) return;
-        ScaffoldMessenger.of(
-          navigatorKey.currentContext!,
-        ).showSnackBar(failureSnackbar);
+        showFailure();
       }
     }
     // TODO: Here we can implement handlers for other types of links
     else {
       // If we get here, it's a link format that we're unable to handle
-      if (navigatorKey.currentContext == null) return;
-      ScaffoldMessenger.of(
-        navigatorKey.currentContext!,
-      ).showSnackBar(failureSnackbar);
+      showFailure();
     }
   }
 

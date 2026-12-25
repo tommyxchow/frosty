@@ -35,7 +35,7 @@
     }
   },
   {
-    "name": "someone who allows moderator tools is told they didn't",
+    "name": "someone who allows moderator tools gets them, and the channels they moderate",
     "given": {
       "saved": {
         "user_token": "FAKE-WILLOW"
@@ -74,26 +74,25 @@
     ],
     "then": {
       "signedIn": true,
-      "token": "FAKE-WILLOW",
-      "moderatorTools": false,
-      "moderates": [],
+      "token": "FAKE-WILLOW-MOD",
+      "moderatorTools": true,
+      "moderates": [
+        "2002"
+      ],
       "saved": {
-        "user_token": "FAKE-WILLOW",
-        "last_user_id": "9001"
+        "user_token": "FAKE-WILLOW-MOD",
+        "last_user_id": "9001",
+        "moderator_scopes_opt_in_user_id": "9001"
       },
       "asked": [
         "GET /validate as FAKE-WILLOW",
         "GET /users as FAKE-WILLOW",
         "GET /users/blocks as FAKE-WILLOW",
-        "GET /validate as FAKE-WILLOW"
+        "GET /validate as FAKE-WILLOW-MOD",
+        "GET /moderation/channels as FAKE-WILLOW-MOD"
       ],
-      "dialog": [
-        "Moderator tools not enabled",
-        "Moderator permissions were not granted. Your current session was kept.",
-        "OK"
-      ]
-    },
-    "bug": "The new token is checked with the old one, so nobody can turn moderator tools on. It should check FAKE-WILLOW-MOD, save it and who chose it, load channel 2002, and close the page."
+      "dialog": []
+    }
   },
   {
     "name": "someone whose sign-in already has moderator tools can allow them again, which loads their channels",
@@ -156,7 +155,7 @@
     }
   },
   {
-    "name": "allowing moderator tools as another account puts that account's token behind the first one's name",
+    "name": "allowing moderator tools as another account changes nothing",
     "given": {
       "saved": {
         "user_token": "FAKE-WILLOW"
@@ -192,18 +191,20 @@
     "then": {
       "signedIn": true,
       "user": "9001",
-      "token": "FAKE-HAZEL",
+      "token": "FAKE-WILLOW",
       "saved": {
-        "user_token": "FAKE-HAZEL",
-        "last_user_id": "9001",
-        "moderator_scopes_opt_in_user_id": "9001"
+        "user_token": "FAKE-WILLOW",
+        "last_user_id": "9001"
       },
-      "dialog": []
-    },
-    "bug": "The new token is checked with the old one, so the check that it is the same person can't fail. It should keep FAKE-WILLOW and say: Log in with the same Twitch account to enable moderator tools. Your current session was kept."
+      "dialog": [
+        "Moderator tools not enabled",
+        "Log in with the same Twitch account to enable moderator tools. Your current session was kept.",
+        "OK"
+      ]
+    }
   },
   {
-    "name": "after another account's token got in, moderator tools ask for the same account",
+    "name": "someone who tried with another account first can still allow moderator tools",
     "given": {
       "saved": {
         "user_token": "FAKE-WILLOW"
@@ -213,9 +214,7 @@
           "id": "9001",
           "name": "Willow",
           "permissions": [
-            "user:read:moderated_channels",
-            "moderator:manage:chat_messages",
-            "moderator:manage:banned_users"
+            "chat:read"
           ]
         },
         "FAKE-HAZEL": {
@@ -223,6 +222,16 @@
           "name": "Hazel",
           "permissions": [
             "chat:read"
+          ]
+        },
+        "FAKE-WILLOW-MOD": {
+          "id": "9001",
+          "name": "Willow",
+          "permissions": [
+            "chat:read",
+            "user:read:moderated_channels",
+            "moderator:manage:chat_messages",
+            "moderator:manage:banned_users"
           ]
         }
       }
@@ -242,14 +251,9 @@
     ],
     "then": {
       "user": "9001",
-      "token": "FAKE-HAZEL",
-      "dialog": [
-        "Moderator tools not enabled",
-        "Log in with the same Twitch account to enable moderator tools. Your current session was kept.",
-        "OK"
-      ]
-    },
-    "bug": "This is the right message at the wrong time. It should have come for FAKE-HAZEL, and FAKE-WILLOW-MOD should be accepted."
+      "token": "FAKE-WILLOW-MOD",
+      "moderatorTools": true
+    }
   },
   {
     "name": "allowing moderator tools with a sign-in that ran out keeps things as they are",

@@ -275,7 +275,44 @@
     }
   },
   {
-    "name": "a saved sign-in that can't be read leaves the app without any token",
+    "name": "a phone that can't read its storage opens the app as a guest",
+    "given": {
+      "saved": {
+        "user_token": "FAKE-WILLOW"
+      },
+      "tokens": {
+        "FAKE-WILLOW": {
+          "id": "9001",
+          "name": "Willow",
+          "permissions": [
+            "chat:read"
+          ]
+        }
+      }
+    },
+    "when": [
+      {
+        "phone": "locks its storage"
+      },
+      {
+        "app": "starts"
+      }
+    ],
+    "then": {
+      "signedIn": false,
+      "token": "FAKE-NEW-GUEST",
+      "connectionProblem": false,
+      "saved": {
+        "user_token": "FAKE-WILLOW"
+      },
+      "asked": [
+        "POST /token"
+      ]
+    },
+    "note": "Nothing is deleted, since some phones can read it again later."
+  },
+  {
+    "name": "the sign-in comes back by itself once the phone can read its storage again",
     "given": {
       "saved": {
         "user_token": "FAKE-WILLOW"
@@ -298,19 +335,18 @@
         "app": "starts"
       },
       {
-        "after": 120
+        "phone": "unlocks its storage"
+      },
+      {
+        "after": 10
       }
     ],
     "then": {
-      "signedIn": false,
-      "token": null,
-      "connectionProblem": true,
-      "saved": {
-        "user_token": "FAKE-WILLOW"
-      },
-      "asked": []
-    },
-    "bug": "A phone whose secure storage is damaged fails like this at every open, and Reconnect fails too, so nothing loads until the app is reinstalled. It should drop what it can't read and carry on as a guest."
+      "signedIn": true,
+      "user": "9001",
+      "token": "FAKE-WILLOW",
+      "connectionProblem": false
+    }
   },
   {
     "name": "a saved sign-in is back once the phone can read it again",

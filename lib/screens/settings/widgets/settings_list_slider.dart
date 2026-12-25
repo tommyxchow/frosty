@@ -72,8 +72,7 @@ class _SettingsListSliderState extends State<SettingsListSlider> {
               min: widget.min,
               max: widget.max,
               divisions: widget.divisions,
-              onChanged:
-                  widget.onChanged != null ? _handleChanged : null,
+              onChanged: widget.onChanged != null ? _handleChanged : null,
             ),
             if (widget.subtitle != null) Text(widget.subtitle!),
           ],

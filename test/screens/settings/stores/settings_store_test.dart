@@ -23,11 +23,7 @@ void _reset(SettingsStore settings, String group) => switch (group) {
 
 void main() {
   runCases('sign-in/settings-reading', (c) {
-    expect(c.then.keys, everyElement(isIn(['opens', 'settings', 'delay'])));
-    if (c.then['opens'] == false) {
-      expect(() => SettingsStore.fromJson(c.given as _Save), throwsA(anything));
-      return;
-    }
+    expect(c.then.keys, everyElement(isIn(['settings', 'delay'])));
     final settings = SettingsStore.fromJson(c.given as _Save);
     expect(_saved(settings), c.then['settings']);
     if (c.then['delay'] case final delay?) {

@@ -63,7 +63,7 @@ void main() {
         for (final check in then.keys) {
           final expected = then[check];
           switch (check) {
-            case 'shows' || 'everOpens':
+            case 'shows':
               break;
             case 'signedIn':
               expect(whole.auth.isLoggedIn, expected);
@@ -96,12 +96,11 @@ void main() {
         // Lets an answer that is still on its way arrive before the end.
         await tester.pump(const Duration(minutes: 11));
         await tester.pump(Duration.zero);
-        final opens = then['everOpens'] as bool? ?? true;
-        expect(whole.isOpen, opens);
-        if (!opens) {
-          expect(whole.errors, hasLength(1));
-          whole.errors.clear();
-        }
+        expect(whole.isOpen, isTrue);
+        // Someone offline is tried again until Twitch answers.
+        twitch.slow.clear();
+        await tester.pumpThrough(whole.auth.logout());
+        await tester.pump(const Duration(minutes: 11));
       },
     );
   });
@@ -120,7 +119,9 @@ void main() {
           channels: given['channels'] as Map<String, dynamic>,
         );
         final startedFrom = given['startedFrom'] as String?;
-        app.phone.links.startedFrom = startedFrom;
+        app.phone.links
+          ..startedFrom = startedFrom
+          ..noBrowser = given['browser'] == 'missing';
         await startWholeApp(tester, app, twitch);
         twitch.offline = given['network'] == 'offline';
 
@@ -152,11 +153,16 @@ void main() {
         ], c.then['opens']);
         if (c.then['message'] case final String message) {
           expect(find.text(message), findsOneWidget);
+          app.phone.links.noBrowser = false;
           await tester.tap(find.byIcon(Icons.open_in_browser_rounded));
           await tester.pump();
           expect(app.phone.links.opened.single.url, c.when.single['link']);
         } else {
           expect(find.byType(SnackBar), findsNothing);
+          expect(
+            [for (final link in app.phone.links.opened) link.url],
+            [?c.then['browser']],
+          );
         }
       },
     );
