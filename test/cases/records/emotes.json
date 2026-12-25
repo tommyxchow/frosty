@@ -1,0 +1,1100 @@
+[
+  {
+    "name": "a Twitch emote has the picture for a dark background",
+    "given": {
+      "service": "Twitch",
+      "kind": "twitchSub",
+      "reply": {
+        "id": "501",
+        "name": "treeWave",
+        "images": {},
+        "emote_type": "subscriptions",
+        "emote_set_id": "9",
+        "owner_id": "2002",
+        "format": [
+          "static"
+        ],
+        "scale": [
+          "1.0"
+        ],
+        "theme_mode": [
+          "dark"
+        ]
+      }
+    },
+    "then": {
+      "name": "treeWave",
+      "firstName": null,
+      "image": "https://static-cdn.jtvnw.net/emoticons/v2/501/default/dark/3.0",
+      "width": null,
+      "height": null,
+      "zeroWidth": false,
+      "makerName": null,
+      "makerLogin": null,
+      "ownerId": "2002"
+    }
+  },
+  {
+    "name": "a Twitch emote without a kind or an owner is read",
+    "given": {
+      "service": "Twitch",
+      "kind": "twitchGlobal",
+      "reply": {
+        "id": "emotesv2_abc123",
+        "name": "treeWave"
+      }
+    },
+    "then": {
+      "name": "treeWave",
+      "firstName": null,
+      "image": "https://static-cdn.jtvnw.net/emoticons/v2/emotesv2_abc123/default/dark/3.0",
+      "width": null,
+      "height": null,
+      "zeroWidth": false,
+      "makerName": null,
+      "makerLogin": null,
+      "ownerId": null
+    }
+  },
+  {
+    "name": "a BTTV emote has its largest picture",
+    "given": {
+      "service": "BTTV",
+      "kind": "bttvChannel",
+      "reply": {
+        "id": "abc123",
+        "code": "treeWave",
+        "imageType": "gif",
+        "animated": true,
+        "userId": "FAKEUSER"
+      }
+    },
+    "then": {
+      "name": "treeWave",
+      "firstName": null,
+      "image": "https://cdn.betterttv.net/emote/abc123/3x",
+      "width": null,
+      "height": null,
+      "zeroWidth": false,
+      "makerName": null,
+      "makerLogin": null,
+      "ownerId": null
+    }
+  },
+  {
+    "name": "a BTTV hat goes on top of other emotes",
+    "given": {
+      "service": "BTTV",
+      "kind": "bttvGlobal",
+      "reply": {
+        "id": "abc123",
+        "code": "SantaHat"
+      }
+    },
+    "then": {
+      "name": "SantaHat",
+      "firstName": null,
+      "image": "https://cdn.betterttv.net/emote/abc123/3x",
+      "width": null,
+      "height": null,
+      "zeroWidth": true,
+      "makerName": null,
+      "makerLogin": null,
+      "ownerId": null
+    }
+  },
+  {
+    "name": "a full FFZ emote has its largest picture, size and maker",
+    "given": {
+      "service": "FFZ",
+      "kind": "ffzChannel",
+      "reply": {
+        "id": 501,
+        "name": "treeWave",
+        "height": 28,
+        "width": 34,
+        "public": true,
+        "hidden": false,
+        "owner": {
+          "_id": 7,
+          "name": "birch",
+          "display_name": "Birch"
+        },
+        "urls": {
+          "1": "https://cdn.frankerfacez.com/501/1",
+          "2": "https://cdn.frankerfacez.com/501/2",
+          "4": "https://cdn.frankerfacez.com/501/4"
+        }
+      }
+    },
+    "then": {
+      "name": "treeWave",
+      "firstName": null,
+      "image": "https://cdn.frankerfacez.com/501/4",
+      "width": 34,
+      "height": 28,
+      "zeroWidth": false,
+      "makerName": "Birch",
+      "makerLogin": "birch",
+      "ownerId": null
+    }
+  },
+  {
+    "name": "an FFZ emote without the largest picture has the next one",
+    "given": {
+      "service": "FFZ",
+      "kind": "ffzChannel",
+      "reply": {
+        "id": 501,
+        "name": "treeWave",
+        "height": 28,
+        "width": 34,
+        "public": true,
+        "hidden": false,
+        "owner": {
+          "_id": 7,
+          "name": "birch",
+          "display_name": "Birch"
+        },
+        "urls": {
+          "1": "https://cdn.frankerfacez.com/501/1",
+          "2": "https://cdn.frankerfacez.com/501/2"
+        }
+      }
+    },
+    "then": {
+      "name": "treeWave",
+      "firstName": null,
+      "image": "https://cdn.frankerfacez.com/501/2",
+      "width": 34,
+      "height": 28,
+      "zeroWidth": false,
+      "makerName": "Birch",
+      "makerLogin": "birch",
+      "ownerId": null
+    }
+  },
+  {
+    "name": "an FFZ emote with only a small picture has that one",
+    "given": {
+      "service": "FFZ",
+      "kind": "ffzChannel",
+      "reply": {
+        "id": 501,
+        "name": "treeWave",
+        "height": 28,
+        "width": 34,
+        "public": true,
+        "hidden": false,
+        "owner": {
+          "_id": 7,
+          "name": "birch",
+          "display_name": "Birch"
+        },
+        "urls": {
+          "1": "https://cdn.frankerfacez.com/501/1"
+        }
+      }
+    },
+    "then": {
+      "name": "treeWave",
+      "firstName": null,
+      "image": "https://cdn.frankerfacez.com/501/1",
+      "width": 34,
+      "height": 28,
+      "zeroWidth": false,
+      "makerName": "Birch",
+      "makerLogin": "birch",
+      "ownerId": null
+    }
+  },
+  {
+    "name": "an animated FFZ emote moves",
+    "given": {
+      "service": "FFZ",
+      "kind": "ffzGlobal",
+      "reply": {
+        "id": 501,
+        "name": "treeWave",
+        "height": 28,
+        "width": 34,
+        "public": true,
+        "hidden": false,
+        "owner": {
+          "_id": 7,
+          "name": "birch",
+          "display_name": "Birch"
+        },
+        "urls": {
+          "1": "https://cdn.frankerfacez.com/501/1",
+          "2": "https://cdn.frankerfacez.com/501/2",
+          "4": "https://cdn.frankerfacez.com/501/4"
+        },
+        "animated": {
+          "1": "https://cdn.frankerfacez.com/501-moving/1",
+          "2": "https://cdn.frankerfacez.com/501-moving/2",
+          "4": "https://cdn.frankerfacez.com/501-moving/4"
+        }
+      }
+    },
+    "then": {
+      "name": "treeWave",
+      "firstName": null,
+      "image": "https://cdn.frankerfacez.com/501-moving/4",
+      "width": 34,
+      "height": 28,
+      "zeroWidth": false,
+      "makerName": "Birch",
+      "makerLogin": "birch",
+      "ownerId": null
+    }
+  },
+  {
+    "name": "an animated FFZ emote moves even if only a middle picture does",
+    "given": {
+      "service": "FFZ",
+      "kind": "ffzGlobal",
+      "reply": {
+        "id": 501,
+        "name": "treeWave",
+        "height": 28,
+        "width": 34,
+        "public": true,
+        "hidden": false,
+        "owner": {
+          "_id": 7,
+          "name": "birch",
+          "display_name": "Birch"
+        },
+        "urls": {
+          "1": "https://cdn.frankerfacez.com/501/1",
+          "2": "https://cdn.frankerfacez.com/501/2",
+          "4": "https://cdn.frankerfacez.com/501/4"
+        },
+        "animated": {
+          "1": "https://cdn.frankerfacez.com/501-moving/1",
+          "2": "https://cdn.frankerfacez.com/501-moving/2"
+        }
+      }
+    },
+    "then": {
+      "name": "treeWave",
+      "firstName": null,
+      "image": "https://cdn.frankerfacez.com/501-moving/2",
+      "width": 34,
+      "height": 28,
+      "zeroWidth": false,
+      "makerName": "Birch",
+      "makerLogin": "birch",
+      "ownerId": null
+    }
+  },
+  {
+    "name": "an animated FFZ emote moves even if only a small picture does",
+    "given": {
+      "service": "FFZ",
+      "kind": "ffzGlobal",
+      "reply": {
+        "id": 501,
+        "name": "treeWave",
+        "height": 28,
+        "width": 34,
+        "public": true,
+        "hidden": false,
+        "owner": {
+          "_id": 7,
+          "name": "birch",
+          "display_name": "Birch"
+        },
+        "urls": {
+          "1": "https://cdn.frankerfacez.com/501/1",
+          "2": "https://cdn.frankerfacez.com/501/2",
+          "4": "https://cdn.frankerfacez.com/501/4"
+        },
+        "animated": {
+          "1": "https://cdn.frankerfacez.com/501-moving/1"
+        }
+      }
+    },
+    "then": {
+      "name": "treeWave",
+      "firstName": null,
+      "image": "https://cdn.frankerfacez.com/501-moving/1",
+      "width": 34,
+      "height": 28,
+      "zeroWidth": false,
+      "makerName": "Birch",
+      "makerLogin": "birch",
+      "ownerId": null
+    }
+  },
+  {
+    "name": "a full 7TV emote has its last picture that is not AVIF, and the size of its first",
+    "given": {
+      "service": "7TV",
+      "kind": "sevenTVChannel",
+      "reply": {
+        "id": "FAKE7TV",
+        "name": "treeWave",
+        "flags": 0,
+        "timestamp": 1767268800000,
+        "data": {
+          "id": "FAKE7TV",
+          "name": "treeWave",
+          "flags": 0,
+          "lifecycle": 3,
+          "animated": true,
+          "host": {
+            "url": "//cdn.7tv.app/emote/FAKE7TV",
+            "files": [
+              {
+                "name": "1x.avif",
+                "static_name": "1x_static.avif",
+                "width": 30,
+                "height": 32,
+                "frame_count": 1,
+                "size": 900,
+                "format": "AVIF"
+              },
+              {
+                "name": "1x.webp",
+                "static_name": "1x_static.webp",
+                "width": 30,
+                "height": 32,
+                "frame_count": 1,
+                "size": 900,
+                "format": "WEBP"
+              },
+              {
+                "name": "2x.avif",
+                "static_name": "2x_static.avif",
+                "width": 60,
+                "height": 64,
+                "frame_count": 1,
+                "size": 900,
+                "format": "AVIF"
+              },
+              {
+                "name": "2x.webp",
+                "static_name": "2x_static.webp",
+                "width": 60,
+                "height": 64,
+                "frame_count": 1,
+                "size": 900,
+                "format": "WEBP"
+              },
+              {
+                "name": "4x.webp",
+                "static_name": "4x_static.webp",
+                "width": 120,
+                "height": 128,
+                "frame_count": 1,
+                "size": 900,
+                "format": "WEBP"
+              },
+              {
+                "name": "4x.avif",
+                "static_name": "4x_static.avif",
+                "width": 120,
+                "height": 128,
+                "frame_count": 1,
+                "size": 900,
+                "format": "AVIF"
+              }
+            ]
+          },
+          "owner": {
+            "id": "FAKEOWNER",
+            "username": "birch",
+            "display_name": "Birch",
+            "avatar_url": ""
+          }
+        }
+      }
+    },
+    "then": {
+      "name": "treeWave",
+      "firstName": null,
+      "image": "https://cdn.7tv.app/emote/FAKE7TV/4x.webp",
+      "width": 30,
+      "height": 32,
+      "zeroWidth": false,
+      "makerName": "Birch",
+      "makerLogin": "birch",
+      "ownerId": null
+    },
+    "note": "The app cannot draw AVIF."
+  },
+  {
+    "name": "a 7TV emote without a maker is read",
+    "given": {
+      "service": "7TV",
+      "kind": "sevenTVGlobal",
+      "reply": {
+        "id": "FAKE7TV",
+        "name": "treeWave",
+        "flags": 0,
+        "timestamp": 1767268800000,
+        "data": {
+          "id": "FAKE7TV",
+          "name": "treeWave",
+          "flags": 0,
+          "lifecycle": 3,
+          "animated": true,
+          "host": {
+            "url": "//cdn.7tv.app/emote/FAKE7TV",
+            "files": [
+              {
+                "name": "1x.avif",
+                "static_name": "1x_static.avif",
+                "width": 30,
+                "height": 32,
+                "frame_count": 1,
+                "size": 900,
+                "format": "AVIF"
+              },
+              {
+                "name": "1x.webp",
+                "static_name": "1x_static.webp",
+                "width": 30,
+                "height": 32,
+                "frame_count": 1,
+                "size": 900,
+                "format": "WEBP"
+              },
+              {
+                "name": "2x.avif",
+                "static_name": "2x_static.avif",
+                "width": 60,
+                "height": 64,
+                "frame_count": 1,
+                "size": 900,
+                "format": "AVIF"
+              },
+              {
+                "name": "2x.webp",
+                "static_name": "2x_static.webp",
+                "width": 60,
+                "height": 64,
+                "frame_count": 1,
+                "size": 900,
+                "format": "WEBP"
+              },
+              {
+                "name": "4x.webp",
+                "static_name": "4x_static.webp",
+                "width": 120,
+                "height": 128,
+                "frame_count": 1,
+                "size": 900,
+                "format": "WEBP"
+              },
+              {
+                "name": "4x.avif",
+                "static_name": "4x_static.avif",
+                "width": 120,
+                "height": 128,
+                "frame_count": 1,
+                "size": 900,
+                "format": "AVIF"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "then": {
+      "name": "treeWave",
+      "firstName": null,
+      "image": "https://cdn.7tv.app/emote/FAKE7TV/4x.webp",
+      "width": 30,
+      "height": 32,
+      "zeroWidth": false,
+      "makerName": null,
+      "makerLogin": null,
+      "ownerId": null
+    }
+  },
+  {
+    "name": "a 7TV emote renamed by the channel keeps its first name",
+    "given": {
+      "service": "7TV",
+      "kind": "sevenTVChannel",
+      "reply": {
+        "id": "FAKE7TV",
+        "name": "treeWave",
+        "flags": 0,
+        "timestamp": 1767268800000,
+        "data": {
+          "id": "FAKE7TV",
+          "name": "TreeWaveHD",
+          "flags": 0,
+          "lifecycle": 3,
+          "animated": true,
+          "host": {
+            "url": "//cdn.7tv.app/emote/FAKE7TV",
+            "files": [
+              {
+                "name": "1x.avif",
+                "static_name": "1x_static.avif",
+                "width": 30,
+                "height": 32,
+                "frame_count": 1,
+                "size": 900,
+                "format": "AVIF"
+              },
+              {
+                "name": "1x.webp",
+                "static_name": "1x_static.webp",
+                "width": 30,
+                "height": 32,
+                "frame_count": 1,
+                "size": 900,
+                "format": "WEBP"
+              },
+              {
+                "name": "2x.avif",
+                "static_name": "2x_static.avif",
+                "width": 60,
+                "height": 64,
+                "frame_count": 1,
+                "size": 900,
+                "format": "AVIF"
+              },
+              {
+                "name": "2x.webp",
+                "static_name": "2x_static.webp",
+                "width": 60,
+                "height": 64,
+                "frame_count": 1,
+                "size": 900,
+                "format": "WEBP"
+              },
+              {
+                "name": "4x.webp",
+                "static_name": "4x_static.webp",
+                "width": 120,
+                "height": 128,
+                "frame_count": 1,
+                "size": 900,
+                "format": "WEBP"
+              },
+              {
+                "name": "4x.avif",
+                "static_name": "4x_static.avif",
+                "width": 120,
+                "height": 128,
+                "frame_count": 1,
+                "size": 900,
+                "format": "AVIF"
+              }
+            ]
+          },
+          "owner": {
+            "id": "FAKEOWNER",
+            "username": "birch",
+            "display_name": "Birch",
+            "avatar_url": ""
+          }
+        }
+      }
+    },
+    "then": {
+      "name": "treeWave",
+      "firstName": "TreeWaveHD",
+      "image": "https://cdn.7tv.app/emote/FAKE7TV/4x.webp",
+      "width": 30,
+      "height": 32,
+      "zeroWidth": false,
+      "makerName": "Birch",
+      "makerLogin": "birch",
+      "ownerId": null
+    }
+  },
+  {
+    "name": "a 7TV emote made to go on top is zero width",
+    "given": {
+      "service": "7TV",
+      "kind": "sevenTVChannel",
+      "reply": {
+        "id": "FAKE7TV",
+        "name": "treeWave",
+        "flags": 0,
+        "timestamp": 1767268800000,
+        "data": {
+          "id": "FAKE7TV",
+          "name": "treeWave",
+          "flags": 256,
+          "lifecycle": 3,
+          "animated": true,
+          "host": {
+            "url": "//cdn.7tv.app/emote/FAKE7TV",
+            "files": [
+              {
+                "name": "1x.avif",
+                "static_name": "1x_static.avif",
+                "width": 30,
+                "height": 32,
+                "frame_count": 1,
+                "size": 900,
+                "format": "AVIF"
+              },
+              {
+                "name": "1x.webp",
+                "static_name": "1x_static.webp",
+                "width": 30,
+                "height": 32,
+                "frame_count": 1,
+                "size": 900,
+                "format": "WEBP"
+              },
+              {
+                "name": "2x.avif",
+                "static_name": "2x_static.avif",
+                "width": 60,
+                "height": 64,
+                "frame_count": 1,
+                "size": 900,
+                "format": "AVIF"
+              },
+              {
+                "name": "2x.webp",
+                "static_name": "2x_static.webp",
+                "width": 60,
+                "height": 64,
+                "frame_count": 1,
+                "size": 900,
+                "format": "WEBP"
+              },
+              {
+                "name": "4x.webp",
+                "static_name": "4x_static.webp",
+                "width": 120,
+                "height": 128,
+                "frame_count": 1,
+                "size": 900,
+                "format": "WEBP"
+              },
+              {
+                "name": "4x.avif",
+                "static_name": "4x_static.avif",
+                "width": 120,
+                "height": 128,
+                "frame_count": 1,
+                "size": 900,
+                "format": "AVIF"
+              }
+            ]
+          },
+          "owner": {
+            "id": "FAKEOWNER",
+            "username": "birch",
+            "display_name": "Birch",
+            "avatar_url": ""
+          }
+        }
+      }
+    },
+    "then": {
+      "name": "treeWave",
+      "firstName": null,
+      "image": "https://cdn.7tv.app/emote/FAKE7TV/4x.webp",
+      "width": 30,
+      "height": 32,
+      "zeroWidth": true,
+      "makerName": "Birch",
+      "makerLogin": "birch",
+      "ownerId": null
+    }
+  },
+  {
+    "name": "a 7TV emote with other marks beside zero width is still zero width",
+    "given": {
+      "service": "7TV",
+      "kind": "sevenTVChannel",
+      "reply": {
+        "id": "FAKE7TV",
+        "name": "treeWave",
+        "flags": 0,
+        "timestamp": 1767268800000,
+        "data": {
+          "id": "FAKE7TV",
+          "name": "treeWave",
+          "flags": 257,
+          "lifecycle": 3,
+          "animated": true,
+          "host": {
+            "url": "//cdn.7tv.app/emote/FAKE7TV",
+            "files": [
+              {
+                "name": "1x.avif",
+                "static_name": "1x_static.avif",
+                "width": 30,
+                "height": 32,
+                "frame_count": 1,
+                "size": 900,
+                "format": "AVIF"
+              },
+              {
+                "name": "1x.webp",
+                "static_name": "1x_static.webp",
+                "width": 30,
+                "height": 32,
+                "frame_count": 1,
+                "size": 900,
+                "format": "WEBP"
+              },
+              {
+                "name": "2x.avif",
+                "static_name": "2x_static.avif",
+                "width": 60,
+                "height": 64,
+                "frame_count": 1,
+                "size": 900,
+                "format": "AVIF"
+              },
+              {
+                "name": "2x.webp",
+                "static_name": "2x_static.webp",
+                "width": 60,
+                "height": 64,
+                "frame_count": 1,
+                "size": 900,
+                "format": "WEBP"
+              },
+              {
+                "name": "4x.webp",
+                "static_name": "4x_static.webp",
+                "width": 120,
+                "height": 128,
+                "frame_count": 1,
+                "size": 900,
+                "format": "WEBP"
+              },
+              {
+                "name": "4x.avif",
+                "static_name": "4x_static.avif",
+                "width": 120,
+                "height": 128,
+                "frame_count": 1,
+                "size": 900,
+                "format": "AVIF"
+              }
+            ]
+          },
+          "owner": {
+            "id": "FAKEOWNER",
+            "username": "birch",
+            "display_name": "Birch",
+            "avatar_url": ""
+          }
+        }
+      }
+    },
+    "then": {
+      "name": "treeWave",
+      "firstName": null,
+      "image": "https://cdn.7tv.app/emote/FAKE7TV/4x.webp",
+      "width": 30,
+      "height": 32,
+      "zeroWidth": true,
+      "makerName": "Birch",
+      "makerLogin": "birch",
+      "ownerId": null
+    }
+  },
+  {
+    "name": "a 7TV emote with only other marks is not zero width",
+    "given": {
+      "service": "7TV",
+      "kind": "sevenTVChannel",
+      "reply": {
+        "id": "FAKE7TV",
+        "name": "treeWave",
+        "flags": 0,
+        "timestamp": 1767268800000,
+        "data": {
+          "id": "FAKE7TV",
+          "name": "treeWave",
+          "flags": 65537,
+          "lifecycle": 3,
+          "animated": true,
+          "host": {
+            "url": "//cdn.7tv.app/emote/FAKE7TV",
+            "files": [
+              {
+                "name": "1x.avif",
+                "static_name": "1x_static.avif",
+                "width": 30,
+                "height": 32,
+                "frame_count": 1,
+                "size": 900,
+                "format": "AVIF"
+              },
+              {
+                "name": "1x.webp",
+                "static_name": "1x_static.webp",
+                "width": 30,
+                "height": 32,
+                "frame_count": 1,
+                "size": 900,
+                "format": "WEBP"
+              },
+              {
+                "name": "2x.avif",
+                "static_name": "2x_static.avif",
+                "width": 60,
+                "height": 64,
+                "frame_count": 1,
+                "size": 900,
+                "format": "AVIF"
+              },
+              {
+                "name": "2x.webp",
+                "static_name": "2x_static.webp",
+                "width": 60,
+                "height": 64,
+                "frame_count": 1,
+                "size": 900,
+                "format": "WEBP"
+              },
+              {
+                "name": "4x.webp",
+                "static_name": "4x_static.webp",
+                "width": 120,
+                "height": 128,
+                "frame_count": 1,
+                "size": 900,
+                "format": "WEBP"
+              },
+              {
+                "name": "4x.avif",
+                "static_name": "4x_static.avif",
+                "width": 120,
+                "height": 128,
+                "frame_count": 1,
+                "size": 900,
+                "format": "AVIF"
+              }
+            ]
+          },
+          "owner": {
+            "id": "FAKEOWNER",
+            "username": "birch",
+            "display_name": "Birch",
+            "avatar_url": ""
+          }
+        }
+      }
+    },
+    "then": {
+      "name": "treeWave",
+      "firstName": null,
+      "image": "https://cdn.7tv.app/emote/FAKE7TV/4x.webp",
+      "width": 30,
+      "height": 32,
+      "zeroWidth": false,
+      "makerName": "Birch",
+      "makerLogin": "birch",
+      "ownerId": null
+    }
+  },
+  {
+    "name": "a 7TV emote that only this channel puts on top is not zero width",
+    "given": {
+      "service": "7TV",
+      "kind": "sevenTVChannel",
+      "reply": {
+        "id": "FAKE7TV",
+        "name": "treeWave",
+        "flags": 1,
+        "timestamp": 1767268800000,
+        "data": {
+          "id": "FAKE7TV",
+          "name": "treeWave",
+          "flags": 0,
+          "lifecycle": 3,
+          "animated": true,
+          "host": {
+            "url": "//cdn.7tv.app/emote/FAKE7TV",
+            "files": [
+              {
+                "name": "1x.avif",
+                "static_name": "1x_static.avif",
+                "width": 30,
+                "height": 32,
+                "frame_count": 1,
+                "size": 900,
+                "format": "AVIF"
+              },
+              {
+                "name": "1x.webp",
+                "static_name": "1x_static.webp",
+                "width": 30,
+                "height": 32,
+                "frame_count": 1,
+                "size": 900,
+                "format": "WEBP"
+              },
+              {
+                "name": "2x.avif",
+                "static_name": "2x_static.avif",
+                "width": 60,
+                "height": 64,
+                "frame_count": 1,
+                "size": 900,
+                "format": "AVIF"
+              },
+              {
+                "name": "2x.webp",
+                "static_name": "2x_static.webp",
+                "width": 60,
+                "height": 64,
+                "frame_count": 1,
+                "size": 900,
+                "format": "WEBP"
+              },
+              {
+                "name": "4x.webp",
+                "static_name": "4x_static.webp",
+                "width": 120,
+                "height": 128,
+                "frame_count": 1,
+                "size": 900,
+                "format": "WEBP"
+              },
+              {
+                "name": "4x.avif",
+                "static_name": "4x_static.avif",
+                "width": 120,
+                "height": 128,
+                "frame_count": 1,
+                "size": 900,
+                "format": "AVIF"
+              }
+            ]
+          },
+          "owner": {
+            "id": "FAKEOWNER",
+            "username": "birch",
+            "display_name": "Birch",
+            "avatar_url": ""
+          }
+        }
+      }
+    },
+    "then": {
+      "name": "treeWave",
+      "firstName": null,
+      "image": "https://cdn.7tv.app/emote/FAKE7TV/4x.webp",
+      "width": 30,
+      "height": 32,
+      "zeroWidth": false,
+      "makerName": "Birch",
+      "makerLogin": "birch",
+      "ownerId": null
+    },
+    "bug": "7TV lets a channel switch this on with a 1 on its own entry. The app reads only the mark of the emote itself."
+  },
+  {
+    "name": "a 7TV emote with only AVIF pictures has a size and no picture",
+    "given": {
+      "service": "7TV",
+      "kind": "sevenTVChannel",
+      "reply": {
+        "id": "FAKE7TV",
+        "name": "treeWave",
+        "flags": 0,
+        "timestamp": 1767268800000,
+        "data": {
+          "id": "FAKE7TV",
+          "name": "treeWave",
+          "flags": 0,
+          "lifecycle": 3,
+          "animated": true,
+          "host": {
+            "url": "//cdn.7tv.app/emote/FAKE7TV",
+            "files": [
+              {
+                "name": "1x.avif",
+                "static_name": "1x_static.avif",
+                "width": 30,
+                "height": 32,
+                "frame_count": 1,
+                "size": 900,
+                "format": "AVIF"
+              },
+              {
+                "name": "2x.avif",
+                "static_name": "2x_static.avif",
+                "width": 60,
+                "height": 64,
+                "frame_count": 1,
+                "size": 900,
+                "format": "AVIF"
+              }
+            ]
+          },
+          "owner": {
+            "id": "FAKEOWNER",
+            "username": "birch",
+            "display_name": "Birch",
+            "avatar_url": ""
+          }
+        }
+      }
+    },
+    "then": {
+      "name": "treeWave",
+      "firstName": null,
+      "image": "",
+      "width": 30,
+      "height": 32,
+      "zeroWidth": false,
+      "makerName": "Birch",
+      "makerLogin": "birch",
+      "ownerId": null
+    }
+  },
+  {
+    "name": "a 7TV emote without pictures has no size either",
+    "given": {
+      "service": "7TV",
+      "kind": "sevenTVChannel",
+      "reply": {
+        "id": "FAKE7TV",
+        "name": "treeWave",
+        "flags": 0,
+        "timestamp": 1767268800000,
+        "data": {
+          "id": "FAKE7TV",
+          "name": "treeWave",
+          "flags": 0,
+          "lifecycle": 3,
+          "animated": true,
+          "host": {
+            "url": "//cdn.7tv.app/emote/FAKE7TV",
+            "files": []
+          },
+          "owner": {
+            "id": "FAKEOWNER",
+            "username": "birch",
+            "display_name": "Birch",
+            "avatar_url": ""
+          }
+        }
+      }
+    },
+    "then": {
+      "name": "treeWave",
+      "firstName": null,
+      "image": "",
+      "width": null,
+      "height": null,
+      "zeroWidth": false,
+      "makerName": "Birch",
+      "makerLogin": "birch",
+      "ownerId": null
+    }
+  }
+]
