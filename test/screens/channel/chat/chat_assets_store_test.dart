@@ -245,7 +245,14 @@ void main() {
             server.send('$line\r\n');
             await tester.pumpUntilCaughtUp(server.latest);
           case 'session becomes':
-            answerSession(step['channels']);
+            if (step['channels'] case final List<dynamic> channels) {
+              answerSession(channels);
+            } else {
+              app.http.mock.onGet(
+                'https://api.twitch.tv/helix/shared_chat/session',
+                (server) => server.reply(500, {'message': 'Down'}),
+              );
+            }
           case 'reload':
             // What a reconnect and a changed emote setting both do.
             chat.getAssets().ignore();
@@ -308,8 +315,69 @@ void main() {
         ];
       }
 
-      expect(await askWith(['Maple', 'Birch']), ['Maple', 'Birch']);
+      expect(await askWith(['Maple', 'Birch']), ['Birch']);
       expect(await askWith(['Maple', 'Birch', 'Cedar']), ['Cedar']);
+    });
+  });
+
+  testWidgets('a channel that left 7TV has none of its emotes on a reload', (
+    tester,
+  ) async {
+    await withApp(tester, (app) async {
+      offer(app.http, {
+        '7tv channel': ['treeWave'],
+        'bttv channel': ['leafSpin'],
+      });
+      final assets = await app.openAssets();
+      await tester.pumpThrough(assets.load());
+      app.http.mock.onGet(
+        'https://7tv.io/v3/users/twitch/2002',
+        (server) => server.reply(404, {'error': 'Unknown User'}),
+      );
+      await tester.pumpThrough(assets.load());
+
+      expect(sources(assets.emoteToObject), {'leafSpin': 'bttv channel'});
+      expect(assets.sevenTvEmoteSetId, isNull);
+    });
+  });
+
+  testWidgets("an emote added on 7TV that the app can't show stays text", (
+    tester,
+  ) async {
+    await withApp(tester, (app) async {
+      final assets = await app.openAssets();
+      assets.addChannelEmote(
+        const Emote(
+          name: 'treeWave',
+          zeroWidth: false,
+          url: '',
+          type: EmoteType.sevenTVChannel,
+        ),
+      );
+
+      expect(assets.emoteToObject, isEmpty);
+    });
+  });
+
+  testWidgets('an answer from before a service was turned off is ignored', (
+    tester,
+  ) async {
+    await withApp(tester, (app) async {
+      final assets = await app.openAssets();
+      offer(
+        app.http,
+        {
+          '7tv channel': ['treeWave'],
+          'bttv channel': ['leafSpin'],
+        },
+        slow: {'7tv channel': 1},
+      );
+      assets.load().ignore();
+      await tester.pumpSeconds(0.5);
+      assets.load(off: ['7tv emotes']).ignore();
+      await tester.pumpSeconds(1);
+
+      expect(sources(assets.emoteToObject), {'leafSpin': 'bttv channel'});
     });
   });
 

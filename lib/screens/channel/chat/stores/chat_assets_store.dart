@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:frosty/apis/base_api_client.dart';
 import 'package:frosty/apis/bttv_api.dart';
 import 'package:frosty/apis/ffz_api.dart';
 import 'package:frosty/apis/seventv_api.dart';
@@ -21,16 +22,20 @@ abstract class ChatAssetsStoreBase with Store {
   final SevenTVApi sevenTVApi;
   final GlobalAssetsStore globalAssetsStore;
 
+  /// What the open channel adds to the global emotes and badges.
+  final _own = _ChannelAssets();
+
+  /// What the other channels of a shared chat add, by channel id.
+  final _guests = ObservableMap<String, _ChannelAssets>();
+
+  /// Replaced when the chat stops being shared, so a late answer about who
+  /// shared it is ignored.
+  var _sharedChat = Object();
+
   /// Contains any custom FFZ mod and vip badges for the channel.
-  RoomFFZ? ffzRoomInfo;
+  RoomFFZ? get ffzRoomInfo => _own.ffz.value.$1;
 
-  String? sevenTvEmoteSetId;
-
-  /// Tracks shared chat participant channels that we've already loaded assets for.
-  final Set<String> _loadedSharedChannelIds = <String>{};
-
-  /// Optional: Track 7TV set ids for shared chat participants (keyed by broadcaster id).
-  final sharedSevenTvSetIds = ObservableMap<String, String>();
+  String? get sevenTvEmoteSetId => _own.sevenTV.value.$1;
 
   final channelIdToUserTwitch = ObservableMap<String, UserTwitch>();
 
@@ -49,35 +54,29 @@ abstract class ChatAssetsStoreBase with Store {
   /// The emotes the user picked last (from global store).
   ObservableList<Emote> get recentEmotes => globalAssetsStore.recentEmotes;
 
-  /// Channel-specific emotes only (not global).
-  @readonly
-  var _channelEmoteToObject = ObservableMap<String, Emote>();
-
-  /// Channel-specific Twitch badges (overrides globals).
-  @readonly
-  var _channelTwitchBadges = <String, ChatBadge>{};
-
-  /// Combined emotes: global + channel. Channel emotes take precedence.
+  /// Combined emotes: global + channel. Channel emotes take precedence, and
+  /// the open channel's win over those of the channels it shares the chat with.
   @computed
-  Map<String, Emote> get emoteToObject {
-    final combined = Map<String, Emote>.from(globalAssetsStore.globalEmoteMap);
-    combined.addAll(_channelEmoteToObject);
-    return combined;
-  }
+  Map<String, Emote> get emoteToObject => {
+    ...globalAssetsStore.globalEmoteMap,
+    ..._merge((channel) => channel.emotes),
+  };
 
-  /// Combined Twitch badges: global + channel. Channel badges take precedence.
+  /// Combined Twitch badges: global + channel. Channel badges take precedence,
+  /// in the same order as [emoteToObject].
   @computed
-  Map<String, ChatBadge> get twitchBadgesToObject {
-    final combined = Map<String, ChatBadge>.from(
-      globalAssetsStore.twitchGlobalBadges,
-    );
-    combined.addAll(_channelTwitchBadges);
-    return combined;
-  }
+  Map<String, ChatBadge> get twitchBadgesToObject => {
+    ...globalAssetsStore.twitchGlobalBadges,
+    ..._merge((channel) => channel.badges.value),
+  };
 
-  /// The channel's own Twitch emotes, or null until they load.
-  @observable
-  List<Emote>? _channelTwitchEmotes;
+  Map<String, T> _merge<T>(Map<String, T> Function(_ChannelAssets) pick) {
+    final merged = {...pick(_own)};
+    for (final guest in _guests.values) {
+      pick(guest).forEach((name, value) => merged[name] ??= value);
+    }
+    return merged;
+  }
 
   /// The user's Twitch emote sets by id, in the order Twitch lists them.
   @observable
@@ -97,7 +96,7 @@ abstract class ChatAssetsStoreBase with Store {
   @computed
   Map<String, List<Emote>> get userEmoteSectionToEmotes {
     final sections = <String, List<Emote>>{
-      'Channel Emotes': ?_channelTwitchEmotes,
+      'Channel Emotes': ?_own.twitch.value,
     };
     for (final (:title, :emotes) in _userEmoteSets.values) {
       sections[title] = [...?sections[title], ...emotes];
@@ -174,51 +173,23 @@ abstract class ChatAssetsStoreBase with Store {
         showFFZEmotes: showFFZEmotes,
         showFFZBadges: showFFZBadges,
       ),
-      // Channel-specific emotes
-      Future.wait([
-            if (showTwitchEmotes)
-              twitchApi
-                  .getEmotesChannel(id: channelId)
-                  .then((emotes) => _channelTwitchEmotes = emotes)
-                  .catchError(onEmoteError),
-            if (show7TVEmotes)
-              sevenTVApi
-                  .getEmotesChannel(id: channelId)
-                  .then((data) {
-                    final (setId, emotes) = data;
-                    sevenTvEmoteSetId = setId;
-                    return emotes;
-                  })
-                  .catchError(onEmoteError),
-            if (showBTTVEmotes)
-              bttvApi.getEmotesChannel(id: channelId).catchError(onEmoteError),
-            if (showFFZEmotes)
-              ffzApi
-                  .getRoomInfo(id: channelId)
-                  .then((ffzRoom) {
-                    final (roomInfo, emotes) = ffzRoom;
-                    ffzRoomInfo = roomInfo;
-                    return emotes;
-                  })
-                  .catchError(onEmoteError),
-          ])
-          .then((assets) => assets.expand((list) => list))
-          .then(
-            (emotes) => _channelEmoteToObject = <String, Emote>{
-              for (final emote in emotes) emote.name: emote,
-            }.asObservable(),
-          ),
-      // Channel badges (Twitch only - FFZ/BTTV badges are global)
-      if (showTwitchBadges)
-        twitchApi
-            .getBadgesChannel(id: channelId)
-            .then((badges) => _channelTwitchBadges = badges)
-            .catchError(onBadgeError),
+      _loadChannel(
+        _own,
+        id: channelId,
+        onEmoteError: onEmoteError,
+        onBadgeError: onBadgeError,
+        showTwitchEmotes: showTwitchEmotes,
+        showTwitchBadges: showTwitchBadges,
+        show7TVEmotes: show7TVEmotes,
+        showBTTVEmotes: showBTTVEmotes,
+        showFFZEmotes: showFFZEmotes,
+      ),
     ]);
   }
 
-  /// Fetch and merge assets for all participants in a shared chat session.
-  /// Safe to call multiple times; only new participant channels will be fetched.
+  /// Fetches the assets of the other channels in a shared chat session.
+  /// Safe to call multiple times; only new channels are fetched, unless [force]
+  /// asks for all of them again.
   @action
   Future<void> fetchSharedChatAssets({
     required String channelId,
@@ -233,163 +204,106 @@ abstract class ChatAssetsStoreBase with Store {
     bool showFFZBadges = true,
     bool force = false,
   }) async {
-    if (force) {
-      _loadedSharedChannelIds.clear();
-      sharedSevenTvSetIds.clear();
+    final sharedChat = _sharedChat;
+    final SharedChatSession? session;
+    try {
+      session = await twitchApi.getSharedChatSession(broadcasterId: channelId);
+    } catch (e) {
+      onBadgeError(e);
+      return;
+    }
+    if (sharedChat != _sharedChat) return;
+
+    final ids = {
+      for (final participant in session?.participants ?? const <Participant>[])
+        participant.broadcasterId,
+    };
+    final guestIds = ids.difference({channelId});
+    final toLoad = force ? guestIds : guestIds.difference({..._guests.keys});
+
+    _guests.removeWhere((id, _) => !guestIds.contains(id));
+    for (final id in toLoad) {
+      _guests[id] ??= _ChannelAssets();
     }
 
-    final newParticipantIds = await populateSharedChatParticipants(
-      channelId: channelId,
-      onBadgeError: onBadgeError,
-    );
-
-    if (newParticipantIds.isEmpty) return;
-
-    // Fetch emotes and badges for all new participants in parallel.
-    final futures = <Future<void>>[];
-
-    // Add emote futures for each participant.
-    futures.addAll(
-      newParticipantIds.map(
-        (id) =>
-            _fetchEmotesForChannel(
-              id,
-              onEmoteError: onEmoteError,
-              showTwitchEmotes: showTwitchEmotes,
-              show7TVEmotes: show7TVEmotes,
-              showBTTVEmotes: showBTTVEmotes,
-              showFFZEmotes: showFFZEmotes,
-            ).then((emotes) {
-              for (final emote in emotes) {
-                _channelEmoteToObject[emote.name] = emote;
-              }
-            }),
-      ),
-    );
-
-    // Add badge futures for each participant.
-    if (showTwitchBadges) {
-      futures.addAll(
-        newParticipantIds.map(
-          (id) => _fetchBadgesForChannel(id, onBadgeError: onBadgeError),
+    await Future.wait([
+      for (final id in ids)
+        if (!channelIdToUserTwitch.containsKey(id))
+          _fetchProfile(id, onError: onBadgeError),
+      for (final id in toLoad)
+        _loadChannel(
+          _guests[id]!,
+          id: id,
+          onEmoteError: onEmoteError,
+          onBadgeError: onBadgeError,
+          showTwitchEmotes: showTwitchEmotes,
+          showTwitchBadges: showTwitchBadges,
+          show7TVEmotes: show7TVEmotes,
+          showBTTVEmotes: showBTTVEmotes,
+          showFFZEmotes: showFFZEmotes,
         ),
-      );
-    }
-
-    await Future.wait(futures);
+    ]);
   }
 
   /// Whether any shared chat participant assets have been merged in.
-  bool get hasLoadedSharedChatAssets => _loadedSharedChannelIds.isNotEmpty;
+  bool get hasLoadedSharedChatAssets => _guests.isNotEmpty;
 
-  /// Clears tracking of merged shared chat participant assets so that leaving
-  /// and later re-entering a shared chat session re-fetches cleanly. The caller
-  /// must re-fetch this channel's own assets afterwards (which replaces the
-  /// merged emote/badge maps). Must run within a MobX action.
+  /// Drops the assets of the other channels, for when a chat stops being shared.
+  /// Must run within a MobX action.
   void resetSharedChatAssets() {
-    _loadedSharedChannelIds.clear();
-    sharedSevenTvSetIds.clear();
+    _guests.clear();
+    _sharedChat = Object();
   }
 
-  /// Load and cache shared chat participants for a broadcaster.
-  /// Returns the list of new participant broadcaster IDs (deduped).
-  @action
-  Future<List<String>> populateSharedChatParticipants({
-    required String channelId,
-    required Function onBadgeError,
-  }) async {
-    SharedChatSession? sharedSession;
+  Future<void> _fetchProfile(String id, {required Function onError}) async {
     try {
-      sharedSession = await twitchApi.getSharedChatSession(
-        broadcasterId: channelId,
-      );
+      final user = await twitchApi.getUser(id: id);
+      runInAction(() => channelIdToUserTwitch[id] = user);
     } catch (e) {
-      onBadgeError(e);
-      return <String>[];
+      onError(e);
     }
-
-    if (sharedSession == null) return <String>[];
-
-    final newParticipantIds = <String>[];
-    for (final participant in sharedSession.participants) {
-      final id = participant.broadcasterId;
-      if (_loadedSharedChannelIds.add(id)) {
-        newParticipantIds.add(id);
-      }
-    }
-
-    // Fetch user profiles concurrently.
-    if (newParticipantIds.isNotEmpty) {
-      await Future.wait(
-        newParticipantIds.map((id) async {
-          try {
-            final user = await twitchApi.getUser(id: id);
-            channelIdToUserTwitch[id] = user;
-          } catch (e) {
-            onBadgeError(e);
-          }
-        }),
-      );
-    }
-
-    return newParticipantIds;
   }
 
-  Future<List<Emote>> _fetchEmotesForChannel(
-    String id, {
+  /// Loads what each service has for the channel with [id] into [channel]. Each
+  /// one shows as soon as it is there.
+  Future<void> _loadChannel(
+    _ChannelAssets channel, {
+    required String id,
     required Function onEmoteError,
-    bool showTwitchEmotes = true,
-    bool show7TVEmotes = true,
-    bool showBTTVEmotes = true,
-    bool showFFZEmotes = true,
-  }) async {
-    final futures = <Future<List<Emote>>>[];
-
-    if (showTwitchEmotes) {
-      futures.add(twitchApi.getEmotesChannel(id: id).catchError(onEmoteError));
-    }
-    if (show7TVEmotes) {
-      futures.add(
-        sevenTVApi
-            .getEmotesChannel(id: id)
-            .then((data) {
-              final (setId, emotes) = data;
-              if (setId != null) sharedSevenTvSetIds[id] = setId;
-              return emotes;
-            })
-            .catchError(onEmoteError),
-      );
-    }
-    if (showBTTVEmotes) {
-      futures.add(bttvApi.getEmotesChannel(id: id).catchError(onEmoteError));
-    }
-    if (showFFZEmotes) {
-      futures.add(
-        ffzApi
-            .getRoomInfo(id: id)
-            .then((ffzRoom) {
-              final (roomInfoIgnored, emotes) = ffzRoom;
-              return emotes;
-            })
-            .catchError(onEmoteError),
-      );
-    }
-
-    final lists = await Future.wait(futures);
-    return lists.expand((e) => e).toList();
-  }
-
-  Future<void> _fetchBadgesForChannel(
-    String id, {
     required Function onBadgeError,
-  }) async {
-    try {
-      final badges = await twitchApi.getBadgesChannel(id: id);
-      _channelTwitchBadges = {..._channelTwitchBadges, ...badges};
-    } catch (e) {
-      onBadgeError(e);
-    }
-  }
+    required bool showTwitchEmotes,
+    required bool showTwitchBadges,
+    required bool show7TVEmotes,
+    required bool showBTTVEmotes,
+    required bool showFFZEmotes,
+  }) => Future.wait([
+    channel.twitch.load(
+      isOn: showTwitchEmotes,
+      ask: () => twitchApi.getEmotesChannel(id: id),
+      onError: onEmoteError,
+    ),
+    channel.sevenTV.load(
+      isOn: show7TVEmotes,
+      ask: () => sevenTVApi.getEmotesChannel(id: id),
+      onError: onEmoteError,
+    ),
+    channel.bttv.load(
+      isOn: showBTTVEmotes,
+      ask: () => bttvApi.getEmotesChannel(id: id),
+      onError: onEmoteError,
+    ),
+    channel.ffz.load(
+      isOn: showFFZEmotes,
+      ask: () => ffzApi.getRoomInfo(id: id),
+      onError: onEmoteError,
+    ),
+    // Twitch only - FFZ/BTTV badges are global.
+    channel.badges.load(
+      isOn: showTwitchBadges,
+      ask: () => twitchApi.getBadgesChannel(id: id),
+      onError: onBadgeError,
+    ),
+  ]);
 
   /// Loads the emote sets the user may use. Twitch lists them on every
   /// connection, so what is there now is replaced, except for a set that fails.
@@ -442,21 +356,92 @@ abstract class ChatAssetsStoreBase with Store {
     return 'Other Emotes';
   }
 
-  /// Adds a channel emote (e.g., from a live 7TV event).
-  /// Mutates the observable `_channelEmoteToObject` so `emoteToObject` recomputes.
+  /// Adds an emote to the channel's 7TV ones (e.g., from a live 7TV event).
   @action
   void addChannelEmote(Emote emote) {
-    _channelEmoteToObject[emote.name] = emote;
+    // The app can't show every kind of picture 7TV has.
+    if (emote.url.isEmpty) return;
+    _changeSevenTV((emotes) => [..._without(emote.name, emotes), emote]);
   }
 
-  /// Removes a channel emote by name (e.g., from a live 7TV event).
-  /// Mutates the observable `_channelEmoteToObject` so `emoteToObject` recomputes.
+  /// Removes one of the channel's 7TV emotes by name (e.g., from a live 7TV
+  /// event). Another service's emote of that name stays.
   @action
-  void removeChannelEmote(String emoteName) {
-    _channelEmoteToObject.remove(emoteName);
+  void removeChannelEmote(String emoteName) =>
+      _changeSevenTV((emotes) => _without(emoteName, emotes));
+
+  void _changeSevenTV(List<Emote> Function(List<Emote> emotes) change) {
+    final (setId, emotes) = _own.sevenTV.value;
+    _own.sevenTV.value = (setId, change(emotes));
   }
 
+  List<Emote> _without(String name, List<Emote> emotes) => [
+    for (final emote in emotes)
+      if (emote.name != name) emote,
+  ];
+
+  /// A chat that closed holds nothing open. Answers still on their way end up
+  /// in lists that nothing shows.
   void dispose() {}
+}
+
+/// What each service has for one channel.
+class _ChannelAssets {
+  /// Null until Twitch answered.
+  final twitch = _Asset<List<Emote>?>(null);
+  final sevenTV = _Asset<(String?, List<Emote>)>((null, const []));
+  final bttv = _Asset<List<Emote>>(const []);
+  final ffz = _Asset<(RoomFFZ?, List<Emote>)>((null, const []));
+
+  final badges = _Asset<Map<String, ChatBadge>>(const {});
+
+  /// The emotes by name. When two services have one, the later one wins.
+  Map<String, Emote> get emotes => {
+    for (final service in [
+      twitch.value ?? const <Emote>[],
+      sevenTV.value.$2,
+      bttv.value,
+      ffz.value.$2,
+    ])
+      for (final emote in service) emote.name: emote,
+  };
+}
+
+/// One thing a service has for a channel.
+class _Asset<T> {
+  _Asset(this._nothing);
+
+  final T _nothing;
+  late final _value = Observable<T>(_nothing);
+  Object? _latestRequest;
+
+  T get value => _value.value;
+  set value(T newValue) => runInAction(() => _value.value = newValue);
+
+  /// Replaces [value] with what [ask] gives, or with nothing when this is off
+  /// or the service doesn't know the channel. When it can't answer, [value]
+  /// stays. Never fails.
+  Future<void> load({
+    required bool isOn,
+    required Future<T> Function() ask,
+    required Function onError,
+  }) async {
+    final request = _latestRequest = Object();
+    if (!isOn) {
+      value = _nothing;
+      return;
+    }
+
+    try {
+      final answer = await ask();
+      if (request == _latestRequest) value = answer;
+    } catch (error) {
+      if (request == _latestRequest && error is NotFoundException) {
+        value = _nothing;
+      }
+      onError(error);
+    }
+  }
 }
 
 /// The emotes of one Twitch emote set, and the menu section they are in.

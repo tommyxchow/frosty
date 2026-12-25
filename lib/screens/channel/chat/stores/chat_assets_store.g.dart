@@ -66,77 +66,6 @@ mixin _$ChatAssetsStore on ChatAssetsStoreBase, Store {
               ))
           .value;
 
-  late final _$_channelEmoteToObjectAtom = Atom(
-    name: 'ChatAssetsStoreBase._channelEmoteToObject',
-    context: context,
-  );
-
-  ObservableMap<String, Emote> get channelEmoteToObject {
-    _$_channelEmoteToObjectAtom.reportRead();
-    return super._channelEmoteToObject;
-  }
-
-  @override
-  ObservableMap<String, Emote> get _channelEmoteToObject =>
-      channelEmoteToObject;
-
-  @override
-  set _channelEmoteToObject(ObservableMap<String, Emote> value) {
-    _$_channelEmoteToObjectAtom.reportWrite(
-      value,
-      super._channelEmoteToObject,
-      () {
-        super._channelEmoteToObject = value;
-      },
-    );
-  }
-
-  late final _$_channelTwitchBadgesAtom = Atom(
-    name: 'ChatAssetsStoreBase._channelTwitchBadges',
-    context: context,
-  );
-
-  Map<String, ChatBadge> get channelTwitchBadges {
-    _$_channelTwitchBadgesAtom.reportRead();
-    return super._channelTwitchBadges;
-  }
-
-  @override
-  Map<String, ChatBadge> get _channelTwitchBadges => channelTwitchBadges;
-
-  @override
-  set _channelTwitchBadges(Map<String, ChatBadge> value) {
-    _$_channelTwitchBadgesAtom.reportWrite(
-      value,
-      super._channelTwitchBadges,
-      () {
-        super._channelTwitchBadges = value;
-      },
-    );
-  }
-
-  late final _$_channelTwitchEmotesAtom = Atom(
-    name: 'ChatAssetsStoreBase._channelTwitchEmotes',
-    context: context,
-  );
-
-  @override
-  List<Emote>? get _channelTwitchEmotes {
-    _$_channelTwitchEmotesAtom.reportRead();
-    return super._channelTwitchEmotes;
-  }
-
-  @override
-  set _channelTwitchEmotes(List<Emote>? value) {
-    _$_channelTwitchEmotesAtom.reportWrite(
-      value,
-      super._channelTwitchEmotes,
-      () {
-        super._channelTwitchEmotes = value;
-      },
-    );
-  }
-
   late final _$_userEmoteSetsAtom = Atom(
     name: 'ChatAssetsStoreBase._userEmoteSets',
     context: context,
@@ -261,24 +190,6 @@ mixin _$ChatAssetsStore on ChatAssetsStoreBase, Store {
         showFFZEmotes: showFFZEmotes,
         showFFZBadges: showFFZBadges,
         force: force,
-      ),
-    );
-  }
-
-  late final _$populateSharedChatParticipantsAsyncAction = AsyncAction(
-    'ChatAssetsStoreBase.populateSharedChatParticipants',
-    context: context,
-  );
-
-  @override
-  Future<List<String>> populateSharedChatParticipants({
-    required String channelId,
-    required Function onBadgeError,
-  }) {
-    return _$populateSharedChatParticipantsAsyncAction.run(
-      () => super.populateSharedChatParticipants(
-        channelId: channelId,
-        onBadgeError: onBadgeError,
       ),
     );
   }

@@ -93,19 +93,17 @@
     "then": { "leafSpin": "7tv channel" }
   },
   {
-    "name": "an emote added on 7TV beats a FrankerFaceZ one until the next load",
+    "name": "an emote added on 7TV doesn't beat a FrankerFaceZ one of the same name",
     "given": { "offered": {"ffz channel": ["treeWave"]} },
     "when": [{"do": "7tv adds", "name": "treeWave"}],
-    "then": { "treeWave": "7tv channel" },
-    "bug": "FrankerFaceZ wins this name on every load, so it should win here too. The picture for the word changes back after a reconnect."
+    "then": { "treeWave": "ffz channel" }
   },
   {
-    "name": "removing a 7TV emote also removes another service's emote of that name",
+    "name": "removing a 7TV emote keeps another service's emote of that name",
     "given": {
       "offered": { "7tv channel": ["treeWave"], "bttv channel": ["treeWave"] }
     },
     "when": [{"do": "7tv removes", "name": "treeWave"}],
-    "then": {},
-    "bug": "The channel still has treeWave on BetterTTV, so it should keep showing. It turns into plain text until the chat reloads."
+    "then": { "treeWave": "bttv channel" }
   }
 ]
