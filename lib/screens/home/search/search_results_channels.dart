@@ -121,7 +121,9 @@ class _SearchResultsChannelsState extends State<SearchResultsChannels> {
                     onTap: () => Navigator.push(
                       context,
                       MaterialPageRoute(
-                        settings: const RouteSettings(name: VideoChat.routeName),
+                        settings: const RouteSettings(
+                          name: VideoChat.routeName,
+                        ),
                         builder: (context) => VideoChat(
                           userId: channel.id,
                           userName: channel.displayName,
