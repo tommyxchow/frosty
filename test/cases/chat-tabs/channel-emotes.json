@@ -529,7 +529,7 @@
     "bug": "A reconnect on a bad network should keep what is already there. Those emotes turn into plain text until a later load works."
   },
   {
-    "name": "turning Twitch badges off and loading again keeps showing them",
+    "name": "turning Twitch badges off and loading again keeps the channel's own",
     "given": {
       "offered": {
         "twitch channel": ["treeTwitch"],
@@ -558,7 +558,6 @@
         "waveTwitch": "twitch global"
       },
       "badges": {
-        "moderator/1": "twitch global badges",
         "subscriber/0": "twitch channel badges"
       }
     },

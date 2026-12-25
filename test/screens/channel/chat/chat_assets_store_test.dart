@@ -306,10 +306,9 @@ void main() {
     });
   });
 
-  // Bug: turning a service on should bring all of its emotes. The ones for every
-  // channel stay plain text until the app restarts.
-  testWidgets('turning BetterTTV on in an open chat brings only the channel '
-      'emotes', (tester) async {
+  testWidgets('turning BetterTTV on in an open chat brings all of its emotes', (
+    tester,
+  ) async {
     await withApp(tester, settings: {'showBTTVEmotes': false}, (app) async {
       offer(app.http, {
         'bttv global': ['waveBTTV'],
@@ -322,7 +321,10 @@ void main() {
       app.settings.showBTTVEmotes = true;
       await tester.pumpSeconds(1);
 
-      expect(sources(assets.emoteToObject), {'treeBTTV': 'bttv channel'});
+      expect(sources(assets.emoteToObject), {
+        'waveBTTV': 'bttv global',
+        'treeBTTV': 'bttv channel',
+      });
     });
   });
 

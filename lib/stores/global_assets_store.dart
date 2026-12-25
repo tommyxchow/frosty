@@ -37,8 +37,13 @@ abstract class GlobalAssetsStoreBase with Store {
   @readonly
   var _isLoading = false;
 
-  /// Completer to allow multiple callers to await the same load operation.
-  Future<void>? _loadingFuture;
+  /// The request behind each list that is loading or loaded. A failed one is
+  /// removed, so the next chat asks that service again.
+  final _requests = <_GlobalList, Future<void>>{};
+
+  /// The lists whose failure was reported. Once each is enough, since a service
+  /// that is down is asked again and again.
+  final _reported = <_GlobalList>{};
 
   // ============= Global Emotes =============
 
@@ -95,8 +100,8 @@ abstract class GlobalAssetsStoreBase with Store {
 
   // ============= Methods =============
 
-  /// Ensures global assets are loaded. Safe to call multiple times.
-  /// Returns immediately if already loaded, or waits for in-progress load.
+  /// Loads the lists that are on and aren't there yet, and drops the ones that
+  /// are off. Safe to call multiple times.
   @action
   Future<void> ensureLoaded({
     bool showTwitchEmotes = true,
@@ -107,31 +112,62 @@ abstract class GlobalAssetsStoreBase with Store {
     bool showFFZEmotes = true,
     bool showFFZBadges = true,
   }) async {
-    // Already loaded - return immediately
-    if (_isLoaded) return;
+    final loading = Future.wait([
+      _load(
+        _GlobalList.twitchEmotes,
+        isOn: showTwitchEmotes,
+        ask: twitchApi.getEmotesGlobal,
+        show: (emotes) => _twitchGlobalEmotes = emotes,
+        nothing: const <Emote>[],
+      ),
+      _load(
+        _GlobalList.sevenTVEmotes,
+        isOn: show7TVEmotes,
+        ask: sevenTVApi.getEmotesGlobal,
+        show: (emotes) => _sevenTVGlobalEmotes = emotes,
+        nothing: const <Emote>[],
+      ),
+      _load(
+        _GlobalList.bttvEmotes,
+        isOn: showBTTVEmotes,
+        ask: bttvApi.getEmotesGlobal,
+        show: (emotes) => _bttvGlobalEmotes = emotes,
+        nothing: const <Emote>[],
+      ),
+      _load(
+        _GlobalList.ffzEmotes,
+        isOn: showFFZEmotes,
+        ask: ffzApi.getEmotesGlobal,
+        show: (emotes) => _ffzGlobalEmotes = emotes,
+        nothing: const <Emote>[],
+      ),
+      _load(
+        _GlobalList.twitchBadges,
+        isOn: showTwitchBadges,
+        ask: twitchApi.getBadgesGlobal,
+        show: (badges) => _twitchGlobalBadges = badges,
+        nothing: const <String, ChatBadge>{},
+      ),
+      _load(
+        _GlobalList.bttvBadges,
+        isOn: showBTTVBadges,
+        ask: bttvApi.getBadges,
+        show: (badges) => _bttvBadges = badges,
+        nothing: const <String, ChatBadge>{},
+      ),
+      _load(
+        _GlobalList.ffzBadges,
+        isOn: showFFZBadges,
+        ask: ffzApi.getBadges,
+        show: (badges) => _ffzBadges = badges,
+        nothing: const <String, List<ChatBadge>>{},
+      ),
+    ]);
 
-    // Currently loading - wait for existing operation
-    if (_isLoading && _loadingFuture != null) {
-      await _loadingFuture;
-      return;
-    }
-
-    // Start new load operation
-    _isLoading = true;
-    _loadingFuture = _fetchGlobalAssets(
-      showTwitchEmotes: showTwitchEmotes,
-      showTwitchBadges: showTwitchBadges,
-      show7TVEmotes: show7TVEmotes,
-      showBTTVEmotes: showBTTVEmotes,
-      showBTTVBadges: showBTTVBadges,
-      showFFZEmotes: showFFZEmotes,
-      showFFZBadges: showFFZBadges,
-    );
-
-    await _loadingFuture;
+    if (!_isLoaded) _isLoading = true;
+    await loading;
     _isLoading = false;
     _isLoaded = true;
-    _loadingFuture = null;
   }
 
   /// Force refresh global assets (e.g., when settings change).
@@ -146,6 +182,7 @@ abstract class GlobalAssetsStoreBase with Store {
     bool showFFZBadges = true,
   }) async {
     _isLoaded = false;
+    _requests.clear();
     await ensureLoaded(
       showTwitchEmotes: showTwitchEmotes,
       showTwitchBadges: showTwitchBadges,
@@ -157,97 +194,54 @@ abstract class GlobalAssetsStoreBase with Store {
     );
   }
 
-  @action
-  Future<void> _fetchGlobalAssets({
-    required bool showTwitchEmotes,
-    required bool showTwitchBadges,
-    required bool show7TVEmotes,
-    required bool showBTTVEmotes,
-    required bool showBTTVBadges,
-    required bool showFFZEmotes,
-    required bool showFFZBadges,
-  }) async {
-    void onAssetError(dynamic error, StackTrace stack) {
-      debugPrint('GlobalAssetsStore error: $error');
-      FirebaseCrashlytics.instance.recordError(
-        error,
-        stack,
-        reason: 'Global asset fetch failed',
-      );
+  /// Hands [list] to [show] once it is there, or [nothing] when it is off or
+  /// can't be loaded. Never fails.
+  Future<void> _load<T>(
+    _GlobalList list, {
+    required bool isOn,
+    required Future<T> Function() ask,
+    required void Function(T) show,
+    required T nothing,
+  }) {
+    if (!isOn) {
+      _requests.remove(list);
+      show(nothing);
+      return Future.value();
     }
 
-    await Future.wait([
-      // Twitch global emotes
-      if (showTwitchEmotes)
-        twitchApi
-            .getEmotesGlobal()
-            .then((emotes) => _twitchGlobalEmotes = emotes)
-            .catchError((e, StackTrace stack) {
-              onAssetError(e, stack);
-              _twitchGlobalEmotes = <Emote>[];
-              return _twitchGlobalEmotes;
-            }),
-      // 7TV global emotes
-      if (show7TVEmotes)
-        sevenTVApi
-            .getEmotesGlobal()
-            .then((emotes) => _sevenTVGlobalEmotes = emotes)
-            .catchError((e, StackTrace stack) {
-              onAssetError(e, stack);
-              _sevenTVGlobalEmotes = <Emote>[];
-              return _sevenTVGlobalEmotes;
-            }),
-      // BTTV global emotes
-      if (showBTTVEmotes)
-        bttvApi
-            .getEmotesGlobal()
-            .then((emotes) => _bttvGlobalEmotes = emotes)
-            .catchError((e, StackTrace stack) {
-              onAssetError(e, stack);
-              _bttvGlobalEmotes = <Emote>[];
-              return _bttvGlobalEmotes;
-            }),
-      // FFZ global emotes
-      if (showFFZEmotes)
-        ffzApi
-            .getEmotesGlobal()
-            .then((emotes) => _ffzGlobalEmotes = emotes)
-            .catchError((e, StackTrace stack) {
-              onAssetError(e, stack);
-              _ffzGlobalEmotes = <Emote>[];
-              return _ffzGlobalEmotes;
-            }),
+    late final Future<void> request;
+    // An answer that comes after the list was turned off, or asked for again,
+    // no longer counts.
+    bool isLatest() => identical(_requests[list], request);
 
-      // Twitch global badges
-      if (showTwitchBadges)
-        twitchApi
-            .getBadgesGlobal()
-            .then((badges) => _twitchGlobalBadges = badges)
-            .catchError((e, StackTrace stack) {
-              onAssetError(e, stack);
-              _twitchGlobalBadges = <String, ChatBadge>{};
-              return _twitchGlobalBadges;
-            }),
-      // BTTV badges (global - provider ID to badge mapping)
-      if (showBTTVBadges)
-        bttvApi.getBadges().then((badges) => _bttvBadges = badges).catchError((
-          e,
-          StackTrace stack,
-        ) {
-          onAssetError(e, stack);
-          _bttvBadges = <String, ChatBadge>{};
-          return _bttvBadges;
-        }),
-      // FFZ badges (global - user ID to badges mapping)
-      if (showFFZBadges)
-        ffzApi.getBadges().then((badges) => _ffzBadges = badges).catchError((
-          e,
-          StackTrace stack,
-        ) {
-          onAssetError(e, stack);
-          _ffzBadges = <String, List<ChatBadge>>{};
-          return _ffzBadges;
-        }),
-    ]);
+    return _requests[list] ??= request = ask().then<void>(
+      (value) {
+        if (isLatest()) runInAction(() => show(value));
+      },
+      onError: (Object error, StackTrace stack) {
+        if (isLatest()) {
+          _requests.remove(list);
+          runInAction(() => show(nothing));
+        }
+        debugPrint('GlobalAssetsStore error: $error');
+        if (_reported.add(list)) {
+          FirebaseCrashlytics.instance.recordError(
+            error,
+            stack,
+            reason: 'Global asset fetch failed',
+          );
+        }
+      },
+    );
   }
+}
+
+enum _GlobalList {
+  twitchEmotes,
+  sevenTVEmotes,
+  bttvEmotes,
+  ffzEmotes,
+  twitchBadges,
+  bttvBadges,
+  ffzBadges,
 }
