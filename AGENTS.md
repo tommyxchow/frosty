@@ -52,7 +52,8 @@ gh run watch "$run" --exit-status >/dev/null; gh run download "$run" -D "build/i
 
 - To check something else, add a flow to `.maestro/` on your branch and name it in `flow`. Run `both-looks.yaml` in it, the way `tour.yaml` does, to save a screen in light and dark. A flow finds things by the text on screen or a `Semantics` label, never by a widget `Key`, so it still works if the app is rewritten.
 - The repo is public, so anyone can see a run's logs, pictures, and videos. Never sign in to a real account in a flow.
-- It's a debug build on a simulator, so judge speed, video playback, and push on a real iPhone.
+- It's a debug build on a simulator, so judge speed, video playback, and push on a real iPhone. Keep a flow off live channels unless the check needs one: a playing stream makes every step about ten times slower.
+- A change to only Dart code reuses the last native build. After a change to `pubspec.*` or `ios/`, a branch's first run takes about five minutes longer.
 
 `ios-testflight.yml` puts `main` on Tommy's iPhone through TestFlight. It sends a build to Apple, so run it only when Tommy asks: `gh workflow run ios-testflight.yml`. With `-f dry_run=true` it signs and builds, and sends nothing.
 
