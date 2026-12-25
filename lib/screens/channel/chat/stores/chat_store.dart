@@ -535,14 +535,7 @@ abstract class ChatStoreBase with Store {
             _sevenTVChannel?.sink.close(1000);
           }
 
-          getAssets().then((_) {
-            if (settings.show7TVEmotes) {
-              final emoteSetId = assetsStore.sevenTvEmoteSetId;
-              if (emoteSetId != null) {
-                listenToSevenTVEmoteSet(emoteSetId: emoteSetId);
-              }
-            }
-          });
+          getAssets().then((_) => _listenToSevenTV());
         },
       ),
     );

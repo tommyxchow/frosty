@@ -20,5 +20,28 @@
       "openLines": 0,
       "tries": 0
     }
+  },
+  {
+    "name": "leaving while new emotes load never asks 7TV for changes",
+    "given": {
+      "sevenTvAnswersAfter": 2
+    },
+    "when": [
+      {
+        "userChanges": {
+          "showBTTVEmotes": false
+        }
+      },
+      {
+        "userLeaves": true
+      },
+      {
+        "after": 3
+      }
+    ],
+    "then": {
+      "openLines": 0,
+      "sentToSevenTv": []
+    }
   }
 ]
