@@ -865,7 +865,7 @@
     }
   },
   {
-    "name": "a bot badge comes before the time",
+    "name": "a bot badge comes after the time",
     "given": {
       "line": "@badges=;display-name=Rowan;id=m1;user-id=1001;tmi-sent-ts=1767279840000 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Hi",
       "twitch": {
@@ -894,14 +894,14 @@
     "then": {
       "pieces": [
         {
-          "image": "https://example.com/bot.png"
+          "time": "2026-01-01T15:04:00Z",
+          "clock": "24 hours"
         },
         {
           "text": " "
         },
         {
-          "time": "2026-01-01T15:04:00Z",
-          "clock": "24 hours"
+          "image": "https://example.com/bot.png"
         },
         {
           "text": " "
@@ -913,11 +913,10 @@
           "text": ": Hi"
         }
       ]
-    },
-    "bug": "The time should be first, as it is for everyone else."
+    }
   },
   {
-    "name": "a bot badge in history sits right against the icon when times are on",
+    "name": "a bot badge comes after the time and the history icon",
     "given": {
       "line": "@badges=;display-name=Rowan;id=m1;user-id=1001;tmi-sent-ts=1767279840000;historical=1 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Hi",
       "twitch": {
@@ -956,10 +955,13 @@
           "icon": "Historical message"
         },
         {
+          "text": " "
+        },
+        {
           "image": "https://example.com/bot.png"
         },
         {
-          "text": "  "
+          "text": " "
         },
         {
           "tappable": "Rowan"
@@ -968,7 +970,6 @@
           "text": ": Hi"
         }
       ]
-    },
-    "bug": "The space went after the badge. It should be between the icon and the badge."
+    }
   }
 ]

@@ -235,7 +235,7 @@
     }
   },
   {
-    "name": "a bot badge is shown before the time",
+    "name": "a bot badge is shown after the time",
     "given": {
       "sentAt": "2026-01-01T15:05:00",
       "badges": {
@@ -254,11 +254,10 @@
     },
     "then": {
       "shown": [
-        "[Bot] 15:05 Rowan: Good morning"
+        "15:05 [Bot] Rowan: Good morning"
       ],
       "highlighted": false
-    },
-    "bug": "Every other badge comes after the time, so this one should too: \"15:05 [Bot] Rowan: Good morning\"."
+    }
   },
   {
     "name": "emotes from every service are shown as pictures",

@@ -333,9 +333,9 @@ class IRCMessage {
     ChatAssetsStore assetsStore,
     double badgeSize,
     bool launchExternal,
-    bool isHistorical,
   ) {
     var skipBot = false;
+    final firstBadge = span.length;
     final twitchBadgeToObject = assetsStore.twitchBadgesToObject;
     final ffzUserToBadges = assetsStore.userToFFZBadges;
     final sevenTVUserToBadges = assetsStore.userTo7TVBadges;
@@ -422,9 +422,8 @@ class IRCMessage {
 
         if (badge.name == 'Bot') {
           if (!skipBot) {
-            final indexToInsert = isHistorical ? 2 : 0;
             span.insert(
-              indexToInsert,
+              firstBadge,
               _createBadgeSpan(
                 context,
                 badge: badge,
@@ -433,7 +432,7 @@ class IRCMessage {
                 launchExternal: launchExternal,
               ),
             );
-            span.insert(indexToInsert + 1, const TextSpan(text: ' '));
+            span.insert(firstBadge + 1, const TextSpan(text: ' '));
           }
         } else {
           span.add(
@@ -786,14 +785,7 @@ class IRCMessage {
       currentChannelId,
     );
 
-    _addUserBadges(
-      context,
-      span,
-      assetsStore,
-      badgeSize,
-      launchExternal,
-      isHistorical,
-    );
+    _addUserBadges(context, span, assetsStore, badgeSize, launchExternal);
 
     _addUsername(span, context, onTapName);
 
