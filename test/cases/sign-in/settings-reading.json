@@ -3,7 +3,6 @@
     "name": "a new install has every default",
     "given": {},
     "then": {
-      "opens": true,
       "settings": {
         "themeType": "system",
         "accentColor": 4287710975,
@@ -128,7 +127,6 @@
       ]
     },
     "then": {
-      "opens": true,
       "settings": {
         "themeType": "dark",
         "accentColor": 4278255360,
@@ -203,7 +201,6 @@
       "nativePlayerV52Migrated": true
     },
     "then": {
-      "opens": true,
       "settings": {
         "themeType": "system",
         "accentColor": 4287710975,
@@ -268,7 +265,6 @@
       "timestampType": null
     },
     "then": {
-      "opens": true,
       "settings": {
         "themeType": "system",
         "accentColor": 4287710975,
@@ -331,7 +327,6 @@
       "largeStreamCard": true
     },
     "then": {
-      "opens": true,
       "settings": {
         "themeType": "system",
         "accentColor": 4287710975,
@@ -394,7 +389,6 @@
       "autoSyncChatDelay": true
     },
     "then": {
-      "opens": true,
       "settings": {
         "themeType": "system",
         "accentColor": 4287710975,
@@ -459,7 +453,6 @@
       "chatDelay": 5
     },
     "then": {
-      "opens": true,
       "settings": {
         "themeType": "system",
         "accentColor": 4287710975,
@@ -521,7 +514,6 @@
       "themeType": "sepia"
     },
     "then": {
-      "opens": true,
       "settings": {
         "themeType": "system",
         "accentColor": 4287710975,
@@ -583,7 +575,6 @@
       "timestampType": "beats"
     },
     "then": {
-      "opens": true,
       "settings": {
         "themeType": "system",
         "accentColor": 4287710975,
@@ -640,39 +631,272 @@
     }
   },
   {
-    "name": "a notch side this version doesn't know stops the app from opening",
+    "name": "a notch side this version doesn't know becomes none",
     "given": {
       "landscapeCutout": "top"
     },
     "then": {
-      "opens": false
-    },
-    "bug": "The whole save is refused, so the app stops on its opening screen every time until it is reinstalled. It should fall back to none, as themes and time styles do."
+      "settings": {
+        "themeType": "system",
+        "accentColor": 4287710975,
+        "showThumbnails": true,
+        "largeStreamCard": false,
+        "launchUrlExternal": false,
+        "showVideo": true,
+        "defaultToHighestQuality": false,
+        "useTextureRendering": true,
+        "useNativePlayer": true,
+        "nativePlayerV52Migrated": true,
+        "showOverlay": true,
+        "toggleableOverlay": false,
+        "showLatency": false,
+        "badgeScale": 1.0,
+        "emoteScale": 1.0,
+        "messageScale": 1.0,
+        "messageSpacing": 8.0,
+        "fontSize": 12.0,
+        "showDeletedMessages": false,
+        "showChatMessageDividers": false,
+        "timestampType": "disabled",
+        "showHistoricalTimestamps": false,
+        "focusCurrentChannel": false,
+        "highlightFirstTimeChatter": true,
+        "showUserNotices": true,
+        "showTwitchEmotes": true,
+        "showTwitchBadges": true,
+        "show7TVEmotes": true,
+        "showBTTVEmotes": true,
+        "showBTTVBadges": true,
+        "showFFZEmotes": true,
+        "showFFZBadges": true,
+        "emoteMenuButtonOnLeft": false,
+        "persistChatTabs": true,
+        "secondaryTabs": [],
+        "landscapeChatLeftSide": false,
+        "landscapeForceVerticalChat": false,
+        "landscapeCutout": "none",
+        "chatWidth": 0.2,
+        "fullScreenChatOverlayOpacity": 0.5,
+        "keepScreenAwake": true,
+        "autocomplete": true,
+        "showRecentMessages": false,
+        "autoSyncChatDelay": false,
+        "chatDelay": 0.0,
+        "mutedWords": [],
+        "matchWholeWord": true,
+        "shareCrashLogsAndAnalytics": true,
+        "fullScreen": false,
+        "fullScreenChatOverlay": false,
+        "pinnedChannelIds": []
+      }
+    }
   },
   {
-    "name": "a setting of the wrong kind stops the app from opening",
+    "name": "a setting of the wrong kind gets its default and the others are kept",
     "given": {
-      "fontSize": "16"
+      "fontSize": "16",
+      "largeStreamCard": true
     },
     "then": {
-      "opens": false
-    },
-    "bug": "The whole save is refused, so the app stops on its opening screen every time until it is reinstalled. It should use that setting's default and keep the rest."
+      "settings": {
+        "themeType": "system",
+        "accentColor": 4287710975,
+        "showThumbnails": true,
+        "largeStreamCard": true,
+        "launchUrlExternal": false,
+        "showVideo": true,
+        "defaultToHighestQuality": false,
+        "useTextureRendering": true,
+        "useNativePlayer": true,
+        "nativePlayerV52Migrated": true,
+        "showOverlay": true,
+        "toggleableOverlay": false,
+        "showLatency": false,
+        "badgeScale": 1.0,
+        "emoteScale": 1.0,
+        "messageScale": 1.0,
+        "messageSpacing": 8.0,
+        "fontSize": 12.0,
+        "showDeletedMessages": false,
+        "showChatMessageDividers": false,
+        "timestampType": "disabled",
+        "showHistoricalTimestamps": false,
+        "focusCurrentChannel": false,
+        "highlightFirstTimeChatter": true,
+        "showUserNotices": true,
+        "showTwitchEmotes": true,
+        "showTwitchBadges": true,
+        "show7TVEmotes": true,
+        "showBTTVEmotes": true,
+        "showBTTVBadges": true,
+        "showFFZEmotes": true,
+        "showFFZBadges": true,
+        "emoteMenuButtonOnLeft": false,
+        "persistChatTabs": true,
+        "secondaryTabs": [],
+        "landscapeChatLeftSide": false,
+        "landscapeForceVerticalChat": false,
+        "landscapeCutout": "none",
+        "chatWidth": 0.2,
+        "fullScreenChatOverlayOpacity": 0.5,
+        "keepScreenAwake": true,
+        "autocomplete": true,
+        "showRecentMessages": false,
+        "autoSyncChatDelay": false,
+        "chatDelay": 0.0,
+        "mutedWords": [],
+        "matchWholeWord": true,
+        "shareCrashLogsAndAnalytics": true,
+        "fullScreen": false,
+        "fullScreenChatOverlay": false,
+        "pinnedChannelIds": []
+      }
+    }
   },
   {
-    "name": "a chat tab without its login stops the app from opening",
+    "name": "a chat tab without its login is left out and the others are kept",
     "given": {
       "secondaryTabs": [
         {
           "channelId": "2002",
           "displayName": "MapleTree"
+        },
+        {
+          "channelId": "2003",
+          "channelLogin": "rowan",
+          "displayName": "Rowan"
         }
       ]
     },
     "then": {
-      "opens": false
+      "settings": {
+        "themeType": "system",
+        "accentColor": 4287710975,
+        "showThumbnails": true,
+        "largeStreamCard": false,
+        "launchUrlExternal": false,
+        "showVideo": true,
+        "defaultToHighestQuality": false,
+        "useTextureRendering": true,
+        "useNativePlayer": true,
+        "nativePlayerV52Migrated": true,
+        "showOverlay": true,
+        "toggleableOverlay": false,
+        "showLatency": false,
+        "badgeScale": 1.0,
+        "emoteScale": 1.0,
+        "messageScale": 1.0,
+        "messageSpacing": 8.0,
+        "fontSize": 12.0,
+        "showDeletedMessages": false,
+        "showChatMessageDividers": false,
+        "timestampType": "disabled",
+        "showHistoricalTimestamps": false,
+        "focusCurrentChannel": false,
+        "highlightFirstTimeChatter": true,
+        "showUserNotices": true,
+        "showTwitchEmotes": true,
+        "showTwitchBadges": true,
+        "show7TVEmotes": true,
+        "showBTTVEmotes": true,
+        "showBTTVBadges": true,
+        "showFFZEmotes": true,
+        "showFFZBadges": true,
+        "emoteMenuButtonOnLeft": false,
+        "persistChatTabs": true,
+        "secondaryTabs": [
+          {
+            "channelId": "2003",
+            "channelLogin": "rowan",
+            "displayName": "Rowan"
+          }
+        ],
+        "landscapeChatLeftSide": false,
+        "landscapeForceVerticalChat": false,
+        "landscapeCutout": "none",
+        "chatWidth": 0.2,
+        "fullScreenChatOverlayOpacity": 0.5,
+        "keepScreenAwake": true,
+        "autocomplete": true,
+        "showRecentMessages": false,
+        "autoSyncChatDelay": false,
+        "chatDelay": 0.0,
+        "mutedWords": [],
+        "matchWholeWord": true,
+        "shareCrashLogsAndAnalytics": true,
+        "fullScreen": false,
+        "fullScreenChatOverlay": false,
+        "pinnedChannelIds": []
+      }
+    }
+  },
+  {
+    "name": "a muted word that isn't text is left out and the others are kept",
+    "given": {
+      "mutedWords": [
+        "mud",
+        7,
+        "weeds"
+      ]
     },
-    "bug": "The whole save is refused, so the app stops on its opening screen every time until it is reinstalled. It should leave out that tab and keep the rest."
+    "then": {
+      "settings": {
+        "themeType": "system",
+        "accentColor": 4287710975,
+        "showThumbnails": true,
+        "largeStreamCard": false,
+        "launchUrlExternal": false,
+        "showVideo": true,
+        "defaultToHighestQuality": false,
+        "useTextureRendering": true,
+        "useNativePlayer": true,
+        "nativePlayerV52Migrated": true,
+        "showOverlay": true,
+        "toggleableOverlay": false,
+        "showLatency": false,
+        "badgeScale": 1.0,
+        "emoteScale": 1.0,
+        "messageScale": 1.0,
+        "messageSpacing": 8.0,
+        "fontSize": 12.0,
+        "showDeletedMessages": false,
+        "showChatMessageDividers": false,
+        "timestampType": "disabled",
+        "showHistoricalTimestamps": false,
+        "focusCurrentChannel": false,
+        "highlightFirstTimeChatter": true,
+        "showUserNotices": true,
+        "showTwitchEmotes": true,
+        "showTwitchBadges": true,
+        "show7TVEmotes": true,
+        "showBTTVEmotes": true,
+        "showBTTVBadges": true,
+        "showFFZEmotes": true,
+        "showFFZBadges": true,
+        "emoteMenuButtonOnLeft": false,
+        "persistChatTabs": true,
+        "secondaryTabs": [],
+        "landscapeChatLeftSide": false,
+        "landscapeForceVerticalChat": false,
+        "landscapeCutout": "none",
+        "chatWidth": 0.2,
+        "fullScreenChatOverlayOpacity": 0.5,
+        "keepScreenAwake": true,
+        "autocomplete": true,
+        "showRecentMessages": false,
+        "autoSyncChatDelay": false,
+        "chatDelay": 0.0,
+        "mutedWords": [
+          "mud",
+          "weeds"
+        ],
+        "matchWholeWord": true,
+        "shareCrashLogsAndAnalytics": true,
+        "fullScreen": false,
+        "fullScreenChatOverlay": false,
+        "pinnedChannelIds": []
+      }
+    }
   },
   {
     "name": "a save from before 5.2.0 is moved to the native player once",
@@ -680,7 +904,6 @@
       "useNativePlayer": false
     },
     "then": {
-      "opens": true,
       "settings": {
         "themeType": "system",
         "accentColor": 4287710975,
@@ -744,7 +967,6 @@
       "nativePlayerV52Migrated": true
     },
     "then": {
-      "opens": true,
       "settings": {
         "themeType": "system",
         "accentColor": 4287710975,

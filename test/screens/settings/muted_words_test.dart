@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:frosty/widgets/alert_message.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../support/cases.dart';
@@ -110,48 +111,42 @@ void main() {
     });
   });
 
-  runWidgetCase(
-    'settings/known-bugs',
-    'the button for a muted keyword is still called Cancel once something is typed',
-    (tester, c) async {
-      await withApp(tester, (app) async {
-        await openWords(app);
-        expect(find.byTooltip('Cancel'), findsOneWidget);
-        await tester.enterText(field, 'apples');
-        await tester.pumpAndSettle();
-        expect(find.byTooltip('Cancel'), findsOneWidget);
-        expect(find.byTooltip('Add keyword'), findsNothing);
-      });
-    },
-  );
+  // A screen reader says it out loud.
+  testWidgets('the button is called what it does while typing', (tester) async {
+    await withApp(tester, (app) async {
+      await openWords(app);
+      expect(find.byTooltip('Cancel'), findsOneWidget);
+      await tester.enterText(field, 'apples');
+      await tester.pumpAndSettle();
+      expect(find.byTooltip('Cancel'), findsNothing);
+      expect(find.byTooltip('Add keyword'), findsOneWidget);
+    });
+  });
 
-  runWidgetCase(
-    'settings/known-bugs',
-    'typing in the middle of a muted keyword loses the place',
-    (tester, c) async {
-      await withApp(tester, (app) async {
-        await openWords(app);
-        await tester.showKeyboard(field);
-        tester.testTextInput.updateEditingValue(
-          const TextEditingValue(
-            text: 'apXples',
-            selection: TextSelection.collapsed(offset: 3),
-            composing: TextRange(start: 0, end: 3),
-          ),
-        );
-        await tester.pump();
-        final value = tester.widget<TextField>(field).controller!.value;
-        expect(value.text, 'apXples');
-        expect(value.selection.baseOffset, 'apXples'.length);
-        expect(value.composing, TextRange.empty);
-      });
-    },
-  );
+  // Japanese and Korean keyboards compose a word before it is finished.
+  testWidgets('typing in the middle of a word keeps the place', (tester) async {
+    await withApp(tester, (app) async {
+      await openWords(app);
+      await tester.showKeyboard(field);
+      tester.testTextInput.updateEditingValue(
+        const TextEditingValue(
+          text: 'apXples',
+          selection: TextSelection.collapsed(offset: 3),
+          composing: TextRange(start: 0, end: 3),
+        ),
+      );
+      await tester.pump();
+      final value = tester.widget<TextField>(field).controller!.value;
+      expect(value.text, 'apXples');
+      expect(value.selection.baseOffset, 3);
+      expect(value.composing, const TextRange(start: 0, end: 3));
+    });
+  });
 
-  runWidgetCase(
-    'settings/known-bugs',
-    'undo for a removed keyword is out of reach until the list is closed',
-    (tester, c) async {
+  testWidgets(
+    'undo shows on top of the list, puts the keyboard away and leaves after '
+    '4 seconds',
+    (tester) async {
       await withApp(
         tester,
         settings: {
@@ -159,19 +154,28 @@ void main() {
         },
         (app) async {
           await openWords(app);
-          await tapRemove(tester, 0);
-          await tester.pumpAndSettle();
-          expect(find.text("Removed 'apples'"), findsOneWidget);
-          expect(find.text('Undo').hitTestable(), findsNothing);
+          for (final undo in [true, false]) {
+            await tester.showKeyboard(field);
+            await tapRemove(tester, 0);
+            await tester.pumpAndSettle();
+            // The keyboard would cover it.
+            expect(tester.testTextInput.isVisible, isFalse);
+            // In the color of the other messages, which can be read.
+            expect(
+              find.widgetWithText(AlertMessage, "Removed 'apples'"),
+              findsOneWidget,
+            );
+            expect(find.text('Undo').hitTestable(), findsOneWidget);
 
-          await tester.pump(const Duration(minutes: 1));
-          await tester.tapAt(const Offset(5, 5));
-          await tester.pumpAndSettle();
-          expect(find.text('Undo').hitTestable(), findsOneWidget);
-          await tester.tap(find.text('Undo'));
-          await tester.pumpAndSettle();
-          expect(app.settings.mutedWords, ['apples']);
-          expect(find.text("Removed 'apples'"), findsNothing);
+            if (undo) {
+              await tester.tap(find.text('Undo'));
+            } else {
+              await tester.pump(const Duration(seconds: 4));
+            }
+            await tester.pumpAndSettle();
+            expect(find.text("Removed 'apples'"), findsNothing);
+            expect(app.settings.mutedWords, [if (undo) 'apples']);
+          }
         },
       );
     },

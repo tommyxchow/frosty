@@ -58,6 +58,8 @@ Future<WholeApp> startWholeApp(
     ..physicalSize = phonePortrait;
   addTearDown(tester.view.reset);
 
+  await tester.runAsync(loadAppFont);
+
   final sockets = HttpOverrides.current!;
   HttpOverrides.global = _ToFakeTwitch(twitch, sockets);
   addTearDown(() => HttpOverrides.global = sockets);

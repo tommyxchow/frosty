@@ -189,6 +189,18 @@ mixin _$UserStore on UserStoreBase, Store {
   );
 
   @override
+  void _showBlockedUsers(List<UserBlockedTwitch> users) {
+    final _$actionInfo = _$UserStoreBaseActionController.startAction(
+      name: 'UserStoreBase._showBlockedUsers',
+    );
+    try {
+      return super._showBlockedUsers(users);
+    } finally {
+      _$UserStoreBaseActionController.endAction(_$actionInfo);
+    }
+  }
+
+  @override
   void dispose() {
     final _$actionInfo = _$UserStoreBaseActionController.startAction(
       name: 'UserStoreBase.dispose',

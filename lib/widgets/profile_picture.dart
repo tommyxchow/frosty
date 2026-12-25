@@ -7,11 +7,7 @@ class ProfilePicture extends StatefulWidget {
   final String userLogin;
   final double radius;
 
-  const ProfilePicture({
-    super.key,
-    required this.userLogin,
-    this.radius = 20,
-  });
+  const ProfilePicture({super.key, required this.userLogin, this.radius = 20});
 
   @override
   State<ProfilePicture> createState() => _ProfilePictureState();
@@ -65,6 +61,8 @@ class _ProfilePictureState extends State<ProfilePicture> {
 
     return ClipOval(
       child: FutureBuilder<String>(
+        // Someone else starts without a picture, not with this person's.
+        key: ValueKey(widget.userLogin),
         future: _getProfileImageUrl(),
         builder: (context, snapshot) {
           return snapshot.hasData

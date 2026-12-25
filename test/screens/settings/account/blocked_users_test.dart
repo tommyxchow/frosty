@@ -2,7 +2,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:frosty/screens/settings/account/blocked_users.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../support/cases.dart';
 import '../../../support/records.dart';
 import '../../../support/test_app.dart';
 import '../stores/fake_twitch.dart';
@@ -27,6 +26,9 @@ void main() {
           },
         },
         blockedPages: pages,
+        people: {
+          '3002': {'name': 'Moss', 'login': 'moss'},
+        },
       );
       await tester.pumpThrough(app.auth.init());
       await app.show(Scaffold(body: BlockedUsers(authStore: app.auth)));
@@ -79,22 +81,34 @@ void main() {
     );
   });
 
-  runWidgetCase(
-    'sign-in/known-bugs',
-    'an empty or short block list can\'t be pulled down to load it again',
-    (tester, c) async {
-      for (final (page, shown) in [
-        (<Json>[], 'No blocked users'),
-        ([FakeTwitch.blocked(id: '3001', name: 'Bramble')], 'Bramble'),
-      ]) {
-        await withList(tester, [page], (app, twitch) async {
-          await tester.fling(find.text(shown), const Offset(0, 400), 1000);
-          await tester.pumpAndSettle();
-          expect(twitch.asked, isEmpty, reason: shown);
-        });
-      }
-    },
-  );
+  for (final (what, page, shown) in [
+    ('an empty list', <Json>[], 'No blocked users'),
+    (
+      'a short list',
+      [FakeTwitch.blocked(id: '3001', name: 'Bramble')],
+      'Bramble',
+    ),
+  ]) {
+    testWidgets('pulling $what down loads it again', (tester) async {
+      await withList(tester, [page], (app, twitch) async {
+        await tester.fling(find.text(shown), const Offset(0, 400), 1000);
+        await tester.pumpAndSettle();
+        expect(twitch.asked, ['GET /users/blocks as FAKE-WILLOW']);
+      });
+    });
+
+    testWidgets('pulling $what down with no connection says so', (
+      tester,
+    ) async {
+      await withList(tester, [page], (app, twitch) async {
+        twitch.offline = true;
+        await tester.fling(find.text(shown), const Offset(0, 400), 1000);
+        await tester.pumpAndSettle();
+        expect(find.text("Couldn't load your blocked users"), findsOneWidget);
+        expect(find.text(shown), findsOneWidget);
+      });
+    });
+  }
 
   testWidgets('unblocking asks first, then takes the person off the list', (
     tester,
@@ -156,6 +170,7 @@ void main() {
       }
       expect(twitch.asked, [
         'PUT /users/blocks?target_user_id=3002 as FAKE-WILLOW',
+        'GET /users as FAKE-WILLOW',
       ]);
     });
   });

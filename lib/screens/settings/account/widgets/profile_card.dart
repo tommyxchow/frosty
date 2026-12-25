@@ -67,15 +67,17 @@ class ProfileCard extends StatelessWidget {
                             actions: hasToken
                                 ? [
                                     TextButton(
-                                      onPressed:
-                                          Navigator.of(dialogContext).pop,
+                                      onPressed: Navigator.of(
+                                        dialogContext,
+                                      ).pop,
                                       child: const Text('OK'),
                                     ),
                                   ]
                                 : [
                                     TextButton(
-                                      onPressed:
-                                          Navigator.of(dialogContext).pop,
+                                      onPressed: Navigator.of(
+                                        dialogContext,
+                                      ).pop,
                                       child: const Text('Cancel'),
                                     ),
                                     FilledButton(
@@ -137,7 +139,7 @@ class ProfileCard extends StatelessWidget {
 
             if (clipboardText == null) return;
 
-            authStore.login(token: clipboardText);
+            authStore.login(token: clipboardText, isPasted: true);
           },
         );
       },

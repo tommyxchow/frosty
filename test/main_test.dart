@@ -9,6 +9,7 @@ import 'package:frosty/screens/channel/channel.dart';
 import 'package:frosty/screens/home/home.dart';
 import 'package:frosty/screens/onboarding/onboarding_intro.dart';
 import 'package:frosty/screens/settings/stores/settings_store.dart';
+import 'package:frosty/widgets/frosty_dialog.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:web_socket_channel/web_socket_channel.dart';
@@ -36,14 +37,33 @@ void main() {
         final twitch = FakeTwitch(
           app.http,
           accounts: given['tokens'] as Map<String, dynamic>? ?? {},
+          live: given['live'] as List? ?? [],
         )..offline = given['network'] == 'offline';
         twitch.slow.addAll(Map.from(given['slow'] as Map? ?? {}));
+        twitch.failing.addAll(Map.from(given['failing'] as Map? ?? {}));
         app.phone.secureStorage.failing = given['storage'] == 'locked';
 
         final whole = await startWholeApp(tester, app, twitch);
         for (final step in c.when) {
-          final seconds = step['after'] as num;
-          await tester.pump(Duration(milliseconds: (seconds * 1000).round()));
+          switch (step as Map<String, dynamic>) {
+            case {'after': final num seconds}:
+              await tester.pump(
+                Duration(milliseconds: (seconds * 1000).round()),
+              );
+            case {'network': 'is back'}:
+              twitch.offline = false;
+            case {'pull': 'the list down'}:
+              await tester.drag(
+                find.byType(CustomScrollView).first,
+                const Offset(0, 400),
+              );
+              // The drag, the wait for it to snap back, and the loading.
+              for (var i = 0; i < 5; i++) {
+                await tester.pump(const Duration(milliseconds: 300));
+              }
+            default:
+              throw ArgumentError('Unknown step $step');
+          }
           await tester.pump(Duration.zero);
           await tester.pump(Duration.zero);
         }
@@ -63,7 +83,7 @@ void main() {
         for (final check in then.keys) {
           final expected = then[check];
           switch (check) {
-            case 'shows' || 'everOpens':
+            case 'shows':
               break;
             case 'signedIn':
               expect(whole.auth.isLoggedIn, expected);
@@ -71,6 +91,15 @@ void main() {
               expect(app.phone.secureStorage.values, expected);
             case 'asked':
               expect(twitch.asked, expected);
+            case 'names':
+              for (final name in expected as List) {
+                expect(find.text(name as String), findsOneWidget);
+              }
+            case 'dialog':
+              expect(
+                find.byType(FrostyDialog),
+                expected == null ? findsNothing : findsOneWidget,
+              );
             case 'crashLabels':
               expect({
                 ...app.phone.firebase.keys,
@@ -98,12 +127,12 @@ void main() {
         // Lets an answer that is still on its way arrive before the end.
         await tester.pump(const Duration(minutes: 11));
         await tester.pump(Duration.zero);
-        final opens = then['everOpens'] as bool? ?? true;
-        expect(whole.isOpen, opens);
-        if (!opens) {
-          expect(whole.errors, hasLength(1));
-          whole.errors.clear();
-        }
+        expect(whole.isOpen, isTrue);
+        // Someone offline is tried again until Twitch answers.
+        twitch.slow.clear();
+        twitch.failing.clear();
+        await tester.pumpThrough(whole.auth.logout());
+        await tester.pump(const Duration(minutes: 11));
       },
     );
   });
@@ -122,7 +151,9 @@ void main() {
           channels: given['channels'] as Map<String, dynamic>,
         );
         final startedFrom = given['startedFrom'] as String?;
-        app.phone.links.startedFrom = startedFrom;
+        app.phone.links
+          ..startedFrom = startedFrom
+          ..noBrowser = given['browser'] == 'missing';
         await startWholeApp(tester, app, twitch);
         twitch.offline = given['network'] == 'offline';
 
@@ -154,11 +185,16 @@ void main() {
         ], c.then['opens']);
         if (c.then['message'] case final String message) {
           expect(find.text(message), findsOneWidget);
+          app.phone.links.noBrowser = false;
           await tester.tap(find.byIcon(Icons.open_in_browser_rounded));
           await tester.pump();
           expect(app.phone.links.opened.single.url, c.when.single['link']);
         } else {
           expect(find.byType(SnackBar), findsNothing);
+          expect(
+            [for (final link in app.phone.links.opened) link.url],
+            [?c.then['browser']],
+          );
         }
       },
     );

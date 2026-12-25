@@ -23,10 +23,15 @@ class AccentColorPickerDialog extends StatefulWidget {
 class _AccentColorPickerDialogState extends State<AccentColorPickerDialog> {
   late Color currentColor;
 
+  /// The color from before. A new color rebuilds the whole app, and
+  /// [AccentColorPickerDialog.initialColor] is the new one from then on.
+  late final Color _colorBefore;
+
   @override
   void initState() {
     super.initState();
     currentColor = widget.initialColor;
+    _colorBefore = widget.initialColor;
   }
 
   void _generateRandomColor() {
@@ -75,7 +80,10 @@ class _AccentColorPickerDialogState extends State<AccentColorPickerDialog> {
       ),
       actions: [
         TextButton(
-          onPressed: () => Navigator.pop(context),
+          onPressed: () {
+            widget.onColorChanged(_colorBefore);
+            Navigator.pop(context);
+          },
           child: const Text('Cancel'),
         ),
         FilledButton(

@@ -132,21 +132,42 @@ mixin _$AuthStore on AuthBase, Store {
     );
   }
 
-  late final _$initAsyncAction = AsyncAction('AuthBase.init', context: context);
-
-  @override
-  Future<void> init() {
-    return _$initAsyncAction.run(() => super.init());
-  }
-
-  late final _$loginAsyncAction = AsyncAction(
-    'AuthBase.login',
+  late final _$fetchMissingGuestTokenAsyncAction = AsyncAction(
+    'AuthBase.fetchMissingGuestToken',
     context: context,
   );
 
   @override
-  Future<void> login({required String token}) {
-    return _$loginAsyncAction.run(() => super.login(token: token));
+  Future<void> fetchMissingGuestToken() {
+    return _$fetchMissingGuestTokenAsyncAction.run(
+      () => super.fetchMissingGuestToken(),
+    );
+  }
+
+  late final _$_initAsyncAction = AsyncAction(
+    'AuthBase._init',
+    context: context,
+  );
+
+  @override
+  Future<void> _init() {
+    return _$_initAsyncAction.run(() => super._init());
+  }
+
+  late final _$_loginAsyncAction = AsyncAction(
+    'AuthBase._login',
+    context: context,
+  );
+
+  @override
+  Future<void> _login(
+    String token, {
+    required bool isPasted,
+    required Future<void>? after,
+  }) {
+    return _$_loginAsyncAction.run(
+      () => super._login(token, isPasted: isPasted, after: after),
+    );
   }
 
   late final _$completeModeratorUpgradeAsyncAction = AsyncAction(
@@ -161,14 +182,55 @@ mixin _$AuthStore on AuthBase, Store {
     );
   }
 
-  late final _$logoutAsyncAction = AsyncAction(
-    'AuthBase.logout',
+  late final _$_signOutAsyncAction = AsyncAction(
+    'AuthBase._signOut',
     context: context,
   );
 
   @override
+  Future<bool> _signOut() {
+    return _$_signOutAsyncAction.run(() => super._signOut());
+  }
+
+  late final _$AuthBaseActionController = ActionController(
+    name: 'AuthBase',
+    context: context,
+  );
+
+  @override
+  Future<void> init() {
+    final _$actionInfo = _$AuthBaseActionController.startAction(
+      name: 'AuthBase.init',
+    );
+    try {
+      return super.init();
+    } finally {
+      _$AuthBaseActionController.endAction(_$actionInfo);
+    }
+  }
+
+  @override
+  Future<void> login({required String token, bool isPasted = false}) {
+    final _$actionInfo = _$AuthBaseActionController.startAction(
+      name: 'AuthBase.login',
+    );
+    try {
+      return super.login(token: token, isPasted: isPasted);
+    } finally {
+      _$AuthBaseActionController.endAction(_$actionInfo);
+    }
+  }
+
+  @override
   Future<void> logout() {
-    return _$logoutAsyncAction.run(() => super.logout());
+    final _$actionInfo = _$AuthBaseActionController.startAction(
+      name: 'AuthBase.logout',
+    );
+    try {
+      return super.logout();
+    } finally {
+      _$AuthBaseActionController.endAction(_$actionInfo);
+    }
   }
 
   @override
