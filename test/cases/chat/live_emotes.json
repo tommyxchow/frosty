@@ -1035,7 +1035,188 @@
             }
           }
         }
-      ]
+      ],
+      "otherNames": {
+        "treeHello": "treeWave"
+      }
+    }
+  },
+  {
+    "name": "an emote that gets its first name back isn't an alias of itself",
+    "given": {},
+    "when": [
+      {
+        "sevenTv": [
+          {
+            "op": 0,
+            "d": {
+              "type": "emote_set.update",
+              "body": {
+                "id": "emote-set-1",
+                "actor": {
+                  "username": "rowan",
+                  "display_name": "Rowan"
+                },
+                "pushed": [
+                  {
+                    "key": "emotes",
+                    "value": {
+                      "id": "id-treeWave",
+                      "name": "treeWave",
+                      "data": {
+                        "id": "id-treeWave",
+                        "name": "treeWave",
+                        "flags": 0,
+                        "owner": null,
+                        "host": {
+                          "url": "//cdn.example.com/treeWave",
+                          "files": [
+                            {
+                              "name": "1x.webp",
+                              "width": 32,
+                              "height": 32,
+                              "format": "WEBP"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "op": 0,
+            "d": {
+              "type": "emote_set.update",
+              "body": {
+                "id": "emote-set-1",
+                "actor": {
+                  "username": "rowan",
+                  "display_name": "Rowan"
+                },
+                "updated": [
+                  {
+                    "key": "emotes",
+                    "old_value": {
+                      "id": "id-treeWave",
+                      "name": "treeWave",
+                      "data": {
+                        "id": "id-treeWave",
+                        "name": "treeWave",
+                        "flags": 0,
+                        "owner": null,
+                        "host": {
+                          "url": "//cdn.example.com/treeWave",
+                          "files": [
+                            {
+                              "name": "1x.webp",
+                              "width": 32,
+                              "height": 32,
+                              "format": "WEBP"
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    "value": {
+                      "id": "id-treeHello",
+                      "name": "treeHello",
+                      "data": {
+                        "id": "id-treeHello",
+                        "name": "treeWave",
+                        "flags": 0,
+                        "owner": null,
+                        "host": {
+                          "url": "//cdn.example.com/treeHello",
+                          "files": [
+                            {
+                              "name": "1x.webp",
+                              "width": 32,
+                              "height": 32,
+                              "format": "WEBP"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "op": 0,
+            "d": {
+              "type": "emote_set.update",
+              "body": {
+                "id": "emote-set-1",
+                "actor": {
+                  "username": "rowan",
+                  "display_name": "Rowan"
+                },
+                "updated": [
+                  {
+                    "key": "emotes",
+                    "old_value": {
+                      "id": "id-treeHello",
+                      "name": "treeHello",
+                      "data": {
+                        "id": "id-treeHello",
+                        "name": "treeWave",
+                        "flags": 0,
+                        "owner": null,
+                        "host": {
+                          "url": "//cdn.example.com/treeHello",
+                          "files": [
+                            {
+                              "name": "1x.webp",
+                              "width": 32,
+                              "height": 32,
+                              "format": "WEBP"
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    "value": {
+                      "id": "id-treeWave",
+                      "name": "treeWave",
+                      "data": {
+                        "id": "id-treeWave",
+                        "name": "treeWave",
+                        "flags": 0,
+                        "owner": null,
+                        "host": {
+                          "url": "//cdn.example.com/treeWave",
+                          "files": [
+                            {
+                              "name": "1x.webp",
+                              "width": 32,
+                              "height": 32,
+                              "format": "WEBP"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "after": 0.2
+      }
+    ],
+    "then": {
+      "emotes": [
+        "treeWave"
+      ],
+      "otherNames": {}
     }
   },
   {

@@ -791,6 +791,11 @@ class ChatScript {
     ],
     'sevenTvTries' => app.sockets.events.attempts,
     'emotes' => chat.assetsStore.emoteToObject.keys.toList()..sort(),
+    'otherNames' => {
+      for (final MapEntry(:key, :value)
+          in chat.assetsStore.emoteToObject.entries)
+        key: ?value.realName,
+    },
     'asksWhatYouModerate' =>
       app.http.requestsTo(_moderated).length - _askedWhatYouModerate,
     'asksForEmoteSets' => [

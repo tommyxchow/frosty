@@ -1214,10 +1214,11 @@ abstract class ChatStoreBase with Store {
         assetsStore.removeChannelEmote(emote.name);
       }
       for (final (:emote, :to) in renamed) {
+        final realName = emote.realName ?? emote.name;
         assetsStore.addChannelEmote(
           Emote(
             name: to,
-            realName: emote.realName ?? emote.name,
+            realName: realName == to ? null : realName,
             width: emote.width,
             height: emote.height,
             zeroWidth: emote.zeroWidth,
