@@ -9,6 +9,7 @@ on:
   issue_comment:
     types: [created]
 permissions: {}
+cache-mode: none
 concurrency:
   # A new push replaces the review still running. The name holds the actor and
   # whether this event starts a review, so that nothing else can cancel one.

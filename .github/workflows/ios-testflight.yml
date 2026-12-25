@@ -24,6 +24,7 @@ on:
         default: false
 permissions:
   contents: read
+cache-mode: none
 # One group per branch, so a run waiting for approval doesn't hold up the others.
 # A push replaces the branch's older run. Deleting a branch can count as a push
 # with main as its github.ref, so a push goes by the ref it names.
@@ -76,6 +77,8 @@ jobs:
       - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
         with:
           flutter-version-file: pubspec.yaml
+      # Fails if a package doesn't match its hash in pubspec.lock.
+      - run: flutter pub get --enforce-lockfile
       # Apple takes no more builds of a version that is out, so this uses the next
       # patch version. The build number stays under the next release's: 5.2.0+70
       # gives 5.2.1 (70.<time>.<run>), and a real 5.2.1+71 can still follow it. The
