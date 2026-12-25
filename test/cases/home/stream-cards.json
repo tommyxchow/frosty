@@ -13,6 +13,7 @@
       }
     },
     "then": {
+      "picture": true,
       "shows": [
         "Rowan",
         "Planting a tree",
@@ -36,6 +37,7 @@
       }
     },
     "then": {
+      "picture": false,
       "shows": [
         "Rowan",
         "Planting a tree",
@@ -60,6 +62,7 @@
       }
     },
     "then": {
+      "picture": true,
       "shows": [
         "Rowan",
         "Planting a tree",
@@ -83,6 +86,7 @@
       }
     },
     "then": {
+      "picture": false,
       "shows": [
         "Rowan",
         "Planting a tree",
@@ -106,6 +110,7 @@
       }
     },
     "then": {
+      "picture": true,
       "shows": [
         "Rowan",
         "Planting a tree",
@@ -129,6 +134,7 @@
       }
     },
     "then": {
+      "picture": true,
       "shows": [
         "Rowan",
         "Planting a tree",
@@ -151,6 +157,7 @@
       }
     },
     "then": {
+      "picture": true,
       "shows": [
         "Rowan",
         "Planting a tree",
@@ -173,6 +180,7 @@
       }
     },
     "then": {
+      "picture": true,
       "shows": [
         "Rowan",
         "Planting a tree",
@@ -195,6 +203,7 @@
       }
     },
     "then": {
+      "picture": true,
       "shows": [
         "Rowan",
         "Planting a tree",
@@ -218,6 +227,7 @@
       }
     },
     "then": {
+      "picture": true,
       "shows": [
         "Rowan",
         "Planting a tree",
@@ -241,6 +251,7 @@
       }
     },
     "then": {
+      "picture": true,
       "shows": [
         "Rowan",
         "Gardening",
@@ -263,6 +274,7 @@
       }
     },
     "then": {
+      "picture": true,
       "shows": [
         "Rowan",
         "1,234",
@@ -286,6 +298,7 @@
       }
     },
     "then": {
+      "picture": true,
       "shows": [
         "テスト (rowan)",
         "Planting a tree",
@@ -310,6 +323,7 @@
       }
     },
     "then": {
+      "picture": true,
       "shows": [
         "テスト (rowan)",
         "Planting a tree",
@@ -333,6 +347,7 @@
       }
     },
     "then": {
+      "picture": true,
       "shows": [
         "Rowan",
         "Planting a tree",
@@ -356,6 +371,7 @@
       }
     },
     "then": {
+      "picture": true,
       "shows": [
         "Rowan",
         "Planting a tree",
@@ -379,6 +395,7 @@
       }
     },
     "then": {
+      "picture": true,
       "shows": [
         "Rowan",
         "Planting a tree",

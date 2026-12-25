@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frosty/screens/home/search/search.dart';
+import 'package:frosty/widgets/skeleton_loader.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -15,7 +16,10 @@ void main() {
     await _play(tester, c, (app) async {
       expect({
         'shows': tester.shownText.where((words) => words != _hint).toList(),
-        'loading': tester.showsLoadingRows,
+        'loading': [
+          if (tester.any(find.byType(ChannelSkeletonLoader))) 'channels',
+          if (tester.any(find.byType(CategorySkeletonLoader))) 'categories',
+        ],
         'asked': app.asked,
       }, c.then);
     });
@@ -90,12 +94,11 @@ void main() {
     ) async {
       await withApp(tester, (app) async {
         await _search(tester, app, 'row', found);
-        final times = find.textContaining(RegExp(r'^\d+:\d\d:\d\d$'));
-        expect(times, findsOneWidget);
+        expect(tester.liveFor, findsOneWidget);
         expect(
           find.descendant(
             of: find.widgetWithText(ListTile, 'Rowan'),
-            matching: times,
+            matching: tester.liveFor,
           ),
           findsOneWidget,
         );
@@ -221,6 +224,26 @@ void main() {
       );
     });
 
+    for (final answer in [
+      {'status': 500},
+      {'gives': 'nonsense'},
+    ]) {
+      testWidgets('says nothing about a late $answer to someone who already '
+          'left', (tester) async {
+        await withApp(tester, (app) async {
+          app.twitchAnswers([
+            {'asked': '/users?login=hazel', ...answer, 'takes': 3},
+          ]);
+          await _search(tester, app, 'hazel', {});
+          await tester.tapAndWait(find.text('Go to channel "hazel"'));
+          await tester.enterText(find.byType(TextField), '');
+          await tester.settle();
+          await tester.after(5);
+          expect(find.byType(SnackBar), findsNothing);
+        });
+      });
+    }
+
     testWidgets('does not pull a person back who already left', (tester) async {
       await withApp(tester, (app) async {
         app.twitchAnswers([
@@ -245,6 +268,18 @@ void main() {
   });
 
   group('the button in the search field', () {
+    testWidgets('stops a search that was about to start', (tester) async {
+      await withApp(tester, (app) async {
+        await _openSearch(tester, app);
+        await tester.enterText(find.byType(TextField), 'row');
+        await tester.after(0.2);
+        await tester.tap(find.byTooltip('Clear'));
+        await tester.after(1);
+        expect(app.asked, isEmpty);
+        expect(await _saved(), isEmpty);
+      });
+    });
+
     testWidgets('is there only when there is something to clear', (
       tester,
     ) async {

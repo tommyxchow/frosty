@@ -32,8 +32,32 @@ void main() {
           for (final it in streams.offlineChannels) it.broadcasterName,
         ],
         'message': list.message,
+        'loading': list.loading,
         'asked': app.asked,
       };
+    });
+  });
+
+  // The screen itself never closes its list, see streams_list_test.dart.
+  testWidgets('a followed list that was closed asks for nothing more', (
+    tester,
+  ) async {
+    await withApp(tester, (app) async {
+      await app.signIn();
+      app.twitchAnswers([
+        {
+          'asked': '/streams/followed?user_id=9001',
+          'gives': <String, Object>{},
+        },
+      ]);
+      final list = _List.open('followed', app).streams!;
+      await tester.settle();
+      list.dispose();
+
+      app.settings.pinnedChannelIds = ['maple'];
+      list.isOfflineChannelsExpanded = true;
+      await tester.settle();
+      expect(app.asked, ['/streams/followed?user_id=9001']);
     });
   });
 }

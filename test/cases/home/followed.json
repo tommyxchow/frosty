@@ -24,6 +24,7 @@
       "pinned": [],
       "offline": [],
       "message": null,
+      "loading": false,
       "asked": [
         "/streams/followed?user_id=9001"
       ]
@@ -67,6 +68,7 @@
       ],
       "offline": [],
       "message": null,
+      "loading": false,
       "asked": [
         "/streams?user_id=maple&user_id=cedar&first=100",
         "/streams/followed?user_id=9001"
@@ -129,6 +131,7 @@
       ],
       "offline": [],
       "message": null,
+      "loading": false,
       "asked": [
         "/streams?user_id=maple&first=100",
         "/streams/followed?user_id=9001",
@@ -174,6 +177,7 @@
       "pinned": [],
       "offline": [],
       "message": null,
+      "loading": false,
       "asked": [
         "/streams?user_id=maple&first=100",
         "/streams/followed?user_id=9001"
@@ -239,6 +243,7 @@
         "Hazel"
       ],
       "message": null,
+      "loading": false,
       "asked": [
         "/streams?user_id=maple&user_id=cedar&first=100",
         "/streams/followed?user_id=9001",
@@ -282,6 +287,7 @@
       "pinned": [],
       "offline": [],
       "message": null,
+      "loading": false,
       "asked": [
         "/streams/followed?user_id=9001",
         "/streams/followed?user_id=9001"
@@ -329,6 +335,7 @@
         "Birch"
       ],
       "message": null,
+      "loading": false,
       "asked": [
         "/streams/followed?user_id=9001",
         "/channels/followed?user_id=9001&first=20"
@@ -386,6 +393,7 @@
         "Birch"
       ],
       "message": null,
+      "loading": false,
       "asked": [
         "/streams/followed?user_id=9001",
         "/channels/followed?user_id=9001&first=20",
@@ -421,7 +429,8 @@
           "gives": {
             "followed": [
               "Birch"
-            ]
+            ],
+            "next": "page-3"
           }
         }
       ]
@@ -459,6 +468,7 @@
         "Willow"
       ],
       "message": null,
+      "loading": false,
       "asked": [
         "/streams/followed?user_id=9001",
         "/channels/followed?user_id=9001&first=20",
@@ -506,6 +516,7 @@
       "pinned": [],
       "offline": [],
       "message": null,
+      "loading": false,
       "asked": [
         "/streams/followed?user_id=9001",
         "/channels/followed?user_id=9001&first=20"
@@ -542,7 +553,8 @@
           "gives": {
             "streams": [
               "Aspen"
-            ]
+            ],
+            "next": "page-3"
           }
         },
         {
@@ -559,7 +571,8 @@
           "gives": {
             "followed": [
               "Birch"
-            ]
+            ],
+            "next": "page-3"
           }
         }
       ]
@@ -589,6 +602,7 @@
         "Hazel"
       ],
       "message": null,
+      "loading": false,
       "asked": [
         "/streams?user_id=maple&first=100",
         "/streams/followed?user_id=9001",
@@ -655,11 +669,105 @@
         "Birch"
       ],
       "message": null,
+      "loading": false,
       "asked": [
         "/streams/followed?user_id=9001",
         "/channels/followed?user_id=9001&first=20",
         "/channels/followed?user_id=9001&first=20",
         "/streams/followed?user_id=9001"
+      ]
+    }
+  },
+  {
+    "name": "the list is still loading while the pinned channels are on their way",
+    "given": {
+      "pinned": [
+        "maple"
+      ],
+      "blocked": [],
+      "server": [
+        {
+          "asked": "/streams?user_id=maple&first=100",
+          "gives": {
+            "streams": [
+              "Maple"
+            ]
+          },
+          "takes": 3
+        },
+        {
+          "asked": "/streams/followed?user_id=9001",
+          "gives": {
+            "streams": [
+              "Rowan"
+            ]
+          }
+        }
+      ]
+    },
+    "when": [
+      {
+        "after": 2
+      }
+    ],
+    "then": {
+      "live": [
+        "Rowan"
+      ],
+      "pinned": [],
+      "offline": [],
+      "message": null,
+      "loading": true,
+      "asked": [
+        "/streams?user_id=maple&first=100",
+        "/streams/followed?user_id=9001"
+      ]
+    }
+  },
+  {
+    "name": "the list is loading while offline channels are on their way",
+    "given": {
+      "pinned": [],
+      "blocked": [],
+      "server": [
+        {
+          "asked": "/streams/followed?user_id=9001",
+          "gives": {
+            "streams": [
+              "Rowan"
+            ]
+          }
+        },
+        {
+          "asked": "/channels/followed?user_id=9001&first=20",
+          "gives": {
+            "followed": [
+              "Hazel"
+            ]
+          },
+          "takes": 3
+        }
+      ]
+    },
+    "when": [
+      {
+        "do": "open the offline channels"
+      },
+      {
+        "after": 2
+      }
+    ],
+    "then": {
+      "live": [
+        "Rowan"
+      ],
+      "pinned": [],
+      "offline": [],
+      "message": null,
+      "loading": true,
+      "asked": [
+        "/streams/followed?user_id=9001",
+        "/channels/followed?user_id=9001&first=20"
       ]
     }
   },
@@ -695,9 +803,129 @@
       "pinned": [],
       "offline": [],
       "message": "Server error. Please try again later",
+      "loading": false,
       "asked": [
         "/streams/followed?user_id=9001",
         "/channels/followed?user_id=9001&first=20"
+      ]
+    }
+  },
+  {
+    "name": "the error goes away once offline channels load",
+    "given": {
+      "pinned": [],
+      "blocked": [],
+      "server": [
+        {
+          "asked": "/streams/followed?user_id=9001",
+          "gives": {
+            "streams": [
+              "Rowan"
+            ]
+          }
+        },
+        {
+          "asked": "/channels/followed?user_id=9001&first=20",
+          "status": 500
+        }
+      ]
+    },
+    "when": [
+      {
+        "do": "open the offline channels"
+      },
+      {
+        "do": "close the offline channels"
+      },
+      {
+        "server": [
+          {
+            "asked": "/channels/followed?user_id=9001&first=20",
+            "gives": {
+              "followed": [
+                "Hazel"
+              ]
+            }
+          }
+        ],
+        "do": "open the offline channels"
+      }
+    ],
+    "then": {
+      "live": [
+        "Rowan"
+      ],
+      "pinned": [],
+      "offline": [
+        "Hazel"
+      ],
+      "message": null,
+      "loading": false,
+      "asked": [
+        "/streams/followed?user_id=9001",
+        "/channels/followed?user_id=9001&first=20",
+        "/channels/followed?user_id=9001&first=20"
+      ]
+    }
+  },
+  {
+    "name": "the error goes away once pinned channels load",
+    "given": {
+      "pinned": [
+        "maple"
+      ],
+      "blocked": [],
+      "server": [
+        {
+          "asked": "/streams?user_id=maple&first=100",
+          "status": 500,
+          "takes": 1
+        },
+        {
+          "asked": "/streams/followed?user_id=9001",
+          "gives": {
+            "streams": [
+              "Rowan"
+            ]
+          }
+        }
+      ]
+    },
+    "when": [
+      {
+        "after": 1
+      },
+      {
+        "pins": [
+          "maple",
+          "cedar"
+        ],
+        "server": [
+          {
+            "asked": "/streams?user_id=maple&user_id=cedar&first=100",
+            "gives": {
+              "streams": [
+                "Cedar"
+              ]
+            }
+          }
+        ]
+      }
+    ],
+    "then": {
+      "live": [
+        "Rowan"
+      ],
+      "pinned": [
+        "Cedar"
+      ],
+      "offline": [],
+      "message": null,
+      "loading": false,
+      "asked": [
+        "/streams?user_id=maple&first=100",
+        "/streams/followed?user_id=9001",
+        "/streams?user_id=maple&user_id=cedar&first=100"
       ]
     }
   },
@@ -733,6 +961,7 @@
       "pinned": [],
       "offline": [],
       "message": "Something went wrong loading offline channels",
+      "loading": false,
       "asked": [
         "/streams/followed?user_id=9001",
         "/channels/followed?user_id=9001&first=20"
@@ -774,6 +1003,7 @@
       "pinned": [],
       "offline": [],
       "message": "Server error. Please try again later",
+      "loading": false,
       "asked": [
         "/streams?user_id=maple&first=100",
         "/streams/followed?user_id=9001"
@@ -815,6 +1045,7 @@
       "pinned": [],
       "offline": [],
       "message": "Something went wrong loading pinned streams",
+      "loading": false,
       "asked": [
         "/streams?user_id=maple&first=100",
         "/streams/followed?user_id=9001"
@@ -856,6 +1087,7 @@
       "pinned": [],
       "offline": [],
       "message": null,
+      "loading": false,
       "asked": [
         "/streams?user_id=maple&first=100",
         "/streams/followed?user_id=9001"
@@ -910,6 +1142,7 @@
         "Hazel"
       ],
       "message": null,
+      "loading": false,
       "asked": [
         "/streams?user_id=maple&first=100",
         "/streams/followed?user_id=9001",
@@ -967,6 +1200,7 @@
         "Birch"
       ],
       "message": null,
+      "loading": false,
       "asked": [
         "/streams/followed?user_id=9001",
         "/channels/followed?user_id=9001&first=20"
@@ -1034,6 +1268,7 @@
         "Birch"
       ],
       "message": null,
+      "loading": false,
       "asked": [
         "/streams/followed?user_id=9001",
         "/channels/followed?user_id=9001&first=20",

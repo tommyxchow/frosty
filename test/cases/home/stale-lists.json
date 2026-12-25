@@ -105,6 +105,21 @@
     }
   },
   {
+    "name": "leaving the app doesn't reload categories by itself",
+    "given": {
+      "list": "categories"
+    },
+    "when": [
+      {
+        "after": 600,
+        "do": "leave the app"
+      }
+    ],
+    "then": {
+      "loads": 1
+    }
+  },
+  {
     "name": "staying on the list doesn't reload it, however long",
     "given": {
       "list": "top"

@@ -30,6 +30,7 @@ void main() {
         inCategory: c.given['list'] == 'category',
       );
       expect({
+        'picture': tester.any(find.byType(FrostyCachedNetworkImage)),
         'shows': tester.shownText,
         'liveFor': tester.any(tester.liveFor),
       }, c.then);

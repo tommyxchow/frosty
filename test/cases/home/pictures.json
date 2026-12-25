@@ -65,9 +65,9 @@
       "on": "category",
       "screenWidth": 390,
       "pixelRatio": 3,
-      "address": "https://example.com/gardening-52x72.jpg"
+      "address": "https://static-example.com/gardening-52x72.jpg"
     },
-    "then": "https://example.com/gardening-234x312.jpg"
+    "then": "https://static-example.com/gardening-234x312.jpg"
   },
   {
     "name": "a category's own page asks for the same picture",

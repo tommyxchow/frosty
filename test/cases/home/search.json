@@ -6,7 +6,7 @@
       "shows": [
         "No recent searches"
       ],
-      "loading": false,
+      "loading": [],
       "asked": []
     }
   },
@@ -25,7 +25,7 @@
         "oak",
         "elm"
       ],
-      "loading": false,
+      "loading": [],
       "asked": []
     }
   },
@@ -64,7 +64,10 @@
         "CHANNELS",
         "CATEGORIES"
       ],
-      "loading": true,
+      "loading": [
+        "channels",
+        "categories"
+      ],
       "asked": []
     },
     "note": "Loading rows show at once, so it feels quick."
@@ -107,7 +110,7 @@
         "CATEGORIES",
         "Rowing"
       ],
-      "loading": false,
+      "loading": [],
       "asked": [
         "/search/channels?first=8&query=row",
         "/search/categories?first=8&query=row"
@@ -153,7 +156,10 @@
         "CHANNELS",
         "CATEGORIES"
       ],
-      "loading": true,
+      "loading": [
+        "channels",
+        "categories"
+      ],
       "asked": []
     }
   },
@@ -199,7 +205,7 @@
         "CATEGORIES",
         "Rowing"
       ],
-      "loading": false,
+      "loading": [],
       "asked": [
         "/search/channels?first=8&query=row",
         "/search/categories?first=8&query=row"
@@ -247,7 +253,7 @@
         "CATEGORIES",
         "Rowing"
       ],
-      "loading": false,
+      "loading": [],
       "asked": [
         "/search/channels?first=8&query=row",
         "/search/categories?first=8&query=row"
@@ -295,7 +301,7 @@
         "CATEGORIES",
         "Rowing"
       ],
-      "loading": false,
+      "loading": [],
       "asked": [
         "/search/channels?first=8&query=row",
         "/search/categories?first=8&query=row",
@@ -325,7 +331,7 @@
       "shows": [
         "No recent searches"
       ],
-      "loading": false,
+      "loading": [],
       "asked": []
     }
   },
@@ -372,7 +378,7 @@
         "Clear",
         "oak"
       ],
-      "loading": false,
+      "loading": [],
       "asked": []
     }
   },
@@ -419,7 +425,7 @@
         "row",
         "oak"
       ],
-      "loading": false,
+      "loading": [],
       "asked": [
         "/search/channels?first=8&query=row",
         "/search/categories?first=8&query=row"
@@ -466,7 +472,10 @@
         "CHANNELS",
         "CATEGORIES"
       ],
-      "loading": true,
+      "loading": [
+        "channels",
+        "categories"
+      ],
       "asked": [
         "/search/channels?first=8&query=row",
         "/search/categories?first=8&query=row"
@@ -511,7 +520,9 @@
         "Go to channel \"row\"",
         "CATEGORIES"
       ],
-      "loading": true,
+      "loading": [
+        "categories"
+      ],
       "asked": [
         "/search/channels?first=8&query=row",
         "/search/categories?first=8&query=row"
@@ -585,7 +596,7 @@
         "CATEGORIES",
         "Rowing"
       ],
-      "loading": false,
+      "loading": [],
       "asked": [
         "/search/channels?first=8&query=ro",
         "/search/categories?first=8&query=ro",
@@ -638,7 +649,7 @@
         "Clear",
         "row"
       ],
-      "loading": false,
+      "loading": [],
       "asked": [
         "/search/channels?first=8&query=row",
         "/search/categories?first=8&query=row"
@@ -691,7 +702,10 @@
         "CHANNELS",
         "CATEGORIES"
       ],
-      "loading": true,
+      "loading": [
+        "channels",
+        "categories"
+      ],
       "asked": [
         "/search/channels?first=8&query=row",
         "/search/categories?first=8&query=row"
@@ -739,13 +753,64 @@
         "CATEGORIES",
         "Rowing"
       ],
-      "loading": false,
+      "loading": [],
       "asked": [
         "/search/channels?first=8&query=row",
         "/search/categories?first=8&query=row"
       ]
     },
     "note": "The last row already names the new words."
+  },
+  {
+    "name": "after clearing, new words start with loading rows and not the old results",
+    "given": {
+      "server": [
+        {
+          "asked": "/search/channels?first=8&query=row",
+          "gives": {
+            "channels": [
+              "Rowan"
+            ]
+          }
+        },
+        {
+          "asked": "/search/categories?first=8&query=row",
+          "gives": {
+            "categories": [
+              "Rowing"
+            ]
+          }
+        }
+      ]
+    },
+    "when": [
+      {
+        "types": "row"
+      },
+      {
+        "after": 0.3
+      },
+      {
+        "types": ""
+      },
+      {
+        "types": "oak"
+      }
+    ],
+    "then": {
+      "shows": [
+        "CHANNELS",
+        "CATEGORIES"
+      ],
+      "loading": [
+        "channels",
+        "categories"
+      ],
+      "asked": [
+        "/search/channels?first=8&query=row",
+        "/search/categories?first=8&query=row"
+      ]
+    }
   },
   {
     "name": "nothing found says so for categories, and offers to go to the channel by name",
@@ -780,7 +845,7 @@
         "CATEGORIES",
         "No matching categories"
       ],
-      "loading": false,
+      "loading": [],
       "asked": [
         "/search/channels?first=8&query=row",
         "/search/categories?first=8&query=row"
@@ -820,7 +885,7 @@
         "CATEGORIES",
         "Rowing"
       ],
-      "loading": false,
+      "loading": [],
       "asked": [
         "/search/channels?first=8&query=row",
         "/search/categories?first=8&query=row"
@@ -862,7 +927,7 @@
         "CATEGORIES",
         "Unable to load categories"
       ],
-      "loading": false,
+      "loading": [],
       "asked": [
         "/search/channels?first=8&query=row",
         "/search/categories?first=8&query=row"
@@ -920,7 +985,7 @@
         "CATEGORIES",
         "Rowing"
       ],
-      "loading": false,
+      "loading": [],
       "asked": [
         "/search/channels?first=8&query=row",
         "/search/categories?first=8&query=row",
@@ -969,7 +1034,7 @@
         "CATEGORIES",
         "No matching categories"
       ],
-      "loading": false,
+      "loading": [],
       "asked": [
         "/search/channels?first=8&query=row",
         "/search/categories?first=8&query=row"
@@ -1015,7 +1080,7 @@
         "CATEGORIES",
         "No matching categories"
       ],
-      "loading": false,
+      "loading": [],
       "asked": [
         "/search/channels?first=8&query=row",
         "/search/categories?first=8&query=row"
@@ -1061,7 +1126,7 @@
         "CATEGORIES",
         "Rowing"
       ],
-      "loading": false,
+      "loading": [],
       "asked": [
         "/search/channels?first=8&query=row",
         "/search/categories?first=8&query=row"
@@ -1101,7 +1166,7 @@
         "CATEGORIES",
         "No matching categories"
       ],
-      "loading": false,
+      "loading": [],
       "asked": [
         "/search/channels?first=8&query=row ",
         "/search/categories?first=8&query=row "
@@ -1142,7 +1207,7 @@
         "CATEGORIES",
         "No matching categories"
       ],
-      "loading": false,
+      "loading": [],
       "asked": [
         "/search/channels?first=8&query=  ",
         "/search/categories?first=8&query=  "

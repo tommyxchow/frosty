@@ -1041,6 +1041,36 @@
     }
   },
   {
+    "name": "only the followed list asks for pinned channels",
+    "given": {
+      "list": "top",
+      "pinned": [
+        "maple"
+      ],
+      "server": [
+        {
+          "asked": "/streams",
+          "gives": {
+            "streams": [
+              "Rowan"
+            ]
+          }
+        }
+      ]
+    },
+    "then": {
+      "shown": [
+        "Rowan"
+      ],
+      "message": null,
+      "loading": false,
+      "more": false,
+      "asked": [
+        "/streams"
+      ]
+    }
+  },
+  {
     "name": "blocked people are left out of any list",
     "given": {
       "list": "top",

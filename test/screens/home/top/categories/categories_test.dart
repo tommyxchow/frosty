@@ -53,6 +53,20 @@ void main() {
       });
     });
 
+    testWidgets('loads when pulled down after a failure', (tester) async {
+      await withApp(tester, (app) async {
+        app.twitchAnswers([
+          {'asked': '/games/top', 'offline': true},
+        ]);
+        await _openList(tester, app);
+        _answerTop(app, ['Gardening'], takes: 10);
+        await tester.pullDown();
+        expect(tester.showsLoadingRows, isFalse, reason: 'the spinner is up');
+        await tester.after(10);
+        expect(tester.shownText, ['Gardening']);
+      });
+    });
+
     // Bug: the names from before are still good. They should stay, with the
     // message at the bottom.
     testWidgets('is replaced by the message when a reload fails', (
@@ -87,10 +101,11 @@ void main() {
         await _showList(tester, app, [
           for (var i = 1; i <= 30; i++) 'Category $i',
         ], next: 'page-2');
-        expect(app.asked, ['/games/top'], reason: 'the end is far away');
-
-        await tester.scrollUntilVisible(find.text('Category 22'), 100);
-        await tester.settle();
+        // The ninth row from the end asks.
+        await tester.scrollToward(
+          'Category 22',
+          () => expect(app.asked, ['/games/top']),
+        );
         expect(app.asked, ['/games/top', '/games/top?after=page-2']);
         expect(find.text('Last'), findsNothing);
 

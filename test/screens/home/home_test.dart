@@ -207,24 +207,35 @@ void main() {
       });
     });
 
-    // Bug: with nothing to scroll in Top, the tap goes to the hidden search
-    // page. It should do nothing.
-    testWidgets('and scrolls the hidden search page when Top is empty', (
-      tester,
-    ) async {
-      await _withHome(tester, top: [], size: phoneLandscape, (app) async {
-        await tester.tapAndWait(_tab('Search'));
-        await tester.scrollUntilVisible(
-          find.text('search 8').hitTestable(),
-          200,
-          scrollable: _openList,
+    // Bug: with nothing to scroll in the open tab, the tap goes to the hidden
+    // search page. It should do nothing.
+    for (final (tab, signedIn) in [
+      ('Top', false),
+      ('Top', true),
+      ('Following', true),
+    ]) {
+      testWidgets('and scrolls the hidden search page when $tab is empty, '
+          '${signedIn ? 'signed in' : 'signed out'}', (tester) async {
+        await _withHome(
+          tester,
+          signedIn: signedIn,
+          nobodyLive: true,
+          size: phoneLandscape,
+          (app) async {
+            await tester.tapAndWait(_tab('Search'));
+            await tester.scrollUntilVisible(
+              find.text('search 8').hitTestable(),
+              200,
+              scrollable: _openList,
+            );
+            await tester.tapAndWait(_tab(tab));
+            await tester.tapAndWait(_tab(tab));
+            await tester.tapAndWait(_tab('Search'));
+            expect(find.text('search 1').hitTestable(), findsOneWidget);
+          },
         );
-        await tester.tapAndWait(_tab('Top'));
-        await tester.tapAndWait(_tab('Top'));
-        await tester.tapAndWait(_tab('Search'));
-        expect(find.text('search 1').hitTestable(), findsOneWidget);
       });
-    });
+    }
   });
 
   testWidgets('words typed in search are still there after a look at Top', (
@@ -291,7 +302,7 @@ Future<void> _withHome(
   WidgetTester tester,
   Future<void> Function(TestApp app) body, {
   bool signedIn = false,
-  List<Object>? top,
+  bool nobodyLive = false,
   Size size = phonePortrait,
 }) async {
   List<String> thirty(String name) => [
@@ -307,11 +318,11 @@ Future<void> _withHome(
       app.twitchAnswers([
         {
           'asked': '/streams',
-          'gives': {'streams': top ?? thirty('Top')},
+          'gives': {'streams': nobodyLive ? <String>[] : thirty('Top')},
         },
         {
           'asked': '/streams/followed?user_id=9001',
-          'gives': {'streams': thirty('Followed')},
+          'gives': {'streams': nobodyLive ? <String>[] : thirty('Followed')},
         },
         {
           'asked': '/games/top',

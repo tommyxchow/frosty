@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:frosty/screens/home/stream_list/large_stream_card.dart';
 import 'package:frosty/screens/home/stream_list/stream_card.dart';
 import 'package:frosty/screens/home/stream_list/stream_list_store.dart';
 import 'package:frosty/screens/home/stream_list/streams_list.dart';
@@ -92,29 +93,32 @@ void main() {
       });
     });
 
-    for (final large in [false, true]) {
-      testWidgets('the pinned section already has its place, '
+    for (final (list, pins, large, shows) in [
+      ('followed', ['maple'], false, ['PINNED', 'ALL']),
+      ('followed', ['maple'], true, ['PINNED', 'ALL']),
+      ('followed', <String>[], false, <String>[]),
+      ('top', ['maple'], false, <String>[]),
+    ]) {
+      testWidgets('the pinned section ${shows.isEmpty ? 'is left out' : 'has '
+                    'its place'} in the $list list with ${pins.length} pins, '
           '${large ? 'large' : 'small'} cards', (tester) async {
         await withApp(
           tester,
-          settings: {
-            'pinnedChannelIds': ['maple'],
-            'largeStreamCard': large,
-          },
+          settings: {'pinnedChannelIds': pins, 'largeStreamCard': large},
           (app) async {
             await app.signIn();
             app.twitchAnswers([
-              {'asked': _followed, 'gives': <String, Object>{}, 'takes': 2},
-              {
-                'asked': '/streams?user_id=maple&first=100',
-                'gives': <String, Object>{},
-                'takes': 2,
-              },
+              for (final asked in [
+                '/streams',
+                _followed,
+                '/streams?user_id=maple&first=100',
+              ])
+                {'asked': asked, 'gives': <String, Object>{}, 'takes': 2},
             ]);
-            await _show(app, 'followed');
+            await _show(app, list);
             await tester.after(1);
             expect(tester.showsLoadingRows, isTrue);
-            expect(tester.shownText, ['PINNED', 'ALL']);
+            expect(tester.shownText, shows);
           },
         );
       });
@@ -256,9 +260,12 @@ void main() {
             'gives': {
               'streams': ['Rowan'],
             },
+            'takes': 10,
           },
         ]);
         await tester.pullDown();
+        expect(tester.showsLoadingRows, isFalse, reason: 'the spinner is up');
+        await tester.after(10);
         expect(find.text('Rowan'), findsOneWidget);
       });
     });
@@ -279,10 +286,11 @@ void main() {
           },
         ]);
         await _showTop(tester, app, _names(30), next: 'page-2');
-        expect(app.asked, ['/streams'], reason: 'the end is far away');
-
-        await tester.scrollUntilVisible(find.text('Name22'), 100);
-        await tester.settle();
+        // The ninth row from the end asks.
+        await tester.scrollToward(
+          'Name22',
+          () => expect(app.asked, ['/streams']),
+        );
         expect(app.asked, ['/streams', '/streams?after=page-2']);
         expect(find.text('Last'), findsNothing);
 
@@ -390,32 +398,35 @@ void main() {
       );
     });
 
-    testWidgets('a channel can be pinned and unpinned by holding it', (
-      tester,
-    ) async {
-      await withApp(tester, (app) async {
-        await show(tester, app, live: ['Rowan', 'Maple'], pinned: ['Maple']);
-        await tester.holdAndWait(_card('Maple'));
-        await tester.tapAndWait(find.text('Pin Maple'));
-        expect(app.settings.pinnedChannelIds, ['maple']);
-        expect(tester.shownText.where(_isNameOrHeader), [
-          'PINNED',
-          'Maple',
-          'ALL',
-          'Rowan',
-          'OFFLINE',
-        ]);
+    for (final large in [false, true]) {
+      testWidgets('a channel can be pinned and unpinned by holding it, '
+          '${large ? 'large' : 'small'} cards', (tester) async {
+        await withApp(tester, settings: {'largeStreamCard': large}, (
+          app,
+        ) async {
+          await show(tester, app, live: ['Rowan', 'Maple'], pinned: ['Maple']);
+          await tester.holdAndWait(_card('Maple'));
+          await tester.tapAndWait(find.text('Pin Maple'));
+          expect(app.settings.pinnedChannelIds, ['maple']);
+          expect(tester.shownText.where(_isNameOrHeader), [
+            'PINNED',
+            'Maple',
+            'ALL',
+            'Rowan',
+            'OFFLINE',
+          ]);
 
-        await tester.holdAndWait(_card('Maple'));
-        await tester.tapAndWait(find.text('Unpin Maple'));
-        expect(app.settings.pinnedChannelIds, isEmpty);
-        expect(tester.shownText.where(_isNameOrHeader), [
-          'Rowan',
-          'Maple',
-          'OFFLINE',
-        ]);
+          await tester.holdAndWait(_card('Maple'));
+          await tester.tapAndWait(find.text('Unpin Maple'));
+          expect(app.settings.pinnedChannelIds, isEmpty);
+          expect(tester.shownText.where(_isNameOrHeader), [
+            'Rowan',
+            'Maple',
+            'OFFLINE',
+          ]);
+        });
       });
-    });
+    }
 
     testWidgets('offline channels open and close with a tap', (tester) async {
       await withApp(tester, (app) async {
@@ -425,6 +436,12 @@ void main() {
         await tester.tapAndWait(find.text('OFFLINE'));
         expect(find.text('Hazel'), findsOneWidget);
         expect(app.phone.system.haptics, ['selectionClick']);
+
+        // It can't be pinned while it is offline.
+        await tester.holdAndWait(find.text('Hazel'));
+        expect(find.text('Report Hazel'), findsOneWidget);
+        expect(find.text('Pin Hazel'), findsNothing);
+        await tester.tapAndWait(find.byType(ModalBarrier).last);
 
         await tester.tapAndWait(find.text('OFFLINE'));
         expect(find.text('Hazel'), findsNothing);
@@ -448,11 +465,18 @@ void main() {
             'gives': {
               'followed': ['Last'],
             },
+            'takes': 1,
           },
         ]);
         await tester.tapAndWait(find.text('OFFLINE'));
-        expect(app.asked.last, _offline, reason: 'the end is far away');
-
+        // The fourth row from the end asks.
+        await tester.scrollToward(
+          'Name27',
+          () => expect(app.asked.last, _offline),
+        );
+        expect(app.asked.last, '$_offline&after=page-2');
+        await tester.scrollUntilVisible(find.text('Name28'), 100);
+        await tester.after(1);
         await tester.scrollUntilVisible(find.text('Last'), 100);
         expect(app.asked.last, '$_offline&after=page-2');
         expect(app.asked.where((it) => it.startsWith(_offline)), hasLength(2));
@@ -514,6 +538,20 @@ void main() {
     );
   });
 
+  testWidgets('a new card size shows at once, without asking again', (
+    tester,
+  ) async {
+    await withApp(tester, (app) async {
+      await _showTop(tester, app, ['Rowan']);
+      expect(find.text('1,234 viewers'), findsOneWidget);
+      app.settings.largeStreamCard = true;
+      await tester.settle();
+      expect(find.text('1,234 viewers'), findsNothing);
+      expect(find.text('1,234'), findsOneWidget);
+      expect(app.asked, ['/streams']);
+    });
+  });
+
   testWidgets('someone who gets blocked leaves the list', (tester) async {
     await withApp(tester, (app) async {
       await app.signIn();
@@ -534,7 +572,7 @@ void main() {
 
 /// A name in these tests is one word, and so is a header.
 bool _isNameOrHeader(String words) =>
-    !words.contains(' ') && words != 'Gardening';
+    !words.contains(' ') && words != 'Gardening' && words != '1,234';
 
 List<String> _names(int count) => [
   for (var i = 1; i <= count; i++) 'Name${'$i'.padLeft(2, '0')}',
@@ -542,8 +580,13 @@ List<String> _names(int count) => [
 
 /// Where to hold a card for its menu. Holding the words shows them in full.
 Finder _card(String name) => find.descendant(
-  of: find.ancestor(of: find.text(name), matching: find.byType(StreamCard)),
-  matching: find.textContaining('viewers'),
+  of: find.ancestor(
+    of: find.text(name),
+    matching: find.byWidgetPredicate(
+      (it) => it is StreamCard || it is LargeStreamCard,
+    ),
+  ),
+  matching: find.textContaining('1,234'),
 );
 
 void _setAppState(WidgetTester tester, AppLifecycleState state) =>

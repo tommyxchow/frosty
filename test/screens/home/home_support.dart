@@ -10,8 +10,7 @@ import 'package:frosty/widgets/skeleton_loader.dart';
 import '../../support/records.dart';
 import '../../support/test_app.dart';
 
-/// Reads the word a case uses for one thing a server does or a person taps,
-/// or fails on a word that no test knows.
+/// Fails on a word in a case that its test can't act on.
 Never unknown(Object? word) => throw StateError('No test knows "$word"');
 
 extension HomeServer on TestApp {
@@ -22,7 +21,7 @@ extension HomeServer on TestApp {
   ///   `followed` (channels, live or not) or `user`, plus `next` when there is
   ///   another page. A record can also be an object with what makes it special.
   ///   `"nonsense"` is an answer that makes no sense.
-  /// - `status` and `says`: a failure Twitch reports, in place of `gives`
+  /// - `status`: a failure Twitch reports, in place of `gives`
   /// - `offline`: the phone has no connection
   /// - `takes`: seconds until the answer arrives
   ///
@@ -60,7 +59,7 @@ extension HomeServer on TestApp {
             delay: delay,
           );
         } else if (answer['status'] case final int status) {
-          server.reply(status, {'message': ?answer['says']}, delay: delay);
+          server.reply(status, <String, Object>{}, delay: delay);
         } else {
           server.reply(200, _reply(answer['gives']), delay: delay);
         }
@@ -134,10 +133,8 @@ Json stream(Json it) {
   return {
     ...json,
     'title': ?it['title'],
-    'game_id': ?it['categoryId'],
     'game_name': ?it['category'],
     'viewer_count': ?it['viewers'],
-    'started_at': ?it['startedAt'],
     'thumbnail_url': ?it['picture'],
   };
 }
@@ -243,6 +240,17 @@ extension HomeScreen on WidgetTester {
     // The spinner settles in place, then asks, then goes away.
     for (var i = 0; i < 4; i++) {
       await slideIn();
+    }
+  }
+
+  /// Scrolls down bit by bit until [row] is about to come into view, checking
+  /// that [stillTrue] holds until then.
+  Future<void> scrollToward(String row, void Function() stillTrue) async {
+    final list = find.byType(Scrollable).first;
+    while (!any(find.text(row, skipOffstage: false))) {
+      stillTrue();
+      await drag(list, const Offset(0, -50));
+      await settle();
     }
   }
 
