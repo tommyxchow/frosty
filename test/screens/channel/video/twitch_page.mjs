@@ -134,7 +134,7 @@ class Page {
   // `captions`, `muted`: how the video starts.
   // `warning`: a content warning covers the player.
   // `menu`: false when the settings button never appears.
-  // `channels`: false when the page can't reach the app's Latency channel.
+  // `stats`: Twitch's stats are already on.
   constructor({
     video = 'playing',
     qualities = ['Auto', '1080p60 (Source)', '720p60', '480p'],
@@ -143,7 +143,7 @@ class Page {
     muted = false,
     warning = false,
     menu = true,
-    latencyChannel = true,
+    stats = false,
   } = {}) {
     this.now = 0;
     this.timers = [];
@@ -156,7 +156,6 @@ class Page {
     this.latency = latency;
     this.menuOpened = 0;
     this.statsOpened = 0;
-    this.stats = false;
     this.pip = null;
 
     this.head = new Element(this, 'head');
@@ -171,10 +170,11 @@ class Page {
     if (video !== 'missing') this.addVideo(video);
     if (menu) this.addSettings();
     if (warning) this.addWarning();
-    this.makeWindow(latencyChannel);
+    this.showStats(stats);
+    this.makeWindow();
   }
 
-  makeWindow(latencyChannel) {
+  makeWindow() {
     const page = this;
     const channel = (name) => ({
       postMessage(message) {
@@ -224,13 +224,13 @@ class Page {
         this.timers = this.timers.filter((timer) => timer.id !== id);
       },
       console: { warn: (...words) => this.warnings.push(words.join(' ')) },
+      Latency: channel('Latency'),
       StreamQualities: channel('StreamQualities'),
       VideoPause: channel('VideoPause'),
       VideoPlaying: channel('VideoPlaying'),
       PipEntered: channel('PipEntered'),
       PipExited: channel('PipExited'),
     };
-    if (latencyChannel) window.Latency = channel('Latency');
     window.window = window;
     this.window = vm.createContext(window);
   }
@@ -438,6 +438,7 @@ class Page {
       'stats in the way': Boolean(stats) && !this.hides(stats),
       'stats opened': this.statsOpened,
       'picture-in-picture': Boolean(this.pip),
+      'looking for something': this.observers.size > 0,
       warnings: this.warnings,
     };
   }

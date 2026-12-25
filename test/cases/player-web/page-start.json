@@ -102,5 +102,12 @@
     "given": {},
     "when": [{ "after": 10 }, { "on the page": { "warning appears": null } }],
     "then": { "page": { "content warning": true } }
+  },
+  {
+    "name": "once the video is found nothing keeps looking for it",
+    "given": { "page": { "video": "missing", "menu": false } },
+    "when": [{ "after": 1 }, { "on the page": { "video appears": "paused" } }],
+    "then": { "timers left on the page": 2 },
+    "note": "What is left looks for the settings button and for a content warning."
   }
 ]

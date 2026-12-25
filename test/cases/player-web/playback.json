@@ -150,7 +150,7 @@
     "name": "refreshing sooner than that does not",
     "given": {},
     "when": [{ "after": 4.999 }, { "person": "refreshes" }],
-    "then": { "stream checks": 0 }
+    "then": { "stream checks": 0, "title": "Planting a tree" }
   },
   {
     "name": "pressing the button on a page that is gone is reported as a crash",

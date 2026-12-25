@@ -36,7 +36,7 @@
       "page": { "qualities": ["Auto"] }
     },
     "then": {
-      "page": { "quality": "Auto", "settings menu open": false },
+      "page": { "quality": "Auto", "settings menu open": false, "warnings": [] },
       "app": { "quality": "Auto" }
     }
   },
@@ -44,7 +44,11 @@
     "name": "a player without a settings button is given up on after ten seconds",
     "given": { "page": { "menu": false } },
     "when": [{ "after": 10 }],
-    "then": { "timers left on the page": 0, "app": { "qualities": [], "quality": "Auto" } }
+    "then": {
+      "timers left on the page": 0,
+      "page": { "looking for something": false },
+      "app": { "qualities": [], "quality": "Auto" }
+    }
   },
   {
     "name": "a menu without a quality entry is closed after ten seconds",
@@ -94,5 +98,29 @@
     "given": {},
     "when": [{ "after": 601 }, { "person picks quality": "480p" }],
     "then": { "page": { "quality": "480p", "settings menu open": false } }
+  },
+  {
+    "name": "up to thirty requests wait in line on a page that hangs",
+    "given": { "page": { "menu": false } },
+    "when": [{ "person repeatedly": { "opens the quality menu": 29 } }],
+    "then": { "timers left on the page": 2 },
+    "note": "One timer is the first request in line. The other waits for a content warning."
+  },
+  {
+    "name": "one more starts a new line instead of waiting behind them",
+    "given": { "page": { "menu": false } },
+    "when": [{ "person repeatedly": { "opens the quality menu": 30 } }],
+    "then": { "timers left on the page": 3 }
+  },
+  {
+    "name": "a page that hung once gets a new line the second time too",
+    "given": { "page": { "menu": false } },
+    "when": [
+      { "person repeatedly": { "opens the quality menu": 30 } },
+      { "after": 320 },
+      { "person repeatedly": { "opens the quality menu": 31 } }
+    ],
+    "then": { "timers left on the page": 2 },
+    "note": "The old line keeps finishing on its own and must not be counted in the new one."
   }
 ]

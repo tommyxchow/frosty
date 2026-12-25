@@ -163,5 +163,11 @@
     "given": { "settings": { "showLatency": true, "autoSyncChatDelay": true } },
     "when": [{ "after": 130 }, { "person": "leaves the channel" }],
     "then": { "timers left on the page": 0, "page": { "stats on": false } }
+  },
+  {
+    "name": "stats that were already on are read, not switched off",
+    "given": { "settings": { "showLatency": true }, "page": { "stats": true } },
+    "when": [{ "after": 3 }],
+    "then": { "app": { "latency": "5s" }, "page": { "stats on": false } }
   }
 ]

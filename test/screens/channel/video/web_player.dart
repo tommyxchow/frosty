@@ -169,6 +169,13 @@ class WebPlayer {
           _change(value as Json);
         case 'person':
           _countingCrashes(() => _person(value as String));
+        case 'person repeatedly':
+          for (final MapEntry(key: action, value: times)
+              in (value as Json).entries) {
+            for (var i = 0; i < (times as int); i++) {
+              _person(action);
+            }
+          }
         case 'person picks quality':
           unawaited(store.setStreamQuality(value as String));
         case 'phone':
@@ -302,7 +309,10 @@ class WebPlayer {
         (arguments as Map)['autoEnter'] as bool
             ? 'shrink the video when the app is left'
             : 'do not shrink the video when the app is left',
-      'enterPipMode' => 'shrink the video now',
+      'enterPipMode' =>
+        (arguments as Map)['autoEnter'] as bool
+            ? 'shrink the video now'
+            : 'shrink the video now, but not when the app is left later',
       'setIsPlaying' =>
         (arguments as Map)['isPlaying'] as bool
             ? 'show a pause button'

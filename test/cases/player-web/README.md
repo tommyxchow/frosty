@@ -25,6 +25,8 @@ Each case starts with a person on the channel of `mapletree`, and `then` holds o
 
 `after` is in seconds. The clock starts when the channel opens, and loading takes no time, so "`after` 5" is when the controls hide.
 
+`person repeatedly` does something that many times in a row.
+
 ## Messages from the page
 
 | In a case | Channel | Text |

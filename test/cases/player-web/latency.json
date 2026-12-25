@@ -190,5 +190,11 @@
     "given": {},
     "when": [{ "after": 5 }, { "person": "taps the video" }],
     "then": { "asked of the page": [] }
+  },
+  {
+    "name": "controls hidden by a tap do not make latency rest a second time later",
+    "given": { "settings": { "showLatency": true } },
+    "when": [{ "after": 3 }, { "person": "taps the video" }, { "after": 10 }],
+    "then": { "asked of the page": ["rest from measuring latency"] }
   }
 ]
