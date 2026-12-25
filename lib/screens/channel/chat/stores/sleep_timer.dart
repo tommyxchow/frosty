@@ -7,6 +7,12 @@ import 'package:mobx/mobx.dart';
 /// It belongs to the open channel and not to one chat, so it goes on when the
 /// chat it was set in closes, and every chat shows it.
 class SleepTimer {
+  SleepTimer({this.stopVideo});
+
+  /// Stops the video when the time is up. Leaving the channel does that too,
+  /// but a locked phone draws nothing, so the page would stay open and play on.
+  final void Function()? stopVideo;
+
   static const _step = Duration(seconds: 1);
 
   Timer? _timer;
@@ -24,6 +30,7 @@ class SleepTimer {
       if (timeLeft > _step) return _setTimeLeft(timeLeft - _step);
 
       cancel();
+      stopVideo?.call();
       onFinished();
     });
   }

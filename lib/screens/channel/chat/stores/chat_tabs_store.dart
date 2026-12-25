@@ -198,7 +198,7 @@ abstract class ChatTabsStoreBase with Store {
   /// Channel profiles for badge rendering in merged view.
   final _tabChannelProfiles = ObservableMap<String, UserTwitch>();
 
-  final _sleepTimer = SleepTimer();
+  final SleepTimer _sleepTimer;
 
   /// How many open channels keep the screen on. One that was opened from a link
   /// is on top of the one before it, which goes on when it closes.
@@ -474,7 +474,8 @@ abstract class ChatTabsStoreBase with Store {
     required String primaryChannelId,
     required String primaryChannelLogin,
     required String primaryDisplayName,
-  }) {
+    void Function()? stopVideo,
+  }) : _sleepTimer = SleepTimer(stopVideo: stopVideo) {
     _keepsAwake = settingsStore.keepScreenAwake;
     if (_keepsAwake && _keepingAwake++ == 0) WakelockPlus.enable();
 

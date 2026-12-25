@@ -1056,6 +1056,51 @@ void main() {
       });
     });
 
+    for (final (name, settings) in [
+      ('native', <String, dynamic>{}),
+      ('web', webPlayer),
+    ]) {
+      testWidgets('the sleep timer stops the $name player on a locked phone', (
+        tester,
+      ) async {
+        await _watching(tester, settings: settings, (app, screen) async {
+          final web = app.phone.webViews.all.firstOrNull;
+          bool isStopped() =>
+              web?.scripts.any((script) => script.endsWith('?.pause();')) ??
+              app.phone.player.callsTo('pause').isNotEmpty;
+
+          await screen.tapButton('More');
+          await tester.tap(find.text('Sleep timer'));
+          await screen.settle();
+          await tester.tap(find.text('5 minutes'));
+          await screen.settle();
+          expect(isStopped(), isFalse);
+
+          // Nothing is drawn from here on.
+          for (final state in [
+            AppLifecycleState.inactive,
+            AppLifecycleState.hidden,
+            AppLifecycleState.paused,
+          ]) {
+            tester.binding.handleAppLifecycleStateChanged(state);
+          }
+          await tester.pump(const Duration(minutes: 5));
+          expect(isStopped(), isTrue);
+
+          for (final state in [
+            AppLifecycleState.hidden,
+            AppLifecycleState.inactive,
+            AppLifecycleState.resumed,
+          ]) {
+            tester.binding.handleAppLifecycleStateChanged(state);
+          }
+          await screen.settle();
+          _expectHome(screen);
+          expect(app.phone.player.callsTo('play'), isEmpty);
+        });
+      });
+    }
+
     testWidgets('leaving before anything has loaded is fine', (tester) async {
       await _opened(tester, (app, screen) async {
         await screen.goBack();

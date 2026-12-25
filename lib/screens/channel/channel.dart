@@ -92,6 +92,8 @@ class _VideoChatState extends State<VideoChat>
     primaryChannelId: widget.userId,
     primaryChannelLogin: widget.userLogin,
     primaryDisplayName: widget.userName,
+    // It waits like one with another channel on top.
+    stopVideo: () => _videoStore.setCovered(true),
   );
 
   late final VideoPlayerInterface _videoStore =
