@@ -95,6 +95,8 @@ void main() {
         }
 
         expect(app.phone.secureStorage.values['user_token'], 'FAKE-TOKEN');
+        // It would go on trying after the test.
+        await tester.pumpThrough(app.auth.logout());
       },
     );
   });

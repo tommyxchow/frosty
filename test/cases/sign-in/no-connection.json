@@ -412,6 +412,45 @@
     }
   },
   {
+    "name": "a hotel network's own page is waited out too",
+    "given": {
+      "saved": {
+        "user_token": "FAKE-WILLOW"
+      },
+      "tokens": {
+        "FAKE-WILLOW": {
+          "id": "9001",
+          "name": "Willow",
+          "permissions": [
+            "chat:read"
+          ]
+        }
+      }
+    },
+    "when": [
+      {
+        "phone": "gets the page of a hotel network"
+      },
+      {
+        "app": "starts"
+      },
+      {
+        "after": 120
+      },
+      {
+        "phone": "gets past the page of the hotel network"
+      },
+      {
+        "after": 60
+      }
+    ],
+    "then": {
+      "signedIn": true,
+      "user": "9001",
+      "token": "FAKE-WILLOW"
+    }
+  },
+  {
     "name": "a try that finds the sign-in revoked forgets it",
     "given": {
       "saved": {

@@ -195,10 +195,6 @@ class TwitchApi extends BaseApiClient {
     } on UnauthorizedException {
       // 401 -> token is invalid/expired (propagated from interceptor for validate requests)
       return null;
-    } on UnreadableReplyException catch (e) {
-      // Not an ApiException, since the app signs people out after a few of those
-      // at the start. The page of a hotel network says nothing about the token.
-      throw FormatException(e.message);
     } on ApiException catch (e) {
       // Network/timeout/server errors -> treat as indeterminate, not invalid
       debugPrint('Token validation indeterminate: $e');

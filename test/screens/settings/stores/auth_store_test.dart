@@ -168,6 +168,10 @@ Future<void> _play(
       twitch.failing.clear();
     case {'phone': 'goes offline'}:
       twitch.offline = true;
+    case {'phone': 'gets the page of a hotel network'}:
+      twitch.behindPortal = true;
+    case {'phone': 'gets past the page of the hotel network'}:
+      twitch.behindPortal = false;
     case {'phone': 'comes online'}:
       twitch.offline = false;
     case {'phone': 'locks its storage'}:

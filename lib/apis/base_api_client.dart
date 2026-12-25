@@ -49,12 +49,6 @@ class UnauthorizedException extends ApiException {
     : super(message, 401, DioExceptionType.badResponse);
 }
 
-/// The server answered, but not with what the app expects.
-class UnreadableReplyException extends ApiException {
-  const UnreadableReplyException()
-    : super('Unexpected reply from the server. Please try again later');
-}
-
 /// The part of an address that is safe to put in a report. What comes after it
 /// can hold the client secret, a token or who someone is.
 Uri withoutQuery(Uri uri) => Uri(
@@ -179,7 +173,12 @@ abstract class BaseApiClient {
       rethrow;
     } catch (e, stack) {
       if (kDebugMode) debugPrint('Unreadable reply: $e');
-      Error.throwWithStackTrace(const UnreadableReplyException(), stack);
+      Error.throwWithStackTrace(
+        const ApiException(
+          'Unexpected reply from the server. Please try again later',
+        ),
+        stack,
+      );
     }
   }
 
