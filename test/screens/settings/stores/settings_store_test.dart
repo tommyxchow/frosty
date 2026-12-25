@@ -23,6 +23,7 @@ void _reset(SettingsStore settings, String group) => switch (group) {
 
 void main() {
   runCases('sign-in/settings-reading', (c) {
+    expect(c.then.keys, everyElement(isIn(['opens', 'settings', 'delay'])));
     if (c.then['opens'] == false) {
       expect(() => SettingsStore.fromJson(c.given as _Save), throwsA(anything));
       return;
@@ -65,6 +66,7 @@ void main() {
   });
 
   runCases('sign-in/chat-delay', (c) {
+    expect(c.then.keys, everyElement(isIn(['delay', 'delayWithAutoSync'])));
     final settings = SettingsStore()
       ..autoSyncChatDelay = c.given['autoSync'] as bool
       ..chatDelay = c.given['chosen'] as double;

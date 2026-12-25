@@ -58,7 +58,7 @@
         "pinnedChannelIds": []
       }
     },
-    "note": "These names and values are what the app keeps on the phone, so a new version of the app has to read them."
+    "note": "These names and values are what the app keeps on the phone, so a new version of the app has to read them. shareCrashLogsAndAnalytics decides at each start whether crash reports, usage and speed are collected, so turning it off counts from the next start."
   },
   {
     "name": "every changed setting is read back as it was saved",
