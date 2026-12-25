@@ -70,7 +70,7 @@ void main() {
         // The app remembers that it is asking for as long as it runs, so a
         // question left open would keep the next case quiet.
         if (then['dialog'] != null) {
-          await tester.tap(find.text('Cancel'));
+          await tester.tap(find.text('Not now'));
           await tester.pumpAndSettle();
           _expectDialog(null);
         }
@@ -109,18 +109,18 @@ void main() {
   });
 }
 
-const _titles = ['Session expired', 'Missing permissions'];
+const _titles = ['Twitch ended your login', 'Frosty needs your permission'];
 
 void _expectDialog(Json? dialog) {
   if (dialog == null) {
-    expect(find.text('Cancel'), findsNothing);
+    expect(find.text('Not now'), findsNothing);
     for (final title in _titles) {
       expect(find.text(title), findsNothing);
     }
     return;
   }
   // Exactly one, so two questions on top of each other fail too.
-  expect(find.text('Cancel'), findsOneWidget);
+  expect(find.text('Not now'), findsOneWidget);
   expect(find.text(dialog['title'] as String), findsOneWidget);
   expect(find.text(dialog['message'] as String), findsOneWidget);
   for (final button in dialog['buttons'] as List) {

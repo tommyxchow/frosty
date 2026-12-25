@@ -33,8 +33,9 @@ class _OtherSettingsState extends State<OtherSettings> {
     return showDialog(
       context: context,
       builder: (context) => FrostyDialog(
-        title: 'Reset all settings',
-        message: 'Are you sure you want to reset all settings?',
+        title: 'Reset all settings?',
+        message:
+            'This also clears your pinned channels, muted words, highlighted chatters, and added chats. You can\'t undo it.',
         actions: [
           TextButton(
             onPressed: Navigator.of(context).pop,
@@ -102,14 +103,14 @@ class _OtherSettingsState extends State<OtherSettings> {
         ),
         ListTile(
           leading: const Icon(Icons.restore_rounded),
-          title: const Text('Reset settings'),
+          title: const Text('Reset all settings'),
           onTap: () => _showConfirmDialog(context),
         ),
         Observer(
           builder: (_) => SettingsListSwitch(
             title: 'Share crash logs and analytics',
             subtitle: const Text(
-              'Help improve Frosty by sending anonymous crash logs and analytics through Firebase.',
+              'Helps improve Frosty. They go through Google\'s Firebase, and crash logs include your Twitch user ID if you\'re logged in.',
             ),
             value: widget.settingsStore.shareCrashLogsAndAnalytics,
             onChanged: (newValue) {

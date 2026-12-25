@@ -26,7 +26,7 @@
   {
     "name": "someone is timed out for ten minutes",
     "given": {
-      "tapped": "Timeout 10min",
+      "tapped": "Time out 10 min",
       "answer": {
         "status": 200,
         "body": {
@@ -53,7 +53,7 @@
           }
         }
       },
-      "says": "Rowan timed out for 10 minutes."
+      "says": "Rowan timed out for 10 minutes"
     }
   },
   {
@@ -85,7 +85,7 @@
           }
         }
       },
-      "says": "Rowan banned."
+      "says": "Rowan banned"
     }
   },
   {
@@ -108,7 +108,7 @@
         },
         "body": null
       },
-      "says": "Removed ban/timeout for Rowan."
+      "says": "Removed Rowan's ban or timeout"
     }
   },
   {
@@ -133,7 +133,7 @@
         },
         "body": null
       },
-      "says": "You cannot delete another moderator's messages."
+      "says": "Couldn't delete Rowan's message. You cannot delete another moderator's messages."
     }
   },
   {
@@ -161,13 +161,13 @@
           }
         }
       },
-      "says": "The user specified in the user_id field may not be banned."
+      "says": "Couldn't ban Rowan. The user specified in the user_id field may not be banned."
     }
   },
   {
     "name": "a timeout Twitch answers with nothing has failed",
     "given": {
-      "tapped": "Timeout 10min",
+      "tapped": "Time out 10 min",
       "answer": {
         "status": 200,
         "body": {
@@ -190,7 +190,7 @@
           }
         }
       },
-      "says": "Failed to timeout user"
+      "says": "Couldn't time out Rowan"
     }
   },
   {
@@ -218,7 +218,7 @@
           }
         }
       },
-      "says": "Failed to ban user"
+      "says": "Couldn't ban Rowan"
     }
   },
   {
@@ -243,13 +243,13 @@
         },
         "body": null
       },
-      "says": "Access denied. Insufficient permissions"
+      "says": "Couldn't remove Rowan's ban or timeout. Twitch says you're not allowed to do this."
     }
   },
   {
     "name": "when Twitch is down it says so",
     "given": {
-      "tapped": "Timeout 10min",
+      "tapped": "Time out 10 min",
       "answer": {
         "status": 500,
         "body": {}
@@ -270,7 +270,7 @@
           }
         }
       },
-      "says": "Server error. Please try again later"
+      "says": "Couldn't time out Rowan. Twitch has a problem right now. Try again later."
     }
   }
 ]

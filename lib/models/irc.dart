@@ -325,7 +325,7 @@ class IRCMessage {
         WidgetSpan(
           alignment: PlaceholderAlignment.middle,
           child: Tooltip(
-            message: 'Historical message',
+            message: 'Sent before you opened this chat',
             preferBelow: false,
             triggerMode: TooltipTriggerMode.tap,
             child: Icon(
@@ -767,7 +767,8 @@ class IRCMessage {
                 ),
               ],
             ),
-            url: emoteStack.last.url,
+            imageUrl: emoteStack.last.url,
+            browserUrl: emoteStack.last.pageUrl,
             title: nextWordIsEmoji
                 ? emoji
                 : '${emoteStack.last.name} (${emoteStack.last.type})',
@@ -939,7 +940,8 @@ class IRCMessage {
             isSvg: isSvg,
             size: 56,
           ),
-          url: badge.url,
+          imageUrl: badge.url,
+          browserUrl: badge.url,
           title: badge.name,
           subtitle: Text(badge.type.toString()),
           launchExternal: launchExternal,
@@ -1027,7 +1029,8 @@ class IRCMessage {
     _showAssetDetailsBottomSheet(
       context,
       leading: FrostyCachedNetworkImage(imageUrl: emote.url, width: 56),
-      url: emote.url,
+      imageUrl: emote.url,
+      browserUrl: emote.pageUrl,
       title: emote.realName != null
           ? '${emote.name} (${emote.realName})'
           : emote.name,
@@ -1048,7 +1051,8 @@ class IRCMessage {
   static void _showAssetDetailsBottomSheet(
     BuildContext context, {
     required Widget leading,
-    required String url,
+    required String imageUrl,
+    required String browserUrl,
     required String title,
     required Widget? subtitle,
     required bool launchExternal,
@@ -1064,7 +1068,7 @@ class IRCMessage {
             leading: InkWell(
               onTap: () => showDialog(
                 context: context,
-                builder: (context) => FrostyPhotoViewDialog(imageUrl: url),
+                builder: (context) => FrostyPhotoViewDialog(imageUrl: imageUrl),
               ),
               child: leading,
             ),
@@ -1087,9 +1091,9 @@ class IRCMessage {
             ),
           ListTile(
             leading: const Icon(Icons.copy_rounded),
-            title: const Text('Copy image URL'),
+            title: const Text('Copy image link'),
             onTap: () {
-              Clipboard.setData(ClipboardData(text: url));
+              Clipboard.setData(ClipboardData(text: imageUrl));
 
               Navigator.pop(context);
             },
@@ -1098,7 +1102,10 @@ class IRCMessage {
             leading: const Icon(Icons.launch_rounded),
             title: const Text('Open in browser'),
             onTap: () {
-              _openAddress(Uri.tryParse(url), launchExternal: launchExternal);
+              _openAddress(
+                Uri.tryParse(browserUrl),
+                launchExternal: launchExternal,
+              );
 
               Navigator.pop(context);
             },

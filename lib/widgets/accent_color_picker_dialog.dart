@@ -7,11 +7,15 @@ import 'package:material_ui/material_ui.dart';
 
 class AccentColorPickerDialog extends StatefulWidget {
   final Color initialColor;
+
+  /// What Reset goes back to.
+  final Color defaultColor;
   final ValueChanged<Color> onColorChanged;
 
   const AccentColorPickerDialog({
     super.key,
     required this.initialColor,
+    required this.defaultColor,
     required this.onColorChanged,
   });
 
@@ -47,8 +51,19 @@ class _AccentColorPickerDialogState extends State<AccentColorPickerDialog> {
     widget.onColorChanged(newColor);
   }
 
+  void _resetColor() {
+    HapticFeedback.lightImpact();
+    setState(() => currentColor = widget.defaultColor);
+    widget.onColorChanged(widget.defaultColor);
+  }
+
   @override
   Widget build(BuildContext context) {
+    // Narrow enough for both buttons to fit side by side on a small phone.
+    final buttonStyle = FilledButton.styleFrom(
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+    );
+
     return FrostyDialog(
       title: 'Accent color',
       content: SingleChildScrollView(
@@ -67,13 +82,26 @@ class _AccentColorPickerDialogState extends State<AccentColorPickerDialog> {
               ),
               labelTypes: const [],
             ),
-            SizedBox(
-              width: double.infinity,
-              child: FilledButton.tonalIcon(
-                icon: const Icon(Icons.casino_rounded),
-                onPressed: _generateRandomColor,
-                label: const Text('Random'),
-              ),
+            // Large text on a small phone puts one below the other.
+            OverflowBar(
+              alignment: MainAxisAlignment.center,
+              overflowAlignment: OverflowBarAlignment.center,
+              spacing: 8,
+              overflowSpacing: 8,
+              children: [
+                FilledButton.tonalIcon(
+                  style: buttonStyle,
+                  icon: const Icon(Icons.casino_rounded),
+                  onPressed: _generateRandomColor,
+                  label: const Text('Random'),
+                ),
+                FilledButton.tonalIcon(
+                  style: buttonStyle,
+                  icon: const Icon(Icons.refresh_rounded),
+                  onPressed: _resetColor,
+                  label: const Text('Reset'),
+                ),
+              ],
             ),
           ],
         ),

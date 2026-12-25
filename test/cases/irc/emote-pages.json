@@ -1,0 +1,53 @@
+[
+  {
+    "name": "a 7TV emote opens its page on 7TV",
+    "given": { "kind": "sevenTVChannel", "picture": "https://cdn.7tv.app/emote/FAKE7TV/4x.webp" },
+    "then": { "opens": "https://7tv.app/emotes/FAKE7TV" }
+  },
+  {
+    "name": "a 7TV global emote opens its page on 7TV",
+    "given": { "kind": "sevenTVGlobal", "picture": "https://cdn.7tv.app/emote/FAKE7TV/4x.webp" },
+    "then": { "opens": "https://7tv.app/emotes/FAKE7TV" }
+  },
+  {
+    "name": "a BetterTTV emote opens its page on BetterTTV",
+    "given": { "kind": "bttvChannel", "picture": "https://cdn.betterttv.net/emote/abc123/3x" },
+    "then": { "opens": "https://betterttv.com/emotes/abc123" }
+  },
+  {
+    "name": "a BetterTTV emote shared by its maker opens its page on BetterTTV",
+    "given": { "kind": "bttvShared", "picture": "https://cdn.betterttv.net/emote/abc123/3x" },
+    "then": { "opens": "https://betterttv.com/emotes/abc123" }
+  },
+  {
+    "name": "a BetterTTV global emote opens its page on BetterTTV",
+    "given": { "kind": "bttvGlobal", "picture": "https://cdn.betterttv.net/emote/abc123/3x" },
+    "then": { "opens": "https://betterttv.com/emotes/abc123" }
+  },
+  {
+    "name": "a FrankerFaceZ emote opens its page on FrankerFaceZ",
+    "given": { "kind": "ffzChannel", "picture": "https://cdn.frankerfacez.com/emote/1234/4" },
+    "then": { "opens": "https://www.frankerfacez.com/emoticon/1234" }
+  },
+  {
+    "name": "a moving FrankerFaceZ emote opens the same page",
+    "given": { "kind": "ffzGlobal", "picture": "https://cdn.frankerfacez.com/emote/1234/animated/4" },
+    "then": { "opens": "https://www.frankerfacez.com/emoticon/1234" }
+  },
+  {
+    "name": "a Twitch emote opens its picture",
+    "given": { "kind": "twitchSub", "picture": "https://static-cdn.jtvnw.net/emoticons/v2/301/default/dark/3.0" },
+    "then": { "opens": "https://static-cdn.jtvnw.net/emoticons/v2/301/default/dark/3.0" },
+    "note": "Twitch has no page for an emote."
+  },
+  {
+    "name": "an emote whose picture is somewhere unexpected opens the picture",
+    "given": { "kind": "sevenTVChannel", "picture": "https://example.com/treeWave.webp" },
+    "then": { "opens": "https://example.com/treeWave.webp" }
+  },
+  {
+    "name": "an emote whose picture has no id opens the picture",
+    "given": { "kind": "ffzChannel", "picture": "https://cdn.frankerfacez.com/emote/" },
+    "then": { "opens": "https://cdn.frankerfacez.com/emote/" }
+  }
+]

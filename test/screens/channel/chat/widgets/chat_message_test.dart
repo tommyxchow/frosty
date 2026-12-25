@@ -95,7 +95,7 @@ void main() {
         await screen.tapPicture('Moderator');
         expect(find.text('Twitch badge'), findsOneWidget);
         expect(find.text('Copy name'), findsNothing);
-        await screen.tap(find.text('Copy image URL'));
+        await screen.tap(find.text('Copy image link'));
         expect(phone.system.clipboard, 'https://example.com/Moderator.png');
 
         await screen.tapPicture('Moderator');
@@ -124,8 +124,8 @@ void main() {
       );
 
       expect(screen.messages.skip(2), [
-        ['Timed out for 600 seconds', 'Rowan: <message deleted>'],
-        ['Timed out for 600 seconds', 'Rowan: Hello again'],
+        ['Timed out for 10 minutes', 'Rowan: <message deleted>'],
+        ['Timed out for 10 minutes', 'Rowan: Hello again'],
       ]);
     });
   });
@@ -218,10 +218,10 @@ void main() {
       await screen.receive([chatLine('Good morning')]);
       await screen.type('half a thought');
       await screen.longPress(screen.message('Good morning'));
-      await screen.tap(find.text('Copy message and paste'));
+      await screen.tap(find.text('Copy message to text box'));
       expect(screen.typed, 'Good morning');
       expect(screen.app.phone.system.clipboard, 'Good morning');
-      expect(find.text('Copy message and paste'), findsNothing);
+      expect(find.text('Copy message to text box'), findsNothing);
     });
   });
 
@@ -229,7 +229,7 @@ void main() {
     await withChat(tester, (screen) async {
       await screen.receive([chatLine('Good morning')]);
       await screen.longPress(screen.message('Good morning'));
-      await screen.tap(find.text('Copy message and paste'));
+      await screen.tap(find.text('Copy message to text box'));
       expect(screen.typed, 'Good morning');
       expect(screen.isTyping, isTrue);
     });
@@ -240,11 +240,11 @@ void main() {
       await screen.receive([chatLine('Good morning')]);
       screen.app.settings.chatDelay = 8;
       await screen.longPress(screen.message('Good morning'));
-      await screen.tap(find.text('Copy message and paste'));
+      await screen.tap(find.text('Copy message to text box'));
       expect(screen.typed, 'Good morning');
       expect(screen.app.phone.system.clipboard, 'Good morning');
       expect(screen.notification, 'Message copied');
-      expect(find.text('Copy message and paste'), findsNothing);
+      expect(find.text('Copy message to text box'), findsNothing);
     });
   });
 
@@ -256,7 +256,7 @@ void main() {
     ) async {
       await screen.receive([chatLine('Good morning')]);
       await screen.longPress(screen.message('Good morning'));
-      await screen.tap(find.text('Copy message and paste'));
+      await screen.tap(find.text('Copy message to text box'));
       expect(screen.typed, 'Good morning');
     });
   });

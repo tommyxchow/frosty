@@ -6,10 +6,11 @@ import 'package:http_mock_adapter/http_mock_adapter.dart';
 import '../chat_screen.dart';
 
 const _bansUrl = 'https://api.twitch.tv/helix/moderation/bans';
-const _enable = 'Enable moderator tools…';
+const _enable = 'Turn on moderator tools';
 const _letBackIn = 'Remove ban or timeout';
 
-const _why = 'Authorize Twitch permissions to delete, timeout, and ban.';
+const _why =
+    'Twitch asks if Frosty may delete messages, and time out and ban users.';
 
 /// What the open menu offers a moderator, in order.
 List<String> _offered() =>
@@ -146,7 +147,7 @@ void main() {
       expect(screen.app.http.requestsTo(_bansUrl).single.data, {
         'data': {'user_id': '1001'},
       });
-      expect(screen.notification, 'Rowan banned.');
+      expect(screen.notification, 'Rowan banned');
       expect(find.text('Report Rowan'), findsNothing);
       expect(find.byTooltip('Reply'), findsOneWidget);
     });

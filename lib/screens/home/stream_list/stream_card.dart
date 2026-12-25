@@ -74,7 +74,7 @@ class StreamCard extends StatelessWidget {
     final streamTitle = streamInfo.title.trim();
     final category = streamInfo.gameName.isNotEmpty
         ? streamInfo.gameName
-        : 'No Category';
+        : 'No category';
 
     const subFontSize = 14.0;
 

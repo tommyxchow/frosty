@@ -14,7 +14,7 @@
       "timeline": [
         [
           3,
-          "Reconnecting... (attempt 1 of 5)"
+          "Reconnecting..."
         ]
       ],
       "tries": 2,
@@ -36,7 +36,7 @@
       "timeline": [
         [
           3,
-          "Reconnecting... (attempt 1 of 5)"
+          "Reconnecting..."
         ]
       ],
       "tries": 2,
@@ -62,11 +62,11 @@
       "timeline": [
         [
           3,
-          "Reconnecting... (attempt 1 of 5)"
+          "Reconnecting..."
         ],
         [
           3.5,
-          "Reconnected (1 attempt, 0s)"
+          "Reconnected"
         ]
       ],
       "tries": 2,
@@ -93,87 +93,87 @@
       "timeline": [
         [
           0,
-          "Reconnecting... (attempt 1 of 5)"
+          "Reconnecting..."
         ],
         [
           0,
-          "Reconnecting in 1s... (attempt 2 of 5)"
+          "Reconnecting in 1s..."
         ],
         [
           1,
-          "Reconnecting... (attempt 2 of 5)"
+          "Reconnecting..."
         ],
         [
           1,
-          "Reconnecting in 2s... (attempt 3 of 5)"
+          "Reconnecting in 2s..."
         ],
         [
           2,
-          "Reconnecting in 1s... (attempt 3 of 5)"
+          "Reconnecting in 1s..."
         ],
         [
           3,
-          "Reconnecting... (attempt 3 of 5)"
+          "Reconnecting..."
         ],
         [
           3,
-          "Reconnecting in 4s... (attempt 4 of 5)"
+          "Reconnecting in 4s..."
         ],
         [
           4,
-          "Reconnecting in 3s... (attempt 4 of 5)"
+          "Reconnecting in 3s..."
         ],
         [
           5,
-          "Reconnecting in 2s... (attempt 4 of 5)"
+          "Reconnecting in 2s..."
         ],
         [
           6,
-          "Reconnecting in 1s... (attempt 4 of 5)"
+          "Reconnecting in 1s..."
         ],
         [
           7,
-          "Reconnecting... (attempt 4 of 5)"
+          "Reconnecting..."
         ],
         [
           7,
-          "Reconnecting in 8s... (attempt 5 of 5)"
+          "Reconnecting in 8s..."
         ],
         [
           8,
-          "Reconnecting in 7s... (attempt 5 of 5)"
+          "Reconnecting in 7s..."
         ],
         [
           9,
-          "Reconnecting in 6s... (attempt 5 of 5)"
+          "Reconnecting in 6s..."
         ],
         [
           10,
-          "Reconnecting in 5s... (attempt 5 of 5)"
+          "Reconnecting in 5s..."
         ],
         [
           11,
-          "Reconnecting in 4s... (attempt 5 of 5)"
+          "Reconnecting in 4s..."
         ],
         [
           12,
-          "Reconnecting in 3s... (attempt 5 of 5)"
+          "Reconnecting in 3s..."
         ],
         [
           13,
-          "Reconnecting in 2s... (attempt 5 of 5)"
+          "Reconnecting in 2s..."
         ],
         [
           14,
-          "Reconnecting in 1s... (attempt 5 of 5)"
+          "Reconnecting in 1s..."
         ],
         [
           15,
-          "Reconnecting... (attempt 5 of 5)"
+          "Reconnecting..."
         ],
         [
           15,
-          "Chat disconnected. Please check your connection."
+          "Chat is disconnected. Frosty will keep trying."
         ]
       ],
       "tries": 7,
@@ -210,31 +210,31 @@
       "timeline": [
         [
           0,
-          "Reconnecting... (attempt 1 of 5)"
+          "Reconnecting..."
         ],
         [
           0,
-          "Reconnecting in 1s... (attempt 2 of 5)"
+          "Reconnecting in 1s..."
         ],
         [
           1,
-          "Reconnecting... (attempt 2 of 5)"
+          "Reconnecting..."
         ],
         [
           1,
-          "Reconnecting in 2s... (attempt 3 of 5)"
+          "Reconnecting in 2s..."
         ],
         [
           2,
-          "Reconnecting in 1s... (attempt 3 of 5)"
+          "Reconnecting in 1s..."
         ],
         [
           3,
-          "Reconnecting... (attempt 3 of 5)"
+          "Reconnecting..."
         ],
         [
           3,
-          "Reconnected (3 attempts, 3s)"
+          "Reconnected"
         ]
       ],
       "tries": 4,
@@ -274,27 +274,27 @@
       "timeline": [
         [
           0,
-          "Reconnecting... (attempt 1 of 5)"
+          "Reconnecting..."
         ],
         [
           0,
-          "Reconnecting in 1s... (attempt 2 of 5)"
+          "Reconnecting in 1s..."
         ],
         [
           1,
-          "Reconnecting... (attempt 2 of 5)"
+          "Reconnecting..."
         ],
         [
           1,
-          "Reconnected (2 attempts, 1s)"
+          "Reconnected"
         ],
         [
           2,
-          "Reconnecting... (attempt 1 of 5)"
+          "Reconnecting..."
         ],
         [
           2,
-          "Reconnecting in 1s... (attempt 2 of 5)"
+          "Reconnecting in 1s..."
         ]
       ],
       "tries": 4,
@@ -321,11 +321,11 @@
       "timeline": [
         [
           0,
-          "Reconnecting... (attempt 1 of 5)"
+          "Reconnecting..."
         ],
         [
           0,
-          "Reconnecting in 1s... (attempt 2 of 5)"
+          "Reconnecting in 1s..."
         ]
       ],
       "tries": 2,
@@ -361,95 +361,95 @@
       "timeline": [
         [
           0,
-          "Reconnecting... (attempt 1 of 5)"
+          "Reconnecting..."
         ],
         [
           0,
-          "Reconnecting in 1s... (attempt 2 of 5)"
+          "Reconnecting in 1s..."
         ],
         [
           1,
-          "Reconnecting... (attempt 2 of 5)"
+          "Reconnecting..."
         ],
         [
           1,
-          "Reconnecting in 2s... (attempt 3 of 5)"
+          "Reconnecting in 2s..."
         ],
         [
           2,
-          "Reconnecting in 1s... (attempt 3 of 5)"
+          "Reconnecting in 1s..."
         ],
         [
           3,
-          "Reconnecting... (attempt 3 of 5)"
+          "Reconnecting..."
         ],
         [
           3,
-          "Reconnecting in 4s... (attempt 4 of 5)"
+          "Reconnecting in 4s..."
         ],
         [
           4,
-          "Reconnecting in 3s... (attempt 4 of 5)"
+          "Reconnecting in 3s..."
         ],
         [
           5,
-          "Reconnecting in 2s... (attempt 4 of 5)"
+          "Reconnecting in 2s..."
         ],
         [
           6,
-          "Reconnecting in 1s... (attempt 4 of 5)"
+          "Reconnecting in 1s..."
         ],
         [
           7,
-          "Reconnecting... (attempt 4 of 5)"
+          "Reconnecting..."
         ],
         [
           7,
-          "Reconnecting in 8s... (attempt 5 of 5)"
+          "Reconnecting in 8s..."
         ],
         [
           8,
-          "Reconnecting in 7s... (attempt 5 of 5)"
+          "Reconnecting in 7s..."
         ],
         [
           9,
-          "Reconnecting in 6s... (attempt 5 of 5)"
+          "Reconnecting in 6s..."
         ],
         [
           10,
-          "Reconnecting in 5s... (attempt 5 of 5)"
+          "Reconnecting in 5s..."
         ],
         [
           11,
-          "Reconnecting in 4s... (attempt 5 of 5)"
+          "Reconnecting in 4s..."
         ],
         [
           12,
-          "Reconnecting in 3s... (attempt 5 of 5)"
+          "Reconnecting in 3s..."
         ],
         [
           13,
-          "Reconnecting in 2s... (attempt 5 of 5)"
+          "Reconnecting in 2s..."
         ],
         [
           14,
-          "Reconnecting in 1s... (attempt 5 of 5)"
+          "Reconnecting in 1s..."
         ],
         [
           15,
-          "Reconnecting... (attempt 5 of 5)"
+          "Reconnecting..."
         ],
         [
           15,
-          "Chat disconnected. Please check your connection."
+          "Chat is disconnected. Frosty will keep trying."
         ],
         [
           20,
-          "Reconnecting... (attempt 1 of 5)"
+          "Reconnecting..."
         ],
         [
           20,
-          "Reconnected (1 attempt, 0s)"
+          "Reconnected"
         ]
       ],
       "tries": 7,
@@ -482,171 +482,171 @@
       "timeline": [
         [
           0,
-          "Reconnecting... (attempt 1 of 5)"
+          "Reconnecting..."
         ],
         [
           0,
-          "Reconnecting in 1s... (attempt 2 of 5)"
+          "Reconnecting in 1s..."
         ],
         [
           1,
-          "Reconnecting... (attempt 2 of 5)"
+          "Reconnecting..."
         ],
         [
           1,
-          "Reconnecting in 2s... (attempt 3 of 5)"
+          "Reconnecting in 2s..."
         ],
         [
           2,
-          "Reconnecting in 1s... (attempt 3 of 5)"
+          "Reconnecting in 1s..."
         ],
         [
           3,
-          "Reconnecting... (attempt 3 of 5)"
+          "Reconnecting..."
         ],
         [
           3,
-          "Reconnecting in 4s... (attempt 4 of 5)"
+          "Reconnecting in 4s..."
         ],
         [
           4,
-          "Reconnecting in 3s... (attempt 4 of 5)"
+          "Reconnecting in 3s..."
         ],
         [
           5,
-          "Reconnecting in 2s... (attempt 4 of 5)"
+          "Reconnecting in 2s..."
         ],
         [
           6,
-          "Reconnecting in 1s... (attempt 4 of 5)"
+          "Reconnecting in 1s..."
         ],
         [
           7,
-          "Reconnecting... (attempt 4 of 5)"
+          "Reconnecting..."
         ],
         [
           7,
-          "Reconnecting in 8s... (attempt 5 of 5)"
+          "Reconnecting in 8s..."
         ],
         [
           8,
-          "Reconnecting in 7s... (attempt 5 of 5)"
+          "Reconnecting in 7s..."
         ],
         [
           9,
-          "Reconnecting in 6s... (attempt 5 of 5)"
+          "Reconnecting in 6s..."
         ],
         [
           10,
-          "Reconnecting in 5s... (attempt 5 of 5)"
+          "Reconnecting in 5s..."
         ],
         [
           11,
-          "Reconnecting in 4s... (attempt 5 of 5)"
+          "Reconnecting in 4s..."
         ],
         [
           12,
-          "Reconnecting in 3s... (attempt 5 of 5)"
+          "Reconnecting in 3s..."
         ],
         [
           13,
-          "Reconnecting in 2s... (attempt 5 of 5)"
+          "Reconnecting in 2s..."
         ],
         [
           14,
-          "Reconnecting in 1s... (attempt 5 of 5)"
+          "Reconnecting in 1s..."
         ],
         [
           15,
-          "Reconnecting... (attempt 5 of 5)"
+          "Reconnecting..."
         ],
         [
           15,
-          "Chat disconnected. Please check your connection."
+          "Chat is disconnected. Frosty will keep trying."
         ],
         [
           20,
-          "Reconnecting... (attempt 1 of 5)"
+          "Reconnecting..."
         ],
         [
           20,
-          "Reconnecting in 1s... (attempt 2 of 5)"
+          "Reconnecting in 1s..."
         ],
         [
           21,
-          "Reconnecting... (attempt 2 of 5)"
+          "Reconnecting..."
         ],
         [
           21,
-          "Reconnecting in 2s... (attempt 3 of 5)"
+          "Reconnecting in 2s..."
         ],
         [
           22,
-          "Reconnecting in 1s... (attempt 3 of 5)"
+          "Reconnecting in 1s..."
         ],
         [
           23,
-          "Reconnecting... (attempt 3 of 5)"
+          "Reconnecting..."
         ],
         [
           23,
-          "Reconnecting in 4s... (attempt 4 of 5)"
+          "Reconnecting in 4s..."
         ],
         [
           24,
-          "Reconnecting in 3s... (attempt 4 of 5)"
+          "Reconnecting in 3s..."
         ],
         [
           25,
-          "Reconnecting in 2s... (attempt 4 of 5)"
+          "Reconnecting in 2s..."
         ],
         [
           26,
-          "Reconnecting in 1s... (attempt 4 of 5)"
+          "Reconnecting in 1s..."
         ],
         [
           27,
-          "Reconnecting... (attempt 4 of 5)"
+          "Reconnecting..."
         ],
         [
           27,
-          "Reconnecting in 8s... (attempt 5 of 5)"
+          "Reconnecting in 8s..."
         ],
         [
           28,
-          "Reconnecting in 7s... (attempt 5 of 5)"
+          "Reconnecting in 7s..."
         ],
         [
           29,
-          "Reconnecting in 6s... (attempt 5 of 5)"
+          "Reconnecting in 6s..."
         ],
         [
           30,
-          "Reconnecting in 5s... (attempt 5 of 5)"
+          "Reconnecting in 5s..."
         ],
         [
           31,
-          "Reconnecting in 4s... (attempt 5 of 5)"
+          "Reconnecting in 4s..."
         ],
         [
           32,
-          "Reconnecting in 3s... (attempt 5 of 5)"
+          "Reconnecting in 3s..."
         ],
         [
           33,
-          "Reconnecting in 2s... (attempt 5 of 5)"
+          "Reconnecting in 2s..."
         ],
         [
           34,
-          "Reconnecting in 1s... (attempt 5 of 5)"
+          "Reconnecting in 1s..."
         ],
         [
           35,
-          "Reconnecting... (attempt 5 of 5)"
+          "Reconnecting..."
         ],
         [
           35,
-          "Chat disconnected. Please check your connection."
+          "Chat is disconnected. Frosty will keep trying."
         ]
       ],
       "tries": 11,
@@ -670,11 +670,11 @@
       "timeline": [
         [
           0,
-          "Reconnecting... (attempt 1 of 5)"
+          "Reconnecting..."
         ],
         [
           0,
-          "Reconnected (1 attempt, 0s)"
+          "Reconnected"
         ]
       ],
       "tries": 2,
@@ -701,11 +701,11 @@
       "timeline": [
         [
           120,
-          "Reconnecting... (attempt 1 of 5)"
+          "Reconnecting..."
         ],
         [
           120,
-          "Reconnected (1 attempt, 0s)"
+          "Reconnected"
         ]
       ],
       "tries": 2,
@@ -796,15 +796,15 @@
       "timeline": [
         [
           0,
-          "Reconnecting... (attempt 1 of 5)"
+          "Reconnecting..."
         ],
         [
           0,
-          "Reconnecting in 1s... (attempt 2 of 5)"
+          "Reconnecting in 1s..."
         ],
         [
           0,
-          "Reconnected (2 attempts, 0s)"
+          "Reconnected"
         ]
       ],
       "tries": 3,
@@ -837,31 +837,31 @@
       "timeline": [
         [
           0,
-          "Reconnecting... (attempt 1 of 5)"
+          "Reconnecting..."
         ],
         [
           0,
-          "Reconnecting in 1s... (attempt 2 of 5)"
+          "Reconnecting in 1s..."
         ],
         [
           1,
-          "Reconnecting... (attempt 2 of 5)"
+          "Reconnecting..."
         ],
         [
           1,
-          "Reconnecting in 2s... (attempt 3 of 5)"
+          "Reconnecting in 2s..."
         ],
         [
           2,
-          "Reconnecting in 1s... (attempt 3 of 5)"
+          "Reconnecting in 1s..."
         ],
         [
           3,
-          "Reconnecting... (attempt 3 of 5)"
+          "Reconnecting..."
         ],
         [
           3,
-          "Reconnecting in 4s... (attempt 4 of 5)"
+          "Reconnecting in 4s..."
         ]
       ],
       "tries": 4,
@@ -893,19 +893,19 @@
       "timeline": [
         [
           0,
-          "Reconnecting... (attempt 1 of 5)"
+          "Reconnecting..."
         ],
         [
           0,
-          "Reconnected (1 attempt, 0s)"
+          "Reconnected"
         ],
         [
           5,
-          "Reconnecting... (attempt 1 of 5)"
+          "Reconnecting..."
         ],
         [
           6,
-          "Reconnected (1 attempt, 1s)"
+          "Reconnected"
         ]
       ],
       "tries": 3,
@@ -981,8 +981,8 @@
       "shown": [
         "Rowan: Good morning",
         "Hazel: Hi",
-        "Reconnected (1 attempt, 0s)",
-        "Welcome to MapleTree's chat!"
+        "Reconnected",
+        "Welcome to MapleTree's chat"
       ],
       "missed": 0
     }
@@ -1049,7 +1049,7 @@
     "then": {
       "shown": [
         "Rowan: Good morning",
-        "Chat disconnected. Please check your connection."
+        "Chat is disconnected. Frosty will keep trying."
       ]
     }
   },
@@ -1073,27 +1073,27 @@
       "timeline": [
         [
           0,
-          "Chat will sync in 5s..."
+          "Chat delay is on. New messages show in 5s..."
         ],
         [
           1,
-          "Chat will sync in 4s..."
+          "Chat delay is on. New messages show in 4s..."
         ],
         [
           2,
-          "Chat will sync in 3s..."
+          "Chat delay is on. New messages show in 3s..."
         ],
         [
           3,
-          "Chat will sync in 2s..."
+          "Chat delay is on. New messages show in 2s..."
         ],
         [
           4,
-          "Chat will sync in 1s..."
+          "Chat delay is on. New messages show in 1s..."
         ],
         [
           6,
-          "Reconnecting... (attempt 1 of 5)"
+          "Reconnecting..."
         ]
       ],
       "tries": 2,

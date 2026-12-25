@@ -3,7 +3,7 @@ appId: com.tommychow.frosty
 name: read-chat
 ---
 - runFlow: parts/in-chat.yaml
-- assertVisible: .*Welcome to MapleTree's chat!.*
+- assertVisible: .*Welcome to MapleTree's chat.*
 - assertVisible: .*Good morning everyone.*
 - assertVisible: .*Rowan.*
 - assertVisible: .*The leaves look great today.*

@@ -224,7 +224,7 @@ class _StreamsListState extends State<StreamsList>
               message:
                   _listStore.streamsError ??
                   switch (widget.listType) {
-                    ListType.followed => 'No followed streams',
+                    ListType.followed => 'No one you follow is live',
                     ListType.top => 'No top streams',
                     ListType.category => 'No live streams',
                   },

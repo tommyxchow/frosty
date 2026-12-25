@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/rendering.dart';
 import 'package:flutter_colorpicker/flutter_colorpicker.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frosty/screens/settings/settings.dart';
@@ -99,14 +100,17 @@ void main() {
         'choice of player, and keeps it', (tester) async {
       await withApp(tester, (app) async {
         await openPage(app, 'Video');
-        await tester.tap(find.text('Native player'));
+        await tester.tap(find.text("Use Frosty's player"));
         await tester.tap(find.text('Show video player'));
         await tester.pumpAndSettle();
-        expect(find.text('Native player'), findsNothing);
+        expect(find.text("Use Frosty's player"), findsNothing);
 
         await tester.tap(find.text('Show video player'));
         await tester.pumpAndSettle();
-        expect(tester.widget<Switch>(switchOf('Native player')).value, isFalse);
+        expect(
+          tester.widget<Switch>(switchOf("Use Frosty's player")).value,
+          isFalse,
+        );
       });
     });
 
@@ -114,11 +118,11 @@ void main() {
         'and keeps it', (tester) async {
       await withApp(tester, settings: {'chatDelay': 7.0}, (app) async {
         await openPage(app, 'Chat');
-        await tester.tap(find.text('Auto-sync chat delay'));
+        await tester.tap(find.text('Match chat delay to the video'));
         await tester.pumpAndSettle();
         expect(find.text('Chat delay'), findsNothing);
 
-        await tester.tap(find.text('Auto-sync chat delay'));
+        await tester.tap(find.text('Match chat delay to the video'));
         await tester.pumpAndSettle();
         expect(find.text('7 seconds'), findsOneWidget);
       });
@@ -171,7 +175,7 @@ void main() {
     ) async {
       await withApp(tester, (app) async {
         await openPage(app, 'Chat');
-        final sample = find.text("Hello! Here's a text preview.");
+        final sample = find.text("Hello, here's a text preview.");
         expect(sample, findsNothing);
         await tester.tap(find.text('Preview'));
         await tester.pumpAndSettle();
@@ -186,7 +190,9 @@ void main() {
           await tester.pumpAndSettle();
           expect(tester.getSize(sample).height, greaterThan(before));
         }
-        final other = find.text('And another for spacing without an emote!');
+        final other = find.text(
+          'And another one without an emote, for the spacing.',
+        );
         double gap() =>
             tester.getTopLeft(other).dy - tester.getBottomLeft(sample).dy;
         final before = gap();
@@ -245,7 +251,7 @@ void main() {
         await openPage(app, 'Settings');
         await tester.tap(find.text('Share crash logs and analytics'));
         await tester.pumpAndSettle();
-        await tapRow(tester, 'Reset settings');
+        await tapRow(tester, 'Reset all settings');
         await tester.tap(find.text('Reset'));
         await tester.pumpAndSettle();
 
@@ -280,7 +286,7 @@ void main() {
         'nativePlayerV52Migrated',
       });
       await openPage(app, 'Settings');
-      await tapRow(tester, 'Reset settings');
+      await tapRow(tester, 'Reset all settings');
       await tester.tap(find.text('Reset'));
       await tester.pumpAndSettle();
       expect(savedSettings(app), after);
@@ -292,14 +298,14 @@ void main() {
       'showVideo': false,
       'mutedWords': ['apples'],
     };
-    const question = 'Are you sure you want to reset all settings?';
+    const question = 'Reset all settings?';
 
     testWidgets('it asks first, and says so for 4 seconds when done', (
       tester,
     ) async {
       await withApp(tester, settings: changed, (app) async {
         await openPage(app, 'Settings');
-        await tapRow(tester, 'Reset settings');
+        await tapRow(tester, 'Reset all settings');
         expect(find.text(question), findsOneWidget);
         expect(app.settings.showVideo, isFalse, reason: 'It only asks so far');
 
@@ -326,7 +332,7 @@ void main() {
         await withApp(tester, settings: changed, (app) async {
           await openPage(app, 'Settings');
           final change = await changesFrom(app, () async {
-            await tapRow(tester, 'Reset settings');
+            await tapRow(tester, 'Reset all settings');
             await leave(tester);
           });
           expect(change, isEmpty);
@@ -339,7 +345,7 @@ void main() {
     testWidgets('the message can be closed early', (tester) async {
       await withApp(tester, (app) async {
         await openPage(app, 'Settings');
-        await tapRow(tester, 'Reset settings');
+        await tapRow(tester, 'Reset all settings');
         await tester.tap(find.text('Reset'));
         await tester.pumpAndSettle();
         await tester.tap(find.byTooltip('Close'));
@@ -350,8 +356,12 @@ void main() {
   });
 
   group('the accent color', () {
-    Future<void> openPicker(TestApp app) async {
-      await openPage(app, 'General');
+    Future<void> openPicker(
+      TestApp app, {
+      Size size = longPhone,
+      double textScale = 1,
+    }) async {
+      await openPage(app, 'General', size: size, textScale: textScale);
       await app.tester.tap(find.byType(CircleAvatar));
       await app.tester.pumpAndSettle();
       expect(find.byType(AccentColorPickerDialog), findsOneWidget);
@@ -395,6 +405,63 @@ void main() {
         expect(app.settings.accentColor, change['accentColor']);
       });
     });
+
+    testWidgets('Reset goes back to the color of a new install right away', (
+      tester,
+    ) async {
+      await withApp(tester, settings: {'accentColor': 0xff00aa55}, (app) async {
+        await openPicker(app);
+        final change = await changesFrom(
+          app,
+          () => tester.tap(find.text('Reset')),
+        );
+        expect(change, {'accentColor': 0xff9146ff});
+        expect(app.phone.system.haptics, ['lightImpact']);
+        await tester.pump();
+        expect(
+          tester.widget<ColorPicker>(find.byType(ColorPicker)).pickerColor,
+          const Color(0xff9146ff),
+        );
+      });
+    });
+
+    testWidgets('Cancel after Reset keeps the color from before', (
+      tester,
+    ) async {
+      await withApp(tester, settings: {'accentColor': 0xff00aa55}, (app) async {
+        await openPicker(app);
+        await tester.tap(find.text('Reset'));
+        await tester.pump();
+        await tester.tap(find.text('Cancel'));
+        await tester.pumpAndSettle();
+        expect(find.byType(AccentColorPickerDialog), findsNothing);
+        expect(app.settings.accentColor, 0xff00aa55);
+      });
+    });
+
+    for (final (width, textScale) in [
+      (390.0, 1.0),
+      (375.0, 1.0),
+      (360.0, 1.0),
+      (320.0, 1.0),
+      (320.0, 2.0),
+      (390.0, 3.1),
+    ]) {
+      testWidgets('on a phone $width wide with text ${textScale}x as large, no '
+          'button breaks its word', (tester) async {
+        await withApp(tester, (app) async {
+          await openPicker(app, size: Size(width, 844), textScale: textScale);
+          for (final word in ['Random', 'Reset']) {
+            final lines = tester
+                .renderObject<RenderParagraph>(find.text(word))
+                .getBoxesForSelection(
+                  TextSelection(baseOffset: 0, extentOffset: word.length),
+                );
+            expect(lines, hasLength(1), reason: word);
+          }
+        });
+      });
+    }
 
     testWidgets('touching the color area picks a solid color right away', (
       tester,

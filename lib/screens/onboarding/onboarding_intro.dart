@@ -14,7 +14,7 @@ class OnboardingIntro extends StatelessWidget {
         return OnboardingScaffold(
           header: 'Frosty',
           subtitle:
-              'A mobile Twitch client with 7TV, BetterTTV (BTTV), and FrankerFaceZ (FFZ) support.',
+              'Watch Twitch on your phone, with 7TV, BetterTTV (BTTV), and FrankerFaceZ (FFZ) emotes in chat.',
           showLogo: true,
           disclaimer: snapshot.hasData
               ? 'v${snapshot.data?.version} (${snapshot.data?.buildNumber})'

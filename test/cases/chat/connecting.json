@@ -58,7 +58,7 @@
       "connected": true,
       "shown": [
         "Connecting to chat...",
-        "Welcome to MapleTree's chat!"
+        "Welcome to MapleTree's chat"
       ]
     }
   },
@@ -119,7 +119,7 @@
       "connected": true,
       "shown": [
         "Connecting to chat...",
-        "Welcome to MapleTree's chat!",
+        "Welcome to MapleTree's chat",
         "Rowan: Good morning"
       ]
     }
@@ -159,7 +159,7 @@
         "Connecting to chat...",
         "Rowan: Earlier today",
         "Hazel: And a bit later",
-        "Welcome to MapleTree's chat!",
+        "Welcome to MapleTree's chat",
         "Aspen: Just now"
       ]
     }
@@ -216,7 +216,7 @@
       "connected": true,
       "shown": [
         "Connecting to chat...",
-        "Welcome to MapleTree's chat!"
+        "Welcome to MapleTree's chat"
       ]
     }
   },
@@ -247,7 +247,7 @@
       "connected": true,
       "shown": [
         "Connecting to chat...",
-        "Welcome to MapleTree's chat!"
+        "Welcome to MapleTree's chat"
       ]
     }
   },
@@ -285,7 +285,7 @@
         "Connecting to chat...",
         "Rowan: Earlier today",
         "Hazel: And a bit later",
-        "Welcome to MapleTree's chat!"
+        "Welcome to MapleTree's chat"
       ]
     }
   },
@@ -322,9 +322,9 @@
       "connected": true,
       "shown": [
         "Connecting to chat...",
-        "Welcome to MapleTree's chat!",
-        "Reconnected (1 attempt, 0s)",
-        "Welcome to MapleTree's chat!"
+        "Welcome to MapleTree's chat",
+        "Reconnected",
+        "Welcome to MapleTree's chat"
       ]
     }
   },
@@ -361,9 +361,9 @@
       "connected": true,
       "shown": [
         "Connecting to chat...",
-        "Welcome to MapleTree's chat!",
-        "Reconnected (1 attempt, 0s)",
-        "Welcome to MapleTree's chat!"
+        "Welcome to MapleTree's chat",
+        "Reconnected",
+        "Welcome to MapleTree's chat"
       ]
     }
   },
@@ -390,7 +390,7 @@
       "connected": false,
       "shown": [
         "Connecting to chat...",
-        "Twitch refused your login. Please log in again."
+        "Twitch didn't accept your login. Log in again to use chat."
       ]
     }
   },
@@ -437,9 +437,9 @@
       "shown": [
         "Connecting to chat...",
         "Rowan: Earlier today",
-        "Welcome to MapleTree's chat!",
-        "Reconnected (1 attempt, 0s)",
-        "Welcome to MapleTree's chat!"
+        "Welcome to MapleTree's chat",
+        "Reconnected",
+        "Welcome to MapleTree's chat"
       ]
     }
   }

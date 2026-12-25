@@ -23,10 +23,10 @@ enum TwitchFeature {
     scopes: ['user:read:emotes'],
     isInEverySignIn: true,
     pageTitle: 'Log in again',
-    goal: 'show all your emotes',
+    goal: 'see all your emotes',
     place: 'the emote menu',
     failedTitle: 'Emotes not added',
-    notGranted: 'Permission to view your emotes was not granted.',
+    notGranted: "Frosty didn't get permission to see your emotes.",
   ),
 
   /// Only for people who turn it on, so nobody else is asked to let Frosty ban.
@@ -37,11 +37,11 @@ enum TwitchFeature {
       'moderator:manage:banned_users',
     ],
     isInEverySignIn: false,
-    pageTitle: 'Enable moderator tools',
-    goal: 'enable moderator tools',
+    pageTitle: 'Turn on moderator tools',
+    goal: 'turn on moderator tools',
     place: 'a channel you moderate',
-    failedTitle: 'Moderator tools not enabled',
-    notGranted: 'Moderator permissions were not granted.',
+    failedTitle: 'Moderator tools are still off',
+    notGranted: "Frosty didn't get permission to moderate.",
   );
 
   const TwitchFeature({
@@ -83,14 +83,14 @@ List<String> twitchSignInScopes({Set<TwitchFeature> extra = const {}}) => [
 const twitchScopeLabels = <String, String>{
   'chat:read': 'Read chat messages',
   'chat:edit': 'Send chat messages',
-  'user:read:follows': 'View followed channels',
+  'user:read:follows': 'See the channels you follow',
   'user:read:blocked_users': 'View blocked users',
   'user:manage:blocked_users': 'Block and unblock users',
-  'user:manage:chat_color': 'Change chat name color',
+  'user:manage:chat_color': 'Change your username color',
   'user:read:emotes': 'View your emotes',
   'user:read:moderated_channels': 'View channels you moderate',
   'moderator:manage:chat_messages': 'Delete chat messages as a moderator',
-  'moderator:manage:banned_users': 'Timeout and ban users as a moderator',
+  'moderator:manage:banned_users': 'Time out and ban users as a moderator',
 };
 
 /// Scopes in [required] that are not present in [granted].
@@ -115,23 +115,20 @@ String unauthorizedDialogMessage({
   required bool isLoggedIn,
   required Iterable<String> grantedScopes,
 }) {
-  if (!isLoggedIn) {
-    return 'Your session has expired. Please log in again to continue.';
-  }
-
   final missing = missingTwitchScopes(granted: grantedScopes);
-  if (missing.isEmpty) {
-    return 'Your session has expired. Please log in again to continue.';
+  if (!isLoggedIn || missing.isEmpty) {
+    return 'Twitch does this now and then. '
+        'Log in again to bring back the channels you follow and to chat.';
   }
 
-  return 'Frosty needs additional Twitch permissions:\n\n'
+  return 'Your Twitch login doesn\'t cover this yet:\n\n'
       '${_scopeBullets(missing)}\n\n'
-      'Log in again to grant them.';
+      'Log in again to allow it.';
 }
 
 /// Copy for the explicit moderator-tools opt-in dialog.
 String enableModeratorToolsDialogMessage() {
-  return 'Enable moderator tools to manage chat in channels you moderate:\n\n'
+  return 'To moderate chat in Frosty, you need to allow this on Twitch:\n\n'
       '${_scopeBullets(TwitchFeature.moderatorTools.scopes)}\n\n'
-      'You will be asked to authorize these permissions with Twitch.';
+      'Twitch asks you about it next.';
 }

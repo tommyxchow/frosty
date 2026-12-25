@@ -25,11 +25,11 @@ void main() {
   test('turning on moderator tools says what each permission is for', () {
     expect(
       enableModeratorToolsDialogMessage(),
-      'Enable moderator tools to manage chat in channels you moderate:\n\n'
+      'To moderate chat in Frosty, you need to allow this on Twitch:\n\n'
       '• View channels you moderate\n'
       '• Delete chat messages as a moderator\n'
-      '• Timeout and ban users as a moderator\n\n'
-      'You will be asked to authorize these permissions with Twitch.',
+      '• Time out and ban users as a moderator\n\n'
+      'Twitch asks you about it next.',
     );
   });
 }

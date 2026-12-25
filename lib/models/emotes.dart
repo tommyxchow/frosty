@@ -268,6 +268,30 @@ class Emote {
     );
   }
 
+  /// The page about this emote on the site it came from, or its picture when
+  /// there is none, like for Twitch's own.
+  ///
+  /// The id comes from [url], as emotes saved among the recent ones have no
+  /// other trace of it.
+  @JsonKey(includeToJson: false)
+  String get pageUrl {
+    final id = switch (Uri.tryParse(url)?.pathSegments) {
+      ['emote', final id, ...] when id.isNotEmpty => id,
+      _ => null,
+    };
+    if (id == null) return url;
+    return switch (type) {
+      EmoteType.sevenTVGlobal ||
+      EmoteType.sevenTVChannel => 'https://7tv.app/emotes/$id',
+      EmoteType.bttvGlobal ||
+      EmoteType.bttvChannel ||
+      EmoteType.bttvShared => 'https://betterttv.com/emotes/$id',
+      EmoteType.ffzGlobal ||
+      EmoteType.ffzChannel => 'https://www.frankerfacez.com/emoticon/$id',
+      _ => url,
+    };
+  }
+
   factory Emote.fromJson(Map<String, dynamic> json) => _$EmoteFromJson(json);
   Map<String, dynamic> toJson() => _$EmoteToJson(this);
 }

@@ -46,7 +46,7 @@
     },
     "then": {
       "shown": [
-        "Unique mode"
+        "Unique chat"
       ]
     }
   },
@@ -206,7 +206,7 @@
         "Follower only 10m",
         "Slow mode 30s",
         "Sub only",
-        "Unique mode"
+        "Unique chat"
       ]
     }
   },

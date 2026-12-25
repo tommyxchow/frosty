@@ -40,7 +40,7 @@ class SearchResultsCategories extends StatelessWidget {
               child: SizedBox(
                 height: 100.0,
                 child: AlertMessage(
-                  message: 'Unable to load categories',
+                  message: "Couldn't load categories",
                   vertical: true,
                 ),
               ),
@@ -53,7 +53,7 @@ class SearchResultsCategories extends StatelessWidget {
                 child: SizedBox(
                   height: 100.0,
                   child: AlertMessage(
-                    message: 'Failed to get categories',
+                    message: "Couldn't load categories",
                     vertical: true,
                   ),
                 ),

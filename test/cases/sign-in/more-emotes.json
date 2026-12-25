@@ -255,8 +255,8 @@
       },
       "dialog": [
         "Emotes not added",
-        "Log in with the same Twitch account to show all your emotes. Your current session was kept.",
-        "OK"
+        "That's another Twitch account. Try again with the one you're logged in with.",
+        "Close"
       ]
     }
   },
@@ -296,8 +296,8 @@
       "token": "FAKE-WILLOW",
       "dialog": [
         "Emotes not added",
-        "Permission to view your emotes was not granted. Your current session was kept.",
-        "OK"
+        "Frosty didn't get permission to see your emotes. You're still logged in.",
+        "Close"
       ]
     }
   },
@@ -342,8 +342,8 @@
       "token": "FAKE-WILLOW",
       "dialog": [
         "Emotes not added",
-        "Could not show all your emotes. Your current session was kept.",
-        "OK"
+        "Something went wrong. You're still logged in, so you can try again.",
+        "Close"
       ]
     }
   },
@@ -371,8 +371,8 @@
       "token": "FAKE-GUEST",
       "dialog": [
         "Emotes not added",
-        "Log in first, then show all your emotes from the emote menu.",
-        "OK"
+        "Log in first, then see all your emotes in the emote menu.",
+        "Close"
       ]
     }
   },

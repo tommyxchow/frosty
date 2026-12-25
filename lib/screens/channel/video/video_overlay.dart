@@ -476,7 +476,7 @@ class VideoOverlay extends StatelessWidget {
                                 ),
                                 if (settingsStore.showLatency)
                                   Tooltip(
-                                    message: 'Latency to broadcaster',
+                                    message: 'How far the video is behind live',
                                     preferBelow: false,
                                     triggerMode: TooltipTriggerMode.tap,
                                     child: Row(

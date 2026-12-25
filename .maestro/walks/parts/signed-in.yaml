@@ -18,7 +18,7 @@ appId: com.tommychow.frosty
 # A tap does nothing while the next screen is still sliding in.
 - waitForAnimationToEnd:
     timeout: 5000
-- tapOn: Connect with Twitch
+- tapOn: Log in with Twitch
 - extendedWaitUntil:
     visible: Authorize
     timeout: 60000
@@ -31,7 +31,7 @@ appId: com.tommychow.frosty
 - tapOn: Next
 - waitForAnimationToEnd:
     timeout: 5000
-- tapOn: Let's go!
+- tapOn: Start watching
 - extendedWaitUntil:
     visible: Release notes
     timeout: 20000

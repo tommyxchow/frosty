@@ -38,7 +38,7 @@ List<String?> _sheetText(WidgetTester tester) => [
 ];
 
 const _copyName = 'Copy name';
-const _copyUrl = 'Copy image URL';
+const _copyUrl = 'Copy image link';
 const _open = 'Open in browser';
 
 Future<void> _tapRow(WidgetTester tester, String label) async {
@@ -138,6 +138,27 @@ void main() {
       await _tapRow(tester, _copyName);
       expect(app.phone.system.clipboard, c.then['copiedName']);
       expect(find.text(_copyName), findsNothing, reason: 'the sheet closes');
+    });
+  });
+
+  runWidgetCases('irc/emote-pages', (tester, c) async {
+    await withApp(tester, (app) async {
+      final picture = c.given['picture'] as String;
+      await openDetails(
+        app,
+        Emote(
+          name: 'treeWave',
+          url: picture,
+          type: EmoteType.values.byName(c.given['kind']),
+          zeroWidth: false,
+        ),
+      );
+      await _tapRow(tester, _copyUrl);
+      expect(app.phone.system.clipboard, picture);
+
+      await _tapRow(tester, 'Details');
+      await _tapRow(tester, _open);
+      expect(app.phone.links.opened, [(url: c.then['opens'], inApp: true)]);
     });
   });
 

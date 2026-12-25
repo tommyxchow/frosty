@@ -12,7 +12,7 @@ name: expired-sign-in
     start: 50%,30%
     end: 50%,80%
 - extendedWaitUntil:
-    visible: .*Your session has expired\. Please log in again to continue\..*
+    visible: .*Twitch ended your login.*
     timeout: 20000
 - takeScreenshot: expired-sign-in
 - waitForAnimationToEnd:
@@ -30,7 +30,7 @@ name: expired-sign-in
 - swipe:
     start: 50%,30%
     end: 50%,80%
-- assertNotVisible: .*Your session has expired.*
+- assertNotVisible: .*Twitch ended your login.*
 # Signing in keeps the tab that is open, which is Top since the sign-in ran out.
 - tapOn: Following.*
 - waitForAnimationToEnd:

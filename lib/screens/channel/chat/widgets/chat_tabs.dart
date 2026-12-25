@@ -27,7 +27,7 @@ class ChatTabs extends StatelessWidget {
       closeMenus();
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Maximum 10 chats open'),
+          content: Text('You can have up to 10 chats open'),
           duration: Duration(seconds: 2),
         ),
       );
@@ -49,7 +49,7 @@ class ChatTabs extends StatelessWidget {
       if (!added) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text('Channel already open, switched to it'),
+            content: Text('That chat was already open'),
             duration: Duration(seconds: 2),
           ),
         );

@@ -89,7 +89,7 @@
     },
     "then": {
       "opens": null,
-      "says": "Can't open \"rowan@example.com\""
+      "says": "Couldn't open \"rowan@example.com\""
     }
   },
   {

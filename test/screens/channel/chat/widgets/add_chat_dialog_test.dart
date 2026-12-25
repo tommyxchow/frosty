@@ -140,9 +140,9 @@ void main() {
       _answer(screen, 'ferns', [_found('1002', 'Fern')]);
       await _openSearch(screen);
       await _search(tester, 'fern');
-      expect(find.text('Failed to search channels'), findsOneWidget);
+      expect(find.text("Couldn't search for channels"), findsOneWidget);
       await _search(tester, 'ferns');
-      expect(find.text('Failed to search channels'), findsNothing);
+      expect(find.text("Couldn't search for channels"), findsNothing);
       expect(find.widgetWithText(ListTile, 'Fern'), findsOneWidget);
     });
   });
@@ -211,7 +211,7 @@ void main() {
       await tester.pump(const Duration(seconds: 5));
       await screen.settle();
       expect(find.widgetWithText(ListTile, 'Fern'), findsOneWidget);
-      expect(find.text('Failed to search channels'), findsNothing);
+      expect(find.text("Couldn't search for channels"), findsNothing);
     });
   });
 

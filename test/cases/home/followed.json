@@ -1071,7 +1071,7 @@
       ],
       "pinned": [],
       "offline": [],
-      "message": "Server error. Please try again later",
+      "message": "Twitch has a problem right now. Try again later.",
       "loading": false,
       "asked": [
         "/streams/followed?user_id=9001",
@@ -1233,7 +1233,7 @@
       ],
       "pinned": [],
       "offline": [],
-      "message": "Unexpected reply from the server. Please try again later",
+      "message": "Frosty couldn't read Twitch's answer. Try again later.",
       "loading": false,
       "asked": [
         "/streams/followed?user_id=9001",
@@ -1275,7 +1275,7 @@
       ],
       "pinned": [],
       "offline": [],
-      "message": "Server error. Please try again later",
+      "message": "Twitch has a problem right now. Try again later.",
       "loading": false,
       "asked": [
         "/streams?user_id=maple&first=100",
@@ -1317,7 +1317,7 @@
       ],
       "pinned": [],
       "offline": [],
-      "message": "Unexpected reply from the server. Please try again later",
+      "message": "Frosty couldn't read Twitch's answer. Try again later.",
       "loading": false,
       "asked": [
         "/streams?user_id=maple&first=100",
@@ -1359,7 +1359,7 @@
       ],
       "pinned": [],
       "offline": [],
-      "message": "Server error. Please try again later",
+      "message": "Twitch has a problem right now. Try again later.",
       "loading": false,
       "asked": [
         "/streams?user_id=maple&first=100",
@@ -1735,7 +1735,7 @@
       "offline": [
         "Hazel"
       ],
-      "message": "Server error. Please try again later",
+      "message": "Twitch has a problem right now. Try again later.",
       "loading": false,
       "asked": [
         "/streams?user_id=maple&first=100",
@@ -1905,7 +1905,7 @@
       ],
       "pinned": [],
       "offline": [],
-      "message": "Server error. Please try again later",
+      "message": "Twitch has a problem right now. Try again later.",
       "loading": false,
       "asked": [
         "/streams/followed?user_id=9001",
@@ -1945,7 +1945,7 @@
       "live": [],
       "pinned": [],
       "offline": [],
-      "message": "No internet connection. Please check your network.",
+      "message": "Couldn't connect to Twitch. Check your internet connection.",
       "loading": false,
       "asked": [
         "/streams/followed?user_id=9001",

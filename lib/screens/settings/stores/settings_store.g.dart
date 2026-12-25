@@ -55,6 +55,7 @@ SettingsStore _$SettingsStoreFromJson(
   ..showBTTVBadges = json['showBTTVBadges'] as bool? ?? true
   ..showFFZEmotes = json['showFFZEmotes'] as bool? ?? true
   ..showFFZBadges = json['showFFZBadges'] as bool? ?? true
+  ..animateEmotes = json['animateEmotes'] as bool? ?? true
   ..emoteMenuButtonOnLeft = json['emoteMenuButtonOnLeft'] as bool? ?? false
   ..persistChatTabs = json['persistChatTabs'] as bool? ?? true
   ..secondaryTabs =
@@ -81,6 +82,11 @@ SettingsStore _$SettingsStoreFromJson(
   ..chatDelay = (json['chatDelay'] as num?)?.toDouble() ?? 0.0
   ..mutedWords =
       (json['mutedWords'] as List<dynamic>?)
+          ?.map((e) => e as String)
+          .toList() ??
+      []
+  ..highlightedChatters =
+      (json['highlightedChatters'] as List<dynamic>?)
           ?.map((e) => e as String)
           .toList() ??
       []
@@ -130,6 +136,7 @@ Map<String, dynamic> _$SettingsStoreToJson(
   'showBTTVBadges': instance.showBTTVBadges,
   'showFFZEmotes': instance.showFFZEmotes,
   'showFFZBadges': instance.showFFZBadges,
+  'animateEmotes': instance.animateEmotes,
   'emoteMenuButtonOnLeft': instance.emoteMenuButtonOnLeft,
   'persistChatTabs': instance.persistChatTabs,
   'secondaryTabs': instance.secondaryTabs,
@@ -144,6 +151,7 @@ Map<String, dynamic> _$SettingsStoreToJson(
   'autoSyncChatDelay': instance.autoSyncChatDelay,
   'chatDelay': instance.chatDelay,
   'mutedWords': instance.mutedWords,
+  'highlightedChatters': instance.highlightedChatters,
   'matchWholeWord': instance.matchWholeWord,
   'shareCrashLogsAndAnalytics': instance.shareCrashLogsAndAnalytics,
   'fullScreen': instance.fullScreen,
@@ -760,6 +768,24 @@ mixin _$SettingsStore on _SettingsStoreBase, Store {
     });
   }
 
+  late final _$animateEmotesAtom = Atom(
+    name: '_SettingsStoreBase.animateEmotes',
+    context: context,
+  );
+
+  @override
+  bool get animateEmotes {
+    _$animateEmotesAtom.reportRead();
+    return super.animateEmotes;
+  }
+
+  @override
+  set animateEmotes(bool value) {
+    _$animateEmotesAtom.reportWrite(value, super.animateEmotes, () {
+      super.animateEmotes = value;
+    });
+  }
+
   late final _$emoteMenuButtonOnLeftAtom = Atom(
     name: '_SettingsStoreBase.emoteMenuButtonOnLeft',
     context: context,
@@ -1046,6 +1072,24 @@ mixin _$SettingsStore on _SettingsStoreBase, Store {
     });
   }
 
+  late final _$highlightedChattersAtom = Atom(
+    name: '_SettingsStoreBase.highlightedChatters',
+    context: context,
+  );
+
+  @override
+  List<String> get highlightedChatters {
+    _$highlightedChattersAtom.reportRead();
+    return super.highlightedChatters;
+  }
+
+  @override
+  set highlightedChatters(List<String> value) {
+    _$highlightedChattersAtom.reportWrite(value, super.highlightedChatters, () {
+      super.highlightedChatters = value;
+    });
+  }
+
   late final _$matchWholeWordAtom = Atom(
     name: '_SettingsStoreBase.matchWholeWord',
     context: context,
@@ -1186,6 +1230,18 @@ mixin _$SettingsStore on _SettingsStoreBase, Store {
   }
 
   @override
+  void toggleHighlightedChatter(String userId) {
+    final _$actionInfo = _$_SettingsStoreBaseActionController.startAction(
+      name: '_SettingsStoreBase.toggleHighlightedChatter',
+    );
+    try {
+      return super.toggleHighlightedChatter(userId);
+    } finally {
+      _$_SettingsStoreBaseActionController.endAction(_$actionInfo);
+    }
+  }
+
+  @override
   void resetChatSettings() {
     final _$actionInfo = _$_SettingsStoreBaseActionController.startAction(
       name: '_SettingsStoreBase.resetChatSettings',
@@ -1267,6 +1323,7 @@ showBTTVEmotes: ${showBTTVEmotes},
 showBTTVBadges: ${showBTTVBadges},
 showFFZEmotes: ${showFFZEmotes},
 showFFZBadges: ${showFFZBadges},
+animateEmotes: ${animateEmotes},
 emoteMenuButtonOnLeft: ${emoteMenuButtonOnLeft},
 persistChatTabs: ${persistChatTabs},
 secondaryTabs: ${secondaryTabs},
@@ -1282,6 +1339,7 @@ autoSyncChatDelay: ${autoSyncChatDelay},
 chatDelay: ${chatDelay},
 syncedChatDelay: ${syncedChatDelay},
 mutedWords: ${mutedWords},
+highlightedChatters: ${highlightedChatters},
 matchWholeWord: ${matchWholeWord},
 shareCrashLogsAndAnalytics: ${shareCrashLogsAndAnalytics},
 fullScreen: ${fullScreen},

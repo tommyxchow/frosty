@@ -58,7 +58,7 @@ void main() {
       await tester.tap(find.widgetWithText(FilledButton, 'Log out'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Anonymous'), findsOneWidget);
+      expect(find.text('Not logged in'), findsOneWidget);
       expect(find.text('Blocked users'), findsNothing);
       expect(app.phone.secureStorage.values, {
         'default_token': 'FAKE-GUEST',

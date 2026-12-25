@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:frosty/widgets/chat_input/chat_text_field.dart';
 import 'package:frosty/widgets/user_actions_modal.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -87,8 +88,8 @@ void main() {
       await _tap(tester, 'Block Rowan');
       expect(
         find.text(
-          'Are you sure you want to block "Rowan"? This will remove them from '
-          'channel lists, search results, and chat messages.',
+          "You won't see them in channel lists, search results, or chat. "
+          'You still see them in chats you moderate.',
         ),
         findsOneWidget,
       );
@@ -104,7 +105,7 @@ void main() {
     await _withMenu(tester, (app) async {
       app.http.mock.onPut(_blocksUrl, (server) => server.reply(204, null));
       await _tap(tester, 'Block Rowan');
-      await _tap(tester, 'Yes');
+      await _tap(tester, 'Block');
       final request = app.http
           .requestsTo(_blocksUrl)
           .singleWhere((request) => request.method == 'PUT');
@@ -118,7 +119,7 @@ void main() {
     await _withMenu(tester, (app) async {
       app.http.mock.onPut(_blocksUrl, (server) => server.reply(500, null));
       await _tap(tester, 'Block Rowan');
-      await _tap(tester, 'Yes');
+      await _tap(tester, 'Block');
       expect(app.http.requestsTo(_blocksUrl).last.method, 'PUT');
       expect(app.auth.user.blockedUsers, isEmpty);
     });
@@ -132,11 +133,8 @@ void main() {
         ..onGet(_blocksUrl, (server) => server.reply(200, reply([])));
       expect(find.text('Block Rowan'), findsNothing);
       await _tap(tester, 'Unblock Rowan');
-      expect(
-        find.text('Are you sure you want to unblock "Rowan"?'),
-        findsOneWidget,
-      );
-      await _tap(tester, 'Yes');
+      expect(find.text('Unblock Rowan?'), findsOneWidget);
+      await _tap(tester, 'Unblock');
       expect(app.auth.user.blockedUsers, isEmpty);
     });
   });
@@ -163,7 +161,98 @@ void main() {
     });
   });
 
+  testWidgets('outside chat there is nobody to highlight', (tester) async {
+    await _withMenu(tester, (app) async {
+      expect(find.textContaining('Highlight'), findsNothing);
+    });
+  });
+
   group('in chat', () {
+    /// The edge that makes the message with [text] stand out, or null.
+    Color? edgeOf(ChatScreen screen, String text) {
+      for (final container in screen.tester.widgetList<Container>(
+        find.descendant(
+          of: screen.message(text),
+          matching: find.byType(Container),
+        ),
+      )) {
+        if (container.decoration case BoxDecoration(
+          border: Border(:final left),
+        )) {
+          return left.color;
+        }
+      }
+      return null;
+    }
+
+    testWidgets('highlighting someone marks what they wrote and write next, '
+        'and is saved', (tester) async {
+      await withChat(tester, (screen) async {
+        await screen.receive([
+          chatLine('Good morning', from: 'rowan'),
+          chatLine('Hello', from: 'juniper', tags: {'user-id': '1003'}),
+        ]);
+        expect(edgeOf(screen, 'Good morning'), isNull);
+
+        await screen.openPersonMenu('rowan');
+        await screen.tap(find.text('Highlight rowan'));
+        await screen.tapAway();
+        await screen.receive([chatLine('Still here', from: 'rowan')]);
+
+        final accent = Theme.of(
+          tester.element(find.byType(ChatTextField)),
+        ).colorScheme.primary;
+        expect(edgeOf(screen, 'Good morning'), accent);
+        expect(edgeOf(screen, 'Still here'), accent);
+        expect(edgeOf(screen, 'Hello'), isNull);
+        expect(screen.app.settings.toJson()['highlightedChatters'], ['1001']);
+      });
+    });
+
+    testWidgets('someone highlighted before stands out in another chat until '
+        'that is stopped', (tester) async {
+      await withChat(
+        tester,
+        settings: {
+          'highlightedChatters': ['1003', '1001'],
+        },
+        (screen) async {
+          final fern = await screen.addChat();
+          await screen.receive([
+            chatLine('Good morning', from: 'rowan', channel: 'fern'),
+          ], from: fern);
+          expect(edgeOf(screen, 'Good morning'), isNotNull);
+
+          await screen.openPersonMenu('rowan');
+          expect(find.text('Highlight rowan'), findsNothing);
+          await screen.tap(find.text('Stop highlighting rowan'));
+          await screen.tapAway();
+          expect(edgeOf(screen, 'Good morning'), isNull);
+          expect(screen.app.settings.highlightedChatters, ['1003']);
+        },
+      );
+    });
+
+    testWidgets('a mention by someone highlighted still looks like a mention', (
+      tester,
+    ) async {
+      await withChat(
+        tester,
+        settings: {
+          'highlightedChatters': ['1001'],
+        },
+        (screen) async {
+          await screen.receive([chatLine('hello willow', from: 'rowan')]);
+          expect(
+            edgeOf(screen, 'hello willow'),
+            Theme.of(
+              tester.element(find.byType(ChatTextField)),
+            ).colorScheme.error,
+          );
+        },
+      );
+    });
+
     /// Blocks Rowan from chat, and returns what they are seen writing next.
     Future<List<List<String>>> writesAfterBlocking(
       ChatScreen screen,
@@ -176,7 +265,7 @@ void main() {
       await screen.receive([line]);
       await screen.openPersonMenu('owan');
       await screen.tap(find.textContaining('Block '));
-      await screen.tap(find.text('Yes'));
+      await screen.tap(find.text('Block'));
       await screen.tapAway();
       await screen.receive([line.replaceFirst('Good morning', 'Still here')]);
       return [

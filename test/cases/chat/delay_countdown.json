@@ -15,27 +15,27 @@
       "timeline": [
         [
           0,
-          "Chat will sync in 5s..."
+          "Chat delay is on. New messages show in 5s..."
         ],
         [
           1,
-          "Chat will sync in 4s..."
+          "Chat delay is on. New messages show in 4s..."
         ],
         [
           2,
-          "Chat will sync in 3s..."
+          "Chat delay is on. New messages show in 3s..."
         ],
         [
           3,
-          "Chat will sync in 2s..."
+          "Chat delay is on. New messages show in 2s..."
         ],
         [
           4,
-          "Chat will sync in 1s..."
+          "Chat delay is on. New messages show in 1s..."
         ]
       ],
       "shown": [
-        "Chat will sync in 1s..."
+        "Chat delay is on. New messages show in 1s..."
       ]
     }
   },
@@ -55,23 +55,23 @@
       "timeline": [
         [
           0,
-          "Chat will sync in 5s..."
+          "Chat delay is on. New messages show in 5s..."
         ],
         [
           1,
-          "Chat will sync in 4s..."
+          "Chat delay is on. New messages show in 4s..."
         ],
         [
           2,
-          "Chat will sync in 3s..."
+          "Chat delay is on. New messages show in 3s..."
         ],
         [
           3,
-          "Chat will sync in 2s..."
+          "Chat delay is on. New messages show in 2s..."
         ],
         [
           4,
-          "Chat will sync in 1s..."
+          "Chat delay is on. New messages show in 1s..."
         ]
       ],
       "shown": []
@@ -132,12 +132,12 @@
       "timeline": [
         [
           0,
-          "Chat will sync in 5s..."
+          "Chat delay is on. New messages show in 5s..."
         ]
       ],
       "shown": [
         "Rowan: Good morning",
-        "Chat will sync in 5s..."
+        "Chat delay is on. New messages show in 5s..."
       ]
     }
   },
@@ -165,15 +165,15 @@
       "timeline": [
         [
           0,
-          "Chat will sync in 5s..."
+          "Chat delay is on. New messages show in 5s..."
         ],
         [
           1,
-          "Chat will sync in 4s..."
+          "Chat delay is on. New messages show in 4s..."
         ],
         [
           2,
-          "Chat will sync in 3s..."
+          "Chat delay is on. New messages show in 3s..."
         ]
       ],
       "shown": []
@@ -203,15 +203,15 @@
       "timeline": [
         [
           0,
-          "Chat will sync in 5s..."
+          "Chat delay is on. New messages show in 5s..."
         ],
         [
           1,
-          "Chat will sync in 4s..."
+          "Chat delay is on. New messages show in 4s..."
         ],
         [
           2,
-          "Chat will sync in 3s..."
+          "Chat delay is on. New messages show in 3s..."
         ]
       ],
       "shown": []
@@ -240,28 +240,28 @@
       "timeline": [
         [
           0,
-          "Chat will sync in 5s..."
+          "Chat delay is on. New messages show in 5s..."
         ],
         [
           1,
-          "Chat will sync in 4s..."
+          "Chat delay is on. New messages show in 4s..."
         ],
         [
           2,
-          "Chat will sync in 3s..."
+          "Chat delay is on. New messages show in 3s..."
         ],
         [
           2,
-          "Reconnecting... (attempt 1 of 5)"
+          "Reconnecting..."
         ],
         [
           2,
-          "Reconnected (1 attempt, 0s)"
+          "Reconnected"
         ]
       ],
       "shown": [
-        "Reconnected (1 attempt, 0s)",
-        "Welcome to MapleTree's chat!"
+        "Reconnected",
+        "Welcome to MapleTree's chat"
       ]
     }
   },
@@ -290,7 +290,7 @@
     ],
     "then": {
       "shown": [
-        "Reconnecting... (attempt 1 of 5)"
+        "Reconnecting..."
       ]
     }
   },
@@ -316,35 +316,35 @@
       "timeline": [
         [
           0,
-          "Chat will sync in 5s..."
+          "Chat delay is on. New messages show in 5s..."
         ],
         [
           1,
-          "Chat will sync in 4s..."
+          "Chat delay is on. New messages show in 4s..."
         ],
         [
           2,
-          "Chat will sync in 3s..."
+          "Chat delay is on. New messages show in 3s..."
         ],
         [
           3,
-          "Chat will sync in 2s..."
+          "Chat delay is on. New messages show in 2s..."
         ],
         [
           4,
-          "Chat will sync in 1s..."
+          "Chat delay is on. New messages show in 1s..."
         ],
         [
           6,
-          "Chat will sync in 5s..."
+          "Chat delay is on. New messages show in 5s..."
         ],
         [
           7,
-          "Chat will sync in 4s..."
+          "Chat delay is on. New messages show in 4s..."
         ]
       ],
       "shown": [
-        "Chat will sync in 4s..."
+        "Chat delay is on. New messages show in 4s..."
       ]
     }
   },
@@ -368,15 +368,15 @@
       "timeline": [
         [
           1,
-          "Chat will sync in 3s..."
+          "Chat delay is on. New messages show in 3s..."
         ],
         [
           2,
-          "Chat will sync in 2s..."
+          "Chat delay is on. New messages show in 2s..."
         ]
       ],
       "shown": [
-        "Chat will sync in 2s..."
+        "Chat delay is on. New messages show in 2s..."
       ]
     }
   },
@@ -400,19 +400,19 @@
       "timeline": [
         [
           0,
-          "Chat will sync in 3s..."
+          "Chat delay is on. New messages show in 3s..."
         ],
         [
           1,
-          "Chat will sync in 2s..."
+          "Chat delay is on. New messages show in 2s..."
         ],
         [
           1,
-          "Chat will sync in 5s..."
+          "Chat delay is on. New messages show in 5s..."
         ]
       ],
       "shown": [
-        "Chat will sync in 5s..."
+        "Chat delay is on. New messages show in 5s..."
       ]
     }
   },
@@ -439,11 +439,11 @@
       "timeline": [
         [
           0,
-          "Chat will sync in 2s..."
+          "Chat delay is on. New messages show in 2s..."
         ],
         [
           1,
-          "Chat will sync in 1s..."
+          "Chat delay is on. New messages show in 1s..."
         ]
       ],
       "shown": []
@@ -551,25 +551,25 @@
       "timeline": [
         [
           0,
-          "Chat will sync in 1s..."
+          "Chat delay is on. New messages show in 1s..."
         ],
         [
           1,
-          "Reconnecting... (attempt 1 of 5)"
+          "Reconnecting..."
         ],
         [
           1,
-          "Reconnected (1 attempt, 0s)"
+          "Reconnected"
         ],
         [
           1,
-          "Chat will sync in 3s..."
+          "Chat delay is on. New messages show in 3s..."
         ]
       ],
       "shown": [
-        "Reconnected (1 attempt, 0s)",
-        "Welcome to MapleTree's chat!",
-        "Chat will sync in 3s..."
+        "Reconnected",
+        "Welcome to MapleTree's chat",
+        "Chat delay is on. New messages show in 3s..."
       ]
     }
   },
@@ -598,15 +598,15 @@
       "timeline": [
         [
           0,
-          "Chat will sync in 1s..."
+          "Chat delay is on. New messages show in 1s..."
         ],
         [
           1,
-          "Chat will sync in 3s..."
+          "Chat delay is on. New messages show in 3s..."
         ]
       ],
       "shown": [
-        "Chat will sync in 3s..."
+        "Chat delay is on. New messages show in 3s..."
       ]
     }
   },
@@ -642,19 +642,19 @@
       "timeline": [
         [
           0,
-          "Chat will sync in 1s..."
+          "Chat delay is on. New messages show in 1s..."
         ],
         [
           1,
-          "Chat will sync in 1s..."
+          "Chat delay is on. New messages show in 1s..."
         ],
         [
           1,
-          "Chat will sync in 3s..."
+          "Chat delay is on. New messages show in 3s..."
         ]
       ],
       "shown": [
-        "Chat will sync in 3s..."
+        "Chat delay is on. New messages show in 3s..."
       ]
     }
   },
@@ -677,23 +677,23 @@
       "timeline": [
         [
           0,
-          "Chat will sync in 5s..."
+          "Chat delay is on. New messages show in 5s..."
         ],
         [
           1,
-          "Chat will sync in 4s..."
+          "Chat delay is on. New messages show in 4s..."
         ],
         [
           2,
-          "Chat will sync in 3s..."
+          "Chat delay is on. New messages show in 3s..."
         ],
         [
           2,
-          "Chat will sync in 5s..."
+          "Chat delay is on. New messages show in 5s..."
         ]
       ],
       "shown": [
-        "Chat will sync in 5s..."
+        "Chat delay is on. New messages show in 5s..."
       ]
     }
   },
@@ -760,26 +760,26 @@
       "timeline": [
         [
           0,
-          "Chat will sync in 5s..."
+          "Chat delay is on. New messages show in 5s..."
         ],
         [
           1,
-          "Chat will sync in 4s..."
+          "Chat delay is on. New messages show in 4s..."
         ],
         [
           2,
-          "Chat will sync in 3s..."
+          "Chat delay is on. New messages show in 3s..."
         ],
         [
           3,
-          "Chat will sync in 2s..."
+          "Chat delay is on. New messages show in 2s..."
         ],
         [
           4,
-          "Chat will sync in 1s..."
+          "Chat delay is on. New messages show in 1s..."
         ]
       ],
-      "last": "Chat will sync in 1s..."
+      "last": "Chat delay is on. New messages show in 1s..."
     }
   },
   {

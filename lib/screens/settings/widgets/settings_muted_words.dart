@@ -50,7 +50,7 @@ class _SettingsMutedWordsState extends State<SettingsMutedWords> {
   Widget build(BuildContext context) {
     return ListTile(
       trailing: const Icon(Icons.edit),
-      title: const Text('Muted keywords'),
+      title: const Text('Muted words'),
       onTap: () => showModalBottomSheetWithProperFocus(
         isScrollControlled: true,
         context: context,
@@ -75,14 +75,14 @@ class _SettingsMutedWordsState extends State<SettingsMutedWords> {
                           },
                           autocorrect: false,
                           decoration: InputDecoration(
-                            hintText: 'Enter keywords to mute',
+                            hintText: 'Enter a word or phrase to mute',
                             hintMaxLines: 5,
                             suffixIcon: ValueListenableBuilder(
                               valueListenable: textController,
                               builder: (context, typed, _) => IconButton(
                                 tooltip: typed.text.isEmpty
                                     ? 'Cancel'
-                                    : 'Add keyword',
+                                    : 'Add word',
                                 onPressed: () =>
                                     addMutedWord(textController.text),
                                 icon: const Icon(Icons.check),
@@ -94,7 +94,7 @@ class _SettingsMutedWordsState extends State<SettingsMutedWords> {
                       if (settingsStore.mutedWords.isEmpty)
                         const Expanded(
                           child: AlertMessage(
-                            message: 'No muted keywords',
+                            message: 'No muted words',
                             vertical: true,
                           ),
                         ),
@@ -120,7 +120,7 @@ class _SettingsMutedWordsState extends State<SettingsMutedWords> {
                                     ScaffoldMessenger.of(context).showSnackBar(
                                       SnackBar(
                                         content: AlertMessage(
-                                          message: "Removed '$word'",
+                                          message: 'Removed "$word"',
                                           centered: false,
                                         ),
                                         // One with a button stays forever otherwise.
