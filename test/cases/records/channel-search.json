@@ -1,0 +1,46 @@
+[
+  {
+    "name": "a live channel is found with its start time",
+    "given": {
+      "reply": {
+        "broadcaster_language": "en",
+        "broadcaster_login": "rowan",
+        "display_name": "Rowan",
+        "game_id": "501",
+        "game_name": "Gardening",
+        "id": "1001",
+        "is_live": true,
+        "tags": [],
+        "thumbnail_url": "https://example.com/1001.png",
+        "title": "Planting a tree",
+        "started_at": "2026-01-01T12:00:00Z"
+      }
+    },
+    "then": {
+      "id": "1001",
+      "login": "rowan",
+      "displayName": "Rowan",
+      "live": true,
+      "startedAt": "2026-01-01T12:00:00Z"
+    }
+  },
+  {
+    "name": "a channel that is not live has no start time",
+    "given": {
+      "reply": {
+        "broadcaster_login": "rowan",
+        "display_name": "Rowan",
+        "id": "1001",
+        "is_live": false,
+        "started_at": ""
+      }
+    },
+    "then": {
+      "id": "1001",
+      "login": "rowan",
+      "displayName": "Rowan",
+      "live": false,
+      "startedAt": ""
+    }
+  }
+]

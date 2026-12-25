@@ -1,0 +1,48 @@
+[
+  {
+    "name": "a page of followed channels is read with the total and the way to the next page",
+    "given": {
+      "reply": {
+        "data": [
+          {
+            "broadcaster_id": "1001",
+            "broadcaster_login": "rowan",
+            "broadcaster_name": "Rowan",
+            "followed_at": "2025-03-02T10:20:30Z"
+          }
+        ],
+        "pagination": {
+          "cursor": "FAKE-CURSOR"
+        },
+        "total": 30
+      }
+    },
+    "then": {
+      "channels": [
+        {
+          "id": "1001",
+          "login": "rowan",
+          "displayName": "Rowan",
+          "followedAt": "2025-03-02T10:20:30Z"
+        }
+      ],
+      "nextPage": "FAKE-CURSOR",
+      "total": 30
+    }
+  },
+  {
+    "name": "a person who follows nobody has an empty page",
+    "given": {
+      "reply": {
+        "data": [],
+        "pagination": {},
+        "total": 0
+      }
+    },
+    "then": {
+      "channels": [],
+      "nextPage": null,
+      "total": 0
+    }
+  }
+]
