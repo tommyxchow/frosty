@@ -15,9 +15,25 @@ class TwitchAuthInterceptor extends Interceptor {
   ) async {
     // Checking and getting a token happens at the other address, so that goes
     // through. Almost always there is no check, and nothing to wait for.
-    while (_authStore.tokenCheck != null &&
-        options.uri.host == 'api.twitch.tv') {
-      await _authStore.tokenCheck;
+    if (options.uri.host == 'api.twitch.tv') {
+      var hasWaited = false;
+      while (_authStore.tokenCheck != null) {
+        await _authStore.tokenCheck;
+        hasWaited = true;
+      }
+      // One try is enough for all that waited.
+      if (_authStore.token == null && !hasWaited) {
+        await _authStore.fetchMissingGuestToken();
+      }
+      // Twitch would refuse it, which looks like a sign-in that ran out.
+      if (_authStore.token == null) {
+        return handler.reject(
+          DioException.connectionError(
+            requestOptions: options,
+            reason: 'There is no token to ask Twitch with',
+          ),
+        );
+      }
     }
 
     // Check if this is a Twitch API request that needs authentication

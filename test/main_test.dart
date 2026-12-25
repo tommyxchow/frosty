@@ -40,12 +40,30 @@ void main() {
           live: given['live'] as List? ?? [],
         )..offline = given['network'] == 'offline';
         twitch.slow.addAll(Map.from(given['slow'] as Map? ?? {}));
+        twitch.failing.addAll(Map.from(given['failing'] as Map? ?? {}));
         app.phone.secureStorage.failing = given['storage'] == 'locked';
 
         final whole = await startWholeApp(tester, app, twitch);
         for (final step in c.when) {
-          final seconds = step['after'] as num;
-          await tester.pump(Duration(milliseconds: (seconds * 1000).round()));
+          switch (step as Map<String, dynamic>) {
+            case {'after': final num seconds}:
+              await tester.pump(
+                Duration(milliseconds: (seconds * 1000).round()),
+              );
+            case {'network': 'is back'}:
+              twitch.offline = false;
+            case {'pull': 'the list down'}:
+              await tester.drag(
+                find.byType(CustomScrollView).first,
+                const Offset(0, 400),
+              );
+              // The drag, the wait for it to snap back, and the loading.
+              for (var i = 0; i < 5; i++) {
+                await tester.pump(const Duration(milliseconds: 300));
+              }
+            default:
+              throw ArgumentError('Unknown step $step');
+          }
           await tester.pump(Duration.zero);
           await tester.pump(Duration.zero);
         }
@@ -110,6 +128,7 @@ void main() {
         expect(whole.isOpen, isTrue);
         // Someone offline is tried again until Twitch answers.
         twitch.slow.clear();
+        twitch.failing.clear();
         await tester.pumpThrough(whole.auth.logout());
         await tester.pump(const Duration(minutes: 11));
       },
