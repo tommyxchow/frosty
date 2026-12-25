@@ -9,7 +9,7 @@
     "given": { "settings": { "showOverlay": false } },
     "then": {
       "page": {
-        "Twitch controls": ["top bar", "player controls", "disclosures", "preview background"],
+        "Twitch controls": ["top bar", "player controls", "disclosures", "preview background", "play button"],
         "settings menu opened": 0
       }
     }
@@ -20,7 +20,7 @@
     "when": [{ "person": "long-presses the video" }],
     "then": {
       "page": {
-        "Twitch controls": ["top bar", "player controls", "disclosures", "preview background"],
+        "Twitch controls": ["top bar", "player controls", "disclosures", "preview background", "play button"],
         "playing": true
       }
     }
@@ -30,6 +30,15 @@
     "given": { "settings": { "toggleableOverlay": true } },
     "when": [{ "person": "long-presses the video" }, { "person": "long-presses the video" }],
     "then": { "page": { "Twitch controls": [], "style sheets": 1 } }
+  },
+  {
+    "name": "a video that won't start by itself still starts with a tap where Twitch's hidden play button is",
+    "given": { "page": { "video": "blocked", "menu": false } },
+    "when": [{ "after": 1 }, { "on the page": { "person taps the play button": null } }],
+    "then": {
+      "page": { "Twitch controls": [], "playing": true },
+      "app": { "loading": false, "paused": false }
+    }
   },
   {
     "name": "making the same page ready twice does not pile up styles",

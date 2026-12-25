@@ -515,6 +515,9 @@ abstract class VideoStoreBase with Store implements VideoPlayerInterface {
   ///
   /// CSS rules apply automatically to present and future DOM elements,
   /// so no MutationObserver is needed.
+  ///
+  /// The play button only turns invisible. A video that isn't allowed to start
+  /// by itself still needs the tap on it.
   Future<void> _hideDefaultOverlay() async {
     await _run('''
       {
@@ -526,11 +529,13 @@ abstract class VideoStoreBase with Store implements VideoPlayerInterface {
             .player-controls,
             #channel-player-disclosures,
             [data-a-target="player-overlay-preview-background"],
-            [data-a-target="player-overlay-video-stats"],
-            [data-a-target="player-overlay-play-button"] {
+            [data-a-target="player-overlay-video-stats"] {
               display: none !important;
               visibility: hidden !important;
               pointer-events: none !important;
+            }
+            [data-a-target="player-overlay-play-button"] {
+              opacity: 0 !important;
             }
           `;
           document.head.appendChild(style);
