@@ -153,14 +153,14 @@
     "then": { "stream checks": 0, "title": "Planting a tree" }
   },
   {
-    "name": "pressing the button on a page that is gone is reported as a crash",
+    "name": "pressing the button on a page that is gone is not a crash",
     "given": {},
     "when": [{ "page breaks": true }, { "person": "presses play or pause" }],
     "then": { "crashes": 1, "paused": false },
     "bug": "It should be ignored, which is what the code tries to do. It looks for the failure before the page has answered."
   },
   {
-    "name": "coming back to a page that is gone is reported as a crash",
+    "name": "coming back to a page that is gone is not a crash",
     "given": {},
     "when": [
       { "page says": "the video is paused" },

@@ -49,8 +49,9 @@ abstract class VideoStoreBase with Store implements VideoPlayerInterface {
 
   /// The [SimplePip] instance used for initiating PiP on Android.
   final pip = SimplePip();
-  late final ChatLatencySync _chatLatencySync =
-      ChatLatencySync(settingsStore: settingsStore);
+  late final ChatLatencySync _chatLatencySync = ChatLatencySync(
+    settingsStore: settingsStore,
+  );
   late final StreamInfoPoller _streamInfoPoller = StreamInfoPoller(
     twitchApi: twitchApi,
     userLogin: userLogin,
@@ -109,7 +110,8 @@ abstract class VideoStoreBase with Store implements VideoPlayerInterface {
             // Intentionally skips the chat delay sync — the stale value
             // would desync chat further. Recovery will restore it.
             if (latencyAsDouble != null &&
-                latencyAsDouble >= VideoTimingConstants.highLatencyThresholdSeconds &&
+                latencyAsDouble >=
+                    VideoTimingConstants.highLatencyThresholdSeconds &&
                 !_paused &&
                 !_loading) {
               _highLatencyCount++;
@@ -117,18 +119,14 @@ abstract class VideoStoreBase with Store implements VideoPlayerInterface {
                 debugPrint(
                   'VideoStore: high latency (${latencyAsDouble.round()}s), seeking to live edge',
                 );
-                try {
-                  videoWebViewController.runJavaScript('''
-                    (function() {
-                      const v = window._videoEl || document.querySelector("video");
-                      if (v && v.buffered.length > 0) {
-                        v.currentTime = v.buffered.end(v.buffered.length - 1);
-                      }
-                    })();
+                _run('''
+                  (function() {
+                    const v = window._videoEl || document.querySelector("video");
+                    if (v && v.buffered.length > 0) {
+                      v.currentTime = v.buffered.end(v.buffered.length - 1);
+                    }
+                  })();
                   ''');
-                } catch (e) {
-                  debugPrint(e.toString());
-                }
               } else {
                 debugPrint(
                   'VideoStore: latency still high (${latencyAsDouble.round()}s), refreshing',
@@ -159,8 +157,9 @@ abstract class VideoStoreBase with Store implements VideoPlayerInterface {
                 return;
               }
               final prefs = await SharedPreferences.getInstance();
-              final lastStreamQuality =
-                  prefs.getString(lastStreamQualityKey(userLogin));
+              final lastStreamQuality = prefs.getString(
+                lastStreamQualityKey(userLogin),
+              );
               if (lastStreamQuality == null) return;
               setStreamQuality(lastStreamQuality);
             }
@@ -367,17 +366,15 @@ abstract class VideoStoreBase with Store implements VideoPlayerInterface {
 
     // On Android, enable auto PiP mode (setAutoEnterEnabled) if the device supports it.
     if (_isAndroid) {
-      _disposeAndroidAutoPipReaction = reaction(
-        (_) => settingsStore.showVideo,
-        (_) async {
-          // setAutoPipMode is only implemented on Android S+ — invoking it on
-          // older versions throws a PlatformException, so skip when unavailable.
-          _autoPipAvailable ??= await SimplePip.isAutoPipAvailable;
-          if (_disposed || !_autoPipAvailable!) return;
-          pip.setAutoPipMode(autoEnter: settingsStore.showVideo);
-        },
-        fireImmediately: true,
-      );
+      _disposeAndroidAutoPipReaction = reaction((_) => settingsStore.showVideo, (
+        _,
+      ) async {
+        // setAutoPipMode is only implemented on Android S+ — invoking it on
+        // older versions throws a PlatformException, so skip when unavailable.
+        _autoPipAvailable ??= await SimplePip.isAutoPipAvailable;
+        if (_disposed || !_autoPipAvailable!) return;
+        pip.setAutoPipMode(autoEnter: settingsStore.showVideo);
+      }, fireImmediately: true);
     }
 
     updateStreamInfo();
@@ -402,10 +399,7 @@ abstract class VideoStoreBase with Store implements VideoPlayerInterface {
           // value (e.g. from showLatency tracking), apply it immediately instead
           // of waiting for the next tracker cycle (up to 60s).
           if (autoSync && _latency != null) {
-            final numericPart = _latency!.replaceAll(
-              RegExp(r'[^0-9.]'),
-              '',
-            );
+            final numericPart = _latency!.replaceAll(RegExp(r'[^0-9.]'), '');
             final latencyAsDouble = double.tryParse(numericPart);
             if (latencyAsDouble != null) {
               _chatLatencySync.report(latencyAsDouble);
@@ -422,41 +416,37 @@ abstract class VideoStoreBase with Store implements VideoPlayerInterface {
   @override
   @action
   Future<void> updateStreamQualities() async {
-    try {
-      await videoWebViewController.runJavaScript(r'''
+    await _run(r'''
       _queuePromise(async () => {
-        const settingsBtn = await _asyncQuerySelector('[data-a-target="player-settings-button"]');
-        if (!settingsBtn) return;
+      const settingsBtn = await _asyncQuerySelector('[data-a-target="player-settings-button"]');
+      if (!settingsBtn) return;
 
-        try {
-          settingsBtn.click();
+      try {
+        settingsBtn.click();
 
-          const qualityItem = await _asyncQuerySelector('[data-a-target="player-settings-menu-item-quality"]');
-          if (!qualityItem) return;
-          qualityItem.click();
+        const qualityItem = await _asyncQuerySelector('[data-a-target="player-settings-menu-item-quality"]');
+        if (!qualityItem) return;
+        qualityItem.click();
 
-          // Wait until at least one quality option is rendered
-          await _asyncQuerySelector(
+        // Wait until at least one quality option is rendered
+        await _asyncQuerySelector(
+          '[data-a-target="player-settings-menu"] input[name="player-settings-submenu-quality-option"] + label'
+        );
+
+        // Grab every label, normalise whitespace, return as array
+        const qualities = Array.from(
+          document.querySelectorAll(
             '[data-a-target="player-settings-menu"] input[name="player-settings-submenu-quality-option"] + label'
-          );
+          )
+        ).map(l => l.textContent.replace(/\s+/g, ' ').trim());
 
-          // Grab every label, normalise whitespace, return as array
-          const qualities = Array.from(
-            document.querySelectorAll(
-              '[data-a-target="player-settings-menu"] input[name="player-settings-submenu-quality-option"] + label'
-            )
-          ).map(l => l.textContent.replace(/\s+/g, ' ').trim());
-
-          StreamQualities.postMessage(JSON.stringify(qualities));
-        } finally {
-          // Always close the settings panel
-          settingsBtn.click();
-        }
+        StreamQualities.postMessage(JSON.stringify(qualities));
+      } finally {
+        // Always close the settings panel
+        settingsBtn.click();
+      }
       });
     ''');
-    } catch (e) {
-      debugPrint(e.toString());
-    }
   }
 
   @override
@@ -471,33 +461,29 @@ abstract class VideoStoreBase with Store implements VideoPlayerInterface {
 
   @action
   Future<void> _setStreamQualityIndex(int newStreamQualityIndex) async {
-    try {
-      await videoWebViewController.runJavaScript('''
-        _queuePromise(async () => {
-          const settingsBtn = await _asyncQuerySelector('[data-a-target="player-settings-button"]');
-          if (!settingsBtn) return;
+    final wasAsked = await _run('''
+      _queuePromise(async () => {
+        const settingsBtn = await _asyncQuerySelector('[data-a-target="player-settings-button"]');
+        if (!settingsBtn) return;
 
-          try {
-            settingsBtn.click();
+        try {
+          settingsBtn.click();
 
-            const qualityItem = await _asyncQuerySelector('[data-a-target="player-settings-menu-item-quality"]');
-            if (!qualityItem) return;
-            qualityItem.click();
+          const qualityItem = await _asyncQuerySelector('[data-a-target="player-settings-menu-item-quality"]');
+          if (!qualityItem) return;
+          qualityItem.click();
 
-            await _asyncQuerySelector('[data-a-target="player-settings-submenu-quality-option"] input');
-            const inputs = [...document.querySelectorAll('[data-a-target="player-settings-submenu-quality-option"] input')];
-            if (inputs[$newStreamQualityIndex]) {
-              inputs[$newStreamQualityIndex].click();
-            }
-          } finally {
-            settingsBtn.click();
+          await _asyncQuerySelector('[data-a-target="player-settings-submenu-quality-option"] input');
+          const inputs = [...document.querySelectorAll('[data-a-target="player-settings-submenu-quality-option"] input')];
+          if (inputs[$newStreamQualityIndex]) {
+            inputs[$newStreamQualityIndex].click();
           }
-        });
+        } finally {
+          settingsBtn.click();
+        }
+      });
       ''');
-      _streamQualityIndex = newStreamQualityIndex;
-    } catch (e) {
-      debugPrint(e.toString());
-    }
+    if (wasAsked) _streamQualityIndex = newStreamQualityIndex;
   }
 
   /// Hides the default Twitch overlay elements using CSS injection.
@@ -505,60 +491,46 @@ abstract class VideoStoreBase with Store implements VideoPlayerInterface {
   /// CSS rules apply automatically to present and future DOM elements,
   /// so no MutationObserver is needed.
   Future<void> _hideDefaultOverlay() async {
-    try {
-      await videoWebViewController.runJavaScript('''
-        {
-          if (!document.getElementById('frosty-overlay-styles')) {
-            const style = document.createElement('style');
-            style.id = 'frosty-overlay-styles';
-            style.textContent = `
-              .top-bar,
-              .player-controls,
-              #channel-player-disclosures,
-              [data-a-target="player-overlay-preview-background"],
-              [data-a-target="player-overlay-video-stats"] {
-                display: none !important;
-                visibility: hidden !important;
-                pointer-events: none !important;
-              }
-            `;
-            document.head.appendChild(style);
-          }
+    await _run('''
+      {
+        if (!document.getElementById('frosty-overlay-styles')) {
+          const style = document.createElement('style');
+          style.id = 'frosty-overlay-styles';
+          style.textContent = `
+            .top-bar,
+            .player-controls,
+            #channel-player-disclosures,
+            [data-a-target="player-overlay-preview-background"],
+            [data-a-target="player-overlay-video-stats"] {
+              display: none !important;
+              visibility: hidden !important;
+              pointer-events: none !important;
+            }
+          `;
+          document.head.appendChild(style);
         }
+      }
       ''');
-    } catch (e) {
-      debugPrint(e.toString());
-    }
   }
 
   /// Removes the custom CSS that hides Twitch's default overlay,
   /// restoring the native Twitch player controls.
   void _showDefaultOverlay() {
-    try {
-      videoWebViewController.runJavaScript(
-        "document.getElementById('frosty-overlay-styles')?.remove();",
-      );
-    } catch (e) {
-      debugPrint(e.toString());
-    }
+    _run("document.getElementById('frosty-overlay-styles')?.remove();");
   }
 
   Future<void> _acceptContentWarning() async {
-    try {
-      await videoWebViewController.runJavaScript('''
-        {
-          (async () => {
-            const warningBtn = await _asyncQuerySelector('button[data-a-target*="content-classification-gate"]', 10000);
+    await _run('''
+      {
+        (async () => {
+          const warningBtn = await _asyncQuerySelector('button[data-a-target*="content-classification-gate"]', 10000);
 
-            if (warningBtn) {
-              warningBtn.click();
-            }
-          })();
-        }
+          if (warningBtn) {
+            warningBtn.click();
+          }
+        })();
+      }
       ''');
-    } catch (e) {
-      debugPrint(e.toString());
-    }
   }
 
   /// Sets up visibility-aware latency tracking.
@@ -569,22 +541,14 @@ abstract class VideoStoreBase with Store implements VideoPlayerInterface {
   /// - Has explicit stop() method for cleanup
   /// - Skips cycles entirely when overlay hidden (saves CPU)
   Future<void> _listenOnLatencyChanges() async {
-    try {
-      await videoWebViewController.runJavaScript(_kLatencyTrackerJs);
-      _updateLatencyTrackerVisibility(_overlayVisible);
-    } catch (e) {
-      debugPrint(e.toString());
-    }
+    await _run(_kLatencyTrackerJs);
+    _updateLatencyTrackerVisibility(_overlayVisible);
   }
 
   /// Tells the in-webview latency tracker to stop its polling cycle.
   /// Safe to call when the tracker hasn't been injected yet.
   void _stopLatencyTracker() {
-    try {
-      videoWebViewController.runJavaScript('window._latencyTracker?.stop()');
-    } catch (e) {
-      debugPrint(e.toString());
-    }
+    _run('window._latencyTracker?.stop()');
   }
 
   /// Updates the latency tracker's overlay visibility state.
@@ -602,24 +566,12 @@ abstract class VideoStoreBase with Store implements VideoPlayerInterface {
     // to ensure chat delay stays synchronized even during long viewing sessions
     if (settingsStore.autoSyncChatDelay) {
       // Always report visible to keep tracking active
-      try {
-        videoWebViewController.runJavaScript(
-          'window._latencyTracker?.setOverlayVisible(true)',
-        );
-      } catch (e) {
-        debugPrint(e.toString());
-      }
+      _run('window._latencyTracker?.setOverlayVisible(true)');
       return;
     }
 
     // Only pause/resume based on visibility if just showLatency is enabled
-    try {
-      videoWebViewController.runJavaScript(
-        'window._latencyTracker?.setOverlayVisible($visible)',
-      );
-    } catch (e) {
-      debugPrint(e.toString());
-    }
+    _run('window._latencyTracker?.setOverlayVisible($visible)');
   }
 
   /// Performs a soft reset of JavaScript state to prevent memory accumulation.
@@ -633,36 +585,28 @@ abstract class VideoStoreBase with Store implements VideoPlayerInterface {
   /// Only resets if queue is idle to avoid orphaning in-flight operations
   /// (which could leave the settings menu open).
   void _performJsSoftReset() {
-    try {
-      videoWebViewController.runJavaScript('''
-        // Only reset if queue is idle to avoid orphaning in-flight operations
-        if (window._promiseQueueLength === 0) {
-          window._PROMISE_QUEUE = Promise.resolve();
-          window._promiseQueueGen = (window._promiseQueueGen || 0) + 1;
-        }
+    _run('''
+      // Only reset if queue is idle to avoid orphaning in-flight operations
+      if (window._promiseQueueLength === 0) {
+        window._PROMISE_QUEUE = Promise.resolve();
+        window._promiseQueueGen = (window._promiseQueueGen || 0) + 1;
+      }
       ''');
-    } catch (e) {
-      debugPrint('JS soft reset error: $e');
-    }
   }
 
   /// Initializes the video webview.
   @action
   Future<void> initVideo() async {
     if (await videoWebViewController.currentUrl() != videoUrl) return;
-    try {
-      await videoWebViewController.runJavaScript(_kInitVideoJs);
-      if (!settingsStore.showOverlay) return;
-      await _hideDefaultOverlay();
-      // Start latency tracking if either showLatency (user-visible) or
-      // autoSyncChatDelay (needs latency to sync chat) is enabled.
-      if (settingsStore.showLatency || settingsStore.autoSyncChatDelay) {
-        await _listenOnLatencyChanges();
-      }
-      await updateStreamQualities();
-    } catch (e) {
-      debugPrint(e.toString());
+    await _run(_kInitVideoJs);
+    if (!settingsStore.showOverlay) return;
+    await _hideDefaultOverlay();
+    // Start latency tracking if either showLatency (user-visible) or
+    // autoSyncChatDelay (needs latency to sync chat) is enabled.
+    if (settingsStore.showLatency || settingsStore.autoSyncChatDelay) {
+      await _listenOnLatencyChanges();
     }
+    await updateStreamQualities();
   }
 
   /// Called whenever the video/overlay is tapped.
@@ -775,6 +719,19 @@ abstract class VideoStoreBase with Store implements VideoPlayerInterface {
     }
   }
 
+  /// Runs [script] on the page. A page can be gone, like when a phone short of
+  /// memory throws it away in the background, and then there is nothing to do.
+  /// Returns whether the page took it.
+  Future<bool> _run(String script) async {
+    try {
+      await videoWebViewController.runJavaScript(script);
+      return true;
+    } catch (e) {
+      debugPrint(e.toString());
+      return false;
+    }
+  }
+
   /// Resumes playback when the page paused itself rather than the user doing
   /// it. Safe to call spuriously — `play()` on an already-playing element is
   /// a no-op.
@@ -788,13 +745,9 @@ abstract class VideoStoreBase with Store implements VideoPlayerInterface {
   }
 
   void _tellVideoTo(String action) {
-    try {
-      videoWebViewController.runJavaScript(
-        '(window._videoEl || document.getElementsByTagName("video")[0])?.$action();',
-      );
-    } catch (e) {
-      debugPrint(e.toString());
-    }
+    _run(
+      '(window._videoEl || document.getElementsByTagName("video")[0])?.$action();',
+    );
   }
 
   /// Handles the app returning to the foreground.
@@ -922,16 +875,10 @@ abstract class VideoStoreBase with Store implements VideoPlayerInterface {
   /// On iOS, this will utilize the web picture-in-picture API.
   @override
   void requestPictureInPicture() {
-    try {
-      if (_isAndroid) {
-        _enterAndroidPip();
-      } else if (_isIOS) {
-        videoWebViewController.runJavaScript(
-          '(window._videoEl || document.getElementsByTagName("video")[0])?.requestPictureInPicture();',
-        );
-      }
-    } catch (e) {
-      debugPrint(e.toString());
+    if (_isAndroid) {
+      _enterAndroidPip();
+    } else if (_isIOS) {
+      _tellVideoTo('requestPictureInPicture');
     }
   }
 
@@ -949,22 +896,18 @@ abstract class VideoStoreBase with Store implements VideoPlayerInterface {
   @override
   @action
   void togglePictureInPicture() {
-    try {
-      if (_isIOS && _isInPipMode) {
-        // Exit PiP mode on iOS
-        videoWebViewController.runJavaScript('''
-          (function() {
-            if (document.pictureInPictureElement) {
-              document.exitPictureInPicture();
-            }
-          })();
-          ''');
-      } else {
-        // Enter PiP mode (both iOS and Android)
-        requestPictureInPicture();
-      }
-    } catch (e) {
-      debugPrint(e.toString());
+    if (_isIOS && _isInPipMode) {
+      // Exit PiP mode on iOS
+      _run('''
+        (function() {
+          if (document.pictureInPictureElement) {
+            document.exitPictureInPicture();
+          }
+        })();
+        ''');
+    } else {
+      // Enter PiP mode (both iOS and Android)
+      requestPictureInPicture();
     }
   }
 

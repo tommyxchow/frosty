@@ -58,7 +58,7 @@
     "bug": "The page should hear nothing after the channel is left. The late answer starts the five seconds for the controls again, and their end talks to a page that is gone."
   },
   {
-    "name": "leaving a page that is gone is reported as a crash",
+    "name": "leaving a page that is gone is not a crash",
     "given": {},
     "when": [{ "page breaks": true }, { "person": "leaves the channel" }],
     "then": { "crashes": 1 },
