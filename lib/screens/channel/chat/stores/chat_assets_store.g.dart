@@ -48,26 +48,6 @@ mixin _$ChatAssetsStore on ChatAssetsStoreBase, Store {
         name: 'ChatAssetsStoreBase.twitchBadgesToObject',
       )).value;
 
-  late final _$_recentEmotesAtom = Atom(
-    name: 'ChatAssetsStoreBase._recentEmotes',
-    context: context,
-  );
-
-  ObservableList<Emote> get recentEmotes {
-    _$_recentEmotesAtom.reportRead();
-    return super._recentEmotes;
-  }
-
-  @override
-  ObservableList<Emote> get _recentEmotes => recentEmotes;
-
-  @override
-  set _recentEmotes(ObservableList<Emote> value) {
-    _$_recentEmotesAtom.reportWrite(value, super._recentEmotes, () {
-      super._recentEmotes = value;
-    });
-  }
-
   late final _$_channelEmoteToObjectAtom = Atom(
     name: 'ChatAssetsStoreBase._channelEmoteToObject',
     context: context,
@@ -198,16 +178,6 @@ mixin _$ChatAssetsStore on ChatAssetsStoreBase, Store {
     _$showEmoteMenuAtom.reportWrite(value, super.showEmoteMenu, () {
       super.showEmoteMenu = value;
     });
-  }
-
-  late final _$initAsyncAction = AsyncAction(
-    'ChatAssetsStoreBase.init',
-    context: context,
-  );
-
-  @override
-  Future<void> init() {
-    return _$initAsyncAction.run(() => super.init());
   }
 
   late final _$assetsFutureAsyncAction = AsyncAction(

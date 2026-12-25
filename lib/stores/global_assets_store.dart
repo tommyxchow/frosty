@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter/foundation.dart';
 import 'package:frosty/apis/bttv_api.dart';
@@ -7,6 +9,7 @@ import 'package:frosty/apis/twitch_api.dart';
 import 'package:frosty/models/badges.dart';
 import 'package:frosty/models/emotes.dart';
 import 'package:mobx/mobx.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 part 'global_assets_store.g.dart';
 
@@ -77,6 +80,14 @@ abstract class GlobalAssetsStoreBase with Store {
   @readonly
   var _ffzBadges = <String, List<ChatBadge>>{};
 
+  // ============= Recent Emotes =============
+
+  /// The emotes the user picked last, newest first. All chats share this list,
+  /// since it is saved as one.
+  final recentEmotes = ObservableList<Emote>();
+
+  var _hasLoadedRecentEmotes = false;
+
   // ============= Computed Properties =============
 
   /// All global emotes combined into a single map (name -> Emote).
@@ -99,6 +110,41 @@ abstract class GlobalAssetsStoreBase with Store {
   }
 
   // ============= Methods =============
+
+  /// Fills [recentEmotes] with the saved ones and saves every change from then
+  /// on. Safe to call multiple times.
+  @action
+  Future<void> loadRecentEmotes() async {
+    final prefs = await SharedPreferences.getInstance();
+    if (_hasLoadedRecentEmotes) return;
+    _hasLoadedRecentEmotes = true;
+
+    for (final json in prefs.getStringList('recent_emotes') ?? const []) {
+      final Emote saved;
+      try {
+        saved = Emote.fromJson(jsonDecode(json));
+      } catch (error) {
+        debugPrint('Skipped an unreadable recent emote: $error');
+        continue;
+      }
+      // One picked before this loaded is already at the front.
+      if (!recentEmotes.any(
+        (emote) => emote.name == saved.name && emote.type == saved.type,
+      )) {
+        recentEmotes.add(saved);
+      }
+    }
+
+    autorun((_) {
+      if (recentEmotes.length > 48) {
+        recentEmotes.removeRange(48, recentEmotes.length);
+      }
+      prefs.setStringList(
+        'recent_emotes',
+        recentEmotes.map((emote) => jsonEncode(emote)).toList(),
+      );
+    });
+  }
 
   /// Loads the lists that are on and aren't there yet, and drops the ones that
   /// are off. Safe to call multiple times.

@@ -408,52 +408,59 @@ void main() {
     });
   });
 
-  testWidgets('recent emotes stop being saved once the chat is closed', (
-    tester,
-  ) async {
-    await withApp(tester, (app) async {
-      final assets = app.newAssets();
-      await tester.pumpThrough(assets.init());
-      assets.dispose();
-      assets.recentEmotes.add(emoteFrom('7tv channel: treeWave'));
-
-      final prefs = await SharedPreferences.getInstance();
-      expect(prefs.getStringList('recent_emotes'), isEmpty);
-    });
-  });
-
-  // Bug: one unreadable entry should be skipped. Today none load, nothing new
-  // is saved, and closing the chat throws before it finishes cleaning up.
-  testWidgets('one unreadable recent emote loses all of them', (tester) async {
+  testWidgets('one unreadable recent emote is skipped', (tester) async {
     await withApp(
       tester,
       preferences: {
         'recent_emotes': [
           jsonEncode(emoteFrom('7tv channel: treeWave')),
           '{"name": "leafSpin", "type": "aServiceThatIsGone"}',
+          'not even JSON',
+          jsonEncode(emoteFrom('7tv channel: rootDance')),
         ],
       },
       (app) async {
-        final assets = app.newAssets();
-        await expectLater(tester.pumpThrough(assets.init()), throwsA(anything));
-        expect(assets.recentEmotes, isEmpty);
-        expect(assets.dispose, throwsA(anything));
+        final assets = await app.openAssets();
+
+        expect(assets.recentEmotes.map(describe), [
+          '7tv channel: treeWave',
+          '7tv channel: rootDance',
+        ]);
       },
     );
   });
 
-  // Bug: closing should always work. A chat closed in the same moment it opens
-  // hasn't read its recent emotes yet, and that makes closing throw.
-  testWidgets('a chat closed before its recent emotes load throws', (
+  testWidgets('an emote picked before the recent ones load is kept', (
     tester,
   ) async {
+    await withApp(
+      tester,
+      preferences: {
+        'recent_emotes': [
+          jsonEncode(emoteFrom('7tv channel: treeWave')),
+          jsonEncode(emoteFrom('7tv channel: rootDance')),
+        ],
+      },
+      (app) async {
+        final assets = app.newAssets();
+        final loading = assets.init();
+        assets.recentEmotes.add(emoteFrom('7tv channel: rootDance'));
+        await tester.pumpThrough(loading);
+
+        expect(assets.recentEmotes.map(describe), [
+          '7tv channel: rootDance',
+          '7tv channel: treeWave',
+        ]);
+      },
+    );
+  });
+
+  testWidgets('a chat can close before its recent emotes load', (tester) async {
     await withApp(tester, (app) async {
       final assets = app.newAssets();
       final loading = assets.init();
-      expect(assets.dispose, throwsA(anything));
-
-      await tester.pumpThrough(loading);
       assets.dispose();
+      await tester.pumpThrough(loading);
     });
   });
 

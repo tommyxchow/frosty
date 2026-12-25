@@ -1,5 +1,3 @@
-import 'dart:convert';
-
 import 'package:frosty/apis/bttv_api.dart';
 import 'package:frosty/apis/ffz_api.dart';
 import 'package:frosty/apis/seventv_api.dart';
@@ -10,7 +8,6 @@ import 'package:frosty/models/shared_chat_session.dart';
 import 'package:frosty/models/user.dart';
 import 'package:frosty/stores/global_assets_store.dart';
 import 'package:mobx/mobx.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 part 'chat_assets_store.g.dart';
 
@@ -48,8 +45,8 @@ abstract class ChatAssetsStoreBase with Store {
   List<Emote> get sevenTVEmotes =>
       emoteToObject.values.where((emote) => is7TV(emote)).toList();
 
-  @readonly
-  var _recentEmotes = ObservableList<Emote>();
+  /// The emotes the user picked last (from global store).
+  ObservableList<Emote> get recentEmotes => globalAssetsStore.recentEmotes;
 
   /// Channel-specific emotes only (not global).
   @readonly
@@ -118,8 +115,6 @@ abstract class ChatAssetsStoreBase with Store {
         emote.type == EmoteType.sevenTVGlobal;
   }
 
-  late final ReactionDisposer _disposeReaction;
-
   ChatAssetsStoreBase({
     required this.twitchApi,
     required this.bttvApi,
@@ -128,27 +123,7 @@ abstract class ChatAssetsStoreBase with Store {
     required this.globalAssetsStore,
   });
 
-  @action
-  Future<void> init() async {
-    // Load SharedPreferences for recent emotes.
-    final prefs = await SharedPreferences.getInstance();
-
-    _recentEmotes =
-        prefs
-            .getStringList('recent_emotes')
-            ?.map((emoteJson) => Emote.fromJson(jsonDecode(emoteJson)))
-            .toList()
-            .asObservable() ??
-        ObservableList<Emote>();
-
-    _disposeReaction = autorun((_) {
-      if (_recentEmotes.length > 48) _recentEmotes.removeLast();
-      prefs.setStringList(
-        'recent_emotes',
-        _recentEmotes.map((emote) => jsonEncode(emote)).toList(),
-      );
-    });
-  }
+  Future<void> init() => globalAssetsStore.loadRecentEmotes();
 
   /// Fetches channel-specific assets (badges and emotes).
   /// Global assets are loaded via [globalAssetsStore] and combined automatically.
@@ -469,5 +444,5 @@ abstract class ChatAssetsStoreBase with Store {
     _channelEmoteToObject.remove(emoteName);
   }
 
-  void dispose() => _disposeReaction();
+  void dispose() {}
 }

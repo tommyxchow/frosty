@@ -202,6 +202,16 @@ mixin _$GlobalAssetsStore on GlobalAssetsStoreBase, Store {
     });
   }
 
+  late final _$loadRecentEmotesAsyncAction = AsyncAction(
+    'GlobalAssetsStoreBase.loadRecentEmotes',
+    context: context,
+  );
+
+  @override
+  Future<void> loadRecentEmotes() {
+    return _$loadRecentEmotesAsyncAction.run(() => super.loadRecentEmotes());
+  }
+
   late final _$ensureLoadedAsyncAction = AsyncAction(
     'GlobalAssetsStoreBase.ensureLoaded',
     context: context,
