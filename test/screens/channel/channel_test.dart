@@ -1099,42 +1099,133 @@ void main() {
         });
       });
 
-      // Known bug, pinned as is: the first video should pause while another
-      // covers it, and play on after. The app tells it nothing. On an iPhone both
-      // can be heard. On Android the native player pauses the first by itself,
-      // and it stays paused after going back.
-      testWidgets('the first video is not told to stop in the $name player', (
-        tester,
-      ) async {
+      testWidgets('the first video pauses, and plays again on the way back, in '
+          'the $name player', (tester) async {
         await _watching(tester, settings: settings, (app, screen) async {
-          app.phone.player.calls.clear();
           final first = app.phone.webViews.all.firstOrNull;
-          first?.scripts.clear();
+          int told(String action) =>
+              first?.scripts
+                  .where((script) => script.endsWith('?.$action();'))
+                  .length ??
+              app.phone.player.callsTo(action).length;
+
           await openSage(app, screen);
+          expect(told('pause'), 1);
           if (first != null) {
-            expect(first.loaded, hasLength(1));
-            expect(first.scripts.join(), isNot(contains('pause()')));
+            first.post('VideoPause', '');
+          } else {
+            screen.report(playing: false);
           }
-          final told = app.phone.player.calls.map((call) => call.method);
-          expect(told, isNot(contains(anyOf('pause', 'dispose'))));
+          await tester.pump();
+          await _leaveAndReturn(tester);
+
+          final played = told('play');
+          await screen.goBack();
+          await screen.settle();
+          expect(told('play') - played, 1);
         });
       });
     }
 
-    // Known bug, pinned as is: they should be hidden again. Leaving the second
-    // channel shows them, and the first still thinks they are hidden.
-    testWidgets('sideways, going back to the first leaves the system bars on', (
+    testWidgets(
+      'sideways, going back to the first hides the system bars again',
+      (tester) async {
+        await _watching(tester, size: phoneLandscape, settings: webPlayer, (
+          app,
+          screen,
+        ) async {
+          await openSage(app, screen);
+          expect(screen.system.bars.last, 'hidden');
+          await screen.goBack();
+          await screen.settle();
+          expect(screen.system.bars.last, 'hidden');
+        });
+      },
+    );
+
+    testWidgets('on Android, the small window follows the first again', (
       tester,
     ) async {
-      await _watching(tester, size: phoneLandscape, settings: webPlayer, (
-        app,
-        screen,
-      ) async {
+      await _watching(tester, phone: 'android', (app, screen) async {
         await openSage(app, screen);
-        expect(screen.system.bars.last, 'hidden');
         await screen.goBack();
         await screen.settle();
-        expect(screen.system.bars.last, 'shown');
+
+        await app.phone.pip.enter();
+        await tester.pump();
+        expect(tester.getSize(screen.video), phonePortrait);
+        expect(screen.chat, findsNothing);
+        app.phone.player.calls.clear();
+        await app.phone.pip.tap('pause');
+        expect(app.phone.player.callsTo('pause'), hasLength(1));
+      });
+    });
+  });
+
+  group("Android's small window", () {
+    Future<void> becomes(WidgetTester tester, List<AppLifecycleState> states) {
+      states.forEach(tester.binding.handleAppLifecycleStateChanged);
+      return tester.pump();
+    }
+
+    testWidgets('shows only the video, and making it big again plays on', (
+      tester,
+    ) async {
+      await _watching(tester, phone: 'android', (app, screen) async {
+        await becomes(tester, [AppLifecycleState.inactive]);
+        await app.phone.pip.enter();
+        await tester.pump();
+        expect(tester.getSize(screen.video), phonePortrait);
+        expect(screen.chat, findsNothing);
+        expect(screen.overlay, findsNothing);
+
+        app.phone.player.calls.clear();
+        await app.phone.pip.exit();
+        await becomes(tester, [AppLifecycleState.resumed]);
+        expect(screen.chat, findsOneWidget);
+        expect(app.phone.player.callsTo('pause'), isEmpty);
+      });
+    });
+
+    testWidgets('closing it pauses the video', (tester) async {
+      await _watching(tester, phone: 'android', (app, screen) async {
+        await becomes(tester, [AppLifecycleState.inactive]);
+        await app.phone.pip.enter();
+        await tester.pump();
+
+        app.phone.player.calls.clear();
+        await becomes(tester, [
+          AppLifecycleState.hidden,
+          AppLifecycleState.paused,
+        ]);
+        await app.phone.pip.exit();
+        await tester.pump();
+        expect(app.phone.player.callsTo('pause'), hasLength(1));
+
+        screen.report(playing: false);
+        await becomes(tester, [
+          AppLifecycleState.hidden,
+          AppLifecycleState.inactive,
+          AppLifecycleState.resumed,
+        ]);
+        expect(app.phone.player.callsTo('play'), isEmpty);
+      });
+    });
+
+    testWidgets('a phone without one is never asked for its buttons', (
+      tester,
+    ) async {
+      await withApp(tester, (app) async {
+        app.phone.pip.isAvailable = false;
+        final screen = ChannelScreen(tester, app, phone: 'android');
+        answerChannelInfo(app, stream: streamJson());
+        await screen.open();
+        await screen.play();
+        await screen.tapButton('Enter picture-in-picture');
+        expect(
+          app.phone.pip.calls.map((call) => call.method),
+          isNot(contains(anyOf('setPipLayout', 'enterPipMode'))),
+        );
       });
     });
   });
@@ -1165,8 +1256,9 @@ Future<void> _opened(
   Size size = phonePortrait,
   Map<String, dynamic>? settings,
   bool signedIn = false,
+  String? phone,
 }) => withApp(tester, settings: settings ?? const {}, (app) async {
-  final screen = ChannelScreen(tester, app);
+  final screen = ChannelScreen(tester, app, phone: phone);
   if (signedIn) await app.signIn();
   answerChannelInfo(app, stream: streamJson());
   await screen.open(size: size);
@@ -1181,13 +1273,18 @@ Future<void> _watching(
   Size size = phonePortrait,
   Map<String, dynamic>? settings,
   bool signedIn = false,
-}) => _opened(tester, size: size, settings: settings, signedIn: signedIn, (
-  app,
-  screen,
-) async {
-  if (app.settings.showVideo) await screen.play();
-  await body(app, screen);
-});
+  String? phone,
+}) => _opened(
+  tester,
+  size: size,
+  settings: settings,
+  signedIn: signedIn,
+  phone: phone,
+  (app, screen) async {
+    if (app.settings.showVideo) await screen.play();
+    await body(app, screen);
+  },
+);
 
 /// Changes what the video does while a finger is on it.
 Future<void> _change(

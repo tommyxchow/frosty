@@ -5,6 +5,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart' show AppLifecycleState;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frosty/screens/channel/video/video_store.dart';
 
@@ -27,9 +28,12 @@ class WebPlayer {
     TestApp app, {
     String? phone,
     String twitch = 'live',
+    bool hasPip = true,
     bool autoPip = true,
   }) async {
-    app.phone.pip.isAvailable = autoPip;
+    app.phone.pip
+      ..isAvailable = hasPip
+      ..startsByItself = autoPip;
     final player = WebPlayer._(app, phone)..twitch(twitch);
     player.store = VideoStore(
       userLogin: _login,
@@ -225,6 +229,10 @@ class WebPlayer {
 
   void _person(String action) {
     switch (action) {
+      case 'opens another channel on top':
+        store.setCovered(true);
+      case 'comes back from the other channel':
+        store.setCovered(false);
       case 'taps the video':
         store.handleVideoTap();
       case 'long-presses the video':
@@ -248,7 +256,14 @@ class WebPlayer {
 
   void _phoneDoes(String what) {
     switch (what) {
+      case 'puts the app in the background':
+        _tester.binding.handleAppLifecycleStateChanged(
+          AppLifecycleState.inactive,
+        );
       case 'brings the app back':
+        _tester.binding.handleAppLifecycleStateChanged(
+          AppLifecycleState.resumed,
+        );
         store.handleAppResume();
       case 'enters picture-in-picture':
         store.handleAndroidPipChanged(true);
@@ -324,7 +339,7 @@ class WebPlayer {
         (arguments as Map)['isPlaying'] as bool
             ? 'show a pause button'
             : 'show a play button',
-      'isAutoPipAvailable' => null,
+      'isAutoPipAvailable' || 'isPipAvailable' => null,
       final other => other,
     };
   }

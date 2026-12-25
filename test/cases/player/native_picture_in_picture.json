@@ -32,11 +32,23 @@
       { "at": 11, "android": "picture in picture stops" }
     ],
     "then": {
-      "asks": [{ "at": 2, "ask": "start picture in picture" }],
+      "asks": [{ "at": 2, "ask": "start picture in picture", "byItselfLater": true }],
       "shows": [
         { "at": 3, "pictureInPicture": true },
         { "at": 10, "pictureInPicture": true },
         { "at": 11, "pictureInPicture": false }
+      ]
+    }
+  },
+  {
+    "name": "on Android, opening it by hand during sound only doesn't let it open by itself later",
+    "given": { "playing": true, "phone": "android", "qualities": ["audio_only"] },
+    "when": [{ "at": 2, "pick": "audio_only" }, { "at": 5, "tap": "picture in picture" }],
+    "then": {
+      "asks": [
+        { "at": 2, "ask": "quality", "to": "audio_only" },
+        { "at": 2, "ask": "forbid automatic picture in picture" },
+        { "at": 5, "ask": "start picture in picture", "byItselfLater": false }
       ]
     }
   },
@@ -190,5 +202,12 @@
         { "at": 4, "ask": "window button", "to": "play" }
       ]
     }
+  },
+  {
+    "name": "an Android without picture in picture is never asked for it",
+    "given": { "playing": true, "phone": "android", "pictureInPicture": false },
+    "when": [{ "at": 2, "tap": "picture in picture" }],
+    "then": { "asks": [], "until": 10 },
+    "note": "Android 7 closes the app when it is asked."
   }
 ]

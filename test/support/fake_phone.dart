@@ -430,7 +430,8 @@ FakePip fakePip() {
   answerChannel(FakePip._channel, (call) {
     pip.calls.add(call);
     return switch (call.method) {
-      'isPipAvailable' || 'isAutoPipAvailable' => pip.isAvailable,
+      'isPipAvailable' => pip.isAvailable,
+      'isAutoPipAvailable' => pip.isAvailable && pip.startsByItself,
       _ => true,
     };
   });
@@ -444,6 +445,9 @@ class FakePip {
   static const _channel = MethodChannel('puntito.simple_pip_mode');
 
   bool isAvailable = true;
+
+  /// Whether it can open when the viewer goes home, which came later.
+  bool startsByItself = true;
   final calls = <MethodCall>[];
 
   Future<void> enter() => callFromPhone(_channel, 'onPipEntered');

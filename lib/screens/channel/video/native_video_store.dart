@@ -67,6 +67,12 @@ abstract class NativeVideoStoreBase
   bool _overlayWasVisibleBeforePip = true;
   var _userPaused = false;
 
+  /// Whether another channel lies on top of this one.
+  var _isCovered = false;
+
+  /// Whether nothing but the viewer may start the video.
+  bool get _staysPaused => _userPaused || _isCovered;
+
   String? _profileImageUrl;
   var _manualPipRequested = false;
   var _lastPipWasAutomatic = false;
@@ -121,8 +127,9 @@ abstract class NativeVideoStoreBase
   static final _bareResolutionRe = RegExp(r'^(\d+)p$');
 
   final _pip = SimplePip();
-  late final ChatLatencySync _chatLatencySync =
-      ChatLatencySync(settingsStore: settingsStore);
+  late final ChatLatencySync _chatLatencySync = ChatLatencySync(
+    settingsStore: settingsStore,
+  );
   late final StreamInfoPoller _streamInfoPoller = StreamInfoPoller(
     twitchApi: twitchApi,
     userLogin: userLogin,
@@ -226,17 +233,16 @@ abstract class NativeVideoStoreBase
     // `pause()` alone leaves the audio session, PiP controller, and URL
     // session alive on iOS, which blocks low-power sleep states. Full
     // dispose is the only path that deactivates the audio session.
-    _disposeVideoModeReaction = reaction(
-      (_) => settingsStore.showVideo,
-      (showVideo) {
-        if (!showVideo) {
-          _disposeController();
-          _resetPlayerStateForChatOnly();
-        } else if (_controller == null) {
-          _initFreshController();
-        }
-      },
-    );
+    _disposeVideoModeReaction = reaction((_) => settingsStore.showVideo, (
+      showVideo,
+    ) {
+      if (!showVideo) {
+        _disposeController();
+        _resetPlayerStateForChatOnly();
+      } else if (_controller == null) {
+        _initFreshController();
+      }
+    });
 
     if (_isAndroid) {
       // Explicit reaction on showVideo only (vs autorun, which re-runs on any
@@ -247,11 +253,7 @@ abstract class NativeVideoStoreBase
         (showVideo) async {
           _autoPipAvailable ??= await SimplePip.isAutoPipAvailable;
           if (_disposed || !_autoPipAvailable!) return;
-          if (showVideo) {
-            _pip.setAutoPipMode();
-          } else {
-            _pip.setAutoPipMode(autoEnter: false);
-          }
+          _pip.setAutoPipMode(autoEnter: _mayStartPipByItself);
         },
         fireImmediately: true,
       );
@@ -277,11 +279,13 @@ abstract class NativeVideoStoreBase
   /// to the native player using the cached profile image.
   void _applyNowPlayingMediaInfo() {
     if (_disposed || _controller == null) return;
-    _controller!.setMediaInfo(NativeVideoPlayerMediaInfo(
-      title: displayName,
-      subtitle: _streamInfo?.title ?? 'Twitch',
-      artworkUrl: _profileImageUrl,
-    ));
+    _controller!.setMediaInfo(
+      NativeVideoPlayerMediaInfo(
+        title: displayName,
+        subtitle: _streamInfo?.title ?? 'Twitch',
+        artworkUrl: _profileImageUrl,
+      ),
+    );
   }
 
   @action
@@ -296,12 +300,15 @@ abstract class NativeVideoStoreBase
       if (_profileImageUrl != null) {
         _applyNowPlayingMediaInfo();
       } else {
-        twitchApi.getUser(id: userId).then((user) {
-          _profileImageUrl = user.profileImageUrl;
-          _applyNowPlayingMediaInfo();
-        }).catchError((e) {
-          debugPrint('NativeVideoStore: profile image fetch failed: $e');
-        });
+        twitchApi
+            .getUser(id: userId)
+            .then((user) {
+              _profileImageUrl = user.profileImageUrl;
+              _applyNowPlayingMediaInfo();
+            })
+            .catchError((e) {
+              debugPrint('NativeVideoStore: profile image fetch failed: $e');
+            });
       }
 
       await _controller!.initialize();
@@ -363,8 +370,10 @@ abstract class NativeVideoStoreBase
             'Auto',
             ..._qualityObjects.map((q) => q.label),
           ];
-          _streamQualityIndex =
-              max(0, _availableStreamQualities.indexOf(picked));
+          _streamQualityIndex = max(
+            0,
+            _availableStreamQualities.indexOf(picked),
+          );
 
           if (_firstTimeSettingQuality && qualities.isNotEmpty) {
             _firstTimeSettingQuality = false;
@@ -372,19 +381,26 @@ abstract class NativeVideoStoreBase
               final best = _availableStreamQualities.elementAtOrNull(1);
               if (best != null) _queueOrApplyInitialQuality(best);
             } else {
-              SharedPreferences.getInstance().then((prefs) {
-                if (_disposed || _pendingQuality != null) return;
-                // The viewer was quicker.
-                if (_streamQualityIndex != 0) return;
-                final lastQuality =
-                    prefs.getString(lastStreamQualityKey(userLogin));
-                if (lastQuality == null) return;
-                if (_availableStreamQualities.contains(lastQuality)) {
-                  runInAction(() => _queueOrApplyInitialQuality(lastQuality));
-                }
-              }).catchError((e) {
-                debugPrint('NativeVideoStore: failed to read last quality: $e');
-              });
+              SharedPreferences.getInstance()
+                  .then((prefs) {
+                    if (_disposed || _pendingQuality != null) return;
+                    // The viewer was quicker.
+                    if (_streamQualityIndex != 0) return;
+                    final lastQuality = prefs.getString(
+                      lastStreamQualityKey(userLogin),
+                    );
+                    if (lastQuality == null) return;
+                    if (_availableStreamQualities.contains(lastQuality)) {
+                      runInAction(
+                        () => _queueOrApplyInitialQuality(lastQuality),
+                      );
+                    }
+                  })
+                  .catchError((e) {
+                    debugPrint(
+                      'NativeVideoStore: failed to read last quality: $e',
+                    );
+                  });
             }
           }
         });
@@ -444,12 +460,12 @@ abstract class NativeVideoStoreBase
       }
     }
 
-    if (_disposed || generation != _initGeneration || !settingsStore.showVideo) {
+    if (_disposed ||
+        generation != _initGeneration ||
+        !settingsStore.showVideo) {
       return;
     }
-    runInAction(
-      () => _restrictedStreamQualities = token.restrictedQualities,
-    );
+    runInAction(() => _restrictedStreamQualities = token.restrictedQualities);
     final hlsUrl = twitchGqlApi.buildHlsUrl(login: userLogin, token: token);
 
     _streamHandedOver = true;
@@ -457,7 +473,9 @@ abstract class NativeVideoStoreBase
       url: hlsUrl,
       headers: TwitchGqlApi.playbackHttpHeaders,
     );
-    if (_disposed || generation != _initGeneration || !settingsStore.showVideo) {
+    if (_disposed ||
+        generation != _initGeneration ||
+        !settingsStore.showVideo) {
       return;
     }
     await _controller!.configureForLivePlayback();
@@ -483,10 +501,7 @@ abstract class NativeVideoStoreBase
         e,
         stackTrace,
         'Native video load failed',
-        information: [
-          'channel=$userLogin',
-          'attempt=$_totalRefreshAttempts',
-        ],
+        information: ['channel=$userLogin', 'attempt=$_totalRefreshAttempts'],
       );
     }
 
@@ -560,6 +575,8 @@ abstract class NativeVideoStoreBase
   }
 
   void _onPlaying() {
+    // It was still loading when another channel opened on top.
+    if (_isCovered) _controller?.pause();
     // It had stopped and plays again, so it was started from somewhere else,
     // like the lock screen. A player that hadn't stopped yet only says once
     // more that it plays, and is about to do as the viewer asked.
@@ -609,7 +626,7 @@ abstract class NativeVideoStoreBase
     if (_initializing && state == PlayerActivityState.buffering) {
       _initializing = false;
     }
-    if (!_userPaused && _streamHandedOver) _startStallRecoveryTimer();
+    if (!_staysPaused && _streamHandedOver) _startStallRecoveryTimer();
   }
 
   void _onPlayerError(Map<String, dynamic>? eventData) {
@@ -645,7 +662,7 @@ abstract class NativeVideoStoreBase
     // with a working manifest. Skip the user-facing error and retry
     // immediately (handleRefresh updates _lastRefreshTime itself).
     if (_isRefusal(statusCode) && !_refreshCapReached()) {
-      if (_userPaused) {
+      if (_staysPaused) {
         // Don't yank a user-paused stream back to life — the refresh would
         // reload with autoplay. Defer until they resume.
         _pendingRefreshOnResume = true;
@@ -696,9 +713,7 @@ abstract class NativeVideoStoreBase
   void _showErrorOrNoConnection(String message) {
     _reloadWhenLive = _lastCheckFailed;
     _showErrorOverlay(
-      _lastCheckFailed
-          ? "Can't reach Twitch. Check your connection."
-          : message,
+      _lastCheckFailed ? "Can't reach Twitch. Check your connection." : message,
     );
   }
 
@@ -735,7 +750,7 @@ abstract class NativeVideoStoreBase
       return;
     }
 
-    if (_userPaused) {
+    if (_staysPaused) {
       // The player is orphaned either way, but don't auto-resume a stream
       // the user paused — rebuild when they tap play.
       _disposeController();
@@ -765,9 +780,11 @@ abstract class NativeVideoStoreBase
 
     // If the player auto-paused during startup/buffering before playing once,
     // and the user didn't explicitly pause it, force resume and trigger recovery.
-    if (!_userPaused && !_hasPlayedOnce && _error == null) {
+    if (!_staysPaused && !_hasPlayedOnce && _error == null) {
       if (!_initializing) {
-        debugPrint('NativeVideoStore: auto-paused before first play, triggering play');
+        debugPrint(
+          'NativeVideoStore: auto-paused before first play, triggering play',
+        );
         _controller?.play();
       }
       // A new stream starts out stopped, and normally plays by itself. This
@@ -779,7 +796,7 @@ abstract class NativeVideoStoreBase
   /// The stream is over, but its channel may not be: a streamer who restarts
   /// quickly gets a new stream without ever showing as offline.
   Future<void> _onRanOut() async {
-    if (_userPaused || _isOffline) return;
+    if (_staysPaused || _isOffline) return;
     // Playing on would only repeat the last seconds.
     _pendingRefreshOnResume = true;
     if (_ranOutLately) return;
@@ -789,7 +806,7 @@ abstract class NativeVideoStoreBase
     if (_disposed ||
         generation != _initGeneration ||
         _isOffline ||
-        _userPaused ||
+        _staysPaused ||
         !_paused) {
       return;
     }
@@ -825,7 +842,7 @@ abstract class NativeVideoStoreBase
   bool get _isWaitingForVideo => _loading || _isStalled;
 
   Future<void> _runStallRecovery() async {
-    if (_disposed || !_isWaitingForVideo || _userPaused) return;
+    if (_disposed || !_isWaitingForVideo || _staysPaused) return;
 
     // Note: recovery deliberately does NOT defer during ad breaks. Ad-pod
     // transition glitches resolve well inside the 8s stall window, attempt-1
@@ -845,7 +862,7 @@ abstract class NativeVideoStoreBase
 
     // Twitch can take seconds to answer. Paused since then: leave it paused,
     // and when jumping to live hadn't helped, load afresh once they play.
-    if (_userPaused) {
+    if (_staysPaused) {
       if (_stallRecoveryAttempt > 0) _pendingRefreshOnResume = true;
       return;
     }
@@ -875,8 +892,8 @@ abstract class NativeVideoStoreBase
 
   void _showStallError() {
     debugPrint('NativeVideoStore: max recovery attempts reached');
-    final bouncing = _shortPlayBounceCount >=
-        VideoTimingConstants.shortPlayLoopThreshold;
+    final bouncing =
+        _shortPlayBounceCount >= VideoTimingConstants.shortPlayLoopThreshold;
     runInAction(() {
       _loading = false;
       _showErrorOrNoConnection(
@@ -906,9 +923,7 @@ abstract class NativeVideoStoreBase
   void _scheduleHealthyPlaybackRecoveryReset(DateTime playingStartedAt) {
     _healthyPlaybackTimer?.cancel();
     _healthyPlaybackTimer = Timer(VideoTimingConstants.shortPlayWindow, () {
-      if (_disposed ||
-          _isStalled ||
-          _lastPlayingStart != playingStartedAt) {
+      if (_disposed || _isStalled || _lastPlayingStart != playingStartedAt) {
         return;
       }
       _forgetFailures();
@@ -921,8 +936,10 @@ abstract class NativeVideoStoreBase
   /// since the last refresh, or when no refresh has happened yet.
   Duration _backoffDelayRemaining() {
     if (_lastRefreshTime == null) return Duration.zero;
-    final idx = _totalRefreshAttempts
-        .clamp(0, VideoTimingConstants.refreshBackoff.length - 1);
+    final idx = _totalRefreshAttempts.clamp(
+      0,
+      VideoTimingConstants.refreshBackoff.length - 1,
+    );
     final required = VideoTimingConstants.refreshBackoff[idx];
     final elapsed = _now().difference(_lastRefreshTime!);
     final remaining = required - elapsed;
@@ -978,14 +995,13 @@ abstract class NativeVideoStoreBase
     if (rounded >= VideoTimingConstants.highLatencyThresholdSeconds &&
         !_paused &&
         !_loading &&
-        !_userPaused) {
+        !_staysPaused) {
       // Still high after several interventions — the reading can't be
       // trusted (device clock skew) or the device genuinely can't keep up.
       // Either way, looping seeks/refreshes forever makes playback worse.
       // The counter survives refreshes and only resets on a healthy
       // reading, so a persistent condition stops recovery permanently.
-      if (_highLatencyCount >=
-          VideoTimingConstants.maxHighLatencyRecoveries) {
+      if (_highLatencyCount >= VideoTimingConstants.maxHighLatencyRecoveries) {
         return;
       }
       if (_isInPipMode || _highLatencyCount == 0) {
@@ -1026,7 +1042,7 @@ abstract class NativeVideoStoreBase
     // Skip chat sync when the player isn't actively progressing against
     // the live edge — a stall/pause leaves the live edge racing ahead and
     // would inflate syncedChatDelay unbounded.
-    if (_paused || _loading || _userPaused || _isStalled) return;
+    if (_paused || _loading || _staysPaused || _isStalled) return;
     _chatLatencySync.report(seconds);
   }
 
@@ -1134,7 +1150,7 @@ abstract class NativeVideoStoreBase
     // refresh until they tap play (handlePausePlay consumes the flag). The
     // error paths set the flag themselves to preserve attempt counters;
     // this guard covers every other producer (e.g. the init-retry timer).
-    if (!userInitiated && _userPaused) {
+    if (!userInitiated && _staysPaused) {
       _pendingRefreshOnResume = true;
       return Future<void>.value();
     }
@@ -1200,9 +1216,7 @@ abstract class NativeVideoStoreBase
   @override
   void requestPictureInPicture() {
     if (_isAndroid) {
-      // autoEnter for future background transitions is managed by the showVideo
-      // reaction (setAutoPipMode) — don't also pass it here.
-      _pip.enterPipMode();
+      _enterAndroidPip();
     } else {
       // Skip manual PiP if the last session was auto-triggered (swipe gesture).
       // Entering manual PiP right after auto-PiP causes gray window artifacts
@@ -1212,6 +1226,13 @@ abstract class NativeVideoStoreBase
       _manualPipRequested = true;
       _controller?.enterPictureInPicture();
     }
+  }
+
+  Future<void> _enterAndroidPip() async {
+    // Asking a phone without it closes the app on Android 7.
+    if (!await SimplePip.isPipAvailable || _disposed) return;
+    // This replaces what the phone was told about opening it by itself.
+    _pip.enterPipMode(autoEnter: _mayStartPipByItself);
   }
 
   @override
@@ -1303,6 +1324,9 @@ abstract class NativeVideoStoreBase
     }
   }
 
+  bool get _mayStartPipByItself =>
+      _autoPipAvailable == true && settingsStore.showVideo && !_isAudioOnlyMode;
+
   void _queueOrApplyInitialQuality(String quality) {
     if (_hasPlayedOnce) {
       unawaited(setStreamQuality(quality));
@@ -1351,7 +1375,25 @@ abstract class NativeVideoStoreBase
   @override
   @action
   void handleAppResume() {
-    if (_isInPipMode) return;
+    if (_isInPipMode || _isCovered) return;
+    _resume();
+  }
+
+  @override
+  void setCovered(bool isCovered) {
+    if (_disposed || isCovered == _isCovered) return;
+    _isCovered = isCovered;
+    if (isCovered) {
+      _stallRecoveryTimer?.cancel();
+      _controller?.pause();
+      return;
+    }
+    // The other channel turned this off as it went away.
+    if (_isAndroid) _allowAutoPip(!_isAudioOnlyMode);
+    runInAction(_resume);
+  }
+
+  void _resume() {
     _highLatencyCount = 0;
     updateStreamInfo(forceUpdate: true);
     if (_userPaused || _isOffline) return;
@@ -1388,6 +1430,7 @@ abstract class NativeVideoStoreBase
   @action
   void dispose() {
     _disposed = true;
+    _streamInfoPoller.stop();
 
     if (_isAndroid && _autoPipAvailable == true) {
       _pip.setAutoPipMode(autoEnter: false);

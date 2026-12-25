@@ -20,7 +20,7 @@ import 'package:frosty/widgets/draggable_divider.dart';
 import 'package:frosty/widgets/frosty_notification.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:simple_pip_mode/actions/pip_actions_layout.dart';
-import 'package:simple_pip_mode/pip_widget.dart';
+import 'package:simple_pip_mode/simple_pip.dart';
 
 /// Creates a widget that shows the video stream (if live) and chat of the given user.
 class VideoChat extends StatefulWidget {
@@ -35,7 +35,11 @@ class VideoChat extends StatefulWidget {
     required this.userId,
     required this.userName,
     required this.userLogin,
+    @visibleForTesting this.operatingSystem,
   });
+
+  /// Which phone this runs on. Only tests pass it, since they run on neither.
+  final String? operatingSystem;
 
   @override
   State<VideoChat> createState() => _VideoChatState();
@@ -43,6 +47,16 @@ class VideoChat extends StatefulWidget {
 
 class _VideoChatState extends State<VideoChat>
     with SingleTickerProviderStateMixin, WidgetsBindingObserver {
+  /// The channels that are open, each on top of the one before it.
+  static final _open = <_VideoChatState>[];
+
+  late final String _operatingSystem =
+      widget.operatingSystem ?? Platform.operatingSystem;
+  late final bool _isAndroid = _operatingSystem == 'android';
+
+  /// Whether the whole app is in Android's small window.
+  bool _isInAndroidPip = false;
+
   final _videoKey = GlobalKey();
   final _chatKey = GlobalKey();
 
@@ -90,6 +104,7 @@ class _VideoChatState extends State<VideoChat>
           twitchGqlApi: context.twitchGqlApi,
           authStore: context.authStore,
           settingsStore: context.settingsStore,
+          operatingSystem: _operatingSystem,
         )
       : VideoStore(
           userLogin: widget.userLogin,
@@ -97,6 +112,7 @@ class _VideoChatState extends State<VideoChat>
           twitchApi: context.twitchApi,
           authStore: context.authStore,
           settingsStore: context.settingsStore,
+          operatingSystem: _operatingSystem,
         );
 
   @override
@@ -122,6 +138,48 @@ class _VideoChatState extends State<VideoChat>
 
     // Register as observer for app lifecycle events
     WidgetsBinding.instance.addObserver(this);
+
+    _open.lastOrNull?._videoStore.setCovered(true);
+    _open.add(this);
+    if (_isAndroid) _listenToAndroidPip();
+  }
+
+  /// The channel on top of this one went away.
+  void _uncover() {
+    if (!mounted || _open.lastOrNull != this) return;
+    if (_isAndroid) _listenToAndroidPip();
+    _videoStore.setCovered(false);
+    // It left the system bars shown.
+    setState(() => _isImmersiveSystemUiEnabled = null);
+  }
+
+  /// Follows Android's small window. Android tells only the last one who asked,
+  /// so a channel asks again when it comes back on top.
+  Future<void> _listenToAndroidPip() async {
+    final pip = SimplePip(
+      onPipEntered: () => _handleAndroidPipChanged(true),
+      onPipExited: () => _handleAndroidPipChanged(false),
+      onPipAction: (_) => _videoStore.handlePausePlay(),
+    );
+    // Asking a phone without it for buttons closes the app on Android 7.
+    if (!await SimplePip.isPipAvailable) return;
+    await pip.setPipActionsLayout(PipActionsLayout.mediaOnlyPause);
+  }
+
+  void _handleAndroidPipChanged(bool isInPip) {
+    if (!mounted) return;
+    setState(() => _isInAndroidPip = isInPip);
+    _videoStore.handleAndroidPipChanged(isInPip);
+
+    // Making the window big again brings the app to the front first. Closing it
+    // leaves the app in the background, where the sound would play on.
+    final isClosed = switch (WidgetsBinding.instance.lifecycleState) {
+      AppLifecycleState.hidden || AppLifecycleState.paused => true,
+      _ => false,
+    };
+    if (!isInPip && isClosed && !_videoStore.paused) {
+      _videoStore.handlePausePlay();
+    }
   }
 
   @override
@@ -793,7 +851,13 @@ class _VideoChatState extends State<VideoChat>
                             children: [
                               Column(
                                 children: [
-                                  SizedBox(height: videoWidth * 9 / 16),
+                                  Container(
+                                    height: videoWidth * 9 / 16,
+                                    // Beside a narrower video.
+                                    color: videoWidth < constraints.maxWidth
+                                        ? Colors.black
+                                        : null,
+                                  ),
                                   Expanded(child: chat),
                                 ],
                               ),
@@ -818,31 +882,22 @@ class _VideoChatState extends State<VideoChat>
       },
     );
 
-    // If on Android, use PiPSwitcher to enable PiP functionality.
-    if (Platform.isAndroid) {
-      // Both players need this — the WebView store used to be skipped by a
-      // NativeVideoPlayerInterface type check, so it never learned it was in
-      // PiP on Android.
-      void notifyPip(bool isInPip) =>
-          _videoStore.handleAndroidPipChanged(isInPip);
-
-      return PipWidget(
-        pipLayout: PipActionsLayout.mediaOnlyPause,
-        onPipAction: (_) => _videoStore.handlePausePlay(),
-        onPipEntered: () => notifyPip(true),
-        onPipExited: () => notifyPip(false),
-        pipChild: player,
-        child: videoChat,
-      );
-    }
-
-    return videoChat;
+    // Android shrinks the whole app, so only the video is left on the screen.
+    return _isInAndroidPip ? player : videoChat;
   }
 
   @override
   void dispose() {
     // Remove observer for app lifecycle events
     WidgetsBinding.instance.removeObserver(this);
+
+    final wasOnTop = _open.lastOrNull == this;
+    _open.remove(this);
+    if (wasOnTop && _open.isNotEmpty) {
+      // Nothing may be drawn anew while the screen is being taken apart.
+      final below = _open.last;
+      WidgetsBinding.instance.addPostFrameCallback((_) => below._uncover());
+    }
 
     _chatTabsStore.dispose();
 
