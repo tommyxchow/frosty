@@ -2,11 +2,7 @@
   "mcpServers": {
     "dart": {
       "command": "dart",
-      "args": ["mcp-server", "--force-roots-fallback"]
-    },
-    "next-devtools": {
-      "command": "node",
-      "args": ["web/node_modules/next-devtools-mcp/dist/index.js"]
+      "args": ["mcp-server"]
     }
   }
 }
