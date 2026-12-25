@@ -16,7 +16,7 @@ permissions:
   contents: read
 concurrency:
   # A newer run of the same flow on the same branch replaces the older one.
-  group: ios-simulator-${{ github.ref }}-${{ inputs.flow }}
+  group: ios-simulator-${{ github.ref }}-${{ inputs.flow }}-${{ github.sha }}
   cancel-in-progress: true
 env:
   FLOW: ${{ inputs.flow || 'tour' }}
@@ -56,28 +56,60 @@ jobs:
         with:
           flutter-version-file: pubspec.yaml
           cache: true
-      # Never cache the built app or build/ as a whole: they hold the Twitch
+      # The app without its Dart code, which all sits in App.framework. It only
+      # changes with the packages, the ios folder, the workflow, or Xcode.
+      - name: Find the last native build
+        id: key
+        run: echo "native=ios-simulator-app-$(xcodebuild -version | shasum | cut -c1-8)-$FILES" >> "$GITHUB_OUTPUT"
+        env:
+          FILES: ${{ hashFiles('pubspec.*', 'ios/**', '.github/workflows/ios-simulator.yml') }}
+      # Never cache App.framework or build/ as a whole: they hold the Twitch
       # secret, and a pull request from a fork can read main's caches.
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        id: native
+        with:
+          path: native-app
+          key: ${{ steps.key.outputs.native }}
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        if: steps.native.outputs.cache-hit != 'true'
         with:
           path: |
             build/ios/SourcePackages
             ${{ runner.temp }}/xcode-cache
-          key: ios-simulator-${{ hashFiles('pubspec.lock', 'ios/**/Package.resolved', 'ios/Podfile.lock') }}
-          restore-keys: ios-simulator-
+          key: ios-simulator-packages-${{ hashFiles('pubspec.lock', 'ios/**/Package.resolved') }}
+          restore-keys: ios-simulator-packages-
       - run: flutter pub get
-      - name: Build for the simulator
+      - name: Build the native app
+        if: steps.native.outputs.cache-hit != 'true'
         run: |
-          # Flutter hands its defines to Xcode in base64, which GitHub doesn't hide by itself.
-          echo "::add-mask::$(printf 'SECRET=%s' "$SECRET" | base64)"
-          flutter build ios --simulator --debug --dart-define "CLIENT_ID=$CLIENT_ID" --dart-define "SECRET=$SECRET"
+          flutter build ios --simulator --debug
+          mkdir native-app
+          mv build/ios/iphonesimulator/Runner.app native-app/
+          mv native-app/Runner.app/Frameworks/App.framework "$RUNNER_TEMP/xcode-App.framework"
         env:
-          CLIENT_ID: ${{ secrets.CLIENT_ID }}
-          SECRET: ${{ secrets.SECRET }}
           # Flutter passes FLUTTER_XCODE_ variables to Xcode as build settings.
           FLUTTER_XCODE_ARCHS: arm64
           FLUTTER_XCODE_COMPILATION_CACHE_ENABLE_CACHING: 'YES'
           FLUTTER_XCODE_COMPILATION_CACHE_CAS_PATH: ${{ runner.temp }}/xcode-cache
+      # What Xcode runs to build App.framework, without the rest of Xcode's build.
+      - name: Build the Dart code and add it to the app
+        run: |
+          # Flutter takes its defines in base64, which GitHub doesn't hide by itself.
+          secret=$(printf 'SECRET=%s' "$SECRET" | base64)
+          echo "::add-mask::$secret"
+          flutter assemble --no-version-check --output="$RUNNER_TEMP/dart" \
+            -dTargetPlatform=ios -dTargetFile=lib/main.dart -dBuildMode=debug -dIosArchs=arm64 \
+            -dSdkRoot="$(xcrun --sdk iphonesimulator --show-sdk-path)" -dTrackWidgetCreation=true \
+            --DartDefines="$(printf 'CLIENT_ID=%s' "$CLIENT_ID" | base64),$secret" debug_ios_bundle_flutter_assets
+          cp -R native-app/Runner.app "$RUNNER_TEMP/Runner.app"
+          cp -R "$RUNNER_TEMP/dart/App.framework" "$RUNNER_TEMP/Runner.app/Frameworks/"
+          codesign --force --sign - --preserve-metadata=entitlements "$RUNNER_TEMP/Runner.app"
+          ls -R native-app | head -60; du -sh native-app "$RUNNER_TEMP/dart"/* "$RUNNER_TEMP/xcode-cache" build/ios/SourcePackages || true
+          diff -rq "$RUNNER_TEMP/xcode-App.framework" "$RUNNER_TEMP/dart/App.framework" || true
+          diff -rq native-app/Runner.app/Frameworks "$RUNNER_TEMP/dart" || true
+        env:
+          CLIENT_ID: ${{ secrets.CLIENT_ID }}
+          SECRET: ${{ secrets.SECRET }}
       - name: Run the flow in light and dark
         run: |
           date; sysctl -n vm.loadavg; cat "$RUNNER_TEMP/boot.log" "$RUNNER_TEMP/curl.log"
@@ -87,7 +119,7 @@ jobs:
           date
           xcrun simctl bootstatus "$DEVICE" -b
           date
-          xcrun simctl install "$DEVICE" build/ios/iphonesimulator/Runner.app
+          xcrun simctl install "$DEVICE" "$RUNNER_TEMP/Runner.app"
           failed=0
           for look in light dark; do
             mkdir -p "pictures/$look"
@@ -100,7 +132,7 @@ jobs:
             wait $video || true
             find "$RUNNER_TEMP/output/$look" -name '*.png' -exec cp {} "pictures/$look/" \;
           done
-          find "$RUNNER_TEMP/output" -type f; du -sh "$RUNNER_TEMP/xcode-cache" build/ios/SourcePackages; ls -lR pictures
+          find "$RUNNER_TEMP/output" -type f; ls -lR pictures
           exit $failed
       # Pictures and videos only. Anyone can download a public repo's artifacts,
       # and logs or the app itself could hold the Twitch secret.
