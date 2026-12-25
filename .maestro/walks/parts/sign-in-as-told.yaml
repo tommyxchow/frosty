@@ -1,0 +1,30 @@
+# Opens a fresh app, signs in, and gets to the followed channels, with the pretend
+# Twitch as it was told to be. Run fresh.yaml before telling it.
+appId: com.tommychow.frosty
+---
+- runFlow: at-log-in.yaml
+- tapOn: Log in with Twitch
+- extendedWaitUntil:
+    visible: Authorize
+    timeout: 60000
+- tapOn: Authorize
+- extendedWaitUntil:
+    visible: Next
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn: Next
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn: Start watching
+- extendedWaitUntil:
+    visible: Release notes
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn: Back
+- extendedWaitUntil:
+    visible: .*Raking leaves.*
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 5000

@@ -1,0 +1,96 @@
+# The last row of each long list can be reached and isn't under the phone's own bar at
+# the bottom: emotes, chatters, blocked people, and the release notes.
+appId: com.tommychow.frosty
+name: last-rows
+---
+- runFlow: parts/fresh.yaml
+- runScript:
+    file: parts/tell.js
+    env:
+      ORDER: '{"do": "have emotes", "count": 100}'
+- runFlow: parts/sign-in-as-told.yaml
+- runFlow: parts/open-maple.yaml
+- tapOn:
+    text: Emote menu
+    waitToSettleTimeoutMs: 500
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: 7TV.*
+    waitToSettleTimeoutMs: 500
+- waitForAnimationToEnd:
+    timeout: 3000
+- swipe:
+    start: 50%,93%
+    end: 50%,79%
+    duration: 150
+- swipe:
+    start: 50%,93%
+    end: 50%,79%
+    duration: 150
+- swipe:
+    start: 50%,93%
+    end: 50%,79%
+    duration: 150
+- swipe:
+    start: 50%,93%
+    end: 50%,79%
+    duration: 150
+- swipe:
+    start: 50%,93%
+    end: 50%,79%
+    duration: 150
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: last-rows-emotes
+# 100 emotes end in the fourth place of the thirteenth row.
+- tapOn:
+    text: Emote menu
+    waitToSettleTimeoutMs: 500
+- waitForAnimationToEnd:
+    timeout: 3000
+- runScript:
+    file: parts/tell.js
+    env:
+      ORDER: '{"do": "talk a lot", "channel": "mapletree", "perSecond": 60, "seconds": 3}'
+- waitForAnimationToEnd:
+    timeout: 4000
+- tapOn:
+    text: More
+    waitToSettleTimeoutMs: 500
+- extendedWaitUntil:
+    visible: Chatters
+    timeout: 10000
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: Chatters
+    waitToSettleTimeoutMs: 500
+- extendedWaitUntil:
+    visible: .*chatters so far.*
+    timeout: 10000
+- waitForAnimationToEnd:
+    timeout: 3000
+- swipe:
+    start: 50%,90%
+    end: 50%,30%
+    duration: 100
+- swipe:
+    start: 50%,90%
+    end: 50%,30%
+    duration: 100
+- swipe:
+    start: 50%,90%
+    end: 50%,30%
+    duration: 100
+- swipe:
+    start: 50%,90%
+    end: 50%,30%
+    duration: 100
+- swipe:
+    start: 50%,90%
+    end: 50%,30%
+    duration: 100
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: last-rows-chatters

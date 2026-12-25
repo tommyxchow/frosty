@@ -1,0 +1,52 @@
+# Two chats merged into one list. It follows the newest message of both, holds still
+# while somebody reads back, and shows a deleted message as deleted.
+appId: com.tommychow.frosty
+name: merged-chats
+---
+- runFlow: parts/in-chat.yaml
+- runFlow: parts/add-rowan.yaml
+- extendedWaitUntil:
+    visible: .*Please stop, Aspen.*
+    timeout: 20000
+- tapOn:
+    text: Chat options
+    waitToSettleTimeoutMs: 500
+- extendedWaitUntil:
+    visible: Merge chats.*
+    timeout: 10000
+- tapOn:
+    text: Merge chats.*
+    waitToSettleTimeoutMs: 500
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    point: "50%,45%"
+    waitToSettleTimeoutMs: 500
+- waitForAnimationToEnd:
+    timeout: 3000
+- runFlow:
+    file: ../both-looks.yaml
+    env:
+      NAME: merged-chats-both
+- assertVisible: '.*Who wants to help rake\?.*'
+- runScript:
+    file: parts/tell.js
+    env:
+      ORDER: '{"do": "say", "channel": "mapletree", "from": "Hazel", "text": "Raking starts now"}'
+- runScript:
+    file: parts/tell.js
+    env:
+      ORDER: '{"do": "say", "channel": "rowan", "from": "Hazel", "text": "It is an oak"}'
+- extendedWaitUntil:
+    visible: .*It is an oak.*
+    timeout: 10000
+- assertVisible: .*Raking starts now.*
+- takeScreenshot: merged-chats-newest
+- runScript:
+    file: parts/tell.js
+    env:
+      ORDER: '{"do": "delete", "text": "It is an oak"}'
+- extendedWaitUntil:
+    notVisible: .*It is an oak.*
+    timeout: 10000
+- takeScreenshot: merged-chats-deleted

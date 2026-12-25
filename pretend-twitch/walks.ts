@@ -1,93 +1,149 @@
 // Starts the pretend Twitch and walks through the app on a phone with Maestro.
 // The phone needs a test build of the app: docs/pretend-twitch.md has how.
 //
-//   bun pretend-twitch/walks.ts                       every walk, once
-//   bun pretend-twitch/walks.ts --times 10 sign-in    one walk, ten times in a row
-//   bun pretend-twitch/walks.ts --part 1/2            every second walk
+//   bun pretend-twitch/walks.ts                          every walk, once
+//   bun pretend-twitch/walks.ts --times 10 sign-in       one walk, ten times in a row
+//   bun pretend-twitch/walks.ts --touched origin/main    what this branch could have changed
+//   bun pretend-twitch/walks.ts --part 1/2               every second walk
+//   bun pretend-twitch/walks.ts --app new.apk --old-app old.apk
+//       the same pictures of an older app first, then an update over it
 //
-// MAESTRO names the program when it isn't on the PATH, and DEVICE the phone when
-// there are more. Pictures, and what was on screen when a walk failed, land in
-// build/walks.
+// --list only says which walks that would be. MAESTRO names the program when it
+// isn't on the PATH, and DEVICE the phone when there are more. Pictures, and what
+// was on screen when a walk failed, land in build/walks. report.ts makes one page
+// of them.
 import { Glob } from 'bun';
 import { appendFileSync, existsSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';
+import changes from '../.maestro/changes.json';
+import oldWords from './old-words.json';
+import type { Result } from './report.ts';
 import { start } from './server.ts';
-
-const root = join(import.meta.dir, '..');
-const folder = join(root, '.maestro/walks');
+import { allWalks, changedSince, exists, pathOf, root, touchedBy, writeOldWalks } from './walk-files.ts';
 
 const { values, positionals } = parseArgs({
   args: Bun.argv.slice(2),
-  options: { times: { type: 'string', default: '1' }, part: { type: 'string', default: '1/1' } },
+  options: {
+    times: { type: 'string', default: '1' },
+    part: { type: 'string', default: '1/1' },
+    touched: { type: 'string' },
+    app: { type: 'string' },
+    'old-app': { type: 'string' },
+    list: { type: 'boolean' },
+  },
   allowPositionals: true,
 });
 const times = Number(values.times);
 if (!Number.isInteger(times) || times < 1) throw new Error(`--times is not a number: ${values.times}`);
+if (values['old-app'] && !values.app) throw new Error('--old-app needs --app too, the one that goes over it');
 
-const all = [...new Glob('*.yaml').scanSync(folder)].map((file) => file.replace('.yaml', '')).sort();
 const asked = positionals.flatMap((names) => names.split(/[\s,]+/)).filter(Boolean);
 for (const walk of asked) {
-  if (!all.includes(walk)) throw new Error(`There is no walk ${walk}. There are: ${all.join(', ')}`);
+  if (!exists(walk)) throw new Error(`There is no walk ${walk}. There are: ${allWalks.join(', ')}`);
 }
+const wanted = asked.length ? asked : values.touched ? touchedBy(changedSince(values.touched), changes.touches) : allWalks;
 const [part, parts] = values.part.split('/').map(Number);
-const walks = (asked.length ? asked : all).filter((_, index) => index % parts === part - 1);
-if (!walks.length) throw new Error(`Part ${values.part} has no walks`);
+const walks = wanted.filter((_, index) => index % parts === part - 1);
+if (values.list || !walks.length) {
+  console.log(walks.join(' ') || 'There is nothing to walk.');
+  process.exit(0);
+}
+
+const output = join(root, 'build/walks');
+const results: Result[] = [];
+const server = start();
+
+/** Puts the app at [path] on the phone, over the one that is there. */
+function install(path: string) {
+  const { DEVICE = 'booted', ADB = 'adb' } = process.env;
+  const command = path.endsWith('.apk') ? [ADB, 'install', '-r', path] : ['xcrun', 'simctl', 'install', DEVICE, path];
+  const { success, stderr } = Bun.spawnSync(command, { stdout: 'inherit', stderr: 'pipe' });
+  if (!success) throw new Error(`${command.join(' ')}: ${stderr}`);
+}
 
 /** Prints the words that were on screen when a walk failed, for the log. */
-async function tellWhatWasOnScreen(output: string) {
+async function tellWhatWasOnScreen(folder: string) {
   type Element = { attributes?: Record<string, string>; children?: Element[] };
   const wordsIn = ({ attributes = {}, children = [] }: Element): string[] => [
     ...new Set([attributes.text, attributes.accessibilityText, attributes.hintText].filter(Boolean)),
     ...children.flatMap(wordsIn),
   ] as string[];
   // Maestro keeps the screen only for a step that failed.
-  for (const file of new Glob('**/screen-hierarchy/*.json').scanSync(output)) {
-    const words = wordsIn(await Bun.file(join(output, file)).json());
+  for (const file of new Glob('**/screen-hierarchy/*.json').scanSync(folder)) {
+    const words = wordsIn(await Bun.file(join(folder, file)).json());
     console.log(`On screen at ${file}:\n${words.map((it) => `  ${JSON.stringify(it)}`).join('\n')}`);
   }
 }
 
-const results = new Map(walks.map((walk) => [walk, [] as { passed: boolean; seconds: number }[]]));
-const server = start();
-
-for (let time = 1; time <= times; time++) {
-  const output = join(root, 'build/walks', `${time}`);
-  const report = join(output, 'report.xml');
+/** Runs the flows at [files], with everything they save in [name] of build/walks. */
+async function walk(name: string, files: Record<string, string>) {
+  const folder = join(output, name);
+  const report = join(folder, 'report.xml');
   const device = process.env.DEVICE ? ['--device', process.env.DEVICE] : [];
-  console.log(`\nTime ${time} of ${times}`);
   // An older report would count for a walk that never ran.
-  rmSync(output, { recursive: true, force: true });
+  rmSync(folder, { recursive: true, force: true });
   const maestro = Bun.spawn(
     [
       process.env.MAESTRO ?? 'maestro',
       ...device,
       'test',
-      ...['--format', 'junit', '--output', report, '--test-output-dir', output],
-      ...walks.map((walk) => join(folder, `${walk}.yaml`)),
+      ...['--format', 'junit', '--output', report, '--test-output-dir', folder],
+      ...Object.values(files),
     ],
     { cwd: root, stdio: ['ignore', 'inherit', 'inherit'] },
   );
   await maestro.exited;
 
   // Only what the report says passed counts, so a walk that never ran fails.
-  const hasRun = existsSync(report);
-  if (hasRun) await tellWhatWasOnScreen(output);
-  const cases = hasRun ? [...(await Bun.file(report).text()).matchAll(/<testcase [^>]*>/g)] : [];
-  for (const [walk, runs] of results) {
-    const [found] = cases.find(([tag]) => tag.includes(` name="${walk}"`)) ?? [];
-    runs.push({
+  const cases = existsSync(report)
+    ? [...(await Bun.file(report).text()).matchAll(/<testcase ([^>]*)>(?:\s*<failure>([^<]*))?/g)]
+    : [];
+  for (const walk of Object.keys(files)) {
+    const [, found, message] = cases.find(([, tag]) => tag.includes(` name="${walk}"`)) ?? [];
+    results.push({
+      walk,
+      run: name,
       passed: found?.includes(' status="SUCCESS"') ?? false,
       seconds: Math.round(Number(found?.match(/ time="([\d.]+)"/)?.[1] ?? 0)),
+      ...(message ? { message: message.trim() } : {}),
     });
   }
+  return folder;
+}
+
+if (values['old-app']) {
+  const pictured = new Set(changes.changes.flatMap(({ tries }) => tries.filter((it) => it.before).map((it) => it.walk)));
+  const before = walks.filter((it) => pictured.has(it));
+  const oldFolder = await writeOldWalks(oldWords);
+  const oldPath = (it: string) => join(oldFolder, `${it}.yaml`);
+  install(values['old-app']);
+  console.log('\nThe older app');
+  // It only takes pictures, so nothing here can fail.
+  if (before.length) await walk('before', Object.fromEntries(before.map((it) => [it, oldPath(it)])));
+  if (part === 1) await walk('sign-in-before', { 'signed-in': oldPath('parts/signed-in') });
+  // Only what the new app asks for has to be known.
+  server.unknown.clear();
+}
+if (values.app) {
+  install(values.app);
+  if (values['old-app'] && part === 1) {
+    console.log('\nThe new app over the older one');
+    await tellWhatWasOnScreen(await walk('update', { update: join(root, '.maestro/update.yaml') }));
+  }
+}
+for (let time = 1; time <= times; time++) {
+  console.log(`\nTime ${time} of ${times}`);
+  await tellWhatWasOnScreen(await walk(`${time}`, Object.fromEntries(walks.map((it) => [it, pathOf(it)]))));
 }
 await server.stop();
+await Bun.write(join(output, 'results.json'), JSON.stringify(results, null, 1));
 
+const counted = results.filter(({ run }) => !run.includes('before'));
 const lines = ['| Walk | Passed | Seconds |', '| --- | --- | --- |'];
-for (const [walk, runs] of results) {
+for (const [walk, runs] of Map.groupBy(counted, (it) => it.walk)) {
   const passed = runs.filter((run) => run.passed).length;
-  lines.push(`| ${walk} | ${passed} of ${times} | ${runs.map((run) => run.seconds).join(', ')} |`);
+  lines.push(`| ${walk} | ${passed} of ${runs.length} | ${runs.map((run) => run.seconds).join(', ')} |`);
 }
 // An app that asks for something new would otherwise carry on without it.
 if (server.unknown.size) {
@@ -98,5 +154,4 @@ const summary = `${lines.join('\n')}\n`;
 console.log(`\n${summary}`);
 if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, summary);
 
-const failed = [...results.values()].flat().some((run) => !run.passed);
-process.exit(failed || server.unknown.size ? 1 : 0);
+process.exit(counted.some((run) => !run.passed) || server.unknown.size ? 1 : 0);

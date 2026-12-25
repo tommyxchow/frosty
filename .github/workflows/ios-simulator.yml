@@ -24,11 +24,18 @@ on:
       times:
         description: How many times in a row to run the walks
         default: '1'
+      before:
+        description: A branch to take the walks' pictures of first, like main, and to update from
+        default: ''
+      print:
+        description: Write the walks' pictures to the log too, for somebody who can't download them
+        type: boolean
+        default: false
 permissions:
   contents: read
 concurrency:
   # A newer run of the same flow on the same branch replaces the older one.
-  group: ios-simulator-${{ github.ref }}-${{ inputs.flow }}-${{ inputs.walks }}-${{ inputs.times }}
+  group: ios-simulator-${{ github.ref }}-${{ inputs.flow }}-${{ inputs.walks }}-${{ inputs.times }}-${{ inputs.before }}
   cancel-in-progress: true
 env:
   FLOW: ${{ inputs.flow || 'home' }}
@@ -243,18 +250,36 @@ jobs:
       - *start
       - *native
       - *save-native
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: inputs.before != ''
+        with:
+          ref: ${{ inputs.before }}
+          path: older
+          persist-credentials: false
       - name: Build the Dart code for the pretend Twitch and add it to the app
         run: |
           define() { printf '%s' "$1" | base64; }
-          flutter assemble --no-version-check --output="$RUNNER_TEMP/dart" \
-            -dTargetPlatform=ios -dTargetFile=lib/main.dart -dBuildMode=debug -dIosArchs=arm64 \
-            -dSdkRoot="$(xcrun --sdk iphonesimulator --show-sdk-path)" -dTrackWidgetCreation=true \
-            --DartDefines="$(define CLIENT_ID=pretend),$(define TEST_SERVER=localhost:4000)" debug_ios_bundle_flutter_assets
-          mv native-app/Runner.app "$RUNNER_TEMP/"
-          cp -R "$RUNNER_TEMP/dart/App.framework" "$RUNNER_TEMP/Runner.app/Frameworks/"
-          # The pretend Twitch has no https. Only this copy of the app may do without.
-          plutil -insert NSAppTransportSecurity -json '{"NSAllowsArbitraryLoads": true}' "$RUNNER_TEMP/Runner.app/Info.plist"
-          codesign --force --sign - --preserve-metadata=entitlements "$RUNNER_TEMP/Runner.app"
+          # Makes the app $2 of the code in the folder $1. The native part is the
+          # same for both, so an older branch with other packages may not open.
+          make_app() (
+            cd "$1"
+            flutter assemble --no-version-check --output="$RUNNER_TEMP/dart-$2" \
+              -dTargetPlatform=ios -dTargetFile=lib/main.dart -dBuildMode=debug -dIosArchs=arm64 \
+              -dSdkRoot="$(xcrun --sdk iphonesimulator --show-sdk-path)" -dTrackWidgetCreation=true \
+              --DartDefines="$(define CLIENT_ID=pretend),$(define TEST_SERVER=localhost:4000)" debug_ios_bundle_flutter_assets
+            app="$RUNNER_TEMP/$2.app"
+            cp -Rc "$GITHUB_WORKSPACE/native-app/Runner.app" "$app"
+            cp -R "$RUNNER_TEMP/dart-$2/App.framework" "$app/Frameworks/"
+            # The pretend Twitch has no https. Only this copy of the app may do without.
+            plutil -insert NSAppTransportSecurity -json '{"NSAllowsArbitraryLoads": true}' "$app/Info.plist"
+            codesign --force --sign - --preserve-metadata=entitlements "$app"
+          )
+          make_app . New
+          if [ -d older ]; then
+            bun pretend-twitch/point-at-server.ts older localhost:4000
+            (cd older && flutter pub get --enforce-lockfile)
+            make_app older Old
+          fi
       - name: Walk
         run: |
           for _ in {1..90}; do [ -f "$RUNNER_TEMP/maestro.zip" ] && break; sleep 2; done
@@ -262,9 +287,10 @@ jobs:
           echo "$MAESTRO_SHA256  $RUNNER_TEMP/maestro.zip" | shasum -a 256 -c
           unzip -q "$RUNNER_TEMP/maestro.zip" -d "$RUNNER_TEMP"
           xcrun simctl bootstatus "$DEVICE" -b
-          xcrun simctl install "$DEVICE" "$RUNNER_TEMP/Runner.app"
           [ "$WALKS" = all ] && WALKS=
-          MAESTRO="$RUNNER_TEMP/maestro/bin/maestro" bun pretend-twitch/walks.ts --times "$TIMES" "$WALKS"
+          [ -d "$RUNNER_TEMP/Old.app" ] && older=(--old-app "$RUNNER_TEMP/Old.app")
+          MAESTRO="$RUNNER_TEMP/maestro/bin/maestro" \
+            bun pretend-twitch/walks.ts --app "$RUNNER_TEMP/New.app" ${older[@]+"${older[@]}"} --times "$TIMES" "$WALKS"
         env:
           WALKS: ${{ inputs.walks }}
           TIMES: ${{ inputs.times }}
@@ -274,4 +300,34 @@ jobs:
           name: walks
           path: build/walks
           if-no-files-found: ignore
+          retention-days: 14
+  report:
+    name: Report
+    needs: walks
+    if: ${{ !cancelled() && inputs.walks != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: 1.5.0
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: walks
+          path: walked
+      - name: Make the page
+        run: |
+          # Makes the recordings small.
+          sudo apt-get install -y --no-install-recommends ffmpeg > /dev/null
+          bun pretend-twitch/report.ts --phone 'an iPhone' ${PRINT:+--print} walked/*
+          cat build/report/report.md >> "$GITHUB_STEP_SUMMARY"
+        env:
+          PRINT: ${{ inputs.print && '1' || '' }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: report
+          path: build/report
           retention-days: 14

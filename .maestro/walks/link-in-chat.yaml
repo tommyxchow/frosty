@@ -1,0 +1,42 @@
+# A link to another channel opens in the app, and going back leads to the same chat.
+# A name like tree.pdf is no link.
+appId: com.tommychow.frosty
+name: link-in-chat
+---
+- runFlow: parts/in-chat.yaml
+- runScript:
+    file: parts/tell.js
+    env:
+      ORDER: '{"do": "say", "channel": "mapletree", "from": "Hazel", "text": "The map is in tree.pdf"}'
+- runScript:
+    file: parts/tell.js
+    env:
+      ORDER: '{"do": "say", "channel": "mapletree", "from": "Hazel", "text": "https://www.twitch.tv/rowan"}'
+- extendedWaitUntil:
+    visible: .*twitch.tv/rowan.*
+    timeout: 10000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: link-in-chat-link
+- tapOn:
+    text: .*https://www.twitch.tv/rowan
+    point: "60%,50%"
+    waitToSettleTimeoutMs: 500
+- extendedWaitUntil:
+    visible: .*Please stop, Aspen.*
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: link-in-chat-opened
+- runFlow: parts/leave-channel.yaml
+- extendedWaitUntil:
+    visible: .*The map is in tree.pdf.*
+    timeout: 10000
+- runScript:
+    file: parts/tell.js
+    env:
+      ORDER: '{"do": "say", "channel": "mapletree", "from": "Hazel", "text": "Welcome back"}'
+- extendedWaitUntil:
+    visible: .*Welcome back.*
+    timeout: 10000
+- takeScreenshot: link-in-chat-back

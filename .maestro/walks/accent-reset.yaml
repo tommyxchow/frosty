@@ -1,0 +1,41 @@
+# A random accent color, and back to Frosty's own with Reset. The button in the
+# picture has that color.
+appId: com.tommychow.frosty
+name: accent-reset
+---
+- runFlow: parts/signed-in.yaml
+- tapOn: Settings
+- extendedWaitUntil:
+    visible: Customize
+    timeout: 10000
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn: General
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn:
+    text: Accent color
+    point: "94%,50%"
+- extendedWaitUntil:
+    visible: Random
+    timeout: 10000
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot:
+    path: accent-reset-own-color
+    cropOn: Done
+- tapOn: Random
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: accent-reset-random
+- tapOn: Reset
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: accent-reset-reset
+- assertScreenshot:
+    path: accent-reset-own-color
+    cropOn: Done
+    thresholdPercentage: 99
+- tapOn: Done
+- waitForAnimationToEnd:
+    timeout: 5000

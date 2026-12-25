@@ -1,0 +1,17 @@
+# Goes back one screen, the way each phone does it.
+appId: com.tommychow.frosty
+---
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - back
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - swipe:
+          start: 1%,60%
+          end: 90%,60%
+- waitForAnimationToEnd:
+    timeout: 3000

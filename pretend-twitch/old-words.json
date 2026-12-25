@@ -1,0 +1,16 @@
+{
+  "Log in with Twitch": "Connect with Twitch",
+  "Start watching": "Let's go!",
+  "Try again": "Retry",
+  "Load recent messages": "Show historical recent messages",
+  "Use Frosty's player": "Native player",
+  "Show Frosty's video controls": "Use custom video overlay",
+  "Muted words": "Muted keywords",
+  "Time out 10 min": "Timeout 10min",
+  "Turn on moderator tools": "Enable moderator tools",
+  "Go to newest": "Resume scroll",
+  "Copy message to text box": "Copy message and paste",
+  "Not logged in": "Anonymous",
+  "How far the video is behind live": "Latency to broadcaster",
+  "Couldn't connect to Twitch": "Unable to connect to Twitch"
+}

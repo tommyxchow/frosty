@@ -1,0 +1,51 @@
+# A second chat in a tab of its own. Both keep up while the other one is open, and a
+# message that gets lost while somebody switches is still in its box.
+appId: com.tommychow.frosty
+name: two-chats
+---
+- runFlow: parts/in-chat.yaml
+- runFlow: parts/add-rowan.yaml
+- extendedWaitUntil:
+    visible: .*Please stop, Aspen.*
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: two-chats-second
+- runScript:
+    file: parts/tell.js
+    env:
+      ORDER: '{"do": "say", "channel": "mapletree", "from": "Hazel", "text": "The rake is behind the shed"}'
+- tapOn:
+    text: MapleTree.*
+    waitToSettleTimeoutMs: 500
+- extendedWaitUntil:
+    visible: .*The rake is behind the shed.*
+    timeout: 10000
+- takeScreenshot: two-chats-first-kept-up
+- runScript:
+    file: parts/tell.js
+    env:
+      ORDER: '{"do": "lose a message"}'
+- tapOn:
+    text: Chat
+    waitToSettleTimeoutMs: 500
+- inputText: I can help
+- tapOn:
+    text: Send
+    waitToSettleTimeoutMs: 500
+- tapOn:
+    text: Rowan.*
+    waitToSettleTimeoutMs: 500
+- extendedWaitUntil:
+    visible: 'MapleTree: Your message wasn''t sent.*'
+    timeout: 30000
+- takeScreenshot: two-chats-lost
+- assertVisible: .*Please stop, Aspen.*
+- tapOn:
+    text: MapleTree.*
+    waitToSettleTimeoutMs: 500
+- waitForAnimationToEnd:
+    timeout: 3000
+- assertVisible: I can help
+- assertNotVisible: '.*: I can help'
+- takeScreenshot: two-chats-still-in-the-box

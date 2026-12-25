@@ -1,0 +1,18 @@
+# Closes the browser that the app opened, the way each phone does it.
+appId: com.tommychow.frosty
+---
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - back
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn: Done|Close
+- extendedWaitUntil:
+    visible: Emote menu
+    timeout: 10000
+- waitForAnimationToEnd:
+    timeout: 3000

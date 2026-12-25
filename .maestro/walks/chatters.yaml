@@ -1,0 +1,71 @@
+# The list of a big chat's people, far down, while the crowd keeps writing. The name
+# somebody taps is the one that opens.
+appId: com.tommychow.frosty
+name: chatters
+---
+- runFlow: parts/in-chat.yaml
+- runScript:
+    file: parts/tell.js
+    env:
+      ORDER: '{"do": "talk a lot", "channel": "mapletree", "perSecond": 60, "seconds": 6}'
+- waitForAnimationToEnd:
+    timeout: 6000
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: More
+    waitToSettleTimeoutMs: 500
+- extendedWaitUntil:
+    visible: Chatters
+    timeout: 10000
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: Chatters
+    waitToSettleTimeoutMs: 500
+- extendedWaitUntil:
+    visible: .*chatters so far.*
+    timeout: 10000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: chatters-top
+- runScript:
+    file: parts/tell.js
+    env:
+      ORDER: '{"do": "talk a lot", "channel": "mapletree", "perSecond": 5, "seconds": 60}'
+- swipe:
+    start: 50%,85%
+    end: 50%,30%
+    duration: 200
+- swipe:
+    start: 50%,85%
+    end: 50%,30%
+    duration: 200
+- swipe:
+    start: 50%,85%
+    end: 50%,30%
+    duration: 200
+- swipe:
+    start: 50%,85%
+    end: 50%,30%
+    duration: 200
+- scrollUntilVisible:
+    element: acorn250
+    speed: 80
+    timeout: 60000
+    centerElement: true
+- takeScreenshot: chatters-far-down
+- tapOn:
+    text: acorn250
+    waitToSettleTimeoutMs: 500
+- extendedWaitUntil:
+    visible: Acorn250.*
+    timeout: 10000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: chatters-person
+- assertVisible: Acorn250
+- runScript:
+    file: parts/tell.js
+    env:
+      ORDER: '{"do": "be quiet"}'

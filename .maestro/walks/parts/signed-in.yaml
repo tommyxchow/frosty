@@ -1,45 +1,6 @@
 # Opens a fresh app, signs in on the pretend Twitch, and gets to the followed
-# channels. Every walk starts here.
+# channels. Most walks start here.
 appId: com.tommychow.frosty
 ---
-# Android cleans up a second after an open app is wiped, and would then close the
-# one that was just started. So the app is closed first.
-- stopApp
-- runScript:
-    file: tell.js
-    env:
-      ORDER: '{"do": "reset"}'
-- launchApp:
-    clearState: true
-- extendedWaitUntil:
-    visible: Next
-    timeout: 60000
-- tapOn: Next
-# A tap does nothing while the next screen is still sliding in.
-- waitForAnimationToEnd:
-    timeout: 5000
-- tapOn: Log in with Twitch
-- extendedWaitUntil:
-    visible: Authorize
-    timeout: 60000
-- tapOn: Authorize
-- extendedWaitUntil:
-    visible: Next
-    timeout: 30000
-- waitForAnimationToEnd:
-    timeout: 5000
-- tapOn: Next
-- waitForAnimationToEnd:
-    timeout: 5000
-- tapOn: Start watching
-- extendedWaitUntil:
-    visible: Release notes
-    timeout: 20000
-- waitForAnimationToEnd:
-    timeout: 5000
-- tapOn: Back
-- extendedWaitUntil:
-    visible: .*Raking leaves.*
-    timeout: 30000
-- waitForAnimationToEnd:
-    timeout: 5000
+- runFlow: fresh.yaml
+- runFlow: sign-in-as-told.yaml

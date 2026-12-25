@@ -1,0 +1,13 @@
+# Shows Frosty's controls over the video, which go away by themselves.
+appId: com.tommychow.frosty
+---
+- runFlow:
+    when:
+      notVisible: Play|Pause
+    commands:
+      - tapOn:
+          point: 25%,18%
+          waitToSettleTimeoutMs: 300
+- extendedWaitUntil:
+    visible: Play|Pause
+    timeout: 10000

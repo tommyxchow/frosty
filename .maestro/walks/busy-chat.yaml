@@ -1,0 +1,61 @@
+# A crowd writes with lots of emotes. Reading back holds the chat still, a message
+# that a moderator deletes changes at once, and one tap goes to the newest.
+appId: com.tommychow.frosty
+name: busy-chat
+---
+- runFlow: parts/fresh.yaml
+- runScript:
+    file: parts/tell.js
+    env:
+      ORDER: '{"do": "have emotes", "count": 60}'
+- runFlow: parts/sign-in-as-told.yaml
+- runFlow: parts/open-maple.yaml
+- startRecording: busy-chat-scrolling
+- runScript:
+    file: parts/tell.js
+    env:
+      ORDER: '{"do": "talk a lot", "channel": "mapletree", "perSecond": 8, "seconds": 90, "people": 60}'
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: busy-chat-newest
+- runScript:
+    file: parts/tell.js
+    env:
+      ORDER: '{"do": "say", "channel": "mapletree", "from": "Hazel", "text": "Something rude"}'
+- extendedWaitUntil:
+    visible: .*Something rude.*
+    timeout: 10000
+- swipe:
+    start: 50%,60%
+    end: 50%,70%
+    duration: 800
+- extendedWaitUntil:
+    visible: .*Go to newest.*|.*new message.*
+    timeout: 10000
+- runScript:
+    file: parts/tell.js
+    env:
+      ORDER: '{"do": "delete", "text": "Something rude"}'
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: busy-chat-reading-back
+- assertNotVisible: .*Something rude.*
+- tapOn:
+    text: .*Go to newest.*|.*new message.*
+    waitToSettleTimeoutMs: 500
+- extendedWaitUntil:
+    notVisible: .*Go to newest.*|.*new message.*
+    timeout: 10000
+- takeScreenshot: busy-chat-back-to-newest
+- stopRecording
+- runScript:
+    file: parts/tell.js
+    env:
+      ORDER: '{"do": "be quiet"}'
+- runScript:
+    file: parts/tell.js
+    env:
+      ORDER: '{"do": "say", "channel": "mapletree", "from": "Hazel", "text": "That was a lot"}'
+- extendedWaitUntil:
+    visible: .*That was a lot.*
+    timeout: 10000

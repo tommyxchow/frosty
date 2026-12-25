@@ -1,0 +1,82 @@
+# Watching a stream in Frosty's player: the picture runs, there are qualities to pick,
+# and after a pause of 20 seconds it goes back to live. The number in the picture
+# counts the seconds.
+appId: com.tommychow.frosty
+name: watch
+---
+- runFlow: parts/fresh.yaml
+- runScript:
+    file: parts/tell.js
+    env:
+      ORDER: '{"do": "show video"}'
+- runFlow: parts/sign-in-as-told.yaml
+- tapOn: Settings
+- extendedWaitUntil:
+    visible: Customize
+    timeout: 10000
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn: Video
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn: Show latency.*
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn: Back
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn: Back
+- waitForAnimationToEnd:
+    timeout: 5000
+- runFlow: parts/open-maple.yaml
+- waitForAnimationToEnd:
+    timeout: 8000
+- runFlow: parts/show-controls.yaml
+- runFlow:
+    file: ../both-looks.yaml
+    env:
+      NAME: watch-playing
+- tapOn:
+    text: Video settings
+    waitToSettleTimeoutMs: 500
+- extendedWaitUntil:
+    visible: .*720p.*
+    timeout: 10000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: watch-qualities
+- tapOn:
+    text: .*480p.*
+    waitToSettleTimeoutMs: 500
+- waitForAnimationToEnd:
+    timeout: 5000
+- runFlow: parts/show-controls.yaml
+- copyTextFrom:
+    text: .*How far the video is behind live.*
+- evalScript: ${output.before = maestro.copiedText}
+- startRecording: watch-pause
+- tapOn:
+    text: Pause
+    waitToSettleTimeoutMs: 500
+# Twenty seconds, in which somebody just waits.
+- runScript:
+    file: parts/tell.js
+    env:
+      ORDER: '{"do": "wait", "seconds": 20}'
+- runFlow: parts/show-controls.yaml
+- takeScreenshot: watch-paused
+- tapOn:
+    text: Play
+    waitToSettleTimeoutMs: 500
+- waitForAnimationToEnd:
+    timeout: 4000
+- runFlow: parts/show-controls.yaml
+- stopRecording
+- takeScreenshot: watch-back-to-live
+- copyTextFrom:
+    text: .*How far the video is behind live.*
+- runScript:
+    file: parts/near-live.js
+    env:
+      BEFORE: ${output.before}
+      NOW: ${maestro.copiedText}

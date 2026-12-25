@@ -1,0 +1,78 @@
+# Somebody signed in before Frosty asked for all their emotes. The emote menu
+# offers to log in again, and after that the unlocked ones are there without
+# leaving the chat. A follower's emote can be sent.
+appId: com.tommychow.frosty
+name: every-emote
+---
+- runFlow: parts/fresh.yaml
+- runScript:
+    file: parts/tell.js
+    env:
+      ORDER: '{"do": "leave out", "permission": "user:read:emotes"}'
+- runFlow: parts/sign-in-as-told.yaml
+- runFlow: parts/open-maple.yaml
+- tapOn:
+    text: Emote menu
+    waitToSettleTimeoutMs: 500
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: Twitch.*
+    waitToSettleTimeoutMs: 500
+- waitForAnimationToEnd:
+    timeout: 3000
+- runFlow:
+    file: ../both-looks.yaml
+    env:
+      NAME: every-emote-offer
+- assertVisible: Log in again to see all your emotes.
+- assertVisible: Log in
+- runScript:
+    file: parts/tell.js
+    env:
+      ORDER: '{"do": "behave"}'
+- tapOn:
+    text: Log in
+    waitToSettleTimeoutMs: 500
+- extendedWaitUntil:
+    visible: Authorize
+    timeout: 60000
+- takeScreenshot: every-emote-login-page
+- tapOn:
+    text: Authorize
+    waitToSettleTimeoutMs: 500
+- extendedWaitUntil:
+    notVisible: Authorize
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 3000
+- extendedWaitUntil:
+    visible: Unlocked.*
+    timeout: 20000
+- takeScreenshot: every-emote-channel
+- assertNotVisible: Log in again to see all your emotes.
+- assertVisible: '.*Who wants to help rake\?.*'
+# The first one under Channel is the follower's, mapleHi.
+- tapOn:
+    point: "6%,81%"
+    waitToSettleTimeoutMs: 500
+- extendedWaitUntil:
+    visible: mapleHi ?
+    timeout: 10000
+- tapOn:
+    text: Send
+    waitToSettleTimeoutMs: 500
+- extendedWaitUntil:
+    notVisible: mapleHi ?
+    timeout: 20000
+- runScript:
+    file: parts/heard.js
+    env:
+      LINES: |
+        PRIVMSG #mapletree :mapleHi
+- tapOn:
+    text: Unlocked.*
+    waitToSettleTimeoutMs: 500
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: every-emote-unlocked

@@ -470,6 +470,8 @@ export function start({ port = 4000, controlPort = port && port + 1 } = {}) {
       const event = JSON.stringify(emoteAdded({ name, by, emoteSet, address: host() }));
       for (const socket of sockets) if (socket.data.emoteSets.has(emoteSet)) socket.send(event);
     },
+    /** Answers after `seconds`, since Maestro has no command to just wait. */
+    wait: ({ seconds }) => Bun.sleep(seconds * 1000),
     /** Answers once somebody is in a channel on a line that works. */
     async 'wait for chat'({ seconds = 60 }) {
       const end = Date.now() + seconds * 1000;

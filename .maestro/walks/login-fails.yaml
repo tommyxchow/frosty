@@ -1,0 +1,41 @@
+# A login that Twitch can't finish says so in words, twice: when Twitch has a
+# problem, and when the account loads later. Then a third try works.
+appId: com.tommychow.frosty
+name: login-fails
+---
+- runFlow: parts/fresh.yaml
+- runFlow: parts/at-log-in.yaml
+- runScript:
+    file: parts/tell.js
+    env:
+      ORDER: '{"do": "fail", "call": "oauth2/validate", "status": 500}'
+- tapOn: Log in with Twitch
+- extendedWaitUntil:
+    visible: Authorize
+    timeout: 60000
+- tapOn: Authorize
+- extendedWaitUntil:
+    visible: Couldn't log you in.*
+    timeout: 20000
+- takeScreenshot: login-fails-message
+- runScript:
+    file: parts/tell.js
+    env:
+      ORDER: '{"do": "behave"}'
+- waitForAnimationToEnd:
+    timeout: 5000
+- runFlow:
+    when:
+      visible: Log in with Twitch
+    commands:
+      - tapOn: Log in with Twitch
+      - extendedWaitUntil:
+          visible: Authorize
+          timeout: 60000
+      - tapOn: Authorize
+- extendedWaitUntil:
+    visible: Next
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: login-fails-second-try
