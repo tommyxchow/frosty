@@ -39,6 +39,8 @@ All optional.
 | `serverRepeats` | one frame with `line` repeated `times`, `{n}` counting from 1 |
 | `connection` | `drops` (no goodbye), `closes` (with one), `goes silent` (open, but answers nothing), `is refused` and `is accepted` (what later tries meet) |
 | `sevenTv`, `sevenTvConnection` | the same for the 7TV line. A list is several frames |
+| `userTypes`, `userReplacesText` | types into the text field with the cursor at the end, or changes its text without touching it, like a menu does |
+| `userMovesCursor` | puts the cursor after that many characters |
 | `userSends` | types the text and sends it, so a message that isn't confirmed stays in the text field |
 | `userPicksEmote`, `userPicksSuggestion` | taps an emote in the emote menu, or in the row of suggestions above the text field |
 | `userOpensDeleted` | taps a deleted message to read it |
@@ -55,13 +57,16 @@ Between two steps, wait until the app and the server have read everything sent s
 | --- | --- |
 | `shown` | the lines in the chat, oldest first, as `Name: text`. Lines from the app or the server have no name |
 | `howMany`, `first`, `last` | the same list, when it is long |
+| `missed` | messages waiting because the person is reading back |
 | `kept`, `oldestKept` | every line in memory, drawn or not, joining included |
 | `removed` | which messages are marked, and as what |
 | `timeline` | each status line about the connection or the delay, with the seconds since the start |
 | `sent` | what the chat server got, in order. After each message the app sends `PING :sent-<n>` to learn whether the line is alive, which is left out |
 | `tries`, `openLines` | connections asked for so far, and open ones, 7TV included |
+| `sevenTvTries` | the tries for the 7TV line alone |
 | `sending` | whether a message still waits for its confirmation |
 | `typed`, `notification`, `vibrations` | the text field, the notice above it, and how the phone buzzed |
+| `cursor` | how many characters are before the cursor |
 | `emoteChoices`, `chatterChoices` | what the app suggests while typing |
 | `canUnban` | which of 1001 (Rowan), 1002 (Hazel) and 1003 (Aspen) can have their ban or timeout lifted |
 | `found` | names in the chatter list, after searching |
