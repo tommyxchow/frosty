@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:frosty/widgets/alert_message.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../support/cases.dart';
@@ -159,7 +160,11 @@ void main() {
             await tester.pumpAndSettle();
             // The keyboard would cover it.
             expect(tester.testTextInput.isVisible, isFalse);
-            expect(find.text("Removed 'apples'"), findsOneWidget);
+            // In the color of the other messages, which can be read.
+            expect(
+              find.widgetWithText(AlertMessage, "Removed 'apples'"),
+              findsOneWidget,
+            );
             expect(find.text('Undo').hitTestable(), findsOneWidget);
 
             if (undo) {

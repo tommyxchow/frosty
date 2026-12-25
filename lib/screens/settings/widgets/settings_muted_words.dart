@@ -119,11 +119,17 @@ class _SettingsMutedWordsState extends State<SettingsMutedWords> {
                                     textFieldFocusNode.unfocus();
                                     ScaffoldMessenger.of(context).showSnackBar(
                                       SnackBar(
-                                        content: Text("Removed '$word'"),
+                                        content: AlertMessage(
+                                          message: "Removed '$word'",
+                                          centered: false,
+                                        ),
                                         // One with a button stays forever otherwise.
                                         persist: false,
                                         action: SnackBarAction(
                                           label: 'Undo',
+                                          textColor: Theme.of(
+                                            context,
+                                          ).colorScheme.primary,
                                           onPressed: () => _mute(word),
                                         ),
                                       ),
