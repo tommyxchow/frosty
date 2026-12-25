@@ -104,6 +104,25 @@ void main() {
     });
   });
 
+  testWidgets('a long list starts at the top when it is opened again', (
+    tester,
+  ) async {
+    await withChat(tester, (screen) async {
+      await _openList(screen, _crowd);
+      await tester.drag(find.text('guest110'), const Offset(0, -400));
+      await screen.settle();
+      expect(find.byTooltip('Scroll to top'), findsOneWidget);
+
+      // Above the list, which is taller than most sheets.
+      await tester.tapAt(const Offset(8, 40));
+      await screen.settle();
+      expect(_list, findsNothing);
+      await screen.tap(find.text('Chatters'));
+      expect(find.text('60 chatters found').hitTestable(), findsOneWidget);
+      expect(find.byTooltip('Scroll to top'), findsNothing);
+    });
+  });
+
   testWidgets('tapping someone looks them up and opens their sheet', (
     tester,
   ) async {
@@ -117,20 +136,22 @@ void main() {
     });
   });
 
-  testWidgets('tapping someone who no longer exists does nothing', (
-    tester,
-  ) async {
-    await withChat(tester, (screen) async {
-      screen.doesNotKnow('rowan');
-      await _openList(screen, ['Rowan']);
-      // Known bug, pinned as is: the lookup's failure is not handled, so it is
-      // reported as a crash. It should say that the lookup failed.
-      expect(
-        await crashesFrom(tester, () => screen.tap(find.text('rowan'))),
-        hasLength(1),
-      );
-      expect(find.byType(ChatUserModal), findsNothing);
-      expect(_list, findsOneWidget);
-    });
-  });
+  runWidgetCase(
+    'chat-screen/known-bugs',
+    'tapping someone who no longer exists does nothing',
+    (tester, c) async {
+      await withChat(tester, (screen) async {
+        screen.doesNotKnow('rowan');
+        await _openList(screen, ['Rowan']);
+        expect(
+          await crashesFrom(tester, () => screen.tap(find.text('rowan'))),
+          hasLength(1),
+        );
+        expect(find.byType(ChatUserModal), findsNothing);
+        expect(find.byType(SnackBar), findsNothing);
+        expect(screen.notification, isNull);
+        expect(_list, findsOneWidget);
+      });
+    },
+  );
 }
