@@ -419,9 +419,29 @@ abstract class AuthBase with Store {
       }
       if (_token == null ||
           await twitchApi.validateToken(token: _token!) == null) {
+        _token = null;
         _token = await twitchApi.getDefaultToken();
         await _save(_defaultTokenKey, _token);
       }
+    } finally {
+      _endTokenCheck();
+    }
+  }
+
+  /// Gets a guest token when there was none to get before, like at a start with
+  /// no connection.
+  @action
+  Future<void> fetchMissingGuestToken() async {
+    _startTokenCheck();
+    try {
+      final token = await twitchApi.getDefaultToken();
+      // Someone may have signed in meanwhile.
+      if (_token != null) return;
+      _token = token;
+      _error = null;
+      await _save(_defaultTokenKey, token);
+    } catch (e) {
+      debugPrint('Getting a guest token failed: $e');
     } finally {
       _endTokenCheck();
     }
@@ -644,6 +664,9 @@ abstract class AuthBase with Store {
       }
 
       if (info.userId != currentUserId) {
+        // Twitch's login page still knows the other account.
+        await _clearWebCookies();
+        if (_signOuts != signOuts) return false;
         _showModeratorUpgradeFailed(
           'Log in with the same Twitch account to enable moderator tools. Your current session was kept.',
         );

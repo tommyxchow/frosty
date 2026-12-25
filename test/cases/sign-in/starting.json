@@ -629,5 +629,95 @@
       "signedIn": true,
       "dark": false
     }
+  },
+  {
+    "name": "no guest token at the start is a connection problem, not an expired session",
+    "given": {
+      "preferences": {
+        "first_run": false
+      },
+      "saved": {},
+      "tokens": {},
+      "live": [
+        "Rowan"
+      ],
+      "failing": {
+        "/token": 503
+      }
+    },
+    "when": [
+      {
+        "after": 3
+      }
+    ],
+    "then": {
+      "shows": "home",
+      "dialog": null
+    }
+  },
+  {
+    "name": "a guest token that ran out isn't used when there is no new one",
+    "given": {
+      "preferences": {
+        "first_run": false
+      },
+      "saved": {
+        "default_token": "FAKE-OLD-GUEST"
+      },
+      "tokens": {},
+      "live": [
+        "Rowan"
+      ],
+      "failing": {
+        "/token": 503
+      }
+    },
+    "when": [
+      {
+        "after": 3
+      }
+    ],
+    "then": {
+      "shows": "home",
+      "dialog": null
+    }
+  },
+  {
+    "name": "a guest who opened with no connection can load the home page once it is back",
+    "given": {
+      "preferences": {
+        "first_run": false
+      },
+      "saved": {},
+      "tokens": {},
+      "live": [
+        "Rowan"
+      ],
+      "network": "offline"
+    },
+    "when": [
+      {
+        "after": 3
+      },
+      {
+        "network": "is back"
+      },
+      {
+        "pull": "the list down"
+      },
+      {
+        "after": 1
+      }
+    ],
+    "then": {
+      "shows": "home",
+      "dialog": null,
+      "names": [
+        "Rowan"
+      ],
+      "saved": {
+        "default_token": "FAKE-NEW-GUEST"
+      }
+    }
   }
 ]

@@ -132,6 +132,18 @@ mixin _$AuthStore on AuthBase, Store {
     );
   }
 
+  late final _$fetchMissingGuestTokenAsyncAction = AsyncAction(
+    'AuthBase.fetchMissingGuestToken',
+    context: context,
+  );
+
+  @override
+  Future<void> fetchMissingGuestToken() {
+    return _$fetchMissingGuestTokenAsyncAction.run(
+      () => super.fetchMissingGuestToken(),
+    );
+  }
+
   late final _$_initAsyncAction = AsyncAction(
     'AuthBase._init',
     context: context,

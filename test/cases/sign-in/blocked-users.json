@@ -816,5 +816,137 @@
         "thistle"
       ]
     }
+  },
+  {
+    "name": "someone blocked stays blocked when an older list arrives last",
+    "given": {
+      "saved": {
+        "user_token": "FAKE-WILLOW"
+      },
+      "tokens": {
+        "FAKE-WILLOW": {
+          "id": "9001",
+          "name": "Willow",
+          "permissions": []
+        }
+      },
+      "blockedPages": [
+        [
+          {
+            "id": "3001",
+            "name": "bramble"
+          },
+          {
+            "id": "3003",
+            "name": "thistle"
+          }
+        ]
+      ],
+      "people": {
+        "3002": {
+          "name": "moss",
+          "login": "moss"
+        }
+      }
+    },
+    "when": [
+      {
+        "app": "starts"
+      },
+      {
+        "twitch": "is slow",
+        "at": "GET /users/blocks",
+        "by": 5
+      },
+      {
+        "person": "refreshes the block list",
+        "after": 1
+      },
+      {
+        "person": "blocks",
+        "id": "3002",
+        "name": "moss"
+      },
+      {
+        "twitch": "is slow",
+        "at": "GET /users/blocks",
+        "by": 0
+      },
+      {
+        "person": "refreshes the block list"
+      },
+      {
+        "after": 10
+      }
+    ],
+    "then": {
+      "blocked": [
+        "bramble",
+        "moss",
+        "thistle"
+      ]
+    }
+  },
+  {
+    "name": "someone unblocked before their login is known stays off the list",
+    "given": {
+      "saved": {
+        "user_token": "FAKE-WILLOW"
+      },
+      "tokens": {
+        "FAKE-WILLOW": {
+          "id": "9001",
+          "name": "Willow",
+          "permissions": []
+        }
+      },
+      "blockedPages": [
+        [
+          {
+            "id": "3001",
+            "name": "bramble"
+          },
+          {
+            "id": "3003",
+            "name": "thistle"
+          }
+        ]
+      ],
+      "people": {
+        "3002": {
+          "name": "moss",
+          "login": "moss"
+        }
+      }
+    },
+    "when": [
+      {
+        "app": "starts"
+      },
+      {
+        "twitch": "is slow",
+        "at": "/users",
+        "by": 5
+      },
+      {
+        "person": "blocks",
+        "id": "3002",
+        "name": "moss",
+        "after": 1
+      },
+      {
+        "person": "unblocks",
+        "id": "3002"
+      },
+      {
+        "after": 10
+      }
+    ],
+    "then": {
+      "blocked": [
+        "bramble",
+        "thistle"
+      ]
+    }
   }
 ]
