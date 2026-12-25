@@ -1687,6 +1687,66 @@
     }
   },
   {
+    "name": "opening the offline section during a refresh doesn't ask for the live channels twice",
+    "given": {
+      "pinned": [],
+      "blocked": [],
+      "server": [
+        {
+          "asked": "/streams/followed?user_id=9001",
+          "offline": true
+        },
+        {
+          "asked": "/channels/followed?user_id=9001&first=20",
+          "gives": {
+            "followed": [
+              "Rowan",
+              "Birch"
+            ]
+          }
+        }
+      ]
+    },
+    "when": [
+      {
+        "server": [
+          {
+            "asked": "/streams/followed?user_id=9001",
+            "gives": {
+              "streams": [
+                "Rowan"
+              ]
+            },
+            "takes": 1
+          }
+        ],
+        "do": "refresh"
+      },
+      {
+        "do": "open the offline channels"
+      },
+      {
+        "after": 1
+      }
+    ],
+    "then": {
+      "live": [
+        "Rowan"
+      ],
+      "pinned": [],
+      "offline": [
+        "Birch"
+      ],
+      "message": null,
+      "loading": false,
+      "asked": [
+        "/streams/followed?user_id=9001",
+        "/streams/followed?user_id=9001",
+        "/channels/followed?user_id=9001&first=20"
+      ]
+    }
+  },
+  {
     "name": "closing the offline section while its next page loads forgets that page, too",
     "given": {
       "pinned": [],

@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_mobx/flutter_mobx.dart';
 import 'package:frosty/apis/twitch_api.dart';
+import 'package:frosty/screens/home/load_error.dart';
 import 'package:frosty/screens/home/reload_when_stale.dart';
 import 'package:frosty/screens/home/stream_list/large_stream_card.dart';
 import 'package:frosty/screens/home/stream_list/offline_channel_card.dart';
@@ -119,14 +120,8 @@ class _StreamsListState extends State<StreamsList>
 
         await _listStore.refreshStreams();
 
-        if (_listStore.error != null) {
-          final snackBar = SnackBar(
-            content: AlertMessage(message: _listStore.error!, centered: false),
-          );
-
-          if (!context.mounted) return;
-
-          ScaffoldMessenger.of(context).showSnackBar(snackBar);
+        if (_listStore.error case final error? when context.mounted) {
+          showLoadError(context, error);
         }
       },
       child: Observer(

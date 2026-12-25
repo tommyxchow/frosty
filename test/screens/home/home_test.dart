@@ -192,25 +192,58 @@ void main() {
         },
       ]);
       var now = DateTime.parse(recordTime);
-      final store = HomeStore(authStore: app.auth);
-      app.onClose(store.dispose);
-      await app.show(
-        Scaffold(
-          body: TopSection(homeStore: store, now: () => now),
-        ),
-      );
-      await tester.settle();
+      await _showTopSection(tester, app, now: () => now);
       await tester.tapAndWait(find.text('Categories'));
       expect(app.asked, ['/streams', '/games/top']);
 
       now = now.add(const Duration(minutes: 5));
-      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
-      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      _leaveAndComeBack(tester);
       await tester.settle();
       expect(app.asked, ['/streams', '/games/top', '/games/top']);
 
       await tester.tapAndWait(find.text('Streams'));
       expect(app.asked, ['/streams', '/games/top', '/games/top', '/streams']);
+    });
+  });
+
+  testWidgets('lists that all fail to reload show one message at a time', (
+    tester,
+  ) async {
+    await withApp(tester, (app) async {
+      List<Json> answers({required bool down}) => [
+        for (final (asked, kind, name) in [
+          ('/streams', 'streams', 'Rowan'),
+          ('/games/top', 'categories', 'Gardening'),
+        ])
+          {
+            'asked': asked,
+            if (down)
+              'status': 500
+            else
+              'gives': {
+                kind: [name],
+              },
+          },
+      ];
+      app.twitchAnswers(answers(down: false));
+      var now = DateTime.parse(recordTime);
+      await _showTopSection(tester, app, now: () => now);
+      await tester.tapAndWait(find.text('Categories'));
+      await tester.tapAndWait(find.text('Streams'));
+
+      now = now.add(const Duration(minutes: 5));
+      app.twitchAnswers(answers(down: true));
+      _leaveAndComeBack(tester);
+      await tester.settle();
+      await tester.tapAndWait(find.text('Categories'));
+      expect(app.asked, hasLength(4), reason: 'both failed');
+      expect(find.byType(SnackBar), findsOneWidget);
+
+      // One stays for four seconds, and none is waiting behind it.
+      for (var i = 0; i < 30; i++) {
+        await tester.after(0.2);
+      }
+      expect(find.byType(SnackBar), findsNothing);
     });
   });
 
@@ -479,6 +512,26 @@ Future<void> _withHome(
       await body(app);
     },
   );
+}
+
+Future<void> _showTopSection(
+  WidgetTester tester,
+  TestApp app, {
+  required DateTime Function() now,
+}) async {
+  final store = HomeStore(authStore: app.auth);
+  app.onClose(store.dispose);
+  await app.show(
+    Scaffold(
+      body: TopSection(homeStore: store, now: now),
+    ),
+  );
+  await tester.settle();
+}
+
+void _leaveAndComeBack(WidgetTester tester) {
+  tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+  tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
 }
 
 /// Signs out through the app, which then needs a token of its own.

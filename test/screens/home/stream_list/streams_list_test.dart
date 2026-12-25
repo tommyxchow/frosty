@@ -22,7 +22,9 @@ void main() {
       _answerLists(app);
 
       var now = DateTime.parse(recordTime);
-      await _show(app, list, now: () => now);
+      final tab = ValueNotifier(0);
+      app.onClose(tab.dispose);
+      await _show(app, list, now: () => now, tab: tab);
       await tester.settle();
 
       for (final step in c.when.cast<Json>()) {
@@ -40,8 +42,9 @@ void main() {
           case 'leave the app and come back':
             _leaveAndComeBack(tester);
           case 'open another tab and come back':
-            // A tab redraws the lists, and that is all a list notices of it.
-            await _show(app, list, now: () => now);
+            tab.value = 1;
+            await tester.settle();
+            tab.value = 0;
           case 'pull down':
             await tester.pullDown();
           case 'turn the phone':
@@ -128,6 +131,89 @@ void main() {
           now = now.add(const Duration(minutes: 5));
           await comeBack(down: true, says: true);
           expect(app.asked, hasLength(5));
+        });
+      });
+
+      testWidgets('says nothing over another page when it fails to reload', (
+        tester,
+      ) async {
+        await withApp(tester, (app) async {
+          await open(tester, app);
+          now = now.add(const Duration(minutes: 5));
+          _answerLists(app, down: true, takes: 10);
+          _leaveAndComeBack(tester);
+          await tester.settle();
+          tester
+              .state<NavigatorState>(find.byType(Navigator))
+              .push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const Scaffold(body: Text('a channel')),
+                ),
+              );
+          await tester.slideIn();
+          await tester.after(10);
+          await tester.slideIn();
+          expect(app.asked, hasLength(2));
+          expect(find.text(_down), findsNothing);
+        });
+      });
+
+      testWidgets('without rows says once that it failed to reload', (
+        tester,
+      ) async {
+        await withApp(tester, (app) async {
+          _answerLists(app, rows: 0);
+          await _show(app, list, now: () => now);
+          await tester.settle();
+          now = now.add(const Duration(minutes: 5));
+          _answerLists(app, down: true);
+          _leaveAndComeBack(tester);
+          await tester.settle();
+          await tester.slideIn();
+          expect(app.asked, hasLength(2));
+          expect(find.text(_down), findsOneWidget);
+          expect(find.byType(SnackBar), findsNothing);
+        });
+      });
+
+      testWidgets('is still old after its next page loaded', (tester) async {
+        await withApp(tester, (app) async {
+          _answerLists(app, rows: 30, next: 'page-2');
+          final path = list == 'top' ? '/streams' : '/games/top';
+          app.twitchAnswers([
+            {
+              'asked': '$path?after=page-2',
+              'gives': {
+                list == 'top' ? 'streams' : 'categories': ['Last'],
+              },
+            },
+          ]);
+          await _show(app, list, now: () => now);
+          await tester.settle();
+          now = now.add(const Duration(minutes: 5));
+          await tester.scrollUntilVisible(find.text('Last'), 200);
+          expect(app.asked, [path, '$path?after=page-2']);
+
+          await tester.scrollUntilVisible(find.text('Name01'), -200);
+          _leaveAndComeBack(tester);
+          await tester.settle();
+          expect(app.asked, [path, '$path?after=page-2', path]);
+        });
+      });
+
+      testWidgets('asks once when it failed and the screen changes size', (
+        tester,
+      ) async {
+        await withApp(tester, (app) async {
+          _answerLists(app, down: true);
+          await _show(app, list, now: () => now);
+          await tester.settle();
+          for (final height in [800.0, 700.0, 600.0]) {
+            // The keyboard does this while it slides.
+            tester.view.physicalSize = Size(390, height);
+            await tester.settle();
+          }
+          expect(app.asked, hasLength(1));
         });
       });
 
@@ -954,18 +1040,25 @@ void _answerLists(
   int rows = 1,
   bool down = false,
   num takes = 0,
+  String? next,
 }) => app.twitchAnswers([
   for (final asked in ['/streams', _followed, '/streams?game_id=gardening'])
     {
       'asked': asked,
       'takes': takes,
-      if (down) 'status': 500 else 'gives': {'streams': _names(rows)},
+      if (down)
+        'status': 500
+      else
+        'gives': {'streams': _names(rows), 'next': next},
     },
   for (final asked in ['/games/top', '/games?id=gardening'])
     {
       'asked': asked,
       'takes': takes,
-      if (down) 'status': 500 else 'gives': {'categories': _names(rows)},
+      if (down)
+        'status': 500
+      else
+        'gives': {'categories': _names(rows), 'next': next},
     },
 ]);
 

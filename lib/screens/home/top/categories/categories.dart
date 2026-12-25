@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_mobx/flutter_mobx.dart';
 import 'package:frosty/apis/twitch_api.dart';
+import 'package:frosty/screens/home/load_error.dart';
 import 'package:frosty/screens/home/reload_when_stale.dart';
 import 'package:frosty/screens/home/stream_list/streams_list.dart';
 import 'package:frosty/screens/home/top/categories/categories_store.dart';
@@ -65,17 +66,8 @@ class _CategoriesState extends State<Categories>
         HapticFeedback.lightImpact();
         await _categoriesStore.refreshCategories();
 
-        if (_categoriesStore.error != null) {
-          final snackBar = SnackBar(
-            content: AlertMessage(
-              message: _categoriesStore.error!,
-              centered: false,
-            ),
-          );
-
-          if (!context.mounted) return;
-
-          ScaffoldMessenger.of(context).showSnackBar(snackBar);
+        if (_categoriesStore.error case final error? when context.mounted) {
+          showLoadError(context, error);
         }
       },
       child: Observer(

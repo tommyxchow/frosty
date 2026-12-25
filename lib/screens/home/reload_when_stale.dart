@@ -1,4 +1,4 @@
-import 'package:frosty/widgets/alert_message.dart';
+import 'package:frosty/screens/home/load_error.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// What went wrong with a reload that nobody asked for, and since when the rows
@@ -45,6 +45,7 @@ class ReloadWhenStale extends StatefulWidget {
 class _ReloadWhenStaleState extends State<ReloadWhenStale>
     with WidgetsBindingObserver {
   var _isOnScreen = false;
+  Orientation? _orientation;
   var _waitsForTop = false;
 
   /// Since when the rows were there that someone was told about.
@@ -72,9 +73,7 @@ class _ReloadWhenStaleState extends State<ReloadWhenStale>
     if (failed.loadedAt == _toldAbout) return;
 
     _toldAbout = failed.loadedAt;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: AlertMessage(message: failed.error, centered: false)),
-    );
+    showLoadError(context, failed.error);
   }
 
   @override
@@ -96,13 +95,18 @@ class _ReloadWhenStaleState extends State<ReloadWhenStale>
 
   @override
   Widget build(BuildContext context) {
-    // Both rebuild this when they change, but not the list, whose widget is
+    // These rebuild this when they change, but not the list, whose widget is
     // still the same.
+    final wasOnScreen = _isOnScreen;
     _isOnScreen =
         widget.isOpen &&
         Visibility.of(context) &&
         (ModalRoute.isCurrentOf(context) ?? true);
-    _look();
+    final before = _orientation;
+    _orientation = MediaQuery.orientationOf(context);
+
+    // Other rebuilds aren't a look. The keyboard causes one on every frame.
+    if (!wasOnScreen || _orientation != before) _look();
 
     return NotificationListener<ScrollEndNotification>(
       onNotification: (_) {
