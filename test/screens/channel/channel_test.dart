@@ -634,9 +634,7 @@ void main() {
         await screen.play();
         expect(tester.takeException(), isNull);
         final viewers = tester.getRect(find.text('1,234'));
-        final next = tester.getRect(
-          find.byTooltip('Enter picture-in-picture'),
-        );
+        final next = tester.getRect(find.byTooltip('Enter picture-in-picture'));
         expect(viewers.width, greaterThan(0));
         expect(viewers.right, lessThanOrEqualTo(next.left));
       });
@@ -1088,20 +1086,21 @@ void main() {
       });
     }
 
-    testWidgets('sideways, going back to the first hides the system bars again', (
-      tester,
-    ) async {
-      await _watching(tester, size: phoneLandscape, settings: webPlayer, (
-        app,
-        screen,
-      ) async {
-        await openSage(app, screen);
-        expect(screen.system.bars.last, 'hidden');
-        await screen.goBack();
-        await screen.settle();
-        expect(screen.system.bars.last, 'hidden');
-      });
-    });
+    testWidgets(
+      'sideways, going back to the first hides the system bars again',
+      (tester) async {
+        await _watching(tester, size: phoneLandscape, settings: webPlayer, (
+          app,
+          screen,
+        ) async {
+          await openSage(app, screen);
+          expect(screen.system.bars.last, 'hidden');
+          await screen.goBack();
+          await screen.settle();
+          expect(screen.system.bars.last, 'hidden');
+        });
+      },
+    );
 
     testWidgets('on Android, the small window follows the first again', (
       tester,

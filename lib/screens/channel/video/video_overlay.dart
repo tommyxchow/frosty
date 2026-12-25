@@ -433,7 +433,9 @@ class VideoOverlay extends StatelessWidget {
                                           isScrollControlled: true,
                                           context: context,
                                           builder: (context) => GestureDetector(
-                                            onTap: FocusScope.of(context).unfocus,
+                                            onTap: FocusScope.of(
+                                              context,
+                                            ).unfocus,
                                             child: ChattersList(
                                               chatDetailsStore:
                                                   chatStore.chatDetailsStore,

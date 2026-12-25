@@ -31,11 +31,10 @@ class NativeVideo extends StatelessWidget {
                   key: ObjectKey(controller),
                   controller: controller,
                 ),
-              if (controller != null && !nativeVideoStore.hasPlayedOnce && !isOffline)
-                const ColoredBox(
-                  color: Colors.black,
-                  child: SizedBox.expand(),
-                ),
+              if (controller != null &&
+                  !nativeVideoStore.hasPlayedOnce &&
+                  !isOffline)
+                const ColoredBox(color: Colors.black, child: SizedBox.expand()),
               if (error != null)
                 Align(
                   alignment: const Alignment(0, 0.3),
@@ -76,25 +75,25 @@ class NativeVideo extends StatelessWidget {
                   color: Colors.black,
                   child: SizedBox.expand(
                     child: Center(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          Icons.headphones_rounded,
-                          color: Colors.white24,
-                          size: 32,
-                        ),
-                        SizedBox(height: 8),
-                        Text(
-                          'Audio Only',
-                          style: TextStyle(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            Icons.headphones_rounded,
                             color: Colors.white24,
-                            fontSize: 13,
+                            size: 32,
                           ),
-                        ),
-                      ],
+                          SizedBox(height: 8),
+                          Text(
+                            'Audio Only',
+                            style: TextStyle(
+                              color: Colors.white24,
+                              fontSize: 13,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
                   ),
                 ),
             ],

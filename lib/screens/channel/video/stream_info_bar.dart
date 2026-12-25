@@ -50,7 +50,6 @@ class StreamInfoBar extends StatelessWidget {
     this.userLogin,
   });
 
-
   TextStyle _getBaseTextStyle(
     BuildContext context,
     double fontSize,
@@ -117,10 +116,7 @@ class StreamInfoBar extends StatelessWidget {
               padding: isInSharedChatMode
                   ? const EdgeInsets.all(1.5)
                   : EdgeInsets.zero,
-              child: ProfilePicture(
-                userLogin: login,
-                radius: 16,
-              ),
+              child: ProfilePicture(userLogin: login, radius: 16),
             ),
           ),
           Expanded(
@@ -216,7 +212,9 @@ class StreamInfoBar extends StatelessWidget {
                                         Navigator.push(
                                           context,
                                           MaterialPageRoute(
-                                            settings: const RouteSettings(name: CategoryStreams.routeName),
+                                            settings: const RouteSettings(
+                                              name: CategoryStreams.routeName,
+                                            ),
                                             builder: (context) =>
                                                 CategoryStreams(
                                                   categoryId:
@@ -308,7 +306,9 @@ class StreamInfoBar extends StatelessWidget {
                                       onDoubleTap: () => Navigator.push(
                                         context,
                                         MaterialPageRoute(
-                                          settings: const RouteSettings(name: CategoryStreams.routeName),
+                                          settings: const RouteSettings(
+                                            name: CategoryStreams.routeName,
+                                          ),
                                           builder: (context) => CategoryStreams(
                                             categoryId:
                                                 streamInfo?.gameId ?? '',
