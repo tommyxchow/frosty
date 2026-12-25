@@ -1,3 +1,4 @@
+import 'package:collection/collection.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:frosty/apis/base_api_client.dart';
@@ -17,6 +18,9 @@ class TwitchApi extends BaseApiClient {
   static const String _oauthBaseUrl = 'https://id.twitch.tv/oauth2';
   static const String _recentMessagesUrl =
       'https://recent-messages.robotty.de/api/v2';
+
+  /// Twitch refuses a request about more.
+  static const _maxIdsPerRequest = 100;
 
   TwitchApi(Dio dio) : super(dio, _helixBaseUrl);
 
@@ -245,14 +249,26 @@ class TwitchApi extends BaseApiClient {
     }
   }
 
+  /// Returns the live streams of the channels with these [userIds], most watched
+  /// first.
   Future<StreamsTwitch> getStreamsByIds({required List<String> userIds}) async {
-    // Create query string manually for multiple user_id parameters
-    final userIdParams = userIds.map((id) => 'user_id=$id').join('&');
-    final url = '/streams?$userIdParams&first=100';
+    // Without ids Twitch would answer with the most watched streams instead.
+    if (userIds.isEmpty) return const StreamsTwitch([], {});
 
-    final data = await get<JsonMap>(url);
+    final pages = await Future.wait([
+      for (final ids in userIds.slices(_maxIdsPerRequest))
+        // Create query string manually for multiple user_id parameters
+        get<JsonMap>(
+          '/streams?${ids.map((id) => 'user_id=$id').join('&')}&first=100',
+        ).then(StreamsTwitch.fromJson),
+    ]);
+    if (pages.length == 1) return pages.single;
 
-    return StreamsTwitch.fromJson(data);
+    return StreamsTwitch(
+      [for (final page in pages) ...page.data]
+        ..sort((a, b) => b.viewerCount.compareTo(a.viewerCount)),
+      const {},
+    );
   }
 
   /// Returns a [UserTwitch] object containing the user info associated with the given [userLogin].
