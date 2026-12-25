@@ -19,6 +19,8 @@ name: send-and-reply
 - tapOn: Reply to message
 - waitForAnimationToEnd:
     timeout: 5000
+# The keyboard doesn't open by itself yet, which is in the cases' known-bugs.json.
+- tapOn: Reply
 - inputText: See you at noon
 - tapOn: Send
 - extendedWaitUntil:
