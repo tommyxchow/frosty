@@ -1039,6 +1039,89 @@
     }
   },
   {
+    "name": "a rename on 7TV leaves another service's emote of that name alone",
+    "given": {
+      "ffzEmotes": [
+        "treeWave"
+      ]
+    },
+    "when": [
+      {
+        "sevenTv": [
+          {
+            "op": 0,
+            "d": {
+              "type": "emote_set.update",
+              "body": {
+                "id": "emote-set-1",
+                "actor": {
+                  "username": "rowan",
+                  "display_name": "Rowan"
+                },
+                "updated": [
+                  {
+                    "key": "emotes",
+                    "old_value": {
+                      "id": "id-treeWave",
+                      "name": "treeWave",
+                      "data": {
+                        "id": "id-treeWave",
+                        "name": "treeWave",
+                        "flags": 0,
+                        "owner": null,
+                        "host": {
+                          "url": "//cdn.example.com/treeWave",
+                          "files": [
+                            {
+                              "name": "1x.webp",
+                              "width": 32,
+                              "height": 32,
+                              "format": "WEBP"
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    "value": {
+                      "id": "id-treeHello",
+                      "name": "treeHello",
+                      "data": {
+                        "id": "id-treeHello",
+                        "name": "treeWave",
+                        "flags": 0,
+                        "owner": null,
+                        "host": {
+                          "url": "//cdn.example.com/treeHello",
+                          "files": [
+                            {
+                              "name": "1x.webp",
+                              "width": 32,
+                              "height": 32,
+                              "format": "WEBP"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "after": 0.2
+      }
+    ],
+    "then": {
+      "shown": [],
+      "emotes": [
+        "treeWave"
+      ]
+    }
+  },
+  {
     "name": "two emotes can swap names, and a new name for the whole set changes nothing",
     "given": {
       "emotes": [
@@ -1218,6 +1301,27 @@
     }
   },
   {
+    "name": "asking again during the wait doesn't lead to one more try",
+    "given": {},
+    "when": [
+      {
+        "sevenTvConnection": "drops"
+      },
+      {
+        "userChanges": {
+          "showBTTVEmotes": false
+        }
+      },
+      {
+        "after": 5
+      }
+    ],
+    "then": {
+      "sevenTvTries": 2,
+      "openLines": 2
+    }
+  },
+  {
     "name": "a lost 7TV line stays closed when 7TV emotes are turned off",
     "given": {},
     "when": [
@@ -1297,6 +1401,51 @@
     "note": "The tries come 1, 3 and 7 seconds after the loss. Only the first one that fails is reported."
   },
   {
+    "name": "a second 7TV outage is reported again",
+    "given": {},
+    "when": [
+      {
+        "sevenTvConnection": "is refused"
+      },
+      {
+        "sevenTvConnection": "drops"
+      },
+      {
+        "after": 2
+      },
+      {
+        "sevenTvConnection": "is accepted"
+      },
+      {
+        "after": 2
+      },
+      {
+        "sevenTv": {
+          "op": 1,
+          "d": {
+            "heartbeat_interval": 45000,
+            "session_id": "FAKE-SESSION"
+          }
+        }
+      },
+      {
+        "sevenTvConnection": "is refused"
+      },
+      {
+        "sevenTvConnection": "drops"
+      },
+      {
+        "after": 5
+      }
+    ],
+    "then": {
+      "reports": [
+        "7TV WebSocket error, channel=mapletree",
+        "7TV WebSocket error, channel=mapletree"
+      ]
+    }
+  },
+  {
     "name": "a 7TV line that greets and hangs up is tried later each time",
     "given": {},
     "when": [
@@ -1347,6 +1496,15 @@
         "after": 1.5
       },
       {
+        "sevenTv": {
+          "op": 1,
+          "d": {
+            "heartbeat_interval": 45000,
+            "session_id": "FAKE-SESSION"
+          }
+        }
+      },
+      {
         "after": 120
       },
       {
@@ -1359,6 +1517,31 @@
     "then": {
       "sevenTvTries": 3
     }
+  },
+  {
+    "name": "a 7TV line that never answered in two minutes is tried later each time",
+    "given": {},
+    "when": [
+      {
+        "sevenTvConnection": "closes"
+      },
+      {
+        "after": 1.5
+      },
+      {
+        "after": 120
+      },
+      {
+        "sevenTvConnection": "closes"
+      },
+      {
+        "after": 1.5
+      }
+    ],
+    "then": {
+      "sevenTvTries": 2
+    },
+    "note": "On a network that swallows the connection, a try can hang for minutes before it fails."
   },
   {
     "name": "a lost 7TV line waits while chat is away",
