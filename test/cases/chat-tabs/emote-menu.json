@@ -1,0 +1,305 @@
+[
+  {
+    "name": "each service's page has its emotes for every channel, then the channel's",
+    "given": {
+      "offered": {
+        "bttv global": ["waveBTTV"],
+        "ffz global": ["waveFFZ"],
+        "7tv global": ["wave7TV"],
+        "twitch channel": ["treeTwitch"],
+        "7tv channel": ["tree7TV"],
+        "bttv channel": ["treeBTTV"],
+        "bttv shared": ["treeShared"],
+        "ffz channel": ["treeFFZ"]
+      },
+      "sets": {},
+      "owners": { "1001": "Rowan", "1002": "Hazel" }
+    },
+    "when": [{"do": "load"}],
+    "then": {
+      "twitch": [{"title": "Channel Emotes", "emotes": ["treeTwitch"]}],
+      "7tv": ["wave7TV", "tree7TV"],
+      "bttv": ["waveBTTV", "treeBTTV", "treeShared"],
+      "ffz": ["waveFFZ", "treeFFZ"],
+      "mine": {},
+      "failed": false
+    },
+    "note": "Mine are the Twitch emotes the signed-in user may use, which someone signed out has none of. Failed means the app hit an error it doesn't catch."
+  },
+  {
+    "name": "an emote that lost its name to another service is missing from its own page",
+    "given": {
+      "offered": { "bttv channel": ["treeWave"], "ffz channel": ["treeWave"] },
+      "sets": {},
+      "owners": { "1001": "Rowan", "1002": "Hazel" }
+    },
+    "when": [{"do": "load"}],
+    "then": {
+      "twitch": [{"title": "Channel Emotes", "emotes": []}],
+      "7tv": [],
+      "bttv": [],
+      "ffz": ["treeWave"],
+      "mine": {},
+      "failed": false
+    },
+    "note": "Typing the name shows the winner, so listing the other would be misleading."
+  },
+  {
+    "name": "a user's subscriber emotes are grouped by channel, in the order Twitch lists them",
+    "given": {
+      "offered": {},
+      "sets": {
+        "13": {
+          "type": "subscriptions",
+          "owner": "1002",
+          "emotes": ["hazelHi"]
+        },
+        "11": {
+          "type": "subscriptions",
+          "owner": "1001",
+          "emotes": ["rowanHi"]
+        }
+      },
+      "owners": { "1001": "Rowan", "1002": "Hazel" }
+    },
+    "when": [{"do": "twitch lists my sets", "sets": ["13", "11"]}],
+    "then": {
+      "twitch": [
+        { "title": "Hazel", "emotes": ["hazelHi"] },
+        { "title": "Rowan", "emotes": ["rowanHi"] }
+      ],
+      "7tv": [],
+      "bttv": [],
+      "ffz": [],
+      "mine": { "hazelHi": "twitch sub", "rowanHi": "twitch sub" },
+      "failed": false
+    }
+  },
+  {
+    "name": "two sets of one channel share a group",
+    "given": {
+      "offered": {},
+      "sets": {
+        "11": {
+          "type": "subscriptions",
+          "owner": "1001",
+          "emotes": ["rowanHi"]
+        },
+        "12": {
+          "type": "subscriptions",
+          "owner": "1001",
+          "emotes": ["rowanWow"]
+        }
+      },
+      "owners": { "1001": "Rowan", "1002": "Hazel" }
+    },
+    "when": [{"do": "twitch lists my sets", "sets": ["11", "12"]}],
+    "then": {
+      "twitch": [{"title": "Rowan", "emotes": ["rowanHi", "rowanWow"]}],
+      "7tv": [],
+      "bttv": [],
+      "ffz": [],
+      "mine": { "rowanHi": "twitch sub", "rowanWow": "twitch sub" },
+      "failed": false
+    },
+    "note": "A higher subscription tier is a set of its own."
+  },
+  {
+    "name": "emotes everyone has are one group, smilies and Twitch's own sets included",
+    "given": {
+      "offered": {},
+      "sets": {
+        "0": { "type": "globals", "owner": "0", "emotes": ["smile", "frown"] },
+        "16": { "type": "smilies", "owner": "0", "emotes": ["robotSmile"] },
+        "14": {
+          "type": "subscriptions",
+          "owner": "twitch",
+          "emotes": ["monkeyHi"]
+        }
+      },
+      "owners": { "1001": "Rowan", "1002": "Hazel" }
+    },
+    "when": [{"do": "twitch lists my sets", "sets": ["0", "16", "14"]}],
+    "then": {
+      "twitch": [
+        {
+          "title": "Global Emotes",
+          "emotes": ["smile", "frown", "robotSmile", "monkeyHi"]
+        }
+      ],
+      "7tv": [],
+      "bttv": [],
+      "ffz": [],
+      "mine": {
+        "smile": "twitch global",
+        "frown": "twitch global",
+        "robotSmile": "twitch global",
+        "monkeyHi": "twitch sub"
+      },
+      "failed": false
+    }
+  },
+  {
+    "name": "any other kind of set is under unlocked emotes",
+    "given": {
+      "offered": {},
+      "sets": {
+        "15": {
+          "type": "limitedtime",
+          "owner": "1001",
+          "emotes": ["partyHat"]
+        }
+      },
+      "owners": { "1001": "Rowan", "1002": "Hazel" }
+    },
+    "when": [{"do": "twitch lists my sets", "sets": ["15"]}],
+    "then": {
+      "twitch": [{"title": "Unlocked Emotes", "emotes": ["partyHat"]}],
+      "7tv": [],
+      "bttv": [],
+      "ffz": [],
+      "mine": { "partyHat": "twitch unlocked" },
+      "failed": false
+    }
+  },
+  {
+    "name": "an empty set adds no group",
+    "given": {
+      "offered": {},
+      "sets": { "18": {"type": "globals", "owner": "0", "emotes": []} },
+      "owners": { "1001": "Rowan", "1002": "Hazel" }
+    },
+    "when": [{"do": "twitch lists my sets", "sets": ["18"]}],
+    "then": {
+      "twitch": [],
+      "7tv": [],
+      "bttv": [],
+      "ffz": [],
+      "mine": {},
+      "failed": false
+    }
+  },
+  {
+    "name": "a set that fails to load is left out and the rest still show",
+    "given": {
+      "offered": {},
+      "sets": {
+        "11": {
+          "type": "subscriptions",
+          "owner": "1001",
+          "emotes": ["rowanHi"]
+        }
+      },
+      "owners": { "1001": "Rowan", "1002": "Hazel" }
+    },
+    "when": [{"do": "twitch lists my sets", "sets": ["99", "11"]}],
+    "then": {
+      "twitch": [{"title": "Rowan", "emotes": ["rowanHi"]}],
+      "7tv": [],
+      "bttv": [],
+      "ffz": [],
+      "mine": { "rowanHi": "twitch sub" },
+      "failed": false
+    }
+  },
+  {
+    "name": "when two sets share a name, the later one is sent",
+    "given": {
+      "offered": {},
+      "sets": {
+        "0": { "type": "globals", "owner": "0", "emotes": ["hi"] },
+        "11": { "type": "subscriptions", "owner": "1001", "emotes": ["hi"] }
+      },
+      "owners": { "1001": "Rowan", "1002": "Hazel" }
+    },
+    "when": [{"do": "twitch lists my sets", "sets": ["0", "11"]}],
+    "then": {
+      "twitch": [
+        { "title": "Global Emotes", "emotes": ["hi"] },
+        { "title": "Rowan", "emotes": ["hi"] }
+      ],
+      "7tv": [],
+      "bttv": [],
+      "ffz": [],
+      "mine": { "hi": "twitch sub" },
+      "failed": false
+    }
+  },
+  {
+    "name": "a subscription to a channel that no longer exists loses the sets after it",
+    "given": {
+      "offered": {},
+      "sets": {
+        "13": {
+          "type": "subscriptions",
+          "owner": "1002",
+          "emotes": ["hazelHi"]
+        },
+        "17": { "type": "subscriptions", "owner": "404", "emotes": ["goneHi"] },
+        "11": {
+          "type": "subscriptions",
+          "owner": "1001",
+          "emotes": ["rowanHi"]
+        }
+      },
+      "owners": { "1001": "Rowan", "1002": "Hazel" }
+    },
+    "when": [{"do": "twitch lists my sets", "sets": ["13", "17", "11"]}],
+    "then": {
+      "twitch": [{"title": "Hazel", "emotes": ["hazelHi"]}],
+      "7tv": [],
+      "bttv": [],
+      "ffz": [],
+      "mine": { "hazelHi": "twitch sub" },
+      "failed": true
+    },
+    "bug": "Only the group's title is unknown. goneHi and everything after it should still be usable, but they are missing from the menu and typed ones show as text."
+  },
+  {
+    "name": "a reconnect lists the user's emotes twice",
+    "given": {
+      "offered": {},
+      "sets": {
+        "11": {
+          "type": "subscriptions",
+          "owner": "1001",
+          "emotes": ["rowanHi"]
+        }
+      },
+      "owners": { "1001": "Rowan", "1002": "Hazel" }
+    },
+    "when": [
+      { "do": "twitch lists my sets", "sets": ["11"] },
+      { "do": "twitch lists my sets", "sets": ["11"] }
+    ],
+    "then": {
+      "twitch": [{"title": "Rowan", "emotes": ["rowanHi", "rowanHi"]}],
+      "7tv": [],
+      "bttv": [],
+      "ffz": [],
+      "mine": { "rowanHi": "twitch sub" },
+      "failed": false
+    },
+    "bug": "Twitch sends the sets again on every connection. The menu should show each emote once, and it grows with every reconnect."
+  },
+  {
+    "name": "loading the channel again lists its Twitch emotes twice",
+    "given": {
+      "offered": { "twitch channel": ["treeTwitch"] },
+      "sets": {},
+      "owners": { "1001": "Rowan", "1002": "Hazel" }
+    },
+    "when": [{"do": "load"}, {"do": "load"}],
+    "then": {
+      "twitch": [
+        { "title": "Channel Emotes", "emotes": ["treeTwitch", "treeTwitch"] }
+      ],
+      "7tv": [],
+      "bttv": [],
+      "ffz": [],
+      "mine": {},
+      "failed": false
+    },
+    "bug": "Every reconnect and every change to an emote setting loads again. The menu should show each emote once."
+  }
+]
