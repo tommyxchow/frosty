@@ -542,8 +542,8 @@ Object? describe(Object? value) => switch (value) {
     'moderatorBadge': ?_images(room.modUrls),
     'emotes': describe(emotes),
   },
-  (final String setId, final List<Emote> emotes) => {
-    'setId': setId,
+  (final String? setId, final List<Emote> emotes) => {
+    'setId': ?setId,
     'emotes': describe(emotes),
   },
   final PlaybackAccessToken t => {

@@ -15,16 +15,21 @@ class SevenTVApi extends BaseApiClient {
 
     return emotes
         .map((emote) => Emote.from7TV(emote, EmoteType.sevenTVGlobal))
+        // The app can't show every kind of picture 7TV has.
+        .where((emote) => emote.url.isNotEmpty)
         .toList();
   }
 
   /// Returns a tuple containing the emote set ID and a map of a channel's 7TV
-  /// emotes to their URL.
-  Future<(String, List<Emote>)> getEmotesChannel({required String id}) async {
+  /// emotes to their URL. The ID is null when the channel uses no set.
+  Future<(String?, List<Emote>)> getEmotesChannel({required String id}) async {
     final data = await get<JsonMap>('/users/twitch/$id');
 
-    final emoteSetId = data['emote_set']['id'] as String;
-    final emotes = (data['emote_set']['emotes'] as JsonList).map(
+    final emoteSet = data['emote_set'] as JsonMap?;
+    if (emoteSet == null) return (null, <Emote>[]);
+
+    final emoteSetId = emoteSet['id'] as String;
+    final emotes = (emoteSet['emotes'] as JsonList? ?? const []).map(
       (emote) => Emote7TV.fromJson(emote),
     );
 

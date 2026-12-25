@@ -53,7 +53,7 @@ class FFZApi extends BaseApiClient {
 
     final result = <String, List<ChatBadge>>{};
     for (final badge in badgeObjects.reversed) {
-      for (final userId in data['users'][badge.id.toString()]) {
+      for (final userId in data['users'][badge.id.toString()] ?? const []) {
         final entry = result[userId.toString()];
         final normalBadge = ChatBadge.fromFFZ(badge);
         if (entry == null) {

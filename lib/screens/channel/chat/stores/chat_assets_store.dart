@@ -365,7 +365,7 @@ abstract class ChatAssetsStoreBase with Store {
             .getEmotesChannel(id: id)
             .then((data) {
               final (setId, emotes) = data;
-              sharedSevenTvSetIds[id] = setId;
+              if (setId != null) sharedSevenTvSetIds[id] = setId;
               return emotes;
             })
             .catchError(onEmoteError),

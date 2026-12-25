@@ -682,11 +682,17 @@
           "url": "https://api.frankerfacez.com/v1/badges/ids"
         }
       ],
-      "error": {
-        "kind": "unreadable reply"
+      "result": {
+        "1001": [
+          {
+            "name": "Developer",
+            "type": "FrankerFaceZ badge",
+            "url": "https://example.com/badge-1-4.png",
+            "color": "#FAAF19"
+          }
+        ]
       }
-    },
-    "bug": "One such badge loses everyone's FrankerFaceZ badges. It should be skipped."
+    }
   },
   {
     "name": "FrankerFaceZ has no badges",
@@ -954,15 +960,6 @@
       ],
       "result": [
         {
-          "name": "onlyNew",
-          "type": "7TV global emote",
-          "url": "",
-          "width": 32,
-          "height": 32,
-          "ownerName": "Willow",
-          "ownerLogin": "willow"
-        },
-        {
           "name": "sprout",
           "type": "7TV global emote",
           "url": "https://example.com/v1/4x.webp",
@@ -972,8 +969,7 @@
           "ownerLogin": "willow"
         }
       ]
-    },
-    "bug": "It is kept without an address, so its name turns into an empty picture. It should be left out, like in a channel's emotes."
+    }
   },
   {
     "name": "a channel's 7TV emotes and the set they are in",
@@ -1233,11 +1229,41 @@
           "url": "https://7tv.io/v3/users/twitch/1001"
         }
       ],
-      "error": {
-        "kind": "unreadable reply"
+      "result": {
+        "emotes": []
       }
+    }
+  },
+  {
+    "name": "a channel's 7TV set without a list of emotes",
+    "given": {
+      "call": "7TV channel emotes",
+      "with": {
+        "userId": "1001"
+      },
+      "servers": [
+        {
+          "status": 200,
+          "body": {
+            "emote_set": {
+              "id": "FAKE-SET"
+            }
+          }
+        }
+      ]
     },
-    "bug": "It should be a channel without emotes, not a failure."
+    "then": {
+      "requests": [
+        {
+          "method": "GET",
+          "url": "https://7tv.io/v3/users/twitch/1001"
+        }
+      ],
+      "result": {
+        "setId": "FAKE-SET",
+        "emotes": []
+      }
+    }
   },
   {
     "name": "a channel that isn't on 7TV",

@@ -598,7 +598,14 @@
       }
     },
     "then": {
-      "everyFailure": "is passed on"
+      "everyFailure": "is passed on",
+      "except": {
+        "the reply is JSON of another shape": {
+          "result": {
+            "emotes": []
+          }
+        }
+      }
     }
   },
   {
