@@ -217,9 +217,10 @@ void main() {
   });
 
   // Known bug, pinned as is: the name should be cut short with dots like the
-  // title. Twitch allows 25 letters, and this one runs off the edge instead.
-  testWidgets('a name as long as Twitch allows does not fit beside the video '
-      'buttons', (tester) async {
+  // title. Twitch allows 25 letters, and with larger text they run off the edge
+  // instead.
+  testWidgets('with larger text, a name as long as Twitch allows does not fit '
+      'beside the video buttons', (tester) async {
     await withApp(tester, (app) async {
       await app.show(
         Scaffold(

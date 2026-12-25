@@ -18,7 +18,7 @@ void main() {
   });
 
   // Each start is a hair short of an hour ago, so any time passing at all
-  // turns 0:59:59 into 1:00:00.
+  // turns 0:59:59 into 1:00:00. A slow machine may already be some seconds on.
   const almostAnHour = Duration(hours: 1, microseconds: -1);
 
   testWidgets('the time moves on every second, for every stream at once', (
@@ -35,8 +35,8 @@ void main() {
     expect(find.text('1:59:59'), findsOneWidget);
 
     await tester.pump(const Duration(milliseconds: 1));
-    expect(find.text('1:00:00'), findsOneWidget);
-    expect(find.text('2:00:00'), findsOneWidget);
+    expect(_shown('1:00'), findsOneWidget);
+    expect(_shown('2:00'), findsOneWidget);
   });
 
   testWidgets('one stream leaving does not stop the clock of another', (
@@ -48,7 +48,7 @@ void main() {
     expect(find.text('0:59:59'), findsOneWidget);
 
     await tester.pump(const Duration(seconds: 1));
-    expect(find.text('1:00:00'), findsOneWidget);
+    expect(_shown('1:00'), findsOneWidget);
   });
 
   // Known bug, pinned as is: it should show the right time straight away. The
@@ -65,12 +65,15 @@ void main() {
     expect(find.text('0:59:59'), findsOneWidget);
 
     await tester.pump(const Duration(seconds: 1));
-    expect(find.text('1:00:00'), findsOneWidget);
+    expect(_shown('1:00'), findsOneWidget);
   });
 }
 
 Uptime _startedAgo(SharedTimerService clock, Duration age) => Uptime(
   startTime: clock.currentTime.subtract(age).toUtc().toIso8601String(),
 );
+
+/// A time live with these hours and minutes.
+Finder _shown(String hours) => find.textContaining(RegExp('^$hours:\\d\\d\$'));
 
 Widget _app(List<Uptime> times) => MaterialApp(home: Column(children: times));

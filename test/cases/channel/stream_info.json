@@ -69,12 +69,13 @@
   {
     "name": "before Twitch answers, the name it was opened with shows",
     "given": { "offline": null, "openedAs": "Rowan" },
-    "then": { "shows": ["Rowan", "Offline"], "pictureOf": "Rowan" }
+    "then": { "shows": ["Rowan", "Offline"], "pictureOf": "Rowan" },
+    "bug": "It should show only the name. Nobody knows yet whether the channel is offline."
   },
   {
     "name": "before Twitch answers, a name in other letters has empty brackets",
     "given": { "offline": null, "openedAs": "テスト" },
     "then": { "shows": ["テスト ()", "Offline"], "pictureOf": "テスト" },
-    "bug": "It should show テスト (rowan) and ask for the picture of rowan. The screen knows the login but passes on only the name, and Twitch finds no picture for a name in other letters."
+    "bug": "It should show only テスト (rowan), without saying Offline, and ask for the picture of rowan. The screen knows the login but passes on only the name, and Twitch finds no picture for a name in other letters."
   }
 ]
