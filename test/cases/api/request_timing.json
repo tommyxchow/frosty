@@ -1,0 +1,121 @@
+[
+  {
+    "name": "a request that works is timed",
+    "given": {
+      "call": "7TV global emotes",
+      "servers": [
+        {
+          "status": 200,
+          "body": {
+            "emotes": []
+          }
+        }
+      ]
+    },
+    "then": {
+      "started": {
+        "url": "https://7tv.io/v3/emote-sets/global",
+        "method": "GET"
+      },
+      "finished": {
+        "status": 200
+      }
+    }
+  },
+  {
+    "name": "a request that is refused is timed too",
+    "given": {
+      "call": "followed streams",
+      "with": {
+        "userId": "9001"
+      },
+      "servers": [
+        {
+          "status": 401
+        }
+      ]
+    },
+    "then": {
+      "started": {
+        "url": "https://api.twitch.tv/helix/streams/followed?user_id=9001",
+        "method": "GET"
+      },
+      "finished": {
+        "status": 401
+      }
+    },
+    "note": "The whole address is handed over, with everything after the question mark."
+  },
+  {
+    "name": "a request without a reply has no status",
+    "given": {
+      "call": "block a user",
+      "with": {
+        "userId": "3001"
+      },
+      "servers": [
+        {
+          "fails": "no network"
+        }
+      ]
+    },
+    "then": {
+      "started": {
+        "url": "https://api.twitch.tv/helix/users/blocks?target_user_id=3001",
+        "method": "PUT"
+      },
+      "finished": {}
+    }
+  },
+  {
+    "name": "sending something",
+    "given": {
+      "call": "ban a user",
+      "with": {
+        "channelId": "1001",
+        "moderatorId": "9001",
+        "userId": "3001"
+      },
+      "servers": [
+        {
+          "status": 200,
+          "body": {
+            "data": []
+          }
+        }
+      ]
+    },
+    "then": {
+      "started": {
+        "url": "https://api.twitch.tv/helix/moderation/bans?broadcaster_id=1001&moderator_id=9001",
+        "method": "POST"
+      },
+      "finished": {
+        "status": 200
+      }
+    }
+  },
+  {
+    "name": "deleting something",
+    "given": {
+      "call": "unblock a user",
+      "with": {
+        "userId": "3001"
+      },
+      "servers": [
+        {
+          "status": 204
+        }
+      ]
+    },
+    "then": {
+      "started": {
+        "url": "https://api.twitch.tv/helix/users/blocks?target_user_id=3001",
+        "method": "DELETE"
+      },
+      "finished": {
+        "status": 204
+      }
+    }
+  }
+]
