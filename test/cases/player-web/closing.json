@@ -1,0 +1,60 @@
+[
+  {
+    "name": "leaving stops the latency readings",
+    "given": { "settings": { "showLatency": true } },
+    "when": [{ "person": "leaves the channel" }],
+    "then": { "asked of the page": ["stop measuring latency"] }
+  },
+  {
+    "name": "nothing happens after leaving while the video was playing",
+    "given": { "settings": { "showLatency": true, "autoSyncChatDelay": true } },
+    "when": [{ "person": "leaves the channel" }, { "after": 1800 }],
+    "then": { "asked of the page": ["stop measuring latency"], "stream checks": 0 }
+  },
+  {
+    "name": "nothing happens after leaving in chat only",
+    "given": { "settings": { "showVideo": false } },
+    "when": [{ "person": "leaves the channel" }, { "after": 1800 }],
+    "then": { "asked of the page": ["stop measuring latency"], "stream checks": 0 }
+  },
+  {
+    "name": "settings changed after leaving do not reach the old page",
+    "given": {},
+    "when": [
+      { "person": "leaves the channel" },
+      { "settings": { "showLatency": true } },
+      { "settings": { "showOverlay": false } },
+      { "settings": { "showVideo": false } },
+      { "after": 60 }
+    ],
+    "then": { "asked of the page": ["stop measuring latency"], "stream checks": 0 }
+  },
+  {
+    "name": "leaving while an offline channel is being double-checked still asks Twitch two more things",
+    "given": {},
+    "when": [
+      { "twitch": "offline" },
+      { "person": "taps the video" },
+      { "person": "taps the video" },
+      { "person": "leaves the channel" },
+      { "after": 2 }
+    ],
+    "then": { "stream checks": 2, "channel checks": 1 },
+    "bug": "Nobody is there to see the answer, so the later two should not be asked."
+  },
+  {
+    "name": "leaving in chat only just before the channel turns out to be offline leaves a timer behind",
+    "given": { "settings": { "showVideo": false, "showLatency": true } },
+    "when": [
+      { "twitch": "offline" },
+      { "phone": "brings the app back" },
+      { "person": "leaves the channel" },
+      { "after": 2 },
+      { "after": 5 }
+    ],
+    "then": {
+      "asked of the page": ["stop measuring latency", "rest from measuring latency"]
+    },
+    "bug": "The page should hear nothing after the channel is left. The late answer starts the five seconds for the controls again, and their end talks to a page that is gone."
+  }
+]

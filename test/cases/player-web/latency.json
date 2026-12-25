@@ -1,0 +1,194 @@
+[
+  {
+    "name": "a reading is shown the way the page wrote it",
+    "given": { "settings": { "showLatency": true } },
+    "when": [{ "page says": { "latency": "5s" } }],
+    "then": { "latency": "5s", "chat delay": 0, "asked of the page": [] }
+  },
+  {
+    "name": "chat waits as long as the video is behind",
+    "given": { "settings": { "autoSyncChatDelay": true } },
+    "when": [{ "page says": { "latency": "5s" } }],
+    "then": { "chat delay": 5 }
+  },
+  {
+    "name": "chat ignores the video when it is set to a delay by hand",
+    "given": { "settings": { "autoSyncChatDelay": false, "chatDelay": 3 } },
+    "when": [{ "page says": { "latency": "9s" } }],
+    "then": { "latency": "9s", "chat delay": 3 }
+  },
+  {
+    "name": "a reading with a fraction is used as it is",
+    "given": { "settings": { "autoSyncChatDelay": true } },
+    "when": [{ "page says": { "latency": "4.7s" } }],
+    "then": { "latency": "4.7s", "chat delay": 4.7 }
+  },
+  {
+    "name": "a reading without a number is shown but moves nothing",
+    "given": { "settings": { "autoSyncChatDelay": true } },
+    "when": [{ "page says": { "latency": "5s" } }, { "page says": { "latency": "N/A" } }],
+    "then": { "latency": "N/A", "chat delay": 5 }
+  },
+  {
+    "name": "a reading in another language with a full stop at the end is shown but chat can't follow it",
+    "given": { "settings": { "autoSyncChatDelay": true } },
+    "when": [{ "page says": { "latency": "4.69 Sek." } }],
+    "then": { "latency": "4.69 Sek.", "chat delay": 0 },
+    "bug": "Chat should wait 4.69 seconds. The full stop is kept as part of the number, which then can't be read."
+  },
+  {
+    "name": "29 seconds behind is still normal",
+    "given": { "settings": { "autoSyncChatDelay": true } },
+    "when": [{ "page says": { "latency": "29s" } }],
+    "then": { "asked of the page": [], "chat delay": 29 }
+  },
+  {
+    "name": "30 seconds behind jumps to live and leaves chat where it was",
+    "given": { "settings": { "autoSyncChatDelay": true } },
+    "when": [{ "page says": { "latency": "5s" } }, { "page says": { "latency": "30s" } }],
+    "then": {
+      "latency": "30s",
+      "asked of the page": ["jump to live"],
+      "pages loaded": [],
+      "chat delay": 5
+    },
+    "note": "The jump makes that reading old at once, so chat should not follow it."
+  },
+  {
+    "name": "still far behind after the jump reloads the page",
+    "given": {},
+    "when": [{ "page says": { "latency": "30s" } }, { "page says": { "latency": "31s" } }],
+    "then": {
+      "loading": true,
+      "latency": null,
+      "asked of the page": ["jump to live", "stop measuring latency"],
+      "pages loaded": ["https://player.twitch.tv/?channel=mapletree&muted=false&parent=frosty"]
+    }
+  },
+  {
+    "name": "a good reading after the jump means the next bad one jumps again",
+    "given": {},
+    "when": [
+      { "page says": { "latency": "30s" } },
+      { "page says": { "latency": "6s" } },
+      { "page says": { "latency": "30s" } }
+    ],
+    "then": { "asked of the page": ["jump to live", "jump to live"], "pages loaded": [] }
+  },
+  {
+    "name": "after a reload it starts with a jump again",
+    "given": {},
+    "when": [
+      { "page says": { "latency": "30s" } },
+      { "page says": { "latency": "30s" } },
+      { "page says": "the video is playing" },
+      { "page says": { "latency": "30s" } }
+    ],
+    "then": {
+      "asked of the page": ["jump to live", "stop measuring latency", "jump to live"],
+      "pages loaded": ["https://player.twitch.tv/?channel=mapletree&muted=false&parent=frosty"]
+    }
+  },
+  {
+    "name": "refreshing by hand after a jump also starts over",
+    "given": {},
+    "when": [
+      { "page says": { "latency": "30s" } },
+      { "person": "refreshes" },
+      { "page says": "the video is playing" },
+      { "page says": { "latency": "30s" } }
+    ],
+    "then": {
+      "asked of the page": ["jump to live", "stop measuring latency", "jump to live"]
+    }
+  },
+  {
+    "name": "a paused video may fall as far behind as it likes",
+    "given": {},
+    "when": [
+      { "page says": "the video is paused" },
+      { "page says": { "latency": "45s" } },
+      { "page says": { "latency": "90s" } }
+    ],
+    "then": { "latency": "90s", "asked of the page": [], "pages loaded": [] }
+  },
+  {
+    "name": "a loading video is not judged by its latency",
+    "given": {},
+    "when": [
+      { "person": "refreshes" },
+      { "page says": { "latency": "45s" } },
+      { "page says": { "latency": "45s" } }
+    ],
+    "then": {
+      "asked of the page": ["stop measuring latency"],
+      "pages loaded": ["https://player.twitch.tv/?channel=mapletree&muted=false&parent=frosty"]
+    }
+  },
+  {
+    "name": "a stream that never catches up is reloaded over and over",
+    "given": {},
+    "when": [
+      { "page says": { "latency": "40s" } },
+      { "page says": { "latency": "40s" } },
+      { "page says": "the video is playing" },
+      { "page says": { "latency": "40s" } },
+      { "page says": { "latency": "40s" } },
+      { "page says": "the video is playing" },
+      { "page says": { "latency": "40s" } },
+      { "page says": { "latency": "40s" } },
+      { "page says": "the video is playing" },
+      { "page says": { "latency": "40s" } },
+      { "page says": { "latency": "40s" } }
+    ],
+    "then": {
+      "pages loaded": [
+        "https://player.twitch.tv/?channel=mapletree&muted=false&parent=frosty",
+        "https://player.twitch.tv/?channel=mapletree&muted=false&parent=frosty",
+        "https://player.twitch.tv/?channel=mapletree&muted=false&parent=frosty",
+        "https://player.twitch.tv/?channel=mapletree&muted=false&parent=frosty"
+      ]
+    },
+    "bug": "It should give up after three tries, as the native player does. A slow phone or a wrong clock never gets better, and every reload stops the video."
+  },
+  {
+    "name": "when the stream ends its latency and chat delay stay",
+    "given": { "settings": { "autoSyncChatDelay": true, "showLatency": true } },
+    "when": [
+      { "page says": { "latency": "9s" } },
+      { "person": "taps the video" },
+      { "twitch": "offline" },
+      { "person": "taps the video" },
+      { "after": 2 }
+    ],
+    "then": { "offline title": "Planting a tree", "latency": "9s", "chat delay": 9 },
+    "bug": "There is no video left to match, so both should be cleared, as the native player does. Chat keeps arriving nine seconds late."
+  },
+  {
+    "name": "while only shown, latency rests with the controls hidden and goes on when they are back",
+    "given": { "settings": { "showLatency": true } },
+    "when": [{ "person": "taps the video" }, { "person": "taps the video" }],
+    "then": {
+      "asked of the page": ["rest from measuring latency", "keep measuring latency"]
+    },
+    "note": "Reading it opens Twitch's menus, which costs battery."
+  },
+  {
+    "name": "latency rests when the controls hide by themselves",
+    "given": { "settings": { "showLatency": true } },
+    "when": [{ "after": 5 }],
+    "then": { "asked of the page": ["rest from measuring latency"] }
+  },
+  {
+    "name": "latency does not rest while chat follows the video",
+    "given": { "settings": { "showLatency": true, "autoSyncChatDelay": true } },
+    "when": [{ "after": 5 }],
+    "then": { "controls shown": false, "asked of the page": ["keep measuring latency"] }
+  },
+  {
+    "name": "latency nobody uses is never asked for",
+    "given": {},
+    "when": [{ "after": 5 }, { "person": "taps the video" }],
+    "then": { "asked of the page": [] }
+  }
+]

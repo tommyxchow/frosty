@@ -1,0 +1,88 @@
+[
+  {
+    "name": "in chat only the stream is checked every minute",
+    "given": { "settings": { "showVideo": false } },
+    "when": [{ "after": 59.999 }],
+    "then": { "stream checks": 0 }
+  },
+  {
+    "name": "in chat only a new title shows after a minute",
+    "given": { "settings": { "showVideo": false } },
+    "when": [{ "twitch": "live as Watering the tree" }, { "after": 60 }],
+    "then": { "stream checks": 1, "title": "Watering the tree" }
+  },
+  {
+    "name": "in chat only it goes on every minute after that",
+    "given": { "settings": { "showVideo": false } },
+    "when": [{ "after": 60 }, { "after": 60 }, { "after": 60 }],
+    "then": { "stream checks": 3 }
+  },
+  {
+    "name": "while the video plays the stream is not checked on a timer",
+    "given": {},
+    "when": [{ "after": 60 }, { "after": 60 }, { "after": 60 }],
+    "then": { "stream checks": 0 },
+    "note": "Bringing the controls up checks it instead."
+  },
+  {
+    "name": "switching to chat only starts the checks",
+    "given": {},
+    "when": [{ "settings": { "showVideo": false } }, { "after": 60 }],
+    "then": { "stream checks": 1 }
+  },
+  {
+    "name": "bringing the video back stops them",
+    "given": { "settings": { "showVideo": false } },
+    "when": [{ "settings": { "showVideo": true } }, { "after": 60 }],
+    "then": { "stream checks": 0 }
+  },
+  {
+    "name": "in chat only an offline channel hides its controls after five seconds",
+    "given": { "settings": { "showVideo": false } },
+    "when": [{ "twitch": "offline" }, { "phone": "brings the app back" }, { "after": 2 }, { "after": 5 }],
+    "then": { "offline title": "Planting a tree", "controls shown": false }
+  },
+  {
+    "name": "in chat only controls that were up when the channel went offline get five seconds from then",
+    "given": { "settings": { "showVideo": false } },
+    "when": [{ "twitch": "offline" }, { "phone": "brings the app back" }, { "after": 2 }, { "after": 4.999 }],
+    "then": { "offline title": "Planting a tree", "controls shown": true }
+  },
+  {
+    "name": "a video that plays for ten minutes gets its page tidied up",
+    "given": {},
+    "when": [{ "after": 600 }],
+    "then": { "asked of the page": ["tidy up"] },
+    "note": "A page left alone for hours slowly fills up."
+  },
+  {
+    "name": "not before ten minutes",
+    "given": {},
+    "when": [{ "after": 599.999 }],
+    "then": { "asked of the page": [] }
+  },
+  {
+    "name": "the page is tidied every ten minutes after that",
+    "given": {},
+    "when": [{ "after": 1200 }],
+    "then": { "asked of the page": ["tidy up", "tidy up"] }
+  },
+  {
+    "name": "in chat only there is no page to tidy",
+    "given": { "settings": { "showVideo": false } },
+    "when": [{ "after": 600 }],
+    "then": { "asked of the page": [] }
+  },
+  {
+    "name": "switching to chat only stops the tidying",
+    "given": {},
+    "when": [{ "settings": { "showVideo": false } }, { "after": 600 }],
+    "then": { "asked of the page": ["stop measuring latency"] }
+  },
+  {
+    "name": "bringing the video back starts the tidying",
+    "given": { "settings": { "showVideo": false } },
+    "when": [{ "settings": { "showVideo": true } }, { "after": 600 }],
+    "then": { "asked of the page": ["tidy up"] }
+  }
+]
