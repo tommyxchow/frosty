@@ -1,0 +1,494 @@
+[
+  {
+    "name": "nothing fades until a channel is picked",
+    "given": {
+      "sharedWith": [
+        "3003",
+        "3004"
+      ]
+    },
+    "when": [
+      {
+        "server": [
+          "@display-name=Rowan;id=ours;user-id=1001;room-id=2002;source-room-id=2002 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Hi",
+          "@display-name=Hazel;id=theirs;user-id=1002;room-id=2002;source-room-id=3003 :hazel!hazel@hazel.tmi.twitch.tv PRIVMSG #mapletree :Yo",
+          "@display-name=Aspen;id=others;user-id=1003;room-id=2002;source-room-id=3004 :aspen!aspen@aspen.tmi.twitch.tv PRIVMSG #mapletree :Hey"
+        ]
+      },
+      {
+        "after": 0.2
+      }
+    ],
+    "then": {
+      "shown": [
+        "Rowan: Hi",
+        "Hazel: Yo",
+        "Aspen: Hey"
+      ],
+      "faded": [],
+      "spotlighted": [],
+      "hidden": []
+    }
+  },
+  {
+    "name": "picking a channel fades the other guests but not your own",
+    "given": {
+      "sharedWith": [
+        "3003",
+        "3004"
+      ]
+    },
+    "when": [
+      {
+        "server": [
+          "@display-name=Rowan;id=ours;user-id=1001;room-id=2002;source-room-id=2002 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Hi",
+          "@display-name=Hazel;id=theirs;user-id=1002;room-id=2002;source-room-id=3003 :hazel!hazel@hazel.tmi.twitch.tv PRIVMSG #mapletree :Yo",
+          "@display-name=Aspen;id=others;user-id=1003;room-id=2002;source-room-id=3004 :aspen!aspen@aspen.tmi.twitch.tv PRIVMSG #mapletree :Hey"
+        ]
+      },
+      {
+        "after": 0.2
+      },
+      {
+        "userSpotlights": "3003"
+      }
+    ],
+    "then": {
+      "shown": [
+        "Rowan: Hi",
+        "Hazel: Yo",
+        "Aspen: Hey"
+      ],
+      "faded": [
+        "others"
+      ],
+      "spotlighted": [
+        "3003"
+      ],
+      "hidden": []
+    }
+  },
+  {
+    "name": "several channels can be picked",
+    "given": {
+      "sharedWith": [
+        "3003",
+        "3004"
+      ]
+    },
+    "when": [
+      {
+        "server": [
+          "@display-name=Rowan;id=ours;user-id=1001;room-id=2002;source-room-id=2002 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Hi",
+          "@display-name=Hazel;id=theirs;user-id=1002;room-id=2002;source-room-id=3003 :hazel!hazel@hazel.tmi.twitch.tv PRIVMSG #mapletree :Yo",
+          "@display-name=Aspen;id=others;user-id=1003;room-id=2002;source-room-id=3004 :aspen!aspen@aspen.tmi.twitch.tv PRIVMSG #mapletree :Hey"
+        ]
+      },
+      {
+        "after": 0.2
+      },
+      {
+        "userSpotlights": "3003"
+      },
+      {
+        "userSpotlights": "3004"
+      }
+    ],
+    "then": {
+      "shown": [
+        "Rowan: Hi",
+        "Hazel: Yo",
+        "Aspen: Hey"
+      ],
+      "faded": [],
+      "spotlighted": [
+        "3003",
+        "3004"
+      ],
+      "hidden": []
+    }
+  },
+  {
+    "name": "picking a channel again lets it go",
+    "given": {
+      "sharedWith": [
+        "3003",
+        "3004"
+      ]
+    },
+    "when": [
+      {
+        "server": [
+          "@display-name=Rowan;id=ours;user-id=1001;room-id=2002;source-room-id=2002 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Hi",
+          "@display-name=Hazel;id=theirs;user-id=1002;room-id=2002;source-room-id=3003 :hazel!hazel@hazel.tmi.twitch.tv PRIVMSG #mapletree :Yo",
+          "@display-name=Aspen;id=others;user-id=1003;room-id=2002;source-room-id=3004 :aspen!aspen@aspen.tmi.twitch.tv PRIVMSG #mapletree :Hey"
+        ]
+      },
+      {
+        "after": 0.2
+      },
+      {
+        "userSpotlights": "3003"
+      },
+      {
+        "userSpotlights": "3003"
+      }
+    ],
+    "then": {
+      "shown": [
+        "Rowan: Hi",
+        "Hazel: Yo",
+        "Aspen: Hey"
+      ],
+      "faded": [],
+      "spotlighted": [],
+      "hidden": []
+    }
+  },
+  {
+    "name": "hiding a channel takes its messages away",
+    "given": {
+      "sharedWith": [
+        "3003",
+        "3004"
+      ]
+    },
+    "when": [
+      {
+        "server": [
+          "@display-name=Rowan;id=ours;user-id=1001;room-id=2002;source-room-id=2002 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Hi",
+          "@display-name=Hazel;id=theirs;user-id=1002;room-id=2002;source-room-id=3003 :hazel!hazel@hazel.tmi.twitch.tv PRIVMSG #mapletree :Yo",
+          "@display-name=Aspen;id=others;user-id=1003;room-id=2002;source-room-id=3004 :aspen!aspen@aspen.tmi.twitch.tv PRIVMSG #mapletree :Hey"
+        ]
+      },
+      {
+        "after": 0.2
+      },
+      {
+        "userHides": "3003"
+      }
+    ],
+    "then": {
+      "shown": [
+        "Rowan: Hi",
+        "Aspen: Hey"
+      ],
+      "faded": [],
+      "spotlighted": [],
+      "hidden": [
+        "3003"
+      ]
+    }
+  },
+  {
+    "name": "showing it again brings them back",
+    "given": {
+      "sharedWith": [
+        "3003",
+        "3004"
+      ]
+    },
+    "when": [
+      {
+        "server": [
+          "@display-name=Rowan;id=ours;user-id=1001;room-id=2002;source-room-id=2002 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Hi",
+          "@display-name=Hazel;id=theirs;user-id=1002;room-id=2002;source-room-id=3003 :hazel!hazel@hazel.tmi.twitch.tv PRIVMSG #mapletree :Yo",
+          "@display-name=Aspen;id=others;user-id=1003;room-id=2002;source-room-id=3004 :aspen!aspen@aspen.tmi.twitch.tv PRIVMSG #mapletree :Hey"
+        ]
+      },
+      {
+        "after": 0.2
+      },
+      {
+        "userHides": "3003"
+      },
+      {
+        "userUnhides": "3003"
+      }
+    ],
+    "then": {
+      "shown": [
+        "Rowan: Hi",
+        "Hazel: Yo",
+        "Aspen: Hey"
+      ],
+      "faded": [],
+      "spotlighted": [],
+      "hidden": []
+    }
+  },
+  {
+    "name": "hiding a picked channel lets it go",
+    "given": {
+      "sharedWith": [
+        "3003",
+        "3004"
+      ]
+    },
+    "when": [
+      {
+        "server": [
+          "@display-name=Rowan;id=ours;user-id=1001;room-id=2002;source-room-id=2002 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Hi",
+          "@display-name=Hazel;id=theirs;user-id=1002;room-id=2002;source-room-id=3003 :hazel!hazel@hazel.tmi.twitch.tv PRIVMSG #mapletree :Yo",
+          "@display-name=Aspen;id=others;user-id=1003;room-id=2002;source-room-id=3004 :aspen!aspen@aspen.tmi.twitch.tv PRIVMSG #mapletree :Hey"
+        ]
+      },
+      {
+        "after": 0.2
+      },
+      {
+        "userSpotlights": "3003"
+      },
+      {
+        "userHides": "3003"
+      }
+    ],
+    "then": {
+      "shown": [
+        "Rowan: Hi",
+        "Aspen: Hey"
+      ],
+      "faded": [],
+      "spotlighted": [],
+      "hidden": [
+        "3003"
+      ]
+    }
+  },
+  {
+    "name": "a hidden channel can not be picked",
+    "given": {
+      "sharedWith": [
+        "3003",
+        "3004"
+      ]
+    },
+    "when": [
+      {
+        "server": [
+          "@display-name=Rowan;id=ours;user-id=1001;room-id=2002;source-room-id=2002 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Hi",
+          "@display-name=Hazel;id=theirs;user-id=1002;room-id=2002;source-room-id=3003 :hazel!hazel@hazel.tmi.twitch.tv PRIVMSG #mapletree :Yo",
+          "@display-name=Aspen;id=others;user-id=1003;room-id=2002;source-room-id=3004 :aspen!aspen@aspen.tmi.twitch.tv PRIVMSG #mapletree :Hey"
+        ]
+      },
+      {
+        "after": 0.2
+      },
+      {
+        "userHides": "3003"
+      },
+      {
+        "userSpotlights": "3003"
+      }
+    ],
+    "then": {
+      "shown": [
+        "Rowan: Hi",
+        "Aspen: Hey"
+      ],
+      "faded": [],
+      "spotlighted": [],
+      "hidden": [
+        "3003"
+      ]
+    }
+  },
+  {
+    "name": "in merged tabs nothing fades by default",
+    "given": {
+      "sharedWith": [
+        "3003",
+        "3004"
+      ],
+      "mergedAs": "2002"
+    },
+    "when": [
+      {
+        "server": [
+          "@display-name=Rowan;id=ours;user-id=1001;room-id=2002;source-room-id=2002 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Hi",
+          "@display-name=Hazel;id=theirs;user-id=1002;room-id=2002;source-room-id=3003 :hazel!hazel@hazel.tmi.twitch.tv PRIVMSG #mapletree :Yo",
+          "@display-name=Aspen;id=others;user-id=1003;room-id=2002;source-room-id=3004 :aspen!aspen@aspen.tmi.twitch.tv PRIVMSG #mapletree :Hey"
+        ]
+      },
+      {
+        "after": 0.2
+      }
+    ],
+    "then": {
+      "shown": [
+        "Rowan: Hi",
+        "Hazel: Yo",
+        "Aspen: Hey"
+      ],
+      "faded": [],
+      "spotlighted": [],
+      "hidden": []
+    }
+  },
+  {
+    "name": "in merged tabs the other channels fade when that is on",
+    "given": {
+      "sharedWith": [
+        "3003",
+        "3004"
+      ],
+      "mergedAs": "2002",
+      "settings": {
+        "focusCurrentChannel": true
+      }
+    },
+    "when": [
+      {
+        "server": [
+          "@display-name=Rowan;id=ours;user-id=1001;room-id=2002;source-room-id=2002 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Hi",
+          "@display-name=Hazel;id=theirs;user-id=1002;room-id=2002;source-room-id=3003 :hazel!hazel@hazel.tmi.twitch.tv PRIVMSG #mapletree :Yo",
+          "@display-name=Aspen;id=others;user-id=1003;room-id=2002;source-room-id=3004 :aspen!aspen@aspen.tmi.twitch.tv PRIVMSG #mapletree :Hey"
+        ]
+      },
+      {
+        "after": 0.2
+      }
+    ],
+    "then": {
+      "shown": [
+        "Rowan: Hi",
+        "Hazel: Yo",
+        "Aspen: Hey"
+      ],
+      "faded": [
+        "theirs",
+        "others"
+      ],
+      "spotlighted": [],
+      "hidden": []
+    }
+  },
+  {
+    "name": "in merged tabs the open tab is the one that stays clear",
+    "given": {
+      "sharedWith": [
+        "3003",
+        "3004"
+      ],
+      "mergedAs": "3003",
+      "settings": {
+        "focusCurrentChannel": true
+      }
+    },
+    "when": [
+      {
+        "server": [
+          "@display-name=Rowan;id=ours;user-id=1001;room-id=2002;source-room-id=2002 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Hi",
+          "@display-name=Hazel;id=theirs;user-id=1002;room-id=2002;source-room-id=3003 :hazel!hazel@hazel.tmi.twitch.tv PRIVMSG #mapletree :Yo",
+          "@display-name=Aspen;id=others;user-id=1003;room-id=2002;source-room-id=3004 :aspen!aspen@aspen.tmi.twitch.tv PRIVMSG #mapletree :Hey"
+        ]
+      },
+      {
+        "after": 0.2
+      }
+    ],
+    "then": {
+      "shown": [
+        "Rowan: Hi",
+        "Hazel: Yo",
+        "Aspen: Hey"
+      ],
+      "faded": [
+        "ours",
+        "others"
+      ],
+      "spotlighted": [],
+      "hidden": []
+    }
+  },
+  {
+    "name": "in merged tabs a picked channel changes nothing",
+    "given": {
+      "sharedWith": [
+        "3003",
+        "3004"
+      ],
+      "mergedAs": "2002"
+    },
+    "when": [
+      {
+        "server": [
+          "@display-name=Rowan;id=ours;user-id=1001;room-id=2002;source-room-id=2002 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Hi",
+          "@display-name=Hazel;id=theirs;user-id=1002;room-id=2002;source-room-id=3003 :hazel!hazel@hazel.tmi.twitch.tv PRIVMSG #mapletree :Yo",
+          "@display-name=Aspen;id=others;user-id=1003;room-id=2002;source-room-id=3004 :aspen!aspen@aspen.tmi.twitch.tv PRIVMSG #mapletree :Hey"
+        ]
+      },
+      {
+        "after": 0.2
+      },
+      {
+        "userSpotlights": "3003"
+      }
+    ],
+    "then": {
+      "shown": [
+        "Rowan: Hi",
+        "Hazel: Yo",
+        "Aspen: Hey"
+      ],
+      "faded": [],
+      "spotlighted": [
+        "3003"
+      ],
+      "hidden": []
+    }
+  },
+  {
+    "name": "hiding a channel keeps your own messages and notices",
+    "given": {
+      "signedInAs": "willow",
+      "sharedWith": [
+        "3003",
+        "3004"
+      ]
+    },
+    "when": [
+      {
+        "server": [
+          "@display-name=Rowan;id=ours;user-id=1001;room-id=2002;source-room-id=2002 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Hi",
+          "@display-name=Hazel;id=theirs;user-id=1002;room-id=2002;source-room-id=3003 :hazel!hazel@hazel.tmi.twitch.tv PRIVMSG #mapletree :Yo",
+          "@display-name=Aspen;id=others;user-id=1003;room-id=2002;source-room-id=3004 :aspen!aspen@aspen.tmi.twitch.tv PRIVMSG #mapletree :Hey"
+        ]
+      },
+      {
+        "after": 0.2
+      },
+      {
+        "userHides": "3003"
+      },
+      {
+        "server": [
+          "@color=#1E90FF;display-name=Willow;mod=0 :tmi.twitch.tv USERSTATE #mapletree",
+          "@msg-id=slow_on :tmi.twitch.tv NOTICE #mapletree :Slow mode is on."
+        ]
+      },
+      {
+        "userSends": "Hello"
+      },
+      {
+        "server": "@color=#1E90FF;display-name=Willow;id=sent-1;mod=0 :tmi.twitch.tv USERSTATE #mapletree"
+      },
+      {
+        "after": 0.2
+      }
+    ],
+    "then": {
+      "shown": [
+        "Rowan: Hi",
+        "Aspen: Hey",
+        "Slow mode is on.",
+        "Willow: Hello"
+      ],
+      "faded": [],
+      "spotlighted": [],
+      "hidden": [
+        "3003"
+      ]
+    }
+  }
+]

@@ -1,0 +1,97 @@
+[
+  {
+    "name": "writing too fast or repeating yourself is a rejection",
+    "given": {
+      "notices": [
+        "msg_slowmode",
+        "msg_ratelimit",
+        "msg_duplicate"
+      ]
+    },
+    "then": {
+      "rejected": true
+    }
+  },
+  {
+    "name": "being banned, timed out or blocked is a rejection",
+    "given": {
+      "notices": [
+        "msg_banned",
+        "msg_timedout",
+        "msg_channel_blocked",
+        "msg_suspended"
+      ]
+    },
+    "then": {
+      "rejected": true
+    }
+  },
+  {
+    "name": "a room for some people or some messages only is a rejection",
+    "given": {
+      "notices": [
+        "msg_emoteonly",
+        "msg_subsonly",
+        "msg_followersonly",
+        "msg_followersonly_followed",
+        "msg_followersonly_zero",
+        "msg_r9k"
+      ]
+    },
+    "then": {
+      "rejected": true
+    }
+  },
+  {
+    "name": "an account without a confirmed email or phone is a rejection",
+    "given": {
+      "notices": [
+        "msg_verified_email",
+        "msg_requires_verified_phone_number"
+      ]
+    },
+    "then": {
+      "rejected": true
+    }
+  },
+  {
+    "name": "a message held or refused by moderation is a rejection",
+    "given": {
+      "notices": [
+        "msg_rejected",
+        "msg_rejected_mandatory",
+        "msg_bad_characters"
+      ]
+    },
+    "then": {
+      "rejected": true
+    }
+  },
+  {
+    "name": "news about the room is not a rejection",
+    "given": {
+      "notices": [
+        "slow_on",
+        "slow_off",
+        "emote_only_on",
+        "subs_on",
+        "followers_on"
+      ]
+    },
+    "then": {
+      "rejected": false
+    }
+  },
+  {
+    "name": "an unknown command is not seen as a rejection",
+    "given": {
+      "notices": [
+        "unrecognized_cmd"
+      ]
+    },
+    "then": {
+      "rejected": false
+    },
+    "bug": "Twitch refused it, but the app waits 10 seconds and then shows it as sent."
+  }
+]
