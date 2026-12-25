@@ -1,0 +1,421 @@
+[
+  {
+    "name": "the block list is loaded at sign-in and sorted by login",
+    "given": {
+      "saved": {
+        "user_token": "FAKE-WILLOW"
+      },
+      "tokens": {
+        "FAKE-WILLOW": {
+          "id": "9001",
+          "name": "Willow",
+          "permissions": []
+        }
+      },
+      "blockedPages": [
+        [
+          {
+            "id": "3003",
+            "name": "Thistle"
+          },
+          {
+            "id": "3001",
+            "name": "Bramble"
+          },
+          {
+            "id": "3002",
+            "name": "コケ",
+            "login": "moss"
+          }
+        ]
+      ]
+    },
+    "when": [
+      {
+        "app": "starts"
+      }
+    ],
+    "then": {
+      "signedIn": true,
+      "blocked": [
+        "Bramble",
+        "コケ",
+        "Thistle"
+      ],
+      "blockedLogins": [
+        "bramble",
+        "moss",
+        "thistle"
+      ]
+    }
+  },
+  {
+    "name": "a long block list doesn't hold up signing in",
+    "given": {
+      "saved": {
+        "user_token": "FAKE-WILLOW"
+      },
+      "tokens": {
+        "FAKE-WILLOW": {
+          "id": "9001",
+          "name": "Willow",
+          "permissions": []
+        }
+      },
+      "blockedPages": [
+        [
+          {
+            "id": "3001",
+            "name": "Bramble"
+          }
+        ],
+        [
+          {
+            "id": "3002",
+            "name": "Moss"
+          }
+        ],
+        [
+          {
+            "id": "3003",
+            "name": "Thistle"
+          }
+        ]
+      ]
+    },
+    "when": [
+      {
+        "app": "starts"
+      },
+      {
+        "after": 0.299
+      }
+    ],
+    "then": {
+      "signedIn": true,
+      "blocked": []
+    },
+    "note": "Pages are asked for 0.15 seconds apart, to stay under Twitch's limit. Nobody is hidden until the last page is in."
+  },
+  {
+    "name": "every page of a long block list is loaded",
+    "given": {
+      "saved": {
+        "user_token": "FAKE-WILLOW"
+      },
+      "tokens": {
+        "FAKE-WILLOW": {
+          "id": "9001",
+          "name": "Willow",
+          "permissions": []
+        }
+      },
+      "blockedPages": [
+        [
+          {
+            "id": "3003",
+            "name": "Thistle"
+          }
+        ],
+        [
+          {
+            "id": "3002",
+            "name": "Moss"
+          }
+        ],
+        [
+          {
+            "id": "3001",
+            "name": "Bramble"
+          }
+        ]
+      ]
+    },
+    "when": [
+      {
+        "app": "starts"
+      },
+      {
+        "after": 0.15
+      },
+      {
+        "after": 0.15
+      }
+    ],
+    "then": {
+      "blocked": [
+        "Bramble",
+        "Moss",
+        "Thistle"
+      ],
+      "asked": [
+        "GET /validate as FAKE-WILLOW",
+        "GET /users as FAKE-WILLOW",
+        "GET /users/blocks as FAKE-WILLOW",
+        "GET /users/blocks as FAKE-WILLOW",
+        "GET /users/blocks as FAKE-WILLOW"
+      ]
+    }
+  },
+  {
+    "name": "a block list that fails to load leaves nobody blocked, and the person signed in",
+    "given": {
+      "saved": {
+        "user_token": "FAKE-WILLOW"
+      },
+      "tokens": {
+        "FAKE-WILLOW": {
+          "id": "9001",
+          "name": "Willow",
+          "permissions": []
+        }
+      },
+      "blockedPages": [
+        [
+          {
+            "id": "3001",
+            "name": "Bramble"
+          }
+        ]
+      ]
+    },
+    "when": [
+      {
+        "twitch": "fails",
+        "at": "/users/blocks",
+        "with": 500
+      },
+      {
+        "app": "starts"
+      }
+    ],
+    "then": {
+      "signedIn": true,
+      "connectionProblem": false,
+      "blocked": [],
+      "uncaught": [
+        "ApiException: Server error. Please try again later"
+      ]
+    },
+    "bug": "Blocked people show up again and the person isn't told. Nothing handles the failure, so it is left to the crash reporter. It should be tried again."
+  },
+  {
+    "name": "someone just blocked is added at the end, out of order",
+    "given": {
+      "saved": {
+        "user_token": "FAKE-WILLOW"
+      },
+      "tokens": {
+        "FAKE-WILLOW": {
+          "id": "9001",
+          "name": "Willow",
+          "permissions": []
+        }
+      },
+      "blockedPages": [
+        [
+          {
+            "id": "3001",
+            "name": "bramble"
+          },
+          {
+            "id": "3003",
+            "name": "thistle"
+          }
+        ]
+      ]
+    },
+    "when": [
+      {
+        "app": "starts"
+      },
+      {
+        "person": "blocks",
+        "id": "3002",
+        "name": "moss"
+      }
+    ],
+    "then": {
+      "blocked": [
+        "bramble",
+        "thistle",
+        "moss"
+      ],
+      "asked": [
+        "GET /validate as FAKE-WILLOW",
+        "GET /users as FAKE-WILLOW",
+        "GET /users/blocks as FAKE-WILLOW",
+        "PUT /users/blocks?target_user_id=3002 as FAKE-WILLOW"
+      ]
+    },
+    "bug": "The list is sorted only when it is loaded. Moss belongs between the other two, where the next refresh puts them."
+  },
+  {
+    "name": "someone just blocked is kept under their shown name instead of their login",
+    "given": {
+      "saved": {
+        "user_token": "FAKE-WILLOW"
+      },
+      "tokens": {
+        "FAKE-WILLOW": {
+          "id": "9001",
+          "name": "Willow",
+          "permissions": []
+        }
+      }
+    },
+    "when": [
+      {
+        "app": "starts"
+      },
+      {
+        "person": "blocks",
+        "id": "3002",
+        "name": "Moss"
+      }
+    ],
+    "then": {
+      "blocked": [
+        "Moss"
+      ],
+      "blockedLogins": [
+        "Moss"
+      ]
+    },
+    "bug": "The login is moss. Chat hides messages by login, so what Moss writes keeps showing until the list is loaded again, though the app promised to hide it. A name in other letters, like コケ, fails the same way."
+  },
+  {
+    "name": "a block Twitch refuses isn't added",
+    "given": {
+      "saved": {
+        "user_token": "FAKE-WILLOW"
+      },
+      "tokens": {
+        "FAKE-WILLOW": {
+          "id": "9001",
+          "name": "Willow",
+          "permissions": []
+        }
+      }
+    },
+    "when": [
+      {
+        "app": "starts"
+      },
+      {
+        "twitch": "fails",
+        "at": "/users/blocks",
+        "with": 400
+      },
+      {
+        "person": "blocks",
+        "id": "3002",
+        "name": "Moss"
+      }
+    ],
+    "then": {
+      "blocked": []
+    }
+  },
+  {
+    "name": "unblocking someone loads the list again without them",
+    "given": {
+      "saved": {
+        "user_token": "FAKE-WILLOW"
+      },
+      "tokens": {
+        "FAKE-WILLOW": {
+          "id": "9001",
+          "name": "Willow",
+          "permissions": []
+        }
+      },
+      "blockedPages": [
+        [
+          {
+            "id": "3003",
+            "name": "Thistle"
+          },
+          {
+            "id": "3002",
+            "name": "Moss"
+          },
+          {
+            "id": "3001",
+            "name": "Bramble"
+          }
+        ]
+      ]
+    },
+    "when": [
+      {
+        "app": "starts"
+      },
+      {
+        "person": "unblocks",
+        "id": "3002"
+      }
+    ],
+    "then": {
+      "blocked": [
+        "Bramble",
+        "Thistle"
+      ],
+      "asked": [
+        "GET /validate as FAKE-WILLOW",
+        "GET /users as FAKE-WILLOW",
+        "GET /users/blocks as FAKE-WILLOW",
+        "DELETE /users/blocks?target_user_id=3002 as FAKE-WILLOW",
+        "GET /users/blocks as FAKE-WILLOW"
+      ]
+    }
+  },
+  {
+    "name": "an unblock Twitch refuses leaves them on the list",
+    "given": {
+      "saved": {
+        "user_token": "FAKE-WILLOW"
+      },
+      "tokens": {
+        "FAKE-WILLOW": {
+          "id": "9001",
+          "name": "Willow",
+          "permissions": []
+        }
+      },
+      "blockedPages": [
+        [
+          {
+            "id": "3002",
+            "name": "Moss"
+          }
+        ]
+      ]
+    },
+    "when": [
+      {
+        "app": "starts"
+      },
+      {
+        "twitch": "fails",
+        "at": "/users/blocks",
+        "with": 500
+      },
+      {
+        "person": "unblocks",
+        "id": "3002"
+      }
+    ],
+    "then": {
+      "blocked": [
+        "Moss"
+      ],
+      "asked": [
+        "GET /validate as FAKE-WILLOW",
+        "GET /users as FAKE-WILLOW",
+        "GET /users/blocks as FAKE-WILLOW",
+        "DELETE /users/blocks?target_user_id=3002 as FAKE-WILLOW"
+      ]
+    }
+  }
+]
