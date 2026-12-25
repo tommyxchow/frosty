@@ -12,7 +12,7 @@
       ],
       "highlighted": false
     },
-    "note": "A picture is written as its name in brackets, and pictures drawn on top of each other as [tree+hat]. \"highlighted\" is the colored edge that makes a message stand out."
+    "note": "A picture is written as its name in brackets, and pictures drawn on top of each other as [tree+hat]. \"highlighted\" is the colored edge that makes a message stand out. The signed-in person is Willow, with the login willow, and this channel is mapletree."
   },
   {
     "name": "a name in other letters is shown with the login",
@@ -265,16 +265,24 @@
     "given": {
       "emotes": {
         "Twitch global": [
-          "treeWave"
+          {
+            "name": "treeWave"
+          }
         ],
         "BTTV global": [
-          "oakDance"
+          {
+            "name": "oakDance"
+          }
         ],
         "FFZ channel": [
-          "pineNod"
+          {
+            "name": "pineNod"
+          }
         ],
         "7TV channel": [
-          "fernSpin"
+          {
+            "name": "fernSpin"
+          }
         ]
       },
       "lines": [
@@ -293,16 +301,24 @@
     "given": {
       "emotes": {
         "Twitch global": [
-          "treeWave"
+          {
+            "name": "treeWave"
+          }
         ],
         "BTTV global": [
-          "oakDance"
+          {
+            "name": "oakDance"
+          }
         ],
         "FFZ channel": [
-          "pineNod"
+          {
+            "name": "pineNod"
+          }
         ],
         "7TV channel": [
-          "fernSpin"
+          {
+            "name": "fernSpin"
+          }
         ]
       },
       "settings": {
@@ -324,16 +340,24 @@
     "given": {
       "emotes": {
         "Twitch global": [
-          "treeWave"
+          {
+            "name": "treeWave"
+          }
         ],
         "BTTV global": [
-          "oakDance"
+          {
+            "name": "oakDance"
+          }
         ],
         "FFZ channel": [
-          "pineNod"
+          {
+            "name": "pineNod"
+          }
         ],
         "7TV channel": [
-          "fernSpin"
+          {
+            "name": "fernSpin"
+          }
         ]
       },
       "settings": {
@@ -355,16 +379,24 @@
     "given": {
       "emotes": {
         "Twitch global": [
-          "treeWave"
+          {
+            "name": "treeWave"
+          }
         ],
         "BTTV global": [
-          "oakDance"
+          {
+            "name": "oakDance"
+          }
         ],
         "FFZ channel": [
-          "pineNod"
+          {
+            "name": "pineNod"
+          }
         ],
         "7TV channel": [
-          "fernSpin"
+          {
+            "name": "fernSpin"
+          }
         ]
       },
       "settings": {
@@ -386,16 +418,24 @@
     "given": {
       "emotes": {
         "Twitch global": [
-          "treeWave"
+          {
+            "name": "treeWave"
+          }
         ],
         "BTTV global": [
-          "oakDance"
+          {
+            "name": "oakDance"
+          }
         ],
         "FFZ channel": [
-          "pineNod"
+          {
+            "name": "pineNod"
+          }
         ],
         "7TV channel": [
-          "fernSpin"
+          {
+            "name": "fernSpin"
+          }
         ]
       },
       "settings": {
@@ -450,16 +490,24 @@
     "given": {
       "emotes": {
         "Twitch global": [
-          "treeWave"
+          {
+            "name": "treeWave"
+          }
         ],
         "BTTV global": [
-          "oakDance"
+          {
+            "name": "oakDance"
+          }
         ],
         "FFZ channel": [
-          "pineNod"
+          {
+            "name": "pineNod"
+          }
         ],
         "7TV channel": [
-          "fernSpin"
+          {
+            "name": "fernSpin"
+          }
         ]
       },
       "lines": [
@@ -478,7 +526,9 @@
     "given": {
       "emotes": {
         "BTTV global": [
-          "oakDance"
+          {
+            "name": "oakDance"
+          }
         ],
         "7TV channel": [
           {
@@ -507,7 +557,9 @@
     "given": {
       "emotes": {
         "BTTV global": [
-          "oakDance"
+          {
+            "name": "oakDance"
+          }
         ],
         "7TV channel": [
           {
@@ -536,7 +588,9 @@
     "given": {
       "emotes": {
         "BTTV global": [
-          "oakDance"
+          {
+            "name": "oakDance"
+          }
         ],
         "7TV channel": [
           {
@@ -565,7 +619,9 @@
     "given": {
       "emotes": {
         "BTTV global": [
-          "oakDance"
+          {
+            "name": "oakDance"
+          }
         ],
         "7TV channel": [
           {
@@ -594,7 +650,9 @@
     "given": {
       "emotes": {
         "BTTV global": [
-          "oakDance"
+          {
+            "name": "oakDance"
+          }
         ],
         "7TV channel": [
           {
@@ -1048,6 +1106,144 @@
     "then": {
       "shown": [
         "This room is now in slow mode."
+      ],
+      "highlighted": false
+    }
+  },
+  {
+    "name": "a message with a muted word is left out, and the ones sent with it are not",
+    "given": {
+      "settings": {
+        "mutedWords": [
+          "rain"
+        ],
+        "matchWholeWord": false
+      },
+      "lines": [
+        "@display-name=Rowan;id=message-1;room-id=2002;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :hello",
+        "@display-name=Rowan;id=message-2;room-id=2002;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :rain again",
+        "@display-name=Rowan;id=message-3;room-id=2002;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :bye"
+      ]
+    },
+    "then": {
+      "shown": [
+        "Rowan: hello",
+        "Rowan: bye"
+      ],
+      "highlighted": false
+    },
+    "note": "The lines arrive together, as one frame."
+  },
+  {
+    "name": "a muted word counts inside a longer one",
+    "given": {
+      "settings": {
+        "mutedWords": [
+          "rain"
+        ],
+        "matchWholeWord": false
+      },
+      "lines": [
+        "@display-name=Rowan;id=message-1;room-id=2002;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :look, a rainbow"
+      ]
+    },
+    "then": {
+      "shown": [],
+      "highlighted": false
+    }
+  },
+  {
+    "name": "only whole words count when that is chosen",
+    "given": {
+      "settings": {
+        "mutedWords": [
+          "rain"
+        ],
+        "matchWholeWord": true
+      },
+      "lines": [
+        "@display-name=Rowan;id=message-1;room-id=2002;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :look, a rainbow",
+        "@display-name=Rowan;id=message-2;room-id=2002;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :rain again"
+      ]
+    },
+    "then": {
+      "shown": [
+        "Rowan: look, a rainbow"
+      ],
+      "highlighted": false
+    }
+  },
+  {
+    "name": "capitals and spaces around a muted word do not matter",
+    "given": {
+      "settings": {
+        "mutedWords": [
+          " Rain "
+        ],
+        "matchWholeWord": true
+      },
+      "lines": [
+        "@display-name=Rowan;id=message-1;room-id=2002;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :RAIN again"
+      ]
+    },
+    "then": {
+      "shown": [],
+      "highlighted": false
+    }
+  },
+  {
+    "name": "a whole word next to punctuation is not muted",
+    "given": {
+      "settings": {
+        "mutedWords": [
+          "rain"
+        ],
+        "matchWholeWord": true
+      },
+      "lines": [
+        "@display-name=Rowan;id=message-1;room-id=2002;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :no rain!"
+      ]
+    },
+    "then": {
+      "shown": [
+        "Rowan: no rain!"
+      ],
+      "highlighted": false
+    },
+    "bug": "Words are only split at spaces. It should be left out."
+  },
+  {
+    "name": "someone blocked is not seen",
+    "given": {
+      "blocked": [
+        "rowan"
+      ],
+      "lines": [
+        "@display-name=Rowan;id=message-1;room-id=2002;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :hello",
+        "@display-name=Fern;id=message-2;room-id=2002;user-id=1002 :fern!fern@fern.tmi.twitch.tv PRIVMSG #mapletree :hi"
+      ]
+    },
+    "then": {
+      "shown": [
+        "Fern: hi"
+      ],
+      "highlighted": false
+    }
+  },
+  {
+    "name": "a moderator still sees someone they blocked",
+    "given": {
+      "blocked": [
+        "rowan"
+      ],
+      "lines": [
+        "@mod=1 :tmi.twitch.tv USERSTATE #mapletree",
+        "@display-name=Rowan;id=message-1;room-id=2002;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :hello"
+      ]
+    },
+    "then": {
+      "shown": [
+        "Rowan: hello"
       ],
       "highlighted": false
     }

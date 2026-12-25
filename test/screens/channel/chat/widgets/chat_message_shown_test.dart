@@ -17,6 +17,10 @@ void main() {
       tester,
       settings: given['settings'] ?? const {},
       signedIn: given['signedIn'] != false,
+      blocked: [
+        for (final String login in given['blocked'] ?? const [])
+          {'user_id': '1001', 'user_login': login, 'display_name': login},
+      ],
       answers: (app) {
         answerEmotes(app, given['emotes'] ?? const {});
         answerBadges(app, given['badges'] ?? const {});
@@ -50,14 +54,19 @@ void main() {
     await withChat(tester, settings: c.given['settings'] ?? const {}, (
       screen,
     ) async {
+      final before = screen.messages.length;
       await screen.receive([c.given['line']]);
 
-      final alert = screen.messageFinders.last;
-      final found = find.descendant(of: alert, matching: find.byType(Icon));
+      final alert = screen.messageFinders.skip(before);
       expect({
-        'shown': linesIn(alert),
+        'shown': [for (final row in alert) ...linesIn(row)],
         'icon': [
-          for (final icon in tester.widgetList<Icon>(found))
+          for (final icon in [
+            for (final row in alert)
+              ...tester.widgetList<Icon>(
+                find.descendant(of: row, matching: find.byType(Icon)),
+              ),
+          ])
             icons.entries
                 .singleWhere(
                   (known) => known.value == icon.icon,
@@ -65,7 +74,7 @@ void main() {
                 )
                 .key,
         ].singleOrNull,
-        'highlighted': isHighlighted(alert),
+        'highlighted': alert.any(isHighlighted),
       }, c.then);
     });
   });
