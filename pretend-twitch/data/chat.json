@@ -66,7 +66,7 @@
       {"from": "Rowan", "color": "#B22222", "text": "Good morning everyone"},
       {"from": "Hazel", "color": "#2E8B57", "badges": "vip/1", "text": "The leaves look great today"},
       {"from": "Aspen", "color": "#8A2BE2", "emotes": "11:14-21", "text": "Hello from me treeWave"},
-      {"from": "Rowan", "color": "#B22222", "text": "Who wants to help rake?"}
+      {"from": "Rowan", "color": "#B22222", "text": "Who wants to help rake?", "messageId": "who-wants-to-help"}
     ]
   }
 }

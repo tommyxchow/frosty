@@ -54,7 +54,6 @@ class TwitchAuthInterceptor extends Interceptor {
     final url = uri.toString();
 
     // Add headers for Twitch Helix API and OAuth endpoints
-    return url.startsWith(twitchHelixUrl) ||
-        url.startsWith(twitchOAuthUrl);
+    return url.startsWith(twitchHelixUrl) || url.startsWith(twitchOAuthUrl);
   }
 }

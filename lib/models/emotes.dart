@@ -198,8 +198,7 @@ class Emote {
   factory Emote.fromTwitch(EmoteTwitch emote, EmoteType type) => Emote(
     name: emote.name,
     zeroWidth: false,
-    url:
-        '$twitchEmotePicturesUrl/${emote.id}/default/dark/3.0',
+    url: '$twitchEmotePicturesUrl/${emote.id}/default/dark/3.0',
     type: type,
     ownerId: emote.ownerId,
   );

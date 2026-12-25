@@ -309,6 +309,15 @@ describe('misbehaving', () => {
     expect(answer.status).toBe(504);
   });
 
+  test('what somebody wrote before the app came in has the same id each time', async () => {
+    const ids = [];
+    for (const _ of ['before', 'after']) {
+      const lines = await (await openChat('', 'justinfan888')).settle();
+      ids.push(lines.find((line) => line.endsWith('rake?'))!.match(/;id=([^;]+)/)![1]);
+    }
+    expect(ids).toEqual(['who-wants-to-help', 'who-wants-to-help']);
+  });
+
   test('a call can be told to fail or to wait, and only that one', async () => {
     await tell({ do: 'fail', call: 'emotes/global', status: 503 });
     await tell({ do: 'be slow', call: 'badges', seconds: 0.2 });

@@ -362,7 +362,8 @@ export function start({ port = 4000 } = {}) {
       }
 
       if (host === 'id.twitch.tv' && path === '/oauth2/authorize') return authorize(url);
-      // Twitch's own pages after a login. The first one goes to the second.
+      // Twitch's own pages after a login. The first one goes to the second, which
+      // is the page that Frosty's login screen waits for.
       if (host === 'twitch.tv' && path === '/login') {
         return page(`<p>Signed in</p><script>location.replace('/www.twitch.tv/?no-reload=true')</script>`);
       }
@@ -370,6 +371,7 @@ export function start({ port = 4000 } = {}) {
       if (/^(static-cdn\.jtvnw\.net|cdn\.)/.test(host)) return picture(path);
       // There is no video here, which looks like a stream that just ended.
       if (host === 'gql.twitch.tv') return Response.json(noVideo);
+      // Nothing public says what this one answers. The app only looks at the status.
       if (host === 'usher.ttvnw.net') return error(404, 'Not Found', 'Can not find channel');
 
       return pointedHere(answer(request, url, real), url.host);
@@ -377,7 +379,7 @@ export function start({ port = 4000 } = {}) {
     websocket: {
       open(socket) {
         sockets.add(socket);
-        if (socket.data.events) socket.send(JSON.stringify({ op: 1, t: Date.now(), d: { heartbeat_interval: 45000 } }));
+        if (socket.data.events) socket.send(JSON.stringify({ ...eventsHello, t: Date.now() }));
       },
       message(socket, message) {
         if (socket.data.events) return;
@@ -391,6 +393,13 @@ export function start({ port = 4000 } = {}) {
 
   return { port: server.port!, unknown, stop: () => server.stop(true) };
 }
+
+/** What 7TV's live updates start with: https://github.com/SevenTV/EventAPI. */
+export const eventsHello = {
+  op: 1,
+  t: 0,
+  d: { heartbeat_interval: 45000, session_id: 'pretend', subscription_limit: 500 },
+};
 
 // Twitch has no public page about this one. The shape is a real answer to a guest
 // on 12/25/2026, without what the app doesn't read.

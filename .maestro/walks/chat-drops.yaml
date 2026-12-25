@@ -8,7 +8,7 @@ name: chat-drops
     env:
       ORDER: '{"do": "drop chat", "seconds": 5}'
 - extendedWaitUntil:
-    visible: .*Reconnected \(\d attempts, \ds\).*
+    visible: .*Reconnected \(\d attempts, \d+s\).*
     timeout: 60000
 - runScript:
     file: parts/tell.js

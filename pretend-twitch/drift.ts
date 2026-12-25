@@ -7,7 +7,7 @@
 // Everything that answers a guest is asked for real. What the app needs of each
 // answer is its entry in data/, so nothing is listed here twice.
 import chat from './data/chat.json';
-import { answers, type Answer } from './server.ts';
+import { answers, eventsHello, type Answer } from './server.ts';
 
 type Fields = Map<string, { type: string; isNullable: boolean }>;
 export type Section = { call: string; scopes: string[]; needs: string[]; params: string[]; fields: Fields };
@@ -104,11 +104,23 @@ export function compareWithReal(ours: unknown, real: unknown): string[] {
     const types = [...(theirs.get(path) ?? [])];
     const name = path.replace(/^\(all\)\.?/, '') || 'the whole answer';
     if (!types.length) changes.push(`no longer has ${name}`);
-    else if (type !== 'null' && !types.some((it) => it === 'null' || sameType(type, it) || sameType(it, type))) {
+    else if (type !== 'null' && !types.some((it) => sameType(type, it) || sameType(it, type))) {
       changes.push(`has ${name} as ${types.join(' or ')}, not ${type}`);
     }
   }
   return changes;
+}
+
+/** Twitch's pages about signing in name each field in a table or in an example. */
+export function compareWithPage(answer: Answer, markdown: string): string[] {
+  const [, anchor] = answer.source.split('#');
+  const parts = markdown.replaceAll('\\_', '_').split(/^(?=## )/m);
+  const anchorOf = (part: string) => part.match(/^## (.*)/)?.[1].toLowerCase().replaceAll(' ', '-');
+  const part = anchor ? parts.find((it) => anchorOf(it) === anchor) : parts.join('');
+  if (!part) return ['is gone from its page'];
+  return Object.keys(answer.body)
+    .filter((name) => !part.includes(`| ${name} |`) && !part.includes(`"${name}":`))
+    .map((name) => `no longer has ${name}`);
 }
 
 /** The tags that Twitch's page about chat lists for [command]. */
@@ -178,6 +190,18 @@ async function askChat(): Promise<string[]> {
   return wanted.filter((line) => !got.includes(line)).map((line) => `no longer says \`${line}\``);
 }
 
+/** The first thing 7TV says to anybody who wants its live updates. */
+async function askForEvents(): Promise<string[]> {
+  const socket = new WebSocket('wss://events.7tv.io/v3');
+  const hello = await new Promise<string>((done, fail) => {
+    setTimeout(() => fail(new Error('it said nothing')), 15_000).unref();
+    socket.onerror = () => fail(new Error('it took no connection'));
+    socket.onmessage = ({ data }) => done(`${data}`);
+  });
+  socket.close();
+  return compareWithReal(eventsHello, JSON.parse(hello));
+}
+
 /** The same question the app asks a live channel's video. No public page has it. */
 async function askForVideo(): Promise<string[]> {
   const response = await fetch('https://gql.twitch.tv/gql', {
@@ -205,21 +229,22 @@ async function main() {
     const [url, anchor] = answer.source.split('#');
     if (url.startsWith(`${docs}api/reference/`)) {
       checks.push([answer.call, async () => compareWithReference(answer, readSection(await doc(url), anchor))]);
-    } else if (!url.startsWith(docs)) {
+    } else if (url.startsWith(docs)) {
+      checks.push([answer.call, async () => compareWithPage(answer, await doc(url))]);
+    } else {
       checks.push([answer.call, () => ask(answer)]);
     }
   }
 
   checks.push([
-    'GET https://id.twitch.tv/oauth2/validate',
-    async () => {
-      const table = await doc(`${docs}authentication/validate-tokens.md`);
-      const body = answers.find((it) => it.call.endsWith('/validate'))!.body;
-      const gone = Object.keys(body).filter((name) => !table.includes(`| ${name} |`));
-      const answer = { call: '', source: '', status: 401, body: { status: 401, message: '' } };
-      const real = await ask({ ...answer, realCall: 'GET https://id.twitch.tv/oauth2/validate' });
-      return [...gone.map((name) => `no longer has ${name}`), ...real];
-    },
+    'GET https://id.twitch.tv/oauth2/validate without a sign-in',
+    () =>
+      ask({
+        call: 'GET https://id.twitch.tv/oauth2/validate',
+        source: '',
+        status: 401,
+        body: { status: 401, message: '' },
+      }),
   ]);
   checks.push([
     'GET https://api.twitch.tv/helix/users without a sign-in',
@@ -236,6 +261,7 @@ async function main() {
     checks.push([`chat, ${chat[name].lines[0].split(' ')[2]}`, async () => compareTags(chat[name].lines[0], await doc(url))]);
   }
   checks.push(['chat as a guest', askChat]);
+  checks.push(['wss://events.7tv.io/v3', askForEvents]);
   checks.push(["POST https://gql.twitch.tv/gql (Twitch has no page about it)", askForVideo]);
 
   const results = await Promise.all(

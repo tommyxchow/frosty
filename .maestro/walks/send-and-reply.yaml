@@ -32,4 +32,4 @@ name: send-and-reply
     env:
       LINES: |
         PRIVMSG #mapletree :I can help
-        @reply-parent-msg-id=message-\d+ PRIVMSG #mapletree :See you at noon
+        @reply-parent-msg-id=who-wants-to-help PRIVMSG #mapletree :See you at noon

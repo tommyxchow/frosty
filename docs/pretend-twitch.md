@@ -46,6 +46,7 @@ Both keep the pictures and the results for 14 days. For a walk you added or chan
 On your own computer, with [Bun](https://bun.sh), [Maestro](https://maestro.mobile.dev) and an Android emulator:
 
 ```bash
+export ALLOW_DEBUG_SIGNED_RELEASE=1          # a debug build stops without a signing key otherwise
 flutter build apk --debug --dart-define=TEST_SERVER=10.0.2.2:4000 --dart-define=CLIENT_ID=pretend
 adb install build/app/outputs/flutter-apk/app-debug.apk
 bun pretend-twitch/walks.ts read-chat        # or no name, for all of them
@@ -74,7 +75,7 @@ An app that asks for something with no entry fails the walk, and the run's summa
 
 ## When the real Twitch changes
 
-`twitch-drift.yml` runs on the 1st of each month, or by hand with `bun pretend-twitch/drift.ts`. It fails when something changed, and names the call. It compares the API and the chat tags with Twitch's reference, and really asks everything that answers without a sign-in: the emote services, chat as a guest, and the refusals.
+`twitch-drift.yml` runs on the 1st of each month, or by hand with `bun pretend-twitch/drift.ts`. It fails when something changed, and names the call. It compares the API and the chat tags with Twitch's reference, and really asks everything that answers without a sign-in: the emote services, chat as a guest, the start of 7TV's live updates, and the refusals.
 
 Two addresses have no public page for apps like this one: `gql.twitch.tv`, which hands out the permission to watch, and `usher.ttvnw.net`, which hands out the video. No spec can prove those. The check asks the first one as a guest and compares the answer. The second one is only tried by hand.
 

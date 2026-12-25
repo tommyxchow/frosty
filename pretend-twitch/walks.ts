@@ -8,7 +8,7 @@
 // there are more. Pictures, and what was on screen when a walk failed, land in
 // build/walks.
 import { Glob } from 'bun';
-import { appendFileSync, existsSync } from 'node:fs';
+import { appendFileSync, existsSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';
 import { start } from './server.ts';
@@ -53,6 +53,8 @@ for (let time = 1; time <= times; time++) {
   const report = join(output, 'report.xml');
   const device = process.env.DEVICE ? ['--device', process.env.DEVICE] : [];
   console.log(`\nTime ${time} of ${times}`);
+  // An older report would count for a walk that never ran.
+  rmSync(output, { recursive: true, force: true });
   const maestro = Bun.spawn(
     [
       process.env.MAESTRO ?? 'maestro',

@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { compareTags, compareWithReal, compareWithReference, readSection } from './drift.ts';
+import { compareTags, compareWithPage, compareWithReal, compareWithReference, readSection } from './drift.ts';
 import type { Answer } from './server.ts';
 
 // The way Twitch's reference writes a call, cut down to one made-up call.
@@ -95,10 +95,23 @@ describe('a real answer', () => {
     ]);
   });
 
+  test('with nothing but null in a field is told, and with null now and then is not', () => {
+    expect(compareWithReal([{ id: 'a' }], [{ id: null }])).toEqual(['has id as null, not String']);
+    expect(compareWithReal([{ id: 'a' }], [{ id: null }, { id: 'b' }])).toEqual([]);
+  });
+
   test('that is something else altogether is told', () => {
     expect(compareWithReal(ours, undefined)).toContain('has the whole answer as Undefined, not Object');
     expect(compareWithReal([{ id: 'a' }], { message: 'gone' })).toContain('has the whole answer as Object, not Object[]');
   });
+});
+
+test('a field that a page about signing in no longer names is told', () => {
+  const page = '# Tokens\n\n## One Flow\n\n```json\n{\n  "access_token": "a",\n  "scope": []\n}\n```\n\n## Another Flow\n\n| Field |\n| --- |\n| expires\\_in |\n';
+  const token = { call: '', source: 'https://x/page.md#one-flow', body: { access_token: 'a', expires_in: 1 } };
+  expect(compareWithPage(token, page)).toEqual(['no longer has expires_in']);
+  expect(compareWithPage({ ...token, source: 'https://x/page.md' }, page)).toEqual([]);
+  expect(compareWithPage({ ...token, source: 'https://x/page.md#gone' }, page)).toEqual(['is gone from its page']);
 });
 
 test('a tag that chat no longer has is told', () => {

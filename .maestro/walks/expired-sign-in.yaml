@@ -1,5 +1,5 @@
 # A sign-in that ran out while the app was open: it says so, and signing in
-# again brings the followed channels back.
+# again works.
 appId: com.tommychow.frosty
 name: expired-sign-in
 ---
@@ -30,7 +30,9 @@ name: expired-sign-in
 - swipe:
     start: 50%,30%
     end: 50%,80%
-- extendedWaitUntil:
-    visible: .*Raking leaves.*
-    timeout: 30000
 - assertNotVisible: .*Your session has expired.*
+# These weren't loaded before, and only somebody signed in gets them.
+- tapOn: Offline.*
+- extendedWaitUntil:
+    visible: .*Hazel.*
+    timeout: 30000
