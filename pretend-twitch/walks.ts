@@ -31,6 +31,20 @@ for (const walk of walks) {
   if (!all.includes(walk)) throw new Error(`There is no walk ${walk}. There are: ${all.join(', ')}`);
 }
 
+/** Prints the words that were on screen when a walk failed, for the log. */
+async function tellWhatWasOnScreen(output: string) {
+  type Element = { attributes?: Record<string, string>; children?: Element[] };
+  const wordsIn = ({ attributes = {}, children = [] }: Element): string[] => [
+    ...new Set([attributes.text, attributes.accessibilityText, attributes.hintText].filter(Boolean)),
+    ...children.flatMap(wordsIn),
+  ] as string[];
+  // Maestro keeps the screen only for a step that failed.
+  for (const file of new Glob('**/screen-hierarchy/*.json').scanSync(output)) {
+    const words = wordsIn(await Bun.file(join(output, file)).json());
+    console.log(`On screen at ${file}:\n${words.map((it) => `  ${JSON.stringify(it)}`).join('\n')}`);
+  }
+}
+
 const results = new Map(walks.map((walk) => [walk, [] as { passed: boolean; seconds: number }[]]));
 const server = start();
 
@@ -50,6 +64,8 @@ for (let time = 1; time <= times; time++) {
     { cwd: root, stdio: ['ignore', 'inherit', 'inherit'] },
   );
   await maestro.exited;
+
+  await tellWhatWasOnScreen(output);
 
   // Only what the report says passed counts, so a walk that never ran fails.
   const written = Bun.file(report);
