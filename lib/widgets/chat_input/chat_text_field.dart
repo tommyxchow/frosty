@@ -104,16 +104,21 @@ class _LengthLimit extends TextInputFormatter {
       return oldValue;
     }
 
-    // Fits what it can of a paste, and never half an emoji.
-    var fits = 0;
-    final kept = newValue.text.characters
-        .takeWhile((character) => (fits += character.runes.length) <= max)
+    // Fits what it can of what was typed or pasted, which ends at the cursor,
+    // and never half an emoji.
+    final cursor = newValue.selection.isValid
+        ? newValue.selection.end
+        : newValue.text.length;
+    final after = newValue.text.substring(cursor);
+    var total = after.runes.length;
+    final kept = newValue.text
+        .substring(0, cursor)
+        .characters
+        .takeWhile((character) => (total += character.runes.length) <= max)
         .string;
     return TextEditingValue(
-      text: kept,
-      selection: TextSelection.collapsed(
-        offset: newValue.selection.end.clamp(0, kept.length),
-      ),
+      text: '$kept$after',
+      selection: TextSelection.collapsed(offset: kept.length),
     );
   }
 }

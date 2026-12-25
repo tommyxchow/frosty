@@ -459,6 +459,31 @@ void main() {
       });
     });
 
+    testWidgets('that is almost full keeps what comes after the cursor', (
+      tester,
+    ) async {
+      await withChat(tester, (screen) async {
+        final start = 'a' * 490;
+        await screen.type('$start the end');
+        Future<void> insert(String text) async {
+          tester.testTextInput.updateEditingValue(
+            TextEditingValue(
+              text: '$start$text the end',
+              selection: TextSelection.collapsed(offset: 490 + text.length),
+            ),
+          );
+          await screen.settle();
+        }
+
+        // Two characters are free, and the family needs seven.
+        await insert('👨‍👩‍👧‍👦');
+        expect(screen.typed, '$start the end');
+        await insert('bcd');
+        expect(screen.typed, '${start}bc the end');
+        expect(screen.chat.textController.selection.end, 492);
+      });
+    });
+
     testWidgets('that is over 500 keeps its end while it is shortened', (
       tester,
     ) async {
