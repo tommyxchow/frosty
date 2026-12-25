@@ -4,6 +4,7 @@ import 'package:frosty/models/category.dart';
 import 'package:frosty/models/followed_channel.dart';
 import 'package:frosty/models/stream.dart';
 import 'package:frosty/screens/home/load_error.dart';
+import 'package:frosty/screens/home/reload_when_stale.dart';
 import 'package:frosty/screens/settings/stores/auth_store.dart';
 import 'package:frosty/screens/settings/stores/settings_store.dart';
 import 'package:frosty/services/profile_pictures.dart';
@@ -48,6 +49,9 @@ abstract class ListStoreBase with Store {
   var _streamsRequest = 0;
   var _pinnedStreamsRequest = 0;
   var _offlineChannelsRequest = 0;
+
+  /// How many times everything is being fetched again right now.
+  var _refreshes = 0;
 
   /// The last time the streams were loaded from the start.
   DateTime lastTimeRefreshed;
@@ -104,9 +108,9 @@ abstract class ListStoreBase with Store {
               unpinnedStreams.isEmpty &&
               allPinnedChannels.isEmpty);
 
-  /// Whether every live channel is known, or as many as could be loaded. Until
-  /// then a followed channel that is missing from them may still be live.
-  bool get _knowsLiveChannels => _streamsCursor == null || _nextPageFailed;
+  /// Whether every live channel is known. Until then a followed channel that is
+  /// missing from them may still be live.
+  bool get _knowsLiveChannels => _hasLoadedStreams && _streamsCursor == null;
 
   /// Whether to load the next page of streams without a row asking for it: when
   /// all streams so far are filtered out, or to know who is offline.
@@ -257,6 +261,12 @@ abstract class ListStoreBase with Store {
             if (_allOfflineChannels.isEmpty) {
               getOfflineChannels();
             }
+            // Nobody can be listed as offline without the live ones.
+            if (!_knowsLiveChannels &&
+                _streamsError != null &&
+                !_isAllStreamsLoading) {
+              getStreams();
+            }
           } else {
             // Clear offline channels when collapsed to save memory, along
             // with any that are still on their way.
@@ -286,9 +296,10 @@ abstract class ListStoreBase with Store {
     getStreams();
   }
 
-  /// Fetches the next page of streams, or the first one [fromStart].
+  /// Fetches the next page of streams, or the first one [fromStart]. Returns
+  /// what went wrong, unless a newer request has taken the place of this one.
   @action
-  Future<void> getStreams({bool fromStart = false}) async {
+  Future<String?> getStreams({bool fromStart = false}) async {
     final cursor = fromStart ? null : _streamsCursor;
     final request = ++_streamsRequest;
     _isAllStreamsLoading = true;
@@ -313,7 +324,7 @@ abstract class ListStoreBase with Store {
           break;
       }
 
-      if (request != _streamsRequest) return;
+      if (request != _streamsRequest) return null;
 
       ProfilePictures.load(
         newStreams.data.map((stream) => stream.userLogin),
@@ -333,15 +344,17 @@ abstract class ListStoreBase with Store {
           : newStreams.pagination['cursor'];
 
       _hasLoadedStreams = true;
+      if (cursor == null) lastTimeRefreshed = now();
       _streamsError = null;
       _nextPageFailed = false;
     } catch (e) {
-      if (request != _streamsRequest) return;
+      if (request != _streamsRequest) return null;
       _streamsError = describeLoadError(e, 'streams');
     }
 
     if (_streamsError != null && cursor != null) _nextPageFailed = true;
     _isAllStreamsLoading = false;
+    return _streamsError;
   }
 
   @action
@@ -424,11 +437,11 @@ abstract class ListStoreBase with Store {
     }
   }
 
-  /// Fetches everything on the page again from the start.
+  /// Fetches everything on the page again from the start. Returns what went
+  /// wrong with the streams, if anything.
   @action
-  Future<void> refreshStreams() async {
-    final before = lastTimeRefreshed;
-    lastTimeRefreshed = now();
+  Future<String?> refreshStreams() async {
+    _refreshes++;
 
     if (listType == ListType.followed) {
       await getPinnedStreams();
@@ -443,10 +456,9 @@ abstract class ListStoreBase with Store {
       _getCategoryDetails();
     }
 
-    await getStreams(fromStart: true);
-
-    // A reload that failed leaves the list as old as it was.
-    if (_streamsError != null) lastTimeRefreshed = before;
+    final error = await getStreams(fromStart: true);
+    _refreshes--;
+    return error;
   }
 
   @action
@@ -466,9 +478,16 @@ abstract class ListStoreBase with Store {
     _isCategoryDetailsLoading = false;
   }
 
-  /// Checks the last time the streams were refreshed and updates them if it has been more than 5 minutes.
-  void checkLastTimeRefreshedAndUpdate() {
-    if (now().difference(lastTimeRefreshed).inMinutes >= 5) refreshStreams();
+  /// Fetches the streams again if they are more than five minutes old, or never
+  /// loaded. Returns what went wrong if the old ones are still shown.
+  Future<FailedReload?> checkLastTimeRefreshedAndUpdate() async {
+    final isOld = now().difference(lastTimeRefreshed).inMinutes >= 5;
+    final neverLoaded = !_hasLoadedStreams && _streamsError != null;
+    if (!isOld && !neverLoaded || _refreshes > 0) return null;
+
+    final error = await refreshStreams();
+    if (error == null || _allStreams.isEmpty) return null;
+    return (error: error, loadedAt: lastTimeRefreshed);
   }
 
   void _updateJumpButton() {

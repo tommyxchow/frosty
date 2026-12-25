@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_mobx/flutter_mobx.dart';
 import 'package:frosty/apis/twitch_api.dart';
+import 'package:frosty/screens/home/load_error.dart';
 import 'package:frosty/screens/home/reload_when_stale.dart';
 import 'package:frosty/screens/home/stream_list/streams_list.dart';
 import 'package:frosty/screens/home/top/categories/categories_store.dart';
@@ -15,12 +16,16 @@ import 'package:provider/provider.dart';
 class Categories extends StatefulWidget {
   final ScrollController scrollController;
 
+  /// Whether this is the open one of the lists that someone swipes between.
+  final bool isOpen;
+
   /// The clock, which a test can set.
   final DateTime Function() now;
 
   const Categories({
     super.key,
     required this.scrollController,
+    this.isOpen = true,
     this.now = DateTime.now,
   });
 
@@ -45,6 +50,7 @@ class _CategoriesState extends State<Categories>
 
     return ReloadWhenStale(
       scrollController: widget.scrollController,
+      isOpen: widget.isOpen,
       reloadIfStale: _categoriesStore.checkLastTimeRefreshedAndUpdate,
       onScrollEnd: _categoriesStore.retryFailedPage,
       child: _buildList(context),
@@ -60,17 +66,8 @@ class _CategoriesState extends State<Categories>
         HapticFeedback.lightImpact();
         await _categoriesStore.refreshCategories();
 
-        if (_categoriesStore.error != null) {
-          final snackBar = SnackBar(
-            content: AlertMessage(
-              message: _categoriesStore.error!,
-              centered: false,
-            ),
-          );
-
-          if (!context.mounted) return;
-
-          ScaffoldMessenger.of(context).showSnackBar(snackBar);
+        if (_categoriesStore.error case final error? when context.mounted) {
+          showLoadError(context, error);
         }
       },
       child: Observer(

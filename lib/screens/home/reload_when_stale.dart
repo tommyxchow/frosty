@@ -1,4 +1,9 @@
-import 'package:flutter/widgets.dart';
+import 'package:frosty/screens/home/load_error.dart';
+import 'package:material_ui/material_ui.dart';
+
+/// What went wrong with a reload that nobody asked for, and since when the rows
+/// that are still shown are there.
+typedef FailedReload = ({String error, DateTime loadedAt});
 
 /// Reloads the list in [child] when someone looks at it again and it is old:
 /// after the app, its tab or its page comes back, or the screen turns.
@@ -6,11 +11,18 @@ import 'package:flutter/widgets.dart';
 /// Further down than one screen the list stays as it is, since other rows would
 /// take the place of the ones someone was looking at. It reloads once they are
 /// back at the top.
+///
+/// If the reload fails, a message says so once, since the old rows would look
+/// like new ones.
 class ReloadWhenStale extends StatefulWidget {
   final ScrollController? scrollController;
 
+  /// Whether the list is the one on the screen, for a list next to others that
+  /// someone swipes between. What hides a whole tab or page is noticed here.
+  final bool isOpen;
+
   /// Reloads the list if it is old enough.
-  final VoidCallback reloadIfStale;
+  final Future<FailedReload?> Function() reloadIfStale;
 
   /// Called each time someone stops scrolling.
   final VoidCallback onScrollEnd;
@@ -20,6 +32,7 @@ class ReloadWhenStale extends StatefulWidget {
   const ReloadWhenStale({
     super.key,
     required this.scrollController,
+    this.isOpen = true,
     required this.reloadIfStale,
     required this.onScrollEnd,
     required this.child,
@@ -32,7 +45,11 @@ class ReloadWhenStale extends StatefulWidget {
 class _ReloadWhenStaleState extends State<ReloadWhenStale>
     with WidgetsBindingObserver {
   var _isOnScreen = false;
+  Orientation? _orientation;
   var _waitsForTop = false;
+
+  /// Since when the rows were there that someone was told about.
+  DateTime? _toldAbout;
 
   bool get _isNearTop =>
       widget.scrollController?.positions.every(
@@ -47,7 +64,16 @@ class _ReloadWhenStaleState extends State<ReloadWhenStale>
     if (!_isOnScreen) return;
 
     _waitsForTop = !_isNearTop;
-    if (!_waitsForTop) widget.reloadIfStale();
+    if (!_waitsForTop) _reloadIfStale();
+  }
+
+  Future<void> _reloadIfStale() async {
+    final failed = await widget.reloadIfStale();
+    if (failed == null || !mounted || !_isOnScreen) return;
+    if (failed.loadedAt == _toldAbout) return;
+
+    _toldAbout = failed.loadedAt;
+    showLoadError(context, failed.error);
   }
 
   @override
@@ -69,11 +95,18 @@ class _ReloadWhenStaleState extends State<ReloadWhenStale>
 
   @override
   Widget build(BuildContext context) {
-    // Both rebuild this when they change, but not the list, whose widget is
+    // These rebuild this when they change, but not the list, whose widget is
     // still the same.
+    final wasOnScreen = _isOnScreen;
     _isOnScreen =
-        Visibility.of(context) && (ModalRoute.isCurrentOf(context) ?? true);
-    _look();
+        widget.isOpen &&
+        Visibility.of(context) &&
+        (ModalRoute.isCurrentOf(context) ?? true);
+    final before = _orientation;
+    _orientation = MediaQuery.orientationOf(context);
+
+    // Other rebuilds aren't a look. The keyboard causes one on every frame.
+    if (!wasOnScreen || _orientation != before) _look();
 
     return NotificationListener<ScrollEndNotification>(
       onNotification: (_) {

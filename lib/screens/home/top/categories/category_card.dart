@@ -17,10 +17,14 @@ class CategoryCard extends StatelessWidget {
   final CategoryTwitch category;
   final bool isTappable;
 
+  /// Called when a tap opens the category.
+  final VoidCallback? onOpen;
+
   const CategoryCard({
     super.key,
     required this.category,
     this.isTappable = true,
+    this.onOpen,
   });
 
   @override
@@ -33,13 +37,19 @@ class CategoryCard extends StatelessWidget {
 
     return InkWell(
       onTap: isTappable
-          ? () => Navigator.push(
-              context,
-              MaterialPageRoute(
-                settings: const RouteSettings(name: CategoryStreams.routeName),
-                builder: (context) => CategoryStreams(categoryId: category.id),
-              ),
-            )
+          ? () {
+              onOpen?.call();
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  settings: const RouteSettings(
+                    name: CategoryStreams.routeName,
+                  ),
+                  builder: (context) =>
+                      CategoryStreams(categoryId: category.id),
+                ),
+              );
+            }
           : null,
       child: Padding(
         padding: EdgeInsets.only(

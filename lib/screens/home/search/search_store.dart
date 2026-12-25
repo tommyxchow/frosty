@@ -32,9 +32,9 @@ abstract class SearchStoreBase with Store {
   @readonly
   var _searchHistory = ObservableList<String>();
 
-  /// The search on top of the history that someone may still be typing. The
-  /// words that follow take its place, so a search is saved once and not at
-  /// every pause.
+  /// The search on top of the history that someone may still be typing. What it
+  /// grows into takes its place, so a search is saved once and not at every
+  /// pause.
   String? _unfinishedSearch;
 
   @readonly
@@ -81,12 +81,8 @@ abstract class SearchStoreBase with Store {
 
     final query = text.trim();
 
-    // Clearing the words, or typing over them, starts another search.
-    if (query.isEmpty || _unfinishedSearch?[0] != query[0]) {
-      _unfinishedSearch = null;
-    }
-
     if (query.isEmpty) {
+      _unfinishedSearch = null;
       _isSearching = false;
       _channelFuture = null;
       _categoryFuture = null;
@@ -117,9 +113,19 @@ abstract class SearchStoreBase with Store {
     _performSearch(query);
   }
 
-  /// Puts [query] on top of the history, in place of what it was before.
+  /// Saves the words as they are once someone opened what they found.
+  @action
+  void finishSearch() {
+    if (_searchText.isNotEmpty) _saveSearch(_searchText);
+  }
+
+  /// Puts [query] on top of the history. It takes the place of the unfinished
+  /// search if someone typed on from that one or cut it short.
   void _saveSearch(String query) {
-    _searchHistory.remove(_unfinishedSearch);
+    if (_unfinishedSearch case final unfinished?
+        when query.startsWith(unfinished) || unfinished.startsWith(query)) {
+      _searchHistory.remove(unfinished);
+    }
     _unfinishedSearch = null;
 
     _searchHistory.remove(query);
@@ -128,7 +134,7 @@ abstract class SearchStoreBase with Store {
 
   /// Saves words that someone paused at and may go on typing.
   void _saveUnfinishedSearch(String query) {
-    // They are deleting letters, and the longer words are the ones to keep.
+    // They are deleting letters, and may go on from there or start over.
     if (_unfinishedSearch?.startsWith(query) ?? false) return;
 
     // An earlier search stays when someone types past it.

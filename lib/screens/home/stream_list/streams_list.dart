@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_mobx/flutter_mobx.dart';
 import 'package:frosty/apis/twitch_api.dart';
+import 'package:frosty/screens/home/load_error.dart';
 import 'package:frosty/screens/home/reload_when_stale.dart';
 import 'package:frosty/screens/home/stream_list/large_stream_card.dart';
 import 'package:frosty/screens/home/stream_list/offline_channel_card.dart';
@@ -30,6 +31,9 @@ class StreamsList extends StatefulWidget {
 
   final bool showJumpButton;
 
+  /// Whether this is the open one of the lists that someone swipes between.
+  final bool isOpen;
+
   /// The list to show, when a page also uses it for something else. The page
   /// then disposes it. Without one, this makes its own.
   final ListStore? store;
@@ -43,6 +47,7 @@ class StreamsList extends StatefulWidget {
     this.categoryId,
     this.scrollController,
     this.showJumpButton = false,
+    this.isOpen = true,
     this.store,
     this.now = DateTime.now,
   });
@@ -87,6 +92,7 @@ class _StreamsListState extends State<StreamsList>
 
     return ReloadWhenStale(
       scrollController: _listStore.scrollController,
+      isOpen: widget.isOpen,
       reloadIfStale: _listStore.checkLastTimeRefreshedAndUpdate,
       onScrollEnd: _listStore.retryFailedPages,
       child: _buildList(context),
@@ -114,14 +120,8 @@ class _StreamsListState extends State<StreamsList>
 
         await _listStore.refreshStreams();
 
-        if (_listStore.error != null) {
-          final snackBar = SnackBar(
-            content: AlertMessage(message: _listStore.error!, centered: false),
-          );
-
-          if (!context.mounted) return;
-
-          ScaffoldMessenger.of(context).showSnackBar(snackBar);
+        if (_listStore.error case final error? when context.mounted) {
+          showLoadError(context, error);
         }
       },
       child: Observer(

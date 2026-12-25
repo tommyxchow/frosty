@@ -1,5 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frosty/screens/home/home.dart';
+import 'package:frosty/screens/home/home_store.dart';
+import 'package:frosty/screens/home/top/top.dart';
 import 'package:frosty/widgets/frosty_cached_network_image.dart';
 import 'package:frosty/widgets/live_indicator.dart';
 import 'package:material_ui/material_ui.dart';
@@ -168,6 +170,80 @@ void main() {
         expect(find.text('Category01'), findsOneWidget);
         expect(app.asked, ['/streams', '/games/top']);
       });
+    });
+  });
+
+  testWidgets('the list next to the open one in Top reloads once it is open', (
+    tester,
+  ) async {
+    await withApp(tester, (app) async {
+      app.twitchAnswers([
+        {
+          'asked': '/streams',
+          'gives': {
+            'streams': ['Rowan'],
+          },
+        },
+        {
+          'asked': '/games/top',
+          'gives': {
+            'categories': ['Gardening'],
+          },
+        },
+      ]);
+      var now = DateTime.parse(recordTime);
+      await _showTopSection(tester, app, now: () => now);
+      await tester.tapAndWait(find.text('Categories'));
+      expect(app.asked, ['/streams', '/games/top']);
+
+      now = now.add(const Duration(minutes: 5));
+      _leaveAndComeBack(tester);
+      await tester.settle();
+      expect(app.asked, ['/streams', '/games/top', '/games/top']);
+
+      await tester.tapAndWait(find.text('Streams'));
+      expect(app.asked, ['/streams', '/games/top', '/games/top', '/streams']);
+    });
+  });
+
+  testWidgets('lists that all fail to reload show one message at a time', (
+    tester,
+  ) async {
+    await withApp(tester, (app) async {
+      List<Json> answers({required bool down}) => [
+        for (final (asked, kind, name) in [
+          ('/streams', 'streams', 'Rowan'),
+          ('/games/top', 'categories', 'Gardening'),
+        ])
+          {
+            'asked': asked,
+            if (down)
+              'status': 500
+            else
+              'gives': {
+                kind: [name],
+              },
+          },
+      ];
+      app.twitchAnswers(answers(down: false));
+      var now = DateTime.parse(recordTime);
+      await _showTopSection(tester, app, now: () => now);
+      await tester.tapAndWait(find.text('Categories'));
+      await tester.tapAndWait(find.text('Streams'));
+
+      now = now.add(const Duration(minutes: 5));
+      app.twitchAnswers(answers(down: true));
+      _leaveAndComeBack(tester);
+      await tester.settle();
+      await tester.tapAndWait(find.text('Categories'));
+      expect(app.asked, hasLength(4), reason: 'both failed');
+      expect(find.byType(SnackBar), findsOneWidget);
+
+      // One stays for four seconds, and none is waiting behind it.
+      for (var i = 0; i < 30; i++) {
+        await tester.after(0.2);
+      }
+      expect(find.byType(SnackBar), findsNothing);
     });
   });
 
@@ -436,6 +512,26 @@ Future<void> _withHome(
       await body(app);
     },
   );
+}
+
+Future<void> _showTopSection(
+  WidgetTester tester,
+  TestApp app, {
+  required DateTime Function() now,
+}) async {
+  final store = HomeStore(authStore: app.auth);
+  app.onClose(store.dispose);
+  await app.show(
+    Scaffold(
+      body: TopSection(homeStore: store, now: now),
+    ),
+  );
+  await tester.settle();
+}
+
+void _leaveAndComeBack(WidgetTester tester) {
+  tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+  tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
 }
 
 /// Signs out through the app, which then needs a token of its own.

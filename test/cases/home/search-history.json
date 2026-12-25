@@ -328,25 +328,25 @@
     }
   },
   {
-    "name": "correcting a word replaces it",
+    "name": "deleting back to the first letter starts another search",
     "given": {
       "saved": []
     },
     "when": [
       {
-        "types": "minecarft"
-      },
-      {
-        "after": 0.3
-      },
-      {
-        "types": "minec"
-      },
-      {
-        "after": 0.3
-      },
-      {
         "types": "minecraft"
+      },
+      {
+        "after": 0.3
+      },
+      {
+        "types": "m"
+      },
+      {
+        "after": 0.3
+      },
+      {
+        "types": "mario"
       },
       {
         "after": 0.3
@@ -354,7 +354,34 @@
     ],
     "then": {
       "saved": [
+        "mario",
         "minecraft"
+      ]
+    }
+  },
+  {
+    "name": "changing the end of a search keeps the one before",
+    "given": {
+      "saved": []
+    },
+    "when": [
+      {
+        "types": "oak tree"
+      },
+      {
+        "after": 0.3
+      },
+      {
+        "types": "oak leaf"
+      },
+      {
+        "after": 0.3
+      }
+    ],
+    "then": {
+      "saved": [
+        "oak leaf",
+        "oak tree"
       ]
     }
   },
@@ -383,6 +410,31 @@
     "then": {
       "saved": [
         "minecraft"
+      ]
+    }
+  },
+  {
+    "name": "Enter on a word that was cut short saves only that",
+    "given": {
+      "saved": []
+    },
+    "when": [
+      {
+        "types": "ninjaa"
+      },
+      {
+        "after": 0.3
+      },
+      {
+        "types": "ninja"
+      },
+      {
+        "presses": "Enter"
+      }
+    ],
+    "then": {
+      "saved": [
+        "ninja"
       ]
     }
   },
@@ -493,6 +545,32 @@
       "saved": [
         "elm",
         "oak"
+      ]
+    }
+  },
+  {
+    "name": "Enter on other words keeps the search before it",
+    "given": {
+      "saved": []
+    },
+    "when": [
+      {
+        "types": "minecraft"
+      },
+      {
+        "after": 0.3
+      },
+      {
+        "types": "mario"
+      },
+      {
+        "presses": "Enter"
+      }
+    ],
+    "then": {
+      "saved": [
+        "mario",
+        "minecraft"
       ]
     }
   },
