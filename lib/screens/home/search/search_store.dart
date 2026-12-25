@@ -32,9 +32,9 @@ abstract class SearchStoreBase with Store {
   @readonly
   var _searchHistory = ObservableList<String>();
 
-  /// The search on top of the history that someone may still be typing. The
-  /// words that follow take its place, so a search is saved once and not at
-  /// every pause.
+  /// The search on top of the history that someone may still be typing. Longer
+  /// words that start with it take its place, so a search is saved once and not
+  /// at every pause.
   String? _unfinishedSearch;
 
   @readonly
@@ -81,12 +81,8 @@ abstract class SearchStoreBase with Store {
 
     final query = text.trim();
 
-    // Clearing the words, or typing over them, starts another search.
-    if (query.isEmpty || _unfinishedSearch?[0] != query[0]) {
-      _unfinishedSearch = null;
-    }
-
     if (query.isEmpty) {
+      _unfinishedSearch = null;
       _isSearching = false;
       _channelFuture = null;
       _categoryFuture = null;
@@ -130,6 +126,9 @@ abstract class SearchStoreBase with Store {
   void _saveUnfinishedSearch(String query) {
     // They are deleting letters, and the longer words are the ones to keep.
     if (_unfinishedSearch?.startsWith(query) ?? false) return;
+
+    // Other words are another search, and the one before it stays.
+    if (!query.startsWith(_unfinishedSearch ?? '')) _unfinishedSearch = null;
 
     // An earlier search stays when someone types past it.
     final isEarlierSearch = _searchHistory.contains(query);
