@@ -30,7 +30,7 @@ name: recent-emotes
     point: "31%,81%"
     waitToSettleTimeoutMs: 500
 - extendedWaitUntil:
-    visible: fox1 fox2 fox3 ?
+    visible: (fox1|￼) (fox2|￼) (fox3|￼) ?
     timeout: 10000
 # The menu shows the newest pick first when it opens again.
 - tapOn:
@@ -54,7 +54,7 @@ name: recent-emotes
     point: "31%,75%"
     waitToSettleTimeoutMs: 500
 - takeScreenshot: recent-emotes-same-spot
-- assertVisible: fox1 fox2 fox3 fox1 fox1 fox1 ?
+- assertVisible: (fox1|￼) (fox2|￼) (fox3|￼) (fox1|￼) (fox1|￼) (fox1|￼) ?
 - tapOn:
     text: Emote menu
     waitToSettleTimeoutMs: 500
@@ -68,7 +68,15 @@ name: recent-emotes
 - tapOn:
     point: "6%,75%"
     waitToSettleTimeoutMs: 500
-- assertVisible: fox1 fox2 fox3 fox1 fox1 fox1 fox1 ?
+- assertVisible: (fox1|￼) (fox2|￼) (fox3|￼) (fox1|￼) (fox1|￼) (fox1|￼) (fox1|￼) ?
+- tapOn:
+    text: Send
+    waitToSettleTimeoutMs: 500
+- runScript:
+    file: parts/heard.js
+    env:
+      LINES: |
+        PRIVMSG #mapletree :fox1 fox2 fox3 fox1 fox1 fox1 fox1
 - tapOn:
     text: Clear recent emotes
     waitToSettleTimeoutMs: 500

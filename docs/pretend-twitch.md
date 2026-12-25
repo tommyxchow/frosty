@@ -2,6 +2,8 @@
 
 A robot opens a test build of Frosty, signs in, reads and writes in chat, and loses its connection, on Android and on iPhone. It never meets the real Twitch. The app asks a small program in `pretend-twitch/` instead, over the network, so nobody needs an account or a secret.
 
+The app can still open web pages, like a link in chat. So on GitHub neither phone can reach Twitch or the emote services at all: the emulator can't look up any name, and the Mac has their names blocked. On your own computer, start the emulator with `-dns-server 127.0.0.1` for the same.
+
 ```
  Maestro ──taps──▶ test build of Frosty ──http and chat──▶ pretend Twitch
     └───────────── "drop chat", "expire sign-ins" ───────────────▲

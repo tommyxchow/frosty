@@ -5,11 +5,10 @@ name: highlight
 ---
 - runFlow: parts/in-chat.yaml
 - tapOn:
-    text: .*The leaves look great today.*
-    point: "12%,50%"
+    text: Hazel
     waitToSettleTimeoutMs: 500
 - extendedWaitUntil:
-    visible: More
+    visible: Reply
     timeout: 10000
 - waitForAnimationToEnd:
     timeout: 3000

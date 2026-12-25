@@ -256,6 +256,18 @@ jobs:
           ref: ${{ inputs.before }}
           path: older
           persist-credentials: false
+      # Nothing on this phone may reach the real Twitch, whatever a walk taps. The
+      # simulator asks this Mac where a name is. Everything else is still there.
+      - name: Take the real Twitch off the network
+        run: |
+          grep -ohE '\}[a-z0-9.-]+\.[a-z]+' lib/addresses.dart | tr -d '}' | sort -u |
+            cat - <(printf '%s\n' m.twitch.tv passport.twitch.tv www.7tv.app www.betterttv.com) |
+            sed 's/^/0.0.0.0 /' | sudo tee -a /etc/hosts
+          sudo dscacheutil -flushcache
+          if curl -sm 10 -o /dev/null https://www.twitch.tv; then
+            echo "::error::This phone can reach the real Twitch."
+            exit 1
+          fi
       - name: Build the Dart code for the pretend Twitch and add it to the app
         run: |
           define() { printf '%s' "$1" | base64; }

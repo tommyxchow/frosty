@@ -1,13 +1,17 @@
 # Shows Frosty's controls over the video, which go away by themselves.
 appId: com.tommychow.frosty
 ---
-- runFlow:
-    when:
+# A tap also hides them, so when the first one did that, another brings them back.
+- repeat:
+    times: 3
+    while:
       notVisible: Play|Pause
     commands:
       - tapOn:
           point: 25%,18%
           waitToSettleTimeoutMs: 300
-- extendedWaitUntil:
-    visible: Play|Pause
-    timeout: 10000
+      - extendedWaitUntil:
+          visible: Play|Pause
+          timeout: 3000
+          optional: true
+- assertVisible: Play|Pause

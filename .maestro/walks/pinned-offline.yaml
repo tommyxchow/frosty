@@ -10,7 +10,9 @@ name: pinned-offline
     timeout: 30000
 - waitForAnimationToEnd:
     timeout: 5000
-- longPressOn: .*Birch.*
+- longPressOn:
+    text: .*Birch.*
+    point: "70%,50%"
 - extendedWaitUntil:
     visible: Pin Birch
     timeout: 10000

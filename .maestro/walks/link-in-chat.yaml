@@ -1,5 +1,7 @@
-# A link to another channel opens in the app, and going back leads to the same chat.
-# A name like tree.pdf is no link.
+# A link to another channel in chat. A name like tree.pdf is no link. Android hands
+# the link to Frosty, once somebody has allowed that in the phone's settings, and
+# going back leads to the same chat. An iPhone would open the real Twitch in a
+# browser, so nobody taps it there.
 appId: com.tommychow.frosty
 name: link-in-chat
 ---
@@ -18,17 +20,21 @@ name: link-in-chat
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: link-in-chat-link
-- tapOn:
-    text: .*https://www.twitch.tv/rowan
-    point: "60%,50%"
-    waitToSettleTimeoutMs: 500
-- extendedWaitUntil:
-    visible: .*Please stop, Aspen.*
-    timeout: 30000
-- waitForAnimationToEnd:
-    timeout: 3000
-- takeScreenshot: link-in-chat-opened
-- runFlow: parts/leave-channel.yaml
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - tapOn:
+          text: .*https://www.twitch.tv/rowan
+          point: "60%,50%"
+          waitToSettleTimeoutMs: 500
+      - extendedWaitUntil:
+          visible: .*Please stop, Aspen.*
+          timeout: 30000
+      - waitForAnimationToEnd:
+          timeout: 3000
+      - takeScreenshot: link-in-chat-opened
+      - runFlow: parts/leave-channel.yaml
 - extendedWaitUntil:
     visible: .*The map is in tree.pdf.*
     timeout: 10000

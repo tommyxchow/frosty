@@ -85,6 +85,7 @@
           "what": "No connection, then a problem at Twitch. Both say what happened and have a button to try again.",
           "walk": "no-connection",
           "pictures": [
+            "no-connection-while-reading",
             "no-connection-offline-dark",
             "no-connection-twitch-problem"
           ],
@@ -337,7 +338,8 @@
             "link-in-chat-link",
             "link-in-chat-opened",
             "link-in-chat-back"
-          ]
+          ],
+          "note": "Android only: an iPhone opens such a link in a browser, on the real Twitch, so the walk leaves it alone there."
         }
       ]
     },

@@ -13,7 +13,7 @@
 // was on screen when a walk failed, land in build/walks. report.ts makes one page
 // of them.
 import { Glob } from 'bun';
-import { appendFileSync, existsSync, rmSync } from 'node:fs';
+import { appendFileSync, existsSync, rmSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';
 import changes from '../.maestro/changes.json';
@@ -60,6 +60,17 @@ function install(path: string) {
   const command = path.endsWith('.apk') ? [ADB, 'install', '-r', path] : ['xcrun', 'simctl', 'install', DEVICE, path];
   const { success, stderr } = Bun.spawnSync(command, { stdout: 'inherit', stderr: 'pipe' });
   if (!success) throw new Error(`${command.join(' ')}: ${stderr}`);
+  if (path.endsWith('.apk')) {
+    // Links to Twitch open in Frosty, as if somebody allowed it in the phone's
+    // settings. A real phone does that by itself for the app from the store.
+    adb('shell', 'pm set-app-links-allowed --user 0 --package com.tommychow.frosty true');
+    adb('shell', 'pm set-app-links-user-selection --user 0 --package com.tommychow.frosty true all');
+  }
+}
+
+function adb(...command: string[]) {
+  const { stdout, stderr } = Bun.spawnSync([process.env.ADB ?? 'adb', ...command]);
+  return `${stdout}${stderr}`;
 }
 
 /** Prints the words that were on screen when a walk failed, for the log. */
@@ -73,6 +84,13 @@ async function tellWhatWasOnScreen(folder: string) {
   for (const file of new Glob('**/screen-hierarchy/*.json').scanSync(folder)) {
     const words = wordsIn(await Bun.file(join(folder, file)).json());
     console.log(`On screen at ${file}:\n${words.map((it) => `  ${JSON.stringify(it)}`).join('\n')}`);
+    if (!values.app?.endsWith('.apk')) continue;
+    // What the app and the phone said in the two minutes before that.
+    const end = statSync(join(folder, file)).mtimeMs / 1000;
+    const said = adb('logcat', '-d', '-v', 'epoch', '-T', `${end - 120}`, '-s', 'flutter:V', 'ActivityManager:I', 'AndroidRuntime:E', 'ActivityTaskManager:I')
+      .split('\n')
+      .filter((line) => Number(line.trim().split(/\s/)[0]) < end);
+    console.log(`Its log before that:\n${said.slice(-60).map((it) => `  ${it.slice(0, 200)}`).join('\n')}`);
   }
 }
 

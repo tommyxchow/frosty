@@ -16,7 +16,7 @@ name: two-chats
     env:
       ORDER: '{"do": "say", "channel": "mapletree", "from": "Hazel", "text": "The rake is behind the shed"}'
 - tapOn:
-    text: MapleTree.*
+    text: MapleTree
     waitToSettleTimeoutMs: 500
 - extendedWaitUntil:
     visible: .*The rake is behind the shed.*
@@ -34,7 +34,8 @@ name: two-chats
     text: Send
     waitToSettleTimeoutMs: 500
 - tapOn:
-    text: Rowan.*
+    text: Rowan
+    leftOf: Tab options
     waitToSettleTimeoutMs: 500
 - extendedWaitUntil:
     visible: 'MapleTree: Your message wasn''t sent.*'
@@ -42,7 +43,7 @@ name: two-chats
 - takeScreenshot: two-chats-lost
 - assertVisible: .*Please stop, Aspen.*
 - tapOn:
-    text: MapleTree.*
+    text: MapleTree
     waitToSettleTimeoutMs: 500
 - waitForAnimationToEnd:
     timeout: 3000

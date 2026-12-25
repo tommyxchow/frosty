@@ -14,38 +14,45 @@ name: no-connection
 - extendedWaitUntil:
     visible: Couldn't connect to Twitch.*
     timeout: 30000
-- waitForAnimationToEnd:
-    timeout: 5000
-- runFlow:
-    file: ../both-looks.yaml
-    env:
-      NAME: no-connection-offline
-- assertVisible: Try again
-- runScript:
-    file: parts/tell.js
-    env:
-      ORDER: '{"do": "go online"}'
-- tapOn: Try again
-- extendedWaitUntil:
-    visible: .*Raking leaves.*
-    timeout: 30000
-- runScript:
-    file: parts/tell.js
-    env:
-      ORDER: '{"do": "fail", "call": "helix/streams", "status": 503}'
+- takeScreenshot: no-connection-while-reading
+- assertVisible: .*Raking leaves.*
+# A page that has nothing to show yet.
 - tapOn: Top.*
 - extendedWaitUntil:
     visible: Try again
     timeout: 30000
 - waitForAnimationToEnd:
     timeout: 5000
+- runFlow:
+    file: ../both-looks.yaml
+    env:
+      NAME: no-connection-offline
+- assertVisible: Couldn't connect to Twitch.*
+- runScript:
+    file: parts/tell.js
+    env:
+      ORDER: '{"do": "go online"}'
+- tapOn: Try again
+- extendedWaitUntil:
+    visible: .*Birch.*
+    timeout: 30000
+- runScript:
+    file: parts/tell.js
+    env:
+      ORDER: '{"do": "fail", "call": "helix/games", "status": 503}'
+- tapOn: Categories.*
+- extendedWaitUntil:
+    visible: Try again
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 5000
 - takeScreenshot: no-connection-twitch-problem
-- assertVisible: Couldn't load streams.*|Twitch has a problem right now.*
+- assertVisible: Twitch has a problem right now.*
 - runScript:
     file: parts/tell.js
     env:
       ORDER: '{"do": "behave"}'
 - tapOn: Try again
 - extendedWaitUntil:
-    visible: .*Birch.*
+    visible: .*Gardening.*
     timeout: 30000

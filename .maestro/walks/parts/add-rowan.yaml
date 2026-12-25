@@ -22,8 +22,9 @@ appId: com.tommychow.frosty
     waitToSettleTimeoutMs: 500
 - inputText: rowan
 - extendedWaitUntil:
-    visible: Rowan
+    visible: 'Rowan\s.*:.*'
     timeout: 20000
+# With how long the stream is on, since the box says rowan too.
 - tapOn:
-    text: Rowan
+    text: 'Rowan\s.*:.*'
     waitToSettleTimeoutMs: 500

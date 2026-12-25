@@ -57,13 +57,13 @@ name: every-emote
     point: "6%,81%"
     waitToSettleTimeoutMs: 500
 - extendedWaitUntil:
-    visible: mapleHi ?
+    visible: (mapleHi|￼) ?
     timeout: 10000
 - tapOn:
     text: Send
     waitToSettleTimeoutMs: 500
 - extendedWaitUntil:
-    notVisible: mapleHi ?
+    notVisible: (mapleHi|￼) ?
     timeout: 20000
 - runScript:
     file: parts/heard.js
