@@ -644,10 +644,7 @@ abstract class NativeVideoStoreBase
     // fresh GQL token + new query params can land on a different CDN edge
     // with a working manifest. Skip the user-facing error and retry
     // immediately (handleRefresh updates _lastRefreshTime itself).
-    if (statusCode != null &&
-        statusCode >= 400 &&
-        statusCode < 500 &&
-        !_refreshCapReached()) {
+    if (_isRefusal(statusCode) && !_refreshCapReached()) {
       if (_userPaused) {
         // Don't yank a user-paused stream back to life — the refresh would
         // reload with autoplay. Defer until they resume.
@@ -685,6 +682,14 @@ abstract class NativeVideoStoreBase
       });
     });
   }
+
+  /// Whether a failed request was turned away (4xx). An iPhone gives AVPlayer's
+  /// own numbers for it: -12660 is 403 and -12938 is 404.
+  static bool _isRefusal(int? statusCode) => switch (statusCode) {
+    null => false,
+    -12660 || -12938 => true,
+    _ => statusCode >= 400 && statusCode < 500,
+  };
 
   /// Shows [message], unless the last check couldn't reach Twitch either. Then
   /// the connection is to blame, and the stream loads once it is back.

@@ -44,6 +44,33 @@
     "then": { "asks": [], "shows": [{ "at": 5, "error": "Redirected" }], "until": 25 }
   },
   {
+    "name": "an iPhone's own code for a refused stream loads it afresh",
+    "given": { "playing": true },
+    "when": [
+      { "at": 5, "player": "error", "statusCode": -12660 },
+      { "at": 6, "player": "error", "statusCode": -12938 }
+    ],
+    "then": {
+      "asks": [
+        { "at": 5, "ask": "permission", "as": "guest" },
+        { "at": 5, "ask": "load" },
+        { "at": 6, "ask": "permission", "as": "guest" },
+        { "at": 6, "ask": "load" }
+      ],
+      "shows": [{ "at": 6, "error": null, "loading": true }]
+    },
+    "note": "AVPlayer's numbers for HTTP 403 and 404."
+  },
+  {
+    "name": "another of an iPhone's own codes shows the player's message",
+    "given": { "playing": true },
+    "when": [
+      { "at": 5, "player": "error", "statusCode": -12661, "message": "Service unavailable" }
+    ],
+    "then": { "asks": [], "shows": [{ "at": 5, "error": "Service unavailable" }], "until": 25 },
+    "note": "AVPlayer's number for HTTP 503."
+  },
+  {
     "name": "a server failure shows the player's message and is left for the viewer to refresh",
     "given": { "playing": true },
     "when": [{ "at": 5, "player": "error", "statusCode": 500, "message": "Server failed" }],
