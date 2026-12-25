@@ -69,7 +69,7 @@
     "then": { "opens": false, "vibrations": [] }
   },
   {
-    "name": "pulling on past far enough vibrates only once",
+    "name": "pulling on past far enough doesn't vibrate again before letting go",
     "given": { "video": "playing" },
     "when": [{ "pull": 90 }, { "pull": 10 }, { "letGo": true }],
     "then": { "opens": true, "vibrations": ["mediumImpact", "mediumImpact"] }

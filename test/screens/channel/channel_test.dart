@@ -319,7 +319,7 @@ void main() {
     // the video plays and just under the title. Halfway down, the controls let
     // touches through to the player unless the video plays.
     testWidgets('sideways, tapping a paused video twice halfway down does '
-        'nothing', (tester) async {
+        'not turn on full screen', (tester) async {
       await _watching(tester, size: phoneLandscape, (app, screen) async {
         screen.report(playing: false);
         await tester.pump();
@@ -491,9 +491,14 @@ void main() {
             );
             await finger.moveBy(const Offset(-40, 0));
             await tester.pump();
-            for (var moves = 0; moves < 3; moves++) {
+            final start = tester.getCenter(screen.divider).dx;
+            for (var moves = 1; moves <= 3; moves++) {
               await finger.moveBy(const Offset(-50, 0));
               await tester.pump();
+              expect(
+                tester.getCenter(screen.divider).dx,
+                closeTo(start - 50 * moves, 0.5),
+              );
               _expectLineAtChatEdge(screen);
             }
             await finger.up();
@@ -609,9 +614,10 @@ void main() {
       });
     });
 
-    testWidgets('turning the phone while writing keeps the keyboard and the '
-        'words', (tester) async {
-      // A narrower chat has no room for the text field.
+    // A chat narrower than 0.3 has a button there instead of the text field, so
+    // the keyboard goes away.
+    testWidgets('with a wide chat, turning the phone while writing keeps the '
+        'keyboard and the words', (tester) async {
       await _watching(tester, settings: {'chatWidth': 0.45}, signedIn: true, (
         app,
         screen,
@@ -1011,7 +1017,9 @@ void main() {
       });
 
       // Known bug, pinned as is: the first video should pause while another
-      // covers it. The app tells it nothing, so both can be heard.
+      // covers it, and play on after. The app tells it nothing. On an iPhone both
+      // can be heard. On Android the native player pauses the first by itself,
+      // and it stays paused after going back.
       testWidgets('the first video is not told to stop in the $name player', (
         tester,
       ) async {
