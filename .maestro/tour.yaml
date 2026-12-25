@@ -1,4 +1,4 @@
-# Looks around the app without signing in. Each takeScreenshot is one picture.
+# Looks around the app without signing in. Each takeScreenshot makes one picture.
 appId: com.tommychow.frosty
 ---
 - launchApp:
