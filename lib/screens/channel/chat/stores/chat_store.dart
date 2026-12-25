@@ -1090,6 +1090,9 @@ abstract class ChatStoreBase with Store {
       customClient: HttpClient(),
     );
 
+    // Its error reaches the listener below too.
+    _sevenTVChannel?.ready.ignore();
+
     void listener(dynamic data) {
       // debugPrint(data);
       final decoded = jsonDecode(data);
@@ -1199,13 +1202,13 @@ abstract class ChatStoreBase with Store {
       pingInterval: _pingInterval,
       customClient: HttpClient(),
     );
-    // The slow tries are not reported, see the listener below.
-    if (_retries > _maxRetries) _channel?.ready.ignore();
+    // The listener below gets the same error and reports it. Unhandled here, it
+    // would be reported a second time.
+    _channel?.ready.ignore();
 
     _welcomeTimer?.cancel();
     _welcomeTimer = Timer(_welcomeTimeout, () {
       _channelListener?.cancel();
-      _channel?.ready.ignore();
       _channel?.sink.close(1000);
       _handleDisconnect();
     });

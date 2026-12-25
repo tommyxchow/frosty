@@ -23,17 +23,42 @@ void main() {
         waitingFor: 'a second try',
       );
 
-      server.refusing = false;
       await tester.pumpUntil(
-        () => app.uncaught.length == 2,
+        () => app.phone.firebase.errors.length == 2,
         waitingFor: 'both refusals',
       );
+      server.refusing = false;
       await tester.pump(const Duration(seconds: 1));
       await tester.pumpUntil(
         () => server.received.contains('JOIN #mapletree'),
         waitingFor: 'the app to join',
       );
       expect(server.received, contains('PASS oauth:FAKE-GUEST-TOKEN'));
+      // The phone would report each of these a second time, as an error that
+      // nothing handled.
+      expect(app.uncaught, isEmpty);
+    });
+  });
+
+  testWidgets('a 7TV line that is turned away is reported once', (
+    tester,
+  ) async {
+    await withApp(tester, (app) async {
+      app.sockets.events.refusing = true;
+      app.openChat();
+      final server = app.sockets.chat;
+      await tester.pumpUntil(
+        () => server.received.contains('JOIN #mapletree'),
+        waitingFor: 'the app to join',
+      );
+      server.send(':tmi.twitch.tv 001 rowan :Welcome, GLHF!\r\n');
+      await tester.pumpUntil(
+        () => app.phone.firebase.errors.isNotEmpty,
+        waitingFor: 'the report',
+      );
+      await tester.pumpUntilCaughtUp(server.latest);
+      expect(app.phone.firebase.errors, hasLength(1));
+      expect(app.uncaught, isEmpty);
     });
   });
 
