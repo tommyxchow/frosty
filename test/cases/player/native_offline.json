@@ -58,6 +58,29 @@
     }
   },
   {
+    "name": "refreshing also checks the channel",
+    "given": { "playing": true },
+    "when": [
+      { "at": 10, "tap": "refresh" },
+      { "at": 14.9, "tap": "refresh" },
+      { "at": 15, "tap": "refresh" }
+    ],
+    "then": { "checks": [10, 15] },
+    "note": "The second refresh comes less than 5 seconds after the last check."
+  },
+  {
+    "name": "refreshing an offline channel looks again and ends the loading state",
+    "given": { "channel": "offline" },
+    "when": [{ "at": 10, "tap": "refresh" }],
+    "then": {
+      "checks": [0, 2, 10, 12, 30, 32],
+      "shows": [
+        { "at": 10, "loading": true, "offline": true },
+        { "at": 12, "loading": false, "offline": true, "error": null }
+      ]
+    }
+  },
+  {
     "name": "a stream that ends is noticed by the check every 30 seconds",
     "given": { "playing": true, "behind": 10, "settings": { "autoSyncChatDelay": true } },
     "when": [{ "at": 29, "channel": "offline" }],
