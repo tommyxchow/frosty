@@ -167,31 +167,18 @@ class IRCMessage {
     final bannedUser = ircMessage.message;
     final banDuration = ircMessage.tags['ban-duration'];
 
-    // Search the messages for the banned/timed-out user.
-    messages.asMap().forEach((i, message) {
-      if (message.user == bannedUser) {
-        // Mark the message for removal.
-        messages[i].command = Command.clearChat;
+    // Mark what the banned/timed-out user has written.
+    for (final message in messages.followedBy(bufferedMessages)) {
+      if (message.user != bannedUser) continue;
+      message.command = Command.clearChat;
 
-        // If timed-out, indicate the duration.
-        if (banDuration != null) {
-          messages[i].tags['ban-duration'] = banDuration;
-        }
+      // If timed-out, indicate the duration. A ban after that has none.
+      if (banDuration != null) {
+        message.tags['ban-duration'] = banDuration;
+      } else {
+        message.tags.remove('ban-duration');
       }
-    });
-
-    // Search the buffered messages for the banned/timed-out user.
-    bufferedMessages.asMap().forEach((i, bufferedMessage) {
-      if (bufferedMessage.user == bannedUser) {
-        // Mark the message for removal.
-        bufferedMessages[i].command = Command.clearChat;
-
-        // If timed-out, indicate the duration.
-        if (banDuration != null) {
-          bufferedMessages[i].tags['ban-duration'] = banDuration;
-        }
-      }
-    });
+    }
   }
 
   /// Applies the given CLEARMSG message to the provided messages and buffer.

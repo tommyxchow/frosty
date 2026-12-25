@@ -1061,7 +1061,7 @@
     }
   },
   {
-    "name": "messages from someone timed out and then banned still show the timeout",
+    "name": "messages from someone timed out and then banned say they are banned",
     "given": {
       "lines": [
         "@display-name=Rowan;id=message-1;room-id=2002;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Good morning",
@@ -1071,12 +1071,11 @@
     },
     "then": {
       "shown": [
-        "Timed out for 600 seconds",
+        "Permanently banned",
         "Rowan: <message deleted>"
       ],
       "highlighted": false
-    },
-    "bug": "The old length is never forgotten. It should say \"Permanently banned\"."
+    }
   },
   {
     "name": "clearing the chat removes every message",
