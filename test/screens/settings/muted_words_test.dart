@@ -142,7 +142,7 @@ void main() {
         await tester.pump();
         final value = tester.widget<TextField>(field).controller!.value;
         expect(value.text, 'apXples');
-        expect(value.selection.baseOffset, isNot(3));
+        expect(value.selection.baseOffset, 'apXples'.length);
         expect(value.composing, TextRange.empty);
       });
     },
