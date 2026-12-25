@@ -1,0 +1,429 @@
+[
+  {
+    "name": "a typed word joins the end of the list",
+    "given": {
+      "saved": [
+        "apples"
+      ]
+    },
+    "when": [
+      {
+        "type": "pears"
+      },
+      "tap add"
+    ],
+    "then": {
+      "listed": [
+        "apples",
+        "pears"
+      ]
+    }
+  },
+  {
+    "name": "the keyboard's done key adds the word too",
+    "given": {
+      "saved": []
+    },
+    "when": [
+      {
+        "type": "pears"
+      },
+      "press done"
+    ],
+    "then": {
+      "listed": [
+        "pears"
+      ]
+    }
+  },
+  {
+    "name": "a phrase stays one entry",
+    "given": {
+      "saved": []
+    },
+    "when": [
+      {
+        "type": "ripe pears"
+      },
+      "tap add"
+    ],
+    "then": {
+      "listed": [
+        "ripe pears"
+      ]
+    }
+  },
+  {
+    "name": "spaces around a word are kept",
+    "given": {
+      "saved": []
+    },
+    "when": [
+      {
+        "type": "  pears "
+      },
+      "tap add"
+    ],
+    "then": {
+      "listed": [
+        "  pears "
+      ]
+    },
+    "note": "The chat ignores them when it looks for the word."
+  },
+  {
+    "name": "capitals are kept",
+    "given": {
+      "saved": []
+    },
+    "when": [
+      {
+        "type": "PEARS"
+      },
+      "tap add"
+    ],
+    "then": {
+      "listed": [
+        "PEARS"
+      ]
+    },
+    "note": "The chat ignores case when it looks for the word."
+  },
+  {
+    "name": "symbols that mean something to a search pattern are kept",
+    "given": {
+      "saved": []
+    },
+    "when": [
+      {
+        "type": ".*[a](b)+?\\d$^|"
+      },
+      "tap add"
+    ],
+    "then": {
+      "listed": [
+        ".*[a](b)+?\\d$^|"
+      ]
+    }
+  },
+  {
+    "name": "quotes and backslashes are kept",
+    "given": {
+      "saved": []
+    },
+    "when": [
+      {
+        "type": "\"it's\" \\ `so`"
+      },
+      "tap add"
+    ],
+    "then": {
+      "listed": [
+        "\"it's\" \\ `so`"
+      ]
+    }
+  },
+  {
+    "name": "an emoji made of several parts is kept whole",
+    "given": {
+      "saved": []
+    },
+    "when": [
+      {
+        "type": "👩🏽‍🚀🏳️‍🌈"
+      },
+      "tap add"
+    ],
+    "then": {
+      "listed": [
+        "👩🏽‍🚀🏳️‍🌈"
+      ]
+    }
+  },
+  {
+    "name": "words in other scripts are kept",
+    "given": {
+      "saved": []
+    },
+    "when": [
+      {
+        "type": "リンゴ"
+      },
+      "tap add",
+      {
+        "type": "تفاح"
+      },
+      "tap add",
+      {
+        "type": "яблоко"
+      },
+      "tap add"
+    ],
+    "then": {
+      "listed": [
+        "リンゴ",
+        "تفاح",
+        "яблоко"
+      ]
+    }
+  },
+  {
+    "name": "an accent typed as a separate character is kept separate",
+    "given": {
+      "saved": []
+    },
+    "when": [
+      {
+        "type": "café"
+      },
+      "tap add"
+    ],
+    "then": {
+      "listed": [
+        "café"
+      ]
+    }
+  },
+  {
+    "name": "a very long word is kept whole",
+    "given": {
+      "saved": []
+    },
+    "when": [
+      {
+        "type": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "tap add"
+    ],
+    "then": {
+      "listed": [
+        "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      ]
+    }
+  },
+  {
+    "name": "a link is kept whole",
+    "given": {
+      "saved": []
+    },
+    "when": [
+      {
+        "type": "https://example.com/?a=1&b=%20#c"
+      },
+      "tap add"
+    ],
+    "then": {
+      "listed": [
+        "https://example.com/?a=1&b=%20#c"
+      ]
+    }
+  },
+  {
+    "name": "the add button does nothing when nothing is typed",
+    "given": {
+      "saved": [
+        "apples"
+      ]
+    },
+    "when": [
+      "tap add"
+    ],
+    "then": {
+      "listed": [
+        "apples"
+      ]
+    }
+  },
+  {
+    "name": "the keyboard's done key with nothing typed adds an empty entry",
+    "given": {
+      "saved": [
+        "apples"
+      ]
+    },
+    "when": [
+      "press done"
+    ],
+    "then": {
+      "listed": [
+        "apples",
+        ""
+      ]
+    },
+    "bug": "It should add nothing, like the add button. The chat skips empty entries, so it is only a blank row."
+  },
+  {
+    "name": "only spaces adds an entry that looks empty",
+    "given": {
+      "saved": []
+    },
+    "when": [
+      {
+        "type": "   "
+      },
+      "tap add"
+    ],
+    "then": {
+      "listed": [
+        "   "
+      ]
+    },
+    "bug": "It should add nothing. The chat skips it, so it is only a blank row."
+  },
+  {
+    "name": "a word that is already muted is listed twice",
+    "given": {
+      "saved": [
+        "apples"
+      ]
+    },
+    "when": [
+      {
+        "type": "apples"
+      },
+      "tap add"
+    ],
+    "then": {
+      "listed": [
+        "apples",
+        "apples"
+      ]
+    },
+    "bug": "It should stay listed once."
+  },
+  {
+    "name": "removing a word leaves the others in order",
+    "given": {
+      "saved": [
+        "apples",
+        "pears",
+        "plums"
+      ]
+    },
+    "when": [
+      {
+        "remove": 1
+      }
+    ],
+    "then": {
+      "listed": [
+        "apples",
+        "plums"
+      ]
+    }
+  },
+  {
+    "name": "removing one of two equal words removes that one",
+    "given": {
+      "saved": [
+        "apples",
+        "pears",
+        "apples"
+      ]
+    },
+    "when": [
+      {
+        "remove": 2
+      }
+    ],
+    "then": {
+      "listed": [
+        "apples",
+        "pears"
+      ]
+    }
+  },
+  {
+    "name": "removing the last word leaves an empty list",
+    "given": {
+      "saved": [
+        "apples"
+      ]
+    },
+    "when": [
+      {
+        "remove": 0
+      }
+    ],
+    "then": {
+      "listed": []
+    }
+  },
+  {
+    "name": "undo brings a removed word back, at the end of the list",
+    "given": {
+      "saved": [
+        "apples",
+        "pears",
+        "plums"
+      ]
+    },
+    "when": [
+      {
+        "remove": 0
+      },
+      "close",
+      "undo"
+    ],
+    "then": {
+      "listed": [
+        "pears",
+        "plums",
+        "apples"
+      ]
+    }
+  },
+  {
+    "name": "undo keeps words added since",
+    "given": {
+      "saved": [
+        "apples"
+      ]
+    },
+    "when": [
+      {
+        "remove": 0
+      },
+      {
+        "type": "pears"
+      },
+      "tap add",
+      "close",
+      "undo"
+    ],
+    "then": {
+      "listed": [
+        "pears",
+        "apples"
+      ]
+    }
+  },
+  {
+    "name": "after two removals, undo first offers the first one",
+    "given": {
+      "saved": [
+        "apples",
+        "pears",
+        "plums"
+      ]
+    },
+    "when": [
+      {
+        "remove": 0
+      },
+      {
+        "remove": 0
+      },
+      "close",
+      "undo",
+      "undo"
+    ],
+    "then": {
+      "listed": [
+        "plums",
+        "apples",
+        "pears"
+      ]
+    }
+  }
+]
