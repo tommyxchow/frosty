@@ -107,10 +107,13 @@ abstract class SearchStoreBase with Store {
     _searchHistory.remove(query);
     _searchHistory.insert(0, query);
 
-    // Fetch the matching channels, sort it by live status, and then set it.
+    // Fetch the matching channels and put the live ones first.
     _channelFuture = twitchApi.searchChannels(query: query).then((channels) {
-      channels.sort((c1, c2) => c2.isLive ? 1 : -1);
-      return channels;
+      // Twitch puts the best match first, so each group keeps its order.
+      return [
+        ...channels.where((channel) => channel.isLive),
+        ...channels.where((channel) => !channel.isLive),
+      ];
     }).asObservable();
 
     // Fetch and set the categories that match the query.
