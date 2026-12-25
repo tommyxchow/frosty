@@ -265,7 +265,8 @@ abstract class ChatStoreBase with Store {
   /// This is used as an optimization to prevent the list from being updated/shifted while the user is scrolling.
   final messageBuffer = ObservableList<IRCMessage>();
 
-  /// Pending delayed IRC payloads waiting to be rendered.
+  /// Pending delayed IRC payloads waiting to be rendered. They outlive the
+  /// connection they came from, since the video has yet to catch up with them.
   final _pendingChatCallbacks = <_DelayedCallback>[];
 
   /// Pending delayed 7TV payloads waiting to be rendered.
@@ -540,6 +541,7 @@ abstract class ChatStoreBase with Store {
         (_) {
           if (!settings.show7TVEmotes) {
             _sevenTVChannel?.sink.close(1000);
+            _pendingSevenTVCallbacks.clear();
           }
 
           getAssets().then((_) => _listenToSevenTV());
@@ -675,19 +677,6 @@ abstract class ChatStoreBase with Store {
 
     for (final delayedCallback in pendingCallbacks) {
       delayedCallback.callback();
-    }
-  }
-
-  void _clearPendingDelayedCallbacks({
-    bool clearChat = true,
-    bool clearSevenTV = true,
-  }) {
-    if (clearChat) {
-      _pendingChatCallbacks.clear();
-    }
-
-    if (clearSevenTV) {
-      _pendingSevenTVCallbacks.clear();
     }
   }
 
@@ -1082,7 +1071,6 @@ abstract class ChatStoreBase with Store {
     _sevenTVChannelListener?.cancel();
     _sevenTVRetryTimer?.cancel();
     _sevenTVChannel?.sink.close(1000);
-    _clearPendingDelayedCallbacks(clearChat: false);
     _sevenTVChannel = IOWebSocketChannel.connect(
       Uri.parse('wss://events.7tv.io/v3'),
       pingInterval: _pingInterval,
@@ -1175,7 +1163,6 @@ abstract class ChatStoreBase with Store {
         );
       },
       onDone: () {
-        _clearPendingDelayedCallbacks(clearChat: false);
         debugPrint('7TV events done');
         _retrySevenTV();
       },
@@ -1211,7 +1198,6 @@ abstract class ChatStoreBase with Store {
 
     // Cancel existing listener to prevent duplicate message processing
     _channelListener?.cancel();
-    _clearPendingDelayedCallbacks(clearSevenTV: false);
 
     _channel?.sink.close(1000);
     _channel = IOWebSocketChannel.connect(
@@ -1306,7 +1292,6 @@ abstract class ChatStoreBase with Store {
   /// Cleans up after a connection that ended, and plans the next one.
   @action
   void _handleDisconnect() {
-    _clearPendingDelayedCallbacks(clearSevenTV: false);
     _welcomeTimer?.cancel();
     _returnPingTimer?.cancel();
 
@@ -1808,7 +1793,8 @@ abstract class ChatStoreBase with Store {
 
     _interactionPause.reset();
 
-    _clearPendingDelayedCallbacks();
+    _pendingChatCallbacks.clear();
+    _pendingSevenTVCallbacks.clear();
 
     _messageBufferTimer?.cancel();
     _notificationTimer?.cancel();
