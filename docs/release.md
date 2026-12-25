@@ -30,7 +30,7 @@ If **Renew iOS signing** fails:
 
 - **"A required agreement is missing or has expired"**: accept it, wait about ten minutes, and run it again. Apple can keep giving this error for a few minutes after you accept, and a second run keeps the certificate the first one saved.
 - **The step "Check the certificates repo can be written to"**: the GitHub token in `MATCH_GIT_BASIC_AUTHORIZATION` (environment `release-ios`) expired or is read-only. Make a fine-grained token with Contents read and write on `certificates` only, then store the base64 of `tommyxchow:<token>` there.
-- **"was not saved to the certificates repo"**: revoke the distribution certificate it just made at `developer.apple.com/account` if the repo doesn't have it, then run it again.
+- **"was not saved to the certificates repo"**, or **"is not valid, please check end date"**: the save failed. Revoke the distribution certificate it just made at `developer.apple.com/account` if the repo doesn't have it, then run it again.
 - **"reached the maximum number of available Distribution certificates"**: revoke an old one at `developer.apple.com/account`, then run it again. Don't use `fastlane match nuke`: it also deletes the profiles of every other app on the account.
 
 ## Version
