@@ -76,7 +76,10 @@ abstract class CategoriesStoreBase with Store {
         ...loaded,
         ...result.data.where((category) => ids.add(category.id)),
       ].asObservable();
-      _categoriesCursor = result.pagination?['cursor'];
+      // An empty page is the last, or this could go on asking forever.
+      _categoriesCursor = result.data.isEmpty
+          ? null
+          : result.pagination?['cursor'];
 
       _error = null;
       _nextPageFailed = false;

@@ -1781,5 +1781,46 @@
         "/streams"
       ]
     }
+  },
+  {
+    "name": "an empty page of categories is the last, whatever Twitch says",
+    "given": {
+      "list": "categories",
+      "server": [
+        {
+          "asked": "/games/top",
+          "gives": {
+            "categories": [
+              "Gardening"
+            ],
+            "next": "page-2"
+          }
+        },
+        {
+          "asked": "/games/top?after=page-2",
+          "gives": {
+            "categories": [],
+            "next": "page-3"
+          }
+        }
+      ]
+    },
+    "when": [
+      {
+        "do": "load more"
+      }
+    ],
+    "then": {
+      "shown": [
+        "Gardening"
+      ],
+      "message": null,
+      "loading": false,
+      "more": false,
+      "asked": [
+        "/games/top",
+        "/games/top?after=page-2"
+      ]
+    }
   }
 ]
