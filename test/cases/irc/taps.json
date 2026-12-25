@@ -610,7 +610,7 @@
     "then": {
       "opens": null
     },
-    "note": "It looks like a link on purpose. The app says that it can't open it."
+    "note": "A file name is plain text."
   },
   {
     "name": "a page named like a file opens",

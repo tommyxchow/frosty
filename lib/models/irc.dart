@@ -68,16 +68,8 @@ final _regexEmailRest = RegExp(r'[A-Za-z0-9._%+-]*@[A-Za-z0-9-]+\.[A-Za-z]');
 /// has only English ones.
 final _regexAddressStart = RegExp(r'[\p{Script=Latin}0-9.-]*$', unicode: true);
 
-/// The file names [regexLink] matches. They look like links on purpose, but no
-/// page is behind them.
-final _regexFileName = RegExp(
-  r'^[A-Za-z0-9_-]+\.'
-  r'(?:exe|png|jpe?g|gif|bmp|webp|mp4|avi|zip|rar|pdf)$',
-  caseSensitive: false,
-);
-
 /// The address to open for [word], which chat shows as a link, or null when it
-/// holds none, like an email address or a file name.
+/// holds none, like an email address.
 Uri? _addressIn(String word) {
   final link = regexLink.firstMatch(word);
   if (link == null) return null;
@@ -110,7 +102,6 @@ Uri? _addressIn(String word) {
       hasQuery ? word.length : link.end,
     ),
   );
-  if (_regexFileName.hasMatch(address)) return null;
   return Uri.tryParse('https://$address');
 }
 

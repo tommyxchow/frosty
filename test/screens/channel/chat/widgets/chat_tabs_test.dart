@@ -487,7 +487,7 @@ void main() {
     ) async {
       await withMerged(tester, (screen, fern) async {
         await screen.receive([
-          chatLine('see tree.pdf', from: 'Oak', id: 'maple-3'),
+          chatLine('see rowan@example.com', from: 'Oak', id: 'maple-3'),
           chatLine(
             '@Oak thanks',
             from: 'Ivy',
@@ -503,12 +503,12 @@ void main() {
 
         Future<void> tapTheLinkIn(Type sheet) async {
           screen.chat.updateNotification('');
-          await screen.tapText('tree.pdf', within: find.byType(sheet));
-          expect(screen.chat.notification, 'Can\'t open "tree.pdf"');
+          await screen.tapText('rowan@example.com', within: find.byType(sheet));
+          expect(screen.chat.notification, 'Can\'t open "rowan@example.com"');
           await screen.tapAway();
         }
 
-        await screen.tapText('Oak', within: screen.message('see tree.pdf'));
+        await screen.tapText('Oak', within: screen.message('see rowan'));
         await tapTheLinkIn(ChatUserModal);
         await screen.tapText('question', within: screen.message('thanks'));
         await tapTheLinkIn(ReplyThread);

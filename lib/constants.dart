@@ -36,20 +36,19 @@ final regexEnglish = RegExp(r'[a-zA-Z]');
 /// Regex for matching strings that contain only numeric characters.
 final regexNumbersOnly = RegExp(r'^\d+$');
 
-/// Regex for matching URLs and file names in text.
+/// Regex for matching URLs in text. A file name like `tree.pdf` is not one, even
+/// though `zip` is a real ending too, unless something says it's an address:
+/// `https://`, `www.` or a path.
 final regexLink = RegExp(
   r'(?<![A-Za-z0-9_.-])' // left boundary
-  r'(?:' // ───────── URL ─────────
+  r'(?!(?<!//)(?!www\.)(?:[A-Za-z0-9_-]+\.)+' // ── not a file name ──
+  r'(?:exe|png|jpe?g|gif|bmp|webp|mp4|avi|zip|rar|pdf)'
+  r'(?![A-Za-z0-9/?#-]|\.[A-Za-z0-9]|:\d))'
   r'(?:www\.)?' // optional www.
   r'(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?\.)+'
   r'[A-Za-z]{2,63}' // TLD
   r'(?::\d{1,5})?' // optional :port
   r'(?:/[^\s]*)?' // optional path / query / hash
-  r'|' // ───── file names ──────
-  r'[A-Za-z0-9_-]+\.(?:' // bare `doom.exe`, `logo.png`, …
-  r'exe|png|jpe?g|gif|bmp|webp|mp4|avi|zip|rar|pdf'
-  r')'
-  r')'
   r'(?![A-Za-z0-9-])', // right boundary
   caseSensitive: false,
 );
