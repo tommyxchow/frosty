@@ -82,20 +82,22 @@ void main() {
       });
     });
 
-    // Bug: the extra tab makes the app build the others again. The words and
-    // the list should stay.
-    testWidgets('empties the search field and loads Top again', (tester) async {
-      await _withHome(tester, (app) async {
-        await tester.tapAndWait(_tab('Search'));
-        await tester.enterText(find.byType(TextField), 'row');
-        await tester.settle();
-        await app.signIn();
-        await tester.settle();
-        await tester.tapAndWait(_tab('Search'));
-        expect(find.text('row'), findsNothing);
-        expect(app.asked.where((asked) => asked == '/streams'), hasLength(2));
-      });
-    });
+    runWidgetCase(
+      'home/known-bugs',
+      'signing in empties the search field and loads the top streams again',
+      (tester, c) async {
+        await _withHome(tester, (app) async {
+          await tester.tapAndWait(_tab('Search'));
+          await tester.enterText(find.byType(TextField), 'row');
+          await tester.settle();
+          await app.signIn();
+          await tester.settle();
+          await tester.tapAndWait(_tab('Search'));
+          expect(find.text('row'), findsNothing);
+          expect(app.asked.where((asked) => asked == '/streams'), hasLength(2));
+        });
+      },
+    );
 
     testWidgets("puts the person's own picture on the settings button", (
       tester,
@@ -235,35 +237,40 @@ void main() {
       });
     });
 
-    // Bug: with nothing to scroll in the open tab, the tap goes to the hidden
-    // search page. It should do nothing.
-    for (final (tab, signedIn) in [
-      ('Top', false),
-      ('Top', true),
-      ('Following', true),
-    ]) {
-      testWidgets('and scrolls the hidden search page when $tab is empty, '
-          '${signedIn ? 'signed in' : 'signed out'}', (tester) async {
-        await _withHome(
-          tester,
-          signedIn: signedIn,
-          nobodyLive: true,
-          size: phoneLandscape,
-          (app) async {
-            await tester.tapAndWait(_tab('Search'));
-            await tester.scrollUntilVisible(
-              find.text('search 8').hitTestable(),
-              200,
-              scrollable: _openList,
-            );
-            await tester.tapAndWait(_tab(tab));
-            await tester.tapAndWait(_tab(tab));
-            await tester.tapAndWait(_tab('Search'));
-            expect(find.text('search 1').hitTestable(), findsOneWidget);
-          },
-        );
-      });
-    }
+    runWidgetCase(
+      'home/known-bugs',
+      'with nobody live, a tap on the open tab scrolls the hidden search page',
+      (tester, c) async {
+        for (final (tab, signedIn) in [
+          ('Top', false),
+          ('Top', true),
+          ('Following', true),
+        ]) {
+          await _withHome(
+            tester,
+            signedIn: signedIn,
+            nobodyLive: true,
+            size: phoneLandscape,
+            (app) async {
+              await tester.tapAndWait(_tab('Search'));
+              await tester.scrollUntilVisible(
+                find.text('search 8').hitTestable(),
+                200,
+                scrollable: _openList,
+              );
+              await tester.tapAndWait(_tab(tab));
+              await tester.tapAndWait(_tab(tab));
+              await tester.tapAndWait(_tab('Search'));
+              expect(
+                find.text('search 1').hitTestable(),
+                findsOneWidget,
+                reason: '$tab, ${signedIn ? 'signed in' : 'signed out'}',
+              );
+            },
+          );
+        }
+      },
+    );
   });
 
   testWidgets('words typed in search are still there after a look at Top', (

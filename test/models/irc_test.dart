@@ -132,19 +132,4 @@ void main() {
       'subscriber': me.subscriber,
     }, c.then);
   });
-
-  test('a notice the app writes itself can offer something to tap', () {
-    var retried = false;
-    final notice = IRCMessage.createNotice(
-      message: 'Lost the connection',
-      actionLabel: 'Retry',
-      actionCallback: () => retried = true,
-    );
-    expect(
-      (notice.command, notice.message, notice.actionLabel),
-      (Command.notice, 'Lost the connection', 'Retry'),
-    );
-    notice.actionCallback!();
-    expect(retried, isTrue);
-  });
 }

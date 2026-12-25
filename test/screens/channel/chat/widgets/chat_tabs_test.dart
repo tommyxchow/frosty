@@ -82,6 +82,21 @@ Json _savedChat(String id, String name) => {
   'displayName': name,
 };
 
+/// Settings with [count] chats beside the first one, saved from before.
+Json _otherChats(int count) => {
+  'persistChatTabs': true,
+  'secondaryTabs': [
+    for (var i = 1; i <= count; i++) _savedChat('300$i', 'Tree$i'),
+  ],
+};
+
+/// Checks that [message] is there, but under the open chat menu.
+void _expectBehindTheMenu(String message) {
+  expect(find.text(message), findsOneWidget);
+  expect(find.text(message).hitTestable(), findsNothing);
+  expect(find.text('Reconnect').hitTestable(), findsOneWidget);
+}
+
 void main() {
   testWidgets('one chat has no bar, and adding another shows both', (
     tester,
@@ -90,55 +105,76 @@ void main() {
       expect(_chips(), isEmpty);
       await _addBySearch(screen, '1002', 'Fern');
       await screen.joined('fern');
-      // Known bug, pinned as is: the menu the search was opened from stays open
-      // over the new chat. It should close, as it does for other entries.
-      expect(find.text('Reconnect'), findsOneWidget);
       await screen.tapAway();
       expect(_chips(), ['MapleTree', 'Fern']);
       expect(_selected(tester), 'Fern');
     });
   });
 
+  runWidgetCase(
+    'chat-screen/known-bugs',
+    'the chat menu stays open over a chat that was just added',
+    (tester, c) async {
+      await withChat(tester, (screen) async {
+        await _addBySearch(screen, '1002', 'Fern');
+        await screen.joined('fern');
+        expect(find.text('Reconnect').hitTestable(), findsOneWidget);
+        expect(_chip('Fern'), findsOneWidget);
+        expect(_chip('Fern').hitTestable(), findsNothing);
+      });
+    },
+  );
+
   testWidgets('adding a chat that is open goes to it', (tester) async {
     await withChat(tester, (screen) async {
       await screen.addChat();
       await _addBySearch(screen, '2002', 'MapleTree');
-      // Known bug, pinned as is: the open menu covers the message that says so.
-      final message = find.text('Channel already open, switched to it');
-      expect(message, findsOneWidget);
-      expect(message.hitTestable(), findsNothing);
+      expect(find.text('Channel already open, switched to it'), findsOneWidget);
       await screen.tapAway();
       expect(_chips(), ['MapleTree', 'Fern']);
       expect(_selected(tester), 'MapleTree');
     });
   });
 
-  testWidgets('ten chats are the most that can be open', (tester) async {
-    await withChat(
-      tester,
-      settings: {
-        'persistChatTabs': true,
-        'secondaryTabs': [
-          for (var i = 1; i <= 8; i++) _savedChat('300$i', 'Tree$i'),
-        ],
-      },
-      (screen) async {
-        await _addBySearch(screen, '1002', 'Fern');
-        await screen.joined('fern');
-        await screen.tapAway();
-        expect(screen.tabs.tabs, hasLength(10));
+  runWidgetCase(
+    'chat-screen/known-bugs',
+    'the chat menu covers the news that a chat was open already',
+    (tester, c) async {
+      await withChat(tester, (screen) async {
+        await screen.addChat();
+        await _addBySearch(screen, '2002', 'MapleTree');
+        _expectBehindTheMenu('Channel already open, switched to it');
+      });
+    },
+  );
 
+  testWidgets('ten chats are the most that can be open', (tester) async {
+    await withChat(tester, settings: _otherChats(8), (screen) async {
+      await _addBySearch(screen, '1002', 'Fern');
+      await screen.joined('fern');
+      await screen.tapAway();
+      expect(screen.tabs.tabs, hasLength(10));
+
+      await screen.tap(find.byTooltip('More').hitTestable());
+      await screen.tap(find.text('Add chat'));
+      expect(find.text('Maximum 10 chats open'), findsOneWidget);
+      expect(find.text('Search for a channel'), findsNothing);
+    });
+  });
+
+  runWidgetCase(
+    'chat-screen/known-bugs',
+    'asking for an eleventh chat seems to do nothing',
+    (tester, c) async {
+      await withChat(tester, settings: _otherChats(9), (screen) async {
+        expect(screen.tabs.tabs, hasLength(10));
         await screen.tap(find.byTooltip('More').hitTestable());
         await screen.tap(find.text('Add chat'));
-        // Known bug, pinned as is: the open menu covers the message that says
-        // so, and nothing seems to happen.
-        final message = find.text('Maximum 10 chats open');
-        expect(message, findsOneWidget);
-        expect(message.hitTestable(), findsNothing);
         expect(find.text('Search for a channel'), findsNothing);
-      },
-    );
-  });
+        _expectBehindTheMenu('Maximum 10 chats open');
+      });
+    },
+  );
 
   testWidgets('each chat shows its own messages and its own text', (
     tester,

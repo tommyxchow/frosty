@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:frosty/screens/settings/account/blocked_users.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../support/cases.dart';
 import '../../../support/records.dart';
 import '../../../support/test_app.dart';
 import '../stores/fake_twitch.dart';
@@ -78,24 +79,22 @@ void main() {
     );
   });
 
-  // Known bug, pinned as is: only a list too long for the screen can be pulled
-  // down. An empty or short one should load again too.
-  for (final (what, page, shown) in [
-    ('an empty list', <Json>[], 'No blocked users'),
-    (
-      'a short list',
-      [FakeTwitch.blocked(id: '3001', name: 'Bramble')],
-      'Bramble',
-    ),
-  ]) {
-    testWidgets('pulling $what down does nothing', (tester) async {
-      await withList(tester, [page], (app, twitch) async {
-        await tester.fling(find.text(shown), const Offset(0, 400), 1000);
-        await tester.pumpAndSettle();
-        expect(twitch.asked, isEmpty);
-      });
-    });
-  }
+  runWidgetCase(
+    'sign-in/known-bugs',
+    'an empty or short block list can\'t be pulled down to load it again',
+    (tester, c) async {
+      for (final (page, shown) in [
+        (<Json>[], 'No blocked users'),
+        ([FakeTwitch.blocked(id: '3001', name: 'Bramble')], 'Bramble'),
+      ]) {
+        await withList(tester, [page], (app, twitch) async {
+          await tester.fling(find.text(shown), const Offset(0, 400), 1000);
+          await tester.pumpAndSettle();
+          expect(twitch.asked, isEmpty, reason: shown);
+        });
+      }
+    },
+  );
 
   testWidgets('unblocking asks first, then takes the person off the list', (
     tester,

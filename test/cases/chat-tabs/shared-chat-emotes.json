@@ -102,8 +102,8 @@
         },
         "Birch": {
           "twitch channel": ["birchHi"],
-          "bttv channel": ["treeWave"],
-          "twitch channel badges": ["subscriber/0", "bits/1"]
+          "bttv channel": ["birchLeaf"],
+          "twitch channel badges": ["bits/1"]
         },
         "Cedar": { "7tv channel": ["cedarHi"] }
       },
@@ -118,10 +118,11 @@
       "asked": ["Maple", "Maple", "Birch"],
       "emotes": {
         "mapleHi": "twitch channel",
-        "treeWave": "bttv channel",
+        "treeWave": "ffz channel",
+        "birchLeaf": "bttv channel",
         "birchHi": "twitch channel"
       },
-      "badges": { "subscriber/0": "Birch", "bits/1": "Birch" },
+      "badges": { "subscriber/0": "Maple", "bits/1": "Birch" },
       "people": ["Maple", "Birch"]
     }
   },
@@ -166,8 +167,8 @@
         },
         "Birch": {
           "twitch channel": ["birchHi"],
-          "bttv channel": ["treeWave"],
-          "twitch channel badges": ["subscriber/0", "bits/1"]
+          "bttv channel": ["birchLeaf"],
+          "twitch channel badges": ["bits/1"]
         },
         "Cedar": { "7tv channel": ["cedarHi"] }
       },
@@ -183,10 +184,11 @@
       "asked": ["Maple", "Maple", "Birch", "Maple", "Maple", "Birch"],
       "emotes": {
         "mapleHi": "twitch channel",
-        "treeWave": "bttv channel",
+        "treeWave": "ffz channel",
+        "birchLeaf": "bttv channel",
         "birchHi": "twitch channel"
       },
-      "badges": { "subscriber/0": "Birch", "bits/1": "Birch" },
+      "badges": { "subscriber/0": "Maple", "bits/1": "Birch" },
       "people": ["Maple", "Birch"]
     }
   },
@@ -253,8 +255,8 @@
         },
         "Birch": {
           "twitch channel": ["birchHi"],
-          "bttv channel": ["treeWave"],
-          "twitch channel badges": ["subscriber/0", "bits/1"]
+          "bttv channel": ["birchLeaf"],
+          "twitch channel badges": ["bits/1"]
         },
         "Cedar": { "7tv channel": ["cedarHi"] }
       },
@@ -267,11 +269,59 @@
       "asked": ["Maple", "Maple", "Birch"],
       "emotes": {
         "mapleHi": "twitch channel",
-        "treeWave": "bttv channel",
+        "treeWave": "ffz channel",
+        "birchLeaf": "bttv channel",
         "birchHi": "twitch channel"
       },
-      "badges": { "subscriber/0": "Birch", "bits/1": "Birch" },
+      "badges": { "subscriber/0": "Maple", "bits/1": "Birch" },
       "people": ["Maple"]
+    }
+  },
+  {
+    "name": "a service that has nothing for another channel doesn't hold back its other emotes",
+    "given": {
+      "offered": {
+        "Maple": { "twitch channel": ["mapleHi"] },
+        "Birch": {
+          "twitch channel": ["birchHi"],
+          "bttv channel": ["birchBTTV"],
+          "ffz channel": ["birchFFZ"],
+          "twitch channel badges": ["bits/1"]
+        }
+      },
+      "session": ["Maple", "Birch"],
+      "down": { "Birch": ["7tv channel"] }
+    },
+    "when": [{"do": "message", "shared": true}],
+    "then": {
+      "asked": ["Maple", "Maple", "Birch"],
+      "emotes": {
+        "mapleHi": "twitch channel",
+        "birchHi": "twitch channel",
+        "birchBTTV": "bttv channel",
+        "birchFFZ": "ffz channel"
+      },
+      "badges": { "bits/1": "Birch" },
+      "people": ["Maple", "Birch"]
+    },
+    "note": "This is what happens for a channel that never signed up there. Down lists what a server answers with an error, by channel."
+  },
+  {
+    "name": "when another channel's badges fail to load, its emotes still show",
+    "given": {
+      "offered": {
+        "Maple": { "twitch channel badges": ["subscriber/0"] },
+        "Birch": { "twitch channel": ["birchHi"] }
+      },
+      "session": ["Maple", "Birch"],
+      "down": { "Birch": ["twitch channel badges"] }
+    },
+    "when": [{"do": "message", "shared": true}],
+    "then": {
+      "asked": ["Maple", "Maple", "Birch"],
+      "emotes": { "birchHi": "twitch channel" },
+      "badges": { "subscriber/0": "Maple" },
+      "people": ["Maple", "Birch"]
     }
   },
   {
@@ -302,6 +352,28 @@
     }
   },
   {
+    "name": "a reload leaves out the other channels' FrankerFaceZ emotes when only those are turned off",
+    "given": {
+      "offered": {
+        "Maple": {},
+        "Birch": {
+          "twitch channel": ["birchHi"],
+          "ffz channel": ["birchFFZ"]
+        }
+      },
+      "session": ["Maple", "Birch"],
+      "slow": { "Birch": {"twitch channel": 0.5} },
+      "off": ["ffz emotes"]
+    },
+    "when": [{"do": "message", "shared": true}, {"do": "reload"}],
+    "then": {
+      "asked": ["Maple", "Maple", "Birch", "Maple", "Maple", "Birch"],
+      "emotes": { "birchHi": "twitch channel" },
+      "badges": {},
+      "people": ["Maple", "Birch"]
+    }
+  },
+  {
     "name": "a reload in a shared chat picks up a channel that joined it",
     "given": {
       "offered": {
@@ -312,8 +384,8 @@
         },
         "Birch": {
           "twitch channel": ["birchHi"],
-          "bttv channel": ["treeWave"],
-          "twitch channel badges": ["subscriber/0", "bits/1"]
+          "bttv channel": ["birchLeaf"],
+          "twitch channel badges": ["bits/1"]
         },
         "Cedar": { "7tv channel": ["cedarHi"] }
       },
@@ -329,11 +401,12 @@
       "asked": ["Maple", "Maple", "Birch", "Maple", "Maple", "Birch", "Cedar"],
       "emotes": {
         "mapleHi": "twitch channel",
-        "treeWave": "bttv channel",
+        "treeWave": "ffz channel",
+        "birchLeaf": "bttv channel",
         "birchHi": "twitch channel",
         "cedarHi": "7tv channel"
       },
-      "badges": { "subscriber/0": "Birch", "bits/1": "Birch" },
+      "badges": { "subscriber/0": "Maple", "bits/1": "Birch" },
       "people": ["Maple", "Birch", "Cedar"]
     }
   },

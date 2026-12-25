@@ -1,0 +1,107 @@
+[
+  {
+    "name": "a refused try to reconnect is reported as a crash",
+    "given": "Chat is open, and Twitch's chat server takes no new connections.",
+    "when": ["The connection drops.", "The app tries to connect again by itself."],
+    "then": "The app goes on trying, and every refused try is also counted as a crash.",
+    "bug": "Nothing crashed. A server that is away should be a line in chat and no more than one ordinary error report."
+  },
+  {
+    "name": "emotes of a channel with \"Channel\" in its name are locked",
+    "given": "The person subscribes to TreeChannel and has its emote treeHi. They are in the chat of MapleTree, where they do not subscribe.",
+    "when": ["Open the emote menu on Twitch's emotes.", "Go to TreeChannel's page.", "Tap treeHi."],
+    "then": "Nothing is written.",
+    "bug": "Only the page of the channel being watched should need a subscription there. It should write \"treeHi \"."
+  },
+  {
+    "name": "tapping someone who no longer exists does nothing",
+    "given": "Rowan wrote in chat, and Twitch no longer knows the account.",
+    "when": ["Open the list of chatters.", "Tap rowan."],
+    "then": "The list stays as it is, nothing is said, and a crash is reported.",
+    "bug": "It should say that the person could not be looked up, and report no crash."
+  },
+  {
+    "name": "tapping a name with @ that nobody has does nothing",
+    "given": "Someone wrote \"hi @nobody\", and Twitch knows nobody by that name.",
+    "when": ["Tap @nobody."],
+    "then": "Nothing opens, nothing is said, and a crash is reported.",
+    "bug": "It should say that there is no such person, and report no crash."
+  },
+  {
+    "name": "the chat menu covers the news that a color was saved",
+    "given": "A signed-in person has the list of name colors open, from the chat menu.",
+    "when": ["Pick another color.", "Save it, and Twitch agrees."],
+    "then": "The message \"Chat color updated successfully!\" is behind the chat menu, which is still open.",
+    "bug": "The message should be where it can be read. The one about a color that could not be saved is hidden the same way."
+  },
+  {
+    "name": "the chat menu stays open over a chat that was just added",
+    "given": "One chat is open.",
+    "when": ["Choose \"Add chat\" in the chat menu.", "Search for Fern and tap it."],
+    "then": "Fern's chat opens behind the chat menu, which has to be closed by hand.",
+    "bug": "The menu should close and show the new chat, as it does for \"Reconnect\"."
+  },
+  {
+    "name": "the chat menu covers the news that a chat was open already",
+    "given": "The chats of MapleTree and Fern are open.",
+    "when": ["Choose \"Add chat\" in the chat menu.", "Search for MapleTree and tap it."],
+    "then": "The message \"Channel already open, switched to it\" is behind the chat menu.",
+    "bug": "The message should be where it can be read."
+  },
+  {
+    "name": "asking for an eleventh chat seems to do nothing",
+    "given": "Ten chats are open, which is the most the app allows.",
+    "when": ["Choose \"Add chat\" in the chat menu."],
+    "then": "No search opens, and the message \"Maximum 10 chats open\" is behind the chat menu.",
+    "bug": "The message should be where it can be read."
+  },
+  {
+    "name": "the keyboard stays away when replying to a message",
+    "given": "Rowan wrote \"How are you?\" and the person is signed in.",
+    "when": ["Hold the message.", "Tap \"Reply to message\"."],
+    "then": "The reply is started, but the text field has to be tapped before typing.",
+    "bug": "The keyboard should open. The app asks for it, and closing the menu takes it away again."
+  },
+  {
+    "name": "the keyboard stays away when pasting a message",
+    "given": "Rowan wrote \"Good morning\" and the person is signed in.",
+    "when": ["Hold the message.", "Tap \"Copy message and paste\"."],
+    "then": "The text field holds \"Good morning\", but it has to be tapped before typing.",
+    "bug": "The keyboard should open. The app asks for it, and closing the menu takes it away again."
+  },
+  {
+    "name": "the keyboard stays away when replying from the sheet about a person",
+    "given": "Rowan wrote in chat and the person is signed in.",
+    "when": ["Tap Rowan's name.", "Tap the reply button."],
+    "then": "The text field holds \"@rowan \", but it has to be tapped before typing.",
+    "bug": "The keyboard should open. The app asks for it, and closing the sheet takes it away again."
+  },
+  {
+    "name": "a /me reply is shown without its first word",
+    "given": "Rowan wrote \"How are you?\" and the signed-in person is Willow.",
+    "when": ["Reply to it with \"/me waves back\".", "Twitch confirms the message."],
+    "then": "Chat shows Willow's reply as \"Willow back\".",
+    "bug": "It should read \"Willow waves back\". A reply starts with the name it answers and that word is hidden, but a /me reply is kept without the name."
+  },
+  {
+    "name": "sideways without the video there is no button to send",
+    "given": "The phone is held sideways and the video is turned off, so chat has the whole screen.",
+    "when": ["Write \"hello\" in the text field."],
+    "then": "There is no send button. Only the one on the keyboard sends the message.",
+    "bug": "The send button should be there, as it is when the phone is held upright."
+  },
+  {
+    "name": "a slow answer to an older search takes over",
+    "given": "Searching for a chat to add, where Twitch takes 5 seconds to answer \"fer\" and answers \"fern\" at once.",
+    "when": ["Write \"fer\" and wait a moment.", "Add an \"n\". Fern is found.", "The answer to \"fer\" arrives."],
+    "then": "The list changes to Ferret, although the text says \"fern\".",
+    "bug": "Only the answer to what is written now should count."
+  },
+  {
+    "name": "the menu offers to block someone who is blocked already",
+    "given": "The signed-in person has blocked Rowan.",
+    "when": ["Open the menu about Rowan."],
+    "then": "It says \"Block Rowan\". Tapping it asks whether to unblock them.",
+    "bug": "It should say \"Unblock Rowan\", as the question does."
+  }
+]

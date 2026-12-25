@@ -58,10 +58,8 @@ platform :ios do
     end
   end
 
-  desc 'Push a new release build to the App Store'
-  lane :release do |options|
-    dry_run = options[:dry_run] || false
-
+  # Signs and builds the app, for the two lanes below.
+  private_lane :build_signed do |options|
     # Setup for CI. Uses a keychain to prevent the CI from hanging due to password prompts.
     setup_ci
 
@@ -73,9 +71,8 @@ platform :ios do
       is_key_content_base64: true
     )
 
-    # Manage code signing (with match). readonly on a dry run so we only verify the
-    # existing cert/profile resolve and never regenerate or mutate the certificates repo.
-    sync_code_signing(readonly: dry_run)
+    # Manage code signing (with match).
+    sync_code_signing(readonly: options[:readonly])
 
     # Automatic signing is used during development, but fastlane needs to use manual signing.
     update_code_signing_settings(
@@ -84,12 +81,21 @@ platform :ios do
       profile_name: lane_context[SharedValues::MATCH_PROVISIONING_PROFILE_MAPPING]['com.tommychow.frosty']
     )
 
-    # Build the app for release.
     build_app(
       workspace: 'Runner.xcworkspace',
       scheme: 'Runner',
-      output_directory: '../build/ios/archive'
+      output_directory: '../build/ios/archive',
+      export_options: options[:export_options] || {}
     )
+  end
+
+  desc 'Push a new release build to the App Store'
+  lane :release do |options|
+    dry_run = options[:dry_run] || false
+
+    # readonly on a dry run so we only verify the existing cert/profile resolve
+    # and never regenerate or mutate the certificates repo.
+    build_signed(readonly: dry_run)
 
     # On a dry run, stop here: the signed archive above exercises every step that
     # actually fails (ASC key, match certs/profiles, signing, release build). The
@@ -104,6 +110,18 @@ platform :ios do
       skip_screenshots: true,
       automatic_release: true,
       submission_information: { add_id_info_uses_idfa: false }
+    )
+  end
+
+  desc 'Send a build to TestFlight, for internal testers only'
+  lane :internal do |options|
+    # Apple refuses a build marked this way for the App Store and for outside testers.
+    build_signed(readonly: true, export_options: { testFlightInternalTestingOnly: true })
+
+    next if options[:dry_run]
+
+    upload_to_testflight(
+      skip_waiting_for_build_processing: true
     )
   end
 end

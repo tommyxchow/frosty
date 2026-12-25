@@ -19,7 +19,15 @@ const _settings = {
   'twitch badges': 'showTwitchBadges',
   '7tv emotes': 'show7TVEmotes',
   'bttv emotes': 'showBTTVEmotes',
+  'bttv badges': 'showBTTVBadges',
   'ffz emotes': 'showFFZEmotes',
+  'ffz badges': 'showFFZBadges',
+};
+
+/// Saved settings with the kinds in [off] turned off.
+Map<String, dynamic> _without(List<dynamic> off) => {
+  for (final kind in off)
+    _settings[kind] ?? (throw ArgumentError('No setting $kind')): false,
 };
 
 void main() {
@@ -85,6 +93,14 @@ void main() {
       );
       expect(emotes, then['emotes'], reason: 'emotes');
       expect(badges, then['badges'], reason: 'badges');
+    });
+  });
+
+  runWidgetCases('chat-tabs/turned-off', (tester, c) async {
+    await withApp(tester, settings: _without(c.given['off']), (app) async {
+      app.openChat();
+      await tester.pumpSeconds(1);
+      expect(asked(app.http.requests), c.then['asked']);
     });
   });
 
@@ -183,18 +199,17 @@ void main() {
 
   runWidgetCases('chat-tabs/shared-chat-emotes', (tester, c) async {
     final given = c.given;
-    final settings = {
-      for (final kind in given['off'] ?? const [])
-        _settings[kind] ?? (throw ArgumentError('No setting $kind')): false,
-    };
+    final settings = _without(given['off'] as List? ?? const []);
     await withApp(tester, settings: settings, (app) async {
       final slow = given['slow'] as Map? ?? const {};
+      final down = given['down'] as Map? ?? const {};
       final unknown = given['unknown'] as List? ?? const [];
       (given['offered'] as Map).forEach((channel, offered) {
         offer(
           app.http,
           offered,
           channelId: _channelIds[channel]!,
+          down: down[channel] ?? const [],
           slow: slow[channel] ?? const {},
           badgeTitle: channel,
         );
@@ -306,8 +321,8 @@ void main() {
     });
   });
 
-  // Bug: turning a service on should bring all of its emotes. The ones for every
-  // channel stay plain text until the app restarts.
+  // The same bug as "emotes turned on after the first chat do not load" in
+  // chat-tabs/global-emotes, seen from the setting itself.
   testWidgets('turning BetterTTV on in an open chat brings only the channel '
       'emotes', (tester) async {
     await withApp(tester, settings: {'showBTTVEmotes': false}, (app) async {
@@ -326,48 +341,49 @@ void main() {
     });
   });
 
-  // Bug: they should go, since a guest can't send any of them.
-  testWidgets("signing out leaves the user's own emotes in an open chat", (
-    tester,
-  ) async {
-    await withApp(tester, (app) async {
-      await app.signIn();
-      _answerEmoteSets(
-        app,
-        {
-          '11': {
-            'type': 'subscriptions',
-            'owner': '1001',
-            'emotes': ['rowanHi'],
+  runWidgetCase(
+    'chat-tabs/known-bugs',
+    'signing out leaves your own emotes in an open chat',
+    (tester, c) async {
+      await withApp(tester, (app) async {
+        await app.signIn();
+        _answerEmoteSets(
+          app,
+          {
+            '11': {
+              'type': 'subscriptions',
+              'owner': '1001',
+              'emotes': ['rowanHi'],
+            },
           },
-        },
-        {'1001': 'Rowan'},
-      );
-      app.http.mock.onPost(
-        'https://id.twitch.tv/oauth2/token',
-        (server) => server.reply(200, {'access_token': 'FAKE-GUEST-TOKEN'}),
-      );
-      final assets = app.openChat().assetsStore;
-      final server = app.sockets.chat;
-      await tester.pumpUntil(
-        () => server.received.contains('NICK willow'),
-        waitingFor: 'the app to join as Willow',
-      );
-      server.send('@emote-sets=11 :tmi.twitch.tv GLOBALUSERSTATE\r\n');
-      await tester.pumpUntilCaughtUp(server.latest);
-      await tester.pumpSeconds(1);
-      expect(sources(assets.userEmoteToObject), {'rowanHi': 'twitch sub'});
+          {'1001': 'Rowan'},
+        );
+        app.http.mock.onPost(
+          'https://id.twitch.tv/oauth2/token',
+          (server) => server.reply(200, {'access_token': 'FAKE-GUEST-TOKEN'}),
+        );
+        final assets = app.openChat().assetsStore;
+        final server = app.sockets.chat;
+        await tester.pumpUntil(
+          () => server.received.contains('NICK willow'),
+          waitingFor: 'the app to join as Willow',
+        );
+        server.send('@emote-sets=11 :tmi.twitch.tv GLOBALUSERSTATE\r\n');
+        await tester.pumpUntilCaughtUp(server.latest);
+        await tester.pumpSeconds(1);
+        expect(sources(assets.userEmoteToObject), {'rowanHi': 'twitch sub'});
 
-      await tester.pumpThrough(app.auth.logout());
-      await tester.pumpUntil(
-        () => server.received.contains('NICK justinfan888'),
-        waitingFor: 'the app to come back as a guest',
-      );
+        await tester.pumpThrough(app.auth.logout());
+        await tester.pumpUntil(
+          () => server.received.contains('NICK justinfan888'),
+          waitingFor: 'the app to come back as a guest',
+        );
 
-      expect(app.auth.isLoggedIn, isFalse);
-      expect(sources(assets.userEmoteToObject), {'rowanHi': 'twitch sub'});
-    });
-  });
+        expect(app.auth.isLoggedIn, isFalse);
+        expect(sources(assets.userEmoteToObject), {'rowanHi': 'twitch sub'});
+      });
+    },
+  );
 
   testWidgets('a recent emote is saved with everything needed to draw it', (
     tester,
@@ -420,40 +436,45 @@ void main() {
     });
   });
 
-  // Bug: one unreadable entry should be skipped. Today none load, nothing new
-  // is saved, and closing the chat throws before it finishes cleaning up.
-  testWidgets('one unreadable recent emote loses all of them', (tester) async {
-    await withApp(
-      tester,
-      preferences: {
-        'recent_emotes': [
-          jsonEncode(emoteFrom('7tv channel: treeWave')),
-          '{"name": "leafSpin", "type": "aServiceThatIsGone"}',
-        ],
-      },
-      (app) async {
+  runWidgetCase(
+    'chat-tabs/known-bugs',
+    'one unreadable recent emote loses all of them',
+    (tester, c) async {
+      await withApp(
+        tester,
+        preferences: {
+          'recent_emotes': [
+            jsonEncode(emoteFrom('7tv channel: treeWave')),
+            '{"name": "leafSpin", "type": "aServiceThatIsGone"}',
+          ],
+        },
+        (app) async {
+          final assets = app.newAssets();
+          await expectLater(
+            tester.pumpThrough(assets.init()),
+            throwsA(anything),
+          );
+          expect(assets.recentEmotes, isEmpty);
+          expect(assets.dispose, throwsA(anything));
+        },
+      );
+    },
+  );
+
+  runWidgetCase(
+    'chat-tabs/known-bugs',
+    'leaving a chat in the moment it opens ends in an error',
+    (tester, c) async {
+      await withApp(tester, (app) async {
         final assets = app.newAssets();
-        await expectLater(tester.pumpThrough(assets.init()), throwsA(anything));
-        expect(assets.recentEmotes, isEmpty);
+        final loading = assets.init();
         expect(assets.dispose, throwsA(anything));
-      },
-    );
-  });
 
-  // Bug: closing should always work. A chat closed in the same moment it opens
-  // hasn't read its recent emotes yet, and that makes closing throw.
-  testWidgets('a chat closed before its recent emotes load throws', (
-    tester,
-  ) async {
-    await withApp(tester, (app) async {
-      final assets = app.newAssets();
-      final loading = assets.init();
-      expect(assets.dispose, throwsA(anything));
-
-      await tester.pumpThrough(loading);
-      assets.dispose();
-    });
-  });
+        await tester.pumpThrough(loading);
+        assets.dispose();
+      });
+    },
+  );
 
   testWidgets("the channel's own FrankerFaceZ badges and 7TV set are kept", (
     tester,

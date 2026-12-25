@@ -430,5 +430,79 @@
       "shows": [{ "at": 30, "title": "Planting a tree" }],
       "until": 59
     }
+  },
+  {
+    "name": "refreshing 5 seconds after the last check checks the channel too, and sooner than that doesn't",
+    "given": { "playing": true },
+    "when": [
+      { "at": 10, "app": "comes back" },
+      { "at": 14.9, "tap": "refresh" },
+      { "at": 15, "tap": "refresh" }
+    ],
+    "then": { "checks": [10, 15], "until": 20 },
+    "note": "The 5 seconds count from the last check, so a refresh that didn't check doesn't start them again."
+  },
+  {
+    "name": "refreshing right after opening the channel doesn't check it again",
+    "given": { "playing": true },
+    "when": [{ "at": 4.9, "tap": "refresh" }],
+    "then": {
+      "asks": [{ "at": 4.9, "ask": "permission", "as": "guest" }, { "at": 4.9, "ask": "load" }],
+      "checks": [30],
+      "shows": [{ "at": 5, "title": "Planting a tree" }]
+    }
+  },
+  {
+    "name": "a stream the app loads afresh by itself checks the channel in the same way",
+    "given": { "playing": true },
+    "when": [
+      { "at": 3, "player": "error", "statusCode": 404 },
+      { "at": 10, "player": "error", "statusCode": 404 }
+    ],
+    "then": { "checks": [10], "until": 14 }
+  },
+  {
+    "name": "refreshing an offline channel shows it as loading for 2 seconds",
+    "given": { "channel": "offline" },
+    "when": [{ "at": 10, "tap": "refresh" }],
+    "then": {
+      "asks": [
+        { "at": 0, "ask": "permission", "as": "guest" },
+        { "at": 0, "ask": "load" },
+        { "at": 10, "ask": "permission", "as": "guest" },
+        { "at": 10, "ask": "load" }
+      ],
+      "checks": [0, 2, 10, 12],
+      "shows": [
+        { "at": 9.9, "loading": false, "player": false },
+        { "at": 10, "loading": true, "offline": true, "player": true, "error": null },
+        { "at": 11.9, "loading": true },
+        { "at": 12, "loading": false, "offline": true, "player": false, "error": null }
+      ],
+      "until": 20
+    }
+  },
+  {
+    "name": "refreshing a channel that is back shows it as live at once",
+    "given": { "channel": "offline" },
+    "when": [
+      { "at": 8, "channel": "live" },
+      { "at": 10, "tap": "refresh" },
+      { "at": 11, "player": "play" }
+    ],
+    "then": {
+      "asks": [
+        { "at": 0, "ask": "permission", "as": "guest" },
+        { "at": 0, "ask": "load" },
+        { "at": 10, "ask": "permission", "as": "guest" },
+        { "at": 10, "ask": "load" }
+      ],
+      "checks": [0, 2, 10, 30],
+      "shows": [
+        { "at": 10, "offline": false, "title": "Planting a tree", "loading": true },
+        { "at": 11, "player": true, "loading": false, "paused": false }
+      ],
+      "until": 50
+    }
   }
 ]

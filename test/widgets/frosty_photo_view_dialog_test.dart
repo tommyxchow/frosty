@@ -200,23 +200,25 @@ void main() {
     });
   });
 
-  // Bug: a zoomed photo should move up and down too. It can only be moved
-  // sideways, since the drag that closes a photo still catches the finger.
-  testWidgets('a zoomed photo cannot be moved up and down', (tester) async {
-    await withImages(tester, (app, images) async {
-      await _open(tester, app, images);
-      await _doubleTap(tester);
-      expect(tester.getRect(FakeImages.shown).top, lessThan(0));
-      final before = _center(tester);
-      await tester.timedDragFrom(
-        const Offset(200, 400),
-        const Offset(0, 200),
-        const Duration(milliseconds: 300),
-      );
-      await tester.pumpAndSettle();
-      expect(_center(tester), before);
-    }, size: const Size(100, 1000));
-  });
+  runWidgetCase(
+    'settings/known-bugs',
+    'a zoomed photo can\'t be moved up and down',
+    (tester, c) async {
+      await withImages(tester, (app, images) async {
+        await _open(tester, app, images);
+        await _doubleTap(tester);
+        expect(tester.getRect(FakeImages.shown).top, lessThan(0));
+        final before = _center(tester);
+        await tester.timedDragFrom(
+          const Offset(200, 400),
+          const Offset(0, 200),
+          const Duration(milliseconds: 300),
+        );
+        await tester.pumpAndSettle();
+        expect(_center(tester), before);
+      }, size: const Size(100, 1000));
+    },
+  );
 
   testWidgets('a stream photo opens at once from the picture on its card, and '
       'the original is downloaded only when asked for', (tester) async {
@@ -252,15 +254,22 @@ void main() {
     });
   });
 
-  // Bug: the address still has its {width}x{height} blanks. It should ask for
-  // a real size, like the card does, or for the original.
-  testWidgets('a stream photo whose card never loaded asks for an address with '
-      'no size filled in', (tester) async {
-    await withImages(tester, (app, images) async {
-      await _open(tester, app, images, url: _streamUrl, cacheKey: 'card-1002');
-      expect(images.downloads.map(Uri.decodeFull), [_streamUrl]);
-    });
-  });
+  runWidgetCase(
+    'settings/known-bugs',
+    'a stream photo whose card never loaded is asked for with no size filled in',
+    (tester, c) async {
+      await withImages(tester, (app, images) async {
+        await _open(
+          tester,
+          app,
+          images,
+          url: _streamUrl,
+          cacheKey: 'card-1002',
+        );
+        expect(images.downloads.map(Uri.decodeFull), [_streamUrl]);
+      });
+    },
+  );
 
   testWidgets('a photo that cannot be downloaded shows a broken picture and '
       'still closes', (tester) async {
@@ -279,19 +288,19 @@ void main() {
     });
   });
 
-  // Bug: it should only close the photo. The flick closes whatever is on top
-  // when it ends, and by then that is the page behind.
-  testWidgets('tapping the X right after a flick also closes the page behind', (
-    tester,
-  ) async {
-    await withImages(tester, (app, images) async {
-      await _open(tester, app, images);
-      await _drag(tester, 100, speed: 900);
-      await tester.pump(const Duration(milliseconds: 60));
-      await tester.tap(find.byIcon(Icons.close));
-      await tester.pumpAndSettle();
-      expect(_photo, findsNothing);
-      expect(find.text('Open'), findsNothing);
-    });
-  });
+  runWidgetCase(
+    'settings/known-bugs',
+    'tapping the X right after a flick closes the page behind the photo too',
+    (tester, c) async {
+      await withImages(tester, (app, images) async {
+        await _open(tester, app, images);
+        await _drag(tester, 100, speed: 900);
+        await tester.pump(const Duration(milliseconds: 60));
+        await tester.tap(find.byIcon(Icons.close));
+        await tester.pumpAndSettle();
+        expect(_photo, findsNothing);
+        expect(find.text('Open'), findsNothing);
+      });
+    },
+  );
 }

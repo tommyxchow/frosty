@@ -1,0 +1,93 @@
+# Looks around the app without signing in.
+appId: com.tommychow.frosty
+---
+- setDarkMode: disabled
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: Next
+    timeout: 60000
+- runFlow:
+    file: both-looks.yaml
+    env:
+      NAME: 01-onboarding
+- tapOn: Next
+# A tap does nothing while the next screen is still sliding in.
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn: Skip
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn: Next
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn: Let's go!
+- extendedWaitUntil:
+    visible: Release notes
+    timeout: 20000
+- runFlow:
+    file: both-looks.yaml
+    env:
+      NAME: 02-release-notes
+- tapOn: Back
+
+- extendedWaitUntil:
+    visible: .*viewers.*
+    timeout: 30000
+- runFlow:
+    file: both-looks.yaml
+    env:
+      NAME: 03-top-streams
+- tapOn: Categories.*
+- waitForAnimationToEnd:
+    timeout: 5000
+- runFlow:
+    file: both-looks.yaml
+    env:
+      NAME: 04-top-categories
+
+# A channel that's usually offline, since a playing stream slows GitHub's Mac so
+# much that the walk takes minutes longer.
+- tapOn: Search.*Tab.*
+- tapOn: Search channels or categories
+- inputText: monstercat
+- extendedWaitUntil:
+    visible: Go to channel "monstercat"
+    timeout: 20000
+- runFlow:
+    file: both-looks.yaml
+    env:
+      NAME: 05-search
+# Enter puts the keyboard away, which covers the row below it.
+- pressKey: Enter
+- tapOn: Go to channel "monstercat"
+- extendedWaitUntil:
+    visible: Log in to chat
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 10000
+- runFlow:
+    file: both-looks.yaml
+    env:
+      NAME: 06-channel
+- swipe:
+    start: 1%,60%
+    end: 90%,60%
+- waitForAnimationToEnd:
+    timeout: 5000
+
+- tapOn: Settings
+- extendedWaitUntil:
+    visible: Customize
+    timeout: 10000
+- runFlow:
+    file: both-looks.yaml
+    env:
+      NAME: 07-settings
+- tapOn: Video
+- waitForAnimationToEnd:
+    timeout: 5000
+- runFlow:
+    file: both-looks.yaml
+    env:
+      NAME: 08-video-settings
