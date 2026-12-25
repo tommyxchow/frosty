@@ -1,0 +1,206 @@
+[
+  {
+    "name": "\"Support Frosty\" on the settings page opens inside the app by default",
+    "given": {
+      "page": "Settings",
+      "saved": {}
+    },
+    "when": [
+      {
+        "tap": "Support Frosty"
+      }
+    ],
+    "then": {
+      "url": "https://www.buymeacoffee.com/tommychow",
+      "insideTheApp": true
+    }
+  },
+  {
+    "name": "\"Support Frosty\" on the settings page opens in the browser when links open outside the app",
+    "given": {
+      "page": "Settings",
+      "saved": {
+        "launchUrlExternal": true
+      }
+    },
+    "when": [
+      {
+        "tap": "Support Frosty"
+      }
+    ],
+    "then": {
+      "url": "https://www.buymeacoffee.com/tommychow",
+      "insideTheApp": false
+    }
+  },
+  {
+    "name": "\"View source on GitHub\" on the settings page opens inside the app by default",
+    "given": {
+      "page": "Settings",
+      "saved": {}
+    },
+    "when": [
+      {
+        "tap": "View source on GitHub"
+      }
+    ],
+    "then": {
+      "url": "https://github.com/tommyxchow/frosty",
+      "insideTheApp": true
+    }
+  },
+  {
+    "name": "\"View source on GitHub\" on the settings page opens in the browser when links open outside the app",
+    "given": {
+      "page": "Settings",
+      "saved": {
+        "launchUrlExternal": true
+      }
+    },
+    "when": [
+      {
+        "tap": "View source on GitHub"
+      }
+    ],
+    "then": {
+      "url": "https://github.com/tommyxchow/frosty",
+      "insideTheApp": false
+    }
+  },
+  {
+    "name": "\"Tommy Chow\" on the settings page opens inside the app by default",
+    "given": {
+      "page": "Settings",
+      "saved": {}
+    },
+    "when": [
+      {
+        "tap": "Tommy Chow"
+      }
+    ],
+    "then": {
+      "url": "https://tommychow.com",
+      "insideTheApp": true
+    }
+  },
+  {
+    "name": "\"Tommy Chow\" on the settings page opens in the browser when links open outside the app",
+    "given": {
+      "page": "Settings",
+      "saved": {
+        "launchUrlExternal": true
+      }
+    },
+    "when": [
+      {
+        "tap": "Tommy Chow"
+      }
+    ],
+    "then": {
+      "url": "https://tommychow.com",
+      "insideTheApp": false
+    }
+  },
+  {
+    "name": "the version number on the settings page opens inside the app by default",
+    "given": {
+      "page": "Settings",
+      "saved": {}
+    },
+    "when": [
+      {
+        "tap": "v5.2.0 (70)"
+      }
+    ],
+    "then": {
+      "url": "https://github.com/tommyxchow/frosty/releases/tag/v5.2.0",
+      "insideTheApp": true
+    }
+  },
+  {
+    "name": "the version number on the settings page opens in the browser when links open outside the app",
+    "given": {
+      "page": "Settings",
+      "saved": {
+        "launchUrlExternal": true
+      }
+    },
+    "when": [
+      {
+        "tap": "v5.2.0 (70)"
+      }
+    ],
+    "then": {
+      "url": "https://github.com/tommyxchow/frosty/releases/tag/v5.2.0",
+      "insideTheApp": false
+    }
+  },
+  {
+    "name": "\"https://recent-messages.robotty.de/\" on the chat page opens inside the app by default",
+    "given": {
+      "page": "Chat",
+      "saved": {}
+    },
+    "when": [
+      {
+        "tap": "https://recent-messages.robotty.de/"
+      }
+    ],
+    "then": {
+      "url": "https://recent-messages.robotty.de/",
+      "insideTheApp": true
+    }
+  },
+  {
+    "name": "\"https://recent-messages.robotty.de/\" on the chat page opens in the browser when links open outside the app",
+    "given": {
+      "page": "Chat",
+      "saved": {
+        "launchUrlExternal": true
+      }
+    },
+    "when": [
+      {
+        "tap": "https://recent-messages.robotty.de/"
+      }
+    ],
+    "then": {
+      "url": "https://recent-messages.robotty.de/",
+      "insideTheApp": false
+    }
+  },
+  {
+    "name": "\"https://github.com/tommyxchow/frosty/releases\" on the release notes page opens inside the app by default",
+    "given": {
+      "page": "Release notes",
+      "saved": {}
+    },
+    "when": [
+      {
+        "tap": "https://github.com/tommyxchow/frosty/releases"
+      }
+    ],
+    "then": {
+      "url": "https://github.com/tommyxchow/frosty/releases",
+      "insideTheApp": true
+    }
+  },
+  {
+    "name": "\"https://github.com/tommyxchow/frosty/releases\" on the release notes page opens in the browser when links open outside the app",
+    "given": {
+      "page": "Release notes",
+      "saved": {
+        "launchUrlExternal": true
+      }
+    },
+    "when": [
+      {
+        "tap": "https://github.com/tommyxchow/frosty/releases"
+      }
+    ],
+    "then": {
+      "url": "https://github.com/tommyxchow/frosty/releases",
+      "insideTheApp": false
+    }
+  }
+]
