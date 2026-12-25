@@ -327,7 +327,7 @@
     }
   },
   {
-    "name": "deleting without saying which message marks the first one that has no id",
+    "name": "deleting without saying which message changes nothing",
     "given": {
       "shown": [
         "@mod=0 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Hi",
@@ -342,7 +342,7 @@
       "shown": [
         {
           "id": null,
-          "state": "deleted"
+          "state": "normal"
         },
         {
           "id": "m2",
@@ -350,8 +350,7 @@
         }
       ],
       "waiting": []
-    },
-    "bug": "A deletion without a target should change nothing."
+    }
   },
   {
     "name": "deleting a message that is there twice marks only the first copy",

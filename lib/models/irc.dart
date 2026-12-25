@@ -188,6 +188,7 @@ class IRCMessage {
     required IRCMessage ircMessage,
   }) {
     final targetId = ircMessage.tags['target-msg-id'];
+    if (targetId == null) return;
 
     // Search for the message associated with the ID and mark the message for deletion.
     for (var i = 0; i < messages.length; i++) {
