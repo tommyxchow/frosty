@@ -208,6 +208,72 @@ void main() {
   }
 
   group('recent emotes', () {
+    testWidgets('stay where they are until the menu opens again', (
+      tester,
+    ) async {
+      List<String> recent() => picturesIn(find.byType(RecentEmotesPanel));
+      await withChat(
+        tester,
+        preferences: _recent([
+          emote(name: 'sevenGlobal', type: EmoteType.sevenTVGlobal),
+          emote(name: 'ffzGlobal', type: EmoteType.ffzGlobal),
+          emote(name: 'bttvGlobal', type: EmoteType.bttvGlobal),
+        ]),
+        answers: _everyKind,
+        (screen) async {
+          const before = ['sevenGlobal', 'ffzGlobal', 'bttvGlobal'];
+          await _toggle(screen);
+          expect(recent(), before);
+
+          // Two taps on one spot write the same emote twice.
+          final spot = tester.getCenter(findPicture('bttvGlobal').last);
+          for (var i = 0; i < 2; i++) {
+            await tester.tapAt(spot);
+            await screen.settle();
+          }
+          expect(screen.typed, 'bttvGlobal bttvGlobal ');
+          expect(recent(), before);
+
+          await _openTab(screen, 'BTTV');
+          await screen.tapPicture('bttvChannel');
+          await _openTab(screen, 'Recent');
+          expect(recent(), before, reason: 'the menu never closed');
+
+          await _toggle(screen);
+          await _toggle(screen);
+          expect(recent(), [
+            'bttvChannel',
+            'bttvGlobal',
+            'sevenGlobal',
+            'ffzGlobal',
+          ]);
+        },
+      );
+    });
+
+    testWidgets('clearing them empties the list at once, and it fills again', (
+      tester,
+    ) async {
+      await withChat(
+        tester,
+        preferences: _recent([
+          emote(name: 'sevenGlobal', type: EmoteType.sevenTVGlobal),
+          emote(name: 'ffzGlobal', type: EmoteType.ffzGlobal),
+        ]),
+        answers: _everyKind,
+        (screen) async {
+          await _toggle(screen);
+          await screen.tap(find.byTooltip('Clear recent emotes'));
+          expect(find.text('No recent emotes'), findsOneWidget);
+
+          await _openTab(screen, 'BTTV');
+          await screen.tapPicture('bttvChannel');
+          await _openTab(screen, 'Recent');
+          expect(picturesIn(find.byType(RecentEmotesPanel)), ['bttvChannel']);
+        },
+      );
+    });
+
     testWidgets('nothing was used yet', (tester) async {
       await withChat(tester, (screen) async {
         await _toggle(screen);

@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_mobx/flutter_mobx.dart';
 import 'package:frosty/constants.dart';
+import 'package:frosty/models/emotes.dart';
 import 'package:frosty/models/irc.dart';
 import 'package:frosty/screens/channel/chat/stores/chat_store.dart';
 import 'package:frosty/screens/settings/stores/settings_store.dart';
@@ -13,13 +14,21 @@ import 'package:provider/provider.dart';
 class RecentEmotesPanel extends StatelessWidget {
   final ChatStore chatStore;
 
-  const RecentEmotesPanel({super.key, required this.chatStore});
+  /// Gives the emotes to show, in order.
+  final List<Emote> Function() emotes;
+
+  const RecentEmotesPanel({
+    super.key,
+    required this.chatStore,
+    required this.emotes,
+  });
 
   @override
   Widget build(BuildContext context) {
     return Observer(
       builder: (context) {
-        if (chatStore.assetsStore.recentEmotes.isEmpty) {
+        final recentEmotes = emotes();
+        if (recentEmotes.isEmpty) {
           return const Center(
             child: AlertMessage(message: 'No recent emotes'),
           );
@@ -37,7 +46,7 @@ class RecentEmotesPanel extends StatelessWidget {
                   : 16,
             ),
             itemBuilder: (context, index) {
-              final emote = chatStore.assetsStore.recentEmotes[index];
+              final emote = recentEmotes[index];
               final validEmotes = [
                 ...chatStore.assetsStore.emoteToObject.values,
                 ...chatStore.assetsStore.userEmoteToObject.values,
@@ -82,7 +91,7 @@ class RecentEmotesPanel extends StatelessWidget {
                 ),
               );
             },
-            itemCount: chatStore.assetsStore.recentEmotes.length,
+            itemCount: recentEmotes.length,
           ),
         );
       },
