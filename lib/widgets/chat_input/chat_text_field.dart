@@ -1,5 +1,5 @@
 import 'package:extended_text_field/extended_text_field.dart';
-// The patched extended_text_field still takes Flutter's original decoration.
+// extended_text_field still takes Flutter's original decoration.
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart' as legacy;
 import 'package:frosty/widgets/chat_input/emote_text_span_builder.dart';

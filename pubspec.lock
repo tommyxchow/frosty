@@ -333,12 +333,11 @@ packages:
   extended_text_field:
     dependency: "direct main"
     description:
-      path: "."
-      ref: "76305e9b115f0b41dc0d23e7a4f651df454fea89"
-      resolved-ref: "76305e9b115f0b41dc0d23e7a4f651df454fea89"
-      url: "https://github.com/tommyxchow/extended_text_field.git"
-    source: git
-    version: "16.0.2"
+      name: extended_text_field
+      sha256: "495b8cc6b4a66b5323d71afe1df1c5f08b716fdc925e4339aeaa14a2f0cf65a9"
+      url: "https://pub.dev"
+    source: hosted
+    version: "17.0.0"
   extended_text_library:
     dependency: transitive
     description:
@@ -1162,12 +1161,11 @@ packages:
   simple_pip_mode:
     dependency: "direct main"
     description:
-      path: "."
-      ref: HEAD
-      resolved-ref: "0da5255545e10b18883c737c9eca3ec619ccc2f6"
-      url: "https://github.com/tommyxchow/simple_pip_mode_flutter"
-    source: git
-    version: "1.0.0"
+      name: simple_pip_mode
+      sha256: d724ae680ba6de34b01570187fc07f3c361b639afd4a22bc122d1baf2579dff9
+      url: "https://pub.dev"
+    source: hosted
+    version: "2.0.0"
   sky_engine:
     dependency: transitive
     description: flutter
