@@ -628,7 +628,7 @@
         { "at": 13, "ask": "play" }
       ],
       "shows": [
-        { "at": 23, "error": "Couldn't connect to Twitch. The video starts by itself once Twitch answers.", "controls": true },
+        { "at": 23, "error": "Couldn't get an answer from Twitch. Frosty will keep trying.", "controls": true },
         { "at": 41, "error": null }
       ],
       "until": 120

@@ -348,7 +348,7 @@ class _MyAppState extends State<MyApp> {
     final failureSnackbar = SnackBar(
       content: AlertMessage(
         message:
-            'Couldn\'t open $uri in Frosty. Tap the icon to see it as a web page.',
+            'Couldn\'t open $uri in Frosty. Tap the icon to try it as a web page.',
         centered: false,
         trailingIcon: Icons.open_in_browser_rounded,
         // Fallback, allow user to open URL outside app

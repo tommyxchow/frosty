@@ -104,7 +104,7 @@ class ChatMessage extends StatelessWidget {
     onTapPingedUser: (nickname) => onTapPingedUser(context, nickname: nickname),
     onTapDeletedMessage: onTapDeletedMessage,
     onLinkFailed: (link) =>
-        _effectiveInputStore.updateNotification('Can\'t open "$link"'),
+        _effectiveInputStore.updateNotification('Couldn\'t open "$link"'),
     showTwitchEmotes: chatStore.settings.showTwitchEmotes,
     showMessage: showMessage,
     assetsStore: chatStore.assetsStore,

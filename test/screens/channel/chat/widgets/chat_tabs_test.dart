@@ -526,7 +526,7 @@ void main() {
         Future<void> tapTheLinkIn(Type sheet) async {
           screen.chat.updateNotification('');
           await screen.tapText('rowan@example.com', within: find.byType(sheet));
-          expect(screen.chat.notification, 'Can\'t open "rowan@example.com"');
+          expect(screen.chat.notification, 'Couldn\'t open "rowan@example.com"');
           await screen.tapAway();
         }
 

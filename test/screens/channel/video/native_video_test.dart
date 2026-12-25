@@ -33,7 +33,7 @@ void main() {
       expect(app.phone.player.playing, contains('/channel/hls/rowan.m3u8'));
       expect(find.byIcon(Icons.tv_off_rounded), findsNothing);
       expect(find.byIcon(Icons.error_outline_rounded), findsNothing);
-      expect(find.text('Audio only'), findsNothing);
+      expect(find.text('Audio Only'), findsNothing);
     });
   });
 
@@ -150,7 +150,7 @@ void main() {
       final screen = ChannelScreen(tester, app);
       answerChannelInfo(app, stream: streamJson());
       await screen.open();
-      await screen.play(qualities: ['Audio only', '720p60']);
+      await screen.play(qualities: ['Audio Only', '720p60']);
 
       Future<void> pick(String quality) async {
         await tester.tap(find.byIcon(Icons.settings));
@@ -161,19 +161,19 @@ void main() {
         await tester.pump(const Duration(milliseconds: 500));
       }
 
-      await pick('Audio only');
-      expect(find.text('Audio only'), findsOneWidget);
+      await pick('Audio Only');
+      expect(find.text('Audio Only'), findsOneWidget);
       await pick('720p60');
-      expect(find.text('Audio only'), findsNothing);
+      expect(find.text('Audio Only'), findsNothing);
 
       // The stream ends while only the sound plays.
-      await pick('Audio only');
+      await pick('Audio Only');
       answerChannelInfo(app, channel: channelJson());
       await screen.tapVideo();
       await screen.tapVideo();
       await screen.waitUntilOffline();
       expect(find.byIcon(Icons.tv_off_rounded), findsOneWidget);
-      expect(find.text('Audio only'), findsNothing);
+      expect(find.text('Audio Only'), findsNothing);
     });
   });
 }

@@ -117,7 +117,7 @@
     ],
     "then": {
       "opens": [],
-      "message": "Couldn't open https://www.twitch.tv/nobody in Frosty. Tap the icon to see it as a web page."
+      "message": "Couldn't open https://www.twitch.tv/nobody in Frosty. Tap the icon to try it as a web page."
     }
   },
   {
@@ -137,7 +137,7 @@
     ],
     "then": {
       "opens": [],
-      "message": "Couldn't open https://www.twitch.tv/ in Frosty. Tap the icon to see it as a web page."
+      "message": "Couldn't open https://www.twitch.tv/ in Frosty. Tap the icon to try it as a web page."
     }
   },
   {
@@ -158,7 +158,7 @@
     ],
     "then": {
       "opens": [],
-      "message": "Couldn't open https://www.twitch.tv/rowan in Frosty. Tap the icon to see it as a web page."
+      "message": "Couldn't open https://www.twitch.tv/rowan in Frosty. Tap the icon to try it as a web page."
     }
   },
   {
@@ -324,7 +324,7 @@
     ],
     "then": {
       "opens": [],
-      "message": "Couldn't open https://www.twitch.tv/videos/501 in Frosty. Tap the icon to see it as a web page."
+      "message": "Couldn't open https://www.twitch.tv/videos/501 in Frosty. Tap the icon to try it as a web page."
     }
   },
   {

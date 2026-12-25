@@ -34,7 +34,7 @@ String get twitchAllUserScopeQuery => twitchAllUserScopes.join(' ');
 const twitchScopeLabels = <String, String>{
   'chat:read': 'Read chat messages',
   'chat:edit': 'Send chat messages',
-  'user:read:follows': 'View followed channels',
+  'user:read:follows': 'See the channels you follow',
   'user:read:blocked_users': 'View blocked users',
   'user:manage:blocked_users': 'Block and unblock users',
   'user:manage:chat_color': 'Change your username color',

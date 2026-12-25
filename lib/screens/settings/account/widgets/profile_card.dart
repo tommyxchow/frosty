@@ -32,7 +32,7 @@ class ProfileCard extends StatelessWidget {
               Icons.error_outline_rounded,
               color: Theme.of(context).colorScheme.error,
             ),
-            title: const Text("Couldn't connect to Twitch"),
+            title: const Text("Couldn't get an answer from Twitch"),
             trailing: FilledButton.tonal(
               onPressed: authStore.init,
               child: const Text('Try again'),

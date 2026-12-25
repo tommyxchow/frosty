@@ -33,7 +33,11 @@ abstract class NativeVideoStoreBase
   static int _nextId = 0;
   static const _orSwitch =
       "or turn off Frosty's player in Settings, under Video.";
-  static const _videoStopped = 'The video stopped. Tap refresh, $_orSwitch';
+
+  /// With the controls off there is no button to refresh with.
+  String get _refresh =>
+      settingsStore.showOverlay ? 'Tap refresh' : 'Open the channel again';
+  String get _videoStopped => 'The video stopped. $_refresh, $_orSwitch';
 
   @override
   final String userLogin;
@@ -547,9 +551,7 @@ abstract class NativeVideoStoreBase
       // An offline channel is expected to fail here and the overlay handles
       // it.
       if (_isOffline) return;
-      _showErrorOrNoConnection(
-        "The video didn't load. Tap refresh, $_orSwitch",
-      );
+      _showErrorOrNoConnection("The video didn't load. $_refresh, $_orSwitch");
     });
   }
 
@@ -747,8 +749,7 @@ abstract class NativeVideoStoreBase
     _reloadWhenLive = _lastCheckFailed;
     _showErrorOverlay(
       _lastCheckFailed
-          ? "Couldn't connect to Twitch. "
-                'The video starts by itself once Twitch answers.'
+          ? "Couldn't get an answer from Twitch. Frosty will keep trying."
           : message,
     );
   }
@@ -936,7 +937,7 @@ abstract class NativeVideoStoreBase
       _showErrorOrNoConnection(
         bouncing
             ? 'The video keeps stopping. Try again in a moment, $_orSwitch'
-            : 'The video is stuck. Tap refresh, $_orSwitch',
+            : 'The video is stuck. $_refresh, $_orSwitch',
       );
     });
   }

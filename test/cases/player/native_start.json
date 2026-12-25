@@ -184,7 +184,7 @@
           "at": 2,
           "loading": false,
           "offline": false,
-          "error": "Couldn't connect to Twitch. The video starts by itself once Twitch answers.",
+          "error": "Couldn't get an answer from Twitch. Frosty will keep trying.",
           "controls": true
         },
         { "at": 30, "loading": true, "player": true, "error": null }
@@ -210,7 +210,7 @@
       ],
       "shows": [
         { "at": 14.9, "error": null, "loading": true },
-        { "at": 15, "error": "Couldn't connect to Twitch. The video starts by itself once Twitch answers.", "loading": false },
+        { "at": 15, "error": "Couldn't get an answer from Twitch. Frosty will keep trying.", "loading": false },
         { "at": 60, "error": null, "loading": true }
       ]
     }

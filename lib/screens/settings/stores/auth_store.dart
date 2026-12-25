@@ -336,7 +336,8 @@ abstract class AuthBase with Store {
 
     final message = isBlocked
         ? "You'll see them again in channel lists, search results, and chat."
-        : "You won't see them in channel lists, search results, or chat.";
+        : "You won't see them in channel lists, search results, or chat. "
+              'You still see them in chats you moderate.';
 
     void onPressed() {
       if (isBlocked) {

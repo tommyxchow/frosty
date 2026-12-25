@@ -74,17 +74,17 @@ void main() {
       app,
       twitch,
     ) async {
-      expect(find.text("Couldn't connect to Twitch"), findsOneWidget);
+      expect(find.text("Couldn't get an answer from Twitch"), findsOneWidget);
       expect(find.text('Not logged in'), findsNothing);
 
       await tester.tap(find.text('Try again'));
       await tester.pumpAndSettle();
-      expect(find.text("Couldn't connect to Twitch"), findsOneWidget);
+      expect(find.text("Couldn't get an answer from Twitch"), findsOneWidget);
 
       twitch.offline = false;
       await tester.tap(find.text('Try again'));
       await tester.pumpAndSettle();
-      expect(find.text("Couldn't connect to Twitch"), findsNothing);
+      expect(find.text("Couldn't get an answer from Twitch"), findsNothing);
       expect(find.text('Not logged in'), findsOneWidget);
     });
   });

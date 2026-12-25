@@ -85,6 +85,20 @@
     }
   },
   {
+    "name": "an error with the controls off doesn't ask for a refresh, which has no button then",
+    "given": { "playing": true, "settings": { "showOverlay": false } },
+    "when": [{ "at": 5, "player": "error" }],
+    "then": {
+      "asks": [],
+      "shows": [
+        {
+          "at": 5,
+          "error": "The video stopped. Open the channel again, or turn off Frosty's player in Settings, under Video."
+        }
+      ]
+    }
+  },
+  {
     "name": "an error without a message gets a general one",
     "given": { "playing": true },
     "when": [{ "at": 5, "player": "error" }],
@@ -126,7 +140,7 @@
         { "at": 6.9, "error": null },
         {
           "at": 7,
-          "error": "Couldn't connect to Twitch. The video starts by itself once Twitch answers.",
+          "error": "Couldn't get an answer from Twitch. Frosty will keep trying.",
           "controls": true,
           "loading": false,
           "player": true

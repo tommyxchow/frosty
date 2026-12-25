@@ -232,7 +232,7 @@ class ChannelScreen {
             'label': label,
             'url': 'https://example.com/$label.m3u8',
             // How the phone's player describes a quality with no picture.
-            if (label == 'Audio only') ...{'width': 0, 'height': 0},
+            if (label == 'Audio Only') ...{'width': 0, 'height': 0},
           },
       ];
       await tester.pump(FakePlayer.startUp);

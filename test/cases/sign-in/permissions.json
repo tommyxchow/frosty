@@ -24,7 +24,7 @@
     },
     "then": {
       "moderatorTools": false,
-      "message": "Your Twitch login doesn't cover this yet:\n\n• View followed channels\n\nLog in again to allow it."
+      "message": "Your Twitch login doesn't cover this yet:\n\n• See the channels you follow\n\nLog in again to allow it."
     }
   },
   {
@@ -35,7 +35,7 @@
     },
     "then": {
       "moderatorTools": false,
-      "message": "Your Twitch login doesn't cover this yet:\n\n• Read chat messages\n• Send chat messages\n• View followed channels\n• View blocked users\n• Block and unblock users\n• Change your username color\n\nLog in again to allow it."
+      "message": "Your Twitch login doesn't cover this yet:\n\n• Read chat messages\n• Send chat messages\n• See the channels you follow\n• View blocked users\n• Block and unblock users\n• Change your username color\n\nLog in again to allow it."
     }
   },
   {
