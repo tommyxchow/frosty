@@ -115,7 +115,7 @@
     "then": { "quality": "Auto", "crashes": 0 }
   },
   {
-    "name": "after a refresh the old place in the list is shown, whatever quality is there now",
+    "name": "after a refresh the quality is auto again",
     "given": {},
     "when": [
       { "page says": { "qualities": ["Auto", "1080p60 (Source)", "720p60"] } },
@@ -123,10 +123,6 @@
       { "person": "refreshes" },
       { "page says": { "qualities": ["Auto", "720p", "480p"] } }
     ],
-    "then": {
-      "quality": "480p",
-      "asked of the page": ["choose quality number 2", "stop measuring latency"]
-    },
-    "bug": "The new page plays on auto, so it should say Auto. A refresh forgets the list but not the place in it."
+    "then": { "quality": "Auto", "asked of the page": ["choose quality number 2", "stop measuring latency"] }
   }
 ]

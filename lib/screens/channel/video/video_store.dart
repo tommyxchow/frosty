@@ -324,6 +324,8 @@ abstract class VideoStoreBase with Store implements VideoPlayerInterface {
     _disposeOverlayReaction = reaction((_) => settingsStore.showOverlay, (
       showOverlay,
     ) async {
+      // There is no page in chat only. The next one is set up as it loads.
+      if (!settingsStore.showVideo) return;
       if (showOverlay) {
         await _hideDefaultOverlay();
         if (settingsStore.showLatency || settingsStore.autoSyncChatDelay) {
@@ -341,6 +343,8 @@ abstract class VideoStoreBase with Store implements VideoPlayerInterface {
       showVideo,
     ) {
       if (showVideo) {
+        // The player's page loads anew when the video comes back.
+        _expectNewPage();
         // In video mode, stop the timer since overlay taps handle refreshing
         _stopStreamInfoTimer();
         _startJsCleanupTimer();
@@ -559,6 +563,7 @@ abstract class VideoStoreBase with Store implements VideoPlayerInterface {
   /// However, if autoSyncChatDelay is enabled, the tracker always runs
   /// regardless of overlay visibility to keep chat delay accurate.
   void _updateLatencyTrackerVisibility(bool visible) {
+    if (!settingsStore.showVideo) return;
     // Skip if latency tracking isn't active at all
     if (!settingsStore.showLatency && !settingsStore.autoSyncChatDelay) return;
 
@@ -835,19 +840,31 @@ abstract class VideoStoreBase with Store implements VideoPlayerInterface {
   /// Refreshes the stream webview and updates the stream info.
   @override
   @action
-  Future<void> handleRefresh() async {
+  Future<void> handleRefresh() {
     HapticFeedback.lightImpact();
+    _highLatencyCount = 0;
+    return _reload();
+  }
+
+  /// Forgets what the last page said. The next one starts out loading, plays by
+  /// itself, and picks its own quality.
+  @action
+  void _expectNewPage() {
     _loading = true;
     _paused = true;
     _userPaused = false;
     _firstTimeSettingQuality = true;
-    _highLatencyCount = 0;
-    _isInPipMode = false;
+    // Android's small window belongs to the app, so it outlives the page.
+    if (!_isAndroid) _isInPipMode = false;
     _latency = null;
     _availableStreamQualities = [];
+    _streamQualityIndex = 0;
 
-    _overlayTimer?.cancel();
     _scheduleOverlayHide();
+  }
+
+  Future<void> _reload() async {
+    _expectNewPage();
 
     // Belt-and-braces: onPageStarted re-arms this for the loadRequest below
     // too, but don't depend on the delegate firing for an explicit refresh.

@@ -176,7 +176,7 @@
     "then": { "controls shown": false }
   },
   {
-    "name": "an iPhone that doesn't report the end is stuck in picture-in-picture after a visit to chat only",
+    "name": "a visit to chat only ends picture-in-picture on an iPhone that doesn't say so",
     "given": { "phone": "iPhone" },
     "when": [
       { "page says": "picture-in-picture started" },
@@ -189,8 +189,7 @@
       { "person": "taps the video" },
       { "after": 60 }
     ],
-    "then": { "in picture-in-picture": true, "controls shown": true },
-    "bug": "The new page is not in picture-in-picture, so the tap should hide the controls, as after a refresh. The old page is gone before it can be relied on to say that its window closed."
+    "then": { "in picture-in-picture": false, "controls shown": false }
   },
   {
     "name": "refreshing on an iPhone ends picture-in-picture",
@@ -200,7 +199,7 @@
     "note": "The page that had the video is gone, and its window with it."
   },
   {
-    "name": "reloading a video that fell behind makes Frosty forget it is in Android's small window",
+    "name": "reloading a video that fell behind keeps Android's small window and its controls",
     "given": { "phone": "Android" },
     "when": [
       { "phone": "enters picture-in-picture" },
@@ -208,8 +207,7 @@
       { "page says": { "latency": "40s" } },
       { "after": 5 }
     ],
-    "then": { "in picture-in-picture": false, "controls shown": false },
-    "bug": "The small window belongs to the app, not to the page, so it is still open. Frosty should stay in picture-in-picture until Android says it ended."
+    "then": { "in picture-in-picture": true, "controls shown": true }
   },
   {
     "name": "the end of Android's small window does not itself play a video that stopped in it",
