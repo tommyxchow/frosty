@@ -483,6 +483,19 @@
     }
   },
   {
+    "name": "refreshing an offline channel right after a check asks again too",
+    "given": { "channel": "offline" },
+    "when": [{ "at": 4, "tap": "refresh" }],
+    "then": {
+      "checks": [0, 2, 4, 6],
+      "shows": [
+        { "at": 4, "loading": true, "offline": true },
+        { "at": 6, "loading": false, "offline": true }
+      ],
+      "until": 20
+    }
+  },
+  {
     "name": "refreshing a channel that is back shows it as live at once",
     "given": { "channel": "offline" },
     "when": [
@@ -501,6 +514,35 @@
       "shows": [
         { "at": 10, "offline": false, "title": "Planting a tree", "loading": true },
         { "at": 11, "player": true, "loading": false, "paused": false }
+      ],
+      "until": 50
+    }
+  },
+  {
+    "name": "refreshing a channel that is back shows it at once, also right after a check",
+    "given": { "channel": "offline" },
+    "when": [
+      { "at": 3, "channel": "live" },
+      { "at": 4, "tap": "refresh" },
+      { "at": 5, "player": "play" }
+    ],
+    "then": {
+      "asks": [
+        { "at": 0, "ask": "permission", "as": "guest" },
+        { "at": 0, "ask": "load" },
+        { "at": 4, "ask": "permission", "as": "guest" },
+        { "at": 4, "ask": "load" }
+      ],
+      "checks": [0, 2, 4, 30],
+      "shows": [
+        {
+          "at": 5,
+          "offline": false,
+          "title": "Planting a tree",
+          "player": true,
+          "loading": false,
+          "paused": false
+        }
       ],
       "until": 50
     }

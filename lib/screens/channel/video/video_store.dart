@@ -903,7 +903,9 @@ abstract class VideoStoreBase with Store implements VideoPlayerInterface {
 
     await videoWebViewController.loadRequest(Uri.parse(videoUrl));
 
-    updateStreamInfo();
+    // Someone who refreshes an offline channel wants to know whether it is back,
+    // however recent the last check was.
+    updateStreamInfo(forceUpdate: _offlineChannelInfo != null);
   }
 
   /// Play or pause the video depending on the current state of [_paused].

@@ -1216,7 +1216,9 @@ abstract class NativeVideoStoreBase
     } else {
       unawaited(_initPlayer());
     }
-    unawaited(updateStreamInfo());
+    // Someone who refreshes an offline channel wants to know whether it is back,
+    // however recent the last check was.
+    unawaited(updateStreamInfo(forceUpdate: userInitiated && _isOffline));
     return Future<void>.value();
   }
 
