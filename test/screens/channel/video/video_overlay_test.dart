@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:frosty/screens/channel/video/video_overlay.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -132,6 +133,30 @@ void main() {
       if (c.given['screen'] == 'upright') {
         expect(screen.system.asksHowItIsHeld, isTrue);
       }
+    });
+  });
+
+  testWidgets('a screen reader can say what each button on the video does', (
+    tester,
+  ) async {
+    await _watching(tester, (app, screen) async {
+      final buttons = find.descendant(
+        of: find.byType(VideoOverlay),
+        matching: find.byType(IconButton),
+      );
+      expect([
+        for (final button in tester.elementList(buttons))
+          tester
+              .getSemantics(find.byElementPredicate((it) => it == button))
+              .tooltip,
+      ], [
+        'Back',
+        'Video settings',
+        'Pause',
+        'Enter picture-in-picture',
+        'Refresh',
+        'Enter landscape mode',
+      ]);
     });
   });
 

@@ -142,9 +142,8 @@ class VideoOverlay extends StatelessWidget {
       },
     );
 
-    final refreshButton = Tooltip(
+    final refreshButton = _ButtonName(
       message: 'Refresh',
-      preferBelow: false,
       child: IconButton(
         icon: Icon(
           Icons.refresh_rounded,
@@ -156,11 +155,10 @@ class VideoOverlay extends StatelessWidget {
     );
 
     final fullScreenButton = Observer(
-      builder: (_) => Tooltip(
+      builder: (_) => _ButtonName(
         message: videoStore.settingsStore.fullScreen
             ? 'Exit fullscreen mode'
             : 'Enter fullscreen mode',
-        preferBelow: false,
         child: IconButton(
           icon: Icon(
             videoStore.settingsStore.fullScreen
@@ -175,11 +173,10 @@ class VideoOverlay extends StatelessWidget {
       ),
     );
 
-    final rotateButton = Tooltip(
+    final rotateButton = _ButtonName(
       message: context.isPortrait
           ? 'Enter landscape mode'
           : 'Exit landscape mode',
-      preferBelow: false,
       child: IconButton(
         icon: Icon(
           Icons.screen_rotation_rounded,
@@ -369,9 +366,8 @@ class VideoOverlay extends StatelessWidget {
                 ),
                 if (!videoStore.loading)
                   Center(
-                    child: Tooltip(
+                    child: _ButtonName(
                       message: videoStore.paused ? 'Play' : 'Pause',
-                      preferBelow: false,
                       child: IconButton(
                         iconSize: 56,
                         icon: Icon(
@@ -516,11 +512,10 @@ class VideoOverlay extends StatelessWidget {
                             final isIOS = Platform.isIOS;
                             final showExitState = isIOS && videoStore.isInPipMode;
 
-                            return Tooltip(
+                            return _ButtonName(
                               message: showExitState
                                   ? 'Exit picture-in-picture'
                                   : 'Enter picture-in-picture',
-                              preferBelow: false,
                               child: IconButton(
                                 icon: Icon(
                                   showExitState
@@ -549,4 +544,19 @@ class VideoOverlay extends StatelessWidget {
       },
     );
   }
+}
+
+/// Shows what the button in [child] does while a finger rests on it, and says it
+/// to a screen reader. A [Tooltip] around a button alone leaves the button itself
+/// without a name.
+class _ButtonName extends StatelessWidget {
+  final String message;
+  final Widget child;
+
+  const _ButtonName({required this.message, required this.child});
+
+  @override
+  Widget build(BuildContext context) => MergeSemantics(
+    child: Tooltip(message: message, preferBelow: false, child: child),
+  );
 }
