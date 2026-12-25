@@ -102,6 +102,7 @@ class ChatMessage extends StatelessWidget {
     onTapDeletedMessage: onTapDeletedMessage,
     onLinkFailed: (link) =>
         _effectiveInputStore.updateNotification('Can\'t open "$link"'),
+    showTwitchEmotes: chatStore.settings.showTwitchEmotes,
     showMessage: showMessage,
     assetsStore: chatStore.assetsStore,
     emoteScale: chatStore.settings.emoteScale,

@@ -206,6 +206,33 @@ void main() {
     });
   });
 
+  for (final shown in [true, false]) {
+    testWidgets(
+      'with Twitch emotes ${shown ? 'on, one is a picture' : 'off, one is text'} while replying and typing',
+      (tester) async {
+        await withChat(tester, settings: {'showTwitchEmotes': shown}, (
+          screen,
+        ) async {
+          answerEmoteSets(screen.app, {
+            'own': [
+              {'name': 'mapleHi', 'type': 'globals', 'owner': '0'},
+            ],
+          });
+          await screen.receive([
+            globalUserState(['own']),
+            chatLine('hi leafHug', tags: {'emotes': 'leafHug:3-9'}),
+          ]);
+          await screen.longPress(screen.message('hi'));
+          await screen.tap(find.text('Reply to message'));
+          await screen.type('mapleHi there');
+          expect(picturesIn(find.byType(ChatBottomBar)), [
+            if (shown) ...['leafHug', 'mapleHi'],
+          ]);
+        });
+      },
+    );
+  }
+
   testWidgets('a reply can be called off without losing the text', (
     tester,
   ) async {

@@ -529,7 +529,7 @@ class IRCMessage {
   void _addMessageContent(
     BuildContext context,
     List<InlineSpan> span,
-    Map<String, Emote> emoteToObject,
+    Emote? Function(String word) emoteFor,
     double emoteSize,
     double emoteScale,
     bool showMessage,
@@ -573,7 +573,7 @@ class IRCMessage {
       // Terminate after the first word in the message reached.
       while (index != -1) {
         final word = words[index];
-        final emote = emoteToObject[word] ?? localEmotes?[word];
+        final emote = emoteFor(word);
 
         if (emote != null) {
           // If the emote is zero-width and not the first word, process the stack.
@@ -584,7 +584,7 @@ class IRCMessage {
               words,
               index,
               emote,
-              emoteToObject,
+              emoteFor,
               emoteSize,
               emoteScale,
               textStyle,
@@ -647,7 +647,7 @@ class IRCMessage {
     List<String> words,
     int startIndex,
     Emote startEmote,
-    Map<String, Emote> emoteToObject,
+    Emote? Function(String word) emoteFor,
     double emoteSize,
     double emoteScale,
     TextStyle? textStyle,
@@ -664,7 +664,7 @@ class IRCMessage {
     while (nextEmote != null && nextEmote.zeroWidth && index != 0) {
       emoteStack.add(nextEmote);
       index--;
-      nextEmote = emoteToObject[words[index]] ?? localEmotes?[words[index]];
+      nextEmote = emoteFor(words[index]);
     }
 
     // If there's one more emote that's NOT zero-width, add it to the base of the stack.
@@ -761,6 +761,7 @@ class IRCMessage {
     void Function(String)? onTapPingedUser,
     void Function()? onTapDeletedMessage,
     void Function(String)? onLinkFailed,
+    bool showTwitchEmotes = true,
     bool showMessage = true,
     Map<String, UserTwitch>? channelIdToUserTwitch,
     TimestampType timestamp = TimestampType.disabled,
@@ -816,7 +817,8 @@ class IRCMessage {
     _addMessageContent(
       context,
       span,
-      emoteToObject,
+      (word) =>
+          emoteToObject[word] ?? (showTwitchEmotes ? localEmotes : null)?[word],
       emoteSize,
       emoteScale,
       showMessage,

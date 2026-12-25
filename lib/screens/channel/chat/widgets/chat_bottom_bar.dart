@@ -111,6 +111,8 @@ class ChatBottomBar extends StatelessWidget {
                                     badgeScale: chatStore.settings.badgeScale,
                                     launchExternal:
                                         chatStore.settings.launchUrlExternal,
+                                    showTwitchEmotes:
+                                        chatStore.settings.showTwitchEmotes,
                                     timestamp: chatStore.settings.timestampType,
                                     currentChannelId: chatStore.channelId,
                                   ),
@@ -272,7 +274,9 @@ class ChatBottomBar extends StatelessWidget {
                                 emoteToObject:
                                     chatStore.assetsStore.emoteToObject,
                                 userEmoteToObject:
-                                    chatStore.assetsStore.userEmoteToObject,
+                                    chatStore.settings.showTwitchEmotes
+                                    ? chatStore.assetsStore.userEmoteToObject
+                                    : const {},
                                 emoteSize:
                                     chatStore.settings.emoteScale *
                                     defaultEmoteSize,

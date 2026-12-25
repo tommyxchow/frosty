@@ -468,7 +468,7 @@
     "note": "Twitch marks where its emotes are, so they work without knowing the emote."
   },
   {
-    "name": "a Twitch emote marked in the message is shown even with Twitch emotes turned off",
+    "name": "a Twitch emote marked in the message is text with Twitch emotes turned off",
     "given": {
       "settings": {
         "showTwitchEmotes": false
@@ -479,11 +479,10 @@
     },
     "then": {
       "shown": [
-        "Rowan: [leafHug]"
+        "Rowan: leafHug"
       ],
       "highlighted": false
-    },
-    "bug": "The setting only covers emotes the app looked up. It should show the text \"leafHug\"."
+    }
   },
   {
     "name": "an emote name in other capitals is text",
