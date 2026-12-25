@@ -447,6 +447,18 @@ abstract class ChatStoreBase with Store {
   @readonly
   var _isInSharedChatMode = false;
 
+  /// Whether the participants of the shared chat are being fetched.
+  var _isLoadingSharedChat = false;
+
+  /// Channels that were asked about because they wrote without being among the
+  /// known participants. Each is asked about once.
+  final _lateSharedChannelIds = <String>{};
+
+  bool _isLateSharedChannel(String id) =>
+      !_isLoadingSharedChat &&
+      !assetsStore.channelIdToUserTwitch.containsKey(id) &&
+      _lateSharedChannelIds.add(id);
+
   /// Whether we're waiting for server acknowledgment of a sent message.
   @readonly
   var _isWaitingForAck = false;
@@ -812,29 +824,34 @@ abstract class ChatStoreBase with Store {
             // a redundant asset refetch, guarded below).
             if (parsedIRCMessage.command == Command.privateMessage) {
               final wasShared = _isInSharedChatMode;
-              _isInSharedChatMode = parsedIRCMessage.tags.containsKey(
-                'source-room-id',
-              );
-              // On transition into shared chat mode, fetch assets for participants.
-              if (!wasShared && _isInSharedChatMode) {
-                assetsStore.fetchSharedChatAssets(
-                  channelId: channelId,
-                  headers: auth.headersTwitch,
-                  onEmoteError: (error) {
-                    debugPrint(error.toString());
-                    return <Emote>[];
-                  },
-                  onBadgeError: (error) {
-                    debugPrint(error.toString());
-                    return <String, ChatBadge>{};
-                  },
-                  showTwitchEmotes: settings.showTwitchEmotes,
-                  showTwitchBadges: settings.showTwitchBadges,
-                  show7TVEmotes: settings.show7TVEmotes,
-                  showBTTVEmotes: settings.showBTTVEmotes,
-                  showFFZEmotes: settings.showFFZEmotes,
-                  showFFZBadges: settings.showFFZBadges,
-                );
+              final sourceId = parsedIRCMessage.tags['source-room-id'];
+              _isInSharedChatMode = sourceId != null;
+              if (!_isInSharedChatMode) _lateSharedChannelIds.clear();
+              // On transition into shared chat mode, or when a channel joined
+              // it later, fetch assets for participants.
+              if (_isInSharedChatMode &&
+                  (!wasShared || _isLateSharedChannel(sourceId!))) {
+                _isLoadingSharedChat = true;
+                assetsStore
+                    .fetchSharedChatAssets(
+                      channelId: channelId,
+                      headers: auth.headersTwitch,
+                      onEmoteError: (error) {
+                        debugPrint(error.toString());
+                        return <Emote>[];
+                      },
+                      onBadgeError: (error) {
+                        debugPrint(error.toString());
+                        return <String, ChatBadge>{};
+                      },
+                      showTwitchEmotes: settings.showTwitchEmotes,
+                      showTwitchBadges: settings.showTwitchBadges,
+                      show7TVEmotes: settings.show7TVEmotes,
+                      showBTTVEmotes: settings.showBTTVEmotes,
+                      showFFZEmotes: settings.showFFZEmotes,
+                      showFFZBadges: settings.showFFZBadges,
+                    )
+                    .whenComplete(() => _isLoadingSharedChat = false);
               } else if (wasShared &&
                   !_isInSharedChatMode &&
                   assetsStore.hasLoadedSharedChatAssets) {

@@ -173,5 +173,34 @@
       "asksWhoShares": 1
     },
     "note": "Only normal messages always say which channel they come from."
+  },
+  {
+    "name": "a channel that joins the shared chat later is asked about too",
+    "given": {
+      "sharedWith": [
+        "3003"
+      ]
+    },
+    "when": [
+      {
+        "server": "@display-name=Rowan;id=a;user-id=1001;room-id=2002;source-room-id=3003 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Hi"
+      },
+      {
+        "after": 0.2
+      },
+      {
+        "server": "@display-name=Rowan;id=b;user-id=1001;room-id=2002;source-room-id=4004 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Hi"
+      },
+      {
+        "server": "@display-name=Rowan;id=c;user-id=1001;room-id=2002;source-room-id=4004 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Hi"
+      },
+      {
+        "after": 0.2
+      }
+    ],
+    "then": {
+      "isShared": true,
+      "asksWhoShares": 2
+    }
   }
 ]
