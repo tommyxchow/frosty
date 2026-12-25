@@ -30,6 +30,9 @@ class StreamsList extends StatefulWidget {
 
   final bool showJumpButton;
 
+  /// Whether this is the open one of the lists that someone swipes between.
+  final bool isOpen;
+
   /// The list to show, when a page also uses it for something else. The page
   /// then disposes it. Without one, this makes its own.
   final ListStore? store;
@@ -43,6 +46,7 @@ class StreamsList extends StatefulWidget {
     this.categoryId,
     this.scrollController,
     this.showJumpButton = false,
+    this.isOpen = true,
     this.store,
     this.now = DateTime.now,
   });
@@ -87,6 +91,7 @@ class _StreamsListState extends State<StreamsList>
 
     return ReloadWhenStale(
       scrollController: _listStore.scrollController,
+      isOpen: widget.isOpen,
       reloadIfStale: _listStore.checkLastTimeRefreshedAndUpdate,
       onScrollEnd: _listStore.retryFailedPages,
       child: _buildList(context),

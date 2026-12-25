@@ -17,6 +17,10 @@ class ReloadWhenStale extends StatefulWidget {
 
   final Widget child;
 
+  /// Whether the list is the one on the screen, for a list next to others that
+  /// someone swipes between. What hides a whole tab or page is noticed here.
+  final bool isOpen;
+
   const ReloadWhenStale({
     super.key,
     required this.scrollController,
@@ -28,6 +32,7 @@ class ReloadWhenStale extends StatefulWidget {
   @override
   State<ReloadWhenStale> createState() => _ReloadWhenStaleState();
 }
+    this.isOpen = true,
 
 class _ReloadWhenStaleState extends State<ReloadWhenStale>
     with WidgetsBindingObserver {
@@ -72,7 +77,9 @@ class _ReloadWhenStaleState extends State<ReloadWhenStale>
     // Both rebuild this when they change, but not the list, whose widget is
     // still the same.
     _isOnScreen =
-        Visibility.of(context) && (ModalRoute.isCurrentOf(context) ?? true);
+        widget.isOpen &&
+        Visibility.of(context) &&
+        (ModalRoute.isCurrentOf(context) ?? true);
     _look();
 
     return NotificationListener<ScrollEndNotification>(

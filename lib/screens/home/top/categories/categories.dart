@@ -15,12 +15,16 @@ import 'package:provider/provider.dart';
 class Categories extends StatefulWidget {
   final ScrollController scrollController;
 
+  /// Whether this is the open one of the lists that someone swipes between.
+  final bool isOpen;
+
   /// The clock, which a test can set.
   final DateTime Function() now;
 
   const Categories({
     super.key,
     required this.scrollController,
+    this.isOpen = true,
     this.now = DateTime.now,
   });
 
@@ -45,6 +49,7 @@ class _CategoriesState extends State<Categories>
 
     return ReloadWhenStale(
       scrollController: widget.scrollController,
+      isOpen: widget.isOpen,
       reloadIfStale: _categoriesStore.checkLastTimeRefreshedAndUpdate,
       onScrollEnd: _categoriesStore.retryFailedPage,
       child: _buildList(context),
