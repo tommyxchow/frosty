@@ -1,0 +1,93 @@
+[
+  {
+    "name": "a video that pauses while it is pulled down stays down after letting go",
+    "given": "A live channel is playing, with the phone upright.",
+    "when": ["Pull the video down a little and hold it there.", "The video pauses by itself.", "Let go.", "The video plays again.", "Tap the video."],
+    "then": "The video stays pulled down with \"Swipe down to enter picture-in-picture\" over it. The hint takes every tap, so no button works, not even once the video plays again.",
+    "bug": "Letting go should always put the video back."
+  },
+  {
+    "name": "sideways, tapping a paused video twice halfway down does not turn on full screen",
+    "given": "A live channel is playing, with the phone sideways.",
+    "when": ["Pause the video.", "Tap it twice, halfway down and away from the buttons."],
+    "then": "Nothing happens.",
+    "bug": "It should turn on full screen, as it does while the video plays and just under the title. Halfway down, the controls of a paused video let touches through to the player."
+  },
+  {
+    "name": "holding the native player again does not bring the controls back",
+    "given": "A live channel is playing in the native player, and holding the video is set to put the app's controls away.",
+    "when": ["Hold the video.", "Hold it again.", "Turn the controls on in the settings."],
+    "then": "The first hold puts the controls away and the second does nothing. They come back with the setting.",
+    "bug": "The second hold should bring them back. The native player takes every touch before the app sees it."
+  },
+  {
+    "name": "in full screen nothing says that the video loads",
+    "given": "The phone is sideways with full screen on.",
+    "when": ["Open a live channel."],
+    "then": "The picture is black until the video plays.",
+    "bug": "Full screen should show the same loading sign as everywhere else."
+  },
+  {
+    "name": "beside the widest chat, a sideways phone has no room for the time live and the viewers",
+    "given": "The phone is sideways and chat was dragged to its widest, six tenths of the screen.",
+    "when": ["Open a live channel."],
+    "then": "The time live and the viewers run into the buttons beside them and are cut off.",
+    "bug": "They should shrink or make way."
+  },
+  {
+    "name": "with larger text, a name as long as Twitch allows does not fit beside the video buttons",
+    "given": "The phone's text is 1.3 times the usual size, and a channel with a name of 25 letters is live.",
+    "when": ["Open the channel with the phone upright."],
+    "then": "The name runs off the edge, under the buttons.",
+    "bug": "The name should be cut short with dots, like the title."
+  },
+  {
+    "name": "a tap on the video puts the keyboard away and hides the controls with it",
+    "given": "Someone is writing in the chat of a live channel, and the controls are over the video.",
+    "when": ["Tap the video."],
+    "then": "The keyboard goes away, and so do the controls.",
+    "bug": "It should only put the keyboard away, the way it only closes the emote menu. The text field already drops the keyboard when the finger lands, so the tap then counts as one on the video."
+  },
+  {
+    "name": "with the video off, a channel nobody could ask about says it is offline",
+    "given": "The video is turned off, and Twitch can't be reached.",
+    "when": ["Open a channel."],
+    "then": "The top of the screen says \"Offline\".",
+    "bug": "The channel may well be live. It should say nothing until Twitch answers, and nothing when it can't."
+  },
+  {
+    "name": "the first video is not told to stop when another channel opens in the native player",
+    "given": "A live channel is playing in the native player.",
+    "when": ["Open another live channel on top of it."],
+    "then": "The app starts the second video and tells the first nothing.",
+    "bug": "The first video should pause while another covers it, and play on after. On an iPhone both can be heard. On Android the native player pauses the first by itself, and it stays paused after going back."
+  },
+  {
+    "name": "the first video is not told to stop when another channel opens in the web player",
+    "given": "A live channel is playing in Twitch's web player.",
+    "when": ["Open another live channel on top of it."],
+    "then": "The app opens the second video and tells the first nothing, so both can be heard.",
+    "bug": "The first video should pause while another covers it, and play on after."
+  },
+  {
+    "name": "sideways, going back to the first channel leaves the system bars on",
+    "given": "The phone is sideways, and a second channel was opened on top of the first.",
+    "when": ["Go back to the first channel."],
+    "then": "The phone's bars with the clock and the buttons stay on screen.",
+    "bug": "They should be hidden, as they were before. Leaving the second channel shows them, and the first still thinks they are hidden."
+  },
+  {
+    "name": "a sideways phone with chat kept below the video has no room for the chat",
+    "given": "The setting that keeps chat below the video is on.",
+    "when": ["Open a live channel with the phone sideways."],
+    "then": "The video fills the width, and nothing is left for chat.",
+    "bug": "The setting is meant for tablets and foldables. On a phone chat should still get some room."
+  },
+  {
+    "name": "after a while with no time on screen, the first second shows the old time",
+    "given": "A stream's time was on screen, then none was for a while.",
+    "when": ["Show how long a stream has been live.", "Wait a second."],
+    "then": "The time is behind by as long as none was on screen, and jumps to the right one after a second.",
+    "bug": "It should show the right time straight away. The clock only runs while a time is on screen, and starts again from where it stopped."
+  }
+]

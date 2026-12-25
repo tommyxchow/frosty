@@ -51,22 +51,22 @@ void main() {
     expect(_shown('1:00'), findsOneWidget);
   });
 
-  // Known bug, pinned as is: it should show the right time straight away. The
-  // clock only runs while a time is on screen, and starts from where it was.
-  testWidgets('after a while with no time on screen, the first second shows '
-      'the old time', (tester) async {
-    await tester.pumpWidget(_app([_startedAgo(clock, Duration.zero)]));
-    await tester.pump(const Duration(seconds: 1));
-    await tester.pumpWidget(_app([]));
+  runWidgetCase(
+    'channel/known-bugs',
+    'after a while with no time on screen, the first second shows the old time',
+    (tester, c) async {
+      await tester.pumpWidget(_app([_startedAgo(clock, Duration.zero)]));
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pumpWidget(_app([]));
 
-    final started = clock.currentTime.subtract(almostAnHour);
-    expect(DateTime.now().difference(started).inHours, 1);
-    await tester.pumpWidget(_app([_startedAgo(clock, almostAnHour)]));
-    expect(find.text('0:59:59'), findsOneWidget);
+      // By the phone's clock a whole hour has passed, however short the while.
+      await tester.pumpWidget(_app([_startedAgo(clock, almostAnHour)]));
+      expect(find.text('0:59:59'), findsOneWidget);
 
-    await tester.pump(const Duration(seconds: 1));
-    expect(_shown('1:00'), findsOneWidget);
-  });
+      await tester.pump(const Duration(seconds: 1));
+      expect(_shown('1:00'), findsOneWidget);
+    },
+  );
 }
 
 Uptime _startedAgo(SharedTimerService clock, Duration age) => Uptime(
