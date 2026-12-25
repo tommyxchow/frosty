@@ -206,23 +206,32 @@ class ChatScreen {
   }
 
   /// The messages on screen, top to bottom, each as the lines it shows.
-  List<List<String>> get messages => [
-    for (final message in messageFinders) linesIn(message),
-  ];
+  List<List<String>> get messages => _messages.map(_linesUnder).toList();
 
   /// The messages on screen, top to bottom.
-  List<Finder> get messageFinders {
-    final found = find.byType(ChatMessage).hitTestable().evaluate().toList();
-    double top(Element e) => tester.getTopLeft(find.byWidget(e.widget)).dy;
-    found.sort((a, b) => top(a).compareTo(top(b)));
-    return [for (final element in found) find.byWidget(element.widget)];
-  }
+  List<Finder> get messageFinders => [
+    for (final message in _messages) find.byWidget(message.widget),
+  ];
 
   /// The message that shows [text].
-  Finder message(String text) => messageFinders.lastWhere(
-    (message) => linesIn(message).any((line) => line.contains(text)),
-    orElse: () => throw TestFailure('No message shows "$text": $messages'),
+  Finder message(String text) => find.byWidget(
+    _messages
+        .lastWhere(
+          (message) => _linesUnder(message).any((line) => line.contains(text)),
+          orElse: () =>
+              throw TestFailure('No message shows "$text": $messages'),
+        )
+        .widget,
   );
+
+  // Works on the elements themselves. A finder searches the whole screen each
+  // time it's used, which took most of the time of a test that scrolls.
+  List<Element> get _messages {
+    double top(Element message) =>
+        (message.renderObject! as RenderBox).localToGlobal(Offset.zero).dy;
+    return find.byType(ChatMessage).hitTestable().evaluate().toList()
+      ..sort((a, b) => top(a).compareTo(top(b)));
+  }
 
   /// The requests a tap made to [url], as `METHOD ?query`.
   List<String> asked(String url) => [
@@ -251,7 +260,9 @@ class ChatScreen {
 
 /// What a person reads in [finder], line by line. A picture reads as its name
 /// in brackets, and pictures on top of each other as `[tree+hat]`.
-List<String> linesIn(Finder finder) {
+List<String> linesIn(Finder finder) => _linesUnder(finder.evaluate().single);
+
+List<String> _linesUnder(Element element) {
   final lines = <String>[];
   void visit(Element element) {
     final widget = element.widget;
@@ -265,7 +276,7 @@ List<String> linesIn(Finder finder) {
     element.visitChildren(visit);
   }
 
-  visit(finder.evaluate().single);
+  visit(element);
   return lines;
 }
 
