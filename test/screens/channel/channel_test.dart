@@ -1329,6 +1329,28 @@ void main() {
       });
     });
 
+    testWidgets('opening it closes the sheets on top of the video', (
+      tester,
+    ) async {
+      await _watching(tester, phone: 'android', (app, screen) async {
+        await tester.tap(find.byTooltip('More'));
+        await screen.settle();
+        await tester.tap(find.text('Chatters'));
+        await screen.settle();
+        expect(find.byType(BottomSheet), findsWidgets);
+
+        await becomes(tester, [AppLifecycleState.inactive]);
+        await app.phone.pip.enter();
+        await screen.settle();
+        expect(find.byType(BottomSheet), findsNothing);
+        expect(tester.getSize(screen.video), phonePortrait);
+
+        await app.phone.pip.exit();
+        await becomes(tester, [AppLifecycleState.resumed]);
+        expect(screen.chat, findsOneWidget);
+      });
+    });
+
     testWidgets('closing it pauses the video', (tester) async {
       await _watching(tester, phone: 'android', (app, screen) async {
         await becomes(tester, [AppLifecycleState.inactive]);
@@ -1378,7 +1400,7 @@ void main() {
       });
     });
 
-    testWidgets('a phone without one is never asked for its buttons', (
+    testWidgets('a phone without one is not offered it, nor asked for it', (
       tester,
     ) async {
       await withApp(tester, (app) async {
@@ -1387,7 +1409,11 @@ void main() {
         answerChannelInfo(app, stream: streamJson());
         await screen.open();
         await screen.play();
-        await screen.tapButton('Enter picture-in-picture');
+        await screen.tapVideo();
+        expect(find.byTooltip('Refresh'), findsOneWidget);
+        expect(find.byTooltip('Enter picture-in-picture'), findsNothing);
+        await tester.drag(screen.video, const Offset(0, 200));
+        await screen.settle();
         expect(
           app.phone.pip.calls.map((call) => call.method),
           isNot(contains(anyOf('setPipLayout', 'enterPipMode'))),
