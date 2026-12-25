@@ -100,11 +100,10 @@
     "then": { "opens": true, "vibrations": ["mediumImpact", "mediumImpact"] }
   },
   {
-    "name": "a second pull while the video is still moving back does nothing",
+    "name": "a second pull while the video is still moving back works",
     "given": { "video": "playing" },
     "when": [{ "pull": 70 }, { "letGo": true }, { "pull": 120 }, { "letGo": true }],
-    "then": { "opens": false, "vibrations": [] },
-    "bug": "It should open. The video takes a quarter of a second to move back, and until then the hint on it takes every touch."
+    "then": { "opens": true, "vibrations": ["mediumImpact", "mediumImpact"] }
   },
   {
     "name": "a second pull once the video is back works",
@@ -113,17 +112,21 @@
     "then": { "opens": true, "vibrations": ["mediumImpact", "mediumImpact"] }
   },
   {
-    "name": "in full screen pulling down does nothing",
+    "name": "in full screen it works the same",
     "given": { "video": "playing", "phone": "sideways", "settings": { "fullScreen": true } },
     "when": [{ "pull": 120 }, { "letGo": true }],
-    "then": { "opens": false, "vibrations": [] },
-    "bug": "It should open picture-in-picture like everywhere else. The controls lie over the video and take the touch, even while they are hidden."
+    "then": { "opens": true, "vibrations": ["mediumImpact", "mediumImpact"] }
   },
   {
-    "name": "with the app's own controls off pulling down does nothing",
+    "name": "with the app's own controls off it works the same",
     "given": { "video": "playing", "settings": { "showOverlay": false } },
     "when": [{ "pull": 120 }, { "letGo": true }],
-    "then": { "opens": false, "vibrations": [] },
-    "bug": "It should open picture-in-picture. The native player takes every touch before the app sees it."
+    "then": { "opens": true, "vibrations": ["mediumImpact", "mediumImpact"] }
+  },
+  {
+    "name": "in full screen with the app's own controls off it works the same",
+    "given": { "video": "playing", "phone": "sideways", "settings": { "fullScreen": true, "showOverlay": false } },
+    "when": [{ "pull": 120 }, { "letGo": true }],
+    "then": { "opens": true, "vibrations": ["mediumImpact", "mediumImpact"] }
   }
 ]
