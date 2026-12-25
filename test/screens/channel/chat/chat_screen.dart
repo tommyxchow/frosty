@@ -262,7 +262,7 @@ List<String> linesIn(Finder finder) {
       if (line.isNotEmpty) lines.add(line);
       return;
     }
-    element.visitChildren(visit);
+    element.debugVisitOnstageChildren(visit);
   }
 
   visit(finder.evaluate().single);

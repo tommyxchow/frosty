@@ -1,3 +1,4 @@
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frosty/screens/channel/chat/details/chat_users_list.dart';
 import 'package:frosty/screens/channel/chat/widgets/chat_user_modal.dart';
@@ -172,6 +173,26 @@ void main() {
 
       expect(find.text('guest14999'), findsOneWidget);
       expect(drawn, lessThan(60));
+    });
+  });
+
+  testWidgets('a long name shows in full with large text', (tester) async {
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await withChat(tester, (screen) async {
+      const long = 'wwwwillowtreewatcher12345';
+      await _openList(screen, [long, 'Fern']);
+      for (final scale in [1.0, 2.0, 3.0]) {
+        tester.platformDispatcher.textScaleFactorTestValue = scale;
+        await screen.settle();
+        final name = tester.renderObject<RenderParagraph>(
+          find.descendant(of: find.text(long), matching: find.byType(RichText)),
+        );
+        expect(
+          name.size.height,
+          name.getMaxIntrinsicHeight(name.size.width),
+          reason: 'at $scale',
+        );
+      }
     });
   });
 
