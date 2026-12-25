@@ -57,7 +57,7 @@ bun pretend-twitch/walks.ts read-chat        # or no name, for all of them
 curl localhost:4000/pretend -d '{"do": "drop chat", "seconds": 20}'
 ```
 
-It also knows `lose a message`, `say`, `be slow`, `fail`, `expire sign-ins` and `reset`. They are in `orders` in `server.ts`.
+It also knows `lose a message`, `say`, `be slow`, `fail`, `expire sign-ins`, `wait for chat` and `reset`. They are in `orders` in `server.ts`.
 
 ## Its answers
 

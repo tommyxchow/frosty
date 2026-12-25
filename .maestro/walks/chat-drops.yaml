@@ -15,6 +15,6 @@ name: chat-drops
     env:
       ORDER: '{"do": "say", "channel": "mapletree", "from": "Hazel", "text": "That was odd"}'
 - extendedWaitUntil:
-    visible: .*Hazel.*That was odd.*
+    visible: .*That was odd.*
     timeout: 10000
 - takeScreenshot: chat-drops

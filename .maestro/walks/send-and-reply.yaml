@@ -1,4 +1,5 @@
-# Sending a message, then answering somebody else's.
+# Sending a message, then answering somebody else's. In chat a message follows
+# its writer's name and a colon, and in the box it doesn't.
 appId: com.tommychow.frosty
 name: send-and-reply
 ---
@@ -7,7 +8,7 @@ name: send-and-reply
 - inputText: I can help
 - tapOn: Send
 - extendedWaitUntil:
-    visible: .*Willow.*I can help.*
+    visible: .*: I can help
     timeout: 20000
 - longPressOn: .*Who wants to help rake\?.*
 - extendedWaitUntil:
@@ -21,7 +22,7 @@ name: send-and-reply
 - inputText: See you at noon
 - tapOn: Send
 - extendedWaitUntil:
-    visible: .*Willow.*See you at noon.*
+    visible: .*: See you at noon
     timeout: 20000
 - takeScreenshot: send-and-reply
 - runScript:

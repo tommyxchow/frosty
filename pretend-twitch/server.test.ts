@@ -288,6 +288,27 @@ describe('misbehaving', () => {
     expect((await again.settle()).at(-2)).toEndWith('USERSTATE #mapletree');
   });
 
+  test('it says when somebody is back in chat after a lost message', async () => {
+    const token = (await signIn()).get('access_token')!;
+    const chat = await openChat(token);
+    await tell({ do: 'lose a message' });
+    let isBack = false;
+    const back = tell({ do: 'wait for chat' }).then(() => (isBack = true));
+    await Bun.sleep(150);
+    chat.send('PRIVMSG #mapletree :Hello');
+    await Bun.sleep(150);
+    expect(isBack).toBeFalse();
+
+    await openChat(token);
+    await back;
+    expect(isBack).toBeTrue();
+  });
+
+  test('waiting for chat ends with a failure when nobody comes', async () => {
+    const answer = await tell({ do: 'wait for chat', seconds: 0.2 });
+    expect(answer.status).toBe(504);
+  });
+
   test('a call can be told to fail or to wait, and only that one', async () => {
     await tell({ do: 'fail', call: 'emotes/global', status: 503 });
     await tell({ do: 'be slow', call: 'badges', seconds: 0.2 });

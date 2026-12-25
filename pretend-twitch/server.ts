@@ -290,7 +290,7 @@ export function start({ port = 4000 } = {}) {
   // ── What a walk can tell it ──
 
   /** `POST /pretend` with one of these as `do`. `reset` puts everything back. */
-  const orders: Record<string, (order: Json) => void> = {
+  const orders: Record<string, (order: Json) => void | Promise<Response | void>> = {
     reset() {
       tokens = new Map();
       mood = structuredClone(wellBehaved);
@@ -308,6 +308,16 @@ export function start({ port = 4000 } = {}) {
     say({ channel, from, text }) {
       say(channel, { from, text });
     },
+    /** Answers once somebody is in a channel on a line that works. */
+    async 'wait for chat'({ seconds = 60 }) {
+      const end = Date.now() + seconds * 1000;
+      const isBack = () =>
+        !mood.losesNextMessage && [...sockets].some(({ data }) => !data.isLost && data.channels.size > 0);
+      while (!isBack()) {
+        if (Date.now() > end) return Response.json({ ok: false }, { status: 504 });
+        await Bun.sleep(100);
+      }
+    },
     'be slow'({ call = '', seconds }) {
       mood.trouble.push({ call, seconds: Number(seconds) });
     },
@@ -322,19 +332,22 @@ export function start({ port = 4000 } = {}) {
   async function obey(request: Request): Promise<Response> {
     if (request.method === 'GET') return Response.json({ heard, unknown: [...unknown] });
     const order = (await request.json()) as Json;
-    const known = Object.hasOwn(orders, order.do);
-    if (known) orders[order.do](order);
-    return Response.json({ ok: known }, { status: known ? 200 : 400 });
+    if (!Object.hasOwn(orders, order.do)) return Response.json({ ok: false }, { status: 400 });
+    return (await orders[order.do](order)) ?? Response.json({ ok: true });
   }
 
   const server = Bun.serve<Connection>({
     port,
+    // A slow answer or a wait would otherwise be cut off after 10 seconds.
+    idleTimeout: 120,
     async fetch(request, server) {
       const url = new URL(request.url);
       if (url.pathname === '/pretend') return obey(request);
 
       const real = `https:/${url.pathname}`;
       const { hostname: host, pathname: path } = new URL(real);
+      // A browser asks for it by itself.
+      if (host === 'favicon.ico') return new Response(null, { status: 404 });
       if (request.headers.get('upgrade') === 'websocket') {
         const events = host === 'events.7tv.io';
         if (!events && Date.now() < mood.chatDownUntil) return new Response(null, { status: 503 });
