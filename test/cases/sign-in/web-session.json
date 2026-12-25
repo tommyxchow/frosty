@@ -1,0 +1,225 @@
+[
+  {
+    "name": "someone signed in without a web session gets the one Twitch's page left on the phone",
+    "given": {
+      "saved": {
+        "user_token": "FAKE-WILLOW"
+      },
+      "tokens": {
+        "FAKE-WILLOW": {
+          "id": "9001",
+          "name": "Willow",
+          "permissions": [
+            "chat:read"
+          ]
+        }
+      },
+      "webCookie": "FAKE-WEB"
+    },
+    "when": [
+      {
+        "app": "starts"
+      }
+    ],
+    "then": {
+      "token": "FAKE-WILLOW",
+      "webSession": "FAKE-WEB",
+      "saved": {
+        "user_token": "FAKE-WILLOW",
+        "last_user_id": "9001",
+        "gql_token": "FAKE-WEB"
+      }
+    },
+    "note": "The web session is a second token, used only to play video without ads. It is never sent as the sign-in."
+  },
+  {
+    "name": "a saved web session is kept even when the phone has a newer one",
+    "given": {
+      "saved": {
+        "user_token": "FAKE-WILLOW",
+        "gql_token": "FAKE-WEB"
+      },
+      "tokens": {
+        "FAKE-WILLOW": {
+          "id": "9001",
+          "name": "Willow",
+          "permissions": [
+            "chat:read"
+          ]
+        }
+      },
+      "webCookie": "FAKE-NEWER-WEB"
+    },
+    "when": [
+      {
+        "app": "starts"
+      }
+    ],
+    "then": {
+      "webSession": "FAKE-WEB"
+    }
+  },
+  {
+    "name": "a guest never gets a web session",
+    "given": {
+      "saved": {},
+      "webCookie": "FAKE-WEB"
+    },
+    "when": [
+      {
+        "app": "starts"
+      }
+    ],
+    "then": {
+      "signedIn": false,
+      "webSession": null,
+      "saved": {
+        "default_token": "FAKE-NEW-GUEST"
+      }
+    }
+  },
+  {
+    "name": "someone signed in with no web session anywhere is still signed in",
+    "given": {
+      "saved": {
+        "user_token": "FAKE-WILLOW"
+      },
+      "tokens": {
+        "FAKE-WILLOW": {
+          "id": "9001",
+          "name": "Willow",
+          "permissions": [
+            "chat:read"
+          ]
+        }
+      }
+    },
+    "when": [
+      {
+        "app": "starts"
+      }
+    ],
+    "then": {
+      "signedIn": true,
+      "webSession": null,
+      "connectionProblem": false,
+      "saved": {
+        "user_token": "FAKE-WILLOW",
+        "last_user_id": "9001"
+      }
+    }
+  },
+  {
+    "name": "a phone that can't read cookies doesn't stop the sign-in",
+    "given": {
+      "saved": {
+        "user_token": "FAKE-WILLOW"
+      },
+      "tokens": {
+        "FAKE-WILLOW": {
+          "id": "9001",
+          "name": "Willow",
+          "permissions": [
+            "chat:read"
+          ]
+        }
+      }
+    },
+    "when": [
+      {
+        "phone": "fails to read cookies"
+      },
+      {
+        "app": "starts"
+      }
+    ],
+    "then": {
+      "signedIn": true,
+      "webSession": null,
+      "connectionProblem": false
+    }
+  },
+  {
+    "name": "a web session Twitch rejects is forgotten, and the person stays signed in",
+    "given": {
+      "saved": {
+        "user_token": "FAKE-WILLOW",
+        "gql_token": "FAKE-OLD-WEB"
+      },
+      "tokens": {
+        "FAKE-WILLOW": {
+          "id": "9001",
+          "name": "Willow",
+          "permissions": [
+            "chat:read"
+          ]
+        }
+      }
+    },
+    "when": [
+      {
+        "app": "starts"
+      },
+      {
+        "twitch": "rejects the web session"
+      }
+    ],
+    "then": {
+      "signedIn": true,
+      "token": "FAKE-WILLOW",
+      "webSession": null,
+      "saved": {
+        "user_token": "FAKE-WILLOW",
+        "last_user_id": "9001"
+      }
+    }
+  },
+  {
+    "name": "the next person to sign in can get the last one's web session",
+    "given": {
+      "saved": {
+        "user_token": "FAKE-WILLOW",
+        "gql_token": "FAKE-WILLOW-WEB",
+        "default_token": "FAKE-GUEST"
+      },
+      "tokens": {
+        "FAKE-WILLOW": {
+          "id": "9001",
+          "name": "Willow",
+          "permissions": [
+            "chat:read"
+          ]
+        },
+        "FAKE-HAZEL": {
+          "id": "9002",
+          "name": "Hazel",
+          "permissions": [
+            "chat:read"
+          ]
+        },
+        "FAKE-GUEST": {}
+      },
+      "webCookie": "FAKE-WILLOW-WEB"
+    },
+    "when": [
+      {
+        "app": "starts"
+      },
+      {
+        "person": "signs out"
+      },
+      {
+        "person": "signs in",
+        "token": "FAKE-HAZEL"
+      },
+      {
+        "app": "starts"
+      }
+    ],
+    "then": {
+      "user": "9002",
+      "webSession": "FAKE-WILLOW-WEB"
+    },
+    "bug": "Signing out leaves Twitch's own cookies on the phone. Hazel signed in with a pasted token, so their video plays as Willow. Signing out should clear the cookies too."
+  }
+]

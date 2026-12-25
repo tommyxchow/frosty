@@ -1,0 +1,356 @@
+[
+  {
+    "name": "signing out forgets the person, their sign-in, their web session and their lists",
+    "given": {
+      "saved": {
+        "user_token": "FAKE-WILLOW",
+        "gql_token": "FAKE-WEB",
+        "default_token": "FAKE-GUEST",
+        "moderator_scopes_opt_in_user_id": "9001"
+      },
+      "tokens": {
+        "FAKE-WILLOW": {
+          "id": "9001",
+          "name": "Willow",
+          "permissions": [
+            "chat:read",
+            "user:read:moderated_channels",
+            "moderator:manage:chat_messages",
+            "moderator:manage:banned_users"
+          ]
+        },
+        "FAKE-GUEST": {}
+      },
+      "blockedPages": [
+        [
+          {
+            "id": "3001",
+            "name": "Bramble"
+          }
+        ]
+      ],
+      "moderates": [
+        "2002"
+      ]
+    },
+    "when": [
+      {
+        "app": "starts"
+      },
+      {
+        "person": "signs out"
+      }
+    ],
+    "then": {
+      "signedIn": false,
+      "user": null,
+      "token": "FAKE-GUEST",
+      "permissions": [],
+      "moderatorTools": false,
+      "webSession": null,
+      "blocked": [],
+      "moderates": [],
+      "crashLabels": {
+        "is_logged_in": "false",
+        "user": ""
+      },
+      "saved": {
+        "default_token": "FAKE-GUEST",
+        "moderator_scopes_opt_in_user_id": "9001",
+        "last_user_id": "9001"
+      }
+    },
+    "note": "Who signed in last and who chose moderator tools are kept, so the same person is asked for the same permissions next time."
+  },
+  {
+    "name": "signing out with no guest token saved gets one",
+    "given": {
+      "saved": {
+        "user_token": "FAKE-WILLOW"
+      },
+      "tokens": {
+        "FAKE-WILLOW": {
+          "id": "9001",
+          "name": "Willow",
+          "permissions": [
+            "chat:read"
+          ]
+        }
+      }
+    },
+    "when": [
+      {
+        "app": "starts"
+      },
+      {
+        "person": "signs out"
+      }
+    ],
+    "then": {
+      "signedIn": false,
+      "token": "FAKE-NEW-GUEST",
+      "saved": {
+        "default_token": "FAKE-NEW-GUEST",
+        "last_user_id": "9001"
+      }
+    }
+  },
+  {
+    "name": "signing out with an expired guest token replaces it",
+    "given": {
+      "saved": {
+        "user_token": "FAKE-WILLOW",
+        "default_token": "FAKE-OLD-GUEST"
+      },
+      "tokens": {
+        "FAKE-WILLOW": {
+          "id": "9001",
+          "name": "Willow",
+          "permissions": [
+            "chat:read"
+          ]
+        }
+      }
+    },
+    "when": [
+      {
+        "app": "starts"
+      },
+      {
+        "person": "signs out"
+      }
+    ],
+    "then": {
+      "signedIn": false,
+      "token": "FAKE-NEW-GUEST",
+      "saved": {
+        "default_token": "FAKE-NEW-GUEST",
+        "last_user_id": "9001"
+      }
+    }
+  },
+  {
+    "name": "someone who signed out is still signed out at the next open",
+    "given": {
+      "saved": {
+        "user_token": "FAKE-WILLOW",
+        "default_token": "FAKE-GUEST"
+      },
+      "tokens": {
+        "FAKE-WILLOW": {
+          "id": "9001",
+          "name": "Willow",
+          "permissions": [
+            "chat:read"
+          ]
+        },
+        "FAKE-GUEST": {}
+      },
+      "webCookie": "FAKE-WEB"
+    },
+    "when": [
+      {
+        "app": "starts"
+      },
+      {
+        "person": "signs out"
+      },
+      {
+        "app": "starts"
+      }
+    ],
+    "then": {
+      "signedIn": false,
+      "user": null,
+      "token": "FAKE-GUEST",
+      "webSession": null
+    }
+  },
+  {
+    "name": "signing out with no connection leaves the app signed in as nobody",
+    "given": {
+      "saved": {
+        "user_token": "FAKE-WILLOW",
+        "gql_token": "FAKE-WEB",
+        "default_token": "FAKE-GUEST"
+      },
+      "tokens": {
+        "FAKE-WILLOW": {
+          "id": "9001",
+          "name": "Willow",
+          "permissions": [
+            "chat:read"
+          ]
+        },
+        "FAKE-GUEST": {}
+      }
+    },
+    "when": [
+      {
+        "app": "starts"
+      },
+      {
+        "phone": "goes offline"
+      },
+      {
+        "person": "signs out"
+      }
+    ],
+    "then": {
+      "signedIn": true,
+      "user": null,
+      "token": "FAKE-GUEST",
+      "webSession": null,
+      "saved": {
+        "default_token": "FAKE-GUEST",
+        "last_user_id": "9001"
+      }
+    },
+    "bug": "Checking the guest token fails before the app counts itself signed out, so the Following tab and the chat box stay with nobody behind them. It should be signed out whatever the network does."
+  },
+  {
+    "name": "signing out when the phone can't change its storage changes nothing",
+    "given": {
+      "saved": {
+        "user_token": "FAKE-WILLOW"
+      },
+      "tokens": {
+        "FAKE-WILLOW": {
+          "id": "9001",
+          "name": "Willow",
+          "permissions": [
+            "chat:read"
+          ]
+        }
+      }
+    },
+    "when": [
+      {
+        "app": "starts"
+      },
+      {
+        "phone": "locks its storage"
+      },
+      {
+        "person": "signs out"
+      }
+    ],
+    "then": {
+      "signedIn": true,
+      "user": "9001",
+      "token": "FAKE-WILLOW",
+      "saved": {
+        "user_token": "FAKE-WILLOW",
+        "last_user_id": "9001"
+      }
+    }
+  },
+  {
+    "name": "a block list that arrives after signing out is kept",
+    "given": {
+      "saved": {
+        "user_token": "FAKE-WILLOW",
+        "default_token": "FAKE-GUEST"
+      },
+      "tokens": {
+        "FAKE-WILLOW": {
+          "id": "9001",
+          "name": "Willow",
+          "permissions": [
+            "chat:read"
+          ]
+        },
+        "FAKE-GUEST": {}
+      },
+      "blockedPages": [
+        [
+          {
+            "id": "3001",
+            "name": "Bramble"
+          }
+        ]
+      ]
+    },
+    "when": [
+      {
+        "twitch": "is slow",
+        "at": "/users/blocks",
+        "by": 2
+      },
+      {
+        "app": "starts"
+      },
+      {
+        "person": "signs out"
+      },
+      {
+        "after": 2
+      }
+    ],
+    "then": {
+      "signedIn": false,
+      "blocked": [
+        "Bramble"
+      ]
+    },
+    "bug": "A guest, or the next person to sign in, then has Willow's blocked channels hidden. A list that arrives after signing out should be dropped."
+  },
+  {
+    "name": "signing out while a long block list is loading says the session expired",
+    "given": {
+      "saved": {
+        "user_token": "FAKE-WILLOW",
+        "default_token": "FAKE-GUEST"
+      },
+      "tokens": {
+        "FAKE-WILLOW": {
+          "id": "9001",
+          "name": "Willow",
+          "permissions": [
+            "chat:read"
+          ]
+        },
+        "FAKE-GUEST": {}
+      },
+      "blockedPages": [
+        [
+          {
+            "id": "3001",
+            "name": "Bramble"
+          }
+        ],
+        [
+          {
+            "id": "3002",
+            "name": "Moss"
+          }
+        ]
+      ]
+    },
+    "when": [
+      {
+        "app": "starts"
+      },
+      {
+        "person": "signs out"
+      },
+      {
+        "after": 0.15
+      }
+    ],
+    "then": {
+      "signedIn": false,
+      "blocked": [],
+      "dialog": [
+        "Session expired",
+        "Your session has expired. Please log in again to continue.",
+        "Cancel",
+        "Log in"
+      ],
+      "uncaught": [
+        "ApiException: Please log in to continue"
+      ]
+    },
+    "bug": "The next page is asked for as a guest and refused. Loading should stop at sign-out, with nothing shown."
+  }
+]

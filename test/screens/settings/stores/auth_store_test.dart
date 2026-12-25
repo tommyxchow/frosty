@@ -1,0 +1,154 @@
+import 'dart:async';
+
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../../../support/cases.dart';
+import '../../../support/test_app.dart';
+import 'fake_twitch.dart';
+
+void main() {
+  runWidgetCases('sign-in/opening-the-app', _playCase);
+  runWidgetCases('sign-in/no-connection', _playCase);
+  runWidgetCases('sign-in/signing-in', _playCase);
+  runWidgetCases('sign-in/signing-out', _playCase);
+  runWidgetCases('sign-in/moderator-tools', _playCase);
+  runWidgetCases('sign-in/web-session', _playCase);
+  runWidgetCases('sign-in/blocked-users', _playCase);
+}
+
+/// Plays a case about who is signed in: the phone and Twitch start as `given`,
+/// `when` happens step by step, and `then` is what the app knows afterwards.
+Future<void> _playCase(WidgetTester tester, Case c) async {
+  final given = c.given as Map<String, dynamic>;
+  await withApp(tester, secureStorage: Map.from(given['saved'] as Map? ?? {}), (
+    app,
+  ) async {
+    final twitch = FakeTwitch(
+      app.http,
+      accounts: given['tokens'] as Map<String, dynamic>? ?? {},
+      blockedPages: [
+        for (final page in given['blockedPages'] as List? ?? [])
+          [
+            for (final user in page as List)
+              FakeTwitch.blocked(
+                id: user['id'] as String,
+                name: user['name'] as String,
+                login: user['login'] as String?,
+              ),
+          ],
+      ],
+      moderates: [...given['moderates'] as List? ?? []],
+    );
+    app.phone.cookies.twitchToken = given['webCookie'] as String?;
+    await app.show(const SizedBox());
+    final uncaught = <Object>[];
+
+    for (final step in c.when.cast<Map<String, dynamic>>()) {
+      await _play(step, tester, app, twitch, uncaught);
+    }
+
+    final auth = app.auth;
+    final dialog = tester
+        .widgetList<Text>(find.byType(Text))
+        .map((text) => text.data)
+        .toList();
+    final now = <String, Object?>{
+      'signedIn': auth.isLoggedIn,
+      'user': auth.user.details?.id,
+      'token': auth.token,
+      'permissions': [...auth.grantedScopes],
+      'moderatorTools': auth.hasModeratorScopes,
+      'webSession': auth.gqlToken,
+      'connectionProblem': auth.error != null,
+      'blocked': [for (final user in auth.user.blockedUsers) user.displayName],
+      'moderates': [...auth.user.moderatedChannels],
+      'saved': app.phone.secureStorage.values,
+      'asked': twitch.asked,
+      'crashLabels': {
+        ...app.phone.firebase.keys,
+        'user': app.phone.firebase.userId,
+      },
+      'dialog': dialog,
+      'uncaught': [for (final error in uncaught) '$error'],
+    };
+    final then = {'uncaught': <String>[], ...c.then as Map<String, dynamic>};
+    expect(then.keys, everyElement(isIn(now.keys)));
+    expect({for (final key in then.keys) key: now[key]}, then);
+
+    // The app shows one "session expired" at a time, and remembers that one
+    // is open even in the next test.
+    if (find.text('Cancel').evaluate().isNotEmpty) {
+      await tester.tap(find.text('Cancel'));
+    }
+  });
+}
+
+Future<void> _play(
+  Map<String, dynamic> step,
+  WidgetTester tester,
+  TestApp app,
+  FakeTwitch twitch,
+  List<Object> uncaught,
+) async {
+  /// Does what a tap does: starts [work] with nobody there to catch a failure.
+  Future<void> run(Future<void> Function() work) {
+    final done = Completer<void>();
+    runZonedGuarded(
+      () => work().whenComplete(done.complete),
+      (error, _) => uncaught.add(error),
+    );
+    return tester.pumpThrough(done.future);
+  }
+
+  final token = step['token'] as String?;
+  switch (step) {
+    case {'app': 'starts'}:
+      await run(() => app.auth.init());
+    case {'person': 'signs in'}:
+      await run(() => app.auth.login(token: token!));
+    case {'person': 'allows moderator tools'}:
+      await run(() => app.auth.completeModeratorUpgrade(token: token!));
+    case {'person': 'signs out'}:
+      await run(() => app.auth.logout());
+    case {'person': 'blocks'}:
+      await run(
+        () => app.auth.user.block(
+          targetId: step['id'] as String,
+          displayName: step['name'] as String,
+        ),
+      );
+    case {'person': 'unblocks'}:
+      await run(() => app.auth.user.unblock(targetId: step['id'] as String));
+    case {'person': 'refreshes the block list'}:
+      await run(() => app.auth.user.refreshBlockedUsers());
+    case {'phone': 'fails to read cookies'}:
+      app.phone.cookies.failing = true;
+    case {'twitch': 'rejects the web session'}:
+      await run(() => app.auth.invalidateGqlToken());
+    case {'twitch': 'revokes'}:
+      twitch.revoke(token!);
+    case {'twitch': 'fails', 'at': final String path, 'with': final int status}:
+      twitch.failing[path] = status;
+    case {'twitch': 'is slow', 'at': final String path, 'by': final num by}:
+      twitch.slow[path] = by;
+    case {'twitch': 'recovers'}:
+      twitch.failing.clear();
+    case {'phone': 'goes offline'}:
+      twitch.offline = true;
+    case {'phone': 'comes online'}:
+      twitch.offline = false;
+    case {'phone': 'locks its storage'}:
+      app.phone.secureStorage.failing = true;
+    case {'phone': 'unlocks its storage'}:
+      app.phone.secureStorage.failing = false;
+    case {'after': final num seconds}:
+      await tester.pump(Duration(milliseconds: (seconds * 1000).round()));
+    default:
+      throw ArgumentError('Unknown step $step');
+  }
+  // Lets what the step started in the background finish.
+  for (var i = 0; i < 20; i++) {
+    await tester.pump(Duration.zero);
+  }
+}
