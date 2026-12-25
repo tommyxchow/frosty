@@ -3,23 +3,8 @@
 # has what each walk checks.
 name: Android walks
 on:
-  pull_request:
-    paths:
-      - 'lib/**'
-      - 'assets/**'
-      - 'android/**'
-      - 'pubspec.*'
-      - 'pretend-twitch/**'
-      - '.maestro/walks/**'
-      - '.github/workflows/android-walks.yml'
-  workflow_dispatch:
-    inputs:
-      walks:
-        description: The walks to run, with spaces between them, or nothing for all
-        default: ''
-      times:
-        description: How many times in a row
-        default: '1'
+  push:
+    branches: [tommyxchow/fake-twitch-try]
 permissions:
   contents: read
 concurrency:
@@ -67,10 +52,14 @@ jobs:
           path: build/app/outputs/flutter-apk/app-debug.apk
           retention-days: 1
   walk:
-    name: Walk
+    name: Walk ${{ matrix.walk }}
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        walk: [sign-in, followed-channels, read-chat, send-and-reply, chat-drops, message-not-sent, expired-sign-in, search-and-setting]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -117,14 +106,20 @@ jobs:
           "$adb" shell wm density 140
           "$adb" install app-debug.apk
       - name: Walk
-        run: bun pretend-twitch/walks.ts --times "${TIMES:-1}" "$WALKS"
+        run: |
+          adb="$ANDROID_HOME/platform-tools/adb"
+          "$adb" logcat -v time ActivityTaskManager:I ActivityManager:I '*:S' > "$RUNNER_TEMP/phone.log" &
+          code=0; bun pretend-twitch/walks.ts --times 10 "$WALKS" || code=$?
+          echo "CLEANUPS $(grep -c 'Destroy timeout' "$RUNNER_TEMP/phone.log") STARTS $(grep -c 'START u0.*frosty' "$RUNNER_TEMP/phone.log")"
+          grep -E 'Destroy timeout|remove task|clear data' "$RUNNER_TEMP/phone.log" | cut -c1-160 | tail -20
+          exit $code
         env:
-          TIMES: ${{ inputs.times }}
-          WALKS: ${{ inputs.walks }}
+          TIMES: 10
+          WALKS: ${{ matrix.walk }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}
         with:
-          name: walks
+          name: walks-${{ matrix.walk }}
           path: build/walks
           if-no-files-found: ignore
           retention-days: 14
