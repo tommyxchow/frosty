@@ -831,11 +831,18 @@ abstract class ChatStoreBase with Store {
               final seconds = banDuration != null
                   ? int.tryParse(banDuration)
                   : null;
+              // One from recent messages began when it was sent. A live one
+              // begins now, whatever the phone's clock says.
+              final sentAt = parsedIRCMessage.tags['historical'] == '1'
+                  ? int.tryParse(parsedIRCMessage.tags['tmi-sent-ts'] ?? '')
+                  : null;
               if (seconds != null) {
                 _bannedUserTracker.recordTimeout(
                   clearedUserId,
                   Duration(seconds: seconds),
-                  now(),
+                  sentAt != null
+                      ? DateTime.fromMillisecondsSinceEpoch(sentAt)
+                      : now(),
                 );
               } else {
                 _bannedUserTracker.recordBan(clearedUserId);
