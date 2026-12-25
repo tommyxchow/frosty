@@ -30,12 +30,12 @@
     }
   },
   {
-    "name": "nothing is asked of the player until its view is ready",
+    "name": "Twitch is asked while the player starts, and the player once its view is ready",
     "given": { "channel": "live", "ready": false },
     "when": [{ "at": 5, "player": "ready" }],
     "then": {
       "asks": [
-        { "at": 5, "ask": "permission", "as": "guest" },
+        { "at": 0, "ask": "permission", "as": "guest" },
         { "at": 5, "ask": "load" }
       ]
     }
@@ -49,8 +49,9 @@
     ],
     "then": {
       "asks": [
+        { "at": 0, "ask": "permission", "as": "guest" },
+        { "at": 5, "ask": "permission", "as": "guest" },
         { "at": 5, "ask": "shut down" },
-        { "at": 6, "ask": "permission", "as": "guest" },
         { "at": 6, "ask": "load" }
       ],
       "shows": [{ "at": 6, "loading": true, "player": true }],

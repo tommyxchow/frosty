@@ -17,7 +17,14 @@
     "name": "leaving before the player is ready shuts it down",
     "given": { "ready": false },
     "when": [{ "at": 1, "leave": true }],
-    "then": { "asks": [{ "at": 1, "ask": "shut down" }], "checks": [0], "until": 100 }
+    "then": {
+      "asks": [
+        { "at": 0, "ask": "permission", "as": "guest" },
+        { "at": 1, "ask": "shut down" }
+      ],
+      "checks": [0],
+      "until": 100
+    }
   },
   {
     "name": "leaving while a refused stream waits for its next try ends the tries",

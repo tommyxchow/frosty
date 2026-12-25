@@ -293,6 +293,9 @@ abstract class NativeVideoStoreBase
     if (_initInFlight) return;
     _initInFlight = true;
     final generation = _initGeneration;
+    // Asked for while the player starts, so the video doesn't wait for one
+    // after the other.
+    final token = _fetchPlaybackToken()..ignore();
     try {
       // Fetch profile image URL for Now Playing artwork (fire-and-forget).
       // _initPlayer re-runs on every hard refresh and chat-only toggle, so
@@ -414,15 +417,18 @@ abstract class NativeVideoStoreBase
       return;
     }
     _initInFlight = false;
-    await _runLoadStream(generation);
+    await _runLoadStream(generation, token: token);
   }
 
   /// Wraps `_loadStream` with shared success/error handling. On success,
   /// clears `_error`; on failure, delegates to `_handleLoadError` for retry
   /// scheduling or error display. Used by both first-time init and refresh.
-  Future<void> _runLoadStream(int generation) async {
+  Future<void> _runLoadStream(
+    int generation, {
+    Future<PlaybackAccessToken>? token,
+  }) async {
     try {
-      await _loadStream(generation);
+      await _loadStream(generation, token: token ?? _fetchPlaybackToken());
       if (_disposed || generation != _initGeneration) return;
       runInAction(() {
         _error = null;
@@ -433,40 +439,46 @@ abstract class NativeVideoStoreBase
     }
   }
 
-  /// Fetches a fresh playback token, builds the HLS URL, and loads it into
-  /// the (already-initialized) controller. Used by both first-time init and
-  /// user-initiated refresh (light refresh reuses the same AVPlayer via
-  /// replaceCurrentItem internally, per Apple's HLS recovery guidance).
-  Future<void> _loadStream(int generation) async {
+  /// Asks Twitch for a fresh playback token.
+  Future<PlaybackAccessToken> _fetchPlaybackToken() async {
     // Use web cookie token (works with web Client-ID) for ad-free playback.
     final authToken = authStore.gqlToken;
-    late final PlaybackAccessToken token;
     try {
-      token = await twitchGqlApi.getPlaybackAccessToken(
+      return await twitchGqlApi.getPlaybackAccessToken(
         login: userLogin,
         authToken: authToken,
       );
     } catch (e) {
-      if (authToken != null) {
-        debugPrint('NativeVideoStore: auth token failed, retrying without: $e');
-        if (e is UnauthorizedException) {
-          // Twitch rejected the web session token — unlink it so the UI
-          // reflects the true state and future loads skip this request.
-          authStore.invalidateGqlToken();
-        }
-        token = await twitchGqlApi.getPlaybackAccessToken(login: userLogin);
-      } else {
-        rethrow;
+      if (authToken == null) rethrow;
+      debugPrint('NativeVideoStore: auth token failed, retrying without: $e');
+      if (e is UnauthorizedException) {
+        // Twitch rejected the web session token — unlink it so the UI
+        // reflects the true state and future loads skip this request.
+        authStore.invalidateGqlToken();
       }
+      return await twitchGqlApi.getPlaybackAccessToken(login: userLogin);
     }
+  }
+
+  /// Builds the HLS URL from [token] and loads it into the (already-initialized)
+  /// controller. Used by both first-time init and user-initiated refresh (light
+  /// refresh reuses the same AVPlayer via replaceCurrentItem internally, per
+  /// Apple's HLS recovery guidance).
+  Future<void> _loadStream(
+    int generation, {
+    required Future<PlaybackAccessToken> token,
+  }) async {
+    final playback = await token;
 
     if (_disposed ||
         generation != _initGeneration ||
         !settingsStore.showVideo) {
       return;
     }
-    runInAction(() => _restrictedStreamQualities = token.restrictedQualities);
-    final hlsUrl = twitchGqlApi.buildHlsUrl(login: userLogin, token: token);
+    runInAction(
+      () => _restrictedStreamQualities = playback.restrictedQualities,
+    );
+    final hlsUrl = twitchGqlApi.buildHlsUrl(login: userLogin, token: playback);
 
     _streamHandedOver = true;
     await _controller!.loadUrl(
