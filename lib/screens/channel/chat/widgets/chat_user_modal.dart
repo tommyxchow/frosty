@@ -111,8 +111,7 @@ class _ChatUserModalState extends State<ChatUserModal> {
                     tooltip: 'Reply',
                     onPressed: () {
                       widget.onActivateSourceTab?.call();
-                      widget.chatStore.textController.text =
-                          '@${widget.username} ';
+                      widget.chatStore.replaceInput('@${widget.username} ');
                       Navigator.pop(context);
                       widget.chatStore.safeRequestFocus();
                     },
@@ -131,6 +130,7 @@ class _ChatUserModalState extends State<ChatUserModal> {
                       // Delete); renders nothing for non-moderators.
                       moderationActions: ModerationActions(
                         chatStore: widget.chatStore,
+                        inputChatStore: widget.inputChatStore,
                         targetUserId: widget.userId,
                         targetName: name,
                       ),

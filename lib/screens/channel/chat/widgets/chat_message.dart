@@ -174,28 +174,12 @@ class ChatMessage extends StatelessWidget {
               onTap: () async {
                 await copyMessage();
 
-                final effectiveChatDelay =
-                    chatStore.settings.effectiveChatDelay;
-
-                final hasChatDelay =
-                    chatStore.settings.showVideo && effectiveChatDelay > 0;
-
-                if (hasChatDelay) {
-                  _effectiveInputStore.updateNotification(
-                    'Chatting is disabled due to message delay (${effectiveChatDelay.toInt()}s)',
-                  );
-                  if (context.mounted) {
-                    Navigator.pop(context);
-                  }
-                  return;
-                }
-
                 // In merged mode, switch to the source tab so the paste
                 // targets the correct channel's composer.
                 onActivateSourceTab?.call();
 
                 // Paste the copied message into the text controller
-                chatStore.textController.text = ircMessage.message ?? '';
+                chatStore.replaceInput(ircMessage.message ?? '');
                 chatStore.safeRequestFocus();
                 if (context.mounted) {
                   Navigator.pop(context);
@@ -222,6 +206,7 @@ class ChatMessage extends StatelessWidget {
           if (ircMessage.tags['user-id'] != null)
             ModerationActions(
               chatStore: chatStore,
+              inputChatStore: inputChatStore,
               targetUserId: ircMessage.tags['user-id']!,
               targetName:
                   ircMessage.tags['display-name'] ?? ircMessage.user ?? '',

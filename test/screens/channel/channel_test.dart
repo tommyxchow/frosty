@@ -9,6 +9,7 @@ import '../../support/cases.dart';
 import '../../support/fake_player.dart';
 import '../../support/fake_web_view.dart';
 import '../../support/records.dart';
+import '../../support/status_bar.dart';
 import '../../support/test_app.dart';
 import 'channel_screen.dart';
 
@@ -330,8 +331,10 @@ void main() {
         expect(frames, 0);
 
         await screen.tapVideo();
-        await screen.settle();
-        expect(tester.binding.hasScheduledFrame, isTrue);
+        // Long enough for the live dot to come to rest.
+        await screen.wait(const Duration(seconds: 4));
+        expect(screen.hasControls, isTrue);
+        expect(tester.binding.hasScheduledFrame, isFalse);
       });
     });
 
@@ -851,6 +854,16 @@ void main() {
   group('with the video off', () {
     const chatOnly = {'showVideo': false};
 
+    testWidgets('the clock and battery stay readable when the phone turns '
+        'dark', (tester) async {
+      await _opened(
+        tester,
+        settings: chatOnly,
+        (app, screen) => expectReadableStatusBar(tester),
+      );
+    });
+
+
     testWidgets('the top says who is live, with a way back', (tester) async {
       await _opened(tester, settings: chatOnly, (app, screen) async {
         await tester.pumpUntil(
@@ -1053,6 +1066,88 @@ void main() {
         expect(app.phone.wakelock.isOn, isFalse);
         expect(screen.system.bars.last, 'shown');
         expect(screen.system.rotations, [isEmpty]);
+      });
+    });
+
+    for (final (name, settings) in [
+      ('native', <String, dynamic>{}),
+      ('web', webPlayer),
+    ]) {
+      testWidgets('the sleep timer stops the $name player on a locked phone', (
+        tester,
+      ) async {
+        await _watching(tester, settings: settings, (app, screen) async {
+          final web = app.phone.webViews.all.firstOrNull;
+          bool isStopped() =>
+              web?.scripts.any((script) => script.endsWith('?.pause();')) ??
+              app.phone.player.callsTo('pause').isNotEmpty;
+
+          await screen.tapButton('More');
+          await tester.tap(find.text('Sleep timer'));
+          await screen.settle();
+          await tester.tap(find.text('5 minutes'));
+          await screen.settle();
+          expect(isStopped(), isFalse);
+
+          // Nothing is drawn from here on.
+          for (final state in [
+            AppLifecycleState.inactive,
+            AppLifecycleState.hidden,
+            AppLifecycleState.paused,
+          ]) {
+            tester.binding.handleAppLifecycleStateChanged(state);
+          }
+          await tester.pump(const Duration(minutes: 5));
+          expect(isStopped(), isTrue);
+
+          for (final state in [
+            AppLifecycleState.hidden,
+            AppLifecycleState.inactive,
+            AppLifecycleState.resumed,
+          ]) {
+            tester.binding.handleAppLifecycleStateChanged(state);
+          }
+          await screen.settle();
+          _expectHome(screen);
+          expect(app.phone.player.callsTo('play'), isEmpty);
+        });
+      });
+    }
+
+    testWidgets('the sleep timer also stops a channel opened on top of it', (
+      tester,
+    ) async {
+      await _watching(tester, (app, screen) async {
+        await screen.tapButton('More');
+        await tester.tap(find.text('Sleep timer'));
+        await screen.settle();
+        await tester.tap(find.text('5 minutes'));
+        await screen.settle();
+
+        await screen.openAnother(id: '1002', name: 'Sage');
+        screen.report(playing: true);
+        await screen.settle();
+        app.phone.player.calls.clear();
+        for (final state in [
+          AppLifecycleState.inactive,
+          AppLifecycleState.hidden,
+          AppLifecycleState.paused,
+        ]) {
+          tester.binding.handleAppLifecycleStateChanged(state);
+        }
+        await tester.pump(const Duration(minutes: 5));
+        expect(app.phone.player.callsTo('pause'), isNotEmpty);
+
+        for (final state in [
+          AppLifecycleState.hidden,
+          AppLifecycleState.inactive,
+          AppLifecycleState.resumed,
+        ]) {
+          tester.binding.handleAppLifecycleStateChanged(state);
+        }
+        await screen.settle();
+        _expectHome(screen);
+        expect(app.phone.player.callsTo('play'), isEmpty);
       });
     });
 
@@ -1271,6 +1366,28 @@ void main() {
       });
     });
 
+    testWidgets('opening it closes the sheets on top of the video', (
+      tester,
+    ) async {
+      await _watching(tester, phone: 'android', (app, screen) async {
+        await tester.tap(find.byTooltip('More'));
+        await screen.settle();
+        await tester.tap(find.text('Chatters'));
+        await screen.settle();
+        expect(find.byType(BottomSheet), findsWidgets);
+
+        await becomes(tester, [AppLifecycleState.inactive]);
+        await app.phone.pip.enter();
+        await screen.settle();
+        expect(find.byType(BottomSheet), findsNothing);
+        expect(tester.getSize(screen.video), phonePortrait);
+
+        await app.phone.pip.exit();
+        await becomes(tester, [AppLifecycleState.resumed]);
+        expect(screen.chat, findsOneWidget);
+      });
+    });
+
     testWidgets('closing it pauses the video', (tester) async {
       await _watching(tester, phone: 'android', (app, screen) async {
         await becomes(tester, [AppLifecycleState.inactive]);
@@ -1320,7 +1437,7 @@ void main() {
       });
     });
 
-    testWidgets('a phone without one is never asked for its buttons', (
+    testWidgets('a phone without one is not offered it, nor asked for it', (
       tester,
     ) async {
       await withApp(tester, (app) async {
@@ -1329,7 +1446,11 @@ void main() {
         answerChannelInfo(app, stream: streamJson());
         await screen.open();
         await screen.play();
-        await screen.tapButton('Enter picture-in-picture');
+        await screen.tapVideo();
+        expect(find.byTooltip('Refresh'), findsOneWidget);
+        expect(find.byTooltip('Enter picture-in-picture'), findsNothing);
+        await tester.drag(screen.video, const Offset(0, 200));
+        await screen.settle();
         expect(
           app.phone.pip.calls.map((call) => call.method),
           isNot(contains(anyOf('setPipLayout', 'enterPipMode'))),

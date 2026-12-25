@@ -126,6 +126,35 @@ void main() {
     });
   });
 
+  testWidgets('a message pasted while another is sending goes behind it', (
+    tester,
+  ) async {
+    await withChat(tester, (chat) async {
+      await chat.join();
+      chat.answersPings = false;
+      chat.type('Good morning');
+      chat.store.replaceInput('How are you?');
+      expect(chat.store.textController.text, 'Good morning How are you?');
+
+      await tester.pump(patience);
+      expect(chat.store.isWaitingForAck, isFalse);
+      expect(chat.store.textController.text, 'Good morning How are you?');
+    });
+  });
+
+  testWidgets('a message pasted while another is sending stays once that is '
+      'sent', (tester) async {
+    await withChat(tester, (chat) async {
+      await chat.join();
+      chat.type('Good morning');
+      chat.store.replaceInput('How are you?');
+      await chat.catchUp();
+      await tester.pump(const Duration(seconds: 11));
+      expect(chat.store.isWaitingForAck, isFalse);
+      expect(chat.store.textController.text.trim(), 'How are you?');
+    });
+  });
+
   group('a live line', () {
     testWidgets(
       'still counts an unconfirmed message as sent after 10 seconds',

@@ -1,51 +1,61 @@
 import 'package:frosty/main.dart';
 import 'package:frosty/screens/settings/stores/auth_store.dart';
+import 'package:frosty/utils/twitch_oauth_scopes.dart';
 import 'package:frosty/widgets/frosty_app_bar.dart';
 import 'package:frosty/widgets/frosty_dialog.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
-/// Pushes the atomic moderator-scopes upgrade WebView.
-void openEnableModeratorTools(AuthStore authStore, {BuildContext? context}) {
+/// Opens the login page to add the permissions of [feature] to the sign-in in
+/// use. Ends when it is closed.
+Future<void> openAllowFeature(
+  AuthStore authStore,
+  TwitchFeature feature, {
+  BuildContext? context,
+}) async {
   final navContext = context ?? navigatorKey.currentContext;
   if (navContext == null) return;
-  Navigator.of(navContext).push(
-    MaterialPageRoute(
+  await Navigator.of(navContext).push(
+    MaterialPageRoute<void>(
       builder: (context) => Provider<AuthStore>.value(
         value: authStore,
-        child: const LoginWebView(upgradeModeratorScopes: true),
+        child: LoginWebView(adds: feature),
       ),
     ),
   );
 }
 
 /// Reusable WebView widget for Twitch OAuth login flow
-class LoginWebView extends StatelessWidget {
+class LoginWebView extends StatefulWidget {
   /// Optional widget to navigate to after successful login
   final Widget? routeAfter;
 
-  /// When true, requests core + moderator scopes and runs the atomic upgrade
-  /// commit instead of a full [AuthStore.login].
-  final bool upgradeModeratorScopes;
+  /// What the sign-in in use is about to be allowed as well. It is kept unless
+  /// that works, while without this the page is a full [AuthStore.login].
+  final TwitchFeature? adds;
 
-  const LoginWebView({
-    super.key,
-    this.routeAfter,
-    this.upgradeModeratorScopes = false,
-  });
+  const LoginWebView({super.key, this.routeAfter, this.adds});
+
+  @override
+  State<LoginWebView> createState() => _LoginWebViewState();
+}
+
+class _LoginWebViewState extends State<LoginWebView> {
+  // Made once, since a new one starts the login over.
+  late final _controller = context
+      .read<AuthStore>()
+      .createAuthWebViewController(
+        findLoginPage: () => mounted ? ModalRoute.of(context) : null,
+        routeAfter: widget.routeAfter,
+        adds: widget.adds,
+      );
 
   @override
   Widget build(BuildContext context) {
-    final authStore = context.read<AuthStore>();
-
     return Scaffold(
       appBar: FrostyAppBar(
-        title: Text(
-          upgradeModeratorScopes
-              ? 'Enable moderator tools'
-              : 'Connect with Twitch',
-        ),
+        title: Text(widget.adds?.pageTitle ?? 'Connect with Twitch'),
         actions: [
           IconButton(
             icon: const Icon(Icons.help_rounded),
@@ -68,12 +78,7 @@ class LoginWebView extends StatelessWidget {
           ),
         ],
       ),
-      body: WebViewWidget(
-        controller: authStore.createAuthWebViewController(
-          routeAfter: routeAfter,
-          upgradeModeratorScopes: upgradeModeratorScopes,
-        ),
-      ),
+      body: WebViewWidget(controller: _controller),
     );
   }
 }

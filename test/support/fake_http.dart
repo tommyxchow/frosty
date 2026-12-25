@@ -1,6 +1,7 @@
 /// The app's own HTTP client with made-up servers behind it.
 library;
 
+import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
@@ -63,11 +64,68 @@ class _Recorder implements HttpClientAdapter {
       );
     }
     try {
-      return await _http.mock.fetch(options, requestStream, cancelFuture);
+      return await _fetchEach(options, requestStream, cancelFuture);
     } on AssertionError {
       printOnFailure('Nobody answered ${options.method} ${options.uri}');
       rethrow;
     }
+  }
+
+  /// Twitch takes several emote sets or people in one request. Each is answered
+  /// as if it was asked for alone. One that fails fails them all, also when no
+  /// test answers it, which stands for one Twitch doesn't know.
+  Future<ResponseBody> _fetchEach(
+    RequestOptions options,
+    Stream<Uint8List>? requestStream,
+    Future<void>? cancelFuture,
+  ) async {
+    const several = {
+      '/helix/chat/emotes/set': 'emote_set_id',
+      '/helix/users': 'id',
+    };
+    final key = several[options.uri.path];
+    final ids = options.queryParameters[key];
+    if (ids == null || ids is! List && key != 'emote_set_id') {
+      return _http.mock.fetch(options, requestStream, cancelFuture);
+    }
+
+    final answers = await Future.wait([
+      for (final id in ids is List ? ids : [ids])
+        () async {
+          final ResponseBody answer;
+          try {
+            answer = await _http.mock.fetch(
+              options.copyWith(
+                queryParameters: {...options.queryParameters, key!: id},
+              ),
+              null,
+              cancelFuture,
+            );
+          } on AssertionError {
+            printOnFailure('Nobody answered $key=$id of ${options.uri}');
+            return (id: id, status: 400, body: {'message': 'Unknown $key'});
+          }
+          final body = await utf8.decodeStream(answer.stream);
+          return (id: id, status: answer.statusCode, body: jsonDecode(body));
+        }(),
+    ]);
+    final failed = answers.where((answer) => answer.status != 200).firstOrNull;
+    return ResponseBody.fromString(
+      jsonEncode(
+        failed?.body ??
+            {
+              'data': [
+                for (final (:id, status: _, :body) in answers)
+                  for (final item in body['data'])
+                    {if (key == 'emote_set_id') key!: id, ...item},
+              ],
+            },
+      ),
+      failed?.status ?? 200,
+      headers: {
+        Headers.contentTypeHeader: [Headers.jsonContentType],
+      },
+    );
   }
 
   @override

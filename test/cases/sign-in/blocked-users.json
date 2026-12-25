@@ -253,7 +253,8 @@
       "asked": [
         "GET /validate as FAKE-WILLOW",
         "GET /users as FAKE-WILLOW",
-        "GET /users/blocks as FAKE-WILLOW"
+        "GET /users/blocks as FAKE-WILLOW",
+        "GET /validate as FAKE-WILLOW"
       ]
     },
     "note": "Someone who didn't allow Frosty to read the list gets this answer every time."

@@ -26,14 +26,6 @@ BadgeInfoFFZ _$BadgeInfoFFZFromJson(Map<String, dynamic> json) => BadgeInfoFFZ(
 BadgeUrlsFFZ _$BadgeUrlsFFZFromJson(Map<String, dynamic> json) =>
     BadgeUrlsFFZ(json['1'] as String, json['2'] as String, json['4'] as String);
 
-BadgeInfo7TV _$BadgeInfo7TVFromJson(Map<String, dynamic> json) => BadgeInfo7TV(
-  json['tooltip'] as String,
-  (json['urls'] as List<dynamic>)
-      .map((e) => (e as List<dynamic>).map((e) => e as String).toList())
-      .toList(),
-  (json['users'] as List<dynamic>).map((e) => e as String).toList(),
-);
-
 BadgeInfoBTTV _$BadgeInfoBTTVFromJson(Map<String, dynamic> json) =>
     BadgeInfoBTTV(
       json['providerId'] as String,

@@ -124,7 +124,10 @@ abstract class UserStoreBase with Store {
     if (id == null) return;
 
     final load = ++_blockedUsersLoads;
-    final loaded = await twitchApi.getUserBlockedList(id: id);
+    final loaded = await twitchApi.getUserBlockedList(
+      id: id,
+      isStillWanted: () => _details?.id == id,
+    );
     // They may have signed out while it loaded.
     if (_details?.id != id || load <= _lastBlockedUsersLoad) return;
     _lastBlockedUsersLoad = load;
@@ -164,14 +167,25 @@ abstract class UserStoreBase with Store {
 
   /// Re-fetches which channels the user moderates. Mod status is otherwise only
   /// loaded once at login, so call this when entering a channel to reflect mod
-  /// status granted or revoked since then.
+  /// status granted or revoked since then. When Twitch doesn't answer, what was
+  /// known before still counts, along with the pages that did load.
   @action
   Future<void> refreshModeratedChannels() async {
     final id = _details?.id;
     if (id == null || !hasModeratorScopes()) return;
-    final channels = await twitchApi.getModeratedChannels(id: id);
-    // They may have signed out while it loaded.
-    if (_details?.id == id) _moderatedChannels = channels.asObservable();
+    final loaded = <String>[];
+    try {
+      final channels = await twitchApi.getModeratedChannels(
+        id: id,
+        onPage: loaded.addAll,
+      );
+      // They may have signed out while it loaded.
+      if (_details?.id == id) _moderatedChannels = channels.asObservable();
+    } on ApiException catch (e) {
+      debugPrint('Failed to get moderated channels: $e');
+      if (_details?.id != id) return;
+      _moderatedChannels = ObservableList.of({..._moderatedChannels, ...loaded});
+    }
   }
 
   bool isModerator(String channelId) {

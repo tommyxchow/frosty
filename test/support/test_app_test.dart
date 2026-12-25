@@ -104,10 +104,16 @@ void main() {
   for (final time in ['once', 'twice']) {
     testWidgets('an expired session asks to sign in, $time', (tester) async {
       await withApp(tester, (app) async {
-        app.http.mock.onGet(
+        await app.signIn();
+        for (final address in [
           'https://api.twitch.tv/helix/streams',
-          (server) => server.reply(401, {'message': 'expired'}),
-        );
+          'https://id.twitch.tv/oauth2/validate',
+        ]) {
+          app.http.mock.onGet(
+            address,
+            (server) => server.reply(401, {'message': 'expired'}),
+          );
+        }
         await app.show(const Scaffold());
         await expectLater(
           tester.pumpThrough(app.twitchApi.getTopStreams()),

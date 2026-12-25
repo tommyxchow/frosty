@@ -72,16 +72,14 @@
     }
   },
   {
-    "name": "a file name looks like a link, and says that nothing opens",
+    "name": "a file name is plain text",
     "given": {
       "text": "open tree.pdf",
       "tapped": "tree.pdf"
     },
     "then": {
-      "opens": null,
-      "says": "Can't open \"tree.pdf\""
-    },
-    "note": "File names people post in chat look like links on purpose."
+      "opens": null
+    }
   },
   {
     "name": "an email address says that nothing opens",

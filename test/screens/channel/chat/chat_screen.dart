@@ -18,7 +18,12 @@ import '../../../support/test_app.dart';
 
 export '../../../support/cases.dart';
 export '../../../support/fake_emotes.dart'
-    show answerEmoteSets, answerSharedChat;
+    show
+        answerEmoteSets,
+        answerOwnedEmoteSets,
+        answerSharedChat,
+        answerUserEmotes,
+        userEmotesUrl;
 export '../../../support/fake_sockets.dart';
 export '../../../support/fake_web_view.dart' show findWebView;
 export '../../../support/records.dart';
@@ -33,8 +38,8 @@ const _animation = Duration(milliseconds: 400);
 /// Runs [body] on the chat screen of MapleTree's channel, id 2002.
 ///
 /// Willow, id 9001, is signed in unless [signedIn] is false or [signedInAs] is
-/// somebody else. [answers] sets up
-/// the servers before the app starts, like emotes and badges.
+/// somebody else. An [oldSignIn] can't see every emote. [answers] sets up the
+/// servers before the app starts, like emotes and badges.
 Future<void> withChat(
   WidgetTester tester,
   Future<void> Function(ChatScreen screen) body, {
@@ -43,6 +48,7 @@ Future<void> withChat(
   bool signedIn = true,
   Json? signedInAs,
   bool moderator = false,
+  bool oldSignIn = false,
   List<String> moderates = const [],
   List<Json> blocked = const [],
   bool join = true,
@@ -55,6 +61,7 @@ Future<void> withChat(
         await app.signIn(
           user: signedInAs,
           moderator: moderator,
+          old: oldSignIn,
           moderates: moderates,
           blocked: blocked,
         );

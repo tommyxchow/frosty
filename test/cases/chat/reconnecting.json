@@ -913,6 +913,147 @@
     }
   },
   {
+    "name": "losing the line moves nobody who is reading back",
+    "given": {
+      "signedInAs": "willow"
+    },
+    "when": [
+      {
+        "server": "@display-name=Rowan;id=m1;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Good morning"
+      },
+      {
+        "after": 0.2
+      },
+      {
+        "userScrolls": "up"
+      },
+      {
+        "server": "@display-name=Hazel;id=m2;user-id=1001 :hazel!hazel@hazel.tmi.twitch.tv PRIVMSG #mapletree :Hi"
+      },
+      {
+        "connection": "drops"
+      },
+      {
+        "after": 0.5,
+        "server": ":tmi.twitch.tv 001 willow :Welcome, GLHF!"
+      },
+      {
+        "after": 10
+      }
+    ],
+    "then": {
+      "last": "Rowan: Good morning",
+      "missed": 3,
+      "timeline": [],
+      "connected": true
+    }
+  },
+  {
+    "name": "scrolling back down shows the loss below what came before it",
+    "given": {
+      "signedInAs": "willow"
+    },
+    "when": [
+      {
+        "server": "@display-name=Rowan;id=m1;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Good morning"
+      },
+      {
+        "after": 0.2
+      },
+      {
+        "userScrolls": "up"
+      },
+      {
+        "server": "@display-name=Hazel;id=m2;user-id=1001 :hazel!hazel@hazel.tmi.twitch.tv PRIVMSG #mapletree :Hi"
+      },
+      {
+        "connection": "drops"
+      },
+      {
+        "after": 0.5,
+        "server": ":tmi.twitch.tv 001 willow :Welcome, GLHF!"
+      },
+      {
+        "userScrolls": "down"
+      }
+    ],
+    "then": {
+      "shown": [
+        "Rowan: Good morning",
+        "Hazel: Hi",
+        "Reconnected (1 attempt, 0s)",
+        "Welcome to MapleTree's chat!"
+      ],
+      "missed": 0
+    }
+  },
+  {
+    "name": "chat giving up moves nobody who is reading back",
+    "given": {
+      "signedInAs": "willow"
+    },
+    "when": [
+      {
+        "server": "@display-name=Rowan;id=m1;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Good morning"
+      },
+      {
+        "after": 0.2
+      },
+      {
+        "userScrolls": "up"
+      },
+      {
+        "connection": "is refused"
+      },
+      {
+        "connection": "drops"
+      },
+      {
+        "after": 20
+      }
+    ],
+    "then": {
+      "last": "Rowan: Good morning",
+      "missed": 1,
+      "timeline": []
+    }
+  },
+  {
+    "name": "scrolling back down while chat is away says so at once",
+    "given": {
+      "signedInAs": "willow"
+    },
+    "when": [
+      {
+        "server": "@display-name=Rowan;id=m1;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Good morning"
+      },
+      {
+        "after": 0.2
+      },
+      {
+        "userScrolls": "up"
+      },
+      {
+        "connection": "is refused"
+      },
+      {
+        "connection": "drops"
+      },
+      {
+        "after": 20
+      },
+      {
+        "userScrolls": "down"
+      }
+    ],
+    "then": {
+      "shown": [
+        "Rowan: Good morning",
+        "Chat disconnected. Please check your connection."
+      ]
+    }
+  },
+  {
     "name": "a server about to restart is left at once even with a chat delay",
     "given": {
       "signedInAs": "willow",

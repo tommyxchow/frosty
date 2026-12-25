@@ -46,7 +46,8 @@ class SevenTVEventUpdatedEmote {
 
 @JsonSerializable(createToJson: false)
 class SevenTVEventEmoteSetBody {
-  final Owner7TV actor;
+  /// Null when 7TV doesn't name who made the change.
+  final Owner7TV? actor;
   final List<SevenTVEventUpdatedEmote>? pushed;
   final List<SevenTVEventUpdatedEmote>? pulled;
 
@@ -55,7 +56,7 @@ class SevenTVEventEmoteSetBody {
   final List<({String from, String to})> renames;
 
   const SevenTVEventEmoteSetBody({
-    required this.actor,
+    this.actor,
     this.pushed,
     this.pulled,
     this.renames = const [],

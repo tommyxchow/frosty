@@ -309,6 +309,7 @@ class FakeChat {
     final auth = _Auth();
     when(() => auth.user).thenReturn(user);
     when(() => auth.isLoggedIn).thenAnswer((_) => isLoggedIn.value);
+    when(() => auth.signIns).thenReturn(0);
     when(() => auth.token).thenReturn('FAKE-TOKEN');
     when(() => auth.headersTwitch).thenReturn(const {});
     return ChatStore(

@@ -135,6 +135,11 @@ class ChatScript {
   /// Each status line as it appeared, with the seconds since the steps began.
   final _timeline = <List<Object>>[];
   final _seen = <IRCMessage>{};
+
+  /// Every line about the connection, also one that waits while scrolled up.
+  /// [_timeline] has it from when it shows.
+  final _statuses = <String>[];
+  final _seenStatuses = <IRCMessage>{};
   var _finishedSleeping = 0;
   var _hasLeft = false;
 
@@ -193,6 +198,12 @@ class ChatScript {
           final text = message.message ?? '';
           if (_isStatus(text) && _seen.add(message)) {
             _timeline.add([_seconds(), text]);
+          }
+        }
+        for (final message in chat.messages.followedBy(chat.messageBuffer)) {
+          final text = message.message ?? '';
+          if (_isStatus(text) && _seenStatuses.add(message)) {
+            _statuses.add(text);
           }
         }
       }).call,
@@ -604,10 +615,10 @@ class ChatScript {
   Future<void> _losingTheLine(void Function(FakeConnection line) end) async {
     _hasBeenLost = true;
     final line = _server.latest;
-    final statuses = _timeline.length;
+    final statuses = _statuses.length;
     end(line);
     await tester.pumpUntil(
-      () => !line.isOpen && _timeline.length > statuses,
+      () => !line.isOpen && _statuses.length > statuses,
       waitingFor: 'the app to notice the lost line',
     );
     _silent = false;
@@ -619,7 +630,7 @@ class ChatScript {
     _hasBeenLost = true;
     final tries = _server.attempts;
     final connections = _server.connections.length;
-    final statuses = _timeline.length;
+    final statuses = _statuses.length;
     await action();
     await _waitForTry(tries, connections, statuses);
     await _settle();
@@ -630,7 +641,7 @@ class ChatScript {
         () =>
             _server.attempts > tries &&
             (_server.refusing
-                ? _timeline.length > statuses
+                ? _statuses.length > statuses
                 : _server.connections.length > connections),
         waitingFor: 'the app to connect again',
       );
@@ -643,7 +654,7 @@ class ChatScript {
     if (_server.connections.isNotEmpty && _server.latest.isOpen) {
       return _server.latest.received.length < 4;
     }
-    final status = _timeline.lastOrNull?.last as String? ?? '';
+    final status = _statuses.lastOrNull ?? '';
     return !status.startsWith('Reconnecting in ') &&
         !status.startsWith('Chat disconnected') &&
         !status.startsWith('Twitch refused');
@@ -712,11 +723,11 @@ class ChatScript {
       left -= slice;
       final tries = _server.attempts;
       final connections = _server.connections.length;
-      final statuses = _timeline.length;
+      final statuses = _statuses.length;
       await tester.pump(slice);
-      final isTrying = _timeline
+      final isTrying = _statuses
           .skip(statuses)
-          .any((status) => '${status.last}'.startsWith('Reconnecting... '));
+          .any((status) => status.startsWith('Reconnecting... '));
       if (isTrying && !_hasLeft) {
         _silent = false;
         _hasBeenLost = true;
@@ -805,7 +816,7 @@ class ChatScript {
       app.http.requestsTo(_moderated).length - _askedWhatYouModerate,
     'asksForEmoteSets' => [
       for (final request in app.http.requestsTo(_emoteSet))
-        request.uri.queryParameters['emote_set_id'],
+        ...?request.uri.queryParametersAll['emote_set_id'],
     ],
     'asksForEmotes' => app.http.requestsTo('$_sevenTvUser/2002').length,
     'emotesInLast' => _shown.last.localEmotes?.keys.toList(),

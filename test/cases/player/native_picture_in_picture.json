@@ -306,7 +306,12 @@
       { "at": 50, "channel": "live" }
     ],
     "then": {
-      "asks": [{ "at": 60, "ask": "permission", "as": "guest" }, { "at": 60, "ask": "load" }],
+      "asks": [
+        { "at": 32, "ask": "pause" },
+        { "at": 35, "ask": "pause" },
+        { "at": 60, "ask": "permission", "as": "guest" },
+        { "at": 60, "ask": "load" }
+      ],
       "shows": [{ "at": 60, "loading": true, "offline": false }],
       "until": 61
     }
@@ -323,6 +328,8 @@
     ],
     "then": {
       "asks": [
+        { "at": 32, "ask": "pause" },
+        { "at": 35, "ask": "pause" },
         { "at": 60, "ask": "pause" },
         { "at": 100, "ask": "permission", "as": "guest" },
         { "at": 100, "ask": "load" }
@@ -345,6 +352,7 @@
     "then": {
       "asks": [
         { "at": 3, "ask": "window button", "to": "play" },
+        { "at": 10, "ask": "pause" },
         { "at": 100, "ask": "permission", "as": "guest" },
         { "at": 100, "ask": "load" }
       ],
@@ -363,10 +371,252 @@
     "then": {
       "asks": [
         { "at": 3, "ask": "window button", "to": "play" },
+        { "at": 4, "ask": "pause" },
         { "at": 10, "ask": "window button", "to": "pause" }
       ],
       "shows": [{ "at": 10, "paused": false }],
       "until": 11
+    }
+  },
+  {
+    "name": "closing Android's small window on a video that a call paused tells the player too",
+    "note": "The player would go on by itself once the call is over.",
+    "given": {
+      "phone": "android",
+      "autoPictureInPicture": false,
+      "playing": true
+    },
+    "when": [
+      {
+        "at": 2,
+        "android": "picture in picture starts"
+      },
+      {
+        "at": 3,
+        "player": "pause"
+      },
+      {
+        "at": 4,
+        "android": "picture in picture is closed"
+      }
+    ],
+    "then": {
+      "asks": [
+        {
+          "at": 3,
+          "ask": "window button",
+          "to": "play"
+        },
+        {
+          "at": 4,
+          "ask": "pause"
+        }
+      ],
+      "until": 10
+    }
+  },
+  {
+    "name": "closing Android's small window right after pressing play stops what that press started",
+    "given": {
+      "phone": "android",
+      "autoPictureInPicture": false,
+      "playing": true
+    },
+    "when": [
+      {
+        "at": 2,
+        "android": "picture in picture starts"
+      },
+      {
+        "at": 3,
+        "player": "pause"
+      },
+      {
+        "at": 4,
+        "tap": "play or pause"
+      },
+      {
+        "at": 4.1,
+        "android": "picture in picture is closed"
+      },
+      {
+        "at": 4.2,
+        "player": "play"
+      },
+      {
+        "at": 4.3,
+        "player": "pause"
+      }
+    ],
+    "then": {
+      "asks": [
+        {
+          "at": 3,
+          "ask": "window button",
+          "to": "play"
+        },
+        {
+          "at": 4,
+          "ask": "play"
+        },
+        {
+          "at": 4.1,
+          "ask": "pause"
+        },
+        {
+          "at": 4.2,
+          "ask": "window button",
+          "to": "pause"
+        },
+        {
+          "at": 4.3,
+          "ask": "window button",
+          "to": "play"
+        }
+      ],
+      "shows": [
+        {
+          "at": 5,
+          "paused": true
+        }
+      ],
+      "until": 10
+    }
+  },
+  {
+    "name": "in Android's small window, a video that Twitch says is over is stopped",
+    "note": "The player can play on without its view, and is out of reach then.",
+    "given": {
+      "phone": "android",
+      "autoPictureInPicture": false,
+      "playing": true
+    },
+    "when": [
+      {
+        "at": 2,
+        "android": "picture in picture starts"
+      },
+      {
+        "at": 3,
+        "channel": "offline"
+      }
+    ],
+    "then": {
+      "asks": [
+        {
+          "at": 32,
+          "ask": "pause"
+        }
+      ],
+      "until": 40
+    }
+  },
+  {
+    "name": "closing Android's small window during a refresh keeps the new stream quiet, even when the last one just played on",
+    "given": {
+      "phone": "android",
+      "autoPictureInPicture": false,
+      "playing": true,
+      "permissionTakes": 3
+    },
+    "when": [
+      {
+        "at": 10,
+        "tap": "refresh"
+      },
+      {
+        "at": 10.5,
+        "android": "picture in picture starts"
+      },
+      {
+        "at": 11,
+        "player": "play"
+      },
+      {
+        "at": 12,
+        "android": "picture in picture is closed"
+      },
+      {
+        "at": 14,
+        "player": "play"
+      },
+      {
+        "at": 14.1,
+        "player": "pause"
+      }
+    ],
+    "then": {
+      "asks": [
+        { "at": 3, "ask": "load" },
+        { "at": 10, "ask": "permission", "as": "guest" },
+        { "at": 12, "ask": "pause" },
+        { "at": 13, "ask": "load" },
+        { "at": 14, "ask": "pause" },
+        { "at": 14, "ask": "window button", "to": "pause" },
+        { "at": 14.1, "ask": "window button", "to": "play" }
+      ],
+      "shows": [
+        {
+          "at": 15,
+          "paused": true
+        }
+      ],
+      "until": 20
+    }
+  },
+  {
+    "name": "closing Android's small window during a refresh keeps the new stream quiet, even when the last one just failed",
+    "given": {
+      "phone": "android",
+      "autoPictureInPicture": false,
+      "playing": true,
+      "permissionTakes": 3
+    },
+    "when": [
+      {
+        "at": 10,
+        "tap": "refresh"
+      },
+      {
+        "at": 10.5,
+        "android": "picture in picture starts"
+      },
+      {
+        "at": 11,
+        "player": "error",
+        "statusCode": 500
+      },
+      {
+        "at": 12,
+        "android": "picture in picture is closed"
+      },
+      {
+        "at": 14,
+        "player": "play"
+      },
+      {
+        "at": 14.1,
+        "player": "pause"
+      }
+    ],
+    "then": {
+      "asks": [
+        { "at": 3, "ask": "load" },
+        { "at": 10, "ask": "permission", "as": "guest" },
+        { "at": 11, "ask": "window button", "to": "play" },
+        { "at": 12, "ask": "pause" },
+        { "at": 13, "ask": "load" },
+        { "at": 14, "ask": "pause" },
+        { "at": 14, "ask": "window button", "to": "pause" },
+        { "at": 14.1, "ask": "window button", "to": "play" }
+      ],
+      "shows": [
+        {
+          "at": 15,
+          "paused": true
+        }
+      ],
+      "until": 20
     }
   }
 ]

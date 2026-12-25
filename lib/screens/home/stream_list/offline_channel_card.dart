@@ -9,7 +9,7 @@ import 'package:frosty/widgets/user_actions_modal.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
-/// A tappable card widget that displays an offline followed channel's details.
+/// A tappable card widget that displays an offline channel's details.
 class OfflineChannelCard extends StatelessWidget {
   final FollowedChannel channelInfo;
   final bool showPinOption;
@@ -32,10 +32,15 @@ class OfflineChannelCard extends StatelessWidget {
     );
 
     final fontColor = DefaultTextStyle.of(context).style.color;
-    final followedDuration = DateTime.now().difference(channelInfo.followedAt);
+    final followedAt = channelInfo.followedAt;
+    final followedDuration = followedAt == null
+        ? Duration.zero
+        : DateTime.now().difference(followedAt);
 
     String followedText;
-    if (followedDuration.inDays >= 365) {
+    if (followedAt == null) {
+      followedText = 'Pinned';
+    } else if (followedDuration.inDays >= 365) {
       final years = followedDuration.inDays ~/ 365;
       followedText = 'Following for $years ${years == 1 ? 'year' : 'years'}';
     } else if (followedDuration.inDays >= 30) {

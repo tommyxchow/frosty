@@ -10,6 +10,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../support/cases.dart';
 import '../../support/fake_phone.dart';
 import '../../support/records.dart';
+import '../../support/status_bar.dart';
 import '../../support/test_app.dart';
 import 'home_support.dart';
 
@@ -69,12 +70,20 @@ void main() {
     });
   });
 
+  testWidgets('the clock and battery stay readable when the phone turns dark', (
+    tester,
+  ) async {
+    await _withHome(tester, (_) => expectReadableStatusBar(tester));
+  });
+
   group('signing in and out', () {
     testWidgets('shows the lists of whoever is signed in', (tester) async {
       await _withHome(tester, (app) async {
         expect(find.text('Top01'), findsOneWidget);
         await app.signIn();
         await tester.settle();
+        expect(find.text('Top01'), findsOneWidget);
+        await tester.tapAndWait(_tab('Following'));
         expect(find.text('Followed01'), findsOneWidget);
         expect(find.text('Top01'), findsNothing);
 
@@ -94,7 +103,6 @@ void main() {
         await tester.settle();
         await app.signIn();
         await tester.settle();
-        await tester.tapAndWait(_tab('Search'));
         expect(find.text('row'), findsOneWidget);
 
         await _signOut(tester, app);

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
-/// A live indicator widget that displays a red dot with a ping animation.
+/// A live indicator widget that displays a red dot. It pings a few times when it
+/// appears and then rests, so a screen left open has nothing to redraw.
 /// Used to indicate when a channel or stream is currently live.
 class LiveIndicator extends StatefulWidget {
   /// The size of the indicator dot.
@@ -27,6 +28,7 @@ class _LiveIndicatorState extends State<LiveIndicator>
 
   // Animation timing
   static const Duration _animationDuration = Duration(milliseconds: 1000);
+  static const _pings = 3;
 
   // Size scaling
   static const double _defaultSize = 8.0;
@@ -70,7 +72,8 @@ class _LiveIndicatorState extends State<LiveIndicator>
     _pingController = AnimationController(
       duration: _animationDuration,
       vsync: this,
-    )..repeat();
+    );
+    _ping(_pingController!);
 
     _pingScale = Tween<double>(
       begin: _pingScaleStart,
@@ -82,6 +85,11 @@ class _LiveIndicatorState extends State<LiveIndicator>
       end: _pingOpacityEnd,
     ).animate(CurvedAnimation(parent: _pingController!, curve: Curves.easeOut));
   }
+
+  void _ping(AnimationController controller) => controller
+      .repeat(count: _pings)
+      // It stops wherever the last frame fell, often just into another ping.
+      .then((_) => controller.value = 1);
 
   void _disposeAnimations() {
     _pingController?.dispose();
@@ -105,14 +113,14 @@ class _LiveIndicatorState extends State<LiveIndicator>
     _initAnimations();
   }
 
-  // Handle app lifecycle (e.g., returning from background) to keep animation running.
+  // Handle app lifecycle (e.g., returning from background) to show it is live again.
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (_pingController == null) return;
     switch (state) {
       case AppLifecycleState.resumed:
         if (!_pingController!.isAnimating) {
-          _pingController!.repeat();
+          _ping(_pingController!);
         }
         break;
       case AppLifecycleState.inactive:

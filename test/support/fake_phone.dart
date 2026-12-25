@@ -169,10 +169,15 @@ class FakeSecureStorage {
   /// While true, every read and write fails, like a locked keystore.
   bool failing = false;
 
+  /// Entries that can't be read, like ones saved with a key the phone lost.
+  final unreadable = <String>{};
+
   Object? _answer(MethodCall call) {
-    if (failing) throw PlatformException(code: 'FAKE-STORAGE-FAILURE');
     final arguments = call.arguments as Map;
     final key = arguments['key'] as String?;
+    if (failing || call.method == 'read' && unreadable.contains(key)) {
+      throw PlatformException(code: 'FAKE-STORAGE-FAILURE');
+    }
     switch (call.method) {
       case 'read':
         return values[key];

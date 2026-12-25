@@ -1,0 +1,18 @@
+[
+  {
+    "call": "GET https://id.twitch.tv/oauth2/validate",
+    "source": "https://dev.twitch.tv/docs/authentication/validate-tokens.md",
+    "body": {
+      "client_id": "{client id}",
+      "login": "willow",
+      "scopes": ["chat:read", "chat:edit"],
+      "user_id": "9001",
+      "expires_in": 5184000
+    }
+  },
+  {
+    "call": "POST https://id.twitch.tv/oauth2/token",
+    "source": "https://dev.twitch.tv/docs/authentication/getting-tokens-oauth.md#client-credentials-grant-flow",
+    "body": {"access_token": "{token}", "expires_in": 5011271, "token_type": "bearer"}
+  }
+]

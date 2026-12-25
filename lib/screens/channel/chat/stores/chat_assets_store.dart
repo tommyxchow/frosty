@@ -1,3 +1,4 @@
+import 'package:collection/collection.dart';
 import 'package:flutter/foundation.dart';
 import 'package:frosty/apis/base_api_client.dart';
 import 'package:frosty/apis/bttv_api.dart';
@@ -90,35 +91,92 @@ abstract class ChatAssetsStoreBase with Store {
   /// for it fails. Replaced on sign-out, so late answers are ignored.
   var _knownEmoteSets = <String, _UserEmoteSet>{};
 
-  /// The names of the channels behind the user's emotes, by user id.
-  final _emoteOwnerNames = <String, Future<String>>{};
+  /// The channel this chat is in, once its emotes are asked for.
+  @observable
+  String? _channelId;
 
-  /// The emotes that are "owned" and may be used by the current user.
+  /// Whose emotes [_moreUserEmotes] has. Null while nobody is signed in who
+  /// allowed Frosty to see them all.
+  @observable
+  String? _userId;
+
+  /// What the user may use in the open channel because they follow it.
+  final _followerEmotes = _Asset<List<Emote>>(const []);
+
+  /// The user's emotes that are in none of [_userEmoteSets], like those from
+  /// following, hype trains and channel points.
   @computed
-  Map<String, Emote> get userEmoteToObject => {
+  List<Emote> get _moreUserEmotes {
+    final known = {
+      for (final set in _userEmoteSets.values)
+        for (final emote in set.emotes) emote.url,
+    };
+    return [
+      for (final emote in [
+        ..._followerEmotes.value,
+        ...globalAssetsStore.userEmotesOf(_userId),
+      ])
+        if (known.add(emote.url)) emote,
+    ];
+  }
+
+  /// The emotes that are "owned" and may be used by the current user. When two
+  /// have one name, the one from an emote set wins.
+  @computed
+  Map<String, Emote> get userEmoteToObject {
+    final emotes = {
+      for (final set in _userEmoteSets.values)
+        for (final emote in set.emotes) emote.name: emote,
+    };
+    for (final emote in _moreUserEmotes) {
+      emotes[emote.name] ??= emote;
+    }
+    return emotes;
+  }
+
+  /// The pictures of the emotes the user may use, which tell emotes apart.
+  @computed
+  Set<String> get userEmoteUrls => {
     for (final set in _userEmoteSets.values)
-      for (final emote in set.emotes) emote.name: emote,
+      for (final emote in set.emotes) emote.url,
+    for (final emote in _moreUserEmotes) emote.url,
   };
 
-  /// The Twitch emote types mapped to their emotes (i.e., global, specific channels, unlocked).
+  /// The Twitch emote types mapped to their emotes (i.e., global, specific
+  /// channels, unlocked). The open channel has all of its emotes in the first
+  /// one, also those the user can't use.
   @computed
   Map<String, List<Emote>> get userEmoteSectionToEmotes {
-    final sections = <String, List<Emote>>{
-      'Channel Emotes': ?_own.twitch.value,
+    var ofChannel = _own.twitch.value;
+    final inChannel = {
+      for (final emote in ofChannel ?? const <Emote>[]) emote.url,
     };
-    for (final (:title, :emotes) in _userEmoteSets.values) {
-      sections[title] = [...?sections[title], ...emotes];
+    final others = <String, List<Emote>>{};
+    void add(String title, List<Emote> emotes) {
+      final channelId = _channelBehind(emotes.first);
+      if (channelId == null || channelId != _channelId) {
+        (others[title] ??= []).addAll(emotes);
+      } else {
+        ofChannel = [
+          ...?ofChannel,
+          for (final emote in emotes)
+            if (inChannel.add(emote.url)) emote,
+        ];
+      }
     }
-    return sections;
+
+    for (final (:title, :emotes) in _userEmoteSets.values) {
+      add(title, emotes);
+    }
+    for (final emote in _moreUserEmotes) {
+      add(_sectionOf(emote), [emote]);
+    }
+    return {'Channel Emotes': ?ofChannel, ...others};
   }
 
   /// The map of user IDs to their FFZ badges (from global store).
   Map<String, List<ChatBadge>> get userToFFZBadges =>
       globalAssetsStore.ffzBadges;
-
-  /// The map of user IDs to their 7TV badges.
-  @readonly
-  var _userTo7TVBadges = <String, List<ChatBadge>>{};
 
   /// The map of user IDs to their BTTV badge (from global store).
   Map<String, ChatBadge> get userToBTTVBadges => globalAssetsStore.bttvBadges;
@@ -169,6 +227,7 @@ abstract class ChatAssetsStoreBase with Store {
     bool showFFZEmotes = true,
     bool showFFZBadges = true,
   }) async {
+    _channelId = channelId;
     // Fetch global (cached) and channel-specific assets in parallel
     await Future.wait([
       // Global assets (cached across all tabs - only fetches once)
@@ -329,23 +388,34 @@ abstract class ChatAssetsStoreBase with Store {
   }) async {
     _userEmoteSetIds = emoteSets;
     final known = _knownEmoteSets;
+    Future<void> load(List<String> setIds) async {
+      final Map<String, List<Emote>> sets;
+      try {
+        sets = await twitchApi.getEmotesSets(setIds: setIds);
+      } catch (error) {
+        // One set that Twitch doesn't take must not cost the others.
+        if (error is BadRequestException && setIds.length > 1) {
+          await Future.wait([
+            for (final setId in setIds) load([setId]),
+          ]);
+        } else {
+          onError(error);
+        }
+        return;
+      }
+      await _loadOwnerNames([for (final emotes in sets.values) emotes.first]);
+      for (final setId in setIds) {
+        if (sets[setId] case final emotes?) {
+          known[setId] = (title: _sectionOf(emotes.first), emotes: emotes);
+        } else {
+          known.remove(setId);
+        }
+      }
+    }
+
+    // Someone can have hundreds, and Twitch takes 25 in a request.
     await Future.wait([
-      for (final setId in emoteSets)
-        () async {
-          final List<Emote> emotes;
-          try {
-            emotes = await twitchApi.getEmotesSets(setId: setId);
-          } catch (error) {
-            onError(error);
-            return;
-          }
-          if (emotes.isEmpty) {
-            known.remove(setId);
-          } else {
-            final title = await _sectionOf(emotes.first);
-            known[setId] = (title: title, emotes: emotes);
-          }
-        }(),
+      for (final setIds in emoteSets.slices(25)) load(setIds),
     ]);
 
     if (known != _knownEmoteSets) return;
@@ -355,35 +425,87 @@ abstract class ChatAssetsStoreBase with Store {
     };
   }
 
+  /// Loads the emotes of [userId] that aren't in an emote set. Only for someone
+  /// who allowed `TwitchFeature.everyEmote`. Never fails, and doesn't touch the
+  /// emotes that loaded before.
+  ///
+  /// Those for following [channelId] are asked for each time. The rest is shared
+  /// by all chats, see [GlobalAssetsStore.loadUserEmotes].
+  @action
+  Future<void> loadMoreUserEmotes({
+    required String userId,
+    required String channelId,
+    required bool Function() isStillWanted,
+    bool force = false,
+  }) async {
+    _userId = userId;
+    _channelId = channelId;
+    await Future.wait([
+      _followerEmotes.load(
+        isOn: true,
+        ask: () =>
+            twitchApi.getFollowerEmotes(userId: userId, channelId: channelId),
+        onError: (Object error) =>
+            debugPrint("Loading the channel's follower emotes failed: $error"),
+      ),
+      globalAssetsStore.loadUserEmotes(
+        userId: userId,
+        isStillWanted: isStillWanted,
+        force: force,
+      ),
+    ]);
+    await _loadOwnerNames(_moreUserEmotes);
+  }
+
   /// Drops the user's own emotes, for when they sign out.
   @action
   void clearUserEmotes() {
+    _userId = null;
+    _followerEmotes.clear();
     _knownEmoteSets = {};
     _userEmoteSets = {};
   }
 
+  /// The channel whose section [emote] is in. Null when it is in another one.
+  String? _channelBehind(Emote emote) => switch (emote) {
+    Emote(type: EmoteType.twitchUnlocked || EmoteType.twitchGlobal) => null,
+    // Twitch owns some sets itself (e.g., the monkey set). Some emotes have no
+    // owner, which Twitch writes as nothing at all.
+    Emote(ownerId: 'twitch' || '') => null,
+    // Each subscription tier is a set, so one channel can own several.
+    Emote(:final ownerId) => ownerId,
+  };
+
   /// The menu section for the Twitch emote set that [emote] is in.
-  Future<String> _sectionOf(Emote emote) async {
-    final ownerId = emote.ownerId;
+  String _sectionOf(Emote emote) {
     if (emote.type == EmoteType.twitchUnlocked) return 'Unlocked Emotes';
-    // Twitch owns some sets itself (e.g., the monkey set).
-    if (emote.type == EmoteType.twitchGlobal || ownerId == 'twitch') {
+    if (emote.type == EmoteType.twitchGlobal || emote.ownerId == 'twitch') {
       return 'Global Emotes';
     }
+    return globalAssetsStore.emoteOwnerNames[_channelBehind(emote)] ??
+        'Other Emotes';
+  }
 
-    // Each subscription tier is a set, so one channel can own several.
-    if (ownerId != null) {
-      try {
-        return await (_emoteOwnerNames[ownerId] ??= twitchApi
-            .getUser(id: ownerId)
-            .then((owner) => owner.displayName));
-      } catch (error) {
-        // Left out, so the next connection asks again.
-        _emoteOwnerNames.remove(ownerId)?.ignore();
-        debugPrint('Failed to get the owner of an emote set: $error');
+  /// Looks up the names of the channels behind [emotes] that aren't known yet.
+  /// One that fails is left out, so the next connection asks again.
+  Future<void> _loadOwnerNames(List<Emote> emotes) async {
+    final ids = {
+      for (final emote in emotes) ?_channelBehind(emote),
+    }.difference({...globalAssetsStore.emoteOwnerNames.keys});
+    if (ids.isEmpty) return;
+    try {
+      // Twitch takes 100 in a request.
+      for (final some in ids.slices(100)) {
+        final owners = await twitchApi.getUsers(ids: some);
+        runInAction(() {
+          for (final owner in owners) {
+            globalAssetsStore.emoteOwnerNames[owner.id] = owner.displayName;
+          }
+        });
       }
+    } catch (error) {
+      debugPrint('Failed to get the owners of emote sets: $error');
     }
-    return 'Other Emotes';
   }
 
   /// Adds an emote to the channel's 7TV ones (e.g., from a live 7TV event).
@@ -451,6 +573,12 @@ class _Asset<T> {
 
   T get value => _value.value;
   set value(T newValue) => runInAction(() => _value.value = newValue);
+
+  /// Drops [value] and every answer still on its way.
+  void clear() {
+    _settled = ++_requests;
+    value = _nothing;
+  }
 
   /// Replaces [value] with what [ask] gives, or with nothing when this is off
   /// or the service doesn't know the channel. When it can't answer, [value]

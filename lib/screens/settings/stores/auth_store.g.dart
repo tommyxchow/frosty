@@ -83,6 +83,23 @@ mixin _$AuthStore on AuthBase, Store {
     });
   }
 
+  late final _$_signInsAtom = Atom(name: 'AuthBase._signIns', context: context);
+
+  int get signIns {
+    _$_signInsAtom.reportRead();
+    return super._signIns;
+  }
+
+  @override
+  int get _signIns => signIns;
+
+  @override
+  set _signIns(int value) {
+    _$_signInsAtom.reportWrite(value, super._signIns, () {
+      super._signIns = value;
+    });
+  }
+
   late final _$_grantedScopesAtom = Atom(
     name: 'AuthBase._grantedScopes',
     context: context,
@@ -103,6 +120,24 @@ mixin _$AuthStore on AuthBase, Store {
     });
   }
 
+  late final _$_closedOffersAtom = Atom(
+    name: 'AuthBase._closedOffers',
+    context: context,
+  );
+
+  @override
+  Set<String> get _closedOffers {
+    _$_closedOffersAtom.reportRead();
+    return super._closedOffers;
+  }
+
+  @override
+  set _closedOffers(Set<String> value) {
+    _$_closedOffersAtom.reportWrite(value, super._closedOffers, () {
+      super._closedOffers = value;
+    });
+  }
+
   late final _$_errorAtom = Atom(name: 'AuthBase._error', context: context);
 
   String? get error {
@@ -118,6 +153,16 @@ mixin _$AuthStore on AuthBase, Store {
     _$_errorAtom.reportWrite(value, super._error, () {
       super._error = value;
     });
+  }
+
+  late final _$closeOfferAsyncAction = AsyncAction(
+    'AuthBase.closeOffer',
+    context: context,
+  );
+
+  @override
+  Future<void> closeOffer(TwitchFeature feature) {
+    return _$closeOfferAsyncAction.run(() => super.closeOffer(feature));
   }
 
   late final _$invalidateGqlTokenAsyncAction = AsyncAction(
@@ -170,15 +215,19 @@ mixin _$AuthStore on AuthBase, Store {
     );
   }
 
-  late final _$completeModeratorUpgradeAsyncAction = AsyncAction(
-    'AuthBase.completeModeratorUpgrade',
+  late final _$allowFeatureAsyncAction = AsyncAction(
+    'AuthBase.allowFeature',
     context: context,
   );
 
   @override
-  Future<bool> completeModeratorUpgrade({required String token}) {
-    return _$completeModeratorUpgradeAsyncAction.run(
-      () => super.completeModeratorUpgrade(token: token),
+  Future<bool> allowFeature(
+    TwitchFeature feature, {
+    required String token,
+    Route<void>? loginPage,
+  }) {
+    return _$allowFeatureAsyncAction.run(
+      () => super.allowFeature(feature, token: token, loginPage: loginPage),
     );
   }
 

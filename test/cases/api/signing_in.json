@@ -280,14 +280,12 @@
             "grant_type": "client_credentials"
           },
           "headers": {
-            "authorization": "Bearer null",
             "client-id": "{client id}"
           }
         }
       ],
       "result": "FAKE-ANONYMOUS-TOKEN"
-    },
-    "bug": "The request also claims a token called \"null\". It should carry none, since there is none yet. Signing in works today, so Twitch seems to ignore it."
+    }
   },
   {
     "name": "Twitch fails to hand out an anonymous token",
@@ -311,7 +309,6 @@
             "grant_type": "client_credentials"
           },
           "headers": {
-            "authorization": "Bearer null",
             "client-id": "{client id}"
           }
         }

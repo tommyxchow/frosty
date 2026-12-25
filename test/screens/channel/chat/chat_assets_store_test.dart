@@ -157,6 +157,111 @@ void main() {
     });
   });
 
+  runWidgetCases('chat-tabs/every-emote', (tester, c) async {
+    await withApp(tester, (app) async {
+      final given = c.given;
+      final down = [...?given['down'] as List?];
+      final maple = _channelIds['Maple']!;
+      offer(
+        app.http,
+        {'twitch channel': given['channel']},
+        down: [if (down.remove('channel')) 'twitch channel'],
+      );
+      final sets = given['sets'] as Map<String, dynamic>;
+      answerOwnedEmoteSets(app.http, sets, given['owners']);
+      for (final MapEntry(key: id, value: set) in sets.entries) {
+        if (set['down'] != true) continue;
+        app.http.mock.onGet(
+          'https://api.twitch.tv/helix/chat/emotes/set',
+          queryParameters: {'emote_set_id': id},
+          (server) => server.reply(500, {'message': 'Down'}),
+        );
+      }
+      answerUserEmotes(
+        app.http,
+        pages: [
+          for (final page in given['mine']) [...page],
+        ],
+        following: {
+          maple: [...given['following']],
+          for (final MapEntry(key: id, value: emotes) in {
+            ...?given['followingElsewhere'] as Map?,
+          }.entries)
+            id: [...emotes],
+        },
+        down: [for (final it in down) it == 'following' ? maple : it],
+      );
+
+      final assets = await app.openAssets();
+      late List<Json> menu;
+      late Map<String, Emote> mine;
+      app.onClose(
+        autorun((_) {
+          mine = assets.userEmoteToObject;
+          menu = [
+            for (final MapEntry(key: title, value: emotes)
+                in assets.userEmoteSectionToEmotes.entries)
+              {
+                'title': title,
+                'emotes': [for (final emote in emotes) emote.name],
+              },
+          ];
+        }).call,
+      );
+      assets.load().ignore();
+      assets
+          .userEmotesFuture(
+            emoteSets: [...sets.keys],
+            headers: const {},
+            onError: _noEmotes,
+          )
+          .ignore();
+      assets
+          .loadMoreUserEmotes(
+            userId: '9001',
+            channelId: maple,
+            isStillWanted: () => true,
+          )
+          .ignore();
+      await tester.pumpSeconds(9);
+
+      expect({
+        'menu': menu,
+        'canWrite': [...mine.keys],
+        if (c.then['kindOfSmile'] != null)
+          'kindOfSmile': sourceOf(mine['smile']!),
+      }, c.then);
+    });
+  });
+
+  testWidgets("one account's emotes are gone while the next one's load", (
+    tester,
+  ) async {
+    await withApp(tester, (app) async {
+      answerUserEmotes(
+        app.http,
+        pages: [
+          [
+            {'name': 'hyped', 'type': 'hypetrain', 'owner': '1001'},
+          ],
+        ],
+      );
+      final assets = await app.openAssets();
+      Future<void> loadFor(String userId) => assets.loadMoreUserEmotes(
+        userId: userId,
+        channelId: _channelIds['Maple']!,
+        isStillWanted: () => true,
+      );
+      await tester.pumpThrough(loadFor('9001'));
+      expect(assets.userEmoteToObject.keys, ['hyped']);
+
+      loadFor('1002').ignore();
+      expect(assets.userEmoteToObject, isEmpty);
+      await tester.pumpSeconds(1);
+      expect(assets.userEmoteToObject, isEmpty);
+    });
+  });
+
   runWidgetCases('chat-tabs/recent-emotes', (tester, c) async {
     final saved = [
       for (final each in c.given['saved']) jsonEncode(emoteFrom(each)),
@@ -546,40 +651,116 @@ void main() {
     "an older answer about the user's emotes doesn't undo a newer one",
     (tester) async {
       await withApp(tester, (app) async {
-        void answer(String set, {int status = 200, int seconds = 0}) =>
-            app.http.mock.onGet(
-              'https://api.twitch.tv/helix/chat/emotes/set',
-              queryParameters: {'emote_set_id': set},
-              (server) => server.reply(
-                status,
-                reply([
-                  {'id': set, 'name': 'wave$set', 'emote_type': 'globals'},
-                ]),
-                delay: Duration(seconds: seconds),
-              ),
-            );
+        void answer(String set, {int seconds = 0}) => app.http.mock.onGet(
+          'https://api.twitch.tv/helix/chat/emotes/set',
+          queryParameters: {'emote_set_id': set},
+          (server) => server.reply(
+            200,
+            reply([
+              {'id': set, 'name': 'wave$set', 'emote_type': 'globals'},
+            ]),
+            delay: Duration(seconds: seconds),
+          ),
+        );
         final assets = await app.openAssets();
-        void connect() => assets
+        void connect(List<String> sets) => assets
             .userEmotesFuture(
-              emoteSets: ['1', '2'],
+              emoteSets: sets,
               headers: const {},
               onError: _noEmotes,
             )
             .ignore();
 
-        answer('1', status: 500);
-        answer('2', seconds: 3);
-        connect();
+        answer('1', seconds: 3);
+        connect(['1']);
         await tester.pumpSeconds(1);
         answer('1');
         answer('2');
-        connect();
+        connect(['1', '2']);
         await tester.pumpSeconds(5);
 
         expect(assets.userEmoteToObject.keys, ['wave1', 'wave2']);
       });
     },
   );
+
+  testWidgets('sixty emote sets take three requests, and their channels one '
+      'more each', (tester) async {
+    await withApp(tester, (app) async {
+      final sets = [for (var i = 1; i <= 60; i++) '$i'];
+      answerOwnedEmoteSets(
+        app.http,
+        {
+          for (final id in sets)
+            id: {
+              'type': 'subscriptions',
+              'owner': '10$id',
+              'emotes': ['wave$id'],
+            },
+        },
+        {for (final id in sets) '10$id': 'Tree$id'},
+      );
+      final assets = await app.openAssets();
+      app.http.requests.clear();
+      Future<void> connect() => tester.pumpThrough(
+        assets.userEmotesFuture(
+          emoteSets: sets,
+          headers: const {},
+          onError: _noEmotes,
+        ),
+      );
+
+      await connect();
+      expect(assets.userEmoteToObject, hasLength(60));
+      expect(assets.userEmoteSectionToEmotes['Tree60']?.single.name, 'wave60');
+      expect(app.http.requests, hasLength(6));
+      expect(
+        [
+          for (final request in app.http.requestsTo(
+            'https://api.twitch.tv/helix/chat/emotes/set',
+          ))
+            request.uri.queryParametersAll['emote_set_id']!.length,
+        ],
+        [25, 25, 10],
+      );
+
+      // The names of the channels are known by then.
+      await connect();
+      expect(app.http.requests, hasLength(9));
+    });
+  });
+
+  testWidgets('an unreadable emote costs none of the sets it came with', (
+    tester,
+  ) async {
+    await withApp(tester, (app) async {
+      for (final (set, ids) in [
+        ('1', [7, '8']),
+        ('2', ['9']),
+      ]) {
+        app.http.mock.onGet(
+          'https://api.twitch.tv/helix/chat/emotes/set',
+          queryParameters: {'emote_set_id': set},
+          (server) => server.reply(
+            200,
+            reply([
+              for (final id in ids)
+                {'id': id, 'name': 'wave$id', 'emote_type': 'globals'},
+            ]),
+          ),
+        );
+      }
+      final assets = await app.openAssets();
+      await tester.pumpThrough(
+        assets.userEmotesFuture(
+          emoteSets: ['1', '2'],
+          headers: const {},
+          onError: _noEmotes,
+        ),
+      );
+      expect(assets.userEmoteToObject.keys, ['wave8', 'wave9']);
+    });
+  });
 
   for (final (order, first, second) in [('before', 2, 3), ('after', 4, 1)]) {
     testWidgets('a set that fails on a quick reconnect keeps what the first '

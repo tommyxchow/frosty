@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:frosty/addresses.dart';
 import 'package:frosty/main.dart';
 import 'package:frosty/screens/onboarding/login_webview.dart';
 import 'package:frosty/screens/settings/stores/auth_store.dart';
@@ -7,11 +8,24 @@ import 'package:frosty/widgets/frosty_dialog.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
-/// Dio interceptor that catches 401 Unauthorized errors and shows a login dialog
+/// Dio interceptor that catches 401 Unauthorized errors and, when the sign-in
+/// ended or needs more permissions, asks the user to log in again.
 class UnauthorizedInterceptor extends Interceptor {
   final AuthStore _authStore;
 
   UnauthorizedInterceptor(this._authStore);
+
+  @override
+  void onResponse(
+    Response<dynamic> response,
+    ResponseInterceptorHandler handler,
+  ) {
+    if (_authStore.isSignInCheckDue &&
+        _isTwitchHelixOrOAuth(response.requestOptions.uri)) {
+      _askAboutSignIn(wasRefused: false);
+    }
+    handler.next(response);
+  }
 
   @override
   void onError(DioException err, ErrorInterceptorHandler handler) {
@@ -41,40 +55,20 @@ class UnauthorizedInterceptor extends Interceptor {
           title: 'Enable moderator tools',
           message: enableModeratorToolsDialogMessage(),
           primaryLabel: 'Enable',
-          onPrimary: () => openEnableModeratorTools(_authStore),
+          onPrimary: () =>
+              openAllowFeature(_authStore, TwitchFeature.moderatorTools),
         );
         handler.reject(err);
         return;
       }
 
-      // Core-only messaging: if core scopes are present, prefer "Session expired"
-      // over "Missing permissions" (401 ≠ always missing scope).
-      final isLoggedIn = _authStore.isLoggedIn;
-      final missingCore = missingTwitchScopes(
-        granted: _authStore.grantedScopes,
-      );
-      _showAuthDialog(
-        title: isLoggedIn && missingCore.isNotEmpty
-            ? 'Missing permissions'
-            : 'Session expired',
-        message: unauthorizedDialogMessage(
-          isLoggedIn: isLoggedIn,
-          grantedScopes: _authStore.grantedScopes,
-        ),
-        primaryLabel: 'Log in',
-        onPrimary: () {
-          final context = navigatorKey.currentContext;
-          if (context == null) return;
-          Navigator.of(context).push(
-            MaterialPageRoute(
-              builder: (context) => Provider<AuthStore>.value(
-                value: _authStore,
-                child: const LoginWebView(),
-              ),
-            ),
-          );
-        },
-      );
+      // Refused with a token that is no longer the current one, like a list that
+      // was still loading when they signed out.
+      final headers = err.requestOptions.headers;
+      if (headers['Authorization'] ==
+          _authStore.headersTwitch['Authorization']) {
+        _askAboutSignIn(wasRefused: true);
+      }
       handler.reject(err);
       return;
     }
@@ -83,18 +77,53 @@ class UnauthorizedInterceptor extends Interceptor {
     handler.next(err);
   }
 
-  void _showAuthDialog({
+  /// Finds out whether the sign-in ended, and only then says so. Signing them
+  /// out keeps the next refused request from asking again. A sign-in that lacks
+  /// permissions still works, so that is only said when Twitch refused something.
+  Future<void> _askAboutSignIn({required bool wasRefused}) async {
+    final check = await _authStore.checkSignIn();
+    final missingCore = missingTwitchScopes(granted: _authStore.grantedScopes);
+    final hasEnded = check == SignInCheck.ended;
+    final isMissingPermissions =
+        wasRefused &&
+        check == SignInCheck.good &&
+        _authStore.isLoggedIn &&
+        missingCore.isNotEmpty;
+    if (!hasEnded && !isMissingPermissions) return;
+
+    await _showAuthDialog(
+      title: hasEnded ? 'Session expired' : 'Missing permissions',
+      message: unauthorizedDialogMessage(
+        isLoggedIn: _authStore.isLoggedIn,
+        grantedScopes: _authStore.grantedScopes,
+      ),
+      primaryLabel: 'Log in',
+      onPrimary: () async {
+        await navigatorKey.currentState?.push(
+          MaterialPageRoute<void>(
+            builder: (context) => Provider<AuthStore>.value(
+              value: _authStore,
+              child: const LoginWebView(),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  /// Asks once at a time. [onPrimary] ends when its page is closed, and nothing
+  /// is asked on top of that page.
+  Future<void> _showAuthDialog({
     required String title,
     required String message,
     required String primaryLabel,
-    required VoidCallback onPrimary,
-  }) {
+    required Future<void> Function() onPrimary,
+  }) async {
     final context = navigatorKey.currentContext;
-    if (context == null) return;
-    if (_isDialogShowing) return;
-    _isDialogShowing = true;
+    if (context == null || _isAsking) return;
+    _isAsking = true;
 
-    showDialog(
+    final isAccepted = await showDialog<bool>(
       context: context,
       barrierDismissible: false,
       builder: (BuildContext dialogContext) {
@@ -103,34 +132,27 @@ class UnauthorizedInterceptor extends Interceptor {
           message: message,
           actions: [
             TextButton(
-              onPressed: () {
-                _isDialogShowing = false;
-                Navigator.of(dialogContext).pop();
-              },
+              onPressed: Navigator.of(dialogContext).pop,
               child: const Text('Cancel'),
             ),
             FilledButton(
-              onPressed: () {
-                _isDialogShowing = false;
-                Navigator.of(dialogContext).pop();
-                onPrimary();
-              },
+              onPressed: () => Navigator.of(dialogContext).pop(true),
               child: Text(primaryLabel),
             ),
           ],
         );
       },
-    ).then((_) {
-      _isDialogShowing = false;
-    });
+    );
+    if (isAccepted ?? false) await onPrimary();
+    _isAsking = false;
   }
 
-  static bool _isDialogShowing = false;
+  var _isAsking = false;
 
   bool _isTwitchHelixOrOAuth(Uri uri) {
     final url = uri.toString();
-    return url.startsWith('https://api.twitch.tv/helix') ||
-        url.startsWith('https://id.twitch.tv/oauth2');
+    return url.startsWith(twitchHelixUrl) ||
+        url.startsWith(twitchOAuthUrl);
   }
 }
 

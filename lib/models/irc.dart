@@ -3,6 +3,7 @@ import 'package:collection/collection.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:frosty/addresses.dart';
 import 'package:frosty/cache_manager.dart';
 import 'package:frosty/constants.dart';
 import 'package:frosty/models/badges.dart';
@@ -23,7 +24,6 @@ const String _ircActionPrefix = '\x01';
 const String _ircActionSuffix = '\x01';
 const int _ircActionPrefixLength = 8;
 const String _invalidUnicodeChar = '\u{E0000}';
-const String _twitchEmoteBaseUrl = 'https://static-cdn.jtvnw.net/emoticons/v2';
 const String _twitchIrcServer = 'tmi.twitch.tv';
 const String _emoteModeSuffix = '/default/dark/3.0';
 const double _emojiSizeOffset = 5.0;
@@ -68,16 +68,8 @@ final _regexEmailRest = RegExp(r'[A-Za-z0-9._%+-]*@[A-Za-z0-9-]+\.[A-Za-z]');
 /// has only English ones.
 final _regexAddressStart = RegExp(r'[\p{Script=Latin}0-9.-]*$', unicode: true);
 
-/// The file names [regexLink] matches. They look like links on purpose, but no
-/// page is behind them.
-final _regexFileName = RegExp(
-  r'^[A-Za-z0-9_-]+\.'
-  r'(?:exe|png|jpe?g|gif|bmp|webp|mp4|avi|zip|rar|pdf)$',
-  caseSensitive: false,
-);
-
 /// The address to open for [word], which chat shows as a link, or null when it
-/// holds none, like an email address or a file name.
+/// holds none, like an email address.
 Uri? _addressIn(String word) {
   final link = regexLink.firstMatch(word);
   if (link == null) return null;
@@ -110,7 +102,6 @@ Uri? _addressIn(String word) {
       hasQuery ? word.length : link.end,
     ),
   );
-  if (_regexFileName.hasMatch(address)) return null;
   return Uri.tryParse('https://$address');
 }
 
@@ -412,7 +403,7 @@ class IRCMessage {
     }
   }
 
-  /// Adds all user badges (Twitch, FFZ, BTTV, 7TV) to the span
+  /// Adds all user badges (Twitch, FFZ, BTTV) to the span
   bool _addUserBadges(
     BuildContext context,
     List<InlineSpan> span,
@@ -424,7 +415,6 @@ class IRCMessage {
     final firstBadge = span.length;
     final twitchBadgeToObject = assetsStore.twitchBadgesToObject;
     final ffzUserToBadges = assetsStore.userToFFZBadges;
-    final sevenTVUserToBadges = assetsStore.userTo7TVBadges;
     final bttvUserToBadge = assetsStore.userToBTTVBadges;
     final ffzRoomInfo = assetsStore.ffzRoomInfo;
 
@@ -548,22 +538,6 @@ class IRCMessage {
         ),
       );
       span.add(const TextSpan(text: ' '));
-    }
-
-    // Add 7TV badges
-    final user7TVBadges = sevenTVUserToBadges[tags['user-id']];
-    if (user7TVBadges != null) {
-      for (final badge in user7TVBadges) {
-        span.add(
-          _createBadgeSpan(
-            context,
-            badge: badge,
-            size: badgeSize,
-            launchExternal: launchExternal,
-          ),
-        );
-        span.add(const TextSpan(text: ' '));
-      }
     }
 
     return skipBot;
@@ -1272,7 +1246,7 @@ class IRCMessage {
         localEmotes[emoteWord] = Emote(
           name: emoteWord,
           zeroWidth: false,
-          url: '$_twitchEmoteBaseUrl/$emoteId$_emoteModeSuffix',
+          url: '$twitchEmotePicturesUrl/$emoteId$_emoteModeSuffix',
           type: EmoteType.twitchSub,
         );
       }

@@ -13,10 +13,12 @@ import 'package:frosty/screens/channel/chat/details/chat_details_store.dart';
 import 'package:frosty/screens/channel/chat/stores/chat_assets_store.dart';
 import 'package:frosty/screens/channel/chat/stores/chat_interaction_pause.dart';
 import 'package:frosty/screens/channel/chat/stores/chat_store.dart';
+import 'package:frosty/screens/channel/chat/stores/following_scroll_controller.dart';
 import 'package:frosty/screens/channel/chat/stores/sleep_timer.dart';
 import 'package:frosty/screens/settings/stores/auth_store.dart';
 import 'package:frosty/screens/settings/stores/settings_store.dart';
 import 'package:frosty/stores/global_assets_store.dart';
+import 'package:frosty/utils.dart';
 import 'package:json_annotation/json_annotation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mobx/mobx.dart';
@@ -189,14 +191,14 @@ abstract class ChatTabsStoreBase with Store {
   @observable
   var mergedMode = false;
 
-  /// Saved chats that have no tab here, because the channel is the one being
-  /// watched or there was no room. Nobody closed them, so they stay saved.
-  final _savedWithoutTab = <String>{};
+  /// The chats here that were saved. One that is no longer in the saved list was
+  /// closed in another open channel, so it isn't saved again.
+  final _saved = <String>{};
 
   /// Channel profiles for badge rendering in merged view.
   final _tabChannelProfiles = ObservableMap<String, UserTwitch>();
 
-  final _sleepTimer = SleepTimer();
+  final SleepTimer _sleepTimer;
 
   /// How many open channels keep the screen on. One that was opened from a link
   /// is on top of the one before it, which goes on when it closes.
@@ -207,7 +209,10 @@ abstract class ChatTabsStoreBase with Store {
   final _profilesAskedFor = <String>{};
 
   /// Scroll controller for the merged chat view.
-  final mergedScrollController = ScrollController();
+  late final mergedScrollController = FollowingScrollController(
+    isFollowing: () => _mergedAutoScroll,
+    follow: _followMerged,
+  );
 
   /// Whether the merged view should auto-scroll.
   @readonly
@@ -453,6 +458,7 @@ abstract class ChatTabsStoreBase with Store {
   /// Drops the user's emotes from every open chat when they sign out, since a
   /// guest can't send any of them.
   late final ReactionDisposer _disposeSignOut;
+  late final ReactionDisposer _disposeRemembering;
 
   /// Public getter for the tabs list.
   List<ChatTabInfo> get tabs => _tabs;
@@ -468,7 +474,8 @@ abstract class ChatTabsStoreBase with Store {
     required String primaryChannelId,
     required String primaryChannelLogin,
     required String primaryDisplayName,
-  }) {
+    void Function()? stopVideo,
+  }) : _sleepTimer = SleepTimer(stopVideo: stopVideo) {
     _keepsAwake = settingsStore.keepScreenAwake;
     if (_keepsAwake && _keepingAwake++ == 0) WakelockPlus.enable();
 
@@ -484,8 +491,14 @@ abstract class ChatTabsStoreBase with Store {
       _restoreSecondaryTabs(primaryChannelId: primaryChannelId);
     }
 
-    _disposeSignOut = reaction((_) => authStore.isLoggedIn, (isLoggedIn) {
-      if (isLoggedIn) return;
+    // Turning it off empties the saved list, which closes nothing.
+    _disposeRemembering = reaction(
+      (_) => settingsStore.persistChatTabs,
+      (_) => _saved.clear(),
+    );
+
+    // Signing out, or in as someone else.
+    _disposeSignOut = reaction((_) => authStore.user.details?.id, (_) {
       for (final tab in _tabs) {
         tab.chatStore?.assetsStore.clearUserEmotes();
       }
@@ -496,10 +509,7 @@ abstract class ChatTabsStoreBase with Store {
       if (!mergedScrollController.hasClients) return;
       runInAction(() {
         if (mergedScrollController.position.pixels <= 0) {
-          if (!_mergedAutoScroll) {
-            _mergedSnapshot = null;
-            _mergedAutoScroll = true;
-          }
+          if (!_mergedAutoScroll) _followMerged();
         } else if (mergedScrollController.position.pixels > 0) {
           if (_mergedAutoScroll) {
             // Capture snapshot so the list stays frozen while scrolling
@@ -517,7 +527,8 @@ abstract class ChatTabsStoreBase with Store {
     required String channelLogin,
     required String displayName,
   }) {
-    return ChatStore(
+    late final ChatStore chatStore;
+    return chatStore = ChatStore(
       twitchApi: twitchApi,
       channelName: channelLogin,
       channelId: channelId,
@@ -525,6 +536,7 @@ abstract class ChatTabsStoreBase with Store {
       auth: authStore,
       settings: settingsStore,
       sleepTimer: _sleepTimer,
+      onSendFailed: (reason) => _showSendFailure(chatStore, reason),
       chatDetailsStore: ChatDetailsStore(
         twitchApi: twitchApi,
         channelName: channelLogin,
@@ -537,6 +549,14 @@ abstract class ChatTabsStoreBase with Store {
         globalAssetsStore: globalAssetsStore,
       ),
     );
+  }
+
+  /// Says why a message to [chat] wasn't sent, in the chat that is shown.
+  void _showSendFailure(ChatStore chat, String reason) {
+    final shown = activeChatStore;
+    if (shown == chat) return chat.updateNotification(reason);
+    final name = getReadableName(chat.displayName, chat.channelName);
+    shown.updateNotification('$name: $reason');
   }
 
   /// Toggles merged chat mode. Only already-activated tabs are included;
@@ -566,11 +586,16 @@ abstract class ChatTabsStoreBase with Store {
     }
   }
 
+  @action
+  void _followMerged() {
+    _mergedSnapshot = null;
+    _mergedAutoScroll = true;
+  }
+
   /// Re-enables auto-scroll and jumps to the latest message in merged view.
   @action
   void resumeMergedScroll() {
-    _mergedSnapshot = null;
-    _mergedAutoScroll = true;
+    _followMerged();
     // Refresh immediately so the list shows latest messages before the
     // next timer tick.
     _refreshMergedMessages();
@@ -640,7 +665,6 @@ abstract class ChatTabsStoreBase with Store {
       // Skip if this is the same as the primary tab (already added), or if at
       // max capacity
       if (persisted.channelId == primaryChannelId || _tabs.length >= maxTabs) {
-        _savedWithoutTab.add(persisted.channelId);
         continue;
       }
 
@@ -653,32 +677,45 @@ abstract class ChatTabsStoreBase with Store {
           isPrimary: false,
         ),
       );
+      _saved.add(persisted.channelId);
     }
   }
 
   /// Syncs current secondary tabs to settings for persistence.
-  void _syncSecondaryTabsToSettings() {
+  ///
+  /// Saved chats without a tab here stay, unless it is the one just [closed].
+  /// They are the channel being watched, had no room, or were added in another
+  /// open channel.
+  void _syncSecondaryTabsToSettings({String? closed}) {
     if (!settingsStore.persistChatTabs) return;
 
-    // Get all non-primary tabs and convert to PersistedChatTab
-    final secondaryTabs = _tabs
-        .where((tab) => !tab.isPrimary)
-        .map(PersistedChatTab.fromChatTabInfo)
-        .toList();
+    final saved = settingsStore.secondaryTabs;
+    bool isSaved(String id) => saved.any((tab) => tab.channelId == id);
 
-    // Put the saved chats without a tab back behind the one they came after.
-    _savedWithoutTab.removeAll(secondaryTabs.map((tab) => tab.channelId));
+    _saved.remove(closed);
+    final ownIds = {
+      for (final tab in _tabs)
+        if (!tab.isPrimary) tab.channelId,
+    };
+    final secondaryTabs = [
+      for (final tab in _tabs)
+        if (!tab.isPrimary &&
+            (isSaved(tab.channelId) || !_saved.contains(tab.channelId)))
+          PersistedChatTab.fromChatTabInfo(tab),
+    ];
+    _saved.addAll(ownIds);
+
+    // Put the others back behind the one they came after.
     String? previousId;
-    for (final saved in settingsStore.secondaryTabs) {
-      if (_savedWithoutTab.contains(saved.channelId)) {
+    for (final other in saved) {
+      if (other.channelId == closed) continue;
+      if (!ownIds.contains(other.channelId)) {
         final previous = secondaryTabs.indexWhere(
           (tab) => tab.channelId == previousId,
         );
-        secondaryTabs.insert(previous + 1, saved);
+        secondaryTabs.insert(previous + 1, other);
       }
-      if (secondaryTabs.any((tab) => tab.channelId == saved.channelId)) {
-        previousId = saved.channelId;
-      }
+      previousId = other.channelId;
     }
 
     // Update settings (autorun will handle persistence)
@@ -773,7 +810,8 @@ abstract class ChatTabsStoreBase with Store {
 
     // Remove the tab
     final wasActive = index == activeTabIndex;
-    final removedStore = _tabs.removeAt(index).chatStore;
+    final removed = _tabs.removeAt(index);
+    final removedStore = removed.chatStore;
 
     // Adjust active index if necessary
     if (activeTabIndex >= _tabs.length) {
@@ -793,7 +831,7 @@ abstract class ChatTabsStoreBase with Store {
     if (mergedMode) _fetchTabChannelProfile(activeTab);
 
     // Sync to settings for persistence
-    _syncSecondaryTabsToSettings();
+    _syncSecondaryTabsToSettings(closed: removed.channelId);
 
     return true;
   }
@@ -867,10 +905,14 @@ abstract class ChatTabsStoreBase with Store {
           outgoingStore.assetsStore.showEmoteMenu = false;
           // Unfocus input
           outgoingStore.unfocusInput();
-          // Clear text input
-          outgoingStore.textController.clear();
-          // Clear reply state
-          outgoingStore.replyingToMessage = null;
+          // A message on its way takes itself out once Twitch has it. If it
+          // fails, this is the only copy.
+          if (!outgoingStore.isWaitingForAck) {
+            // Clear text input
+            outgoingStore.textController.clear();
+            // Clear reply state
+            outgoingStore.replyingToMessage = null;
+          }
         }
       }
 
@@ -900,6 +942,7 @@ abstract class ChatTabsStoreBase with Store {
       from.textController.clear();
     }
     if (from.textFieldFocusNode.hasFocus) {
+      to.canTypeWhileConnecting = true;
       to.safeRequestFocus();
     } else if (from.assetsStore.showEmoteMenu) {
       from.assetsStore.showEmoteMenu = false;
@@ -913,6 +956,7 @@ abstract class ChatTabsStoreBase with Store {
     _mergedRenderTimer = null;
     _interactionPause.reset();
     _disposeSignOut();
+    _disposeRemembering();
     _forgetMerged();
     _sleepTimer.dispose();
     for (final tab in _tabs) {

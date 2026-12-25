@@ -1,6 +1,6 @@
 [
   {
-    "name": "logging in opens Twitch's own page and asks for six permissions",
+    "name": "logging in opens Twitch's own page and asks for seven permissions",
     "given": {
       "saved": {
         "default_token": "FAKE-GUEST"
@@ -16,7 +16,7 @@
         "asks": {
           "redirect_uri": "https://twitch.tv/login",
           "response_type": "token",
-          "scope": "chat:read chat:edit user:read:follows user:read:blocked_users user:manage:blocked_users user:manage:chat_color",
+          "scope": "chat:read chat:edit user:read:follows user:read:blocked_users user:manage:blocked_users user:manage:chat_color user:read:emotes",
           "force_verify": "true"
         }
       },
@@ -38,7 +38,7 @@
       "from": "settings"
     },
     "then": {
-      "permissionsAsked": "chat:read chat:edit user:read:follows user:read:blocked_users user:manage:blocked_users user:manage:chat_color user:read:moderated_channels moderator:manage:chat_messages moderator:manage:banned_users"
+      "permissionsAsked": "chat:read chat:edit user:read:follows user:read:blocked_users user:manage:blocked_users user:manage:chat_color user:read:emotes user:read:moderated_channels moderator:manage:chat_messages moderator:manage:banned_users"
     }
   },
   {
@@ -55,7 +55,7 @@
       "from": "settings"
     },
     "then": {
-      "permissionsAsked": "chat:read chat:edit user:read:follows user:read:blocked_users user:manage:blocked_users user:manage:chat_color"
+      "permissionsAsked": "chat:read chat:edit user:read:follows user:read:blocked_users user:manage:blocked_users user:manage:chat_color user:read:emotes"
     }
   },
   {
@@ -77,7 +77,7 @@
       "from": "settings"
     },
     "then": {
-      "permissionsAsked": "chat:read chat:edit user:read:follows user:read:blocked_users user:manage:blocked_users user:manage:chat_color user:read:moderated_channels moderator:manage:chat_messages moderator:manage:banned_users"
+      "permissionsAsked": "chat:read chat:edit user:read:follows user:read:blocked_users user:manage:blocked_users user:manage:chat_color user:read:emotes user:read:moderated_channels moderator:manage:chat_messages moderator:manage:banned_users"
     }
   },
   {
@@ -100,11 +100,11 @@
       "from": "settings"
     },
     "then": {
-      "permissionsAsked": "chat:read chat:edit user:read:follows user:read:blocked_users user:manage:blocked_users user:manage:chat_color"
+      "permissionsAsked": "chat:read chat:edit user:read:follows user:read:blocked_users user:manage:blocked_users user:manage:chat_color user:read:emotes"
     }
   },
   {
-    "name": "turning on moderator tools asks for all nine permissions",
+    "name": "turning on moderator tools asks for all ten permissions",
     "given": {
       "saved": {
         "user_token": "FAKE-WILLOW"
@@ -121,8 +121,102 @@
       "from": "moderator tools"
     },
     "then": {
-      "permissionsAsked": "chat:read chat:edit user:read:follows user:read:blocked_users user:manage:blocked_users user:manage:chat_color user:read:moderated_channels moderator:manage:chat_messages moderator:manage:banned_users"
+      "permissionsAsked": "chat:read chat:edit user:read:follows user:read:blocked_users user:manage:blocked_users user:manage:chat_color user:read:emotes user:read:moderated_channels moderator:manage:chat_messages moderator:manage:banned_users"
     }
+  },
+  {
+    "name": "allowing more emotes asks for the usual permissions",
+    "given": {
+      "saved": {
+        "user_token": "FAKE-WILLOW"
+      },
+      "tokens": {
+        "FAKE-WILLOW": {
+          "id": "9001",
+          "name": "Willow",
+          "permissions": [
+            "chat:read"
+          ]
+        }
+      },
+      "from": "emotes"
+    },
+    "then": {
+      "permissionsAsked": "chat:read chat:edit user:read:follows user:read:blocked_users user:manage:blocked_users user:manage:chat_color user:read:emotes"
+    }
+  },
+  {
+    "name": "someone who allows more emotes but leaves the page before Twitch answers stays where they are",
+    "given": {
+      "saved": {
+        "user_token": "FAKE-WILLOW"
+      },
+      "tokens": {
+        "FAKE-WILLOW": {
+          "id": "9001",
+          "name": "Willow",
+          "permissions": [
+            "chat:read"
+          ]
+        },
+        "FAKE-WILLOW-EMOTES": {
+          "id": "9001",
+          "name": "Willow",
+          "permissions": [
+            "chat:read",
+            "chat:edit",
+            "user:read:follows",
+            "user:read:blocked_users",
+            "user:manage:blocked_users",
+            "user:manage:chat_color",
+            "user:read:emotes"
+          ]
+        }
+      },
+      "from": "emotes"
+    },
+    "when": [
+      {
+        "person": "goes back"
+      },
+      {
+        "page": "https://twitch.tv/login#access_token=FAKE-WILLOW-EMOTES&scope=chat%3Aread&token_type=bearer"
+      }
+    ],
+    "then": {
+      "signedIn": true,
+      "saved": {
+        "user_token": "FAKE-WILLOW-EMOTES",
+        "last_user_id": "9001"
+      },
+      "pageOpen": false,
+      "shows": "Chat"
+    }
+  },
+  {
+    "name": "allowing more emotes doesn't take moderator tools away",
+    "given": {
+      "saved": {
+        "user_token": "FAKE-WILLOW-MOD"
+      },
+      "tokens": {
+        "FAKE-WILLOW-MOD": {
+          "id": "9001",
+          "name": "Willow",
+          "permissions": [
+            "chat:read",
+            "user:read:moderated_channels",
+            "moderator:manage:chat_messages",
+            "moderator:manage:banned_users"
+          ]
+        }
+      },
+      "from": "emotes"
+    },
+    "then": {
+      "permissionsAsked": "chat:read chat:edit user:read:follows user:read:blocked_users user:manage:blocked_users user:manage:chat_color user:read:emotes user:read:moderated_channels moderator:manage:chat_messages moderator:manage:banned_users"
+    },
+    "note": "Twitch replaces the old sign-in with what the new one asks for. The phone may have lost its note that this account chose the tools, so the sign-in in use counts too."
   },
   {
     "name": "coming back from Twitch signs the person in, and the page stays until Twitch's home page opens",
@@ -223,6 +317,41 @@
         "last_user_id": "9001",
         "gql_token": "FAKE-WEB"
       }
+    }
+  },
+  {
+    "name": "leaving the login page right after allowing the app keeps what is below it",
+    "given": {
+      "saved": {
+        "default_token": "FAKE-GUEST"
+      },
+      "tokens": {
+        "FAKE-GUEST": {},
+        "FAKE-WILLOW": {
+          "id": "9001",
+          "name": "Willow",
+          "permissions": [
+            "chat:read"
+          ]
+        }
+      },
+      "from": "settings"
+    },
+    "when": [
+      {
+        "page": "https://twitch.tv/login#access_token=FAKE-WILLOW&scope=chat%3Aread&token_type=bearer"
+      },
+      {
+        "person": "goes back"
+      },
+      {
+        "page": "https://www.twitch.tv/?no-reload=true"
+      }
+    ],
+    "then": {
+      "signedIn": true,
+      "pageOpen": false,
+      "shows": "Log in again"
     }
   },
   {

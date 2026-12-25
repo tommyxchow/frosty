@@ -1,7 +1,7 @@
-import 'package:flutter/services.dart';
 import 'package:flutter_mobx/flutter_mobx.dart';
 import 'package:frosty/screens/settings/stores/auth_store.dart';
 import 'package:frosty/screens/settings/stores/settings_store.dart';
+import 'package:frosty/theme.dart';
 import 'package:frosty/widgets/blurred_container.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
@@ -97,13 +97,7 @@ class UserActionsModal extends StatelessWidget {
                     elevation: 0,
                     backgroundColor: Colors.transparent,
                     surfaceTintColor: Colors.transparent,
-                    systemOverlayStyle: SystemUiOverlayStyle(
-                      statusBarColor: Colors.transparent,
-                      statusBarIconBrightness:
-                          theme.brightness == Brightness.dark
-                          ? Brightness.light
-                          : Brightness.dark,
-                    ),
+                    systemOverlayStyle: statusBarOver(theme.brightness),
                     leading: IconButton(
                       tooltip: 'Back',
                       icon: Icon(Icons.adaptive.arrow_back_rounded),

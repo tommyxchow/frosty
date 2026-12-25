@@ -1,0 +1,21 @@
+# The first tab has the live channels that Willow follows and no others, and
+# shows the ones that aren't live when asked.
+appId: com.tommychow.frosty
+name: followed-channels
+---
+- runFlow: parts/signed-in.yaml
+- assertVisible: .*Rowan.*Planting a tree.*
+- assertVisible: .*MapleTree.*Raking leaves.*
+- assertNotVisible: .*Birch.*
+- assertNotVisible: .*Hazel.*
+- tapOn: Offline.*
+- extendedWaitUntil:
+    visible: .*Hazel.*
+    timeout: 10000
+- assertVisible: .*Aspen.*
+- takeScreenshot: followed-channels
+# Birch is live, so the list of everybody has them.
+- tapOn: Top.*
+- extendedWaitUntil:
+    visible: .*Birch.*
+    timeout: 20000

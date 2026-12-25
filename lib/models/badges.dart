@@ -57,18 +57,6 @@ class BadgeUrlsFFZ {
 }
 
 @JsonSerializable(createToJson: false)
-class BadgeInfo7TV {
-  final String tooltip;
-  final List<List<String>> urls;
-  final List<String> users;
-
-  BadgeInfo7TV(this.tooltip, this.urls, this.users);
-
-  factory BadgeInfo7TV.fromJson(Map<String, dynamic> json) =>
-      _$BadgeInfo7TVFromJson(json);
-}
-
-@JsonSerializable(createToJson: false)
 class BadgeInfoBTTV {
   final String providerId;
   final BadgeDetailsBTTV badge;
@@ -121,19 +109,12 @@ class ChatBadge {
     color: badge.color,
     type: BadgeType.ffz,
   );
-
-  factory ChatBadge.from7TV(BadgeInfo7TV badge) => ChatBadge(
-    name: badge.tooltip,
-    url: badge.urls[2][1],
-    type: BadgeType.sevenTV,
-  );
 }
 
 enum BadgeType {
   twitch,
   bttv,
-  ffz,
-  sevenTV;
+  ffz;
 
   @override
   String toString() {
@@ -144,8 +125,6 @@ enum BadgeType {
         return 'BetterTTV badge';
       case BadgeType.ffz:
         return 'FrankerFaceZ badge';
-      case BadgeType.sevenTV:
-        return '7TV badge';
     }
   }
 }

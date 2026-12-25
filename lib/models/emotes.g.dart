@@ -11,6 +11,7 @@ EmoteTwitch _$EmoteTwitchFromJson(Map<String, dynamic> json) => EmoteTwitch(
   json['name'] as String,
   json['emote_type'] as String?,
   json['owner_id'] as String?,
+  json['emote_set_id'] as String?,
 );
 
 EmoteBTTV _$EmoteBTTVFromJson(Map<String, dynamic> json) =>

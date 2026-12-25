@@ -3,6 +3,7 @@ import 'package:frosty/apis/base_api_client.dart';
 import 'package:frosty/screens/channel/chat/stores/chat_store.dart';
 import 'package:frosty/screens/onboarding/login_webview.dart';
 import 'package:frosty/screens/settings/stores/auth_store.dart';
+import 'package:frosty/utils/twitch_oauth_scopes.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Moderator actions (delete / timeout / ban, plus unban) for [targetUserId],
@@ -23,12 +24,17 @@ class ModerationActions extends StatelessWidget {
   /// The message to delete; null hides the Delete action.
   final String? messageId;
 
+  /// The chat that is open, which says how it went. Another than [chatStore]
+  /// for a merged message.
+  final ChatStore? inputChatStore;
+
   const ModerationActions({
     super.key,
     required this.chatStore,
     required this.targetUserId,
     required this.targetName,
     this.messageId,
+    this.inputChatStore,
   });
 
   @override
@@ -68,7 +74,7 @@ class ModerationActions extends StatelessWidget {
           onTap: () {
             Navigator.pop(context);
             // Use the root navigator after closing the sheet.
-            openEnableModeratorTools(auth);
+            openAllowFeature(auth, TwitchFeature.moderatorTools);
           },
           leading: const Icon(Icons.shield_outlined),
           title: const Text('Enable moderator tools…'),
@@ -160,16 +166,19 @@ class ModerationActions extends StatelessWidget {
     try {
       await action();
     } on ApiException catch (e) {
-      chatStore.updateNotification(e.message);
+      _notify(e.message);
     }
   }
+
+  void _notify(String message) =>
+      (inputChatStore ?? chatStore).updateNotification(message);
 
   Future<void> _delete() async {
     final success = await chatStore.auth.user.deleteMessage(
       broadcasterId: chatStore.channelId,
       messageId: messageId!,
     );
-    chatStore.updateNotification(
+    _notify(
       success ? 'Message deleted' : 'Failed to delete message',
     );
   }
@@ -180,7 +189,7 @@ class ModerationActions extends StatelessWidget {
       userIdToBan: targetUserId,
       duration: 600, // 10 minutes
     );
-    chatStore.updateNotification(
+    _notify(
       success
           ? '$targetName timed out for 10 minutes.'
           : 'Failed to timeout user',
@@ -192,7 +201,7 @@ class ModerationActions extends StatelessWidget {
       broadcasterId: chatStore.channelId,
       userIdToBan: targetUserId,
     );
-    chatStore.updateNotification(
+    _notify(
       success ? '$targetName banned.' : 'Failed to ban user',
     );
   }
@@ -203,7 +212,7 @@ class ModerationActions extends StatelessWidget {
       userIdToUnban: targetUserId,
     );
     if (success) chatStore.clearUserBanState(targetUserId);
-    chatStore.updateNotification(
+    _notify(
       success
           ? 'Removed ban/timeout for $targetName.'
           : 'Failed to remove ban or timeout',

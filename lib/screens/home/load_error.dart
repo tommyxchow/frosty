@@ -14,6 +14,24 @@ String describeLoadError(Object error, String what) {
   };
 }
 
+/// Asks again for what failed to load. It rests while the answer is on its way.
+class RetryButton extends StatelessWidget {
+  final bool isLoading;
+  final VoidCallback onPressed;
+
+  const RetryButton({
+    super.key,
+    required this.isLoading,
+    required this.onPressed,
+  });
+
+  @override
+  Widget build(BuildContext context) => TextButton(
+    onPressed: isLoading ? null : onPressed,
+    child: const Text('Retry'),
+  );
+}
+
 /// Says at the bottom of the screen that a reload failed. It takes the place of
 /// the message before it, since several lists can fail one after another.
 void showLoadError(BuildContext context, String error) {

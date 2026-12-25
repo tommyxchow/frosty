@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:flutter/services.dart';
 import 'package:flutter_colorpicker/flutter_colorpicker.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frosty/screens/settings/settings.dart';
@@ -12,6 +11,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../support/cases.dart';
 import '../../support/fake_phone.dart';
 import '../../support/records.dart';
+import '../../support/status_bar.dart';
 import '../../support/test_app.dart';
 import 'settings_pages.dart';
 
@@ -260,27 +260,12 @@ void main() {
     });
   });
 
-  // The iPhone only looks at how bright the page is, Android at the icons.
   for (final page in ['Settings', 'General', 'Release notes']) {
     testWidgets('the clock and battery stay readable on $page when the phone '
         'turns dark', (tester) async {
       await withApp(tester, (app) async {
         await openPage(app, page);
-        for (final dark in [false, true]) {
-          tester.platformDispatcher.platformBrightnessTestValue = dark
-              ? Brightness.dark
-              : Brightness.light;
-          await tester.pumpAndSettle();
-          final style = SystemChrome.latestStyle!;
-          expect(
-            style.statusBarBrightness,
-            dark ? Brightness.dark : Brightness.light,
-          );
-          expect(
-            style.statusBarIconBrightness,
-            dark ? Brightness.light : Brightness.dark,
-          );
-        }
+        await expectReadableStatusBar(tester);
       });
     });
   }

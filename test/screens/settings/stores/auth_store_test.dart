@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:frosty/utils/twitch_oauth_scopes.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../support/cases.dart';
@@ -13,6 +14,7 @@ void main() {
   runWidgetCases('sign-in/signing-in', _playCase);
   runWidgetCases('sign-in/signing-out', _playCase);
   runWidgetCases('sign-in/moderator-tools', _playCase);
+  runWidgetCases('sign-in/more-emotes', _playCase);
   runWidgetCases('sign-in/web-session', _playCase);
   runWidgetCases('sign-in/blocked-users', _playCase);
 }
@@ -62,6 +64,8 @@ Future<void> _playCase(WidgetTester tester, Case c) async {
         'token': auth.token,
         'permissions': [...auth.grantedScopes],
         'moderatorTools': auth.hasModeratorScopes,
+        'everyEmote': auth.isAllowed(TwitchFeature.everyEmote),
+        'offersMoreEmotes': auth.shouldOffer(TwitchFeature.everyEmote),
         'webSession': auth.gqlToken,
         'connectionProblem': auth.error != null,
         'blocked': [
@@ -121,10 +125,21 @@ Future<void> _play(
     case {'person': 'pastes a token'}:
       await run(() => app.auth.login(token: token!, isPasted: true));
     case {'person': 'allows moderator tools', 'after': final num seconds}:
-      app.auth.completeModeratorUpgrade(token: token!).ignore();
+      app.auth
+          .allowFeature(TwitchFeature.moderatorTools, token: token!)
+          .ignore();
       await tester.pump(Duration(milliseconds: (seconds * 1000).round()));
     case {'person': 'allows moderator tools'}:
-      await run(() => app.auth.completeModeratorUpgrade(token: token!));
+      await run(
+        () =>
+            app.auth.allowFeature(TwitchFeature.moderatorTools, token: token!),
+      );
+    case {'person': 'allows more emotes'}:
+      await run(
+        () => app.auth.allowFeature(TwitchFeature.everyEmote, token: token!),
+      );
+    case {'person': "doesn't want more emotes"}:
+      await run(() => app.auth.closeOffer(TwitchFeature.everyEmote));
     case {'person': 'signs out', 'after': final num seconds}:
       app.auth.logout().ignore();
       await tester.pump(Duration(milliseconds: (seconds * 1000).round()));
@@ -152,6 +167,8 @@ Future<void> _play(
       await tester.pump(Duration(milliseconds: (seconds * 1000).round()));
     case {'person': 'refreshes the block list'}:
       await run(() => app.auth.user.refreshBlockedUsers());
+    case {'person': 'opens a chat'}:
+      await run(() => app.auth.user.refreshModeratedChannels());
     case {'phone': 'fails to read cookies'}:
       app.phone.cookies.failing = true;
     case {'twitch': 'rejects the web session'}:
@@ -168,10 +185,16 @@ Future<void> _play(
       twitch.failing.clear();
     case {'phone': 'goes offline'}:
       twitch.offline = true;
+    case {'phone': 'gets the page of a hotel network'}:
+      twitch.behindPortal = true;
+    case {'phone': 'gets past the page of the hotel network'}:
+      twitch.behindPortal = false;
     case {'phone': 'comes online'}:
       twitch.offline = false;
     case {'phone': 'locks its storage'}:
       app.phone.secureStorage.failing = true;
+    case {'phone': "can't read", 'entries': final List<dynamic> keys}:
+      app.phone.secureStorage.unreadable.addAll(keys.cast());
     case {'phone': 'unlocks its storage'}:
       app.phone.secureStorage.failing = false;
     case {'after': final num seconds}:

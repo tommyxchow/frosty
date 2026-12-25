@@ -1,4 +1,5 @@
 import 'package:flutter/widgets.dart';
+import 'package:frosty/apis/base_api_client.dart';
 import 'package:frosty/apis/twitch_api.dart';
 import 'package:frosty/models/category.dart';
 import 'package:frosty/models/followed_channel.dart';
@@ -96,6 +97,12 @@ abstract class ListStoreBase with Store {
   @readonly
   var _allOfflineChannels = ObservableList<FollowedChannel>();
 
+  /// Pinned channels that weren't among the first offline ones, most likely
+  /// because they aren't followed.
+  @readonly
+  var _otherPinnedChannels = <FollowedChannel>[];
+  var _otherPinnedChannelsRequest = 0;
+
   @readonly
   bool _isOfflineChannelsLoading = false;
 
@@ -182,8 +189,8 @@ abstract class ListStoreBase with Store {
         .toList();
   }
 
-  /// The list of offline followed channels, pinned ones included, with blocked
-  /// users filtered out and excluding channels that are currently live.
+  /// The list of offline followed and pinned channels, with blocked users
+  /// filtered out and excluding channels that are currently live.
   @computed
   ObservableList<FollowedChannel> get offlineChannels {
     if (!_knowsLiveChannels) return ObservableList();
@@ -196,7 +203,29 @@ abstract class ListStoreBase with Store {
         .map((blockedUser) => blockedUser.userId)
         .toSet();
 
-    return _allOfflineChannels
+    // Whether these are live is only in the answer about the pinned ones.
+    final pinnedIds = _pinnedStreamsError == null && !_isPinnedStreamsLoading
+        ? settingsStore.pinnedChannelIds.toSet()
+        : const <String>{};
+    final otherPinned = _otherPinnedChannels
+        .where((channel) => pinnedIds.contains(channel.broadcasterId))
+        .toList();
+    final otherPinnedIds = {
+      for (final channel in otherPinned) channel.broadcasterId,
+    };
+
+    // One that is followed further down has its date there.
+    final followed = {
+      for (final channel in _allOfflineChannels) channel.broadcasterId: channel,
+    };
+
+    return [
+          for (final channel in otherPinned)
+            followed[channel.broadcasterId] ?? channel,
+          ..._allOfflineChannels.where(
+            (channel) => !otherPinnedIds.contains(channel.broadcasterId),
+          ),
+        ]
         .where(
           (channel) =>
               !liveChannelIds.contains(channel.broadcasterId) &&
@@ -273,6 +302,8 @@ abstract class ListStoreBase with Store {
             _offlineChannelsRequest++;
             _isOfflineChannelsLoading = false;
             _allOfflineChannels.clear();
+            _otherPinnedChannelsRequest++;
+            _otherPinnedChannels = const [];
             _offlineChannelsCursor = null;
             _offlineChannelsError = null;
           }
@@ -419,12 +450,47 @@ abstract class ListStoreBase with Store {
           : followedChannels.pagination['cursor'];
 
       _offlineChannelsError = null;
+      if (cursor == null) _getOtherPinnedChannels();
     } catch (e) {
       if (request != _offlineChannelsRequest) return;
       _offlineChannelsError = describeLoadError(e, 'offline channels');
     }
 
     _isOfflineChannelsLoading = false;
+  }
+
+  /// Looks up the pinned channels that aren't in the offline section by
+  /// themselves, since only their ids are saved.
+  @action
+  Future<void> _getOtherPinnedChannels() async {
+    final request = ++_otherPinnedChannelsRequest;
+    final known = {
+      for (final channel in _allOfflineChannels) channel.broadcasterId,
+      for (final stream in allPinnedChannels) stream.userId,
+    };
+    final ids = settingsStore.pinnedChannelIds
+        .where((id) => !known.contains(id))
+        .take(100)
+        .toList();
+    var channels = const <FollowedChannel>[];
+    if (ids.isNotEmpty) {
+      try {
+        final users = await twitchApi.getUsers(ids: ids);
+        channels = [
+          for (final user in users)
+            FollowedChannel(
+              broadcasterId: user.id,
+              broadcasterLogin: user.login,
+              broadcasterName: user.displayName,
+              followedAt: null,
+            ),
+        ];
+      } on ApiException catch (e) {
+        // The section is worth showing without them.
+        debugPrint('Looking up pinned channels failed: $e');
+      }
+    }
+    if (request == _otherPinnedChannelsRequest) _otherPinnedChannels = channels;
   }
 
   /// Tries again to load what failed below the rows, after a person scrolled.

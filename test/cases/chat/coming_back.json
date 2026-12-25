@@ -143,9 +143,7 @@
       }
     ],
     "then": {
-      "shown": [
-        "Reconnecting... (attempt 1 of 5)"
-      ]
+      "shown": []
     }
   }
 ]

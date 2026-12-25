@@ -31,6 +31,11 @@ void main() {
         'offline': [
           for (final it in streams.offlineChannels) it.broadcasterName,
         ],
+        if (c.then['notFollowed'] != null)
+          'notFollowed': [
+            for (final it in streams.offlineChannels)
+              if (it.followedAt == null) it.broadcasterName,
+          ],
         'message': list.message,
         'loading': list.loading,
         'asked': app.asked,
