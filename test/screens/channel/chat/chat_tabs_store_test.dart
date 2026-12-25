@@ -252,22 +252,22 @@ void main() {
     });
   });
 
-  // Bug: the tab bar should dim the tab and hide the merge menu right away. It
-  // isn't told, so it keeps both until something else changes.
-  testWidgets("disconnecting a chat that isn't shown doesn't tell the screen", (
-    tester,
-  ) async {
-    await withApp(tester, (app) async {
-      final tabs = await _Tabs.open(app, ['Maple', 'Birch']);
-      late List<String> onScreen;
-      app.watch(() => onScreen = tabs.connected);
+  runWidgetCase(
+    'chat-tabs/known-bugs',
+    'disconnecting a chat out of sight changes nothing on the screen',
+    (tester, c) async {
+      await withApp(tester, (app) async {
+        final tabs = await _Tabs.open(app, ['Maple', 'Birch']);
+        late List<String> onScreen;
+        app.watch(() => onScreen = tabs.connected);
 
-      await tabs.play({'do': 'disconnect', 'chat': 'Birch'});
+        await tabs.play({'do': 'disconnect', 'chat': 'Birch'});
 
-      expect(tabs.connected, ['Maple']);
-      expect(onScreen, ['Maple', 'Birch']);
-    });
-  });
+        expect(tabs.connected, ['Maple']);
+        expect(onScreen, ['Maple', 'Birch']);
+      });
+    },
+  );
 
   testWidgets('a place in the tab bar that is not there changes nothing', (
     tester,

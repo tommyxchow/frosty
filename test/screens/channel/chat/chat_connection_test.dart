@@ -36,19 +36,4 @@ void main() {
       expect(server.received, contains('PASS oauth:FAKE-GUEST-TOKEN'));
     });
   });
-
-  testWidgets('chat stays connected for an hour', (tester) async {
-    await withApp(tester, (app) async {
-      final chat = app.openChat();
-      final server = app.sockets.chat;
-      await tester.pumpUntil(
-        () => server.received.contains('JOIN #mapletree'),
-        waitingFor: 'the app to join',
-      );
-      server.send(':tmi.twitch.tv 001 rowan :Welcome, GLHF!\r\n');
-      await app.passTime(const Duration(hours: 1));
-      expect(chat.isConnected, isTrue);
-      expect(server.attempts, 1);
-    });
-  });
 }

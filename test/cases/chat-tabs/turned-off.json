@@ -1,0 +1,80 @@
+[
+  {
+    "name": "a chat opened with Twitch emotes turned off asks for everything else",
+    "given": { "off": ["twitch emotes"] },
+    "then": {
+      "asked": [
+        "7tv channel", "7tv global", "bttv badges", "bttv channel",
+        "bttv global", "ffz badges", "ffz channel", "ffz global",
+        "twitch channel badges", "twitch global badges"
+      ]
+    },
+    "note": "The setting is off before the chat opens. Asked is every list the app requests while it opens, in name order, for the channel and for every channel."
+  },
+  {
+    "name": "a chat opened with Twitch badges turned off asks for everything else",
+    "given": { "off": ["twitch badges"] },
+    "then": {
+      "asked": [
+        "7tv channel", "7tv global", "bttv badges", "bttv channel",
+        "bttv global", "ffz badges", "ffz channel", "ffz global",
+        "twitch channel", "twitch global"
+      ]
+    }
+  },
+  {
+    "name": "a chat opened with 7TV emotes turned off asks for everything else",
+    "given": { "off": ["7tv emotes"] },
+    "then": {
+      "asked": [
+        "bttv badges", "bttv channel", "bttv global", "ffz badges",
+        "ffz channel", "ffz global", "twitch channel",
+        "twitch channel badges", "twitch global", "twitch global badges"
+      ]
+    }
+  },
+  {
+    "name": "a chat opened with BetterTTV emotes turned off asks for everything else",
+    "given": { "off": ["bttv emotes"] },
+    "then": {
+      "asked": [
+        "7tv channel", "7tv global", "bttv badges", "ffz badges",
+        "ffz channel", "ffz global", "twitch channel",
+        "twitch channel badges", "twitch global", "twitch global badges"
+      ]
+    }
+  },
+  {
+    "name": "a chat opened with BetterTTV badges turned off asks for everything else",
+    "given": { "off": ["bttv badges"] },
+    "then": {
+      "asked": [
+        "7tv channel", "7tv global", "bttv channel", "bttv global",
+        "ffz badges", "ffz channel", "ffz global", "twitch channel",
+        "twitch channel badges", "twitch global", "twitch global badges"
+      ]
+    }
+  },
+  {
+    "name": "a chat opened with FrankerFaceZ emotes turned off asks for everything else",
+    "given": { "off": ["ffz emotes"] },
+    "then": {
+      "asked": [
+        "7tv channel", "7tv global", "bttv badges", "bttv channel",
+        "bttv global", "ffz badges", "twitch channel",
+        "twitch channel badges", "twitch global", "twitch global badges"
+      ]
+    }
+  },
+  {
+    "name": "a chat opened with FrankerFaceZ badges turned off asks for everything else",
+    "given": { "off": ["ffz badges"] },
+    "then": {
+      "asked": [
+        "7tv channel", "7tv global", "bttv badges", "bttv channel",
+        "bttv global", "ffz channel", "ffz global", "twitch channel",
+        "twitch channel badges", "twitch global", "twitch global badges"
+      ]
+    }
+  }
+]
