@@ -203,11 +203,8 @@ void main() async {
     }
   });
   // Twitch can take up to 15 seconds for each answer. The home page picks up a
-  // sign-in that comes later, but can't load anything without a token.
+  // sign-in that comes later, and its requests wait until the token is checked.
   await signIn.timeout(const Duration(seconds: 2), onTimeout: () {});
-  if (!firstRun) {
-    await Future.any([signIn, asyncWhen((_) => authStore.token != null)]);
-  }
 
   runApp(
     MultiProvider(

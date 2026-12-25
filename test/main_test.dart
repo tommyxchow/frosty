@@ -9,6 +9,7 @@ import 'package:frosty/screens/channel/channel.dart';
 import 'package:frosty/screens/home/home.dart';
 import 'package:frosty/screens/onboarding/onboarding_intro.dart';
 import 'package:frosty/screens/settings/stores/settings_store.dart';
+import 'package:frosty/widgets/frosty_dialog.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:web_socket_channel/web_socket_channel.dart';
@@ -36,6 +37,7 @@ void main() {
         final twitch = FakeTwitch(
           app.http,
           accounts: given['tokens'] as Map<String, dynamic>? ?? {},
+          live: given['live'] as List? ?? [],
         )..offline = given['network'] == 'offline';
         twitch.slow.addAll(Map.from(given['slow'] as Map? ?? {}));
         app.phone.secureStorage.failing = given['storage'] == 'locked';
@@ -71,6 +73,15 @@ void main() {
               expect(app.phone.secureStorage.values, expected);
             case 'asked':
               expect(twitch.asked, expected);
+            case 'names':
+              for (final name in expected as List) {
+                expect(find.text(name as String), findsOneWidget);
+              }
+            case 'dialog':
+              expect(
+                find.byType(FrostyDialog),
+                expected == null ? findsNothing : findsOneWidget,
+              );
             case 'crashLabels':
               expect({
                 ...app.phone.firebase.keys,

@@ -328,7 +328,7 @@
     }
   },
   {
-    "name": "the home page waits for a token, which it can't load anything without",
+    "name": "the home page shows after two seconds without a token too",
     "given": {
       "preferences": {
         "first_run": false
@@ -336,35 +336,51 @@
       "saved": {},
       "slow": {
         "/token": 10
-      }
-    },
-    "when": [
-      {
-        "after": 9.9
-      }
-    ],
-    "then": {
-      "shows": "nothing"
-    }
-  },
-  {
-    "name": "the home page opens as soon as there is a token",
-    "given": {
-      "preferences": {
-        "first_run": false
       },
-      "saved": {},
-      "slow": {
-        "/token": 10
-      }
+      "live": [
+        "Rowan"
+      ],
+      "tokens": {}
     },
     "when": [
       {
-        "after": 10
+        "after": 2
       }
     ],
     "then": {
       "shows": "home",
+      "dialog": null
+    }
+  },
+  {
+    "name": "the home page shows without a token too, and loads once there is one",
+    "given": {
+      "preferences": {
+        "first_run": false
+      },
+      "saved": {},
+      "slow": {
+        "/token": 10
+      },
+      "live": [
+        "Rowan"
+      ],
+      "tokens": {}
+    },
+    "when": [
+      {
+        "after": 2
+      },
+      {
+        "after": 8
+      }
+    ],
+    "then": {
+      "shows": "home",
+      "dialog": null,
+      "names": [
+        "Rowan"
+      ],
       "saved": {
         "default_token": "FAKE-NEW-GUEST"
       }
@@ -424,6 +440,79 @@
         "user_token": "FAKE-WILLOW",
         "default_token": "FAKE-GUEST"
       }
+    }
+  },
+  {
+    "name": "a sign-in that ran out makes room for a guest before the home page loads anything",
+    "given": {
+      "preferences": {
+        "first_run": false
+      },
+      "saved": {
+        "user_token": "FAKE-OLD",
+        "default_token": "FAKE-GUEST"
+      },
+      "tokens": {
+        "FAKE-GUEST": {}
+      },
+      "live": [
+        "Rowan"
+      ],
+      "slow": {
+        "/validate": 3
+      }
+    },
+    "when": [
+      {
+        "after": 2
+      },
+      {
+        "after": 1
+      },
+      {
+        "after": 3
+      }
+    ],
+    "then": {
+      "shows": "home",
+      "dialog": null,
+      "names": [
+        "Rowan"
+      ]
+    }
+  },
+  {
+    "name": "a guest token that ran out is replaced before the home page loads anything",
+    "given": {
+      "preferences": {
+        "first_run": false
+      },
+      "saved": {
+        "default_token": "FAKE-OLD-GUEST"
+      },
+      "tokens": {},
+      "live": [
+        "Rowan"
+      ],
+      "slow": {
+        "/validate": 1.5,
+        "/token": 1.5
+      }
+    },
+    "when": [
+      {
+        "after": 2
+      },
+      {
+        "after": 2
+      }
+    ],
+    "then": {
+      "shows": "home",
+      "dialog": null,
+      "names": [
+        "Rowan"
+      ]
     }
   },
   {

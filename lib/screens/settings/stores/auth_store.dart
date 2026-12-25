@@ -106,6 +106,25 @@ abstract class AuthBase with Store {
   Future<void>? _loginAttempt;
   Future<void>? _logoutAttempt;
 
+  /// How many times the token is being checked or replaced right now.
+  var _tokenChecks = 0;
+  Completer<void>? _tokenCheck;
+
+  /// While the token is being checked or replaced, this ends with it. A request
+  /// sent before could be refused for a token that ran out.
+  Future<void>? get tokenCheck => _tokenCheck?.future;
+
+  void _startTokenCheck() {
+    _tokenChecks++;
+    _tokenCheck ??= Completer();
+  }
+
+  void _endTokenCheck() {
+    if (--_tokenChecks > 0) return;
+    _tokenCheck?.complete();
+    _tokenCheck = null;
+  }
+
   /// Whether the login page got someone signed in. Null until Twitch sends an
   /// answer back.
   Future<bool>? _loginPageAnswer;
@@ -390,16 +409,21 @@ abstract class AuthBase with Store {
   /// Switches to the saved guest token, or to a new one when it is missing or no
   /// longer valid.
   Future<void> _useGuestToken() async {
+    _startTokenCheck();
     try {
-      _token = await _storage.read(key: _defaultTokenKey);
-    } catch (e) {
-      debugPrint('Reading the guest token failed: $e');
-      _token = null;
-    }
-    if (_token == null ||
-        await twitchApi.validateToken(token: _token!) == null) {
-      _token = await twitchApi.getDefaultToken();
-      await _save(_defaultTokenKey, _token);
+      try {
+        _token = await _storage.read(key: _defaultTokenKey);
+      } catch (e) {
+        debugPrint('Reading the guest token failed: $e');
+        _token = null;
+      }
+      if (_token == null ||
+          await twitchApi.validateToken(token: _token!) == null) {
+        _token = await twitchApi.getDefaultToken();
+        await _save(_defaultTokenKey, _token);
+      }
+    } finally {
+      _endTokenCheck();
     }
   }
 
@@ -410,6 +434,13 @@ abstract class AuthBase with Store {
   @action
   Future<void> _init() async {
     final signOuts = _signOuts;
+    var isChecking = true;
+    void endCheck() {
+      if (isChecking) _endTokenCheck();
+      isChecking = false;
+    }
+
+    _startTokenCheck();
     try {
       try {
         _token = await _readSavedSignIn();
@@ -449,6 +480,7 @@ abstract class AuthBase with Store {
         }
 
         _setGrantedScopes(info.scopes);
+        endCheck();
 
         // Initialize the user store.
         await user.init();
@@ -476,6 +508,8 @@ abstract class AuthBase with Store {
       if (e is ApiException && e is! UnauthorizedException) {
         _startReconnectLoop();
       }
+    } finally {
+      endCheck();
     }
   }
 
@@ -694,6 +728,15 @@ abstract class AuthBase with Store {
   /// couldn't delete the saved sign-in.
   @action
   Future<bool> _signOut() async {
+    _startTokenCheck();
+    try {
+      return await _forgetSignIn();
+    } finally {
+      _endTokenCheck();
+    }
+  }
+
+  Future<bool> _forgetSignIn() async {
     _stopReconnectLoop();
     await _persistLastUserId(user.details?.id ?? _lastUserId);
 
