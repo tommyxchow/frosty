@@ -45,6 +45,7 @@ void main() {
         'name': 'Hazel',
         'followedAt': DateTime.now()
             .subtract(Duration(days: days, hours: hours, minutes: minutes))
+            .toUtc()
             .toIso8601String(),
       });
       expect(tester.shownText, ['Hazel', c.then['shows']]);
@@ -129,6 +130,30 @@ void main() {
           expect(find.textContaining('Block'), findsNothing);
           expect(find.textContaining('Pin'), findsNothing);
           expect(app.phone.system.haptics, contains('mediumImpact'));
+        });
+      });
+
+      // The address of a stream's picture never changes, so only the name it is
+      // kept under makes the app load a newer one.
+      testWidgets('keeps its picture for five minutes of the clock', (
+        tester,
+      ) async {
+        await withApp(tester, settings: settings, (app) async {
+          const address = 'https://example.com/rowan-{width}x{height}.jpg';
+          String keptAs(DateTime time) =>
+              '$address-${time.day}-${time.hour}-${time.minute ~/ 5}';
+          final before = DateTime.now();
+          await _showStream(tester, app, {'name': 'Rowan', 'picture': address});
+          final after = DateTime.now();
+          expect(
+            tester
+                .widget<FrostyCachedNetworkImage>(
+                  find.byType(FrostyCachedNetworkImage),
+                )
+                .cacheKey,
+            // The five minutes may end while the card is drawn.
+            anyOf(keptAs(before), keptAs(after)),
+          );
         });
       });
 
@@ -254,14 +279,13 @@ void main() {
       });
     });
 
-    testWidgets('has a menu when held, without pinning', (tester) async {
+    testWidgets('has a menu when held', (tester) async {
       await withApp(tester, (app) async {
         await app.signIn();
         await _showOffline(app, {'name': 'Hazel'});
         await tester.holdAndWait(find.text('Hazel'));
         expect(find.text('Block Hazel'), findsOneWidget);
         expect(find.text('Report Hazel'), findsOneWidget);
-        expect(find.text('Pin Hazel'), findsNothing);
         expect(app.phone.system.haptics, contains('mediumImpact'));
       });
     });

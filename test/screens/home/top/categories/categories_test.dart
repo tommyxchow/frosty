@@ -208,6 +208,21 @@ void main() {
       });
     });
 
+    // Bug: it should say that nobody is live.
+    testWidgets('has gray rows for good when Twitch knows neither the category '
+        'nor a stream in it', (tester) async {
+      await withApp(tester, (app) async {
+        app.twitchAnswers([
+          {'asked': '/games?id=gardening', 'gives': <String, Object>{}},
+          {'asked': '/streams?game_id=gardening', 'gives': <String, Object>{}},
+        ]);
+        await runZonedGuarded(() => _openCategory(tester, app), (_, _) {});
+        await tester.after(60);
+        expect(tester.showsLoadingRows, isTrue);
+        expect(tester.shownText, isEmpty);
+      });
+    });
+
     testWidgets('fits a long name in large text', (tester) async {
       await withApp(tester, (app) async {
         final name = 'Gardening and Everything Else ' * 5;

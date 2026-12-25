@@ -56,6 +56,11 @@ void main() {
           case 'leave the app and come back':
             _setAppState(tester, AppLifecycleState.paused);
             _setAppState(tester, AppLifecycleState.resumed);
+          case 'open another tab and come back':
+            // A tab redraws the lists, and that is all a list notices of it.
+            await _show(app, list, now: () => now);
+          case 'pull down':
+            await tester.pullDown();
           case 'turn the phone':
             tester.view.physicalSize = phoneLandscape;
           case final other:
@@ -427,6 +432,30 @@ void main() {
         });
       });
     }
+
+    // Bug: it leaves the list at once, but is under Pinned only when the answer
+    // is there. It should stay where it was until then.
+    testWidgets('a channel is gone while its pin is on the way', (
+      tester,
+    ) async {
+      await withApp(tester, (app) async {
+        await show(tester, app, live: ['Rowan', 'Maple']);
+        app.twitchAnswers([
+          {
+            'asked': '/streams?user_id=maple&first=100',
+            'gives': {
+              'streams': ['Maple'],
+            },
+            'takes': 3,
+          },
+        ]);
+        app.settings.pinnedChannelIds = ['maple'];
+        await tester.after(2);
+        expect(find.text('Maple'), findsNothing);
+        await tester.after(1);
+        expect(find.text('Maple'), findsOneWidget);
+      });
+    });
 
     testWidgets('offline channels open and close with a tap', (tester) async {
       await withApp(tester, (app) async {

@@ -280,9 +280,7 @@ void main() {
       });
     });
 
-    testWidgets('is there only when there is something to clear', (
-      tester,
-    ) async {
+    testWidgets('is hidden until someone uses the field', (tester) async {
       await withApp(tester, (app) async {
         await _openSearch(tester, app);
         expect(find.byTooltip('Clear'), findsNothing);

@@ -164,6 +164,37 @@
     }
   },
   {
+    "name": "opening another tab counts as coming back",
+    "given": {
+      "list": "top"
+    },
+    "when": [
+      {
+        "after": 300,
+        "do": "open another tab and come back"
+      }
+    ],
+    "then": {
+      "loads": 2
+    },
+    "note": "Any tap on a tab redraws every list."
+  },
+  {
+    "name": "opening another tab counts as coming back for categories",
+    "given": {
+      "list": "categories"
+    },
+    "when": [
+      {
+        "after": 300,
+        "do": "open another tab and come back"
+      }
+    ],
+    "then": {
+      "loads": 2
+    }
+  },
+  {
     "name": "each reload starts the five minutes over",
     "given": {
       "list": "top"
@@ -219,7 +250,7 @@
     "then": {
       "loads": 1
     },
-    "bug": "The list is six minutes old at the second look. Only a reload should start the time over, or someone who checks every few minutes never sees new streams."
+    "bug": "The list is six minutes old at the second look. Opening another tab counts as a look, too. Only a reload should start the time over, or someone who checks every few minutes never sees new streams."
   },
   {
     "name": "a quick look at categories starts the five minutes over without reloading",
@@ -239,6 +270,46 @@
     "then": {
       "loads": 1
     },
-    "bug": "The list is six minutes old at the second look. Only a reload should start the time over."
+    "bug": "The list is six minutes old at the second look. Opening another tab counts as a look, too. Only a reload should start the time over."
+  },
+  {
+    "name": "pulling down to reload the list doesn't start the five minutes over",
+    "given": {
+      "list": "top"
+    },
+    "when": [
+      {
+        "after": 299,
+        "do": "pull down"
+      },
+      {
+        "after": 1,
+        "do": "leave the app and come back"
+      }
+    ],
+    "then": {
+      "loads": 3
+    },
+    "bug": "The list is a second old and loads again. Pulling down is a reload, so it should start the time over."
+  },
+  {
+    "name": "pulling down to reload categories doesn't start the five minutes over",
+    "given": {
+      "list": "categories"
+    },
+    "when": [
+      {
+        "after": 299,
+        "do": "pull down"
+      },
+      {
+        "after": 1,
+        "do": "leave the app and come back"
+      }
+    ],
+    "then": {
+      "loads": 3
+    },
+    "bug": "The list is a second old and loads again. Pulling down is a reload, so it should start the time over."
   }
 ]

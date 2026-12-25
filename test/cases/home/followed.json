@@ -455,7 +455,9 @@
               ]
             }
           }
-        ],
+        ]
+      },
+      {
         "do": "open the offline channels"
       }
     ],
@@ -655,7 +657,9 @@
               ]
             }
           }
-        ],
+        ]
+      },
+      {
         "do": "refresh"
       }
     ],
@@ -677,6 +681,80 @@
         "/streams/followed?user_id=9001"
       ]
     }
+  },
+  {
+    "name": "a late answer brings back pins that were removed meanwhile",
+    "given": {
+      "pinned": [
+        "maple"
+      ],
+      "blocked": [],
+      "server": [
+        {
+          "asked": "/streams?user_id=maple&first=100",
+          "gives": {
+            "streams": [
+              "Maple"
+            ]
+          }
+        },
+        {
+          "asked": "/streams?user_id=maple&user_id=cedar&first=100",
+          "gives": {
+            "streams": [
+              "Maple",
+              "Cedar"
+            ]
+          },
+          "takes": 3
+        },
+        {
+          "asked": "/streams/followed?user_id=9001",
+          "gives": {
+            "streams": [
+              "Rowan",
+              "Maple",
+              "Cedar"
+            ]
+          }
+        }
+      ]
+    },
+    "when": [
+      {
+        "pins": [
+          "maple",
+          "cedar"
+        ]
+      },
+      {
+        "after": 1,
+        "pins": []
+      },
+      {
+        "after": 3
+      }
+    ],
+    "then": {
+      "live": [
+        "Rowan",
+        "Maple",
+        "Cedar"
+      ],
+      "pinned": [
+        "Maple",
+        "Cedar"
+      ],
+      "offline": [],
+      "message": null,
+      "loading": false,
+      "asked": [
+        "/streams?user_id=maple&first=100",
+        "/streams/followed?user_id=9001",
+        "/streams?user_id=maple&user_id=cedar&first=100"
+      ]
+    },
+    "bug": "Nothing is pinned any more, yet both channels are under Pinned and in the list below. The late answer should be ignored."
   },
   {
     "name": "the list is still loading while the pinned channels are on their way",
@@ -847,7 +925,9 @@
               ]
             }
           }
-        ],
+        ]
+      },
+      {
         "do": "open the offline channels"
       }
     ],
@@ -896,10 +976,6 @@
         "after": 1
       },
       {
-        "pins": [
-          "maple",
-          "cedar"
-        ],
         "server": [
           {
             "asked": "/streams?user_id=maple&user_id=cedar&first=100",
@@ -909,6 +985,12 @@
               ]
             }
           }
+        ]
+      },
+      {
+        "pins": [
+          "maple",
+          "cedar"
         ]
       }
     ],

@@ -956,7 +956,6 @@
         "after": 0.3
       },
       {
-        "presses": "Enter",
         "server": [
           {
             "asked": "/search/channels?first=8&query=row",
@@ -975,6 +974,9 @@
             }
           }
         ]
+      },
+      {
+        "presses": "Enter"
       }
     ],
     "then": {

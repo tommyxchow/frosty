@@ -2,12 +2,18 @@
   {
     "name": "live channels come before offline ones",
     "given": [
-      "Ash",
+      {
+        "name": "Ash",
+        "live": false
+      },
       {
         "name": "Oak",
         "live": true
       },
-      "Elm"
+      {
+        "name": "Elm",
+        "live": false
+      }
     ],
     "then": [
       "Oak",
@@ -18,9 +24,18 @@
   {
     "name": "offline channels keep Twitch's order",
     "given": [
-      "Ash",
-      "Oak",
-      "Elm"
+      {
+        "name": "Ash",
+        "live": false
+      },
+      {
+        "name": "Oak",
+        "live": false
+      },
+      {
+        "name": "Elm",
+        "live": false
+      }
     ],
     "then": [
       "Ash",
@@ -39,7 +54,10 @@
         "name": "Oak",
         "live": true
       },
-      "Elm",
+      {
+        "name": "Elm",
+        "live": false
+      },
       {
         "name": "Birch",
         "live": true

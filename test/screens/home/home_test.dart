@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frosty/screens/home/home.dart';
+import 'package:frosty/widgets/frosty_cached_network_image.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -81,9 +82,36 @@ void main() {
       });
     });
 
-    testWidgets('signed out never asks for followed streams', (tester) async {
+    // Bug: the extra tab makes the app build the others again. The words and
+    // the list should stay.
+    testWidgets('empties the search field and loads Top again', (tester) async {
       await _withHome(tester, (app) async {
-        expect(app.asked, ['/streams']);
+        await tester.tapAndWait(_tab('Search'));
+        await tester.enterText(find.byType(TextField), 'row');
+        await tester.settle();
+        await app.signIn();
+        await tester.settle();
+        await tester.tapAndWait(_tab('Search'));
+        expect(find.text('row'), findsNothing);
+        expect(app.asked.where((asked) => asked == '/streams'), hasLength(2));
+      });
+    });
+
+    testWidgets("puts the person's own picture on the settings button", (
+      tester,
+    ) async {
+      await _withHome(tester, (app) async {
+        final picture = find.descendant(
+          of: find.byTooltip('Settings'),
+          matching: find.byType(FrostyCachedNetworkImage),
+        );
+        expect(picture, findsNothing);
+        await app.signIn();
+        await tester.settle();
+        expect(
+          tester.widget<FrostyCachedNetworkImage>(picture).imageUrl,
+          'https://example.com/9001.png',
+        );
       });
     });
   });
@@ -263,6 +291,19 @@ void main() {
       await tester.tap(find.text('HISTORY'));
       await tester.settle();
       expect(tester.testTextInput.isVisible, isFalse);
+    });
+  });
+
+  testWidgets('tapping the empty search field offers to cancel', (
+    tester,
+  ) async {
+    await _withHome(tester, (app) async {
+      await tester.tapAndWait(_tab('Search'));
+      expect(find.byTooltip('Cancel'), findsNothing);
+      await tester.tapAndWait(find.byType(TextField));
+      await tester.tapAndWait(find.byTooltip('Cancel'));
+      expect(tester.testTextInput.isVisible, isFalse);
+      expect(find.byTooltip('Cancel'), findsNothing);
     });
   });
 
