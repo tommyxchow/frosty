@@ -387,11 +387,21 @@ void main() {
           ),
         );
         expect(_selected(tester), 'Fern');
+        // The open chat is the only one that shows how it went.
+        String? shown() => screen.chat.notification;
         await screen.longPress(screen.message('first'));
         await screen.tap(find.text('Ban'));
+        expect(shown(), 'Rowan banned.');
+
+        screen.app.http.mock.onPost(
+          url,
+          data: Matchers.any,
+          (server) => server.reply(400, {'message': 'Not this one.'}),
+        );
         await screen.tapText('Rowan', within: screen.message('first'));
         await screen.tap(find.byTooltip('More').hitTestable());
         await screen.tap(find.text('Ban'));
+        expect(shown(), 'Not this one.');
         await screen.tapAway();
         await screen.longPress(screen.message('second'));
         await screen.tap(find.text('Ban'));

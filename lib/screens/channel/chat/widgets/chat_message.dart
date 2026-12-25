@@ -222,6 +222,7 @@ class ChatMessage extends StatelessWidget {
           if (ircMessage.tags['user-id'] != null)
             ModerationActions(
               chatStore: chatStore,
+              inputChatStore: inputChatStore,
               targetUserId: ircMessage.tags['user-id']!,
               targetName:
                   ircMessage.tags['display-name'] ?? ircMessage.user ?? '',

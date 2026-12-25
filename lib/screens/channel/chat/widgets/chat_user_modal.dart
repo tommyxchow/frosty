@@ -130,6 +130,7 @@ class _ChatUserModalState extends State<ChatUserModal> {
                       // Delete); renders nothing for non-moderators.
                       moderationActions: ModerationActions(
                         chatStore: widget.chatStore,
+                        inputChatStore: widget.inputChatStore,
                         targetUserId: widget.userId,
                         targetName: name,
                       ),

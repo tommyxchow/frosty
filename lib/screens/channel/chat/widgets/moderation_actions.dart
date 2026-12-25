@@ -23,12 +23,17 @@ class ModerationActions extends StatelessWidget {
   /// The message to delete; null hides the Delete action.
   final String? messageId;
 
+  /// The chat that is open, which says how it went. Another than [chatStore]
+  /// for a merged message.
+  final ChatStore? inputChatStore;
+
   const ModerationActions({
     super.key,
     required this.chatStore,
     required this.targetUserId,
     required this.targetName,
     this.messageId,
+    this.inputChatStore,
   });
 
   @override
@@ -160,16 +165,19 @@ class ModerationActions extends StatelessWidget {
     try {
       await action();
     } on ApiException catch (e) {
-      chatStore.updateNotification(e.message);
+      _notify(e.message);
     }
   }
+
+  void _notify(String message) =>
+      (inputChatStore ?? chatStore).updateNotification(message);
 
   Future<void> _delete() async {
     final success = await chatStore.auth.user.deleteMessage(
       broadcasterId: chatStore.channelId,
       messageId: messageId!,
     );
-    chatStore.updateNotification(
+    _notify(
       success ? 'Message deleted' : 'Failed to delete message',
     );
   }
@@ -180,7 +188,7 @@ class ModerationActions extends StatelessWidget {
       userIdToBan: targetUserId,
       duration: 600, // 10 minutes
     );
-    chatStore.updateNotification(
+    _notify(
       success
           ? '$targetName timed out for 10 minutes.'
           : 'Failed to timeout user',
@@ -192,7 +200,7 @@ class ModerationActions extends StatelessWidget {
       broadcasterId: chatStore.channelId,
       userIdToBan: targetUserId,
     );
-    chatStore.updateNotification(
+    _notify(
       success ? '$targetName banned.' : 'Failed to ban user',
     );
   }
@@ -203,7 +211,7 @@ class ModerationActions extends StatelessWidget {
       userIdToUnban: targetUserId,
     );
     if (success) chatStore.clearUserBanState(targetUserId);
-    chatStore.updateNotification(
+    _notify(
       success
           ? 'Removed ban/timeout for $targetName.'
           : 'Failed to remove ban or timeout',
