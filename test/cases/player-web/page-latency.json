@@ -142,10 +142,10 @@
     "then": { "app": { "latency": "8s" } }
   },
   {
-    "name": "asking to measure twice does not read twice as often",
+    "name": "asking to measure twice does not start another reading before its minute",
     "given": { "settings": { "showLatency": true, "autoSyncChatDelay": true } },
-    "when": [{ "settings": { "showLatency": false } }, { "after": 70 }],
-    "then": { "page": { "stats opened": 2 } }
+    "when": [{ "after": 10 }, { "settings": { "showLatency": false } }, { "after": 45 }],
+    "then": { "page": { "stats opened": 1 } }
   },
   {
     "name": "a reading waits while Twitch's menu is in use",
