@@ -410,7 +410,16 @@ abstract class AuthBase with Store {
       await _storage.write(key: _userTokenKey, value: token);
 
       // Initialize the user with the new token.
-      await user.init();
+      try {
+        await user.init();
+      } catch (_) {
+        // The old account's profile must not stay on the new account's token.
+        if (user.details?.id != info.userId) {
+          user.dispose();
+          _isLoggedIn = false;
+        }
+        rethrow;
+      }
 
       // Set the login status to logged in.
       if (user.details != null) {

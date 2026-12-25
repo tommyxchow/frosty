@@ -150,6 +150,26 @@ void main() {
     expect(app.saved, {'default_token': 'FAKE-GUEST'});
   });
 
+  testWidgets("a new account whose profile can't load doesn't get the old "
+      'name', (tester) async {
+    final app = await SignInHarness.start(
+      saved: {'user_token': 'FAKE-WILLOW'},
+      accounts: {'FAKE-WILLOW': _willow, 'FAKE-HAZEL': _hazelMod},
+    );
+    await openLoginPage(tester, app);
+    final profile = Completer<void>();
+    app.held['/users as FAKE-HAZEL'] = profile.future;
+
+    await finishLogin(tester, app, 'FAKE-HAZEL');
+    profile.completeError(Exception('FAKE-DROPPED'));
+    await tester.settleRequests();
+
+    expect(app.auth.user.details, isNull);
+    expect(app.auth.isLoggedIn, isFalse);
+    // Kept for the next open, like any sign-in whose profile can't load.
+    expect(app.saved['user_token'], 'FAKE-HAZEL');
+  });
+
   testWidgets('signing in after a first open with no connection works, and '
       'clears the connection problem', (tester) async {
     final app = await SignInHarness.start(accounts: {'FAKE-WILLOW': _willow});
