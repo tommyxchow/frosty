@@ -96,12 +96,11 @@ class _SettingsMutedWordsState extends State<SettingsMutedWords> {
                               settingsStore.mutedWords.elementAt(index),
                             ),
                             trailing: IconButton(
-                              icon: const Icon(
-                                Icons.delete_outline_rounded,
-                              ),
+                              icon: const Icon(Icons.delete_outline_rounded),
                               onPressed: () {
-                                final word =
-                                    settingsStore.mutedWords.elementAt(index);
+                                final word = settingsStore.mutedWords.elementAt(
+                                  index,
+                                );
                                 removeMutedWord(index);
                                 ScaffoldMessenger.of(context).showSnackBar(
                                   SnackBar(

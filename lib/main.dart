@@ -176,7 +176,10 @@ void main() async {
   dioClient.interceptors.add(UnauthorizedInterceptor(authStore));
 
   await authStore.init();
-  FirebaseCrashlytics.instance.setCustomKey('is_logged_in', authStore.isLoggedIn);
+  FirebaseCrashlytics.instance.setCustomKey(
+    'is_logged_in',
+    authStore.isLoggedIn,
+  );
   if (authStore.isLoggedIn && authStore.user.details != null) {
     FirebaseCrashlytics.instance.setUserIdentifier(authStore.user.details!.id);
   }
@@ -251,9 +254,7 @@ class _MyAppState extends State<MyApp> {
               ? ThemeMode.light
               : ThemeMode.dark,
           navigatorObservers: [
-            FirebaseAnalyticsObserver(
-              analytics: FirebaseAnalytics.instance,
-            ),
+            FirebaseAnalyticsObserver(analytics: FirebaseAnalytics.instance),
           ],
           home: widget.firstRun ? const OnboardingIntro() : const Home(),
           navigatorKey: navigatorKey,

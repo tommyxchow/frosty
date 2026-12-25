@@ -26,10 +26,7 @@ abstract class UserStoreBase with Store {
 
   ReactionDisposer? _disposeReaction;
 
-  UserStoreBase({
-    required this.twitchApi,
-    required this.hasModeratorScopes,
-  });
+  UserStoreBase({required this.twitchApi, required this.hasModeratorScopes});
 
   @action
   Future<void> init() async {
@@ -47,9 +44,7 @@ abstract class UserStoreBase with Store {
       if (hasModeratorScopes()) {
         twitchApi
             .getModeratedChannels(id: _details!.id)
-            .then(
-              (channels) => _moderatedChannels = channels.asObservable(),
-            );
+            .then((channels) => _moderatedChannels = channels.asObservable());
       } else {
         _moderatedChannels = ObservableList<String>();
       }
@@ -89,8 +84,9 @@ abstract class UserStoreBase with Store {
   @action
   Future<void> refreshModeratedChannels() async {
     if (_details?.id == null || !hasModeratorScopes()) return;
-    _moderatedChannels =
-        (await twitchApi.getModeratedChannels(id: _details!.id)).asObservable();
+    _moderatedChannels = (await twitchApi.getModeratedChannels(
+      id: _details!.id,
+    )).asObservable();
   }
 
   bool isModerator(String channelId) {
@@ -108,9 +104,7 @@ abstract class UserStoreBase with Store {
 
   /// Role + moderator OAuth scopes — safe to call Helix mod endpoints.
   bool canPerformModeratorActions(String channelId) =>
-      _details?.id != null &&
-      hasModeratorScopes() &&
-      canModerate(channelId);
+      _details?.id != null && hasModeratorScopes() && canModerate(channelId);
 
   @action
   Future<bool> deleteMessage({
