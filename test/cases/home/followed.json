@@ -1540,7 +1540,7 @@
     }
   },
   {
-    "name": "offline channels are listed even when the rest of the live ones fail to load",
+    "name": "nobody is listed as offline while the rest of the live channels can't load",
     "given": {
       "pinned": [],
       "blocked": [],
@@ -1563,6 +1563,7 @@
           "gives": {
             "followed": [
               "Rowan",
+              "Maple",
               "Birch"
             ]
           }
@@ -1582,15 +1583,106 @@
         "Rowan"
       ],
       "pinned": [],
-      "offline": [
-        "Birch"
-      ],
+      "offline": [],
       "message": "Server error. Please try again later",
       "loading": false,
       "asked": [
         "/streams/followed?user_id=9001",
         "/channels/followed?user_id=9001&first=20",
         "/streams/followed?user_id=9001&after=page-2"
+      ]
+    },
+    "note": "Maple may be live on the page that failed."
+  },
+  {
+    "name": "nobody is listed as offline when no live channel could load",
+    "given": {
+      "pinned": [],
+      "blocked": [],
+      "server": [
+        {
+          "asked": "/streams/followed?user_id=9001",
+          "offline": true
+        },
+        {
+          "asked": "/channels/followed?user_id=9001&first=20",
+          "gives": {
+            "followed": [
+              "Rowan",
+              "Birch"
+            ]
+          }
+        }
+      ]
+    },
+    "when": [
+      {
+        "do": "open the offline channels"
+      }
+    ],
+    "then": {
+      "live": [],
+      "pinned": [],
+      "offline": [],
+      "message": "No internet connection. Please check your network.",
+      "loading": false,
+      "asked": [
+        "/streams/followed?user_id=9001",
+        "/channels/followed?user_id=9001&first=20",
+        "/streams/followed?user_id=9001"
+      ]
+    }
+  },
+  {
+    "name": "opening the offline section asks again for live channels that failed to load",
+    "given": {
+      "pinned": [],
+      "blocked": [],
+      "server": [
+        {
+          "asked": "/streams/followed?user_id=9001",
+          "offline": true
+        },
+        {
+          "asked": "/channels/followed?user_id=9001&first=20",
+          "gives": {
+            "followed": [
+              "Rowan",
+              "Birch"
+            ]
+          }
+        }
+      ]
+    },
+    "when": [
+      {
+        "server": [
+          {
+            "asked": "/streams/followed?user_id=9001",
+            "gives": {
+              "streams": [
+                "Rowan"
+              ]
+            }
+          }
+        ],
+        "do": "open the offline channels"
+      }
+    ],
+    "then": {
+      "live": [
+        "Rowan"
+      ],
+      "pinned": [],
+      "offline": [
+        "Birch"
+      ],
+      "message": null,
+      "loading": false,
+      "asked": [
+        "/streams/followed?user_id=9001",
+        "/channels/followed?user_id=9001&first=20",
+        "/streams/followed?user_id=9001"
       ]
     }
   },

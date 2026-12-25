@@ -103,9 +103,9 @@ abstract class ListStoreBase with Store {
               unpinnedStreams.isEmpty &&
               allPinnedChannels.isEmpty);
 
-  /// Whether every live channel is known, or as many as could be loaded. Until
-  /// then a followed channel that is missing from them may still be live.
-  bool get _knowsLiveChannels => _streamsCursor == null || _nextPageFailed;
+  /// Whether every live channel is known. Until then a followed channel that is
+  /// missing from them may still be live.
+  bool get _knowsLiveChannels => _hasLoadedStreams && _streamsCursor == null;
 
   /// Whether to load the next page of streams without a row asking for it: when
   /// all streams so far are filtered out, or to know who is offline.
@@ -260,6 +260,12 @@ abstract class ListStoreBase with Store {
             // Clear offline channels when collapsed to save memory, along
             // with any that are still on their way.
             _offlineChannelsRequest++;
+            // Nobody can be listed as offline without the live ones.
+            if (!_knowsLiveChannels &&
+                _streamsError != null &&
+                !_isAllStreamsLoading) {
+              getStreams();
+            }
             _isOfflineChannelsLoading = false;
             _allOfflineChannels.clear();
             _offlineChannelsCursor = null;
