@@ -1,0 +1,346 @@
+[
+  {
+    "call": "GET https://api.betterttv.net/3/cached/emotes/global",
+    "source": "A real answer from BTTV on 12/25/2026, with made-up people put in.",
+    "body": [
+      {
+        "id": "5b0000000000000000000101",
+        "code": "oakNod",
+        "imageType": "webp",
+        "animated": false,
+        "userId": "5b0000000000000000001001",
+        "modifier": false
+      }
+    ]
+  },
+  {
+    "call": "GET https://api.betterttv.net/3/cached/users/twitch/2002",
+    "source": "A real answer from BTTV on 12/25/2026, with made-up people put in.",
+    "realCall": "GET https://api.betterttv.net/3/cached/users/twitch/56648155",
+    "body": {
+      "id": "5b0000000000000000002002",
+      "bots": [],
+      "avatar": "https://static-cdn.jtvnw.net/jtv_user_pictures/mapletree-profile_image-300x300.png",
+      "channelEmotes": [
+        {
+          "id": "5b0000000000000000000102",
+          "code": "mapleNod",
+          "imageType": "webp",
+          "animated": false,
+          "userId": "5b0000000000000000001001",
+          "modifier": false
+        }
+      ],
+      "sharedEmotes": []
+    }
+  },
+  {
+    "call": "GET https://api.betterttv.net/3/cached/users/twitch/*",
+    "source": "A real answer from BTTV on 12/25/2026, with made-up people put in.",
+    "realCall": "GET https://api.betterttv.net/3/cached/users/twitch/1",
+    "status": 404,
+    "body": {"message": "user not found"}
+  },
+  {
+    "call": "GET https://api.betterttv.net/3/cached/badges",
+    "source": "A real answer from BTTV on 12/25/2026, with made-up people put in.",
+    "body": [
+      {
+        "id": "5b0000000000000000001003",
+        "name": "aspen",
+        "displayName": "Aspen",
+        "providerId": "1003",
+        "badge": {
+          "type": 1,
+          "description": "BetterTTV Developer",
+          "svg": "https://cdn.betterttv.net/badges/dev.svg"
+        }
+      }
+    ]
+  },
+  {
+    "call": "GET https://api.frankerfacez.com/v1/set/global",
+    "source": "A real answer from FrankerFaceZ on 12/25/2026, with made-up people put in.",
+    "body": {
+      "default_sets": [3],
+      "sets": {
+        "3": {
+          "id": 3,
+          "_type": 1,
+          "icon": null,
+          "title": "Global Emotes",
+          "css": null,
+          "emoticons": [
+            {
+              "id": 301,
+              "name": "pineDance",
+              "height": 32,
+              "width": 32,
+              "public": true,
+              "hidden": false,
+              "modifier": false,
+              "modifier_flags": 0,
+              "offset": null,
+              "margins": null,
+              "css": null,
+              "owner": {"_id": 1001, "name": "rowan", "display_name": "Rowan"},
+              "artist": null,
+              "urls": {
+                "1": "https://cdn.frankerfacez.com/emote/301/1",
+                "2": "https://cdn.frankerfacez.com/emote/301/2",
+                "4": "https://cdn.frankerfacez.com/emote/301/4"
+              },
+              "status": 1,
+              "usage_count": 1,
+              "created_at": "2025-01-01T12:00:00.000Z",
+              "last_updated": "2025-01-01T12:00:00.000Z"
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "call": "GET https://api.frankerfacez.com/v1/badges/ids",
+    "source": "A real answer from FrankerFaceZ on 12/25/2026, with made-up people put in.",
+    "body": {
+      "badges": [
+        {
+          "id": 3,
+          "name": "supporter",
+          "title": "FFZ Supporter",
+          "slot": 5,
+          "replaces": null,
+          "color": "#755000",
+          "image": "https://cdn.frankerfacez.com/badge/3/1",
+          "urls": {
+            "1": "https://cdn.frankerfacez.com/badge/3/1",
+            "2": "https://cdn.frankerfacez.com/badge/3/2",
+            "4": "https://cdn.frankerfacez.com/badge/3/4"
+          },
+          "css": null
+        }
+      ],
+      "users": {"3": [1002]}
+    }
+  },
+  {
+    "call": "GET https://api.frankerfacez.com/v1/room/id/2002",
+    "source": "A real answer from FrankerFaceZ on 12/25/2026, with made-up people put in.",
+    "realCall": "GET https://api.frankerfacez.com/v1/room/id/49399878",
+    "body": {
+      "room": {
+        "_id": 2002,
+        "twitch_id": 2002,
+        "youtube_id": null,
+        "id": "mapletree",
+        "is_group": false,
+        "display_name": "MapleTree",
+        "set": 4,
+        "moderator_badge": null,
+        "vip_badge": null,
+        "mod_urls": null,
+        "user_badges": {},
+        "user_badge_ids": {},
+        "css": null
+      },
+      "sets": {
+        "4": {
+          "id": 4,
+          "_type": 1,
+          "icon": null,
+          "title": "Channel: MapleTree",
+          "css": null,
+          "emoticons": [
+            {
+              "id": 302,
+              "name": "mapleDance",
+              "height": 32,
+              "width": 32,
+              "public": true,
+              "hidden": false,
+              "modifier": false,
+              "modifier_flags": 0,
+              "offset": null,
+              "margins": null,
+              "css": null,
+              "owner": {"_id": 1001, "name": "rowan", "display_name": "Rowan"},
+              "artist": null,
+              "urls": {
+                "1": "https://cdn.frankerfacez.com/emote/302/1",
+                "2": "https://cdn.frankerfacez.com/emote/302/2",
+                "4": "https://cdn.frankerfacez.com/emote/302/4"
+              },
+              "status": 1,
+              "usage_count": 1,
+              "created_at": "2025-01-01T12:00:00.000Z",
+              "last_updated": "2025-01-01T12:00:00.000Z"
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "call": "GET https://api.frankerfacez.com/v1/room/id/*",
+    "source": "A real answer from FrankerFaceZ on 12/25/2026, with made-up people put in.",
+    "realCall": "GET https://api.frankerfacez.com/v1/room/id/1",
+    "status": 404,
+    "body": {"status": 404, "error": "Not Found", "message": "No such room"}
+  },
+  {
+    "call": "GET https://7tv.io/v3/emote-sets/global",
+    "source": "A real answer from 7TV on 12/25/2026, with made-up people put in.",
+    "body": {
+      "id": "01J00000000000000000G10BA1",
+      "name": "Global",
+      "flags": 0,
+      "tags": [],
+      "immutable": false,
+      "privileged": false,
+      "emotes": [
+        {
+          "id": "01J0000000000000000000B1RD",
+          "name": "birdWave",
+          "flags": 0,
+          "timestamp": 1767268800000,
+          "actor_id": "01J0000000000000000000R0AN",
+          "data": {
+            "id": "01J0000000000000000000B1RD",
+            "name": "birdWave",
+            "flags": 0,
+            "tags": [],
+            "lifecycle": 3,
+            "state": ["LISTED"],
+            "listed": true,
+            "animated": false,
+            "owner": {
+              "id": "01J0000000000000000000R0AN",
+              "username": "rowan",
+              "display_name": "Rowan",
+              "style": {},
+              "role_ids": []
+            },
+            "host": {
+              "url": "//cdn.7tv.app/emote/01J0000000000000000000B1RD",
+              "files": [
+                {
+                  "name": "1x.webp",
+                  "static_name": "1x_static.webp",
+                  "width": 32,
+                  "height": 32,
+                  "frame_count": 1,
+                  "size": 500,
+                  "format": "WEBP"
+                },
+                {
+                  "name": "2x.webp",
+                  "static_name": "2x_static.webp",
+                  "width": 64,
+                  "height": 64,
+                  "frame_count": 1,
+                  "size": 500,
+                  "format": "WEBP"
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "emote_count": 1,
+      "capacity": 1000
+    }
+  },
+  {
+    "call": "GET https://7tv.io/v3/users/twitch/2002",
+    "source": "A real answer from 7TV on 12/25/2026, with made-up people put in.",
+    "realCall": "GET https://7tv.io/v3/users/twitch/23161357",
+    "body": {
+      "id": "2002",
+      "platform": "TWITCH",
+      "username": "mapletree",
+      "display_name": "MapleTree",
+      "linked_at": 1767268800000,
+      "emote_capacity": 1000,
+      "emote_set_id": "01J0000000000000000MAP1E00",
+      "emote_set": {
+        "id": "01J0000000000000000MAP1E00",
+        "name": "MapleTree's Emotes",
+        "flags": 0,
+        "tags": [],
+        "immutable": false,
+        "privileged": false,
+        "emotes": [
+          {
+            "id": "01J0000000000000000000F0X0",
+            "name": "foxHello",
+            "flags": 0,
+            "timestamp": 1767268800000,
+            "actor_id": "01J0000000000000000000R0AN",
+            "data": {
+              "id": "01J0000000000000000000F0X0",
+              "name": "foxHello",
+              "flags": 0,
+              "tags": [],
+              "lifecycle": 3,
+              "state": ["LISTED"],
+              "listed": true,
+              "animated": false,
+              "owner": {
+                "id": "01J0000000000000000000R0AN",
+                "username": "rowan",
+                "display_name": "Rowan",
+                "style": {},
+                "role_ids": []
+              },
+              "host": {
+                "url": "//cdn.7tv.app/emote/01J0000000000000000000F0X0",
+                "files": [
+                  {
+                    "name": "1x.webp",
+                    "static_name": "1x_static.webp",
+                    "width": 32,
+                    "height": 32,
+                    "frame_count": 1,
+                    "size": 500,
+                    "format": "WEBP"
+                  },
+                  {
+                    "name": "2x.webp",
+                    "static_name": "2x_static.webp",
+                    "width": 64,
+                    "height": 64,
+                    "frame_count": 1,
+                    "size": 500,
+                    "format": "WEBP"
+                  }
+                ]
+              }
+            }
+          }
+        ],
+        "emote_count": 1,
+        "capacity": 1000
+      }
+    }
+  },
+  {
+    "call": "GET https://7tv.io/v3/users/twitch/*",
+    "source": "A real answer from 7TV on 12/25/2026, with made-up people put in.",
+    "realCall": "GET https://7tv.io/v3/users/twitch/1",
+    "status": 404,
+    "body": {"status": "Not Found", "error_code": 12000, "error": "user not found"}
+  },
+  {
+    "call": "GET https://recent-messages.robotty.de/api/v2/recent-messages/*",
+    "source": "A real answer from recent-messages.robotty.de on 12/25/2026, with made-up people put in.",
+    "realCall": "GET https://recent-messages.robotty.de/api/v2/recent-messages/twitch?limit=1",
+    "body": {
+      "messages": [
+        "@historical=1;id=earlier-1;display-name=Hazel;user-id=1002;room-id=2002;mod=0;subscriber=0;badges;badge-info;color=#2E8B57;emotes;flags;user-type;tmi-sent-ts=1767268800000;rm-received-ts=1767268800100 :hazel!hazel@hazel.tmi.twitch.tv PRIVMSG #mapletree :Good evening"
+      ],
+      "error": null,
+      "error_code": null
+    }
+  }
+]
