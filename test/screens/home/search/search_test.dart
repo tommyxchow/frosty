@@ -184,6 +184,71 @@ void main() {
       });
     });
 
+    testWidgets('opens it once, however often it is tapped, and shows that it '
+        'is on its way', (tester) async {
+      await withApp(tester, (app) async {
+        app.twitchAnswers([
+          {
+            'asked': '/users?login=hazel',
+            'gives': {'user': 'Hazel'},
+            'takes': 3,
+          },
+          {
+            'asked': '/channels?broadcaster_id=hazel',
+            'gives': {'channel': 'Hazel'},
+          },
+        ]);
+        await _search(tester, app, 'hazel', {});
+        final row = find.text('Go to channel "hazel"');
+        final spinner = find.byType(CircularProgressIndicator);
+        await tester.tap(row);
+        await tester.after(1);
+        expect(spinner, findsOneWidget);
+        await tester.tap(row);
+        await tester.after(1);
+        expect(
+          app.http.requestsTo('https://api.twitch.tv/helix/users'),
+          hasLength(1),
+        );
+        await tester.after(1);
+        await tester.slideIn();
+        expect(tester.openChannel?.login, 'hazel');
+
+        tester.state<NavigatorState>(find.byType(Navigator)).pop();
+        await tester.slideIn();
+        await tester.slideIn();
+        expect(row, findsOneWidget);
+        expect(spinner, findsNothing);
+      });
+    });
+
+    testWidgets('opens the last one that was tapped', (tester) async {
+      await withApp(tester, (app) async {
+        app.twitchAnswers([
+          for (final (name, takes) in [('hazel', 3), ('birch', 1)]) ...[
+            {
+              'asked': '/users?login=$name',
+              'gives': {'user': name},
+              'takes': takes,
+            },
+            {
+              'asked': '/channels?broadcaster_id=$name',
+              'gives': {'channel': name},
+            },
+          ],
+        ]);
+        await _search(tester, app, 'hazel', {});
+        await tester.tap(find.text('Go to channel "hazel"'));
+        await tester.enterText(find.byType(TextField), 'birch');
+        await tester.settle();
+        await tester.tap(find.text('Go to channel "birch"'));
+        await tester.after(1);
+        await tester.slideIn();
+        await tester.after(3);
+        expect(tester.openChannel?.login, 'birch');
+      });
+    });
+
     Future<void> fails(
       WidgetTester tester, {
       required Json answer,

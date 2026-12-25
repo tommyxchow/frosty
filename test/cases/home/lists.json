@@ -967,7 +967,7 @@
     }
   },
   {
-    "name": "a refresh that fails keeps the old streams",
+    "name": "a refresh that fails keeps the old streams, and their next page",
     "given": {
       "list": "top",
       "server": [
@@ -1003,10 +1003,52 @@
       ],
       "message": "Server error. Please try again later",
       "loading": false,
-      "more": false,
+      "more": true,
       "asked": [
         "/streams",
         "/streams"
+      ]
+    }
+  },
+  {
+    "name": "a refresh of categories that fails keeps the old ones, and their next page",
+    "given": {
+      "list": "categories",
+      "server": [
+        {
+          "asked": "/games/top",
+          "gives": {
+            "categories": [
+              "Gardening"
+            ],
+            "next": "page-2"
+          }
+        }
+      ]
+    },
+    "when": [
+      {
+        "server": [
+          {
+            "asked": "/games/top",
+            "status": 500
+          }
+        ]
+      },
+      {
+        "do": "refresh"
+      }
+    ],
+    "then": {
+      "shown": [
+        "Gardening"
+      ],
+      "message": "Server error. Please try again later",
+      "loading": false,
+      "more": true,
+      "asked": [
+        "/games/top",
+        "/games/top"
       ]
     }
   },
@@ -1118,7 +1160,7 @@
     }
   },
   {
-    "name": "a next page that arrives after a quick refresh goes under it",
+    "name": "a next page that arrives after a quick refresh is thrown away",
     "given": {
       "list": "top",
       "server": [
@@ -1174,8 +1216,135 @@
     "then": {
       "shown": [
         "Cedar",
-        "Rowan",
-        "Aspen"
+        "Rowan"
+      ],
+      "message": null,
+      "loading": false,
+      "more": true,
+      "asked": [
+        "/streams",
+        "/streams?after=page-2",
+        "/streams"
+      ]
+    },
+    "note": "It belongs to the list from before. The new list asks for its own next page."
+  },
+  {
+    "name": "a next page of categories that arrives after a quick refresh is thrown away",
+    "given": {
+      "list": "categories",
+      "server": [
+        {
+          "asked": "/games/top",
+          "gives": {
+            "categories": [
+              "Gardening"
+            ],
+            "next": "page-2"
+          }
+        },
+        {
+          "asked": "/games/top?after=page-2",
+          "gives": {
+            "categories": [
+              "Baking"
+            ],
+            "next": "page-3"
+          },
+          "takes": 3
+        }
+      ]
+    },
+    "when": [
+      {
+        "do": "load more"
+      },
+      {
+        "after": 1,
+        "server": [
+          {
+            "asked": "/games/top",
+            "gives": {
+              "categories": [
+                "Knitting"
+              ],
+              "next": "page-2"
+            },
+            "takes": 1
+          }
+        ]
+      },
+      {
+        "do": "refresh"
+      },
+      {
+        "after": 3
+      }
+    ],
+    "then": {
+      "shown": [
+        "Knitting"
+      ],
+      "message": null,
+      "loading": false,
+      "more": true,
+      "asked": [
+        "/games/top",
+        "/games/top?after=page-2",
+        "/games/top"
+      ]
+    }
+  },
+  {
+    "name": "a next page that fails after a quick refresh is not an error",
+    "given": {
+      "list": "top",
+      "server": [
+        {
+          "asked": "/streams",
+          "gives": {
+            "streams": [
+              "Rowan"
+            ],
+            "next": "page-2"
+          }
+        },
+        {
+          "asked": "/streams?after=page-2",
+          "status": 500,
+          "takes": 3
+        }
+      ]
+    },
+    "when": [
+      {
+        "do": "load more"
+      },
+      {
+        "after": 1,
+        "server": [
+          {
+            "asked": "/streams",
+            "gives": {
+              "streams": [
+                "Cedar"
+              ],
+              "next": "page-2"
+            },
+            "takes": 1
+          }
+        ]
+      },
+      {
+        "do": "refresh"
+      },
+      {
+        "after": 3
+      }
+    ],
+    "then": {
+      "shown": [
+        "Cedar"
       ],
       "message": null,
       "loading": false,
@@ -1188,7 +1357,7 @@
     }
   },
   {
-    "name": "a next page that arrives before the refresh takes its place",
+    "name": "a next page that arrives before the refresh is replaced by it",
     "given": {
       "list": "top",
       "server": [
@@ -1243,7 +1412,6 @@
     ],
     "then": {
       "shown": [
-        "Aspen",
         "Cedar",
         "Rowan"
       ],
@@ -1255,11 +1423,10 @@
         "/streams?after=page-2",
         "/streams"
       ]
-    },
-    "bug": "The second page ends up above the first. The refresh should win: Cedar, Rowan, and no trace of the old page."
+    }
   },
   {
-    "name": "a next page of categories that arrives before the refresh takes its place",
+    "name": "a next page of categories that arrives before the refresh is replaced by it",
     "given": {
       "list": "categories",
       "server": [
@@ -1311,7 +1478,6 @@
     ],
     "then": {
       "shown": [
-        "Baking",
         "Knitting"
       ],
       "message": null,
@@ -1322,11 +1488,10 @@
         "/games/top?after=page-2",
         "/games/top"
       ]
-    },
-    "bug": "The second page ends up above the first. The refresh should win: Knitting alone."
+    }
   },
   {
-    "name": "a stream that slid to the next page meanwhile is shown twice",
+    "name": "a stream that slid to the next page meanwhile is shown once",
     "given": {
       "list": "top",
       "server": [
@@ -1360,7 +1525,6 @@
       "shown": [
         "Rowan",
         "Maple",
-        "Maple",
         "Aspen"
       ],
       "message": null,
@@ -1371,11 +1535,10 @@
         "/streams?after=page-2"
       ]
     },
-    "note": "Twitch sorts by viewers at the moment of asking, so a stream that loses viewers moves down.",
-    "bug": "Each stream should be shown once."
+    "note": "Twitch sorts by viewers at the moment of asking, so a stream that loses viewers moves down."
   },
   {
-    "name": "a category that slid to the next page meanwhile is shown twice",
+    "name": "a category that slid to the next page meanwhile is shown once",
     "given": {
       "list": "categories",
       "server": [
@@ -1409,7 +1572,6 @@
       "shown": [
         "Gardening",
         "Baking",
-        "Baking",
         "Knitting"
       ],
       "message": null,
@@ -1419,11 +1581,10 @@
         "/games/top",
         "/games/top?after=page-2"
       ]
-    },
-    "bug": "Each category should be shown once."
+    }
   },
   {
-    "name": "a category that fails to load stops its streams at the first page",
+    "name": "a category that fails to load doesn't hold up its streams",
     "given": {
       "list": "category",
       "server": [
@@ -1452,17 +1613,16 @@
         "Rowan"
       ],
       "message": null,
-      "loading": true,
-      "more": false,
+      "loading": false,
+      "more": true,
       "asked": [
         "/games?id=gardening",
         "/streams?game_id=gardening"
       ]
-    },
-    "bug": "The failure is never handled, so the list says it is loading for good and never asks for more. It should show the streams it can and keep paging."
+    }
   },
   {
-    "name": "a category Twitch doesn't know stops its streams at the first page",
+    "name": "a category Twitch doesn't know doesn't hold up its streams",
     "given": {
       "list": "category",
       "server": [
@@ -1493,13 +1653,133 @@
         "Rowan"
       ],
       "message": null,
-      "loading": true,
-      "more": false,
+      "loading": false,
+      "more": true,
       "asked": [
         "/games?id=gardening",
         "/streams?game_id=gardening"
       ]
+    }
+  },
+  {
+    "name": "refreshing asks again for a category that failed to load",
+    "given": {
+      "list": "category",
+      "server": [
+        {
+          "asked": "/games?id=gardening",
+          "status": 500
+        },
+        {
+          "asked": "/streams?game_id=gardening",
+          "gives": {
+            "streams": [
+              "Rowan"
+            ],
+            "next": "page-2"
+          }
+        }
+      ]
     },
-    "bug": "The list says it is loading for good. It should keep paging without the category's name."
+    "when": [
+      {
+        "server": [
+          {
+            "asked": "/games?id=gardening",
+            "gives": {
+              "categories": [
+                "Gardening"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "do": "refresh"
+      },
+      {
+        "do": "refresh"
+      }
+    ],
+    "then": {
+      "shown": [
+        "Rowan"
+      ],
+      "message": null,
+      "loading": false,
+      "more": true,
+      "asked": [
+        "/games?id=gardening",
+        "/streams?game_id=gardening",
+        "/games?id=gardening",
+        "/streams?game_id=gardening",
+        "/streams?game_id=gardening"
+      ]
+    }
+  },
+  {
+    "name": "a first page of only blocked people goes on to the next page",
+    "given": {
+      "list": "top",
+      "blocked": [
+        "Maple"
+      ],
+      "server": [
+        {
+          "asked": "/streams",
+          "gives": {
+            "streams": [
+              "Maple"
+            ],
+            "next": "page-2"
+          }
+        },
+        {
+          "asked": "/streams?after=page-2",
+          "gives": {
+            "streams": [
+              "Rowan"
+            ],
+            "next": "page-3"
+          }
+        }
+      ]
+    },
+    "then": {
+      "shown": [
+        "Rowan"
+      ],
+      "message": null,
+      "loading": false,
+      "more": true,
+      "asked": [
+        "/streams",
+        "/streams?after=page-2"
+      ]
+    }
+  },
+  {
+    "name": "an empty page is the last, whatever Twitch says",
+    "given": {
+      "list": "top",
+      "server": [
+        {
+          "asked": "/streams",
+          "gives": {
+            "streams": [],
+            "next": "page-2"
+          }
+        }
+      ]
+    },
+    "then": {
+      "shown": [],
+      "message": null,
+      "loading": false,
+      "more": false,
+      "asked": [
+        "/streams"
+      ]
+    }
   }
 ]

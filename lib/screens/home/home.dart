@@ -28,6 +28,10 @@ class _HomeState extends State<Home> {
 
   late final _homeStore = HomeStore(authStore: _authStore);
 
+  /// Whose followed channels are shown. Kept while signing out, when the
+  /// details are gone before the list is.
+  String? _followedUserId;
+
   Future<void> checkAndShowReleaseNotes() async {
     final packageInfo = await PackageInfo.fromPlatform();
     final prefs = await SharedPreferences.getInstance();
@@ -137,18 +141,36 @@ class _HomeState extends State<Home> {
           ],
         ),
         body: Observer(
-          builder: (_) => IndexedStack(
-            index: _homeStore.selectedIndex,
-            children: [
-              if (_authStore.isLoggedIn)
+          builder: (_) {
+            final isLoggedIn = _authStore.isLoggedIn;
+            _followedUserId = _authStore.user.details?.id ?? _followedUserId;
+
+            // Signed out, the followed list leaves its place empty. If the
+            // others moved up, they would be built again and lose their state.
+            final pages = [
+              if (isLoggedIn)
                 StreamsList(
+                  key: ValueKey(_followedUserId),
                   listType: ListType.followed,
                   scrollController: _homeStore.followedScrollController,
-                ),
+                )
+              else
+                const SizedBox.shrink(),
               TopSection(homeStore: _homeStore),
               Search(scrollController: _homeStore.searchScrollController),
-            ],
-          ),
+            ];
+            final openPage = _homeStore.selectedIndex + (isLoggedIn ? 0 : 1);
+
+            return IndexedStack(
+              index: openPage,
+              children: [
+                // A page behind another tab stands still, or something small
+                // like the live dot would keep the whole screen drawing.
+                for (final (index, page) in pages.indexed)
+                  TickerMode(enabled: index == openPage, child: page),
+              ],
+            );
+          },
         ),
         bottomNavigationBar: BlurredContainer(
           gradientDirection: GradientDirection.down,
@@ -166,8 +188,9 @@ class _HomeState extends State<Home> {
                     NavigationDestination(
                       icon: Icon(
                         Icons.favorite_border_rounded,
-                        color: theme.colorScheme.onSurfaceVariant
-                            .withValues(alpha: 0.5),
+                        color: theme.colorScheme.onSurfaceVariant.withValues(
+                          alpha: 0.5,
+                        ),
                       ),
                       selectedIcon: Icon(
                         Icons.favorite_rounded,
@@ -179,8 +202,9 @@ class _HomeState extends State<Home> {
                   NavigationDestination(
                     icon: Icon(
                       Icons.arrow_upward_rounded,
-                      color: theme.colorScheme.onSurfaceVariant
-                          .withValues(alpha: 0.5),
+                      color: theme.colorScheme.onSurfaceVariant.withValues(
+                        alpha: 0.5,
+                      ),
                     ),
                     selectedIcon: Icon(
                       Icons.arrow_upward_rounded,
@@ -192,8 +216,9 @@ class _HomeState extends State<Home> {
                   NavigationDestination(
                     icon: Icon(
                       Icons.search_rounded,
-                      color: theme.colorScheme.onSurfaceVariant
-                          .withValues(alpha: 0.5),
+                      color: theme.colorScheme.onSurfaceVariant.withValues(
+                        alpha: 0.5,
+                      ),
                     ),
                     selectedIcon: Icon(
                       Icons.search_rounded,

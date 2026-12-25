@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_mobx/flutter_mobx.dart';
 import 'package:frosty/apis/twitch_api.dart';
+import 'package:frosty/screens/home/reload_when_stale.dart';
 import 'package:frosty/screens/home/stream_list/streams_list.dart';
 import 'package:frosty/screens/home/top/categories/categories_store.dart';
 import 'package:frosty/screens/home/top/categories/category_card.dart';
@@ -28,7 +29,7 @@ class Categories extends StatefulWidget {
 }
 
 class _CategoriesState extends State<Categories>
-    with AutomaticKeepAliveClientMixin, WidgetsBindingObserver {
+    with AutomaticKeepAliveClientMixin {
   late final _categoriesStore = CategoriesStore(
     authStore: context.read<AuthStore>(),
     twitchApi: context.read<TwitchApi>(),
@@ -39,26 +40,18 @@ class _CategoriesState extends State<Categories>
   bool get wantKeepAlive => true;
 
   @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addObserver(this);
-  }
-
-  @override
-  void didChangeAppLifecycleState(AppLifecycleState state) {
-    super.didChangeAppLifecycleState(state);
-
-    if (state == AppLifecycleState.resumed) {
-      _categoriesStore.checkLastTimeRefreshedAndUpdate();
-    }
-  }
-
-  @override
   Widget build(BuildContext context) {
     super.build(context);
 
-    _categoriesStore.checkLastTimeRefreshedAndUpdate();
+    return ReloadWhenStale(
+      scrollController: widget.scrollController,
+      reloadIfStale: _categoriesStore.checkLastTimeRefreshedAndUpdate,
+      onScrollEnd: _categoriesStore.retryFailedPage,
+      child: _buildList(context),
+    );
+  }
 
+  Widget _buildList(BuildContext context) {
     final topPadding = MediaQuery.of(context).padding.top + kToolbarHeight;
 
     return RefreshIndicator.adaptive(
@@ -84,13 +77,6 @@ class _CategoriesState extends State<Categories>
         builder: (_) {
           Widget? statusWidget;
 
-          if (_categoriesStore.error != null) {
-            statusWidget = AlertMessage(
-              message: _categoriesStore.error!,
-              vertical: true,
-            );
-          }
-
           if (_categoriesStore.categories.isEmpty) {
             if (_categoriesStore.isLoading && _categoriesStore.error == null) {
               // Show skeleton loaders while loading
@@ -107,8 +93,8 @@ class _CategoriesState extends State<Categories>
                 ],
               );
             } else {
-              statusWidget = const AlertMessage(
-                message: 'No top categories',
+              statusWidget = AlertMessage(
+                message: _categoriesStore.error ?? 'No top categories',
                 vertical: true,
               );
             }
@@ -137,7 +123,8 @@ class _CategoriesState extends State<Categories>
                   itemCount: _categoriesStore.categories.length,
                   itemBuilder: (context, index) {
                     if (index > _categoriesStore.categories.length - 10 &&
-                        _categoriesStore.hasMore) {
+                        _categoriesStore.hasMore &&
+                        !_categoriesStore.nextPageFailed) {
                       _categoriesStore.getCategories();
                     }
                     return CategoryCard(
@@ -146,6 +133,8 @@ class _CategoriesState extends State<Categories>
                     );
                   },
                 ),
+                if (_categoriesStore.nextPageFailed)
+                  SliverMessage(_categoriesStore.error),
                 const SliverBottomPadding(),
               ],
             ),
@@ -153,11 +142,5 @@ class _CategoriesState extends State<Categories>
         },
       ),
     );
-  }
-
-  @override
-  void dispose() {
-    WidgetsBinding.instance.removeObserver(this);
-    super.dispose();
   }
 }

@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frosty/screens/home/home.dart';
 import 'package:frosty/widgets/frosty_cached_network_image.dart';
+import 'package:frosty/widgets/live_indicator.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -82,9 +83,9 @@ void main() {
       });
     });
 
-    // Bug: the extra tab makes the app build the others again. The words and
-    // the list should stay.
-    testWidgets('empties the search field and loads Top again', (tester) async {
+    testWidgets('keeps the words in the search field and the Top list', (
+      tester,
+    ) async {
       await _withHome(tester, (app) async {
         await tester.tapAndWait(_tab('Search'));
         await tester.enterText(find.byType(TextField), 'row');
@@ -92,8 +93,34 @@ void main() {
         await app.signIn();
         await tester.settle();
         await tester.tapAndWait(_tab('Search'));
-        expect(find.text('row'), findsNothing);
-        expect(app.asked.where((asked) => asked == '/streams'), hasLength(2));
+        expect(find.text('row'), findsOneWidget);
+
+        await _signOut(tester, app);
+        await tester.settle();
+        await tester.tapAndWait(_tab('Search'));
+        expect(find.text('row'), findsOneWidget);
+        expect(app.asked.where((asked) => asked == '/streams'), hasLength(1));
+      });
+    });
+
+    testWidgets('as someone else shows the channels that person follows', (
+      tester,
+    ) async {
+      await _withHome(tester, signedIn: true, (app) async {
+        app.twitchAnswers([
+          {
+            'asked': '/streams/followed?user_id=9002',
+            'gives': {
+              'streams': ['Hazel'],
+            },
+          },
+        ]);
+        await app.signIn(
+          user: userJson(id: '9002', name: 'Birch'),
+        );
+        await tester.settle();
+        expect(find.text('Hazel'), findsOneWidget);
+        expect(find.text('Followed01'), findsNothing);
       });
     });
 
@@ -235,14 +262,12 @@ void main() {
       });
     });
 
-    // Bug: with nothing to scroll in the open tab, the tap goes to the hidden
-    // search page. It should do nothing.
     for (final (tab, signedIn) in [
       ('Top', false),
       ('Top', true),
       ('Following', true),
     ]) {
-      testWidgets('and scrolls the hidden search page when $tab is empty, '
+      testWidgets('and leaves the hidden search page alone when $tab is empty, '
           '${signedIn ? 'signed in' : 'signed out'}', (tester) async {
         await _withHome(
           tester,
@@ -259,7 +284,7 @@ void main() {
             await tester.tapAndWait(_tab(tab));
             await tester.tapAndWait(_tab(tab));
             await tester.tapAndWait(_tab('Search'));
-            expect(find.text('search 1').hitTestable(), findsOneWidget);
+            expect(find.text('search 8').hitTestable(), findsOneWidget);
           },
         );
       });
@@ -278,6 +303,41 @@ void main() {
       expect(find.text('row'), findsOneWidget);
       expect(find.text('Go to channel "row"'), findsNothing);
       expect(find.text('Unable to load channels'), findsOneWidget);
+    });
+  });
+
+  testWidgets('a live dot in search stands still while another tab is open', (
+    tester,
+  ) async {
+    await _withHome(tester, (app) async {
+      app.twitchAnswers([
+        {
+          'asked': '/search/channels?first=8&query=row',
+          'gives': {
+            'channels': [
+              {'name': 'Rowan', 'live': true},
+            ],
+          },
+        },
+        {
+          'asked': '/search/categories?first=8&query=row',
+          'gives': <String, Object>{},
+        },
+      ]);
+      await tester.tapAndWait(_tab('Search'));
+      await tester.enterText(find.byType(TextField), 'row');
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.settle();
+      expect(find.byType(LiveIndicator), findsOneWidget);
+      bool moves() => TickerMode.valuesOf(
+        tester.element(find.byType(LiveIndicator, skipOffstage: false)),
+      ).enabled;
+      expect(moves(), isTrue);
+
+      await tester.tapAndWait(_tab('Top'));
+      expect(moves(), isFalse);
+      await tester.tapAndWait(_tab('Search'));
+      expect(moves(), isTrue);
     });
   });
 

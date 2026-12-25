@@ -400,10 +400,9 @@
         "Rowan",
         "Planting a tree",
         "Gardening",
-        "1 viewers"
+        "1 viewer"
       ],
       "liveFor": true
-    },
-    "bug": "It should say \"1 viewer\"."
+    }
   }
 ]

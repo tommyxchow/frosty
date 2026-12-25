@@ -1,7 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_mobx/flutter_mobx.dart';
 import 'package:frosty/apis/twitch_api.dart';
-import 'package:frosty/models/stream.dart';
+import 'package:frosty/screens/home/reload_when_stale.dart';
 import 'package:frosty/screens/home/stream_list/large_stream_card.dart';
 import 'package:frosty/screens/home/stream_list/offline_channel_card.dart';
 import 'package:frosty/screens/home/stream_list/stream_card.dart';
@@ -30,6 +30,10 @@ class StreamsList extends StatefulWidget {
 
   final bool showJumpButton;
 
+  /// The list to show, when a page also uses it for something else. The page
+  /// then disposes it. Without one, this makes its own.
+  final ListStore? store;
+
   /// The clock, which a test can set.
   final DateTime Function() now;
 
@@ -39,6 +43,7 @@ class StreamsList extends StatefulWidget {
     this.categoryId,
     this.scrollController,
     this.showJumpButton = false,
+    this.store,
     this.now = DateTime.now,
   });
 
@@ -47,9 +52,8 @@ class StreamsList extends StatefulWidget {
 }
 
 class _StreamsListState extends State<StreamsList>
-    with AutomaticKeepAliveClientMixin, WidgetsBindingObserver {
+    with AutomaticKeepAliveClientMixin {
   late final ListStore _listStore;
-  ScrollController? _scrollController;
 
   @override
   bool get wantKeepAlive => true;
@@ -57,52 +61,51 @@ class _StreamsListState extends State<StreamsList>
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addObserver(this);
 
-    if (widget.scrollController == null && widget.showJumpButton) {
-      _scrollController = ScrollController();
-    }
-
-    _listStore = ListStore(
-      authStore: context.read<AuthStore>(),
-      settingsStore: context.read<SettingsStore>(),
-      twitchApi: context.read<TwitchApi>(),
-      listType: widget.listType,
-      categoryId: widget.categoryId,
-      scrollController: widget.scrollController ?? _scrollController,
-      now: widget.now,
-    );
+    _listStore =
+        widget.store ??
+        ListStore(
+          authStore: context.read<AuthStore>(),
+          settingsStore: context.read<SettingsStore>(),
+          twitchApi: context.read<TwitchApi>(),
+          listType: widget.listType,
+          categoryId: widget.categoryId,
+          scrollController: widget.scrollController,
+          now: widget.now,
+        );
   }
 
   @override
   void dispose() {
-    _scrollController?.dispose();
-    WidgetsBinding.instance.removeObserver(this);
+    if (widget.store == null) _listStore.dispose();
     super.dispose();
-  }
-
-  @override
-  void didChangeAppLifecycleState(AppLifecycleState state) {
-    super.didChangeAppLifecycleState(state);
-
-    if (state == AppLifecycleState.resumed) {
-      _listStore.checkLastTimeRefreshedAndUpdate();
-    }
   }
 
   @override
   Widget build(BuildContext context) {
     super.build(context);
 
-    _listStore.checkLastTimeRefreshedAndUpdate();
+    return ReloadWhenStale(
+      scrollController: _listStore.scrollController,
+      reloadIfStale: _listStore.checkLastTimeRefreshedAndUpdate,
+      onScrollEnd: _listStore.retryFailedPages,
+      child: _buildList(context),
+    );
+  }
 
-    final extraTopPadding = widget.listType == ListType.top
-        ? kToolbarHeight
-        : widget.listType == ListType.category
-        ? kToolbarHeight + 122
-        : 0.0;
+  /// The height of what lies over the top of the list, below the status bar.
+  double get _extraTopPadding => switch (widget.listType) {
+    ListType.followed => 0,
+    ListType.top => kToolbarHeight,
+    ListType.category =>
+      // A category that can't be loaded leaves its place to the streams.
+      _listStore.categoryDetails == null && !_listStore.isCategoryDetailsLoading
+          ? kToolbarHeight
+          : kToolbarHeight + 122,
+  };
 
-    final topPadding = MediaQuery.of(context).padding.top + extraTopPadding;
+  Widget _buildList(BuildContext context) {
+    final topPadding = MediaQuery.of(context).padding.top + _extraTopPadding;
 
     return RefreshIndicator.adaptive(
       edgeOffset: topPadding,
@@ -123,78 +126,37 @@ class _StreamsListState extends State<StreamsList>
       },
       child: Observer(
         builder: (_) {
-          Widget? statusWidget;
+          final extraTopPadding = _extraTopPadding;
+          if (_listStore.isLoadingFirstStreams) {
+            // Show skeleton loaders while loading
+            final settingsStore = context.watch<SettingsStore>();
+            final isLargeCard = settingsStore.largeStreamCard;
+            final isFollowingTab = widget.listType == ListType.followed;
+            final pinnedChannelCount = settingsStore.pinnedChannelIds.length;
 
-          if (_listStore.error != null) {
-            statusWidget = AlertMessage(
-              message: _listStore.error!,
-              vertical: true,
-            );
-          }
+            return CustomScrollView(
+              slivers: [
+                // Add padding for app bar
+                SliverTopPadding(extraTopPadding: extraTopPadding),
 
-          if (_listStore.streams.isEmpty) {
-            if (_listStore.isLoading && _listStore.error == null) {
-              // Show skeleton loaders while loading
-              final settingsStore = context.watch<SettingsStore>();
-              final isLargeCard = settingsStore.largeStreamCard;
-              final isFollowingTab = widget.listType == ListType.followed;
-              final pinnedChannelCount = settingsStore.pinnedChannelIds.length;
-
-              return CustomScrollView(
-                slivers: [
-                  // Add padding for app bar
-                  SliverTopPadding(extraTopPadding: extraTopPadding),
-
-                  // Show pinned section if following tab and has pinned channels
-                  if (isFollowingTab && pinnedChannelCount > 0) ...[
-                    SliverToBoxAdapter(
-                      child: Builder(
-                        builder: (context) => SectionHeader(
-                          'Pinned',
-                          isFirst: true,
-                          padding: EdgeInsets.fromLTRB(
-                            16 + MediaQuery.of(context).padding.left,
-                            8,
-                            16 + MediaQuery.of(context).padding.right,
-                            8,
-                          ),
+                // Show pinned section if following tab and has pinned channels
+                if (isFollowingTab && pinnedChannelCount > 0) ...[
+                  SliverToBoxAdapter(
+                    child: Builder(
+                      builder: (context) => SectionHeader(
+                        'Pinned',
+                        isFirst: true,
+                        padding: EdgeInsets.fromLTRB(
+                          16 + MediaQuery.of(context).padding.left,
+                          8,
+                          16 + MediaQuery.of(context).padding.right,
+                          8,
                         ),
                       ),
                     ),
-                    SliverList.builder(
-                      itemCount: pinnedChannelCount,
-                      itemBuilder: (context, index) {
-                        if (isLargeCard) {
-                          return LargeStreamCardSkeletonLoader(
-                            showThumbnail: settingsStore.showThumbnails,
-                            showCategory: widget.listType != ListType.category,
-                          );
-                        } else {
-                          return StreamCardSkeletonLoader(
-                            showThumbnail: settingsStore.showThumbnails,
-                            showCategory: widget.listType != ListType.category,
-                          );
-                        }
-                      },
-                    ),
-                    SliverToBoxAdapter(
-                      child: Builder(
-                        builder: (context) => SectionHeader(
-                          'All',
-                          isFirst: true,
-                          padding: EdgeInsets.fromLTRB(
-                            16 + MediaQuery.of(context).padding.left,
-                            8,
-                            16 + MediaQuery.of(context).padding.right,
-                            8,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-
+                  ),
                   SliverList.builder(
-                    itemCount: isFollowingTab && pinnedChannelCount > 0 ? 5 : 8,
+                    itemCount: pinnedChannelCount,
                     itemBuilder: (context, index) {
                       if (isLargeCard) {
                         return LargeStreamCardSkeletonLoader(
@@ -209,40 +171,75 @@ class _StreamsListState extends State<StreamsList>
                       }
                     },
                   ),
-                  SliverBottomPadding(),
+                  SliverToBoxAdapter(
+                    child: Builder(
+                      builder: (context) => SectionHeader(
+                        'All',
+                        isFirst: true,
+                        padding: EdgeInsets.fromLTRB(
+                          16 + MediaQuery.of(context).padding.left,
+                          8,
+                          16 + MediaQuery.of(context).padding.right,
+                          8,
+                        ),
+                      ),
+                    ),
+                  ),
                 ],
-              );
-            } else {
-              statusWidget = AlertMessage(
-                message: widget.listType == ListType.followed
-                    ? 'No followed streams'
-                    : 'No top streams',
-                vertical: true,
-              );
-            }
-          }
 
-          if (statusWidget != null) {
-            return CustomScrollView(
-              slivers: [
-                SliverFillRemaining(child: Center(child: statusWidget)),
+                SliverList.builder(
+                  itemCount: isFollowingTab && pinnedChannelCount > 0 ? 5 : 8,
+                  itemBuilder: (context, index) {
+                    if (isLargeCard) {
+                      return LargeStreamCardSkeletonLoader(
+                        showThumbnail: settingsStore.showThumbnails,
+                        showCategory: widget.listType != ListType.category,
+                      );
+                    } else {
+                      return StreamCardSkeletonLoader(
+                        showThumbnail: settingsStore.showThumbnails,
+                        showCategory: widget.listType != ListType.category,
+                      );
+                    }
+                  },
+                ),
+                SliverBottomPadding(),
               ],
             );
           }
 
           final settingsStore = context.watch<SettingsStore>();
 
-          final unpinnedStreams = widget.listType == ListType.followed
-              ? _listStore.streams
-                    .where(
-                      (stream) => !settingsStore.pinnedChannelIds.contains(
-                        stream.userId,
-                      ),
-                    )
-                    .toList()
-              : _listStore.streams;
+          final unpinnedStreams = _listStore.unpinnedStreams;
 
           final isFollowingTab = widget.listType == ListType.followed;
+
+          // What to say in place of the streams when there are none.
+          Widget? statusWidget;
+          if (unpinnedStreams.isEmpty &&
+              (_listStore.streamsError != null ||
+                  !isFollowingTab ||
+                  _listStore.allPinnedChannels.isEmpty)) {
+            statusWidget = AlertMessage(
+              message:
+                  _listStore.streamsError ??
+                  switch (widget.listType) {
+                    ListType.followed => 'No followed streams',
+                    ListType.top => 'No top streams',
+                    ListType.category => 'No live streams',
+                  },
+              vertical: true,
+            );
+
+            // The followed list still has its other sections.
+            if (!isFollowingTab) {
+              return CustomScrollView(
+                slivers: [
+                  SliverFillRemaining(child: Center(child: statusWidget)),
+                ],
+              );
+            }
+          }
 
           return Stack(
             alignment: AlignmentDirectional.bottomCenter,
@@ -264,7 +261,8 @@ class _StreamsListState extends State<StreamsList>
                         slivers: [
                           SliverTopPadding(extraTopPadding: extraTopPadding),
                           if (isFollowingTab &&
-                              _listStore.allPinnedChannels.isNotEmpty) ...[
+                              (_listStore.allPinnedChannels.isNotEmpty ||
+                                  _listStore.pinnedStreamsError != null)) ...[
                             SliverToBoxAdapter(
                               child: Builder(
                                 builder: (context) => SectionHeader(
@@ -287,8 +285,7 @@ class _StreamsListState extends State<StreamsList>
                                       _listStore.allPinnedChannels.length,
                                   itemBuilder: (context, index) {
                                     final stream =
-                                        _listStore.allPinnedChannels[index]
-                                            as StreamTwitch;
+                                        _listStore.allPinnedChannels[index];
                                     return Observer(
                                       builder: (context) {
                                         // Only live stream cards since we removed offline pinned channels
@@ -321,6 +318,8 @@ class _StreamsListState extends State<StreamsList>
                                 );
                               },
                             ),
+                            if (_listStore.pinnedStreamsError != null)
+                              SliverMessage(_listStore.pinnedStreamsError),
                             SliverToBoxAdapter(
                               child: Builder(
                                 builder: (context) => SectionHeader(
@@ -340,7 +339,8 @@ class _StreamsListState extends State<StreamsList>
                             itemCount: unpinnedStreams.length,
                             itemBuilder: (context, index) {
                               if (index > unpinnedStreams.length - 10 &&
-                                  _listStore.hasMore) {
+                                  _listStore.hasMore &&
+                                  !_listStore.nextPageFailed) {
                                 _listStore.getStreams();
                               }
                               return Observer(
@@ -371,6 +371,17 @@ class _StreamsListState extends State<StreamsList>
                               );
                             },
                           ),
+                          if (statusWidget != null)
+                            SliverToBoxAdapter(
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 48,
+                                ),
+                                child: statusWidget,
+                              ),
+                            )
+                          else if (_listStore.nextPageFailed)
+                            SliverMessage(_listStore.streamsError),
                           // Add offline followed channels section for following tab
                           if (isFollowingTab) ...[
                             SliverToBoxAdapter(
@@ -392,7 +403,7 @@ class _StreamsListState extends State<StreamsList>
                                 ),
                               ),
                             ),
-                            if (_listStore.isOfflineChannelsExpanded)
+                            if (_listStore.isOfflineChannelsExpanded) ...[
                               SliverList.builder(
                                 itemCount: _listStore.offlineChannels.length,
                                 itemBuilder: (context, index) {
@@ -400,25 +411,34 @@ class _StreamsListState extends State<StreamsList>
                                   if (index >
                                           _listStore.offlineChannels.length -
                                               5 &&
-                                      _listStore.hasMoreOfflineChannels) {
+                                      _listStore.hasMoreOfflineChannels &&
+                                      _listStore.offlineChannelsError == null) {
                                     _listStore.getOfflineChannels();
                                   }
 
                                   return Observer(
-                                    builder: (context) => OfflineChannelCard(
-                                      key: ValueKey(
-                                        _listStore
-                                            .offlineChannels[index]
-                                            .broadcasterId,
-                                      ),
-                                      channelInfo:
-                                          _listStore.offlineChannels[index],
-                                      showPinOption: false,
-                                      isPinned: false,
-                                    ),
+                                    builder: (context) {
+                                      final channel =
+                                          _listStore.offlineChannels[index];
+                                      final isPinned = settingsStore
+                                          .pinnedChannelIds
+                                          .contains(channel.broadcasterId);
+
+                                      return OfflineChannelCard(
+                                        key: ValueKey(channel.broadcasterId),
+                                        channelInfo: channel,
+                                        // Unpinning works from here, but only
+                                        // a live channel can be pinned.
+                                        showPinOption: isPinned,
+                                        isPinned: isPinned,
+                                      );
+                                    },
                                   );
                                 },
                               ),
+                              if (_listStore.offlineChannelsError != null)
+                                SliverMessage(_listStore.offlineChannelsError),
+                            ],
                           ],
                           // Add padding for bottom navigation bar
                           const SliverBottomPadding(),
@@ -460,6 +480,28 @@ class SliverTopPadding extends StatelessWidget {
     return SliverToBoxAdapter(
       child: SizedBox(
         height: MediaQuery.of(context).padding.top + extraTopPadding,
+      ),
+    );
+  }
+}
+
+/// Says what went wrong with one part of a list, next to the rows it does have.
+class SliverMessage extends StatelessWidget {
+  final String? message;
+
+  const SliverMessage(this.message, {super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return SliverToBoxAdapter(
+      child: AlertMessage(
+        message: message ?? '',
+        padding: EdgeInsets.fromLTRB(
+          16 + MediaQuery.of(context).padding.left,
+          16,
+          16 + MediaQuery.of(context).padding.right,
+          16,
+        ),
       ),
     );
   }

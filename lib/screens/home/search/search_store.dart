@@ -25,11 +25,17 @@ abstract class SearchStoreBase with Store {
 
   ReactionDisposer? _disposeReaction;
 
+  /// The words in the search field, without the spaces around them.
   @readonly
   var _searchText = '';
 
   @readonly
   var _searchHistory = ObservableList<String>();
+
+  /// The search on top of the history that someone may still be typing. The
+  /// words that follow take its place, so a search is saved once and not at
+  /// every pause.
+  String? _unfinishedSearch;
 
   @readonly
   var _isSearching = false;
@@ -56,20 +62,29 @@ abstract class SearchStoreBase with Store {
 
     // Create a reaction that will limit the history to 8 entries and update it to local storage automatically.
     _disposeReaction = autorun((_) {
-      if (_searchHistory.length > 8) _searchHistory.removeLast();
+      if (_searchHistory.length > 8) {
+        _searchHistory.removeRange(8, _searchHistory.length);
+      }
       prefs.setStringList('search_history', _searchHistory);
     });
 
     // Add a listener to update the cancel button visibility whenever the text changes.
     textEditingController.addListener(
-      () => _searchText = textEditingController.text,
+      () => _searchText = textEditingController.text.trim(),
     );
   }
 
   /// Debounced handler for search-as-you-type.
   @action
-  void onSearchTextChanged(String query) {
+  void onSearchTextChanged(String text) {
     _debounceTimer?.cancel();
+
+    final query = text.trim();
+
+    // Clearing the words, or typing over them, starts another search.
+    if (query.isEmpty || _unfinishedSearch?[0] != query[0]) {
+      _unfinishedSearch = null;
+    }
 
     if (query.isEmpty) {
       _isSearching = false;
@@ -82,35 +97,59 @@ abstract class SearchStoreBase with Store {
     _isSearching = true;
 
     _debounceTimer = Timer(const Duration(milliseconds: 300), () {
-      runInAction(() => _performSearch(query));
+      runInAction(() {
+        _saveUnfinishedSearch(query);
+        _performSearch(query);
+      });
     });
   }
 
   /// Obtain the channels and categories that match the provided [query].
   @action
-  void handleQuery(String query) {
+  void handleQuery(String text) {
+    final query = text.trim();
     if (query.isEmpty) return;
 
     // Cancel any pending debounce since we're searching immediately.
     _debounceTimer?.cancel();
 
+    _saveSearch(query);
     _performSearch(query);
   }
 
-  /// Performs the actual search API calls and saves the query to history.
+  /// Puts [query] on top of the history, in place of what it was before.
+  void _saveSearch(String query) {
+    _searchHistory.remove(_unfinishedSearch);
+    _unfinishedSearch = null;
+
+    _searchHistory.remove(query);
+    _searchHistory.insert(0, query);
+  }
+
+  /// Saves words that someone paused at and may go on typing.
+  void _saveUnfinishedSearch(String query) {
+    // They are deleting letters, and the longer words are the ones to keep.
+    if (_unfinishedSearch?.startsWith(query) ?? false) return;
+
+    // An earlier search stays when someone types past it.
+    final isEarlierSearch = _searchHistory.contains(query);
+    _saveSearch(query);
+    if (!isEarlierSearch) _unfinishedSearch = query;
+  }
+
+  /// Performs the actual search API calls.
   @action
   void _performSearch(String query) {
     // Futures are now pending, so isSearching can be cleared.
     _isSearching = false;
 
-    // Move the query to the most recent result (top of the stack).
-    _searchHistory.remove(query);
-    _searchHistory.insert(0, query);
-
-    // Fetch the matching channels, sort it by live status, and then set it.
+    // Fetch the matching channels and put the live ones first.
     _channelFuture = twitchApi.searchChannels(query: query).then((channels) {
-      channels.sort((c1, c2) => c2.isLive ? 1 : -1);
-      return channels;
+      // Twitch puts the best match first, so each group keeps its order.
+      return [
+        ...channels.where((channel) => channel.isLive),
+        ...channels.where((channel) => !channel.isLive),
+      ];
     }).asObservable();
 
     // Fetch and set the categories that match the query.
