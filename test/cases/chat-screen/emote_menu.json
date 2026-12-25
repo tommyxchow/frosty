@@ -2,7 +2,44 @@
   {
     "name": "every service has a tab after the recent emotes",
     "given": {
-      "settings": {}
+      "settings": {},
+      "emotes": {
+        "BTTV global": [
+          {
+            "name": "bttvGlobal"
+          }
+        ],
+        "BTTV channel": [
+          {
+            "name": "bttvChannel"
+          }
+        ],
+        "BTTV shared": [
+          {
+            "name": "bttvShared"
+          }
+        ],
+        "FFZ global": [
+          {
+            "name": "ffzGlobal"
+          }
+        ],
+        "FFZ channel": [
+          {
+            "name": "ffzChannel"
+          }
+        ],
+        "7TV global": [
+          {
+            "name": "sevenGlobal"
+          }
+        ],
+        "7TV channel": [
+          {
+            "name": "sevenChannel"
+          }
+        ]
+      }
     },
     "then": {
       "tabs": [
@@ -13,13 +50,50 @@
         "FFZ"
       ]
     },
-    "note": "Each service has emotes for everyone and emotes of the channel."
+    "note": "\"open\" is a tab that is tapped. \"pages\" are the tabs inside it, and \"emotes\" what its open page shows."
   },
   {
     "name": "Twitch emotes turned off have no tab",
     "given": {
       "settings": {
         "showTwitchEmotes": false
+      },
+      "emotes": {
+        "BTTV global": [
+          {
+            "name": "bttvGlobal"
+          }
+        ],
+        "BTTV channel": [
+          {
+            "name": "bttvChannel"
+          }
+        ],
+        "BTTV shared": [
+          {
+            "name": "bttvShared"
+          }
+        ],
+        "FFZ global": [
+          {
+            "name": "ffzGlobal"
+          }
+        ],
+        "FFZ channel": [
+          {
+            "name": "ffzChannel"
+          }
+        ],
+        "7TV global": [
+          {
+            "name": "sevenGlobal"
+          }
+        ],
+        "7TV channel": [
+          {
+            "name": "sevenChannel"
+          }
+        ]
       }
     },
     "then": {
@@ -36,6 +110,43 @@
     "given": {
       "settings": {
         "show7TVEmotes": false
+      },
+      "emotes": {
+        "BTTV global": [
+          {
+            "name": "bttvGlobal"
+          }
+        ],
+        "BTTV channel": [
+          {
+            "name": "bttvChannel"
+          }
+        ],
+        "BTTV shared": [
+          {
+            "name": "bttvShared"
+          }
+        ],
+        "FFZ global": [
+          {
+            "name": "ffzGlobal"
+          }
+        ],
+        "FFZ channel": [
+          {
+            "name": "ffzChannel"
+          }
+        ],
+        "7TV global": [
+          {
+            "name": "sevenGlobal"
+          }
+        ],
+        "7TV channel": [
+          {
+            "name": "sevenChannel"
+          }
+        ]
       }
     },
     "then": {
@@ -52,6 +163,43 @@
     "given": {
       "settings": {
         "showBTTVEmotes": false
+      },
+      "emotes": {
+        "BTTV global": [
+          {
+            "name": "bttvGlobal"
+          }
+        ],
+        "BTTV channel": [
+          {
+            "name": "bttvChannel"
+          }
+        ],
+        "BTTV shared": [
+          {
+            "name": "bttvShared"
+          }
+        ],
+        "FFZ global": [
+          {
+            "name": "ffzGlobal"
+          }
+        ],
+        "FFZ channel": [
+          {
+            "name": "ffzChannel"
+          }
+        ],
+        "7TV global": [
+          {
+            "name": "sevenGlobal"
+          }
+        ],
+        "7TV channel": [
+          {
+            "name": "sevenChannel"
+          }
+        ]
       }
     },
     "then": {
@@ -68,6 +216,43 @@
     "given": {
       "settings": {
         "showFFZEmotes": false
+      },
+      "emotes": {
+        "BTTV global": [
+          {
+            "name": "bttvGlobal"
+          }
+        ],
+        "BTTV channel": [
+          {
+            "name": "bttvChannel"
+          }
+        ],
+        "BTTV shared": [
+          {
+            "name": "bttvShared"
+          }
+        ],
+        "FFZ global": [
+          {
+            "name": "ffzGlobal"
+          }
+        ],
+        "FFZ channel": [
+          {
+            "name": "ffzChannel"
+          }
+        ],
+        "7TV global": [
+          {
+            "name": "sevenGlobal"
+          }
+        ],
+        "7TV channel": [
+          {
+            "name": "sevenChannel"
+          }
+        ]
       }
     },
     "then": {
@@ -87,6 +272,43 @@
         "show7TVEmotes": false,
         "showBTTVEmotes": false,
         "showFFZEmotes": false
+      },
+      "emotes": {
+        "BTTV global": [
+          {
+            "name": "bttvGlobal"
+          }
+        ],
+        "BTTV channel": [
+          {
+            "name": "bttvChannel"
+          }
+        ],
+        "BTTV shared": [
+          {
+            "name": "bttvShared"
+          }
+        ],
+        "FFZ global": [
+          {
+            "name": "ffzGlobal"
+          }
+        ],
+        "FFZ channel": [
+          {
+            "name": "ffzChannel"
+          }
+        ],
+        "7TV global": [
+          {
+            "name": "sevenGlobal"
+          }
+        ],
+        "7TV channel": [
+          {
+            "name": "sevenChannel"
+          }
+        ]
       }
     },
     "then": {
@@ -96,7 +318,44 @@
   {
     "name": "7TV opens on the channel's emotes",
     "given": {
-      "settings": {}
+      "settings": {},
+      "emotes": {
+        "BTTV global": [
+          {
+            "name": "bttvGlobal"
+          }
+        ],
+        "BTTV channel": [
+          {
+            "name": "bttvChannel"
+          }
+        ],
+        "BTTV shared": [
+          {
+            "name": "bttvShared"
+          }
+        ],
+        "FFZ global": [
+          {
+            "name": "ffzGlobal"
+          }
+        ],
+        "FFZ channel": [
+          {
+            "name": "ffzChannel"
+          }
+        ],
+        "7TV global": [
+          {
+            "name": "sevenGlobal"
+          }
+        ],
+        "7TV channel": [
+          {
+            "name": "sevenChannel"
+          }
+        ]
+      }
     },
     "when": [
       {
@@ -123,7 +382,44 @@
   {
     "name": "BTTV counts emotes the channel borrowed as the channel's",
     "given": {
-      "settings": {}
+      "settings": {},
+      "emotes": {
+        "BTTV global": [
+          {
+            "name": "bttvGlobal"
+          }
+        ],
+        "BTTV channel": [
+          {
+            "name": "bttvChannel"
+          }
+        ],
+        "BTTV shared": [
+          {
+            "name": "bttvShared"
+          }
+        ],
+        "FFZ global": [
+          {
+            "name": "ffzGlobal"
+          }
+        ],
+        "FFZ channel": [
+          {
+            "name": "ffzChannel"
+          }
+        ],
+        "7TV global": [
+          {
+            "name": "sevenGlobal"
+          }
+        ],
+        "7TV channel": [
+          {
+            "name": "sevenChannel"
+          }
+        ]
+      }
     },
     "when": [
       {
@@ -151,7 +447,44 @@
   {
     "name": "FFZ opens on the channel's emotes",
     "given": {
-      "settings": {}
+      "settings": {},
+      "emotes": {
+        "BTTV global": [
+          {
+            "name": "bttvGlobal"
+          }
+        ],
+        "BTTV channel": [
+          {
+            "name": "bttvChannel"
+          }
+        ],
+        "BTTV shared": [
+          {
+            "name": "bttvShared"
+          }
+        ],
+        "FFZ global": [
+          {
+            "name": "ffzGlobal"
+          }
+        ],
+        "FFZ channel": [
+          {
+            "name": "ffzChannel"
+          }
+        ],
+        "7TV global": [
+          {
+            "name": "sevenGlobal"
+          }
+        ],
+        "7TV channel": [
+          {
+            "name": "sevenChannel"
+          }
+        ]
+      }
     },
     "when": [
       {
@@ -178,7 +511,44 @@
   {
     "name": "7TV emotes for everyone",
     "given": {
-      "settings": {}
+      "settings": {},
+      "emotes": {
+        "BTTV global": [
+          {
+            "name": "bttvGlobal"
+          }
+        ],
+        "BTTV channel": [
+          {
+            "name": "bttvChannel"
+          }
+        ],
+        "BTTV shared": [
+          {
+            "name": "bttvShared"
+          }
+        ],
+        "FFZ global": [
+          {
+            "name": "ffzGlobal"
+          }
+        ],
+        "FFZ channel": [
+          {
+            "name": "ffzChannel"
+          }
+        ],
+        "7TV global": [
+          {
+            "name": "sevenGlobal"
+          }
+        ],
+        "7TV channel": [
+          {
+            "name": "sevenChannel"
+          }
+        ]
+      }
     },
     "when": [
       {
@@ -208,7 +578,44 @@
   {
     "name": "BTTV emotes for everyone",
     "given": {
-      "settings": {}
+      "settings": {},
+      "emotes": {
+        "BTTV global": [
+          {
+            "name": "bttvGlobal"
+          }
+        ],
+        "BTTV channel": [
+          {
+            "name": "bttvChannel"
+          }
+        ],
+        "BTTV shared": [
+          {
+            "name": "bttvShared"
+          }
+        ],
+        "FFZ global": [
+          {
+            "name": "ffzGlobal"
+          }
+        ],
+        "FFZ channel": [
+          {
+            "name": "ffzChannel"
+          }
+        ],
+        "7TV global": [
+          {
+            "name": "sevenGlobal"
+          }
+        ],
+        "7TV channel": [
+          {
+            "name": "sevenChannel"
+          }
+        ]
+      }
     },
     "when": [
       {
@@ -238,7 +645,44 @@
   {
     "name": "FFZ emotes for everyone",
     "given": {
-      "settings": {}
+      "settings": {},
+      "emotes": {
+        "BTTV global": [
+          {
+            "name": "bttvGlobal"
+          }
+        ],
+        "BTTV channel": [
+          {
+            "name": "bttvChannel"
+          }
+        ],
+        "BTTV shared": [
+          {
+            "name": "bttvShared"
+          }
+        ],
+        "FFZ global": [
+          {
+            "name": "ffzGlobal"
+          }
+        ],
+        "FFZ channel": [
+          {
+            "name": "ffzChannel"
+          }
+        ],
+        "7TV global": [
+          {
+            "name": "sevenGlobal"
+          }
+        ],
+        "7TV channel": [
+          {
+            "name": "sevenChannel"
+          }
+        ]
+      }
     },
     "when": [
       {

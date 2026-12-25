@@ -6,6 +6,7 @@ import 'package:frosty/screens/channel/chat/emote_menu/emote_menu_section.dart';
 import 'package:frosty/screens/channel/chat/emote_menu/recent_emotes_panel.dart';
 import 'package:frosty/widgets/chat_input/chat_text_field.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../chat_screen.dart';
 
@@ -43,23 +44,26 @@ List<String> _emotes() => picturesIn(find.byType(EmoteMenuSection));
 
 void main() {
   runWidgetCases('chat-screen/emote_menu', (tester, c) async {
-    await withChat(tester, settings: c.given['settings'], answers: _everyKind, (
-      screen,
-    ) async {
-      expect(screen.input, findsOneWidget);
-      if (find.byTooltip('Emote menu').evaluate().isNotEmpty) {
-        await _toggle(screen);
-      }
-      final tabs = _tabs();
-      for (final step in c.when) {
-        await _openTab(screen, step['open']);
-      }
-      expect({
-        'tabs': tabs,
-        if (c.when.isNotEmpty) 'pages': _tabs().skip(tabs.length).toList(),
-        if (c.when.isNotEmpty) 'emotes': _emotes(),
-      }, c.then);
-    });
+    await withChat(
+      tester,
+      settings: c.given['settings'],
+      answers: (app) => answerEmotes(app, c.given['emotes']),
+      (screen) async {
+        expect(screen.input, findsOneWidget);
+        if (find.byTooltip('Emote menu').evaluate().isNotEmpty) {
+          await _toggle(screen);
+        }
+        final tabs = _tabs();
+        for (final step in c.when) {
+          await _openTab(screen, step['open']);
+        }
+        expect({
+          'tabs': tabs,
+          if (c.when.isNotEmpty) 'pages': _tabs().skip(tabs.length).toList(),
+          if (c.when.isNotEmpty) 'emotes': _emotes(),
+        }, c.then);
+      },
+    );
   });
 
   testWidgets('opening the menu puts the keyboard away, and it closes again', (
@@ -137,6 +141,16 @@ void main() {
         'bttvChannel',
         'bttvShared',
       ]);
+
+      // They are kept for next time.
+      final saved = await SharedPreferences.getInstance();
+      expect(
+        [
+          for (final emote in saved.getStringList('recent_emotes')!)
+            jsonDecode(emote)['name'],
+        ],
+        ['bttvChannel', 'bttvShared'],
+      );
     });
   });
 

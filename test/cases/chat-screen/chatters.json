@@ -18,7 +18,7 @@
       ],
       "message": null
     },
-    "note": "Twitch no longer tells an app who is in a chat, so the list has only the people the app has seen writing."
+    "note": "Twitch no longer tells an app who is in a chat, so the list has only people whose name the app has seen, most of them because they wrote."
   },
   {
     "name": "someone who writes twice is listed once",

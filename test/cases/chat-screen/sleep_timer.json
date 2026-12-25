@@ -10,9 +10,10 @@
       }
     ],
     "then": {
-      "shown": "2h 0m"
+      "shown": "2h 0m",
+      "leaves": false
     },
-    "note": "\"after\" is in seconds. The chat menu shows this in place of \"Sleep timer\"."
+    "note": "\"after\" is in seconds. The chat menu shows this in place of \"Sleep timer\". With \"leaves\" the app has gone back to its first page."
   },
   {
     "name": "one second into two hours",
@@ -25,7 +26,8 @@
       }
     ],
     "then": {
-      "shown": "1h 59m"
+      "shown": "1h 59m",
+      "leaves": false
     }
   },
   {
@@ -39,7 +41,8 @@
       }
     ],
     "then": {
-      "shown": "1h 0m"
+      "shown": "1h 0m",
+      "leaves": false
     }
   },
   {
@@ -53,7 +56,8 @@
       }
     ],
     "then": {
-      "shown": "59m 59s"
+      "shown": "59m 59s",
+      "leaves": false
     }
   },
   {
@@ -67,7 +71,8 @@
       }
     ],
     "then": {
-      "shown": "1m 0s"
+      "shown": "1m 0s",
+      "leaves": false
     }
   },
   {
@@ -81,7 +86,8 @@
       }
     ],
     "then": {
-      "shown": "59s"
+      "shown": "59s",
+      "leaves": false
     }
   },
   {
@@ -95,7 +101,8 @@
       }
     ],
     "then": {
-      "shown": "1s"
+      "shown": "1s",
+      "leaves": false
     }
   },
   {
@@ -109,7 +116,24 @@
       }
     ],
     "then": {
-      "shown": "Sleep timer"
+      "shown": "Sleep timer",
+      "leaves": false
+    },
+    "bug": "The time is up, so the app should leave the channel now and not a second later."
+  },
+  {
+    "name": "a second later the app goes back to its first page",
+    "given": {
+      "minutes": 5
+    },
+    "when": [
+      {
+        "after": 301
+      }
+    ],
+    "then": {
+      "shown": null,
+      "leaves": true
     }
   }
 ]

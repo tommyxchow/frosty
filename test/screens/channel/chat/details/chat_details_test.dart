@@ -258,7 +258,12 @@ void main() {
         await _openMenu(screen);
         await setTimer(screen, c.given['minutes']);
         await tester.pump(Duration(seconds: c.when.single['after']));
-        expect({'shown': linesIn(entry()).single}, c.then);
+        await screen.settle();
+        final gone = entry().evaluate().isEmpty;
+        expect({
+          'shown': gone ? null : linesIn(entry()).single,
+          'leaves': gone,
+        }, c.then);
       });
     });
 
