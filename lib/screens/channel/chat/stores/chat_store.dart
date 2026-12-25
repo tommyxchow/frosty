@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io' show HttpClient;
 
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter/services.dart';
@@ -53,6 +54,7 @@ abstract class ChatStoreBase with Store {
     'msg_banned',
     'msg_timedout',
     'msg_channel_blocked',
+    'msg_channel_suspended',
     'msg_suspended',
     // Room mode restrictions
     'msg_emoteonly',
@@ -68,6 +70,8 @@ abstract class ChatStoreBase with Store {
     'msg_rejected',
     'msg_rejected_mandatory',
     'msg_bad_characters',
+    // Unknown commands, like "/foo"
+    'unrecognized_cmd',
   };
 
   /// Fallback height used to pad the message list for one frame, until the
@@ -77,6 +81,14 @@ abstract class ChatStoreBase with Store {
   /// Server-initiated graceful reconnect notice. Twitch sends this untagged
   /// before maintenance so clients can re-establish ahead of the close.
   static const _serverReconnectNotice = ':tmi.twitch.tv RECONNECT';
+
+  /// What Twitch says before it hangs up on a login it doesn't accept. The same
+  /// login would be refused every time.
+  /// https://dev.twitch.tv/docs/irc/authenticate-bot/
+  static const _loginRefusedNotices = {
+    ':tmi.twitch.tv NOTICE * :Login authentication failed',
+    ':tmi.twitch.tv NOTICE * :Improperly formatted auth',
+  };
 
   /// Muted words pre-normalized (trimmed, lowercased, empties dropped) by a
   /// reaction on the setting — avoids re-normalizing on every message.
@@ -144,6 +156,11 @@ abstract class ChatStoreBase with Store {
 
   static const _maxRetries = 5;
 
+  /// How long to wait between tries once the [_maxRetries] quick ones have
+  /// failed. Long enough for the phone's radio to go idle in between, and for
+  /// ten tabs to stay well under Twitch's limit of 20 joins in 10 seconds.
+  static const _slowRetryInterval = Duration(seconds: 30);
+
   /// Ping interval for both the IRC and 7TV WebSocket sockets. Catches
   /// zombie connections (silent network changes, OS suspends) without
   /// waking the radio every 15s. Twitch's own recommended keepalive tops
@@ -155,6 +172,30 @@ abstract class ChatStoreBase with Store {
 
   // The current time to wait between retries for exponential backoff.
   var _backoffTime = 0;
+
+  /// How long a try may take to be welcomed, so one that never gets an answer
+  /// makes way for the next.
+  static const _welcomeTimeout = Duration(seconds: 15);
+
+  /// How long Twitch gets to answer when the app comes back.
+  static const _returnPingTimeout = Duration(seconds: 5);
+  static const _returnPing = 'back';
+
+  // The countdown to the next try, or the long wait after the quick ones.
+  Timer? _retryTimer;
+
+  Timer? _welcomeTimer;
+
+  Timer? _returnPingTimer;
+
+  // Whether Twitch refused the login, so only the user can bring chat back.
+  var _isLoginRefused = false;
+
+  // Whether the emotes and badges are due once this connection is welcomed.
+  var _shouldRefetchAssets = false;
+
+  /// Brings chat back at once when the app returns from the background.
+  late final AppLifecycleListener _lifecycleListener;
 
   // Reference to the reconnect message for in-place updates.
   IRCMessage? _reconnectMessage;
@@ -182,6 +223,18 @@ abstract class ChatStoreBase with Store {
   /// message was sent before this session's first USERSTATE arrived (so
   /// [toSend] couldn't be built up front).
   String? _pendingSentMessageText;
+
+  /// The answer the server still owes since the last send, or null once it has
+  /// answered. Every message is followed by a PING, and lines arrive in order,
+  /// so its PONG proves that this connection delivered the message.
+  String? _awaitedPong;
+
+  /// Numbers the PINGs, so a late answer can't vouch for a newer message.
+  var _pingCount = 0;
+
+  /// Whether this connection's USERSTATE for joining has arrived. It says
+  /// nothing about a message.
+  var _hasJoinUserState = false;
 
   /// The list of reaction disposer functions that will be used later when disposing.
   final reactions = <ReactionDisposer>[];
@@ -419,7 +472,27 @@ abstract class ChatStoreBase with Store {
     // Create a reaction that will reconnect to chat when logging in or out.
     // Closing the channel will trigger a reconnect with the new credentials.
     reactions.add(
-      reaction((_) => auth.isLoggedIn, (_) => _channel?.sink.close(1000)),
+      reaction((_) => auth.isLoggedIn, (_) {
+        if (_isLoginRefused) {
+          _reconnectNow();
+        } else {
+          _channel?.sink.close(1000);
+        }
+      }),
+    );
+
+    _lifecycleListener = AppLifecycleListener(
+      onShow: () {
+        if (_retryTimer != null) {
+          _reconnectNow();
+        } else if (_isConnected) {
+          _checkConnection();
+        } else if (_retries > 1) {
+          // A try is on its way. Count it as the first of a new round.
+          _retries = 1;
+          _backoffTime = 0;
+        }
+      },
     );
 
     // Normalize muted words once per settings change instead of per message
@@ -627,6 +700,12 @@ abstract class ChatStoreBase with Store {
         continue;
       }
 
+      if (_loginRefusedNotices.contains(message)) {
+        _isLoginRefused = true;
+        _channel?.sink.close(1000);
+        continue;
+      }
+
       if (message.startsWith('@')) {
         // Parse defensively: a single malformed message must never abort the
         // loop, or one bad frame would drop every other message batched with
@@ -644,6 +723,15 @@ abstract class ChatStoreBase with Store {
 
         if (parsedIRCMessage.user != null) {
           chatDetailsStore.chatUsers.add(parsedIRCMessage.user!);
+        }
+
+        // Check if this is a rejection notice for a pending message. Comes
+        // before the filters, so a muted word in the reason can't make a
+        // rejected message look sent.
+        if (parsedIRCMessage.command == Command.notice &&
+            _isWaitingForAck &&
+            _rejectionMsgIds.contains(parsedIRCMessage.tags['msg-id'])) {
+          _failSend(parsedIRCMessage.message);
         }
 
         // Filter messages from any blocked users if not a moderator or not the channel owner.
@@ -675,27 +763,6 @@ abstract class ChatStoreBase with Store {
           case Command.privateMessage:
           case Command.notice:
           case Command.userNotice:
-            // Check if this is a rejection notice for a pending message
-            if (parsedIRCMessage.command == Command.notice &&
-                _isWaitingForAck) {
-              final msgId = parsedIRCMessage.tags['msg-id'];
-              if (msgId != null && _rejectionMsgIds.contains(msgId)) {
-                // Message was rejected - clear pending but preserve text field for retry
-                _sendingTimeoutTimer?.cancel();
-                _isWaitingForAck = false;
-                toSend = null;
-                // Drop the retained text so a later USERSTATE can't render the
-                // rejected message as a deferred echo.
-                _pendingSentMessageText = null;
-
-                // Show notification with Twitch's rejection message
-                if (parsedIRCMessage.message != null) {
-                  HapticFeedback.heavyImpact();
-                  updateNotification(parsedIRCMessage.message!);
-                }
-              }
-            }
-
             // Update shared chat mode based on source-room-id tag presence.
             // Only PRIVMSG reliably carries this tag for the session's
             // duration — NOTICE/USERNOTICE (subs, raids, announcements)
@@ -795,9 +862,13 @@ abstract class ChatStoreBase with Store {
             // `toSend` left the player stuck "sending" (and firing a false
             // "may not have been sent") whenever the message went out before
             // this session's first USERSTATE populated `_userState`.
-            if (_isWaitingForAck) {
-              _finalizeSend(parsedIRCMessage.tags['id']);
-            }
+            //
+            // Joining gets a USERSTATE too, without the id a message gets. It
+            // must not confirm a message sent right after connecting.
+            final sentId = parsedIRCMessage.tags['id'];
+            final isForJoining = sentId == null && !_hasJoinUserState;
+            _hasJoinUserState = true;
+            if (_isWaitingForAck && !isForJoining) _finalizeSend(sentId);
             break;
           case Command.globalUserState:
             final setIds = parsedIRCMessage.tags['emote-sets']?.split(',');
@@ -832,7 +903,14 @@ abstract class ChatStoreBase with Store {
       } else if (message == 'PING :tmi.twitch.tv') {
         _channel?.sink.add('PONG :tmi.twitch.tv');
         return;
+      } else if (_awaitedPong != null &&
+          message.contains(' PONG ') &&
+          message.endsWith(_awaitedPong!)) {
+        _awaitedPong = null;
+      } else if (message.endsWith(' PONG tmi.twitch.tv :$_returnPing')) {
+        _returnPingTimer?.cancel();
       } else if (message.contains('Welcome, GLHF!')) {
+        _welcomeTimer?.cancel();
         messageBuffer.add(
           IRCMessage.createNotice(
             message:
@@ -849,12 +927,16 @@ abstract class ChatStoreBase with Store {
           (timer) => addMessages(),
         );
 
-        // Set up 7TV real-time listener (assets already fetched in connectToChat)
-        if (settings.show7TVEmotes) {
-          final emoteSetId = assetsStore.sevenTvEmoteSetId;
-          if (emoteSetId != null && !_shouldDisconnect) {
-            listenToSevenTVEmoteSet(emoteSetId: emoteSetId);
-          }
+        // Set up 7TV real-time listener (the first connection's assets are
+        // already fetched in connectToChat)
+        _listenToSevenTV();
+
+        if (_shouldRefetchAssets) {
+          _shouldRefetchAssets = false;
+          _fetchAssets().then((_) {
+            // Started offline, so its emote set wasn't known until now.
+            if (_sevenTVChannel == null) _listenToSevenTV();
+          });
         }
 
         // Transform reconnect message to summary on successful connection
@@ -951,6 +1033,18 @@ abstract class ChatStoreBase with Store {
     });
   }
 
+  Future<void> _fetchAssets() => getAssets().catchError(
+    (e) => debugPrint('Failed to fetch chat assets: $e'),
+  );
+
+  void _listenToSevenTV() {
+    final emoteSetId = assetsStore.sevenTvEmoteSetId;
+    if (!settings.show7TVEmotes || emoteSetId == null || _shouldDisconnect) {
+      return;
+    }
+    listenToSevenTVEmoteSet(emoteSetId: emoteSetId);
+  }
+
   @action
   void listenToSevenTVEmoteSet({required String emoteSetId}) {
     final subscribePayload = SevenTVEvent(
@@ -966,6 +1060,8 @@ abstract class ChatStoreBase with Store {
     _sevenTVChannel = IOWebSocketChannel.connect(
       Uri.parse('wss://events.7tv.io/v3'),
       pingInterval: _pingInterval,
+      // Dart's default client, made here so tests can point it at a local server.
+      customClient: HttpClient(),
     );
 
     void listener(dynamic data) {
@@ -1040,12 +1136,28 @@ abstract class ChatStoreBase with Store {
 
   @action
   Future<void> connectToChat({bool isReconnect = false}) async {
+    // The channel can close while its recent messages load.
+    if (_shouldDisconnect) return;
+
+    _retryTimer?.cancel();
+    _retryTimer = null;
+    _returnPingTimer?.cancel();
+    _isLoginRefused = false;
+
     FirebaseCrashlytics.instance.setCustomKey('channel', channelName);
 
-    // Fetch assets first so they're available for all messages
-    getAssets().catchError(
-      (e) => debugPrint('Failed to fetch chat assets: $e'),
-    );
+    // Fetch assets first so they're available for all messages. After that,
+    // only once chat is back, so an outage doesn't ask for them on every try.
+    _shouldRefetchAssets = _channel != null;
+    if (!_shouldRefetchAssets) _fetchAssets();
+
+    // A message in flight can't be confirmed on another connection.
+    _settleUnconfirmedSend();
+    _hasJoinUserState = false;
+
+    // Anything sent before Twitch welcomes the new connection would be held
+    // back and go out later, after the user was told it wasn't sent.
+    _isConnected = false;
 
     // Cancel existing listener to prevent duplicate message processing
     _channelListener?.cancel();
@@ -1055,7 +1167,18 @@ abstract class ChatStoreBase with Store {
     _channel = IOWebSocketChannel.connect(
       Uri.parse('wss://irc-ws.chat.twitch.tv:443'),
       pingInterval: _pingInterval,
+      customClient: HttpClient(),
     );
+    // The slow tries are not reported, see the listener below.
+    if (_retries > _maxRetries) _channel?.ready.ignore();
+
+    _welcomeTimer?.cancel();
+    _welcomeTimer = Timer(_welcomeTimeout, () {
+      _channelListener?.cancel();
+      _channel?.ready.ignore();
+      _channel?.sink.close(1000);
+      _handleDisconnect();
+    });
 
     // Only show chat delay countdown on initial connection or video toggle, not on reconnects
     if (!isReconnect && _hasActiveChatDelay) {
@@ -1092,142 +1215,22 @@ abstract class ChatStoreBase with Store {
       },
       onError: (error) {
         debugPrint('Chat error: ${error.toString()}');
+        // An outage is reported by its quick tries, not every 30 seconds.
+        if (_retries > _maxRetries) return;
         FirebaseCrashlytics.instance.recordError(
           error,
           StackTrace.current,
           reason: 'IRC WebSocket error, channel=$channelName',
         );
       },
-      onDone: () async {
-        _clearPendingDelayedCallbacks(clearSevenTV: false);
-
-        // Mark connection as disconnected for UI
-        _isConnected = false;
-
-        // Cancel chat delay countdown when disconnecting
-        _cancelChatDelayCountdown();
-        _chatDelaySyncCompleted = false;
-
-        // Reset send state — any in-flight message is unrecoverable across
-        // a disconnect, so don't leave the user blocked waiting for an ack
-        // that will never arrive.
-        _sendingTimeoutTimer?.cancel();
-        _isWaitingForAck = false;
-        toSend = null;
-        _pendingSentMessageText = null;
-
-        if (_shouldDisconnect) {
-          _sevenTVChannel?.sink.close(1000);
-          return;
-        }
-
-        if (_retries >= _maxRetries) {
-          FirebaseCrashlytics.instance.log(
-            'WebSocket reconnection failed after $_maxRetries attempts, channel=$channelName',
-          );
-          // Remove the reconnect message before showing final disconnect notice
-          if (_reconnectMessage != null) {
-            final index = _messages.indexOf(_reconnectMessage!);
-            if (index != -1) _messages.removeAt(index);
-            _reconnectMessage = null;
-          }
-          _reconnectStartTime = null;
-
-          // Add directly to messages, not buffer, so it shows immediately
-          _messages.add(
-            IRCMessage.createNotice(
-              message: 'Chat disconnected. Please check your connection.',
-              actionCallback: () {
-                _retries = 0;
-                _backoffTime = 0;
-                connectToChat(isReconnect: true);
-              },
-              actionLabel: 'Reconnect',
-            ),
-          );
-          return;
-        }
-
-        // Increment the retry count.
-        _retries++;
-        FirebaseCrashlytics.instance.log(
-          'WebSocket reconnecting: attempt $_retries/$_maxRetries, channel=$channelName',
-        );
-
-        // Start exponential backoff only after first failed attempt (capped at 8s).
-        // First retry is immediate to catch brief network hiccups.
-        if (_retries > 1) {
-          final newBackoff = _backoffTime == 0 ? 1 : _backoffTime * 2;
-          _backoffTime = newBackoff > 8 ? 8 : newBackoff;
-        }
-
-        // Helper to update the single reconnect message in place (or add if first time)
-        void updateReconnectMessage(String text) {
-          final msg = IRCMessage.createNotice(message: text);
-          if (_reconnectMessage == null) {
-            _reconnectStartTime ??=
-                DateTime.now(); // Record when reconnection started
-            _reconnectMessage = msg;
-            _messages.add(_reconnectMessage!);
-          } else {
-            final index = _messages.indexOf(_reconnectMessage!);
-            if (index != -1) {
-              _reconnectMessage = msg;
-              _messages[index] = _reconnectMessage!;
-            } else {
-              // Reference was lost (e.g., message limit cleanup) - re-add
-              _reconnectMessage = msg;
-              _messages.add(_reconnectMessage!);
-            }
-          }
-        }
-
-        // Countdown phase (if backoff time > 0)
-        if (_backoffTime > 0) {
-          var remainingSeconds = _backoffTime;
-          updateReconnectMessage(
-            'Reconnecting in ${remainingSeconds}s... (attempt $_retries of $_maxRetries)',
-          );
-
-          // Update countdown every second
-          await Future.doWhile(() async {
-            await Future.delayed(const Duration(seconds: 1));
-
-            // Abort countdown if dispose was called
-            if (_shouldDisconnect) {
-              if (_reconnectMessage != null) {
-                final index = _messages.indexOf(_reconnectMessage!);
-                if (index != -1) _messages.removeAt(index);
-                _reconnectMessage = null;
-              }
-              _reconnectStartTime = null;
-              return false; // Exit loop
-            }
-
-            remainingSeconds--;
-
-            if (remainingSeconds > 0) {
-              updateReconnectMessage(
-                'Reconnecting in ${remainingSeconds}s... (attempt $_retries of $_maxRetries)',
-              );
-              return true; // Continue loop
-            }
-            return false; // Exit loop
-          });
-
-          // Don't proceed with reconnection if disposed
-          if (_shouldDisconnect) return;
-        }
-
-        // Attempting phase - update same message, no add/remove
-        updateReconnectMessage(
-          'Reconnecting... (attempt $_retries of $_maxRetries)',
-        );
-
-        _channelListener?.cancel();
-        connectToChat(isReconnect: true);
-      },
+      onDone: _handleDisconnect,
     );
+
+    // The nickname for the connecting user. 'justinfan888' is the Twitch default if not logged in.
+    final login = auth.isLoggedIn ? auth.user.details?.login : 'justinfan888';
+    // A logout that failed offline clears the user but not the login state.
+    // Never welcomed, this connection makes way for the next try.
+    if (login == null) return;
 
     // The list of messages sent to the IRC WebSocket channel to connect and join.
     final commands = [
@@ -1238,8 +1241,7 @@ abstract class ChatStoreBase with Store {
       // The OAuth token in order to connect, default or user token.
       'PASS oauth:${auth.token}',
 
-      // The nickname for the connecting user. 'justinfan888' is the Twitch default if not logged in.
-      'NICK ${auth.isLoggedIn ? auth.user.details!.login : 'justinfan888'}',
+      'NICK $login',
 
       // Join the desired channel's room.
       'JOIN #$channelName',
@@ -1249,6 +1251,144 @@ abstract class ChatStoreBase with Store {
     for (final command in commands) {
       _channel?.sink.add(command);
     }
+  }
+
+  /// Cleans up after a connection that ended, and plans the next one.
+  @action
+  void _handleDisconnect() {
+    _clearPendingDelayedCallbacks(clearSevenTV: false);
+    _welcomeTimer?.cancel();
+    _returnPingTimer?.cancel();
+
+    // Mark connection as disconnected for UI
+    _isConnected = false;
+
+    // Cancel chat delay countdown when disconnecting
+    _cancelChatDelayCountdown();
+    _chatDelaySyncCompleted = false;
+
+    // Any in-flight message is unrecoverable across a disconnect, so
+    // don't leave the user blocked waiting for an ack that will never
+    // arrive.
+    _settleUnconfirmedSend();
+
+    if (_shouldDisconnect) {
+      _sevenTVChannel?.sink.close(1000);
+      return;
+    }
+
+    if (_isLoginRefused) {
+      _showDisconnected('Twitch refused your login. Please log in again.');
+      return;
+    }
+
+    _scheduleRetry();
+  }
+
+  /// Waits for the next try: five quick ones, then a slow one every
+  /// [_slowRetryInterval] for as long as the channel is open.
+  void _scheduleRetry() {
+    // Increment the retry count.
+    _retries++;
+
+    if (_retries > _maxRetries) {
+      if (_retries == _maxRetries + 1) {
+        FirebaseCrashlytics.instance.log(
+          'WebSocket reconnection failed after $_maxRetries attempts, channel=$channelName',
+        );
+        _showDisconnected('Chat disconnected. Please check your connection.');
+      }
+      _retryTimer = Timer(
+        _slowRetryInterval,
+        () => connectToChat(isReconnect: true),
+      );
+      return;
+    }
+
+    FirebaseCrashlytics.instance.log(
+      'WebSocket reconnecting: attempt $_retries/$_maxRetries, channel=$channelName',
+    );
+
+    // Start exponential backoff only after first failed attempt (capped at 8s).
+    // First retry is immediate to catch brief network hiccups.
+    if (_retries > 1) {
+      final newBackoff = _backoffTime == 0 ? 1 : _backoffTime * 2;
+      _backoffTime = newBackoff > 8 ? 8 : newBackoff;
+    }
+
+    var remainingSeconds = _backoffTime;
+    void showCountdown() => _updateReconnectMessage(
+      'Reconnecting in ${remainingSeconds}s... (attempt $_retries of $_maxRetries)',
+    );
+    void attempt() {
+      _updateReconnectMessage(
+        'Reconnecting... (attempt $_retries of $_maxRetries)',
+      );
+      connectToChat(isReconnect: true);
+    }
+
+    if (remainingSeconds == 0) return attempt();
+
+    showCountdown();
+    _retryTimer = Timer.periodic(const Duration(seconds: 1), (_) {
+      remainingSeconds--;
+      if (remainingSeconds > 0) {
+        showCountdown();
+      } else {
+        attempt();
+      }
+    });
+  }
+
+  /// Cuts any wait short and starts a new round of quick tries.
+  @action
+  void _reconnectNow() {
+    _retries = 0;
+    _backoffTime = 0;
+    _reconnectStartTime = DateTime.now();
+    _scheduleRetry();
+  }
+
+  /// Replaces the connection if it died while the app was in the background.
+  /// Its own ping would take up to two minutes to notice.
+  void _checkConnection() {
+    _channel?.sink.add('PING :$_returnPing');
+    _returnPingTimer?.cancel();
+    _returnPingTimer = Timer(_returnPingTimeout, () {
+      // A message on its way gets its full time, and then checks for itself.
+      if (_isWaitingForAck && _awaitedPong != null) return;
+      connectToChat(isReconnect: true);
+    });
+  }
+
+  /// Updates the single reconnect message in place, or adds it if first time.
+  void _updateReconnectMessage(String text) {
+    final msg = IRCMessage.createNotice(message: text);
+    _reconnectStartTime ??= DateTime.now(); // Record when reconnection started
+    final index = _reconnectMessage == null
+        ? -1
+        : _messages.indexOf(_reconnectMessage!);
+    _reconnectMessage = msg;
+    if (index != -1) {
+      _messages[index] = msg;
+    } else {
+      // First time, or lost (e.g., message limit cleanup)
+      _messages.add(msg);
+    }
+  }
+
+  /// Says that chat is down in [text], with a button to try at once. The notice
+  /// takes the place of the reconnect message, and goes away the same way.
+  void _showDisconnected(String text) {
+    _messages.remove(_reconnectMessage);
+    _reconnectStartTime ??= DateTime.now();
+    _reconnectMessage = IRCMessage.createNotice(
+      message: text,
+      actionCallback: _reconnectNow,
+      actionLabel: 'Reconnect',
+    );
+    // Add directly to messages, not buffer, so it shows immediately
+    _messages.add(_reconnectMessage!);
   }
 
   @action
@@ -1354,7 +1494,7 @@ abstract class ChatStoreBase with Store {
       return;
     }
 
-    if (_channel == null || _channel?.closeCode != null) {
+    if (!_isConnected || _channel?.closeCode != null) {
       messageBuffer.add(
         IRCMessage.createNotice(
           message:
@@ -1371,6 +1511,8 @@ abstract class ChatStoreBase with Store {
     _channel?.sink.add(
       '${replyingToMessage != null ? '@reply-parent-msg-id=${replyingToMessage!.tags['id']} ' : ''}PRIVMSG #$channelName :$message',
     );
+    _awaitedPong = 'sent-${++_pingCount}';
+    _channel?.sink.add('PING :$_awaitedPong');
 
     // Text field and reply state cleared on USERSTATE confirmation (not optimistically)
     // to preserve message text if Twitch rejects it (e.g., slow mode)
@@ -1378,19 +1520,24 @@ abstract class ChatStoreBase with Store {
     // Fallback in case the confirming USERSTATE never arrives. Twitch can omit
     // or drop the USERSTATE that acknowledges a send — intermittently, and more
     // often under a long chat delay — even though the message was delivered.
-    // A missing ack is therefore NOT evidence of failure, so rather than cry
-    // wolf with a "may not have been sent" error (which pushes the user to
-    // resend and double-post), optimistically finalize the send: render the
-    // local echo and clear the pending state. Genuine rejections almost always
-    // arrive first — the rejection NOTICE bypasses the chat delay, so it lands
-    // well within this window and clears the pending send before the timeout. A
-    // rejection arriving after the timeout has finalized is treated as sent (the
-    // echo stays), an accepted edge given how early NOTICEs arrive. Scaled by
-    // the chat delay so a legitimately delayed USERSTATE is given time to land.
+    // On a live connection, one that has answered our PING since, a missing ack
+    // is therefore NOT evidence of failure, so rather than cry wolf with a "may
+    // not have been sent" error (which pushes the user to resend and
+    // double-post), optimistically finalize the send: render the local echo and
+    // clear the pending state. Genuine rejections almost always arrive first —
+    // the rejection NOTICE bypasses the chat delay, so it lands well within this
+    // window and clears the pending send before the timeout. A rejection
+    // arriving after the timeout has finalized is treated as sent (the echo
+    // stays), an accepted edge given how early NOTICEs arrive. Scaled by the
+    // chat delay so a legitimately delayed USERSTATE is given time to land.
     _sendingTimeoutTimer?.cancel();
     _sendingTimeoutTimer = Timer(const Duration(seconds: 10) + _chatDelay, () {
       if (_shouldDisconnect || !_isWaitingForAck) return;
-      runInAction(() => _finalizeSend(null));
+      final isLineDead = _awaitedPong != null;
+      _settleUnconfirmedSend();
+      // Sending again would go nowhere until the WebSocket's own ping notices,
+      // up to two minutes later.
+      if (isLineDead) connectToChat(isReconnect: true);
     });
 
     // Build the optimistic local echo from the current USERSTATE. If the
@@ -1400,6 +1547,34 @@ abstract class ChatStoreBase with Store {
     // text is retained so that deferred build is possible.
     _pendingSentMessageText = message;
     toSend = _buildLocalEcho(message);
+  }
+
+  /// Ends a send that Twitch neither confirmed nor rejected. It counts as sent
+  /// only if the server has answered on the same connection since.
+  @action
+  void _settleUnconfirmedSend() {
+    if (!_isWaitingForAck) return;
+    if (_awaitedPong == null) {
+      _finalizeSend(null);
+    } else {
+      _failSend("Your message wasn't sent. It's still in the text box.");
+    }
+  }
+
+  /// Clears the pending send but leaves the text field for another try, and
+  /// says [reason] above it.
+  void _failSend(String? reason) {
+    _sendingTimeoutTimer?.cancel();
+    _isWaitingForAck = false;
+    toSend = null;
+    // Drop the retained text so a later USERSTATE can't render the failed
+    // message as a deferred echo.
+    _pendingSentMessageText = null;
+
+    if (reason != null) {
+      HapticFeedback.heavyImpact();
+      updateNotification(reason);
+    }
   }
 
   /// Renders the pending outgoing message's local echo (building it lazily if
@@ -1575,6 +1750,10 @@ abstract class ChatStoreBase with Store {
     _messageBufferTimer?.cancel();
     _notificationTimer?.cancel();
     _sendingTimeoutTimer?.cancel();
+    _retryTimer?.cancel();
+    _welcomeTimer?.cancel();
+    _returnPingTimer?.cancel();
+    _lifecycleListener.dispose();
     _cancelChatDelayCountdown();
     sleepTimer?.cancel();
 
