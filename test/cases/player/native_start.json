@@ -1,0 +1,294 @@
+[
+  {
+    "name": "opening a live channel loads the stream and waits for the first picture",
+    "given": { "channel": "live" },
+    "then": {
+      "asks": [{ "at": 0, "ask": "permission", "as": "guest" }, { "at": 0, "ask": "load" }],
+      "shows": [
+        {
+          "at": 0,
+          "loading": true,
+          "covered": true,
+          "title": "Planting a tree",
+          "offline": false,
+          "error": null
+        },
+        { "at": 0.1, "playsByItself": true, "setUpForLive": true }
+      ],
+      "until": 120
+    }
+  },
+  {
+    "name": "the first picture ends the loading state",
+    "given": { "channel": "live" },
+    "when": [{ "at": 1, "player": "play" }],
+    "then": {
+      "shows": [
+        { "at": 0.9, "loading": true, "paused": true, "covered": true },
+        { "at": 1, "loading": false, "paused": false, "covered": false, "error": null }
+      ]
+    }
+  },
+  {
+    "name": "nothing is asked of the player until its view is ready",
+    "given": { "channel": "live", "ready": false },
+    "when": [{ "at": 5, "player": "ready" }],
+    "then": {
+      "asks": [
+        { "at": 5, "ask": "permission", "as": "guest" },
+        { "at": 5, "ask": "load" }
+      ]
+    }
+  },
+  {
+    "name": "refreshing before the player is ready builds a new player",
+    "given": { "channel": "live", "ready": false },
+    "when": [
+      { "at": 5, "tap": "refresh" },
+      { "at": 6, "player": "ready" }
+    ],
+    "then": {
+      "asks": [
+        { "at": 5, "ask": "shut down" },
+        { "at": 6, "ask": "permission", "as": "guest" },
+        { "at": 6, "ask": "load" }
+      ],
+      "shows": [{ "at": 6, "loading": true, "player": true }],
+      "until": 13
+    }
+  },
+  {
+    "name": "someone signed in on the web asks as themselves",
+    "given": { "channel": "live", "webToken": true },
+    "then": {
+      "asks": [
+        { "at": 0, "ask": "permission", "as": "viewer" },
+        { "at": 0, "ask": "load" }
+      ],
+      "shows": [{ "at": 0, "webTokenKept": true }]
+    },
+    "note": "Subscribers and Turbo users get no ads this way."
+  },
+  {
+    "name": "an expired web sign-in is forgotten and the stream loads as a guest",
+    "given": { "channel": "live", "webToken": true, "permission": "web token expired" },
+    "then": {
+      "asks": [
+        { "at": 0, "ask": "permission", "as": "viewer" },
+        { "at": 0, "ask": "permission", "as": "guest" },
+        { "at": 0, "ask": "load" }
+      ],
+      "shows": [{ "at": 0, "webTokenKept": false, "error": null }]
+    }
+  },
+  {
+    "name": "a web sign-in that fails for another reason is kept",
+    "given": { "channel": "live", "webToken": true, "permission": "web token failing" },
+    "then": {
+      "asks": [
+        { "at": 0, "ask": "permission", "as": "viewer" },
+        { "at": 0, "ask": "permission", "as": "guest" },
+        { "at": 0, "ask": "load" }
+      ],
+      "shows": [{ "at": 0, "webTokenKept": true }]
+    }
+  },
+  {
+    "name": "a refused stream is tried again every 3 seconds, 3 times, and then says so",
+    "given": { "channel": "live", "permission": "refused" },
+    "then": {
+      "asks": [
+        { "at": 0, "ask": "permission", "as": "guest" },
+        { "at": 3, "ask": "permission", "as": "guest" },
+        { "at": 6, "ask": "permission", "as": "guest" },
+        { "at": 9, "ask": "permission", "as": "guest" }
+      ],
+      "shows": [
+        { "at": 8.9, "loading": true, "error": null },
+        {
+          "at": 9,
+          "loading": false,
+          "paused": true,
+          "error": "Native player failed to load. Try the legacy WebView player in Settings."
+        },
+        { "at": 20, "controls": true }
+      ],
+      "reports": [
+        "Native video load failed",
+        "Native video load failed",
+        "Native video load failed",
+        "Native video load failed"
+      ],
+      "until": 60
+    }
+  },
+  {
+    "name": "a stream that is refused at first loads on a later try",
+    "given": { "permission": "refused" },
+    "when": [
+      { "at": 2, "permission": "granted" },
+      { "at": 4, "player": "play" }
+    ],
+    "then": {
+      "asks": [
+        { "at": 0, "ask": "permission", "as": "guest" },
+        { "at": 3, "ask": "permission", "as": "guest" },
+        { "at": 3, "ask": "load" }
+      ],
+      "shows": [{ "at": 4, "loading": false, "paused": false, "error": null }],
+      "until": 20
+    }
+  },
+  {
+    "name": "a stream the player won't take is tried again like one Twitch refuses",
+    "given": { "loads": "fail" },
+    "when": [{ "at": 2, "loads": "work" }],
+    "then": {
+      "asks": [
+        { "at": 0, "ask": "permission", "as": "guest" },
+        { "at": 0, "ask": "load" },
+        { "at": 3, "ask": "permission", "as": "guest" },
+        { "at": 3, "ask": "load" }
+      ],
+      "reports": ["Native video load failed"],
+      "until": 10
+    }
+  },
+  {
+    "name": "with no connection at all, nothing is tried until Twitch answers again",
+    "given": { "channel": "unreachable", "permission": "refused" },
+    "when": [
+      { "at": 20, "channel": "live" },
+      { "at": 20, "permission": "granted" }
+    ],
+    "then": {
+      "asks": [
+        { "at": 0, "ask": "permission", "as": "guest" },
+        { "at": 30, "ask": "permission", "as": "guest" },
+        { "at": 30, "ask": "load" }
+      ],
+      "shows": [
+        { "at": 2, "loading": false, "offline": false, "player": false, "error": null },
+        { "at": 30, "loading": true, "player": true }
+      ]
+    },
+    "bug": "Without a connection the viewer sees the same picture as for an offline channel. It should say that it can't connect."
+  },
+  {
+    "name": "refreshing while Twitch is slow uses only the newest answer",
+    "given": { "permissionTakes": 3 },
+    "when": [{ "at": 1, "tap": "refresh" }],
+    "then": {
+      "asks": [
+        { "at": 0, "ask": "permission", "as": "guest" },
+        { "at": 1, "ask": "permission", "as": "guest" },
+        { "at": 4, "ask": "load" }
+      ],
+      "until": 20
+    }
+  },
+  {
+    "name": "refreshing while Twitch is slow to refuse shows and retries nothing for the old request",
+    "given": { "permissionTakes": 3, "permission": "refused" },
+    "when": [{ "at": 1, "tap": "refresh" }, { "at": 1.1, "permission": "granted" }],
+    "then": {
+      "asks": [
+        { "at": 0, "ask": "permission", "as": "guest" },
+        { "at": 1, "ask": "permission", "as": "guest" },
+        { "at": 7, "ask": "permission", "as": "guest" },
+        { "at": 10, "ask": "load" }
+      ],
+      "checks": [0, 4],
+      "until": 20
+    }
+  },
+  {
+    "name": "refreshing while a refused stream is being looked into forgets about it",
+    "given": { "permission": "refused", "channelTakes": 3 },
+    "when": [{ "at": 0.5, "permission": "granted" }, { "at": 1, "tap": "refresh" }],
+    "then": {
+      "asks": [
+        { "at": 0, "ask": "permission", "as": "guest" },
+        { "at": 1, "ask": "permission", "as": "guest" },
+        { "at": 1, "ask": "load" }
+      ],
+      "reports": [],
+      "until": 20
+    }
+  },
+  {
+    "name": "turning the video off while Twitch is slow loads nothing",
+    "given": { "permissionTakes": 3 },
+    "when": [{ "at": 1, "videoOn": false }],
+    "then": {
+      "asks": [
+        { "at": 0, "ask": "permission", "as": "guest" },
+        { "at": 1, "ask": "shut down" }
+      ],
+      "shows": [{ "at": 20, "loading": false, "error": null }]
+    }
+  },
+  {
+    "name": "leaving while Twitch is slow loads nothing",
+    "given": { "permissionTakes": 3 },
+    "when": [{ "at": 1, "leave": true }],
+    "then": {
+      "asks": [{ "at": 0, "ask": "permission", "as": "guest" }, { "at": 1, "ask": "shut down" }],
+      "stillWaiting": [3],
+      "until": 20
+    }
+  },
+  {
+    "name": "the stream is asked for the way Twitch's own web player does",
+    "given": {},
+    "then": {
+      "shows": [
+        {
+          "at": 0,
+          "address": "https://usher.ttvnw.net/api/v2/channel/hls/rowan.m3u8",
+          "signature": "FAKE-SIGNATURE",
+          "headers": {
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36",
+            "Referer": "https://player.twitch.tv",
+            "Origin": "https://player.twitch.tv"
+          }
+        }
+      ]
+    },
+    "note": "Twitch has turned away players that don't look like a browser. The headers go with every request for video."
+  },
+  {
+    "name": "the lock screen names the channel, its title and its picture",
+    "given": {},
+    "then": {
+      "shows": [
+        {
+          "at": 0,
+          "lockScreen": {
+            "title": "Rowan",
+            "subtitle": "Planting a tree",
+            "artworkUrl": "https://example.com/1001.png"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "a new player gets the same picture without asking Twitch again",
+    "given": { "ready": false },
+    "when": [{ "at": 1, "tap": "refresh" }, { "at": 2, "player": "ready" }],
+    "then": {
+      "shows": [
+        {
+          "at": 3,
+          "pictureAsked": 1,
+          "lockScreen": {
+            "title": "Rowan",
+            "subtitle": "Planting a tree",
+            "artworkUrl": "https://example.com/1001.png"
+          }
+        }
+      ]
+    }
+  }
+]
