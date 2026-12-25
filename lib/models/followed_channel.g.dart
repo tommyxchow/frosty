@@ -6,13 +6,21 @@ part of 'followed_channel.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-FollowedChannel _$FollowedChannelFromJson(Map<String, dynamic> json) =>
-    FollowedChannel(
-      broadcasterId: json['broadcaster_id'] as String,
-      broadcasterLogin: json['broadcaster_login'] as String,
-      broadcasterName: json['broadcaster_name'] as String,
-      followedAt: DateTime.parse(json['followed_at'] as String),
-    );
+FollowedChannel _$FollowedChannelFromJson(Map<String, dynamic> json) {
+  $checkKeys(
+    json,
+    requiredKeys: const ['followed_at'],
+    disallowNullValues: const ['followed_at'],
+  );
+  return FollowedChannel(
+    broadcasterId: json['broadcaster_id'] as String,
+    broadcasterLogin: json['broadcaster_login'] as String,
+    broadcasterName: json['broadcaster_name'] as String,
+    followedAt: json['followed_at'] == null
+        ? null
+        : DateTime.parse(json['followed_at'] as String),
+  );
+}
 
 FollowedChannels _$FollowedChannelsFromJson(Map<String, dynamic> json) =>
     FollowedChannels(

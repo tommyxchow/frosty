@@ -8,7 +8,10 @@ class FollowedChannel {
   final String broadcasterId;
   final String broadcasterLogin;
   final String broadcasterName;
-  final DateTime followedAt;
+
+  /// Null for a pinned channel that was looked up, since it may not be followed.
+  @JsonKey(required: true, disallowNullValue: true)
+  final DateTime? followedAt;
 
   const FollowedChannel({
     required this.broadcasterId,

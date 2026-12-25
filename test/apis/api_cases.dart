@@ -481,7 +481,7 @@ Object? describe(Object? value) => switch (value) {
           'userId': channel.broadcasterId,
           'login': channel.broadcasterLogin,
           'name': channel.broadcasterName,
-          'followedAt': channel.followedAt.toUtc().toIso8601String(),
+          'followedAt': channel.followedAt!.toUtc().toIso8601String(),
         },
     ],
     'total': page.total,

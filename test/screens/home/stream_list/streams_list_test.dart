@@ -809,6 +809,37 @@ void main() {
       );
     });
 
+    testWidgets("a pinned channel that isn't followed can be unpinned", (
+      tester,
+    ) async {
+      await withApp(
+        tester,
+        settings: {
+          'pinnedChannelIds': ['maple'],
+        },
+        (app) async {
+          app.twitchAnswers([
+            {
+              'asked': '/users?id=maple',
+              'gives': {'user': 'Maple'},
+            },
+          ]);
+          await show(tester, app, live: [], offline: []);
+          await tester.tapAndWait(find.text('OFFLINE'));
+          expect(tester.shownText, [
+            'No followed streams',
+            'OFFLINE',
+            'Maple',
+            'Pinned',
+          ]);
+
+          await tester.holdAndWait(find.text('Maple'));
+          await tester.tapAndWait(find.text('Unpin Maple'));
+          expect(find.text('Maple'), findsNothing);
+        },
+      );
+    });
+
     testWidgets('more offline channels load near the end of the section', (
       tester,
     ) async {
