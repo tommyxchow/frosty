@@ -1,0 +1,392 @@
+[
+  {
+    "name": "a small card has the name, the title, the category and the viewers",
+    "given": {
+      "list": "top",
+      "largeCards": false,
+      "pictures": true,
+      "stream": {
+        "name": "Rowan",
+        "title": "Planting a tree",
+        "category": "Gardening",
+        "viewers": 1234
+      }
+    },
+    "then": {
+      "shows": [
+        "Rowan",
+        "Planting a tree",
+        "Gardening",
+        "1,234 viewers"
+      ],
+      "liveFor": true
+    }
+  },
+  {
+    "name": "a small card without its picture leaves out how long it has been live",
+    "given": {
+      "list": "top",
+      "largeCards": false,
+      "pictures": false,
+      "stream": {
+        "name": "Rowan",
+        "title": "Planting a tree",
+        "category": "Gardening",
+        "viewers": 1234
+      }
+    },
+    "then": {
+      "shows": [
+        "Rowan",
+        "Planting a tree",
+        "Gardening",
+        "1,234 viewers"
+      ],
+      "liveFor": false
+    },
+    "note": "The time is written on the picture."
+  },
+  {
+    "name": "a large card has the name, the title, the viewers and the category",
+    "given": {
+      "list": "top",
+      "largeCards": true,
+      "pictures": true,
+      "stream": {
+        "name": "Rowan",
+        "title": "Planting a tree",
+        "category": "Gardening",
+        "viewers": 1234
+      }
+    },
+    "then": {
+      "shows": [
+        "Rowan",
+        "Planting a tree",
+        "1,234",
+        "Gardening"
+      ],
+      "liveFor": true
+    }
+  },
+  {
+    "name": "a large card without its picture still says how long it has been live",
+    "given": {
+      "list": "top",
+      "largeCards": true,
+      "pictures": false,
+      "stream": {
+        "name": "Rowan",
+        "title": "Planting a tree",
+        "category": "Gardening",
+        "viewers": 1234
+      }
+    },
+    "then": {
+      "shows": [
+        "Rowan",
+        "Planting a tree",
+        "1,234",
+        "Gardening"
+      ],
+      "liveFor": true
+    }
+  },
+  {
+    "name": "a small card of a stream without a category says so",
+    "given": {
+      "list": "top",
+      "largeCards": false,
+      "pictures": true,
+      "stream": {
+        "name": "Rowan",
+        "title": "Planting a tree",
+        "category": "",
+        "viewers": 1234
+      }
+    },
+    "then": {
+      "shows": [
+        "Rowan",
+        "Planting a tree",
+        "No Category",
+        "1,234 viewers"
+      ],
+      "liveFor": true
+    }
+  },
+  {
+    "name": "a large card of a stream without a category leaves it out",
+    "given": {
+      "list": "top",
+      "largeCards": true,
+      "pictures": true,
+      "stream": {
+        "name": "Rowan",
+        "title": "Planting a tree",
+        "category": "",
+        "viewers": 1234
+      }
+    },
+    "then": {
+      "shows": [
+        "Rowan",
+        "Planting a tree",
+        "1,234"
+      ],
+      "liveFor": true
+    }
+  },
+  {
+    "name": "inside a category a small card doesn't repeat it",
+    "given": {
+      "list": "category",
+      "largeCards": false,
+      "pictures": true,
+      "stream": {
+        "name": "Rowan",
+        "title": "Planting a tree",
+        "category": "Gardening",
+        "viewers": 1234
+      }
+    },
+    "then": {
+      "shows": [
+        "Rowan",
+        "Planting a tree",
+        "1,234 viewers"
+      ],
+      "liveFor": true
+    }
+  },
+  {
+    "name": "inside a category a large card doesn't repeat it",
+    "given": {
+      "list": "category",
+      "largeCards": true,
+      "pictures": true,
+      "stream": {
+        "name": "Rowan",
+        "title": "Planting a tree",
+        "category": "Gardening",
+        "viewers": 1234
+      }
+    },
+    "then": {
+      "shows": [
+        "Rowan",
+        "Planting a tree",
+        "1,234"
+      ],
+      "liveFor": true
+    }
+  },
+  {
+    "name": "spaces around a title are dropped",
+    "given": {
+      "list": "top",
+      "largeCards": false,
+      "pictures": true,
+      "stream": {
+        "name": "Rowan",
+        "title": "  Planting a tree \n",
+        "category": "Gardening",
+        "viewers": 1234
+      }
+    },
+    "then": {
+      "shows": [
+        "Rowan",
+        "Planting a tree",
+        "Gardening",
+        "1,234 viewers"
+      ],
+      "liveFor": true
+    }
+  },
+  {
+    "name": "spaces around a title are dropped on a large card",
+    "given": {
+      "list": "top",
+      "largeCards": true,
+      "pictures": true,
+      "stream": {
+        "name": "Rowan",
+        "title": "  Planting a tree \n",
+        "category": "Gardening",
+        "viewers": 1234
+      }
+    },
+    "then": {
+      "shows": [
+        "Rowan",
+        "Planting a tree",
+        "1,234",
+        "Gardening"
+      ],
+      "liveFor": true
+    }
+  },
+  {
+    "name": "a small card of a stream without a title leaves it out",
+    "given": {
+      "list": "top",
+      "largeCards": false,
+      "pictures": true,
+      "stream": {
+        "name": "Rowan",
+        "title": "",
+        "category": "Gardening",
+        "viewers": 1234
+      }
+    },
+    "then": {
+      "shows": [
+        "Rowan",
+        "Gardening",
+        "1,234 viewers"
+      ],
+      "liveFor": true
+    }
+  },
+  {
+    "name": "a large card of a stream without a title leaves it out",
+    "given": {
+      "list": "top",
+      "largeCards": true,
+      "pictures": true,
+      "stream": {
+        "name": "Rowan",
+        "title": "",
+        "category": "Gardening",
+        "viewers": 1234
+      }
+    },
+    "then": {
+      "shows": [
+        "Rowan",
+        "1,234",
+        "Gardening"
+      ],
+      "liveFor": true
+    }
+  },
+  {
+    "name": "a name in other letters is shown with the login",
+    "given": {
+      "list": "top",
+      "largeCards": false,
+      "pictures": true,
+      "stream": {
+        "name": "テスト",
+        "title": "Planting a tree",
+        "category": "Gardening",
+        "viewers": 1234,
+        "login": "rowan"
+      }
+    },
+    "then": {
+      "shows": [
+        "テスト (rowan)",
+        "Planting a tree",
+        "Gardening",
+        "1,234 viewers"
+      ],
+      "liveFor": true
+    }
+  },
+  {
+    "name": "a name in other letters is shown with the login on a large card",
+    "given": {
+      "list": "top",
+      "largeCards": true,
+      "pictures": true,
+      "stream": {
+        "name": "テスト",
+        "title": "Planting a tree",
+        "category": "Gardening",
+        "viewers": 1234,
+        "login": "rowan"
+      }
+    },
+    "then": {
+      "shows": [
+        "テスト (rowan)",
+        "Planting a tree",
+        "1,234",
+        "Gardening"
+      ],
+      "liveFor": true
+    }
+  },
+  {
+    "name": "many viewers are grouped in thousands",
+    "given": {
+      "list": "top",
+      "largeCards": false,
+      "pictures": true,
+      "stream": {
+        "name": "Rowan",
+        "title": "Planting a tree",
+        "category": "Gardening",
+        "viewers": 1234567
+      }
+    },
+    "then": {
+      "shows": [
+        "Rowan",
+        "Planting a tree",
+        "Gardening",
+        "1,234,567 viewers"
+      ],
+      "liveFor": true
+    }
+  },
+  {
+    "name": "no viewers is a zero",
+    "given": {
+      "list": "top",
+      "largeCards": false,
+      "pictures": true,
+      "stream": {
+        "name": "Rowan",
+        "title": "Planting a tree",
+        "category": "Gardening",
+        "viewers": 0
+      }
+    },
+    "then": {
+      "shows": [
+        "Rowan",
+        "Planting a tree",
+        "Gardening",
+        "0 viewers"
+      ],
+      "liveFor": true
+    }
+  },
+  {
+    "name": "one viewer",
+    "given": {
+      "list": "top",
+      "largeCards": false,
+      "pictures": true,
+      "stream": {
+        "name": "Rowan",
+        "title": "Planting a tree",
+        "category": "Gardening",
+        "viewers": 1
+      }
+    },
+    "then": {
+      "shows": [
+        "Rowan",
+        "Planting a tree",
+        "Gardening",
+        "1 viewers"
+      ],
+      "liveFor": true
+    },
+    "bug": "It should say \"1 viewer\"."
+  }
+]

@@ -1,0 +1,156 @@
+[
+  {
+    "name": "followed just now",
+    "given": {
+      "days": 0,
+      "hours": 0,
+      "minutes": 0
+    },
+    "then": {
+      "shows": "Following for 0 minutes"
+    }
+  },
+  {
+    "name": "followed a minute ago",
+    "given": {
+      "days": 0,
+      "hours": 0,
+      "minutes": 1
+    },
+    "then": {
+      "shows": "Following for 1 minute"
+    }
+  },
+  {
+    "name": "followed almost an hour ago",
+    "given": {
+      "days": 0,
+      "hours": 0,
+      "minutes": 59
+    },
+    "then": {
+      "shows": "Following for 59 minutes"
+    }
+  },
+  {
+    "name": "followed an hour ago",
+    "given": {
+      "days": 0,
+      "hours": 1,
+      "minutes": 0
+    },
+    "then": {
+      "shows": "Following for 1 hour"
+    }
+  },
+  {
+    "name": "followed almost a day ago",
+    "given": {
+      "days": 0,
+      "hours": 23,
+      "minutes": 59
+    },
+    "then": {
+      "shows": "Following for 23 hours"
+    }
+  },
+  {
+    "name": "followed a day ago",
+    "given": {
+      "days": 1,
+      "hours": 0,
+      "minutes": 0
+    },
+    "then": {
+      "shows": "Following for 1 day"
+    }
+  },
+  {
+    "name": "followed almost 30 days ago",
+    "given": {
+      "days": 29,
+      "hours": 23,
+      "minutes": 0
+    },
+    "then": {
+      "shows": "Following for 29 days"
+    }
+  },
+  {
+    "name": "followed 30 days ago, which counts as a month",
+    "given": {
+      "days": 30,
+      "hours": 0,
+      "minutes": 0
+    },
+    "then": {
+      "shows": "Following for 1 month"
+    }
+  },
+  {
+    "name": "followed 59 days ago",
+    "given": {
+      "days": 59,
+      "hours": 23,
+      "minutes": 0
+    },
+    "then": {
+      "shows": "Following for 1 month"
+    }
+  },
+  {
+    "name": "followed 60 days ago",
+    "given": {
+      "days": 60,
+      "hours": 0,
+      "minutes": 0
+    },
+    "then": {
+      "shows": "Following for 2 months"
+    }
+  },
+  {
+    "name": "followed 364 days ago",
+    "given": {
+      "days": 364,
+      "hours": 23,
+      "minutes": 0
+    },
+    "then": {
+      "shows": "Following for 12 months"
+    }
+  },
+  {
+    "name": "followed 365 days ago, which counts as a year",
+    "given": {
+      "days": 365,
+      "hours": 0,
+      "minutes": 0
+    },
+    "then": {
+      "shows": "Following for 1 year"
+    }
+  },
+  {
+    "name": "followed almost two years ago",
+    "given": {
+      "days": 729,
+      "hours": 23,
+      "minutes": 0
+    },
+    "then": {
+      "shows": "Following for 1 year"
+    }
+  },
+  {
+    "name": "followed two years ago",
+    "given": {
+      "days": 730,
+      "hours": 0,
+      "minutes": 0
+    },
+    "then": {
+      "shows": "Following for 2 years"
+    }
+  }
+]

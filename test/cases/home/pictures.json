@@ -1,0 +1,93 @@
+[
+  {
+    "name": "a small card asks for a third of the screen's pixels, in 16 by 9",
+    "given": {
+      "on": "small card",
+      "screenWidth": 390,
+      "pixelRatio": 3,
+      "address": "https://example.com/rowan-{width}x{height}.jpg"
+    },
+    "then": "https://example.com/rowan-390x219.jpg"
+  },
+  {
+    "name": "a large card asks for the whole width in pixels, in 16 by 9",
+    "given": {
+      "on": "large card",
+      "screenWidth": 390,
+      "pixelRatio": 3,
+      "address": "https://example.com/rowan-{width}x{height}.jpg"
+    },
+    "then": "https://example.com/rowan-1170x658.jpg"
+  },
+  {
+    "name": "a large card never asks for more than 1920 by 1080",
+    "given": {
+      "on": "large card",
+      "screenWidth": 1024,
+      "pixelRatio": 2,
+      "address": "https://example.com/rowan-{width}x{height}.jpg"
+    },
+    "then": "https://example.com/rowan-1920x1080.jpg"
+  },
+  {
+    "name": "a small card never asks for more than 1920 by 1080",
+    "given": {
+      "on": "small card",
+      "screenWidth": 2000,
+      "pixelRatio": 3,
+      "address": "https://example.com/rowan-{width}x{height}.jpg"
+    },
+    "then": "https://example.com/rowan-1920x1080.jpg"
+  },
+  {
+    "name": "a stream's picture without a place for the size is asked for as it is",
+    "given": {
+      "on": "small card",
+      "screenWidth": 390,
+      "pixelRatio": 3,
+      "address": "https://example.com/rowan.jpg"
+    },
+    "then": "https://example.com/rowan.jpg"
+  },
+  {
+    "name": "a category asks for a fifth of the screen's pixels, in 3 by 4",
+    "given": {
+      "on": "category",
+      "screenWidth": 390,
+      "pixelRatio": 3,
+      "address": "https://example.com/gardening-{width}x{height}.jpg"
+    },
+    "then": "https://example.com/gardening-234x312.jpg"
+  },
+  {
+    "name": "a category found by search has a small size in its address, which is replaced",
+    "given": {
+      "on": "category",
+      "screenWidth": 390,
+      "pixelRatio": 3,
+      "address": "https://example.com/gardening-52x72.jpg"
+    },
+    "then": "https://example.com/gardening-234x312.jpg"
+  },
+  {
+    "name": "a category's own page asks for the same picture",
+    "given": {
+      "on": "category page",
+      "screenWidth": 390,
+      "pixelRatio": 3,
+      "address": "https://example.com/gardening-{width}x{height}.jpg"
+    },
+    "then": "https://example.com/gardening-234x312.jpg"
+  },
+  {
+    "name": "a category's picture without a size loses the end of its address",
+    "given": {
+      "on": "category",
+      "screenWidth": 390,
+      "pixelRatio": 3,
+      "address": "https://static-example.com/none.jpg"
+    },
+    "then": "https://static-234x312.jpg",
+    "bug": "Everything after the last dash is replaced. An address without a size should be asked for as it is."
+  }
+]

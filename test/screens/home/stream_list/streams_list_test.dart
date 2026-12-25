@@ -217,7 +217,7 @@ void main() {
             },
           },
         ]);
-        await _pullDown(tester);
+        await tester.pullDown();
         expect(find.text('Maple'), findsOneWidget);
         expect(find.text('Rowan'), findsNothing);
         expect(app.phone.system.haptics, ['lightImpact']);
@@ -235,7 +235,7 @@ void main() {
         app.twitchAnswers([
           {'asked': '/streams', 'status': 500},
         ]);
-        await _pullDown(tester);
+        await tester.pullDown();
         expect(tester.shownText, [
           'Server error. Please try again later',
           'Server error. Please try again later',
@@ -258,7 +258,7 @@ void main() {
             },
           },
         ]);
-        await _pullDown(tester);
+        await tester.pullDown();
         expect(find.text('Rowan'), findsOneWidget);
       });
     });
@@ -584,12 +584,4 @@ Future<void> _showTop(
   ]);
   await _show(app, 'top');
   await tester.settle();
-}
-
-Future<void> _pullDown(WidgetTester tester) async {
-  await tester.fling(find.byType(Scrollable).first, const Offset(0, 400), 1000);
-  // The spinner settles in place, then asks, then goes away.
-  for (var i = 0; i < 4; i++) {
-    await tester.slideIn();
-  }
 }

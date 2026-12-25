@@ -101,7 +101,13 @@ Json _reply(dynamic gives) {
   final records = <Json>[
     for (final it in (given['streams'] as List? ?? []).map(named)) stream(it),
     for (final it in (given['categories'] as List? ?? []).map(named))
-      categoryJson(id: idOf(it['name'] as String), name: it['name'] as String),
+      {
+        ...categoryJson(
+          id: idOf(it['name'] as String),
+          name: it['name'] as String,
+        ),
+        'box_art_url': ?it['picture'],
+      },
     for (final it in (given['channels'] as List? ?? []).map(named))
       searchedChannel(it),
     for (final it in (given['followed'] as List? ?? []).map(named))
@@ -197,6 +203,9 @@ extension HomeScreen on WidgetTester {
         words,
   ];
 
+  /// How long streams on the screen have been live, like `1:02:03`.
+  Finder get liveFor => find.textContaining(_liveFor);
+
   /// Whether gray rows stand in for rows that are loading. They have no text,
   /// label or key to find them by.
   bool get showsLoadingRows => any(
@@ -226,6 +235,15 @@ extension HomeScreen on WidgetTester {
     // The first frame only starts the animation.
     await pump();
     await after(1);
+  }
+
+  /// Pulls the page down to reload it.
+  Future<void> pullDown() async {
+    await fling(find.byType(Scrollable).first, const Offset(0, 400), 1000);
+    // The spinner settles in place, then asks, then goes away.
+    for (var i = 0; i < 4; i++) {
+      await slideIn();
+    }
   }
 
   /// The channel that is open, if one is.
