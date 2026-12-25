@@ -816,7 +816,7 @@ class ChatScript {
       app.http.requestsTo(_moderated).length - _askedWhatYouModerate,
     'asksForEmoteSets' => [
       for (final request in app.http.requestsTo(_emoteSet))
-        request.uri.queryParameters['emote_set_id'],
+        ...?request.uri.queryParametersAll['emote_set_id'],
     ],
     'asksForEmotes' => app.http.requestsTo('$_sevenTvUser/2002').length,
     'emotesInLast' => _shown.last.localEmotes?.keys.toList(),

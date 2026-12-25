@@ -35,6 +35,10 @@ class ServerException extends ApiException {
     : super(message, statusCode, DioExceptionType.badResponse);
 }
 
+class BadRequestException extends ApiException {
+  const BadRequestException(super.message);
+}
+
 class NotFoundException extends ApiException {
   const NotFoundException(String message)
     : super(message, 404, DioExceptionType.badResponse);
@@ -262,7 +266,7 @@ abstract class BaseApiClient {
 
     switch (statusCode) {
       case 400:
-        return ApiException(serverMessage ?? 'Invalid request data');
+        return BadRequestException(serverMessage ?? 'Invalid request data');
       case 401:
         return UnauthorizedException('Please log in to continue');
       case 403:

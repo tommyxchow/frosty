@@ -12,7 +12,16 @@ class EmoteTwitch {
   final String? emoteType;
   final String? ownerId;
 
-  const EmoteTwitch(this.id, this.name, this.emoteType, this.ownerId);
+  /// Only there when asked for by set.
+  final String? emoteSetId;
+
+  const EmoteTwitch(
+    this.id,
+    this.name,
+    this.emoteType,
+    this.ownerId,
+    this.emoteSetId,
+  );
 
   factory EmoteTwitch.fromJson(Map<String, dynamic> json) =>
       _$EmoteTwitchFromJson(json);
