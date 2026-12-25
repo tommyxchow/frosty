@@ -96,6 +96,7 @@ void main() {
       expect(screen.messages.last, isNot(contains('Willow: Good morning')));
 
       await screen.tap(find.byTooltip('Sending...'));
+      expect(screen.notification, isNull);
       await screen.receive([userState(id: 'message-9')]);
       expect(screen.messages.last, ['Willow: Good morning']);
       expect(screen.typed, isEmpty);
@@ -108,6 +109,34 @@ void main() {
       await screen.longPress(screen.messageFinders.last);
       await screen.tap(find.text('Copy message'));
       expect(screen.app.phone.system.clipboard, 'Good morning');
+    });
+  });
+
+  testWidgets('nothing can be sent until a lost connection is back', (
+    tester,
+  ) async {
+    await withChat(tester, (screen) async {
+      List<String> sent() => [
+        for (final line in screen.app.sockets.chat.received)
+          if (line.startsWith('PRIVMSG')) line,
+      ];
+      await screen.receive([userState()]);
+      await screen.type('Good morning');
+      screen.server.drop();
+      await tester.pumpUntil(
+        () => !screen.chat.isConnected,
+        waitingFor: 'the app to notice',
+      );
+      await screen.settle();
+      await screen.tap(find.byTooltip('Send'));
+
+      screen.server = await screen.joined('mapletree');
+      await screen.settle();
+      expect(sent(), isEmpty);
+      expect(screen.typed, 'Good morning');
+      await screen.tap(find.byTooltip('Send'));
+      await tester.pumpUntilCaughtUp(screen.server);
+      expect(sent(), ['PRIVMSG #mapletree :Good morning']);
     });
   });
 
@@ -306,9 +335,11 @@ void main() {
       });
     });
 
-    for (final (why, settings) in [
-      ('in a wider chat', {'chatWidth': 0.3}),
-      ('without the video', {'showVideo': false}),
+    // Known bug, pinned as is: without the video there is no button to send,
+    // only the one on the keyboard.
+    for (final (why, settings, canSend) in [
+      ('in a wider chat', {'chatWidth': 0.3}, true),
+      ('without the video', {'showVideo': false}, false),
     ]) {
       testWidgets('$why the text field is there at once', (tester) async {
         await withChat(tester, settings: settings, size: phoneLandscape, (
@@ -316,6 +347,11 @@ void main() {
         ) async {
           expect(find.byType(ChatTextField), findsOneWidget);
           expect(find.byTooltip('Enter a message'), findsNothing);
+          await screen.type('hello');
+          expect(
+            find.byTooltip('Send'),
+            canSend ? findsOneWidget : findsNothing,
+          );
         });
       });
     }

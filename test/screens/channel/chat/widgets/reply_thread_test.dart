@@ -33,7 +33,7 @@ void main() {
   ) async {
     await withChat(tester, (screen) async {
       await screen.receive([
-        chatLine('Who has seeds?'),
+        chatLine('Who has seeds? leafHug', tags: {'emotes': 'leafHug:15-21'}),
         _replyTo('I do', from: 'Fern', id: 'message-2'),
         chatLine('unrelated', from: 'Ivy', id: 'message-3'),
         _replyTo(
@@ -48,7 +48,7 @@ void main() {
       await _open(screen, 'I do');
       expect(_thread(), [
         'REPLIES',
-        'Rowan: Who has seeds?',
+        'Rowan: Who has seeds? [leafHug]',
         'Fern: I do',
         'Ivy: me too',
       ]);
