@@ -48,7 +48,38 @@
       { "at": 12, "channel": "unreachable" },
       { "at": 14, "leave": true }
     ],
-    "then": { "asks": [{ "at": 14, "ask": "shut down" }], "checks": [13, 15], "until": 40 }
+    "then": { "asks": [{ "at": 14, "ask": "shut down" }], "checks": [13, 15], "stillWaiting": [2], "until": 40 }
+  },
+  {
+    "name": "leaving just before Twitch says that a stalled channel is live ends the recovery",
+    "given": { "playing": true },
+    "when": [
+      { "at": 5, "player": "buffering" },
+      { "at": 12, "channelTakes": 3 },
+      { "at": 14, "leave": true }
+    ],
+    "then": { "asks": [{ "at": 14, "ask": "shut down" }], "checks": [13], "stillWaiting": [3], "until": 17 }
+  },
+  {
+    "name": "leaving just before Twitch says that the channel ended leaves the next channel's chat delay alone",
+    "given": { "playing": true, "behind": 10, "settings": { "autoSyncChatDelay": true } },
+    "when": [
+      { "at": 4, "channel": "offline" },
+      { "at": 5, "app": "comes back" },
+      { "at": 6, "leave": true }
+    ],
+    "then": { "shows": [{ "at": 6, "chatDelay": 10 }, { "at": 10, "chatDelay": 10 }], "stillWaiting": [2] }
+  },
+  {
+    "name": "leaving just before a reading comes in leaves the next channel's chat delay alone",
+    "given": { "playing": true, "behind": 10, "settings": { "autoSyncChatDelay": true } },
+    "when": [
+      { "at": 2.5, "player": "goes quiet" },
+      { "at": 4, "leave": true },
+      { "at": 4.5, "behind": 25 },
+      { "at": 5, "player": "answers again" }
+    ],
+    "then": { "shows": [{ "at": 6, "chatDelay": 10 }] }
   },
   {
     "name": "leaving while an error is being looked into shows and reports nothing",
@@ -58,7 +89,7 @@
       { "at": 5, "player": "error", "message": "Broken" },
       { "at": 6, "leave": true }
     ],
-    "then": { "shows": [{ "at": 20, "error": null }], "reports": [] }
+    "then": { "shows": [{ "at": 20, "error": null }], "reports": [], "stillWaiting": [2] }
   },
   {
     "name": "leaving after a quality change leaves nothing behind",
@@ -150,6 +181,39 @@
       ]
     },
     "note": "The pause from before is forgotten too, so the stall at 12 is dealt with."
+  },
+  {
+    "name": "turning the video off and on while Twitch is slow uses only the newest answer",
+    "given": { "permissionTakes": 5 },
+    "when": [{ "at": 1, "videoOn": false }, { "at": 2, "videoOn": true }],
+    "then": {
+      "asks": [
+        { "at": 0, "ask": "permission", "as": "guest" },
+        { "at": 1, "ask": "shut down" },
+        { "at": 2, "ask": "permission", "as": "guest" },
+        { "at": 7, "ask": "load" }
+      ],
+      "until": 20
+    }
+  },
+  {
+    "name": "turning the video off and on after leaving starts nothing",
+    "given": { "playing": true },
+    "when": [{ "at": 5, "leave": true }, { "at": 10, "videoOn": false }, { "at": 11, "videoOn": true }],
+    "then": { "asks": [{ "at": 5, "ask": "pause" }, { "at": 5.1, "ask": "shut down" }], "until": 20 }
+  },
+  {
+    "name": "turning the video off and on after leaving starts nothing on Android",
+    "given": { "playing": true, "phone": "android" },
+    "when": [{ "at": 5, "leave": true }, { "at": 10, "videoOn": false }, { "at": 11, "videoOn": true }],
+    "then": {
+      "asks": [
+        { "at": 5, "ask": "pause" },
+        { "at": 5, "ask": "forbid automatic picture in picture" },
+        { "at": 5.1, "ask": "shut down" }
+      ],
+      "until": 20
+    }
   },
   {
     "name": "opening a channel with the video off asks for no video",

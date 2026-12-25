@@ -3,14 +3,19 @@
     "name": "opening a live channel loads the stream and waits for the first picture",
     "given": { "channel": "live" },
     "then": {
-      "asks": [
-        { "at": 0, "ask": "permission", "as": "guest" },
-        { "at": 0, "ask": "load" }
-      ],
+      "asks": [{ "at": 0, "ask": "permission", "as": "guest" }, { "at": 0, "ask": "load" }],
       "shows": [
-        { "at": 0, "loading": true, "covered": true, "title": "Planting a tree", "offline": false, "error": null }
+        {
+          "at": 0,
+          "loading": true,
+          "covered": true,
+          "title": "Planting a tree",
+          "offline": false,
+          "error": null
+        },
+        { "at": 0.1, "playsByItself": true, "setUpForLive": true }
       ],
-      "until": 7.9
+      "until": 120
     }
   },
   {
@@ -200,6 +205,20 @@
     }
   },
   {
+    "name": "refreshing while a refused stream is being looked into forgets about it",
+    "given": { "permission": "refused", "channelTakes": 3 },
+    "when": [{ "at": 0.5, "permission": "granted" }, { "at": 1, "tap": "refresh" }],
+    "then": {
+      "asks": [
+        { "at": 0, "ask": "permission", "as": "guest" },
+        { "at": 1, "ask": "permission", "as": "guest" },
+        { "at": 1, "ask": "load" }
+      ],
+      "reports": [],
+      "until": 20
+    }
+  },
+  {
     "name": "turning the video off while Twitch is slow loads nothing",
     "given": { "permissionTakes": 3 },
     "when": [{ "at": 1, "videoOn": false }],
@@ -216,10 +235,8 @@
     "given": { "permissionTakes": 3 },
     "when": [{ "at": 1, "leave": true }],
     "then": {
-      "asks": [
-        { "at": 0, "ask": "permission", "as": "guest" },
-        { "at": 1, "ask": "shut down" }
-      ],
+      "asks": [{ "at": 0, "ask": "permission", "as": "guest" }, { "at": 1, "ask": "shut down" }],
+      "stillWaiting": [3],
       "until": 20
     }
   },
@@ -249,6 +266,24 @@
       "shows": [
         {
           "at": 0,
+          "lockScreen": {
+            "title": "Rowan",
+            "subtitle": "Planting a tree",
+            "artworkUrl": "https://example.com/1001.png"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "a new player gets the same picture without asking Twitch again",
+    "given": { "ready": false },
+    "when": [{ "at": 1, "tap": "refresh" }, { "at": 2, "player": "ready" }],
+    "then": {
+      "shows": [
+        {
+          "at": 3,
+          "pictureAsked": 1,
           "lockScreen": {
             "title": "Rowan",
             "subtitle": "Planting a tree",

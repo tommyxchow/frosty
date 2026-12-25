@@ -34,6 +34,7 @@ Future<void> actOut(WidgetTester tester, Case c) async {
   _refuseUnknown(given, const {
     'phone',
     'channel',
+    'channelTakes',
     'permission',
     'permissionTakes',
     'webToken',
@@ -55,6 +56,7 @@ Future<void> actOut(WidgetTester tester, Case c) async {
     'vibrations',
     'reports',
     'uncaughtError',
+    'stillWaiting',
     'until',
   });
 
@@ -63,10 +65,16 @@ Future<void> actOut(WidgetTester tester, Case c) async {
     (app) async {
       final play = NativePlayerRun._(tester, app, given);
       final escaped = <Object>[];
-      await _catchingEscapes(escaped, () => play._live(c.when, then));
+      await _catchingEscapes(
+        escaped,
+        play._timers,
+        () => play._live(c.when, then),
+      );
 
       if (then['uncaughtError'] == true) {
-        expect(escaped, isNotEmpty, reason: 'an uncaught error');
+        // The only kind known: listening stops while the player goes through
+        // its listeners.
+        expect(escaped, [isA<ConcurrentModificationError>()]);
       } else if (escaped.isNotEmpty) {
         throw TestFailure('Uncaught error: ${escaped.first}');
       }
@@ -101,20 +109,36 @@ Future<void> actOut(WidgetTester tester, Case c) async {
 }
 
 /// Runs [body] and puts errors that nobody caught in [escaped], where a test
-/// would otherwise end at once.
+/// would otherwise end at once. Every timer it starts goes in [timers].
 Future<void> _catchingEscapes(
   List<Object> escaped,
+  Map<Timer, Duration> timers,
   Future<void> Function() body,
 ) {
   final done = Completer<void>();
-  runZonedGuarded(() async {
-    try {
-      await body();
-      done.complete();
-    } catch (error, stack) {
-      done.completeError(error, stack);
-    }
-  }, (error, _) => escaped.add(error));
+  runZonedGuarded(
+    () async {
+      try {
+        await body();
+        done.complete();
+      } catch (error, stack) {
+        done.completeError(error, stack);
+      }
+    },
+    (error, _) => escaped.add(error),
+    zoneSpecification: ZoneSpecification(
+      createTimer: (_, parent, zone, duration, callback) {
+        final timer = parent.createTimer(zone, duration, callback);
+        timers[timer] = duration;
+        return timer;
+      },
+      createPeriodicTimer: (_, parent, zone, period, callback) {
+        final timer = parent.createPeriodicTimer(zone, period, callback);
+        timers[timer] = period;
+        return timer;
+      },
+    ),
+  );
   return done.future;
 }
 
@@ -142,6 +166,11 @@ class NativePlayerRun {
   /// Whether the player's current view has said it is ready.
   var _greeted = false;
   var _left = false;
+
+  final _timers = <Timer, Duration>{};
+
+  /// Ends when a player that went quiet answers again.
+  Completer<void>? _quiet;
 
   final asks = <_Json>[];
   final checks = <num>[];
@@ -182,12 +211,13 @@ class NativePlayerRun {
       (server) => server.reply(200, reply([userJson()])),
       queryParameters: {'id': '1001'},
     );
+    _channelTakes = _given['channelTakes'] as num? ?? 0;
     _answerAboutChannel(_given['channel'] as String? ?? 'live');
     _answerPermission(_given['permission'] as String? ?? 'granted');
     _answerLoads(_given['loads'] as String? ?? 'work');
     _offer(_given['qualities'] as List<dynamic>? ?? const []);
-    _player.answers['getLatencyToLive'] = (_given['behind'] as num?)
-        ?.toDouble();
+    _behind = (_given['behind'] as num?)?.toDouble();
+    _answerFromPlayer();
     _app.phone.pip.isAvailable =
         _given['autoPictureInPicture'] as bool? ?? true;
 
@@ -226,7 +256,15 @@ class NativePlayerRun {
 
   // ── What Twitch and the player answer ──
 
+  late String _channel;
+  late num _channelTakes;
+  double? _behind;
+
   void _answerAboutChannel(String channel) {
+    _channel = channel;
+    final takes = _channelTakes == 0
+        ? null
+        : Duration(milliseconds: (_channelTakes * 1000).round());
     final (stream, about) = switch (channel) {
       'live' => (reply([streamJson()]), reply([channelJson()])),
       'offline' => (reply([]), reply([channelJson()])),
@@ -236,7 +274,11 @@ class NativePlayerRun {
     _app.http.mock
       ..onGet(
         _streams,
-        (server) => server.reply(stream == null ? 500 : 200, stream ?? {}),
+        (server) => server.reply(
+          stream == null ? 500 : 200,
+          stream ?? {},
+          delay: takes,
+        ),
       )
       ..onGet(
         _channels,
@@ -290,6 +332,15 @@ class NativePlayerRun {
     _ => throw StateError('Unknown load answer: $loads'),
   };
 
+  /// Answers what the app waits for, or keeps it waiting while quiet.
+  void _answerFromPlayer() {
+    final quiet = _quiet?.future;
+    _player.answers['getLatencyToLive'] = quiet == null
+        ? _behind
+        : quiet.then<Object?>((_) => _behind);
+    _player.answers['setQuality'] = quiet;
+  }
+
   List<Map<String, Object?>> _asPlayerQualities(List<dynamic> qualities) => [
     for (final label in qualities.cast<String>())
       {
@@ -308,6 +359,11 @@ class NativePlayerRun {
 
   Future<void> _act(_Json event) async {
     _busyUntil = _tenths + 10;
+    // Everything else says one thing at a time.
+    if (event['player'] != 'error' && event['player'] != 'qualities') {
+      final words = event.keys.where((key) => key != 'at');
+      if (words.length != 1) throw StateError('Too many words: $event');
+    }
     switch (event) {
       case {'player': 'qualities', 'are': final List<dynamic> qualities}:
         _player.report('qualityChange', {
@@ -333,12 +389,22 @@ class NativePlayerRun {
           for (final key in ['message', 'code', 'statusCode'])
             if (event[key] case final Object value) key: value,
         });
+      case {'player': 'goes quiet'}:
+        _quiet = Completer();
+        _answerFromPlayer();
+      case {'player': 'answers again'}:
+        _quiet!.complete();
+        _quiet = null;
+        _answerFromPlayer();
       case {'player': 'ready'}:
         _greet();
       case {
         'player': 'play' || 'pause' || 'buffering' || 'loading' || 'completed',
       }:
         _player.report(event['player'] as String);
+      // The player only says what it does, not who told it to.
+      case {'lockScreen': 'play' || 'pause'}:
+        _player.report(event['lockScreen'] as String);
 
       case {'tap': 'video'}:
         video.handleVideoTap();
@@ -368,6 +434,9 @@ class NativePlayerRun {
 
       case {'channel': final String channel}:
         _answerAboutChannel(channel);
+      case {'channelTakes': final num seconds}:
+        _channelTakes = seconds;
+        _answerAboutChannel(_channel);
       case {'permission': final String permission}:
         _answerPermission(permission);
       case {'loads': final String loads}:
@@ -375,7 +444,8 @@ class NativePlayerRun {
       case {'offers': final List<dynamic> qualities}:
         _offer(qualities);
       case {'behind': final num? seconds}:
-        _player.answers['getLatencyToLive'] = seconds?.toDouble();
+        _behind = seconds?.toDouble();
+        _answerFromPlayer();
       default:
         throw StateError('Unknown event: $event');
     }
@@ -412,6 +482,7 @@ class NativePlayerRun {
 
     final waitingEvents = [...events];
     final waitingShows = [...shows];
+    var hadLeft = false;
     for (final moment in {_tenths, ...mentioned}) {
       await _runTo(moment);
       while (waitingEvents.isNotEmpty &&
@@ -419,13 +490,30 @@ class NativePlayerRun {
         await _act(waitingEvents.removeAt(0));
         await _tester.pump(Duration.zero);
       }
+      final justLeft = _left && !hadLeft;
+      hadLeft = _left;
       await _settle();
+      if (justLeft) {
+        expect(
+          _running,
+          then['stillWaiting'] ?? <num>[],
+          reason: 'timers left',
+        );
+      }
       while (waitingShows.isNotEmpty &&
           tenths(waitingShows.first['at']) == moment) {
         _check(waitingShows.removeAt(0));
       }
     }
+    if (_left) expect(_running, isEmpty, reason: 'timers left at the end');
   }
+
+  /// How long each timer that is still running was set for, in seconds. The
+  /// player itself takes a tenth of a second to shut down, which isn't a leak.
+  List<num> get _running => [
+    for (final MapEntry(key: timer, value: wait) in _timers.entries)
+      if (timer.isActive && wait >= const Duration(seconds: 1)) wait.inSeconds,
+  ];
 
   /// Runs up to [tenths], leaving what happens at that moment to [_settle].
   Future<void> _runTo(int tenths) async {
@@ -490,6 +578,10 @@ class NativePlayerRun {
         case _permission:
           final signedIn = request.headers.containsKey('Authorization');
           ask('permission', {'as': signedIn ? 'viewer' : 'guest'});
+        case _users || _channels:
+          break;
+        default:
+          throw StateError('Unknown request: ${request.uri}');
       }
     }
     _seenRequests = _app.http.requests.length;
@@ -517,6 +609,19 @@ class NativePlayerRun {
           ask('forbid automatic picture in picture');
         case 'dispose':
           ask('shut down');
+        // Not listed, as native.md says.
+        case 'getLatencyToLive' ||
+            'configureForLivePlayback' ||
+            'setMediaInfo' ||
+            'getAvailableQualities' ||
+            // The player package asks these by itself.
+            'ensureSurfaceConnected' ||
+            'isPictureInPictureAvailable' ||
+            'isAirPlayAvailable' ||
+            'teardownControllerEventChannel':
+          break;
+        default:
+          throw StateError('Unknown call to the player: ${call.method}');
       }
     }
     _seenCalls = _player.calls.length;
@@ -536,6 +641,10 @@ class NativePlayerRun {
           ask('window button', {
             'to': arguments!['isPlaying'] as bool ? 'pause' : 'play',
           });
+        case 'isAutoPipAvailable':
+          break;
+        default:
+          throw StateError('Unknown call to the phone: ${call.method}');
       }
     }
     _seenPipCalls = _app.phone.pip.calls.length;
@@ -565,8 +674,13 @@ class NativePlayerRun {
       'chatDelay': _app.settings.syncedChatDelay,
       'pictureInPicture': video.isInPipMode,
       'controlsAllowed': _app.settings.showOverlay,
+      'pictureAsked': _app.http.requests
+          .where((request) => '${request.uri}'.startsWith(_users))
+          .length,
       'lockScreen': media?['mediaInfo'],
       'address': '${address.scheme}://${address.host}${address.path}',
+      'playsByItself': source?['autoPlay'],
+      'setUpForLive': _player.callsTo('configureForLivePlayback').isNotEmpty,
       'signature': address.queryParameters['sig'],
       'headers': source?['headers'],
       'webTokenKept':

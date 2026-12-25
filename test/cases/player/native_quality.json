@@ -130,6 +130,25 @@
     "then": { "shows": [{ "at": 1, "quality": "Auto" }], "until": 10 }
   },
   {
+    "name": "a saved quality is dropped when the stream is loaded afresh without it before the first picture",
+    "given": { "qualities": ["160p30", "480p30"], "saved": { "rowan": "480p30" } },
+    "when": [
+      { "at": 1, "offers": ["160p30"] },
+      { "at": 1, "tap": "refresh" },
+      { "at": 2, "player": "play" }
+    ],
+    "then": {
+      "asks": [
+        { "at": 0, "ask": "permission", "as": "guest" },
+        { "at": 0, "ask": "load" },
+        { "at": 1, "ask": "permission", "as": "guest" },
+        { "at": 1, "ask": "load" }
+      ],
+      "shows": [{ "at": 2, "quality": "Auto" }],
+      "until": 7
+    }
+  },
+  {
     "name": "qualities that are known only after the first picture still get the saved one",
     "given": { "playing": true, "saved": { "rowan": "480p30" } },
     "when": [{ "at": 4, "player": "qualities", "are": ["auto", "160p30", "480p30"] }],
@@ -206,6 +225,25 @@
     "bug": "The viewer's pick should win. Picking should drop the saved quality that is waiting for the first picture."
   },
   {
+    "name": "the saved quality is restored once, so a later pick stays after a stall",
+    "given": { "qualities": ["160p30", "480p30", "1080p60"], "saved": { "rowan": "480p30" } },
+    "when": [
+      { "at": 2, "player": "play" },
+      { "at": 4, "pick": "1080p60" },
+      { "at": 12, "player": "buffering" },
+      { "at": 13, "player": "play" }
+    ],
+    "then": {
+      "asks": [
+        { "at": 0, "ask": "permission", "as": "guest" },
+        { "at": 0, "ask": "load" },
+        { "at": 2, "ask": "quality", "to": "480p30" },
+        { "at": 4, "ask": "quality", "to": "1080p60" }
+      ],
+      "shows": [{ "at": 13, "quality": "1080p60" }]
+    }
+  },
+  {
     "name": "when the list of qualities changes, another one is shown as picked",
     "given": { "playing": true, "qualities": ["160p30", "480p30"] },
     "when": [
@@ -261,6 +299,26 @@
     }
   },
   {
+    "name": "turning the video off while sound only is being picked drops it",
+    "given": { "phone": "android", "playing": true, "qualities": ["audio_only", "480p30"] },
+    "when": [
+      { "at": 4, "player": "goes quiet" },
+      { "at": 5, "pick": "audio_only" },
+      { "at": 6, "videoOn": false },
+      { "at": 7, "player": "answers again" }
+    ],
+    "then": {
+      "asks": [
+        { "at": 5, "ask": "quality", "to": "audio_only" },
+        { "at": 6, "ask": "pause" },
+        { "at": 6, "ask": "forbid automatic picture in picture" },
+        { "at": 6.1, "ask": "shut down" }
+      ],
+      "shows": [{ "at": 8, "audioOnly": false }],
+      "until": 20
+    }
+  },
+  {
     "name": "refreshing sound only leaves picture in picture off for the video that follows",
     "given": { "playing": true, "phone": "ios", "qualities": ["audio_only", "480p30"] },
     "when": [
@@ -292,6 +350,23 @@
       "asks": [{ "at": 5, "ask": "quality", "to": "480p30" }],
       "shows": [{ "at": 5.5, "loading": false }],
       "until": 29.9
+    }
+  },
+  {
+    "name": "a stall right after the new quality paused the player is dealt with",
+    "given": { "playing": true, "qualities": ["160p30", "480p30"] },
+    "when": [
+      { "at": 5, "pick": "480p30" },
+      { "at": 5.5, "player": "pause" },
+      { "at": 6, "player": "buffering" }
+    ],
+    "then": {
+      "asks": [
+        { "at": 5, "ask": "quality", "to": "480p30" },
+        { "at": 14, "ask": "jump to live" },
+        { "at": 14, "ask": "play" }
+      ],
+      "until": 20
     }
   },
   {

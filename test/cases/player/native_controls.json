@@ -55,10 +55,10 @@
     }
   },
   {
-    "name": "refreshing doesn't bring back hidden controls",
+    "name": "loading afresh doesn't bring back hidden controls",
     "given": { "playing": true },
-    "when": [{ "at": 6, "player": "error", "statusCode": 404 }],
-    "then": { "shows": [{ "at": 6, "controls": false }], "until": 12 }
+    "when": [{ "at": 6, "player": "error", "statusCode": 404 }, { "at": 8, "tap": "refresh" }],
+    "then": { "shows": [{ "at": 6, "controls": false }, { "at": 8, "controls": false }], "until": 14 }
   },
   {
     "name": "the controls stay on an offline channel",
@@ -99,5 +99,11 @@
       ],
       "vibrations": ["mediumImpact", "mediumImpact"]
     }
+  },
+  {
+    "name": "controls shown by holding stay for the full 3 seconds, even when they were about to hide",
+    "given": { "playing": true, "settings": { "toggleableOverlay": true } },
+    "when": [{ "at": 3, "hold": "video" }, { "at": 4, "hold": "video" }],
+    "then": { "shows": [{ "at": 6.9, "controls": true }, { "at": 7, "controls": false }] }
   }
 ]

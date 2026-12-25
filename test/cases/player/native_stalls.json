@@ -160,6 +160,67 @@
     "then": { "shows": [{ "at": 16, "error": "Not found" }] }
   },
   {
+    "name": "a stall during an ad in those 10 seconds means they don't count",
+    "given": { "playing": true },
+    "when": [
+      { "at": 2, "player": "error", "statusCode": 404 },
+      { "at": 3, "player": "error", "statusCode": 404 },
+      { "at": 4, "player": "error", "statusCode": 404 },
+      { "at": 5, "player": "play" },
+      { "at": 6, "player": "ad starts" },
+      { "at": 14, "player": "buffering" },
+      { "at": 16, "player": "error", "statusCode": 404, "message": "Not found" }
+    ],
+    "then": { "shows": [{ "at": 16, "error": "Not found" }] }
+  },
+  {
+    "name": "a stream that ends during those 10 seconds means they don't count",
+    "given": { "playing": true },
+    "when": [
+      { "at": 2, "player": "error", "statusCode": 404 },
+      { "at": 3, "player": "error", "statusCode": 404 },
+      { "at": 4, "player": "error", "statusCode": 404 },
+      { "at": 5, "player": "play" },
+      { "at": 6, "channel": "offline" },
+      { "at": 7, "app": "comes back" },
+      { "at": 20, "channel": "live" },
+      { "at": 32, "player": "error", "statusCode": 404, "message": "Not found" }
+    ],
+    "then": {
+      "shows": [
+        { "at": 9, "offline": true },
+        { "at": 30, "offline": false, "loading": true },
+        { "at": 32, "error": "Not found" }
+      ]
+    }
+  },
+  {
+    "name": "an error during those 10 seconds still lets them count",
+    "given": { "playing": true },
+    "when": [
+      { "at": 2, "player": "error", "statusCode": 404 },
+      { "at": 3, "player": "error", "statusCode": 404 },
+      { "at": 4, "player": "error", "statusCode": 404 },
+      { "at": 5, "player": "play" },
+      { "at": 6, "player": "error", "statusCode": 500, "message": "Broken" },
+      { "at": 16, "player": "error", "statusCode": 404, "message": "Not found" }
+    ],
+    "then": {
+      "asks": [
+        { "at": 2, "ask": "permission", "as": "guest" },
+        { "at": 2, "ask": "load" },
+        { "at": 3, "ask": "permission", "as": "guest" },
+        { "at": 3, "ask": "load" },
+        { "at": 4, "ask": "permission", "as": "guest" },
+        { "at": 4, "ask": "load" },
+        { "at": 16, "ask": "permission", "as": "guest" },
+        { "at": 16, "ask": "load" }
+      ],
+      "shows": [{ "at": 15.9, "error": "Broken" }, { "at": 16, "error": null, "loading": true }]
+    },
+    "bug": "The player stopped after 1 second, so the earlier tries should still count and the message should stay. Only the error forgets to end the 10 seconds; a stall, a pause and the end of the stream all do."
+  },
+  {
     "name": "a pause during those 10 seconds means they don't count",
     "given": { "playing": true },
     "when": [
@@ -238,6 +299,53 @@
     }
   },
   {
+    "name": "buffering while the stream loads afresh doesn't count as a short stall",
+    "given": { "playing": true },
+    "when": [
+      { "at": 2, "player": "buffering" },
+      { "at": 3, "player": "play" },
+      { "at": 4, "player": "buffering" },
+      { "at": 5, "player": "play" },
+      { "at": 6, "tap": "refresh" },
+      { "at": 7, "player": "buffering" },
+      { "at": 8, "player": "error", "statusCode": 404 },
+      { "at": 9, "player": "error", "statusCode": 404 },
+      { "at": 10, "player": "error", "statusCode": 404 },
+      { "at": 11, "player": "buffering" }
+    ],
+    "then": {
+      "shows": [
+        {
+          "at": 27,
+          "error": "Stream stalled. Try refreshing or switch to the legacy WebView player in Settings."
+        }
+      ]
+    }
+  },
+  {
+    "name": "just under 10 seconds of playback still counts as a moment",
+    "given": { "playing": true },
+    "when": [
+      { "at": 10.9, "player": "buffering" },
+      { "at": 12, "player": "play" },
+      { "at": 21.9, "player": "buffering" },
+      { "at": 23, "player": "play" },
+      { "at": 32.9, "player": "buffering" },
+      { "at": 34, "player": "error", "statusCode": 404 },
+      { "at": 35, "player": "error", "statusCode": 404 },
+      { "at": 36, "player": "error", "statusCode": 404 },
+      { "at": 37, "player": "buffering" }
+    ],
+    "then": {
+      "shows": [
+        {
+          "at": 53,
+          "error": "Twitch is having trouble with this channel right now. Try again in a moment, or switch to the legacy WebView player in Settings."
+        }
+      ]
+    }
+  },
+  {
     "name": "10 seconds of good playback forgets the short stalls before it",
     "given": { "playing": true },
     "when": [
@@ -297,16 +405,26 @@
     }
   },
   {
-    "name": "a player that starts out stopped is given time to begin",
+    "name": "a player that starts out stopped is waited for without end",
     "given": {},
     "when": [{ "at": 1, "player": "pause" }],
     "then": {
-      "asks": [
-        { "at": 0, "ask": "permission", "as": "guest" },
-        { "at": 0, "ask": "load" }
-      ],
-      "until": 5
-    }
+      "asks": [{ "at": 0, "ask": "permission", "as": "guest" }, { "at": 0, "ask": "load" }],
+      "until": 120,
+      "shows": [{ "at": 120, "loading": true, "error": null }]
+    },
+    "bug": "Nothing ends the loading state: there is no wait, no message and no new try until the viewer refreshes."
+  },
+  {
+    "name": "a player that stops while the stream loads afresh is waited for without end",
+    "given": { "playing": true },
+    "when": [{ "at": 5, "tap": "refresh" }, { "at": 5.5, "player": "pause" }],
+    "then": {
+      "asks": [{ "at": 5, "ask": "permission", "as": "guest" }, { "at": 5, "ask": "load" }],
+      "until": 120,
+      "shows": [{ "at": 120, "loading": true, "error": null }]
+    },
+    "bug": "Nothing ends the loading state: there is no wait, no message and no new try until the viewer refreshes."
   },
   {
     "name": "a player that says it is loading and then nothing else is waited for without end",

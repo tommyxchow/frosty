@@ -84,6 +84,17 @@
     }
   },
   {
+    "name": "hearing twice that picture in picture started changes nothing",
+    "given": { "phone": "android", "playing": true },
+    "when": [
+      { "at": 2, "tap": "video" },
+      { "at": 3, "android": "picture in picture starts" },
+      { "at": 4, "android": "picture in picture starts" },
+      { "at": 5, "android": "picture in picture stops" }
+    ],
+    "then": { "shows": [{ "at": 4, "controls": true }, { "at": 5, "controls": false }] }
+  },
+  {
     "name": "loading afresh keeps the small window and its controls",
     "given": { "playing": true },
     "when": [

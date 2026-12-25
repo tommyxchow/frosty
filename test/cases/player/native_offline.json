@@ -41,6 +41,23 @@
     }
   },
   {
+    "name": "refreshing a stream that has ended shows the channel as offline, not a message",
+    "given": { "playing": true },
+    "when": [
+      { "at": 5, "channel": "offline" },
+      { "at": 5, "permission": "refused" },
+      { "at": 6, "tap": "refresh" }
+    ],
+    "then": {
+      "asks": [{ "at": 6, "ask": "permission", "as": "guest" }],
+      "shows": [
+        { "at": 7.9, "offline": false, "loading": true },
+        { "at": 8, "offline": true, "loading": false, "error": null }
+      ],
+      "until": 20
+    }
+  },
+  {
     "name": "a stream that ends is noticed by the check every 30 seconds",
     "given": { "playing": true, "behind": 10, "settings": { "autoSyncChatDelay": true } },
     "when": [{ "at": 29, "channel": "offline" }],

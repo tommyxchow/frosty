@@ -95,6 +95,51 @@
     "then": { "asks": [], "shows": [{ "at": 25, "error": "Broken" }] }
   },
   {
+    "name": "a message that comes up while the stream is loaded afresh goes away once it has loaded",
+    "given": { "permissionTakes": 3 },
+    "when": [
+      { "at": 4, "player": "play" },
+      { "at": 10, "tap": "refresh" },
+      { "at": 11, "player": "error", "statusCode": 500, "message": "Broken" }
+    ],
+    "then": {
+      "shows": [
+        { "at": 11, "error": "Broken" },
+        { "at": 12.9, "error": "Broken" },
+        { "at": 13, "error": null }
+      ]
+    }
+  },
+  {
+    "name": "refreshing takes a message away at once, even while Twitch is slow",
+    "given": { "permissionTakes": 3 },
+    "when": [
+      { "at": 4, "player": "play" },
+      { "at": 5, "player": "error", "statusCode": 500, "message": "Broken" },
+      { "at": 10, "tap": "refresh" }
+    ],
+    "then": { "shows": [{ "at": 9.9, "error": "Broken" }, { "at": 10, "error": null, "loading": true }] }
+  },
+  {
+    "name": "a player that carries on after an error before the first picture shows as loading again",
+    "given": {},
+    "when": [{ "at": 2, "player": "error", "statusCode": 500 }, { "at": 5, "player": "buffering" }],
+    "then": { "shows": [{ "at": 2, "loading": false }, { "at": 5, "loading": true }] }
+  },
+  {
+    "name": "coming back to the app after an error before the first picture asks for play",
+    "given": {},
+    "when": [{ "at": 2, "player": "error", "statusCode": 500 }, { "at": 5, "app": "comes back" }],
+    "then": {
+      "asks": [
+        { "at": 0, "ask": "permission", "as": "guest" },
+        { "at": 0, "ask": "load" },
+        { "at": 5, "ask": "play" }
+      ],
+      "until": 7
+    }
+  },
+  {
     "name": "a player that stops after an error isn't started again",
     "given": {},
     "when": [
@@ -156,6 +201,39 @@
         { "at": 10, "error": "Still not found" }
       ],
       "vibrations": ["lightImpact"]
+    }
+  },
+  {
+    "name": "refreshing after a message also forgets the short stalls before it",
+    "given": { "playing": true },
+    "when": [
+      { "at": 2, "player": "buffering" },
+      { "at": 3, "player": "play" },
+      { "at": 4, "player": "buffering" },
+      { "at": 5, "player": "play" },
+      { "at": 6, "player": "buffering" },
+      { "at": 7, "player": "error", "statusCode": 404 },
+      { "at": 8, "player": "error", "statusCode": 404 },
+      { "at": 9, "player": "error", "statusCode": 404 },
+      { "at": 10, "player": "buffering" },
+      { "at": 30, "tap": "refresh" },
+      { "at": 31, "player": "buffering" },
+      { "at": 48, "player": "buffering" },
+      { "at": 65, "player": "buffering" },
+      { "at": 82, "player": "buffering" }
+    ],
+    "then": {
+      "shows": [
+        {
+          "at": 26,
+          "error": "Twitch is having trouble with this channel right now. Try again in a moment, or switch to the legacy WebView player in Settings."
+        },
+        { "at": 97.9, "error": null },
+        {
+          "at": 98,
+          "error": "Stream stalled. Try refreshing or switch to the legacy WebView player in Settings."
+        }
+      ]
     }
   },
   {
@@ -231,6 +309,30 @@
     "bug": "Building the new player works, but an uncaught error goes to the crash reports each time: the app stops listening to the old player in the middle of one of its events."
   },
   {
+    "name": "a media reset is one of the 3 automatic tries",
+    "given": { "playing": true },
+    "when": [
+      { "at": 2, "player": "error", "code": "mediaServicesWereReset", "message": "Reset" },
+      { "at": 4, "player": "error", "statusCode": 404 },
+      { "at": 5, "player": "error", "statusCode": 404 },
+      { "at": 6, "player": "error", "statusCode": 404, "message": "Not found" }
+    ],
+    "then": {
+      "asks": [
+        { "at": 2, "ask": "permission", "as": "guest" },
+        { "at": 2, "ask": "shut down" },
+        { "at": 2, "ask": "load" },
+        { "at": 4, "ask": "permission", "as": "guest" },
+        { "at": 4, "ask": "load" },
+        { "at": 5, "ask": "permission", "as": "guest" },
+        { "at": 5, "ask": "load" }
+      ],
+      "shows": [{ "at": 5.9, "error": null }, { "at": 6, "error": "Not found" }],
+      "uncaughtError": true
+    },
+    "bug": "The uncaught error is the same as in any media reset. The rest is right."
+  },
+  {
     "name": "a media reset while paused shuts the player down, and then play does nothing",
     "given": { "playing": true },
     "when": [
@@ -251,7 +353,7 @@
     "bug": "Play should build a new player and load the stream. It is the same mistake as when the stream is turned away while paused. The uncaught error is the same as in any media reset."
   },
   {
-    "name": "a fourth media reset shows the message, and refreshing builds a new player",
+    "name": "a media reset after the 3 automatic tries shows the message, and refreshing builds a new player",
     "given": { "playing": true },
     "when": [
       { "at": 2, "player": "error", "statusCode": 404 },
@@ -273,7 +375,14 @@
         { "at": 10, "ask": "load" }
       ],
       "shows": [
-        { "at": 5, "error": "Reset", "loading": false, "paused": true, "controls": true, "player": false },
+        {
+          "at": 5,
+          "error": "Reset",
+          "loading": false,
+          "paused": true,
+          "controls": true,
+          "player": false
+        },
         { "at": 10, "error": null, "loading": true, "player": true }
       ],
       "uncaughtError": true
