@@ -98,6 +98,6 @@ With a chat open, use `app.passTime(...)` for anything over a minute. A long `pu
 - `VideoStore`, `NativeVideoStore`, `StreamInfoPoller`, `StreamsList`, `Categories` and their stores take `now`. Pass `tester.binding.clock.now`.
 - Anything else still reads the real clock, like the time live on a stream card. Give it a start time counted back from `DateTime.now()`.
 
-`Platform.isIOS` and `Platform.isAndroid` are both false on a computer. The two players take the phone as an argument (`isIOS` and `isAndroid`, or `operatingSystem`), and anywhere else those branches don't run.
+`Platform.isIOS` and `Platform.isAndroid` are both false on a computer. The two players take `operatingSystem`, `ios` or `android`. Anywhere else those branches don't run.
 
 A chat line's `tmi-sent-ts` is shown in local time, so compare it with the same moment turned local, never with a fixed "12:00".

@@ -37,8 +37,11 @@ class WebPlayer {
       twitchApi: app.twitchApi,
       authStore: app.auth,
       settingsStore: app.settings,
-      isAndroid: phone == 'Android',
-      isIOS: phone == 'iPhone',
+      operatingSystem: switch (phone) {
+        'Android' => 'android',
+        'iPhone' => 'ios',
+        _ => null,
+      },
       now: app.tester.binding.clock.now,
     );
     app.onClose(() {

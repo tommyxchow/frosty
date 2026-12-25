@@ -40,12 +40,12 @@ abstract class VideoStoreBase with Store implements VideoPlayerInterface {
   @override
   final SettingsStore settingsStore;
 
-  /// Which phone this runs on. Only tests pass these, since they run on neither.
-  final bool _isAndroid;
-  final bool _isIOS;
-
-  /// Tells the time for spacing out stream info requests.
+  /// The clock and the phone's system, as named by [Platform.operatingSystem].
+  /// Only tests pass their own.
   final DateTime Function() _now;
+  final String _operatingSystem;
+  bool get _isAndroid => _operatingSystem == 'android';
+  bool get _isIOS => _operatingSystem == 'ios';
 
   /// The [SimplePip] instance used for initiating PiP on Android.
   final pip = SimplePip();
@@ -281,12 +281,10 @@ abstract class VideoStoreBase with Store implements VideoPlayerInterface {
     required this.twitchApi,
     required this.authStore,
     required this.settingsStore,
-    bool? isAndroid,
-    bool? isIOS,
-    DateTime Function() now = DateTime.now,
-  }) : _isAndroid = isAndroid ?? Platform.isAndroid,
-       _isIOS = isIOS ?? Platform.isIOS,
-       _now = now {
+    @visibleForTesting DateTime Function() now = DateTime.now,
+    @visibleForTesting String? operatingSystem,
+  }) : _now = now,
+       _operatingSystem = operatingSystem ?? Platform.operatingSystem {
     // Reset chat delay to 0 to prevent starting with a stale value from
     // a previous channel.
     _chatLatencySync.reset();
