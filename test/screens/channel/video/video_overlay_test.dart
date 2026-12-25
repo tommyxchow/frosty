@@ -369,7 +369,7 @@ List<String> _buttons(WidgetTester tester, ChannelScreen screen) => [
           .evaluate())
     (button.widget as IconButton).tooltip ??
         button.findAncestorWidgetOfExactType<Tooltip>()?.message ??
-        'video settings',
+        'no label',
 ];
 
 final _time = RegExp(r'^\d+:\d\d:\d\d$');

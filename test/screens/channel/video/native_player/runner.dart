@@ -54,7 +54,6 @@ Future<void> actOut(WidgetTester tester, Case c) async {
     'shows',
     'vibrations',
     'reports',
-    'uncaughtError',
     'stillWaiting',
     'until',
   });
@@ -70,11 +69,7 @@ Future<void> actOut(WidgetTester tester, Case c) async {
         zone: _noting(play._timers),
       );
 
-      if (then['uncaughtError'] == true) {
-        // The only kind known: listening stops while the player goes through
-        // its listeners.
-        expect(escaped, [isA<ConcurrentModificationError>()]);
-      } else if (escaped.isNotEmpty) {
+      if (escaped.isNotEmpty) {
         throw TestFailure('Uncaught error: ${escaped.first}');
       }
       if (then['asks'] case final List<dynamic> asks) {

@@ -31,6 +31,17 @@
     }
   },
   {
+    "name": "a message goes away once the channel turns out to have ended",
+    "given": { "playing": true },
+    "when": [{ "at": 5, "player": "error", "message": "Gone" }, { "at": 29, "channel": "offline" }],
+    "then": {
+      "shows": [
+        { "at": 31.9, "error": "Gone" },
+        { "at": 32, "error": null, "offline": true, "player": false }
+      ]
+    }
+  },
+  {
     "name": "being refused an offline channel isn't tried again",
     "given": { "channel": "offline", "permission": "refused" },
     "then": {
@@ -58,6 +69,29 @@
     }
   },
   {
+    "name": "refreshing also checks the channel",
+    "given": { "playing": true },
+    "when": [
+      { "at": 10, "tap": "refresh" },
+      { "at": 14.9, "tap": "refresh" },
+      { "at": 15, "tap": "refresh" }
+    ],
+    "then": { "checks": [10, 15] },
+    "note": "The second refresh comes less than 5 seconds after the last check."
+  },
+  {
+    "name": "refreshing an offline channel looks again and ends the loading state",
+    "given": { "channel": "offline" },
+    "when": [{ "at": 10, "tap": "refresh" }],
+    "then": {
+      "checks": [0, 2, 10, 12, 30, 32],
+      "shows": [
+        { "at": 10, "loading": true, "offline": true },
+        { "at": 12, "loading": false, "offline": true, "error": null }
+      ]
+    }
+  },
+  {
     "name": "a stream that ends is noticed by the check every 30 seconds",
     "given": { "playing": true, "behind": 10, "settings": { "autoSyncChatDelay": true } },
     "when": [{ "at": 29, "channel": "offline" }],
@@ -72,19 +106,132 @@
     }
   },
   {
-    "name": "a player that reaches the end of the stream stops, and the next check shows the channel as offline",
+    "name": "a player that reaches the end of the stream makes the app look whether the channel ended",
     "given": { "playing": true },
-    "when": [
-      { "at": 19, "channel": "offline" },
-      { "at": 20, "player": "completed" }
-    ],
+    "when": [{ "at": 19, "channel": "offline" }, { "at": 20, "player": "completed" }],
     "then": {
       "asks": [],
-      "checks": [30, 32],
+      "checks": [20, 22, 30, 32],
+      "shows": [{ "at": 20, "paused": true, "offline": false }, { "at": 22, "offline": true }]
+    }
+  },
+  {
+    "name": "a stream that ran out while the channel is still live is loaded afresh once",
+    "given": { "playing": true },
+    "when": [
+      { "at": 20, "player": "completed" },
+      { "at": 21, "player": "play" },
+      { "at": 45, "player": "completed" },
+      { "at": 100, "tap": "play or pause" }
+    ],
+    "then": {
+      "asks": [
+        { "at": 20, "ask": "permission", "as": "guest" },
+        { "at": 20, "ask": "load" },
+        { "at": 100, "ask": "permission", "as": "guest" },
+        { "at": 100, "ask": "load" }
+      ],
       "shows": [
-        { "at": 20, "paused": true, "offline": false },
-        { "at": 32, "offline": true }
+        { "at": 20, "loading": true },
+        { "at": 45, "paused": true, "loading": false, "error": null }
+      ],
+      "until": 119
+    },
+    "note": "Someone who restarts quickly never shows as offline. More than once would replay the last seconds of a stream that did end, since Twitch can call a channel live for minutes after that."
+  },
+  {
+    "name": "5 minutes after a stream ran out, the app tries once more by itself",
+    "given": { "playing": true },
+    "when": [
+      { "at": 20, "player": "completed" },
+      { "at": 21, "player": "play" },
+      { "at": 319.9, "player": "completed" },
+      { "at": 320, "player": "play" },
+      { "at": 320.1, "player": "completed" }
+    ],
+    "then": {
+      "asks": [
+        { "at": 20, "ask": "permission", "as": "guest" },
+        { "at": 20, "ask": "load" },
+        { "at": 320.1, "ask": "permission", "as": "guest" },
+        { "at": 320.1, "ask": "load" }
+      ],
+      "until": 325
+    }
+  },
+  {
+    "name": "a stream that ran out and is refused is tried again at each check, without a message",
+    "given": { "playing": true },
+    "when": [
+      { "at": 19, "permission": "refused" },
+      { "at": 20, "player": "completed" },
+      { "at": 70, "permission": "granted" },
+      { "at": 91, "player": "play" }
+    ],
+    "then": {
+      "asks": [
+        { "at": 20, "ask": "permission", "as": "guest" },
+        { "at": 30, "ask": "permission", "as": "guest" },
+        { "at": 60, "ask": "permission", "as": "guest" },
+        { "at": 90, "ask": "permission", "as": "guest" },
+        { "at": 90, "ask": "load" }
+      ],
+      "shows": [
+        { "at": 21, "error": null, "loading": false, "paused": true },
+        { "at": 61, "error": null, "loading": false },
+        { "at": 90, "loading": true }
+      ],
+      "until": 119
+    }
+  },
+  {
+    "name": "a stream that ran out and turns the player away waits for the next check too",
+    "given": { "playing": true },
+    "when": [
+      { "at": 20, "player": "completed" },
+      { "at": 21, "player": "error", "statusCode": 404 },
+      { "at": 50, "channel": "offline" }
+    ],
+    "then": {
+      "asks": [
+        { "at": 20, "ask": "permission", "as": "guest" },
+        { "at": 20, "ask": "load" },
+        { "at": 30, "ask": "permission", "as": "guest" },
+        { "at": 30, "ask": "load" }
+      ],
+      "shows": [{ "at": 21, "error": null, "loading": false }],
+      "until": 59
+    }
+  },
+  {
+    "name": "refreshing a stream that ran out shows why it won't load",
+    "given": { "playing": true },
+    "when": [
+      { "at": 19, "permission": "refused" },
+      { "at": 20, "player": "completed" },
+      { "at": 25, "tap": "refresh" }
+    ],
+    "then": {
+      "shows": [
+        { "at": 33.9, "error": null, "loading": true },
+        {
+          "at": 34,
+          "error": "Native player failed to load. Try the legacy WebView player in Settings."
+        }
       ]
+    }
+  },
+  {
+    "name": "a stream that ran out while Twitch can't be reached is loaded by the next check",
+    "given": { "playing": true },
+    "when": [
+      { "at": 19, "channel": "unreachable" },
+      { "at": 20, "player": "completed" },
+      { "at": 40, "channel": "live" }
+    ],
+    "then": {
+      "asks": [{ "at": 60, "ask": "permission", "as": "guest" }, { "at": 60, "ask": "load" }],
+      "until": 70
     }
   },
   {
@@ -170,7 +317,7 @@
     }
   },
   {
-    "name": "a channel that ended and came back while paused plays its old, ended stream",
+    "name": "a channel that ended and came back while paused loads its new stream on play",
     "given": { "playing": true },
     "when": [
       { "at": 5, "tap": "play or pause" },
@@ -182,65 +329,106 @@
     "then": {
       "asks": [
         { "at": 5, "ask": "pause" },
-        { "at": 70, "ask": "play" }
+        { "at": 70, "ask": "permission", "as": "guest" },
+        { "at": 70, "ask": "load" }
       ],
       "until": 130
-    },
-    "bug": "Play should load the new stream, since the old one is over."
+    }
   },
   {
-    "name": "tapping the video when the channel is back shows it as live but never loads it",
+    "name": "tapping the video when the channel is back loads it",
     "given": { "playing": true },
     "when": [
       { "at": 29, "channel": "offline" },
       { "at": 40, "channel": "live" },
-      { "at": 45, "tap": "video" }
+      { "at": 45, "tap": "video" },
+      { "at": 46, "player": "play" }
     ],
     "then": {
-      "asks": [],
+      "asks": [{ "at": 45, "ask": "permission", "as": "guest" }, { "at": 45, "ask": "load" }],
       "checks": [30, 32, 45, 60, 90, 120],
-      "shows": [{ "at": 45, "offline": false, "title": "Planting a tree" }]
-    },
-    "bug": "The stream should load as soon as any check finds it live. Only the 30-second check does that, and it no longer sees a change because the tap already learned the channel is live."
+      "shows": [{ "at": 45, "offline": false, "title": "Planting a tree", "loading": true }]
+    }
   },
   {
-    "name": "opening the app again when the channel is back plays the old, ended stream",
+    "name": "opening the app again when the channel is back loads the new stream",
     "given": { "playing": true },
     "when": [
       { "at": 29, "channel": "offline" },
       { "at": 40, "channel": "live" },
-      { "at": 45, "app": "comes back" }
+      { "at": 45, "app": "comes back" },
+      { "at": 46, "player": "play" }
     ],
-    "then": { "asks": [{ "at": 45, "ask": "play" }], "until": 125 },
-    "bug": "It should load the new stream. It is the same mistake as tapping the video when the channel is back."
+    "then": {
+      "asks": [{ "at": 45, "ask": "permission", "as": "guest" }, { "at": 45, "ask": "load" }],
+      "until": 125
+    }
   },
   {
-    "name": "a stream that plays while Twitch can't be asked about it is hidden",
+    "name": "refreshing just as the channel comes back loads it once",
+    "given": { "playing": true },
+    "when": [
+      { "at": 29, "channel": "offline" },
+      { "at": 40, "channel": "live" },
+      { "at": 45, "tap": "refresh" },
+      { "at": 46, "player": "play" }
+    ],
+    "then": {
+      "asks": [{ "at": 45, "ask": "permission", "as": "guest" }, { "at": 45, "ask": "load" }],
+      "checks": [30, 32, 45],
+      "until": 59
+    }
+  },
+  {
+    "name": "play on a channel that has ended looks again, and loads the stream once it is back",
+    "given": { "playing": true },
+    "when": [
+      { "at": 29, "channel": "offline" },
+      { "at": 40, "tap": "play or pause" },
+      { "at": 44, "channel": "live" },
+      { "at": 45, "tap": "play or pause" },
+      { "at": 46, "player": "play" }
+    ],
+    "then": {
+      "asks": [{ "at": 45, "ask": "permission", "as": "guest" }, { "at": 45, "ask": "load" }],
+      "checks": [30, 32, 40, 42, 45],
+      "until": 59,
+      "shows": [{ "at": 32, "paused": true }, { "at": 45, "loading": true }]
+    }
+  },
+  {
+    "name": "opening the app again on a channel that has ended doesn't start the player",
+    "given": { "playing": true },
+    "when": [{ "at": 29, "channel": "offline" }, { "at": 40, "app": "comes back" }],
+    "then": { "asks": [], "checks": [30, 32, 40, 42], "until": 59 },
+    "note": "Playing would stop music from another app for nothing."
+  },
+  {
+    "name": "a stream that plays while Twitch can't be asked about it is on screen",
     "given": { "channel": "unreachable" },
     "when": [{ "at": 3, "player": "play" }],
     "then": {
       "shows": [
         { "at": 2.9, "player": true, "loading": true },
-        { "at": 3, "player": false, "loading": false, "paused": false, "offline": false, "error": null }
+        {
+          "at": 3,
+          "player": true,
+          "loading": false,
+          "paused": false,
+          "offline": false,
+          "error": null
+        }
       ]
-    },
-    "bug": "The video plays, so it should be on screen. The app shows the offline picture whenever it has no stream details, even if it never learned that the channel is offline."
+    }
   },
   {
-    "name": "a stream that was playing fine is loaded again when Twitch first answers",
+    "name": "a stream that is playing fine is left alone when Twitch first answers",
     "given": { "channel": "unreachable" },
-    "when": [
-      { "at": 3, "player": "play" },
-      { "at": 20, "channel": "live" }
-    ],
+    "when": [{ "at": 3, "player": "play" }, { "at": 20, "channel": "live" }],
     "then": {
-      "asks": [
-        { "at": 0, "ask": "permission", "as": "guest" },
-        { "at": 0, "ask": "load" },
-        { "at": 30, "ask": "permission", "as": "guest" },
-        { "at": 30, "ask": "load" }
-      ]
-    },
-    "bug": "Nothing was wrong with the stream, so it shouldn't be interrupted. The app takes not knowing for having been offline."
+      "asks": [{ "at": 0, "ask": "permission", "as": "guest" }, { "at": 0, "ask": "load" }],
+      "shows": [{ "at": 30, "title": "Planting a tree" }],
+      "until": 59
+    }
   }
 ]

@@ -31,11 +31,13 @@ class _UptimeState extends State<Uptime> {
 
   @override
   Widget build(BuildContext context) {
+    final uptime = _timerService.currentTime.difference(
+      DateTime.parse(widget.startTime),
+    );
+
     return Text(
-      _timerService.currentTime
-          .difference(DateTime.parse(widget.startTime))
-          .toString()
-          .split('.')[0],
+      // Below zero, the phone's clock is behind Twitch's.
+      (uptime.isNegative ? Duration.zero : uptime).toString().split('.')[0],
       style: widget.style?.copyWith(
         fontFeatures: [const FontFeature.tabularFigures()],
       ),

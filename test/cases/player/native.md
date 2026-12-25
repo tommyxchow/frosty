@@ -63,11 +63,10 @@ Times are to the nearest tenth of a second. When something falls on the same ten
   - `allow automatic picture in picture`, `forbid automatic picture in picture`: whether the phone may open the small window by itself when the viewer goes to another app
   - `window button`: make the button in Android's small window `play` or `pause`
 - Four things are asked too but aren't listed: how far behind live the player is, the live setup, the lock screen's text, and the channel's picture. `shows` has them where they matter. Checks of the channel are in `checks`.
-- `checks`: when the app asks Twitch whether the channel is live. When the answer is no, it asks again 2 seconds later before it believes it.
+- `checks`: when the app asks Twitch whether the channel is live. When the answer is no, it asks again 2 seconds later before it believes it. Refreshing, and every time the app loads the stream afresh, checks it too, unless the last check was less than 5 seconds ago.
 - `shows`: what the viewer sees at a time, in the table below.
 - `vibrations`, `reports`: vibrations and crash reports, over the whole case. The app also reports every request to Twitch that fails, which `reports` leaves out.
 - `stillWaiting`: how long each wait still running right after `leave` was set for, in seconds. Left out, there must be none. What is listed is Twitch being slow, or the 2 seconds before it is asked again whether a channel ended. At the end of the case nothing may be left.
-- `uncaughtError`: exactly one error got away and went to the crash reports.
 
 | `shows` | Means |
 | --- | --- |
@@ -78,7 +77,7 @@ Times are to the nearest tenth of a second. When something falls on the same ten
 | `controlsAllowed` | they may show at all. Holding the video changes this |
 | `error` | the message over the video |
 | `title` | the stream's title |
-| `offline` | Twitch said that the channel is offline. With no answer from Twitch this stays false, though the viewer sees the same picture as for an offline channel |
+| `offline` | Twitch said that the channel is offline. With no answer from Twitch this stays false |
 | `player` | the video is on screen |
 | `quality`, `qualities` | the one picked, and all to pick from |
 | `subscribersOnly` | the qualities marked as for subscribers |
@@ -92,7 +91,3 @@ Times are to the nearest tenth of a second. When something falls on the same ten
 | `playsByItself` | the player was told to start as soon as it can |
 | `setUpForLive` | the player was told that this is a live stream, and to keep 2 seconds of video ready |
 | `webTokenKept` | the viewer is still signed in with their web token |
-
-## What the cases can't show
-
-Refreshing, and every time the app loads the stream afresh, also checks the channel, unless the last check was less than 5 seconds ago. That limit reads the phone's real clock, which hardly moves in these tests, so it always looks too soon and `checks` never has it. A refresh on an offline channel therefore ends the loading state after 2 seconds on a phone, once Twitch has said so twice.
