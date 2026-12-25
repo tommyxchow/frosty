@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frosty/screens/channel/chat/widgets/chat_user_modal.dart';
+import 'package:frosty/screens/channel/chat/widgets/reply_thread.dart';
 
 import '../chat_screen.dart';
 
@@ -58,13 +59,28 @@ void main() {
     });
   });
 
-  testWidgets('names inside the sheet open nothing', (tester) async {
+  testWidgets('names and replies inside the sheet open nothing', (
+    tester,
+  ) async {
     await withChat(tester, (screen) async {
       screen.knows(userJson(id: '1002', name: 'Fern'));
-      await screen.receive([chatLine('hi @fern')]);
+      await screen.receive([
+        chatLine(
+          '@Ivy hi @fern',
+          tags: {
+            'reply-parent-msg-id': 'message-0',
+            'reply-parent-display-name': 'Ivy',
+            'reply-parent-user-login': 'ivy',
+            'reply-parent-msg-body': 'Hello',
+          },
+        ),
+      ]);
       await screen.tapText('Rowan');
       final before = screen.app.http.requests.length;
       await screen.tapText('@fern', within: find.byType(ChatUserModal));
+      await screen.tapText('Rowan: ', within: find.byType(ChatUserModal));
+      await screen.tapText('Ivy: Hello', within: find.byType(ChatUserModal));
+      expect(find.byType(ReplyThread), findsNothing);
       expect(find.byType(ChatUserModal), findsOneWidget);
       expect(screen.app.http.requests, hasLength(before));
     });

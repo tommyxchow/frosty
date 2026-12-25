@@ -2,6 +2,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frosty/screens/channel/chat/widgets/chat_tabs.dart';
 import 'package:frosty/widgets/chat_input/chat_text_field.dart';
+import 'package:http_mock_adapter/http_mock_adapter.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../chat_screen.dart';
@@ -62,6 +63,19 @@ Future<void> _addBySearch(ChatScreen screen, String id, String name) async {
   await screen.tester.enterText(find.byType(TextField).last, name);
   await screen.settle();
   await screen.tap(find.widgetWithText(ListTile, name));
+}
+
+/// Holds the chat called [name] in the bar and drags it by [pixels].
+Future<void> _move(ChatScreen screen, String name, double pixels) async {
+  final tester = screen.tester;
+  final finger = await tester.startGesture(tester.getCenter(_chip(name)));
+  await tester.pump(kLongPressTimeout + kPressTimeout);
+  await finger.moveBy(Offset(pixels / 2, 0));
+  await tester.pump();
+  await finger.moveBy(Offset(pixels / 2, 0));
+  await tester.pump(const Duration(milliseconds: 300));
+  await finger.up();
+  await screen.settle();
 }
 
 Json _savedChat(String id, String name) => {
@@ -138,6 +152,12 @@ void main() {
       ], from: fern);
       expect(screen.messages.last, ['Rowan: at the fern']);
       await screen.type('unsent');
+      await screen.tap(_chip('Fern'));
+      expect(screen.typed, 'unsent', reason: 'it was open already');
+      expect(
+        screen.app.phone.system.haptics,
+        isNot(contains('selectionClick')),
+      );
 
       await screen.tap(_chip('MapleTree'));
       await screen.receive([chatLine('at the maple')]);
@@ -225,27 +245,35 @@ void main() {
     );
   });
 
+  testWidgets('added, moved and removed chats are remembered', (tester) async {
+    await withChat(tester, settings: {'persistChatTabs': true}, (screen) async {
+      List<String> saved() => [
+        for (final chat in screen.app.settings.toJson()['secondaryTabs'])
+          chat.displayName,
+      ];
+      expect(saved(), isEmpty);
+      await screen.addChat();
+      final ivy = await screen.addChat(id: '1003', name: 'Ivy');
+      expect(saved(), ['Fern', 'Ivy']);
+      await _move(screen, 'Ivy', -100);
+      expect(saved(), ['Ivy', 'Fern']);
+      await _openTabOptions(screen, 'Ivy');
+      await screen.tap(find.text('Remove'));
+      await _waitForLeaving(screen, ivy);
+      expect(saved(), ['Fern']);
+    });
+  });
+
   testWidgets('holding a chat in the bar moves it, but never the first', (
     tester,
   ) async {
-    Future<void> move(ChatScreen screen, String name, double pixels) async {
-      final finger = await tester.startGesture(tester.getCenter(_chip(name)));
-      await tester.pump(kLongPressTimeout + kPressTimeout);
-      await finger.moveBy(Offset(pixels / 2, 0));
-      await tester.pump();
-      await finger.moveBy(Offset(pixels / 2, 0));
-      await tester.pump(const Duration(milliseconds: 300));
-      await finger.up();
-      await screen.settle();
-    }
-
     await withChat(tester, (screen) async {
       await screen.addChat();
       await screen.addChat(id: '1003', name: 'Ivy');
-      await move(screen, 'Ivy', -100);
+      await _move(screen, 'Ivy', -100);
       expect(_chips(), ['MapleTree', 'Ivy', 'Fern']);
       expect(_selected(tester), 'Ivy');
-      await move(screen, 'MapleTree', 200);
+      await _move(screen, 'MapleTree', 200);
       expect(_chips(), ['MapleTree', 'Ivy', 'Fern']);
     });
   });
@@ -255,8 +283,11 @@ void main() {
     /// message in each.
     Future<void> withMerged(
       WidgetTester tester,
-      Future<void> Function(ChatScreen screen, FakeConnection fern) body,
-    ) => withChat(tester, (screen) async {
+      Future<void> Function(ChatScreen screen, FakeConnection fern) body, {
+      bool moderator = false,
+    }) => withChat(tester, moderator: moderator, moderates: ['2002', '1002'], (
+      screen,
+    ) async {
       screen
         ..knows(userJson(id: '2002', name: 'MapleTree'))
         ..knows(userJson(id: '1002', name: 'Fern'));
@@ -345,6 +376,40 @@ void main() {
       });
     });
 
+    testWidgets('moderating acts in the chat the message is from', (
+      tester,
+    ) async {
+      await withMerged(moderator: true, tester, (screen, fern) async {
+        const url = 'https://api.twitch.tv/helix/moderation/bans';
+        screen.app.http.mock.onPost(
+          url,
+          data: Matchers.any,
+          (server) => server.reply(
+            200,
+            reply([
+              {'user_id': '1001'},
+            ]),
+          ),
+        );
+        expect(_selected(tester), 'Fern');
+        await screen.longPress(screen.message('first'));
+        await screen.tap(find.text('Ban'));
+        await screen.tapText('Rowan', within: screen.message('first'));
+        await screen.tap(find.byTooltip('More').hitTestable());
+        await screen.tap(find.text('Ban'));
+        await screen.tapAway();
+        await screen.longPress(screen.message('second'));
+        await screen.tap(find.text('Ban'));
+        expect(
+          [
+            for (final request in screen.app.http.requestsTo(url))
+              request.uri.queryParameters['broadcaster_id'],
+          ],
+          ['2002', '2002', '1002'],
+        );
+      });
+    });
+
     testWidgets('the other chats can be made fainter', (tester) async {
       await withMerged(tester, (screen, fern) async {
         List<bool> faint() => [
@@ -428,6 +493,10 @@ void main() {
       await withTogether(tester, (screen) async {
         expect(_chips(), ['MapleTree', 'Fern', 'Ivy']);
         expect(screen.messages.last, ['[Sent from Ivy] Rowan: ivy']);
+        // They keep their order.
+        await _move(screen, 'Ivy', -100);
+        expect(_chips(), ['MapleTree', 'Fern', 'Ivy']);
+
         await screen.receive([chatLine('alone again', id: 'message-9')]);
         expect(_chips(), isEmpty);
       });
