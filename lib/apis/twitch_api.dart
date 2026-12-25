@@ -82,8 +82,16 @@ class TwitchApi extends BaseApiClient {
 
     return readReply(() {
       final sets = <String, List<Emote>>{};
-      for (final json in data['data'] as JsonList) {
-        final emote = EmoteTwitch.fromJson(json);
+      final all = data['data'] as JsonList;
+      for (final json in all) {
+        final EmoteTwitch emote;
+        try {
+          emote = EmoteTwitch.fromJson(json);
+        } catch (_) {
+          // One emote must not cost the 25 sets it came with.
+          if (all.length == 1) rethrow;
+          continue;
+        }
         final type = switch (emote.emoteType) {
           'globals' || 'smilies' => EmoteType.twitchGlobal,
           'subscriptions' => EmoteType.twitchSub,

@@ -625,6 +625,38 @@ void main() {
     });
   });
 
+  testWidgets('an unreadable emote costs none of the sets it came with', (
+    tester,
+  ) async {
+    await withApp(tester, (app) async {
+      for (final (set, ids) in [
+        ('1', [7, '8']),
+        ('2', ['9']),
+      ]) {
+        app.http.mock.onGet(
+          'https://api.twitch.tv/helix/chat/emotes/set',
+          queryParameters: {'emote_set_id': set},
+          (server) => server.reply(
+            200,
+            reply([
+              for (final id in ids)
+                {'id': id, 'name': 'wave$id', 'emote_type': 'globals'},
+            ]),
+          ),
+        );
+      }
+      final assets = await app.openAssets();
+      await tester.pumpThrough(
+        assets.userEmotesFuture(
+          emoteSets: ['1', '2'],
+          headers: const {},
+          onError: _noEmotes,
+        ),
+      );
+      expect(assets.userEmoteToObject.keys, ['wave8', 'wave9']);
+    });
+  });
+
   for (final (order, first, second) in [('before', 2, 3), ('after', 4, 1)]) {
     testWidgets('a set that fails on a quick reconnect keeps what the first '
         'connection loaded $order it', (tester) async {
