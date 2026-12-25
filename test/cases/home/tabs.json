@@ -91,7 +91,7 @@
     }
   },
   {
-    "name": "signing in opens Following, whatever was open",
+    "name": "signing in keeps the open tab",
     "given": {
       "signedIn": false
     },
@@ -104,7 +104,7 @@
       }
     ],
     "then": {
-      "title": "Following",
+      "title": "Search",
       "tabs": [
         "Following",
         "Top",

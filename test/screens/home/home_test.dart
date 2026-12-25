@@ -75,6 +75,8 @@ void main() {
         expect(find.text('Top01'), findsOneWidget);
         await app.signIn();
         await tester.settle();
+        expect(find.text('Top01'), findsOneWidget);
+        await tester.tapAndWait(_tab('Following'));
         expect(find.text('Followed01'), findsOneWidget);
         expect(find.text('Top01'), findsNothing);
 
@@ -94,7 +96,6 @@ void main() {
         await tester.settle();
         await app.signIn();
         await tester.settle();
-        await tester.tapAndWait(_tab('Search'));
         expect(find.text('row'), findsOneWidget);
 
         await _signOut(tester, app);
