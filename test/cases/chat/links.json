@@ -1,0 +1,212 @@
+[
+  {
+    "name": "a full address is a link",
+    "given": {
+      "word": "https://twitch.tv/directory"
+    },
+    "then": {
+      "isLink": true
+    }
+  },
+  {
+    "name": "an address without https is a link",
+    "given": {
+      "word": "example.com"
+    },
+    "then": {
+      "isLink": true
+    }
+  },
+  {
+    "name": "an address that starts with www is a link",
+    "given": {
+      "word": "www.example.com"
+    },
+    "then": {
+      "isLink": true
+    }
+  },
+  {
+    "name": "an address in capitals is a link",
+    "given": {
+      "word": "EXAMPLE.COM"
+    },
+    "then": {
+      "isLink": true
+    }
+  },
+  {
+    "name": "an address with a port and a path is a link",
+    "given": {
+      "word": "sub.example.com:8080/path"
+    },
+    "then": {
+      "isLink": true
+    }
+  },
+  {
+    "name": "an address with a query is a link",
+    "given": {
+      "word": "example.com/path?foo=bar&baz=qux"
+    },
+    "then": {
+      "isLink": true
+    }
+  },
+  {
+    "name": "an address with a two-part ending is a link",
+    "given": {
+      "word": "example.co.uk"
+    },
+    "then": {
+      "isLink": true
+    }
+  },
+  {
+    "name": "an address in brackets is a link",
+    "given": {
+      "word": "(example.com)"
+    },
+    "then": {
+      "isLink": true
+    }
+  },
+  {
+    "name": "an address that ends a sentence is a link",
+    "given": {
+      "word": "example.com."
+    },
+    "then": {
+      "isLink": true
+    }
+  },
+  {
+    "name": "an image name is a link",
+    "given": {
+      "word": "my_image.PNG"
+    },
+    "then": {
+      "isLink": true
+    },
+    "note": "File names people post in chat look like links on purpose. Only common image, video, archive, PDF and program endings count when the name has an underscore."
+  },
+  {
+    "name": "a program name is a link",
+    "given": {
+      "word": "my_program.exe"
+    },
+    "then": {
+      "isLink": true
+    }
+  },
+  {
+    "name": "a file name with an underscore and an unlisted ending is text",
+    "given": {
+      "word": "my_song.mp3"
+    },
+    "then": {
+      "isLink": false
+    }
+  },
+  {
+    "name": "a file name whose ending only starts like a listed one is text",
+    "given": {
+      "word": "my_image.pngs"
+    },
+    "then": {
+      "isLink": false
+    }
+  },
+  {
+    "name": "an email address is a link",
+    "given": {
+      "word": "rowan@example.com"
+    },
+    "then": {
+      "isLink": true
+    },
+    "note": "The part after the @ looks like an address."
+  },
+  {
+    "name": "two sentences with no space between them are a link",
+    "given": {
+      "word": "hello.world"
+    },
+    "then": {
+      "isLink": true
+    },
+    "note": "Any ending of two letters or more counts as a real one."
+  },
+  {
+    "name": "a plain word is text",
+    "given": {
+      "word": "hello"
+    },
+    "then": {
+      "isLink": false
+    }
+  },
+  {
+    "name": "a one-letter ending is text",
+    "given": {
+      "word": "a.b"
+    },
+    "then": {
+      "isLink": false
+    }
+  },
+  {
+    "name": "an ending with a digit after it is text",
+    "given": {
+      "word": "example.com1"
+    },
+    "then": {
+      "isLink": false
+    }
+  },
+  {
+    "name": "a computer name with a port is text",
+    "given": {
+      "word": "localhost:3000"
+    },
+    "then": {
+      "isLink": false
+    }
+  },
+  {
+    "name": "a decimal number is text",
+    "given": {
+      "word": "3.14"
+    },
+    "then": {
+      "isLink": false
+    }
+  },
+  {
+    "name": "a version number is text",
+    "given": {
+      "word": "v1.2.3"
+    },
+    "then": {
+      "isLink": false
+    }
+  },
+  {
+    "name": "a numeric network address is text",
+    "given": {
+      "word": "192.168.0.1"
+    },
+    "then": {
+      "isLink": false
+    }
+  },
+  {
+    "name": "words split by three dots are text",
+    "given": {
+      "word": "well...sure"
+    },
+    "then": {
+      "isLink": false
+    }
+  }
+]
