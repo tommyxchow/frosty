@@ -1,0 +1,123 @@
+[
+  {
+    "name": "a guest whose request is refused is told the session expired",
+    "given": {
+      "signedIn": false,
+      "permissions": []
+    },
+    "then": {
+      "moderatorTools": false,
+      "message": "Your session has expired. Please log in again to continue."
+    }
+  },
+  {
+    "name": "someone missing one permission is told which",
+    "given": {
+      "signedIn": true,
+      "permissions": [
+        "chat:read",
+        "chat:edit",
+        "user:read:blocked_users",
+        "user:manage:blocked_users",
+        "user:manage:chat_color"
+      ]
+    },
+    "then": {
+      "moderatorTools": false,
+      "message": "Frosty needs additional Twitch permissions:\n\n• View followed channels\n\nLog in again to grant them."
+    }
+  },
+  {
+    "name": "someone with no permissions is told about all six",
+    "given": {
+      "signedIn": true,
+      "permissions": []
+    },
+    "then": {
+      "moderatorTools": false,
+      "message": "Frosty needs additional Twitch permissions:\n\n• Read chat messages\n• Send chat messages\n• View followed channels\n• View blocked users\n• Block and unblock users\n• Change chat name color\n\nLog in again to grant them."
+    }
+  },
+  {
+    "name": "someone with all six is told the session expired, with no word about moderating",
+    "given": {
+      "signedIn": true,
+      "permissions": [
+        "chat:read",
+        "chat:edit",
+        "user:read:follows",
+        "user:read:blocked_users",
+        "user:manage:blocked_users",
+        "user:manage:chat_color"
+      ]
+    },
+    "then": {
+      "moderatorTools": false,
+      "message": "Your session has expired. Please log in again to continue."
+    },
+    "note": "Most people don't moderate, so they aren't nagged about permissions they don't need."
+  },
+  {
+    "name": "two of the three moderator permissions are not enough for moderator tools",
+    "given": {
+      "signedIn": true,
+      "permissions": [
+        "chat:read",
+        "chat:edit",
+        "user:read:follows",
+        "user:read:blocked_users",
+        "user:manage:blocked_users",
+        "user:manage:chat_color",
+        "user:read:moderated_channels",
+        "moderator:manage:chat_messages"
+      ]
+    },
+    "then": {
+      "moderatorTools": false,
+      "message": "Your session has expired. Please log in again to continue."
+    }
+  },
+  {
+    "name": "all three moderator permissions are enough for moderator tools",
+    "given": {
+      "signedIn": true,
+      "permissions": [
+        "user:read:moderated_channels",
+        "moderator:manage:chat_messages",
+        "moderator:manage:banned_users",
+        "chat:read",
+        "chat:edit",
+        "user:read:follows",
+        "user:read:blocked_users",
+        "user:manage:blocked_users",
+        "user:manage:chat_color",
+        "bits:read"
+      ]
+    },
+    "then": {
+      "moderatorTools": true,
+      "message": "Your session has expired. Please log in again to continue."
+    },
+    "note": "The order doesn't matter, and neither do permissions the app never asked for."
+  },
+  {
+    "name": "moderator permissions don't make up for a missing one",
+    "given": {
+      "signedIn": true,
+      "permissions": [
+        "chat:edit",
+        "user:read:follows",
+        "user:read:blocked_users",
+        "user:manage:blocked_users",
+        "user:manage:chat_color",
+        "user:read:moderated_channels",
+        "moderator:manage:chat_messages",
+        "moderator:manage:banned_users"
+      ]
+    },
+    "then": {
+      "moderatorTools": true,
+      "message": "Frosty needs additional Twitch permissions:\n\n• Read chat messages\n\nLog in again to grant them."
+    }
+  }
+]

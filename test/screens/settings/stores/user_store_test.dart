@@ -1,99 +1,83 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:frosty/apis/twitch_api.dart';
-import 'package:frosty/models/user.dart';
-import 'package:frosty/screens/settings/stores/user_store.dart';
-import 'package:mocktail/mocktail.dart';
+import 'package:http_mock_adapter/http_mock_adapter.dart';
 
-class MockTwitchApi extends Mock implements TwitchApi {}
+import '../../../support/cases.dart';
+import '../../../support/records.dart';
+import '../../../support/test_app.dart';
+
+const _moderation = 'https://api.twitch.tv/helix/moderation';
 
 void main() {
-  late MockTwitchApi api;
+  runWidgetCases('sign-in/moderating', (tester, c) async {
+    await withApp(tester, (app) async {
+      if (c.given['signedIn'] == true) {
+        await app.signIn(
+          moderator: c.given['moderatorTools'] as bool,
+          moderates: [...c.given['moderates'] as List],
+        );
+      }
+      app.http.mock
+        ..onDelete('$_moderation/chat', (server) => server.reply(204, null))
+        ..onDelete('$_moderation/bans', (server) => server.reply(204, null))
+        ..onPost(
+          '$_moderation/bans',
+          (server) => server.reply(
+            200,
+            reply([
+              {'user_id': '1001'},
+            ]),
+          ),
+          data: Matchers.any,
+        );
+      app.http.requests.clear();
 
-  setUp(() {
-    api = MockTwitchApi();
-    when(() => api.getUserInfo()).thenAnswer(
-      (_) async => const UserTwitch(
-        '12345',
-        'testuser',
-        'TestUser',
-        'https://cdn/profile.png',
-      ),
-    );
-    when(() => api.getUserBlockedList(id: any(named: 'id'))).thenAnswer(
-      (_) async => <UserBlockedTwitch>[],
-    );
-    when(() => api.getModeratedChannels(id: any(named: 'id'))).thenAnswer(
-      (_) async => <String>['999'],
-    );
-  });
+      final user = app.auth.user;
+      final channel = c.given['channel'] as String;
+      final worked = <bool>[];
+      for (final step in c.when.cast<Json>()) {
+        final act = switch (step) {
+          {'person': 'deletes', 'message': final String id} =>
+            user.deleteMessage(broadcasterId: channel, messageId: id),
+          {'person': 'times out' || 'bans', 'user': final String id} =>
+            user.banOrTimeoutUser(
+              broadcasterId: channel,
+              userIdToBan: id,
+              duration: step['for'] as int?,
+              reason: step['because'] as String?,
+            ),
+          {'person': 'lifts the ban on', 'user': final String id} =>
+            user.unbanUser(broadcasterId: channel, userIdToUnban: id),
+          {'app': 'checks who moderates'} => user.refreshModeratedChannels(),
+          {'twitch': 'makes them a moderator of', 'channel': final String id} =>
+            Future.sync(
+              () => app.http.mock.onGet(
+                '$_moderation/channels',
+                (server) => server.reply(
+                  200,
+                  reply([
+                    {'broadcaster_id': id},
+                  ]),
+                ),
+              ),
+            ),
+          _ => throw ArgumentError('Unknown step $step'),
+        };
+        final Object? result = await tester.pumpThrough<Object?>(act);
+        if (result is bool) worked.add(result);
+      }
 
-  group('UserStore moderated channels gating', () {
-    test('init skips moderated-channels without moderator scopes', () async {
-      final store = UserStore(
-        twitchApi: api,
-        hasModeratorScopes: () => false,
-      );
-
-      await store.init();
-      await Future<void>.delayed(Duration.zero);
-
-      verifyNever(() => api.getModeratedChannels(id: any(named: 'id')));
-      expect(store.moderatedChannels, isEmpty);
-    });
-
-    test('init fetches moderated-channels when moderator scopes exist', () async {
-      final store = UserStore(
-        twitchApi: api,
-        hasModeratorScopes: () => true,
-      );
-
-      await store.init();
-      await Future<void>.delayed(Duration.zero);
-
-      verify(() => api.getModeratedChannels(id: '12345')).called(1);
-      expect(store.moderatedChannels, ['999']);
-    });
-
-    test('refreshModeratedChannels no-ops without moderator scopes', () async {
-      final store = UserStore(
-        twitchApi: api,
-        hasModeratorScopes: () => false,
-      );
-      await store.init();
-      clearInteractions(api);
-
-      await store.refreshModeratedChannels();
-      verifyNever(() => api.getModeratedChannels(id: any(named: 'id')));
-    });
-
-    test('deleteMessage requires moderator scopes', () async {
-      when(
-        () => api.deleteChatMessage(
-          broadcasterId: any(named: 'broadcasterId'),
-          moderatorId: any(named: 'moderatorId'),
-          messageId: any(named: 'messageId'),
-        ),
-      ).thenAnswer((_) async => true);
-
-      final store = UserStore(
-        twitchApi: api,
-        hasModeratorScopes: () => false,
-      );
-      await store.init();
-
-      final result = await store.deleteMessage(
-        broadcasterId: '12345',
-        messageId: 'msg',
-      );
-
-      expect(result, isFalse);
-      verifyNever(
-        () => api.deleteChatMessage(
-          broadcasterId: any(named: 'broadcasterId'),
-          moderatorId: any(named: 'moderatorId'),
-          messageId: any(named: 'messageId'),
-        ),
-      );
+      expect(user.isModerator(channel), c.then['isModerator']);
+      expect(user.canModerate(channel), c.then['mayModerate']);
+      if (c.then['worked'] case final expected?) expect(worked, expected);
+      if (c.then['asked'] case final expected?) {
+        expect([
+          for (final request in app.http.requests)
+            {
+              'request': '${request.method} ${request.uri}',
+              'body': ?request.data,
+            },
+        ], expected);
+      }
     });
   });
 }

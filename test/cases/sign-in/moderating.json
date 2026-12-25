@@ -1,0 +1,305 @@
+[
+  {
+    "name": "a moderator can delete, time out, ban and unban",
+    "given": {
+      "signedIn": true,
+      "moderatorTools": true,
+      "moderates": [
+        "2002"
+      ],
+      "channel": "2002"
+    },
+    "when": [
+      {
+        "person": "deletes",
+        "message": "message-1"
+      },
+      {
+        "person": "times out",
+        "user": "1001",
+        "for": 600,
+        "because": "Too much mud"
+      },
+      {
+        "person": "bans",
+        "user": "1001"
+      },
+      {
+        "person": "lifts the ban on",
+        "user": "1001"
+      }
+    ],
+    "then": {
+      "isModerator": true,
+      "mayModerate": true,
+      "worked": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "asked": [
+        {
+          "request": "DELETE https://api.twitch.tv/helix/moderation/chat?broadcaster_id=2002&moderator_id=9001&message_id=message-1"
+        },
+        {
+          "request": "POST https://api.twitch.tv/helix/moderation/bans?broadcaster_id=2002&moderator_id=9001",
+          "body": {
+            "data": {
+              "user_id": "1001",
+              "duration": 600,
+              "reason": "Too much mud"
+            }
+          }
+        },
+        {
+          "request": "POST https://api.twitch.tv/helix/moderation/bans?broadcaster_id=2002&moderator_id=9001",
+          "body": {
+            "data": {
+              "user_id": "1001"
+            }
+          }
+        },
+        {
+          "request": "DELETE https://api.twitch.tv/helix/moderation/bans?broadcaster_id=2002&moderator_id=9001&user_id=1001"
+        }
+      ]
+    }
+  },
+  {
+    "name": "a streamer can do the same in their own channel",
+    "given": {
+      "signedIn": true,
+      "moderatorTools": true,
+      "moderates": [
+        "2002"
+      ],
+      "channel": "9001"
+    },
+    "when": [
+      {
+        "person": "deletes",
+        "message": "message-1"
+      },
+      {
+        "person": "times out",
+        "user": "1001",
+        "for": 600,
+        "because": "Too much mud"
+      },
+      {
+        "person": "bans",
+        "user": "1001"
+      },
+      {
+        "person": "lifts the ban on",
+        "user": "1001"
+      }
+    ],
+    "then": {
+      "isModerator": false,
+      "mayModerate": true,
+      "worked": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "asked": [
+        {
+          "request": "DELETE https://api.twitch.tv/helix/moderation/chat?broadcaster_id=9001&moderator_id=9001&message_id=message-1"
+        },
+        {
+          "request": "POST https://api.twitch.tv/helix/moderation/bans?broadcaster_id=9001&moderator_id=9001",
+          "body": {
+            "data": {
+              "user_id": "1001",
+              "duration": 600,
+              "reason": "Too much mud"
+            }
+          }
+        },
+        {
+          "request": "POST https://api.twitch.tv/helix/moderation/bans?broadcaster_id=9001&moderator_id=9001",
+          "body": {
+            "data": {
+              "user_id": "1001"
+            }
+          }
+        },
+        {
+          "request": "DELETE https://api.twitch.tv/helix/moderation/bans?broadcaster_id=9001&moderator_id=9001&user_id=1001"
+        }
+      ]
+    },
+    "note": "Twitch doesn't list a streamer among their own moderators."
+  },
+  {
+    "name": "a moderator who hasn't turned on moderator tools may moderate but nothing is sent",
+    "given": {
+      "signedIn": true,
+      "moderatorTools": false,
+      "moderates": [
+        "2002"
+      ],
+      "channel": "9001"
+    },
+    "when": [
+      {
+        "person": "deletes",
+        "message": "message-1"
+      },
+      {
+        "person": "times out",
+        "user": "1001",
+        "for": 600,
+        "because": "Too much mud"
+      },
+      {
+        "person": "bans",
+        "user": "1001"
+      },
+      {
+        "person": "lifts the ban on",
+        "user": "1001"
+      }
+    ],
+    "then": {
+      "isModerator": false,
+      "mayModerate": true,
+      "worked": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "asked": []
+    },
+    "note": "The app offers to turn the tools on instead."
+  },
+  {
+    "name": "someone who doesn't moderate the channel sends nothing",
+    "given": {
+      "signedIn": true,
+      "moderatorTools": true,
+      "moderates": [
+        "2002"
+      ],
+      "channel": "2003"
+    },
+    "when": [
+      {
+        "person": "deletes",
+        "message": "message-1"
+      },
+      {
+        "person": "times out",
+        "user": "1001",
+        "for": 600,
+        "because": "Too much mud"
+      },
+      {
+        "person": "bans",
+        "user": "1001"
+      },
+      {
+        "person": "lifts the ban on",
+        "user": "1001"
+      }
+    ],
+    "then": {
+      "isModerator": false,
+      "mayModerate": false,
+      "worked": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "asked": []
+    }
+  },
+  {
+    "name": "a guest sends nothing",
+    "given": {
+      "signedIn": false,
+      "moderatorTools": false,
+      "moderates": [],
+      "channel": "2002"
+    },
+    "when": [
+      {
+        "person": "deletes",
+        "message": "message-1"
+      },
+      {
+        "person": "times out",
+        "user": "1001",
+        "for": 600,
+        "because": "Too much mud"
+      },
+      {
+        "person": "bans",
+        "user": "1001"
+      },
+      {
+        "person": "lifts the ban on",
+        "user": "1001"
+      }
+    ],
+    "then": {
+      "isModerator": false,
+      "mayModerate": false,
+      "worked": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "asked": []
+    }
+  },
+  {
+    "name": "someone made a moderator since signing in counts after the next check",
+    "given": {
+      "signedIn": true,
+      "moderatorTools": true,
+      "moderates": [],
+      "channel": "2002"
+    },
+    "when": [
+      {
+        "twitch": "makes them a moderator of",
+        "channel": "2002"
+      },
+      {
+        "app": "checks who moderates"
+      }
+    ],
+    "then": {
+      "isModerator": true,
+      "mayModerate": true
+    }
+  },
+  {
+    "name": "without moderator tools the check for who moderates never asks Twitch",
+    "given": {
+      "signedIn": true,
+      "moderatorTools": false,
+      "moderates": [
+        "2002"
+      ],
+      "channel": "2002"
+    },
+    "when": [
+      {
+        "app": "checks who moderates"
+      }
+    ],
+    "then": {
+      "isModerator": false,
+      "mayModerate": false,
+      "asked": []
+    }
+  }
+]
