@@ -163,7 +163,12 @@ class _HomeState extends State<Home> {
 
             return IndexedStack(
               index: openPage,
-              children: pages,
+              children: [
+                // A page behind another tab stands still, or something small
+                // like the live dot would keep the whole screen drawing.
+                for (final (index, page) in pages.indexed)
+                  TickerMode(enabled: index == openPage, child: page),
+              ],
             );
           },
         ),

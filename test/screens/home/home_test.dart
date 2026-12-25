@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frosty/screens/home/home.dart';
 import 'package:frosty/widgets/frosty_cached_network_image.dart';
+import 'package:frosty/widgets/live_indicator.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -261,8 +262,6 @@ void main() {
       });
     });
 
-    // Bug: with nothing to scroll in the open tab, the tap goes to the hidden
-    // search page. It should do nothing.
     for (final (tab, signedIn) in [
       ('Top', false),
       ('Top', true),
@@ -304,6 +303,41 @@ void main() {
       expect(find.text('row'), findsOneWidget);
       expect(find.text('Go to channel "row"'), findsNothing);
       expect(find.text('Unable to load channels'), findsOneWidget);
+    });
+  });
+
+  testWidgets('a live dot in search stands still while another tab is open', (
+    tester,
+  ) async {
+    await _withHome(tester, (app) async {
+      app.twitchAnswers([
+        {
+          'asked': '/search/channels?first=8&query=row',
+          'gives': {
+            'channels': [
+              {'name': 'Rowan', 'live': true},
+            ],
+          },
+        },
+        {
+          'asked': '/search/categories?first=8&query=row',
+          'gives': <String, Object>{},
+        },
+      ]);
+      await tester.tapAndWait(_tab('Search'));
+      await tester.enterText(find.byType(TextField), 'row');
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.settle();
+      expect(find.byType(LiveIndicator), findsOneWidget);
+      bool moves() => TickerMode.valuesOf(
+        tester.element(find.byType(LiveIndicator, skipOffstage: false)),
+      ).enabled;
+      expect(moves(), isTrue);
+
+      await tester.tapAndWait(_tab('Top'));
+      expect(moves(), isFalse);
+      await tester.tapAndWait(_tab('Search'));
+      expect(moves(), isTrue);
     });
   });
 
