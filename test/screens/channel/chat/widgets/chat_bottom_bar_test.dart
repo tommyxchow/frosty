@@ -448,6 +448,17 @@ void main() {
       });
     });
 
+    testWidgets('counts an emoji the way sending does', (tester) async {
+      await withChat(tester, (screen) async {
+        // One emoji to look at, and two characters.
+        await screen.type('👍🏽' * 300);
+        expect(screen.typed, '👍🏽' * 250);
+        expect(counter('500/500'), findsOneWidget);
+        await screen.type('${'👍🏽' * 250}a');
+        expect(screen.typed, '👍🏽' * 250);
+      });
+    });
+
     testWidgets('that is over 500 keeps its end while it is shortened', (
       tester,
     ) async {

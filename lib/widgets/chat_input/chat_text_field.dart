@@ -46,7 +46,7 @@ class ChatTextField extends StatelessWidget {
         minLines: 1,
         maxLines: 3,
         specialTextSpanBuilder: emotes,
-        inputFormatters: [_LengthLimit(maxLength)],
+        inputFormatters: [if (maxLength case final max?) _LengthLimit(max)],
         decoration: legacy.InputDecoration(
           contentPadding: theme.contentPadding,
           filled: theme.filled,
@@ -76,20 +76,44 @@ class ChatTextField extends StatelessWidget {
   }
 }
 
-/// Keeps typing within the limit. A text that is over it already, since emotes
-/// from the menu don't count here, can only get shorter and keeps its end.
-class _LengthLimit extends LengthLimitingTextInputFormatter {
-  _LengthLimit(super.maxLength);
+/// Keeps typing within the limit, counted the way sending counts, so an emoji
+/// can be more than one. A text that is over it already, since emotes from the
+/// menu don't count here, can only get shorter and keeps its end.
+class _LengthLimit extends TextInputFormatter {
+  _LengthLimit(this.max);
+
+  final int max;
 
   @override
   TextEditingValue formatEditUpdate(
     TextEditingValue oldValue,
     TextEditingValue newValue,
   ) {
-    final length = oldValue.text.characters.length;
-    if (length <= (maxLength ?? length)) {
-      return super.formatEditUpdate(oldValue, newValue);
+    final before = oldValue.text.runes.length;
+    final length = newValue.text.runes.length;
+    if (length <= max || length <= before) return newValue;
+    // Cutting a word off while its letters are still being picked breaks the
+    // keyboards that Flutter names here.
+    if (newValue.isComposingRangeValid &&
+        !newValue.composing.isCollapsed &&
+        LengthLimitingTextInputFormatter.getDefaultMaxLengthEnforcement() ==
+            MaxLengthEnforcement.truncateAfterCompositionEnds) {
+      return newValue;
     }
-    return newValue.text.characters.length <= length ? newValue : oldValue;
+    if (before > max || before == max && oldValue.selection.isCollapsed) {
+      return oldValue;
+    }
+
+    // Fits what it can of a paste, and never half an emoji.
+    var fits = 0;
+    final kept = newValue.text.characters
+        .takeWhile((character) => (fits += character.runes.length) <= max)
+        .string;
+    return TextEditingValue(
+      text: kept,
+      selection: TextSelection.collapsed(
+        offset: newValue.selection.end.clamp(0, kept.length),
+      ),
+    );
   }
 }
