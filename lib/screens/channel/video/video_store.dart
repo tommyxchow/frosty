@@ -526,7 +526,8 @@ abstract class VideoStoreBase with Store implements VideoPlayerInterface {
             .player-controls,
             #channel-player-disclosures,
             [data-a-target="player-overlay-preview-background"],
-            [data-a-target="player-overlay-video-stats"] {
+            [data-a-target="player-overlay-video-stats"],
+            [data-a-target="player-overlay-play-button"] {
               display: none !important;
               visibility: hidden !important;
               pointer-events: none !important;
