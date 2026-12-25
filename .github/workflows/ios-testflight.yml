@@ -1,10 +1,18 @@
-# Puts main on Tommy's iPhone through TestFlight, for internal testers only.
-# Started by hand, and it sends a build to Apple, so run it only when Tommy asks.
+# Puts main or a testflight/<name> branch on Tommy's iPhone through TestFlight,
+# for internal testers only. Started by hand, and it sends a build to Apple, so
+# run it only when Tommy asks.
 #
-# The signing keys are in the release-ios environment, which GitHub opens to
-# main and release tags only. Never add a trigger that runs a pull request's
-# code, or a cache, since other workflows can write to main's.
+# The signing keys are in the release-ios environment. Its settings on GitHub are
+# the lock: which branches and tags can use it, and whether Tommy approves each
+# run. The checks in this file only catch mistakes, since a run uses its own
+# branch's copy of this file, the Fastfile, and everything else. So all of a
+# branch's code is trusted with the keys. Its copy can write any title too, so go
+# by the branch and commit GitHub shows on the run's page.
+#
+# Never add a trigger that runs a pull request's code, or a cache, since other
+# workflows can write to main's.
 name: iOS TestFlight
+run-name: ${{ format(inputs.dry_run && 'Dry run of {0} at {1}' || 'Send {0} at {1} to TestFlight', github.ref_name, github.sha) }}
 on:
   workflow_dispatch:
     inputs:
@@ -14,7 +22,8 @@ on:
         default: false
 permissions:
   contents: read
-concurrency: ios-testflight
+# One group per branch, so a run waiting for approval doesn't hold up the others.
+concurrency: ios-testflight-${{ github.ref }}
 env:
   BUNDLE_GEMFILE: ${{ github.workspace }}/android/Gemfile
   # Installs only what Gemfile.lock says.
@@ -22,9 +31,26 @@ env:
   LC_ALL: en_US.UTF-8
   LANG: en_US.UTF-8
 jobs:
+  # A job of its own, so a wrong branch fails before Tommy is asked to approve it.
+  # An `if` can't tell testflight/x from testflight/x/y.
+  check:
+    name: Check the branch
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - run: |
+          if [[ ! $REF =~ ^refs/heads/(main|testflight/[^/]+)$ ]]; then
+            echo '::error::Only main or a branch named testflight/<name>, with no other slash, can go to TestFlight.'
+            exit 1
+          fi
+        env:
+          REF: ${{ github.ref }}
   testflight:
     name: Build and send to TestFlight
-    if: github.ref == 'refs/heads/main'
+    needs: check
+    # The first is who started the run, the second who started or re-ran it.
+    if: github.actor == 'tommyxchow' && github.triggering_actor == 'tommyxchow'
     runs-on: macos-latest
     timeout-minutes: 60
     environment: release-ios
@@ -45,13 +71,17 @@ jobs:
           flutter-version-file: pubspec.yaml
       # Apple takes no more builds of a version that is out, so this uses the next
       # patch version. The build number stays under the next release's: 5.2.0+70
-      # gives 5.2.1 (70.3.1), and a real 5.2.1+71 can still follow it.
+      # gives 5.2.1 (70.<time>.<run>), and a real 5.2.1+71 can still follow it. The
+      # version is always main's, so a branch that is behind or changed its own still
+      # fits. Apple refuses a lower build than the last one, so the time, taken after
+      # any approval, comes first. The run number keeps two builds from ever matching.
       - name: Set the version and prepare the build
         run: |
-          IFS='.+' read -r major minor patch build <<< "$(sed -n 's/^version: //p' pubspec.yaml)"
+          git fetch --depth 1 origin main
+          IFS='.+' read -r major minor patch build <<< "$(git show FETCH_HEAD:pubspec.yaml | sed -n 's/^version: //p')"
           flutter build ios --no-codesign --config-only \
             --build-name "$major.$minor.$((patch + 1))" \
-            --build-number "$build.$GITHUB_RUN_NUMBER.$GITHUB_RUN_ATTEMPT" \
+            --build-number "$build.$(date +%s).$GITHUB_RUN_NUMBER" \
             --dart-define "CLIENT_ID=$CLIENT_ID" --dart-define "SECRET=$SECRET"
         env:
           CLIENT_ID: ${{ secrets.CLIENT_ID }}

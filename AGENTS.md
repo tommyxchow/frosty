@@ -55,7 +55,10 @@ gh run watch "$run" --exit-status >/dev/null; gh run download "$run" -D "build/i
 - It's a debug build on a simulator, so judge speed, video playback, and push on a real iPhone. Keep a flow off live channels unless the check needs one: a playing stream makes every step about ten times slower.
 - A change to only Dart code reuses the last native build. After a change to `pubspec.*` or `ios/`, a branch's first run takes about five minutes longer.
 
-`ios-testflight.yml` puts `main` on Tommy's iPhone through TestFlight. It sends a build to Apple, so run it only when Tommy asks: `gh workflow run ios-testflight.yml`. With `-f dry_run=true` it signs and builds, and sends nothing.
+`ios-testflight.yml` puts `main`, or a branch named `testflight/<name>` with no other slash, on Tommy's iPhone through TestFlight. It sends a build to Apple, so run it only when Tommy asks: `gh workflow run ios-testflight.yml --ref testflight/<name>`. With `-f dry_run=true` it signs and builds, and sends nothing.
+
+- A branch's code can read the signing keys. If a run waits for Tommy's approval on GitHub, give them the link, and never approve it yourself, through the API or a browser.
+- A run uses the branch's own copy of the workflow, so start the branch from the current `main`.
 
 ## Claude reviews
 
