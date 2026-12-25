@@ -477,6 +477,18 @@ mixin _$ChatStore on ChatStoreBase, Store {
   }
 
   @override
+  void _settleUnconfirmedSend() {
+    final _$actionInfo = _$ChatStoreBaseActionController.startAction(
+      name: 'ChatStoreBase._settleUnconfirmedSend',
+    );
+    try {
+      return super._settleUnconfirmedSend();
+    } finally {
+      _$ChatStoreBaseActionController.endAction(_$actionInfo);
+    }
+  }
+
+  @override
   void addEmote(Emote emote, {bool autocompleteMode = false}) {
     final _$actionInfo = _$ChatStoreBaseActionController.startAction(
       name: 'ChatStoreBase.addEmote',
