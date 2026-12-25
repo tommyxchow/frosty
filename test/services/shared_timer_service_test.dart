@@ -54,9 +54,8 @@ void main() {
   });
 
   test('a card shown after a while without any starts on the old time', () {
-    // Bug, pinned as is: the time should be fresh when the first card shows.
-    // Its uptime is behind by as long as no card was on screen, and jumps
-    // after a second.
+    // What a person sees of this bug is in channel/known-bugs, 'after a while
+    // with no time on screen, the first second shows the old time'.
     fakeAsync((time) {
       void onTick() {}
       clock.addListener(onTick);
