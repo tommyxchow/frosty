@@ -268,6 +268,16 @@ abstract class ChatStoreBase with Store {
   /// [toSend] couldn't be built up front).
   String? _pendingSentMessageText;
 
+  /// Marks an id made up here for a message Twitch never confirmed.
+  static const _localIdPrefix = 'local-';
+
+  /// The message being answered, unless Twitch wouldn't know it by its id. An
+  /// answer to that one goes out as a normal message.
+  IRCMessage? get _replyParent {
+    final id = _sentReply?.tags['id'];
+    return id == null || id.startsWith(_localIdPrefix) ? null : _sentReply;
+  }
+
   /// What the text field and the reply held when that message was sent. Only
   /// these are cleared once it is confirmed, not what came after.
   var _sentInput = '';
@@ -1577,9 +1587,12 @@ abstract class ChatStoreBase with Store {
     // Set waiting state for UI feedback
     _isWaitingForAck = true;
 
+    _sentReply = replyingToMessage;
+    final replyParent = _replyParent;
+
     // Send the message to the IRC chat room.
     _channel?.sink.add(
-      '${replyingToMessage != null ? '@reply-parent-msg-id=${replyingToMessage!.tags['id']} ' : ''}PRIVMSG #$channelName :$text',
+      '${replyParent != null ? '@reply-parent-msg-id=${replyParent.tags['id']} ' : ''}PRIVMSG #$channelName :$text',
     );
     _awaitedPong = 'sent-${++_pingCount}';
     _channel?.sink.add('PING :$_awaitedPong');
@@ -1617,7 +1630,6 @@ abstract class ChatStoreBase with Store {
     // text is retained so that deferred build is possible.
     _pendingSentMessageText = text;
     _sentInput = message;
-    _sentReply = replyingToMessage;
     toSend = _buildLocalEcho(text);
   }
 
@@ -1663,7 +1675,7 @@ abstract class ChatStoreBase with Store {
       toSend!.tags['id'] =
           serverMessageId ??
           toSend!.tags['id'] ??
-          'local-${now().millisecondsSinceEpoch}';
+          '$_localIdPrefix${now().millisecondsSinceEpoch}';
       messageBuffer.add(toSend!);
       toSend = null;
     }
@@ -1690,6 +1702,7 @@ abstract class ChatStoreBase with Store {
   /// USERSTATE, or null if no USERSTATE has been received yet this session
   /// (the echo can't be rendered without the user's badges/color/display-name).
   IRCMessage? _buildLocalEcho(String message) {
+    final parent = _replyParent;
     var userStateString = _userState.raw;
     if (userStateString == null) return null;
 
@@ -1707,7 +1720,7 @@ abstract class ChatStoreBase with Store {
           ' :\x01ACTION ${message.replaceRange(0, 3, '').trim()}\x01';
     } else {
       userStateString +=
-          ' :${_sentReply?.tags['display-name'] != null ? '@${_sentReply!.tags['display-name']} ' : ''}${message.trim()}';
+          ' :${parent?.tags['display-name'] != null ? '@${parent.tags['display-name']} ' : ''}${message.trim()}';
     }
 
     final userChatMessage = IRCMessage.fromString(userStateString);
@@ -1716,11 +1729,11 @@ abstract class ChatStoreBase with Store {
       userChatMessage.tags['user-id'] = auth.user.details!.id;
     }
 
-    if (_sentReply != null && _sentReply!.tags['id'] != null) {
-      userChatMessage.tags['reply-parent-msg-id'] = _sentReply!.tags['id']!;
+    if (parent != null) {
+      userChatMessage.tags['reply-parent-msg-id'] = parent.tags['id']!;
       userChatMessage.tags['reply-parent-display-name'] =
-          _sentReply!.tags['display-name'] ?? '';
-      userChatMessage.tags['reply-parent-msg-body'] = _sentReply!.message ?? '';
+          parent.tags['display-name'] ?? '';
+      userChatMessage.tags['reply-parent-msg-body'] = parent.message ?? '';
     }
 
     // Ensure a timestamp so merged-mode sorting works correctly.

@@ -161,7 +161,7 @@
     }
   },
   {
-    "name": "your own unconfirmed message can not be answered properly",
+    "name": "an answer to your own unconfirmed message is sent as a normal message",
     "given": {
       "signedInAs": "willow"
     },
@@ -180,17 +180,23 @@
       },
       {
         "userSends": "Me again"
+      },
+      {
+        "server": "@color=#1E90FF;display-name=Willow;id=sent-2;mod=0 :tmi.twitch.tv USERSTATE #mapletree"
+      },
+      {
+        "after": 0.2
       }
     ],
     "then": {
       "sent": [
         "PRIVMSG #mapletree :Hello",
-        "@reply-parent-msg-id=local-1420070410000 PRIVMSG #mapletree :Me again"
+        "PRIVMSG #mapletree :Me again"
       ],
-      "replyingTo": "local-1420070410000",
-      "last": "Willow: Hello"
+      "replyingTo": null,
+      "last": "Willow: Me again"
     },
-    "bug": "The id was made up on the phone, so the server knows no such message. It should be sent as a normal message."
+    "note": "The server never said which id that message has."
   },
   {
     "name": "a reply begun while another message is sending stays",
