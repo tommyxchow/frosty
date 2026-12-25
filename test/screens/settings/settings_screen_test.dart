@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter_colorpicker/flutter_colorpicker.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frosty/screens/settings/settings.dart';
-import 'package:frosty/screens/settings/stores/settings_store.dart';
 import 'package:frosty/widgets/accent_color_picker_dialog.dart';
 import 'package:frosty/widgets/frosty_cached_network_image.dart';
 import 'package:material_ui/material_ui.dart';
@@ -262,18 +261,31 @@ void main() {
     });
   });
 
+  runWidgetCases('settings/reset', (tester, c) async {
+    final saved = Json.from(c.given['saved']);
+    final after = Json.from(c.then['saved']);
+    await withApp(tester, settings: saved, (app) async {
+      expect(savedSettings(app), saved);
+      // A setting that starts at its default would pass without being reset.
+      expect({...after.keys}.difference({...changes(saved, after).keys}), {
+        'nativePlayerV52Migrated',
+      });
+      await openPage(app, 'Settings');
+      await tapRow(tester, 'Reset settings');
+      await tester.tap(find.text('Reset'));
+      await tester.pumpAndSettle();
+      expect(savedSettings(app), after);
+    });
+  });
+
   group('resetting the settings', () {
     const changed = {
-      'themeType': 'dark',
       'showVideo': false,
-      'fontSize': 18.0,
       'mutedWords': ['apples'],
-      'shareCrashLogsAndAnalytics': false,
-      'pinnedChannelIds': ['1001'],
     };
     const question = 'Are you sure you want to reset all settings?';
 
-    testWidgets('confirming puts everything back and says so for 4 seconds', (
+    testWidgets('it asks first, and says so for 4 seconds when done', (
       tester,
     ) async {
       await withApp(tester, settings: changed, (app) async {
@@ -285,13 +297,7 @@ void main() {
         await tester.tap(find.text('Reset'));
         await tester.pumpAndSettle();
         expect(find.text(question), findsNothing);
-        expect(savedSettings(app), {
-          ...SettingsStore().toJson(),
-          'themeType': 'system',
-          'timestampType': 'disabled',
-          'landscapeCutout': 'none',
-          'nativePlayerV52Migrated': true,
-        });
+        expect(app.settings.showVideo, isTrue);
         expect(app.phone.system.haptics, ['heavyImpact']);
 
         expect(find.text('All settings reset'), findsOneWidget);
@@ -341,6 +347,27 @@ void main() {
       await app.tester.pumpAndSettle();
       expect(find.byType(AccentColorPickerDialog), findsOneWidget);
     }
+
+    testWidgets(
+      'the saved color is on the row, and the picker starts from it',
+      (tester) async {
+        await withApp(tester, settings: {'accentColor': 0xff00aa55}, (
+          app,
+        ) async {
+          await openPicker(app);
+          expect(
+            tester
+                .widget<CircleAvatar>(find.byType(CircleAvatar))
+                .backgroundColor,
+            const Color(0xff00aa55),
+          );
+          expect(
+            tester.widget<ColorPicker>(find.byType(ColorPicker)).pickerColor,
+            const Color(0xff00aa55),
+          );
+        });
+      },
+    );
 
     testWidgets('Random picks a solid color right away', (tester) async {
       await withApp(tester, (app) async {

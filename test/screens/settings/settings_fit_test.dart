@@ -31,15 +31,21 @@ void main() {
           () => openPage(
             app,
             page ?? open,
-            // A page scrolls, so all of it is laid out at once. What opens on
-            // top of one has to fit the screen as it is.
-            size: page == null ? Size(screen.width, 12000) : screen,
+            size: screen,
             textScale: (c.given['textScale'] as num).toDouble(),
             rightToLeft: c.given['rightToLeft'],
           ),
         );
         var behind = const <String>[];
-        if (page != null) {
+        var shortened = <String>{};
+        if (page == null) {
+          cutOff = {
+            ...cutOff,
+            ...await _collectCutOff(() async {
+              shortened = await _readToTheEnd(tester);
+            }),
+          };
+        } else {
           await _collectCutOff(() => scrollToRow(tester, open));
           behind = _shortened(tester);
           cutOff = await _collectCutOff(() async {
@@ -50,20 +56,35 @@ void main() {
             );
             await tester.pumpAndSettle();
           });
+          shortened = {..._shortened(tester)}..removeAll(behind);
         }
-        expect(cutOff, c.then['cutOff']);
-        expect([
-          for (final text in _shortened(tester))
-            if (!behind.contains(text)) text,
-        ], c.then['shortened']);
+        expect(cutOff, unorderedEquals(c.then['cutOff'] as List));
+        expect(shortened, unorderedEquals(c.then['shortened'] as List));
       },
     );
   });
 }
 
+/// Scrolls through a whole page and returns every shortened text on the way.
+Future<Set<String>> _readToTheEnd(WidgetTester tester) async {
+  final position = tester
+      .state<ScrollableState>(find.byType(Scrollable).first)
+      .position;
+  position.jumpTo(0);
+  await tester.pumpAndSettle();
+  final shortened = {..._shortened(tester)};
+  while (position.pixels < position.maxScrollExtent) {
+    final next = position.pixels + position.viewportDimension * 0.8;
+    position.jumpTo(next.clamp(0, position.maxScrollExtent));
+    await tester.pumpAndSettle();
+    shortened.addAll(_shortened(tester));
+  }
+  return shortened;
+}
+
 /// The rows that run off the side of the screen while [act] runs, each by its
 /// first text.
-Future<List<String>> _collectCutOff(Future<void> Function() act) async {
+Future<Set<String>> _collectCutOff(Future<void> Function() act) async {
   final cutOff = <String>{};
   final report = FlutterError.onError;
   FlutterError.onError = (details) {
@@ -81,7 +102,7 @@ Future<List<String>> _collectCutOff(Future<void> Function() act) async {
   } finally {
     FlutterError.onError = report;
   }
-  return cutOff.toList();
+  return cutOff;
 }
 
 String _firstText(RenderObject object) {

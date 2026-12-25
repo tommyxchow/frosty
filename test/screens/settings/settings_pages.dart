@@ -21,6 +21,7 @@ Future<void> openPage(
   TestApp app,
   String page, {
   Size size = longPhone,
+  bool dark = false,
   double textScale = 1,
   bool rightToLeft = false,
 }) async {
@@ -29,6 +30,7 @@ Future<void> openPage(
   await app.show(
     _WithRowFont(child: Settings(settingsStore: app.settings)),
     size: size,
+    dark: dark,
     textScale: textScale,
     rightToLeft: rightToLeft,
   );

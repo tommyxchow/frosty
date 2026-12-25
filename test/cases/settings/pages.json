@@ -1,5 +1,57 @@
 [
   {
+    "name": "the settings screen lists its rows in order, signed out",
+    "given": {
+      "page": "Settings",
+      "saved": {}
+    },
+    "then": {
+      "sections": [
+        {
+          "title": "ACCOUNT",
+          "rows": [
+            {
+              "title": "Anonymous",
+              "description": "Log in to chat, view followed streams, and more."
+            }
+          ]
+        },
+        {
+          "title": "CUSTOMIZE",
+          "rows": [
+            {
+              "title": "General"
+            },
+            {
+              "title": "Video"
+            },
+            {
+              "title": "Chat"
+            }
+          ]
+        },
+        {
+          "title": "OTHER",
+          "rows": [
+            {
+              "title": "Release notes"
+            },
+            {
+              "title": "Clear image cache"
+            },
+            {
+              "title": "Reset settings"
+            },
+            {
+              "title": "Share crash logs and analytics",
+              "description": "Help improve Frosty by sending anonymous crash logs and analytics through Firebase."
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
     "name": "the general page lists its settings in order",
     "given": {
       "page": "General",
@@ -10,21 +62,31 @@
         {
           "title": "THEME",
           "rows": [
-            "System",
-            "Accent color"
+            {
+              "title": "System"
+            },
+            {
+              "title": "Accent color"
+            }
           ]
         },
         {
           "title": "STREAM CARD",
           "rows": [
-            "Large stream cards",
-            "Show thumbnails"
+            {
+              "title": "Large stream cards"
+            },
+            {
+              "title": "Show thumbnails"
+            }
           ]
         },
         {
           "title": "LINKS",
           "rows": [
-            "Open links in external browser"
+            {
+              "title": "Open links in external browser"
+            }
           ]
         }
       ]
@@ -42,22 +104,38 @@
         {
           "title": "PLAYER",
           "rows": [
-            "Show video player",
-            "Native player",
-            "Default to highest quality"
+            {
+              "title": "Show video player"
+            },
+            {
+              "title": "Native player",
+              "description": "Picture-in-Picture, quality selection, and lower latency. Turn off to use the legacy WebView player."
+            },
+            {
+              "title": "Default to highest quality"
+            }
           ]
         },
         {
           "title": "OVERLAY",
           "rows": [
-            "Use custom video overlay",
-            "Toggle overlay on long-press",
-            "Show latency"
+            {
+              "title": "Use custom video overlay",
+              "description": "Replaces Twitch's default web overlay with a mobile-friendly version."
+            },
+            {
+              "title": "Toggle overlay on long-press",
+              "description": "Switch between Twitch's overlay and the custom overlay."
+            },
+            {
+              "title": "Show latency",
+              "description": "Displays the stream latency in the video overlay."
+            }
           ]
         }
       ]
     },
-    "note": "On an iPhone \"Default to highest quality\" is left out (an iPad has it). On Android there is one more after it, \"Use fast video rendering\"."
+    "note": "On an iPhone \"Default to highest quality\" is left out (an iPad has it). On Android there is one more after it, \"Use fast video rendering\", which says \"Uses a faster WebView rendering method. Disable if you experience crashes while watching streams.\""
   },
   {
     "name": "with the video player off, only the choice of player goes away",
@@ -72,21 +150,34 @@
         {
           "title": "PLAYER",
           "rows": [
-            "Show video player",
-            "Default to highest quality"
+            {
+              "title": "Show video player"
+            },
+            {
+              "title": "Default to highest quality"
+            }
           ]
         },
         {
           "title": "OVERLAY",
           "rows": [
-            "Use custom video overlay",
-            "Toggle overlay on long-press",
-            "Show latency"
+            {
+              "title": "Use custom video overlay",
+              "description": "Replaces Twitch's default web overlay with a mobile-friendly version."
+            },
+            {
+              "title": "Toggle overlay on long-press",
+              "description": "Switch between Twitch's overlay and the custom overlay."
+            },
+            {
+              "title": "Show latency",
+              "description": "Displays the stream latency in the video overlay."
+            }
           ]
         }
       ]
     },
-    "note": "On an iPhone \"Default to highest quality\" is left out (an iPad has it). On Android there is one more after it, \"Use fast video rendering\"."
+    "note": "On an iPhone \"Default to highest quality\" is left out (an iPad has it). On Android there is one more after it, \"Use fast video rendering\", which says \"Uses a faster WebView rendering method. Disable if you experience crashes while watching streams.\""
   },
   {
     "name": "the chat page lists its settings in order",
@@ -99,83 +190,163 @@
         {
           "title": "GENERAL",
           "rows": [
-            "Keep screen on",
-            "Autocomplete",
-            "Load recent messages"
+            {
+              "title": "Keep screen on",
+              "description": "Prevents the screen from sleeping while a channel is open."
+            },
+            {
+              "title": "Autocomplete",
+              "description": "Shows matching emotes and mentions while typing."
+            },
+            {
+              "title": "Load recent messages",
+              "description": "Loads historical recent messages in chat through a third-party API service at https://recent-messages.robotty.de/"
+            }
           ]
         },
         {
           "title": "MESSAGE SIZING",
           "rows": [
-            "Preview",
-            "Badge scale",
-            "Emote scale",
-            "Message scale",
-            "Message spacing",
-            "Font size"
+            {
+              "title": "Preview"
+            },
+            {
+              "title": "Badge scale"
+            },
+            {
+              "title": "Emote scale"
+            },
+            {
+              "title": "Message scale"
+            },
+            {
+              "title": "Message spacing"
+            },
+            {
+              "title": "Font size"
+            }
           ]
         },
         {
           "title": "MESSAGE APPEARANCE",
           "rows": [
-            "Show deleted messages",
-            "Show message dividers",
-            "Timestamps",
-            "Show timestamps on historical messages",
-            "Focus current channel"
+            {
+              "title": "Show deleted messages",
+              "description": "Restores the original message of deleted messages."
+            },
+            {
+              "title": "Show message dividers"
+            },
+            {
+              "title": "Timestamps"
+            },
+            {
+              "title": "Show timestamps on historical messages",
+              "description": "Always show timestamps on messages loaded from chat history, even when timestamps are disabled above."
+            },
+            {
+              "title": "Focus current channel",
+              "description": "Fades messages from other channels in merged chat, so the current channel stands out."
+            }
           ]
         },
         {
           "title": "DELAY",
           "rows": [
-            "Auto-sync chat delay",
-            "Chat delay"
+            {
+              "title": "Auto-sync chat delay"
+            },
+            {
+              "title": "Chat delay",
+              "description": "Adds a delay before each message is rendered in chat."
+            }
           ]
         },
         {
           "title": "ALERTS",
           "rows": [
-            "Highlight first-time chatters",
-            "Show notices"
+            {
+              "title": "Highlight first-time chatters"
+            },
+            {
+              "title": "Show notices",
+              "description": "Shows notices such as subs, announcements, and raids."
+            }
           ]
         },
         {
           "title": "LAYOUT",
           "rows": [
-            "Emote menu on left",
-            "Remember chat tabs"
+            {
+              "title": "Emote menu on left",
+              "description": "Places the emote menu button on the left side."
+            },
+            {
+              "title": "Remember chat tabs",
+              "description": "Secondary chat tabs are kept when switching channels."
+            }
           ]
         },
         {
           "title": "LANDSCAPE",
           "rows": [
-            "Chat on left side",
-            "Force vertical chat",
-            "Notch fill",
-            "Overlay chat opacity"
+            {
+              "title": "Chat on left side"
+            },
+            {
+              "title": "Force vertical chat",
+              "description": "Intended for tablets and larger displays."
+            },
+            {
+              "title": "Notch fill"
+            },
+            {
+              "title": "Overlay chat opacity",
+              "description": "Opacity of the chat overlay in fullscreen mode."
+            }
           ]
         },
         {
           "title": "FILTERING",
           "rows": [
-            "Muted keywords",
-            "Match whole words"
+            {
+              "title": "Muted keywords"
+            },
+            {
+              "title": "Match whole words",
+              "description": "Only matches whole words instead of partial matches."
+            }
           ]
         },
         {
           "title": "EMOTES AND BADGES",
           "rows": [
-            "Twitch emotes",
-            "Twitch badges",
-            "7TV emotes",
-            "BTTV emotes",
-            "BTTV badges",
-            "FFZ emotes",
-            "FFZ badges"
+            {
+              "title": "Twitch emotes"
+            },
+            {
+              "title": "Twitch badges"
+            },
+            {
+              "title": "7TV emotes"
+            },
+            {
+              "title": "BTTV emotes"
+            },
+            {
+              "title": "BTTV badges"
+            },
+            {
+              "title": "FFZ emotes"
+            },
+            {
+              "title": "FFZ badges"
+            }
           ]
         }
       ]
-    }
+    },
+    "note": "On an iPhone the chat delay also says \"15 seconds is recommended for iOS.\""
   },
   {
     "name": "with the chat delay on auto-sync, there is no delay to set by hand",
@@ -190,78 +361,154 @@
         {
           "title": "GENERAL",
           "rows": [
-            "Keep screen on",
-            "Autocomplete",
-            "Load recent messages"
+            {
+              "title": "Keep screen on",
+              "description": "Prevents the screen from sleeping while a channel is open."
+            },
+            {
+              "title": "Autocomplete",
+              "description": "Shows matching emotes and mentions while typing."
+            },
+            {
+              "title": "Load recent messages",
+              "description": "Loads historical recent messages in chat through a third-party API service at https://recent-messages.robotty.de/"
+            }
           ]
         },
         {
           "title": "MESSAGE SIZING",
           "rows": [
-            "Preview",
-            "Badge scale",
-            "Emote scale",
-            "Message scale",
-            "Message spacing",
-            "Font size"
+            {
+              "title": "Preview"
+            },
+            {
+              "title": "Badge scale"
+            },
+            {
+              "title": "Emote scale"
+            },
+            {
+              "title": "Message scale"
+            },
+            {
+              "title": "Message spacing"
+            },
+            {
+              "title": "Font size"
+            }
           ]
         },
         {
           "title": "MESSAGE APPEARANCE",
           "rows": [
-            "Show deleted messages",
-            "Show message dividers",
-            "Timestamps",
-            "Show timestamps on historical messages",
-            "Focus current channel"
+            {
+              "title": "Show deleted messages",
+              "description": "Restores the original message of deleted messages."
+            },
+            {
+              "title": "Show message dividers"
+            },
+            {
+              "title": "Timestamps"
+            },
+            {
+              "title": "Show timestamps on historical messages",
+              "description": "Always show timestamps on messages loaded from chat history, even when timestamps are disabled above."
+            },
+            {
+              "title": "Focus current channel",
+              "description": "Fades messages from other channels in merged chat, so the current channel stands out."
+            }
           ]
         },
         {
           "title": "DELAY",
           "rows": [
-            "Auto-sync chat delay"
+            {
+              "title": "Auto-sync chat delay"
+            }
           ]
         },
         {
           "title": "ALERTS",
           "rows": [
-            "Highlight first-time chatters",
-            "Show notices"
+            {
+              "title": "Highlight first-time chatters"
+            },
+            {
+              "title": "Show notices",
+              "description": "Shows notices such as subs, announcements, and raids."
+            }
           ]
         },
         {
           "title": "LAYOUT",
           "rows": [
-            "Emote menu on left",
-            "Remember chat tabs"
+            {
+              "title": "Emote menu on left",
+              "description": "Places the emote menu button on the left side."
+            },
+            {
+              "title": "Remember chat tabs",
+              "description": "Secondary chat tabs are kept when switching channels."
+            }
           ]
         },
         {
           "title": "LANDSCAPE",
           "rows": [
-            "Chat on left side",
-            "Force vertical chat",
-            "Notch fill",
-            "Overlay chat opacity"
+            {
+              "title": "Chat on left side"
+            },
+            {
+              "title": "Force vertical chat",
+              "description": "Intended for tablets and larger displays."
+            },
+            {
+              "title": "Notch fill"
+            },
+            {
+              "title": "Overlay chat opacity",
+              "description": "Opacity of the chat overlay in fullscreen mode."
+            }
           ]
         },
         {
           "title": "FILTERING",
           "rows": [
-            "Muted keywords",
-            "Match whole words"
+            {
+              "title": "Muted keywords"
+            },
+            {
+              "title": "Match whole words",
+              "description": "Only matches whole words instead of partial matches."
+            }
           ]
         },
         {
           "title": "EMOTES AND BADGES",
           "rows": [
-            "Twitch emotes",
-            "Twitch badges",
-            "7TV emotes",
-            "BTTV emotes",
-            "BTTV badges",
-            "FFZ emotes",
-            "FFZ badges"
+            {
+              "title": "Twitch emotes"
+            },
+            {
+              "title": "Twitch badges"
+            },
+            {
+              "title": "7TV emotes"
+            },
+            {
+              "title": "BTTV emotes"
+            },
+            {
+              "title": "BTTV badges"
+            },
+            {
+              "title": "FFZ emotes"
+            },
+            {
+              "title": "FFZ badges"
+            }
           ]
         }
       ]

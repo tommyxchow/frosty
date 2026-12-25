@@ -15,22 +15,36 @@ void main() {
 
       final sections = c.then['sections'] as List;
       expect(find.byType(SectionHeader), findsNWidgets(sections.length));
-      final expected = [
-        for (final section in sections) ...[
-          section['title'] as String,
-          ...(section['rows'] as List).cast<String>(),
-        ],
-      ];
-      expect(
-        find.byType(ListTile),
-        findsNWidgets(expected.length - sections.length),
-      );
       var above = double.negativeInfinity;
-      for (final text in expected) {
+      void expectNext(String text) {
         final top = tester.getTopLeft(find.text(text)).dy;
         expect(top, greaterThan(above), reason: '"$text" is out of order');
         above = top;
       }
+
+      var rows = 0;
+      for (final section in sections) {
+        expectNext(section['title']);
+        for (final row in section['rows'] as List) {
+          rows++;
+          expectNext(row['title']);
+          if (row['description'] case final String description) {
+            expect(
+              find.descendant(
+                of: find.widgetWithText(ListTile, row['title']),
+                matching: find.byWidgetPredicate(
+                  (text) =>
+                      text is RichText &&
+                      text.text.toPlainText().trim() == description,
+                ),
+              ),
+              findsOneWidget,
+              reason: 'the description of "${row['title']}"',
+            );
+          }
+        }
+      }
+      expect(find.byType(ListTile), findsNWidgets(rows));
     });
   });
 
@@ -152,14 +166,13 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
       expect(clicks, isEmpty);
       final start = app.settings.fontSize;
-      while (app.settings.fontSize == start) {
-        await finger.moveBy(const Offset(1, 0));
+      for (final steps in [1, 2]) {
+        for (var i = 0; i < 100 && app.settings.fontSize < start + steps; i++) {
+          await finger.moveBy(const Offset(1, 0));
+        }
+        expect(app.settings.fontSize, start + steps);
+        expect(clicks, List.filled(steps, 'selectionClick'));
       }
-      expect(clicks, ['selectionClick']);
-      while (app.settings.fontSize == start + 1) {
-        await finger.moveBy(const Offset(1, 0));
-      }
-      expect(clicks, ['selectionClick', 'selectionClick']);
       await finger.up();
       await tester.pumpAndSettle();
     });
