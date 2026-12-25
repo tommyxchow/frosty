@@ -1,5 +1,5 @@
 # Opening the app on hotel wifi, where every answer is the hotel's own page. The
-# app stays signed in, and the channels come back by themselves.
+# app stays signed in, and the sign-in comes back by itself.
 appId: com.tommychow.frosty
 name: hotel-wifi
 ---
@@ -11,10 +11,12 @@ name: hotel-wifi
 - stopApp
 - launchApp
 - extendedWaitUntil:
-    visible: Following.*|Top.*
+    visible: Try again
     timeout: 60000
-- waitForAnimationToEnd:
-    timeout: 10000
+- runScript:
+    file: parts/tell.js
+    env:
+      ORDER: '{"do": "wait", "seconds": 3}'
 - takeScreenshot: hotel-wifi-hotel
 - assertNotVisible: .*Twitch ended your login.*
 - runScript:
@@ -22,8 +24,16 @@ name: hotel-wifi
     env:
       ORDER: '{"do": "be a hotel", "stop": true}'
 - extendedWaitUntil:
+    visible: Settings
+    timeout: 10000
+- runScript:
+    file: parts/tell.js
+    env:
+      ORDER: '{"do": "wait", "seconds": 20}'
+- tapOn: Try again
+- extendedWaitUntil:
     visible: .*Raking leaves.*
-    timeout: 60000
+    timeout: 30000
 - waitForAnimationToEnd:
     timeout: 5000
 - takeScreenshot: hotel-wifi-online

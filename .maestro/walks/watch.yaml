@@ -33,10 +33,8 @@ tags: [motion]
 - waitForAnimationToEnd:
     timeout: 8000
 - runFlow: parts/show-controls.yaml
-- runFlow:
-    file: ../both-looks.yaml
-    env:
-      NAME: watch-playing
+- takeScreenshot: watch-playing
+- runFlow: parts/show-controls.yaml
 - tapOn:
     text: Video settings
     waitToSettleTimeoutMs: 500
@@ -51,11 +49,12 @@ tags: [motion]
     waitToSettleTimeoutMs: 500
 - waitForAnimationToEnd:
     timeout: 5000
+- startRecording: watch-pause
 - runFlow: parts/show-controls.yaml
 - copyTextFrom:
     text: .*How far the video is behind live.*
 - evalScript: ${output.before = maestro.copiedText}
-- startRecording: watch-pause
+- runFlow: parts/show-controls.yaml
 - tapOn:
     text: Pause
     waitToSettleTimeoutMs: 500

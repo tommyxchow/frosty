@@ -133,7 +133,7 @@
           "what": "Watching a stream, pausing it for 20 seconds and playing on. It goes back to live, which the counter in the picture shows.",
           "walk": "watch",
           "pictures": [
-            "watch-playing-light",
+            "watch-playing",
             "watch-qualities",
             "watch-paused",
             "watch-back-to-live"
@@ -260,7 +260,7 @@
           "before": "keeps-your-tab-after-the-answer"
         },
         {
-          "what": "A pinned channel that Willow doesn't follow is still there when its stream ends.",
+          "what": "A pinned channel is still there when its stream ends.",
           "walk": "pinned-offline",
           "pictures": [
             "pinned-offline-live",

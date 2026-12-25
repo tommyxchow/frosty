@@ -1,34 +1,21 @@
-# Pinning a channel that Willow doesn't follow. When its stream ends, it's still
-# there, under Offline.
+# Pinning a channel. When its stream ends, it's still there, under Offline.
 appId: com.tommychow.frosty
 name: pinned-offline
 ---
 - runFlow: parts/signed-in.yaml
-- tapOn: Top.*
-- extendedWaitUntil:
-    visible: .*Birch.*
-    timeout: 30000
-- waitForAnimationToEnd:
-    timeout: 5000
 - longPressOn:
-    text: .*Birch.*
+    text: .*Planting a tree.*
     point: "90%,85%"
 - extendedWaitUntil:
-    visible: Pin Birch
+    visible: Pin Rowan
     timeout: 10000
 - waitForAnimationToEnd:
     timeout: 5000
-- tapOn: Pin Birch
+- tapOn: Pin Rowan
 - waitForAnimationToEnd:
     timeout: 5000
-- tapOn: Following.*
-- waitForAnimationToEnd:
-    timeout: 5000
-- swipe:
-    start: 50%,30%
-    end: 50%,80%
 - extendedWaitUntil:
-    visible: .*Birch.*
+    visible: .*Planting a tree.*
     timeout: 20000
 - waitForAnimationToEnd:
     timeout: 5000
@@ -37,7 +24,7 @@ name: pinned-offline
 - runScript:
     file: parts/tell.js
     env:
-      ORDER: '{"do": "end stream", "channel": "birch"}'
+      ORDER: '{"do": "end stream", "channel": "rowan"}'
 - swipe:
     start: 50%,30%
     end: 50%,80%
@@ -45,7 +32,7 @@ name: pinned-offline
     timeout: 5000
 - tapOn: Offline.*
 - extendedWaitUntil:
-    visible: .*Birch.*
+    visible: Rowan.*
     timeout: 20000
 - waitForAnimationToEnd:
     timeout: 5000

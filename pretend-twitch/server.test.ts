@@ -388,6 +388,18 @@ describe('misbehaving', () => {
     expect((await get(emotes, after)).status).toBe(200);
   });
 
+  test('a channel adds the emotes for following it to your own', async () => {
+    const emotes = 'https://api.twitch.tv/helix/chat/emotes/user?user_id=9001';
+    const token = (await signIn()).get('access_token');
+    const namesAt = async (url: string) => {
+      const { data } = await (await get(url, token)).json();
+      return data.map((it: { name: string }) => it.name);
+    };
+    expect(await namesAt(emotes)).toEqual(['treeWave', 'rowanLove', 'rowanHype']);
+    expect(await namesAt(`${emotes}&broadcaster_id=2002`)).toEqual(['treeWave', 'rowanLove', 'rowanHype', 'mapleHi']);
+    expect(await namesAt(`${emotes}&broadcaster_id=1001`)).toEqual(['treeWave', 'rowanLove', 'rowanHype']);
+  });
+
   test('everything that was wrong is right again after behave, and who is signed in stays', async () => {
     const token = (await signIn()).get('access_token');
     await tell({ do: 'fail', call: 'helix' });

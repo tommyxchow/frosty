@@ -336,7 +336,7 @@ jobs:
           sudo apt-get install -y --no-install-recommends ffmpeg > /dev/null
           [ "$WALKS" = all ] && WALKS=
           walks="$(bun pretend-twitch/walks.ts --list "$WALKS")${BEFORE:+ update}"
-          bun pretend-twitch/report.ts --phone 'an iPhone' --expect "$walks" ${PRINT:+--print} walked/*
+          bun pretend-twitch/report.ts --phone 'an iPhone' --expect "$walks" ${PRINT:+--print} walked
           cat build/report/report.md >> "$GITHUB_STEP_SUMMARY"
         env:
           BEFORE: ${{ inputs.before }}

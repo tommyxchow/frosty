@@ -38,6 +38,9 @@ name: two-chats
     leftOf: Tab options
     waitToSettleTimeoutMs: 500
 - extendedWaitUntil:
+    visible: .*Please stop, Aspen.*
+    timeout: 10000
+- extendedWaitUntil:
     visible: 'MapleTree: Your message wasn''t sent.*'
     timeout: 30000
 - takeScreenshot: two-chats-lost

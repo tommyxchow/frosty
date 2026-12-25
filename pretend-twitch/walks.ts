@@ -88,6 +88,11 @@ async function tellWhatWasOnScreen(folder: string) {
     ...new Set([attributes.text, attributes.accessibilityText, attributes.hintText].filter(Boolean)),
     ...children.flatMap(wordsIn),
   ] as string[];
+  // Maestro says what a script threw only in its log.
+  for (const file of new Glob('**/maestro.log').scanSync(folder)) {
+    const thrown = (await Bun.file(join(folder, file)).text()).match(/Error: .{0,600}/g);
+    if (thrown) console.log(`Errors in ${file}:\n${[...new Set(thrown)].slice(0, 8).map((it) => `  ${it}`).join('\n')}`);
+  }
   // Maestro keeps the screen only for a step that failed.
   for (const file of new Glob('**/screen-hierarchy/*.json').scanSync(folder)) {
     const words = wordsIn(await Bun.file(join(folder, file)).json());

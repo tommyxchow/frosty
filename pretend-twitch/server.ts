@@ -213,6 +213,12 @@ export function start({ port = 4000, controlPort = port && port + 1 } = {}) {
     if (!Array.isArray(data)) return body;
     if (found.call === `GET ${helix}users`) data = everybody;
     if (found.call === `GET ${helix}users/blocks`) data = blocks;
+    // With a channel, Twitch adds the emotes somebody has for following it.
+    if (found.call === `GET ${helix}chat/emotes/user`) {
+      const channel = answers.find((it) => it.call === `GET ${helix}chat/emotes`)!;
+      const id = channel.only!.broadcaster_id;
+      if (query.get('broadcaster_id') === id) data = [...data, ...channel.body.data.map((it: Json) => ({ ...it, owner_id: id }))];
+    }
     if (found.call.startsWith(`GET ${helix}streams`)) data = data.filter((it) => !mood.ended.includes(it.user_login));
     const asked = Object.entries(filter).filter(([name]) => query.has(name));
     if (asked.length) {
