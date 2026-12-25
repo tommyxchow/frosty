@@ -255,7 +255,7 @@ void main() {
         app.phone.player.calls.clear();
 
         await tester.tapAt(pause);
-        await tester.pump(const Duration(milliseconds: 300));
+        await screen.wait(const Duration(milliseconds: 300));
         expect(screen.hasControls, isTrue);
         expect(app.phone.player.callsTo('pause'), isEmpty);
       });
@@ -266,6 +266,8 @@ void main() {
         screen.report(playing: false);
         await tester.pump(const Duration(minutes: 1));
         await tester.pump();
+        expect(screen.hasControls, isTrue);
+        await screen.tapVideo();
         expect(screen.hasControls, isTrue);
 
         screen.report(playing: true);
@@ -281,6 +283,8 @@ void main() {
         await tester.pump();
         expect(screen.isSeen(screen.spinner), isTrue);
         expect(screen.hasControls, isTrue);
+        await screen.tapVideo();
+        expect(screen.hasControls, isTrue);
       });
     });
 
@@ -292,6 +296,8 @@ void main() {
         await screen.waitUntilOffline();
         await tester.pump(const Duration(seconds: 20));
         await tester.pump();
+        expect(screen.hasControls, isTrue);
+        await screen.tapVideo();
         expect(screen.hasControls, isTrue);
       });
     });
@@ -647,6 +653,18 @@ void main() {
         await screen.tapButton('Back');
         await screen.wait(const Duration(milliseconds: 500));
         expect(find.text('Home'), findsOneWidget);
+      });
+    });
+
+    testWidgets('a notice shows below the title', (tester) async {
+      tester.view.padding = const FakeViewPadding(top: 44);
+      await _opened(tester, settings: chatOnly, (app, screen) async {
+        await tester.tap(find.byType(ChatTextField), warnIfMissed: false);
+        await screen.wait(const Duration(milliseconds: 300));
+        expect(
+          tester.getRect(find.byTooltip('Dismiss')).top,
+          greaterThanOrEqualTo(tester.getRect(find.byTooltip('Back')).bottom),
+        );
       });
     });
 

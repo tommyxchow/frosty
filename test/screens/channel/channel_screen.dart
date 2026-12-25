@@ -300,11 +300,18 @@ class ChannelScreen {
   );
 
   /// Whether the buttons over the video show and can be tapped.
-  bool get hasControls => find
-      .descendant(of: overlay, matching: find.byTooltip('Refresh'))
-      .hitTestable()
-      .evaluate()
-      .isNotEmpty;
+  ///
+  /// A button that can be tapped but not seen, or the other way round, is
+  /// never right.
+  bool get hasControls {
+    final button = find.descendant(
+      of: overlay,
+      matching: find.byTooltip('Refresh'),
+    );
+    final canTap = button.hitTestable().evaluate().isNotEmpty;
+    expect(isSeen(button), canTap, reason: 'seen and tappable go together');
+    return canTap;
+  }
 
   // ── What a person does ──
 
