@@ -768,7 +768,7 @@ class IRCMessage {
               ],
             ),
             imageUrl: emoteStack.last.url,
-            browserUrl: _getEmoteBrowserUrl(emoteStack.last), // split url source to image and browser urls
+            browserUrl: emoteStack.last.pageUrl,
             title: nextWordIsEmoji
                 ? emoji
                 : '${emoteStack.last.name} (${emoteStack.last.type})',
@@ -1030,7 +1030,7 @@ class IRCMessage {
       context,
       leading: FrostyCachedNetworkImage(imageUrl: emote.url, width: 56),
       imageUrl: emote.url,
-      browserUrl: _getEmoteBrowserUrl(emote),
+      browserUrl: emote.pageUrl,
       title: emote.realName != null
           ? '${emote.name} (${emote.realName})'
           : emote.name,
@@ -1085,6 +1085,7 @@ class IRCMessage {
               title: const Text('Copy name'),
               onTap: () {
                 Clipboard.setData(ClipboardData(text: title.split(' (')[0]));
+
                 Navigator.pop(context);
               },
             ),
@@ -1093,6 +1094,7 @@ class IRCMessage {
             title: const Text('Copy image URL'),
             onTap: () {
               Clipboard.setData(ClipboardData(text: imageUrl));
+
               Navigator.pop(context);
             },
           ),
@@ -1112,46 +1114,6 @@ class IRCMessage {
       ),
     );
   }
-
-  // a helper function for extracting the emote id and return the emote url from the third party
-  static String _getEmoteBrowserUrl(Emote emote) {
-  final uri = Uri.tryParse(emote.url);
-  final segments = uri?.pathSegments ?? [];
-
-  switch (emote.type) {
-    case EmoteType.sevenTVGlobal:
-    case EmoteType.sevenTVChannel:
-      if (segments.length >= 2 && segments[0] == 'emote') {
-        return 'https://7tv.app/emotes/${segments[1]}';
-      }
-      return emote.url;
-
-    case EmoteType.bttvGlobal:
-    case EmoteType.bttvChannel:
-    case EmoteType.bttvShared:
-      if (segments.length >= 2 && segments[0] == 'emote') {
-        return 'https://betterttv.com/emotes/${segments[1]}';
-      }
-      return emote.url;
-
-    case EmoteType.ffzGlobal:
-    case EmoteType.ffzChannel:
-      final emoticonIndex = segments.indexOf('emoticon');
-      if (emoticonIndex != -1 && segments.length > emoticonIndex + 1) {
-        return 'https://www.frankerfacez.com/emoticon/${segments[emoticonIndex + 1]}';
-      }
-
-      final emoteIndex = segments.indexOf('emote');
-      if (emoteIndex != -1 && segments.length > emoteIndex + 1) {
-        return 'https://www.frankerfacez.com/emoticon/${segments[emoteIndex + 1]}';
-      }
-
-      return emote.url;
-
-    default:
-      return emote.url;
-  }
-}
 
   /// Parses an IRC string and returns its corresponding [IRCMessage] object.
   factory IRCMessage.fromString(String whole, {String? userLogin}) {
