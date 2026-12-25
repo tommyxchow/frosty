@@ -8,6 +8,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+      - run: node --test scripts/claude-review.test.mjs
       # Match the JDK the release workflows build with, so the release-mode APK
       # check below faithfully catches what would break a real release.
       - uses: actions/setup-java@v6
