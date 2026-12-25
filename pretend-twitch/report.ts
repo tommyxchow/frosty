@@ -20,8 +20,25 @@ import { root } from './walk-files.ts';
 
 export type Result = { walk: string; run: string; passed: boolean; seconds: number; message?: string };
 
-/** One thing that was tried. `note` is what somebody should know who looks at it. */
-type Try = { what: string; walk: string; pictures?: string[]; before?: string; video?: string; note?: string };
+/** What walks.ts leaves behind: how each walk went, and what the app asked for that has no answer. */
+export type Saved = { walks: Result[]; unknown: string[] };
+
+/**
+ * One thing that was tried. `before` is a picture to have of the older app too,
+ * and `beforeShows` the words that are on it there. `look` is what the walk can't
+ * check, so somebody has to look at the picture, and `note` what else to know.
+ */
+type Try = {
+  what: string;
+  walk: string;
+  pictures?: string[];
+  before?: string;
+  beforeShows?: string;
+  video?: string;
+  look?: string;
+  note?: string;
+  androidOnly?: boolean;
+};
 type Change = { title: string; pull?: number; tries: Try[] };
 export type Plan = { changes: Change[]; left: { what: string; pull?: number }[] };
 
@@ -30,23 +47,26 @@ export type Files = Map<string, string>;
 
 const pullLink = (pull: number) => `[#${pull}](https://github.com/tommyxchow/frosty/pull/${pull})`;
 
-type Walked = { plan: Plan; results: Result[]; files: Files; phone: string; expected?: string[] };
+type Walked = { plan: Plan; results: Result[]; files: Files; phone: string; expected?: string[]; unknown?: string[] };
 
 /** The page, and the files it shows. A walk in [expected] without a result counts as one that failed. */
-export function writeReport({ plan, results: found, files, phone, expected = [] }: Walked) {
+export function writeReport({ plan, results: found, files, phone, expected = [], unknown = [] }: Walked) {
   const missing = expected.filter((walk) => !found.some((it) => it.walk === walk && !it.run.includes('before')));
   const results = [...found, ...missing.map((walk) => ({ walk, run: 'none', passed: false, seconds: 0 }) as Result)];
   const shown = new Map<string, string>();
+  let missed: string[] = [];
   const show = (name: string, text: string, end: string, prefix = '') => {
     const path = files.get(prefix + name);
-    if (!path) return undefined;
+    if (!path) return void missed.push(`\`${prefix}${name}\``);
     const file = `${prefix.replace('/', '-')}${name}.${end}`;
     shown.set(file, path);
     return `![${text}](${file})`;
   };
   const runsOf = (walk: string) => results.filter((it) => it.walk === walk && !it.run.includes('before'));
   const worked = ({ walk }: Try) => runsOf(walk).length > 0 && runsOf(walk).every((it) => it.passed);
-  const ran = ({ walk }: Try) => runsOf(walk).length > 0;
+  const isOther = ({ androidOnly }: Try) => androidOnly && /iphone/i.test(phone);
+  const ran = (it: Try) => runsOf(it.walk).length > 0 && !isOther(it);
+  const hasOlder = (walk: string) => results.some((it) => it.walk === walk && it.run === 'before');
 
   const changes = plan.changes.filter(({ tries }) => tries.some(ran));
   const overview = changes.map(({ title, pull, tries }) => {
@@ -60,19 +80,26 @@ export function writeReport({ plan, results: found, files, phone, expected = [] 
     const parts = tries.filter(ran).map((it) => {
       const failure = runsOf(it.walk).find((run) => !run.passed);
       const lines = [`**${worked(it) ? 'Worked' : 'Did not work'}:** ${it.what}`];
+      missed = [];
+      if (it.look && worked(it)) lines.push(`**Look yourself, the robot can't tell:** ${it.look}`);
       if (it.note) lines.push(it.note);
       if (failure) lines.push(`The walk \`${it.walk}\` stopped at: ${failure.message ?? 'it never ran'}`);
       const pictures = it.pictures ?? [];
       if (it.before) {
-        const old = show(it.before, 'Before: the app on main', 'png', 'before/');
+        const old = files.has(`before/${it.before}`) || hasOlder(it.walk)
+          ? show(it.before, 'Before: the app on main', 'png', 'before/')
+          : undefined;
         const now = show(it.before, 'After: with this change', 'png');
         lines.push([old, now].filter(Boolean).join(' '));
       }
       const rest = pictures.map((name) => show(name, name.replace(`${it.walk}-`, '').replaceAll('-', ' '), 'png'));
       if (it.video) rest.push(show(it.video, `${it.what} (recording)`, 'mp4'));
       lines.push(rest.filter(Boolean).join('\n'));
+      // A walk that stopped takes no more pictures, and says so already.
+      if (missed.length && worked(it)) lines.push(`Missing: ${missed.join(', ')}.`);
       return lines.filter(Boolean).join('\n\n');
     });
+    for (const it of tries.filter(isOther)) parts.push(`**Not tried here, only on Android:** ${it.what}`);
     return [`## ${title}${pull ? ` (${pullLink(pull)})` : ''}`, ...parts].join('\n\n');
   });
 
@@ -80,7 +107,9 @@ export function writeReport({ plan, results: found, files, phone, expected = [] 
   const broken = tries.filter((it) => !worked(it)).length;
   const verdict = broken
     ? `Verdict: ${broken} of ${tries.length} things tried didn't work, see below`
-    : `Verdict: good, all ${tries.length} things tried worked`;
+    : unknown.length
+      ? "Verdict: everything tried worked, but the app asked for something that the pretend Twitch doesn't know, see the end"
+      : `Verdict: good, all ${tries.length} things tried worked`;
   const counted = results.filter((it) => !it.run.includes('before'));
 
   const page = [
@@ -89,8 +118,8 @@ export function writeReport({ plan, results: found, files, phone, expected = [] 
     'A robot used the app the way a person does, signed in as the made-up Willow on a pretend Twitch. Nobody and nothing in these pictures is real. Only the walks about video have one, so the others say that the video stopped.',
     overview.join('\n'),
     ...sections,
-    '## What only a person can check',
-    'No simulator shows these, so nobody has tried them here:',
+    '## What is left for a person',
+    'Nothing here tried these. Most need a real phone or the real Twitch:',
     plan.left.map(({ what, pull }) => `- ${what}${pull ? ` (${pullLink(pull)})` : ''}`).join('\n'),
     '## Details',
     ['| Walk | Passed | Seconds |', '| --- | --- | --- |']
@@ -101,6 +130,9 @@ export function writeReport({ plan, results: found, files, phone, expected = [] 
         ),
       )
       .join('\n'),
+    ...(unknown.length
+      ? ['The app asked for these, and the pretend Twitch has no answer:', unknown.map((it) => `- \`${it}\``).join('\n')]
+      : []),
   ].join('\n\n');
   return { page: `${page}\n`, shown };
 }
@@ -145,11 +177,16 @@ if (import.meta.main) {
   });
   const folders = positionals.flatMap(phonesIn);
   const results: Result[] = [];
+  const unknown = new Set<string>();
   const files: Files = new Map();
   for (const folder of folders) {
     const saved = Bun.file(join(folder, 'results.json'));
     // A phone that broke down saved none, and --expect says what it should have walked.
-    if (await saved.exists()) results.push(...((await saved.json()) as Result[]));
+    if (await saved.exists()) {
+      const { walks, unknown: asked }: Saved = await saved.json();
+      results.push(...walks);
+      for (const it of asked) unknown.add(it);
+    }
     for (const [name, path] of filesIn(folder)) files.set(name, path);
   }
   // A walk that stops while it records leaves half a file, which no player opens.
@@ -163,6 +200,7 @@ if (import.meta.main) {
     results,
     files,
     phone: values.phone,
+    unknown: [...unknown],
     expected: values.expect.split(/\s+/).filter(Boolean),
   });
   rmSync(values.out, { recursive: true, force: true });

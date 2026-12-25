@@ -1,5 +1,5 @@
-# The last row of each long list can be reached and isn't under the phone's own bar at
-# the bottom: emotes, chatters, blocked people, and the release notes.
+# The last row of two long lists can be reached and isn't under the phone's own bar at
+# the bottom: 100 emotes, and everybody in a big chat.
 appId: com.tommychow.frosty
 name: last-rows
 ---
@@ -44,6 +44,20 @@ name: last-rows
     timeout: 3000
 - takeScreenshot: last-rows-emotes
 # 100 emotes end in the fourth place of the thirteenth row.
+- tapOn:
+    point: "44%,93%"
+    waitToSettleTimeoutMs: 500
+- tapOn:
+    text: Send
+    waitToSettleTimeoutMs: 500
+- extendedWaitUntil:
+    visible: .*Willow.*
+    timeout: 10000
+- runScript:
+    file: parts/heard.js
+    env:
+      LINES: |
+        PRIVMSG #mapletree :fox100
 - tapOn:
     text: Emote menu
     waitToSettleTimeoutMs: 500

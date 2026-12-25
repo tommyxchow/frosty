@@ -1,5 +1,5 @@
-# The list of a big chat's people, far down, while the crowd keeps writing. The name
-# somebody taps is the one that opens.
+# The list of a big chat's people, near its end, while 150 more write for the first
+# time. The names stay where they are, so the one somebody taps is the one that opens.
 appId: com.tommychow.frosty
 name: chatters
 ---
@@ -7,11 +7,11 @@ name: chatters
 - runScript:
     file: parts/tell.js
     env:
-      ORDER: '{"do": "talk a lot", "channel": "mapletree", "perSecond": 60, "seconds": 6}'
-- waitForAnimationToEnd:
-    timeout: 6000
-- waitForAnimationToEnd:
-    timeout: 3000
+      ORDER: '{"do": "talk a lot", "channel": "mapletree", "perSecond": 60, "seconds": 4, "people": 150}'
+- runScript:
+    file: parts/tell.js
+    env:
+      ORDER: '{"do": "wait", "seconds": 5}'
 - tapOn:
     text: More
     waitToSettleTimeoutMs: 500
@@ -29,43 +29,29 @@ name: chatters
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: chatters-top
+- scrollUntilVisible:
+    element: acorn99
+    speed: 90
+    timeout: 60000
+- takeScreenshot: chatters-far-down
+# In the alphabet all of them come before acorn99, so they would push it away.
 - runScript:
     file: parts/tell.js
     env:
-      ORDER: '{"do": "talk a lot", "channel": "mapletree", "perSecond": 5, "seconds": 60}'
-- swipe:
-    start: 50%,85%
-    end: 50%,30%
-    duration: 200
-- swipe:
-    start: 50%,85%
-    end: 50%,30%
-    duration: 200
-- swipe:
-    start: 50%,85%
-    end: 50%,30%
-    duration: 200
-- swipe:
-    start: 50%,85%
-    end: 50%,30%
-    duration: 200
-- scrollUntilVisible:
-    element: acorn250
-    speed: 80
-    timeout: 60000
-    centerElement: true
-- takeScreenshot: chatters-far-down
+      ORDER: '{"do": "talk a lot", "channel": "mapletree", "perSecond": 60, "seconds": 4, "startAt": 150}'
+- runScript:
+    file: parts/tell.js
+    env:
+      ORDER: '{"do": "wait", "seconds": 5}'
+- assertVisible: acorn99
+- takeScreenshot: chatters-more-came
 - tapOn:
-    text: acorn250
+    text: acorn99
     waitToSettleTimeoutMs: 500
 - extendedWaitUntil:
-    visible: Acorn250.*
+    visible: Acorn99.*
     timeout: 10000
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: chatters-person
-- assertVisible: Acorn250
-- runScript:
-    file: parts/tell.js
-    env:
-      ORDER: '{"do": "be quiet"}'
+- assertVisible: Acorn99

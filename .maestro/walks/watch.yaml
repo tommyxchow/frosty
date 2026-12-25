@@ -1,5 +1,5 @@
 # Watching a stream in Frosty's player: the picture runs, there are qualities to pick,
-# and after a pause of 20 seconds it goes back to live. The number in the picture
+# and after a pause of 10 seconds it goes back to live. The number in the picture
 # counts the seconds.
 appId: com.tommychow.frosty
 name: watch
@@ -59,11 +59,11 @@ tags: [motion]
 - tapOn:
     text: Pause
     waitToSettleTimeoutMs: 500
-# Twenty seconds, in which somebody just waits.
+# No longer than that: 30 seconds behind live, Frosty goes back to it by itself.
 - runScript:
     file: parts/tell.js
     env:
-      ORDER: '{"do": "wait", "seconds": 20}'
+      ORDER: '{"do": "wait", "seconds": 10}'
 - runFlow: parts/show-controls.yaml
 - takeScreenshot: watch-paused
 - tapOn:

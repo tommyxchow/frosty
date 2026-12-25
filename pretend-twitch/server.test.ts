@@ -397,7 +397,20 @@ describe('misbehaving', () => {
     };
     expect(await namesAt(emotes)).toEqual(['treeWave', 'rowanLove', 'rowanHype']);
     expect(await namesAt(`${emotes}&broadcaster_id=2002`)).toEqual(['treeWave', 'rowanLove', 'rowanHype', 'mapleHi']);
-    expect(await namesAt(`${emotes}&broadcaster_id=1001`)).toEqual(['treeWave', 'rowanLove', 'rowanHype']);
+    expect(await namesAt(`${emotes}&broadcaster_id=1001`)).toEqual(['treeWave', 'rowanLove', 'rowanHype', 'rowanHi']);
+    expect(await namesAt(`${emotes}&broadcaster_id=1002`)).toEqual(['treeWave', 'rowanLove', 'rowanHype']);
+  });
+
+  test('a channel that is not followed anymore is gone from both lists', async () => {
+    const token = (await signIn()).get('access_token');
+    const lists = ['streams/followed?user_id=9001', 'channels/followed?user_id=9001'];
+    const isIn = async (list: string) => {
+      const { data } = await (await get(`https://api.twitch.tv/helix/${list}`, token)).json();
+      return data.some((it: Record<string, string>) => (it.user_login ?? it.broadcaster_login) === 'rowan');
+    };
+    expect(await Promise.all(lists.map(isIn))).toEqual([true, true]);
+    await tell({ do: 'unfollow', channel: 'rowan' });
+    expect(await Promise.all(lists.map(isIn))).toEqual([false, false]);
   });
 
   test('everything that was wrong is right again after behave, and who is signed in stays', async () => {

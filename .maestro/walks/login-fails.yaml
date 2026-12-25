@@ -1,5 +1,5 @@
-# A login that Twitch can't finish says so in words, twice: when Twitch has a
-# problem, and when the account loads later. Then a third try works.
+# A login that Twitch can't finish because it has a problem says so in words. Then
+# the next try works.
 appId: com.tommychow.frosty
 name: login-fails
 ---

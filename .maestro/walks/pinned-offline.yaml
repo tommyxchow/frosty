@@ -1,4 +1,5 @@
-# Pinning a channel. When its stream ends, it's still there, under Offline.
+# Pinning a channel, and then not following it anymore. It's still there, and also
+# under Offline when its stream ends.
 appId: com.tommychow.frosty
 name: pinned-offline
 ---
@@ -12,6 +13,15 @@ name: pinned-offline
 - waitForAnimationToEnd:
     timeout: 5000
 - tapOn: Pin Rowan
+- waitForAnimationToEnd:
+    timeout: 5000
+- runScript:
+    file: parts/tell.js
+    env:
+      ORDER: '{"do": "unfollow", "channel": "rowan"}'
+- swipe:
+    start: 50%,30%
+    end: 50%,80%
 - waitForAnimationToEnd:
     timeout: 5000
 - extendedWaitUntil:

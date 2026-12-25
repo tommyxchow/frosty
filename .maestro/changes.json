@@ -13,13 +13,14 @@
           ]
         },
         {
-          "what": "Logging in again from that line. The chat stays open, the unlocked emotes are there, and an emote for followers can be sent.",
+          "what": "Logging in again from that line. The chat stays open, the unlocked emotes are there, and an emote for followers can be sent. So can one for the followers of another channel that Willow subscribes to.",
           "walk": "every-emote",
           "pictures": [
             "every-emote-offer-light",
             "every-emote-offer-dark",
             "every-emote-channel",
-            "every-emote-unlocked"
+            "every-emote-unlocked",
+            "every-emote-another-channel"
           ]
         },
         {
@@ -43,6 +44,14 @@
             "moderate-ban-refused",
             "moderate-banned"
           ]
+        },
+        {
+          "what": "Leaving the login page early changes nothing. After turning on moderator tools and then logging in again for the emotes, the tools are still there.",
+          "walk": "tools-after-emotes",
+          "pictures": [
+            "tools-after-emotes-left-early",
+            "tools-after-emotes-still-there"
+          ]
         }
       ]
     },
@@ -62,7 +71,8 @@
             "first-start-guest",
             "first-start-guest-chat"
           ],
-          "before": "first-start-setup-light"
+          "before": "first-start-setup-light",
+          "beforeShows": "Share crash logs and analytics.*"
         },
         {
           "what": "Every settings page.",
@@ -79,7 +89,8 @@
             "settings-pages-chat-4",
             "settings-pages-muted-words"
           ],
-          "before": "settings-pages-video-light"
+          "before": "settings-pages-video-light",
+          "beforeShows": "Native player.*"
         },
         {
           "what": "No connection, then a problem at Twitch. Both say what happened and have a button to try again.",
@@ -89,7 +100,8 @@
             "no-connection-offline-dark",
             "no-connection-twitch-problem"
           ],
-          "before": "no-connection-offline-light"
+          "before": "no-connection-offline-light",
+          "beforeShows": "No top categories"
         },
         {
           "what": "Blocking somebody asks with their name, and they can be unblocked in the settings.",
@@ -98,7 +110,8 @@
             "block-someone-list",
             "block-someone-unblock"
           ],
-          "before": "block-someone-question"
+          "before": "block-someone-question",
+          "beforeShows": "Are you sure you want to block.*"
         },
         {
           "what": "Looking for a channel that isn't there says that there is none.",
@@ -130,7 +143,7 @@
       "pull": 645,
       "tries": [
         {
-          "what": "Watching a stream, pausing it for 20 seconds and playing on. It goes back to live, which the counter in the picture shows.",
+          "what": "Watching a stream, pausing it for 10 seconds and playing on. It is as close to live as before.",
           "walk": "watch",
           "pictures": [
             "watch-playing",
@@ -141,13 +154,14 @@
           "video": "watch-pause"
         },
         {
-          "what": "Twitch's own player shows one play button, Frosty's, and it works.",
+          "what": "Watching in Twitch's own player: pausing and playing on with Frosty's button.",
           "walk": "web-player",
           "pictures": [
             "web-player-setting",
-            "web-player-playing"
+            "web-player-playing",
+            "web-player-one-button"
           ],
-          "before": "web-player-one-button"
+          "look": "In the last picture there is one play button. Twitch's own one is purple."
         },
         {
           "what": "\"Open in browser\" on a 7TV, a BTTV and an FFZ emote opens its page.",
@@ -165,17 +179,19 @@
           "pictures": [
             "accent-reset-random"
           ],
-          "before": "accent-reset-reset"
+          "before": "accent-reset-reset",
+          "beforeShows": "Accent color"
         },
         {
-          "what": "Turning \"Animated emotes\" off. The emote that went through four colors holds still, and there is no gap.",
+          "what": "Turning \"Animated emotes\" off. The emote that went through four colors holds still.",
           "walk": "still-emotes",
           "pictures": [
             "still-emotes-moving",
             "still-emotes-switch",
             "still-emotes-still"
           ],
-          "video": "still-emotes-moving"
+          "video": "still-emotes-moving",
+          "look": "In the last picture there are two emotes in what Hazel wrote, and no gap."
         },
         {
           "what": "Highlighting somebody. Their messages have an edge there, in another channel, and after a restart.",
@@ -241,7 +257,8 @@
           "pictures": [
             "hotel-wifi-online"
           ],
-          "before": "hotel-wifi-hotel"
+          "before": "hotel-wifi-hotel",
+          "beforeShows": "Following.*|Top.*"
         },
         {
           "what": "A login that Twitch can't finish says so, and the next try works.",
@@ -255,18 +272,19 @@
           "what": "Twitch answers slowly at the start, and somebody goes to Search. They stay there.",
           "walk": "keeps-your-tab",
           "pictures": [
-            "keeps-your-tab-before-the-answer"
-          ],
-          "before": "keeps-your-tab-after-the-answer"
+            "keeps-your-tab-before-the-answer",
+            "keeps-your-tab-after-the-answer"
+          ]
         },
         {
-          "what": "A pinned channel is still there when its stream ends.",
+          "what": "A pinned channel that Willow doesn't follow anymore is still there when its stream ends.",
           "walk": "pinned-offline",
           "pictures": [
             "pinned-offline-live",
             "pinned-offline-offline-dark"
           ],
-          "before": "pinned-offline-offline-light"
+          "before": "pinned-offline-offline-light",
+          "beforeShows": "Hazel.*"
         }
       ]
     },
@@ -284,12 +302,14 @@
           ]
         },
         {
-          "what": "The last row of the emotes and the chatters can be reached, above the bar at the bottom.",
+          "what": "The last of 100 emotes can be tapped, and the last name of a big chat can be reached.",
           "walk": "last-rows",
           "pictures": [
             "last-rows-emotes",
             "last-rows-chatters"
-          ]
+          ],
+          "look": "The last row is above the bar at the bottom.",
+          "note": "This Android phone is one with Android 14. On Android 15 the app also draws under that bar."
         }
       ]
     },
@@ -323,11 +343,12 @@
           ]
         },
         {
-          "what": "The chatters of a big chat, far down, while people write. The name somebody taps is the one that opens.",
+          "what": "The names in a big chat, near the end, while 150 more people write. They stay where they are, and the one somebody taps is the one that opens.",
           "walk": "chatters",
           "pictures": [
             "chatters-top",
             "chatters-far-down",
+            "chatters-more-came",
             "chatters-person"
           ]
         },
@@ -339,7 +360,7 @@
             "link-in-chat-opened",
             "link-in-chat-back"
           ],
-          "note": "Android only: an iPhone opens such a link in a browser, on the real Twitch, so the walk leaves it alone there."
+          "androidOnly": true
         }
       ]
     },
@@ -419,6 +440,22 @@
       "pull": 645
     },
     {
+      "what": "A link to a Twitch channel in chat on an iPhone. It opens in a browser, on the real Twitch.",
+      "pull": 635
+    },
+    {
+      "what": "The last rows on a phone with Android 15 or later, and those of Add chat, Blocked users and the release notes.",
+      "pull": 640
+    },
+    {
+      "what": "Pressing play in Twitch's own player on a phone that blocks autoplay.",
+      "pull": 645
+    },
+    {
+      "what": "What Frosty says after a ban, a timeout or a delete in merged chats.",
+      "pull": 641
+    },
+    {
       "what": "Sound, from a stream or a Bluetooth speaker, and that it stops when Android's small window closes.",
       "pull": 641
     },
@@ -470,7 +507,9 @@
       "search-and-setting",
       "no-connection",
       "pinned-offline",
-      "keeps-your-tab"
+      "keeps-your-tab",
+      "expired-sign-in",
+      "hotel-wifi"
     ],
     "lib/screens/home/search/": [
       "search-and-setting",
@@ -482,7 +521,20 @@
       "accent-reset",
       "still-emotes",
       "web-player",
+      "watch",
       "sign-out"
+    ],
+    "lib/screens/settings/stores/settings_store": [
+      "settings-pages",
+      "search-and-setting",
+      "accent-reset",
+      "still-emotes",
+      "web-player",
+      "watch",
+      "highlight",
+      "pinned-offline",
+      "two-chats",
+      "merged-chats"
     ],
     "lib/screens/settings/account/": [
       "sign-out",
@@ -498,12 +550,14 @@
       "sign-out",
       "every-emote",
       "say-no-to-emotes",
-      "moderate"
+      "moderate",
+      "tools-after-emotes"
     ],
     "lib/screens/settings/stores/user_store": [
       "block-someone",
       "moderate",
-      "every-emote"
+      "every-emote",
+      "tools-after-emotes"
     ],
     "lib/screens/channel/": [
       "read-chat",
@@ -518,6 +572,8 @@
       "link-in-chat",
       "highlight",
       "moderate",
+      "tools-after-emotes",
+      "block-someone",
       "every-emote",
       "say-no-to-emotes",
       "emotes-in-chat",
@@ -548,6 +604,8 @@
       "link-in-chat",
       "highlight",
       "moderate",
+      "tools-after-emotes",
+      "block-someone",
       "every-emote",
       "say-no-to-emotes",
       "emotes-in-chat",
@@ -568,7 +626,8 @@
     "lib/screens/channel/chat/details/": [
       "sleep-timer",
       "chatters",
-      "two-chats"
+      "two-chats",
+      "last-rows"
     ],
     "lib/widgets/accent": [
       "accent-reset"
@@ -577,14 +636,13 @@
       "writing",
       "copy-and-reply",
       "send-and-reply",
-      "message-not-sent"
+      "message-not-sent",
+      "recent-emotes",
+      "every-emote",
+      "two-chats"
     ],
     "assets/release-notes.md": [
       "first-start"
-    ],
-    ".maestro/both-looks.yaml": [
-      "first-start",
-      "settings-pages"
     ],
     ".maestro/home.yaml": [],
     ".maestro/start.yaml": [],

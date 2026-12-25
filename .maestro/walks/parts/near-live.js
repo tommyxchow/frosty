@@ -5,4 +5,4 @@ function seconds(text) {
   if (!number) throw new Error('There is no delay in: ' + text);
   return Number(number[1]);
 }
-if (seconds(NOW) > seconds(BEFORE) + 8) throw new Error('From ' + BEFORE + ' it went to ' + NOW);
+if (seconds(NOW) > seconds(BEFORE) + 6) throw new Error('From ' + BEFORE + ' it went to ' + NOW);

@@ -36,6 +36,23 @@ name: highlight
     file: ../both-looks.yaml
     env:
       NAME: highlight-here
+- tapOn:
+    text: Hazel
+    waitToSettleTimeoutMs: 500
+- extendedWaitUntil:
+    visible: Reply
+    timeout: 10000
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: More
+    rightOf: Reply
+    waitToSettleTimeoutMs: 500
+- extendedWaitUntil:
+    visible: Stop highlighting Hazel
+    timeout: 10000
+- waitForAnimationToEnd:
+    timeout: 3000
 - stopApp
 - launchApp
 - extendedWaitUntil:
@@ -52,3 +69,18 @@ name: highlight
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: highlight-another-channel
+- tapOn: Hazel
+- extendedWaitUntil:
+    visible: Reply
+    timeout: 10000
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: More
+    rightOf: Reply
+    waitToSettleTimeoutMs: 500
+- extendedWaitUntil:
+    visible: Stop highlighting Hazel
+    timeout: 10000
+- waitForAnimationToEnd:
+    timeout: 3000

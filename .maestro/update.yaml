@@ -24,4 +24,4 @@ name: update
 - takeScreenshot: update-emote-menu
 - assertVisible: Log in again to see all your emotes.
 - assertVisible: Global.*
-- assertVisible: Rowan.*
+- assertVisible: Rowan.*Tab.*

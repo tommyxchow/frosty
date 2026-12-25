@@ -72,6 +72,8 @@ const wellBehaved = {
   hasVideo: false,
   /** Channels whose stream is over, by login. */
   ended: [] as string[],
+  /** Channels that Willow doesn't follow anymore, by login. */
+  unfollowed: [] as string[],
   /** How many emotes MapleTree has on 7TV, in place of the one in data/. */
   emoteCount: 0,
 };
@@ -215,11 +217,15 @@ export function start({ port = 4000, controlPort = port && port + 1 } = {}) {
     if (found.call === `GET ${helix}users/blocks`) data = blocks;
     // With a channel, Twitch adds the emotes somebody has for following it.
     if (found.call === `GET ${helix}chat/emotes/user`) {
-      const channel = answers.find((it) => it.call === `GET ${helix}chat/emotes`)!;
-      const id = channel.only!.broadcaster_id;
-      if (query.get('broadcaster_id') === id) data = [...data, ...channel.body.data.map((it: Json) => ({ ...it, owner_id: id }))];
+      const [mapleHi] = answers.find((it) => it.call === `GET ${helix}chat/emotes`)!.body.data;
+      const id = query.get('broadcaster_id');
+      if (id === '2002') data = [...data, { ...mapleHi, owner_id: id }];
+      if (id === '1001') data = [...data, { ...mapleHi, id: '32', name: 'rowanHi', emote_set_id: '603', owner_id: id }];
     }
     if (found.call.startsWith(`GET ${helix}streams`)) data = data.filter((it) => !mood.ended.includes(it.user_login));
+    if (found.call.endsWith('/followed')) {
+      data = data.filter((it) => !mood.unfollowed.includes(it.user_login ?? it.broadcaster_login));
+    }
     const asked = Object.entries(filter).filter(([name]) => query.has(name));
     if (asked.length) {
       data = data.filter((it) => asked.some(([name, field]) => query.getAll(name).includes(it[field!])));
@@ -431,6 +437,10 @@ export function start({ port = 4000, controlPort = port && port + 1 } = {}) {
     'show video'() {
       mood.hasVideo = true;
     },
+    /** Like Willow did it on another device, since Frosty can't. */
+    unfollow({ channel }) {
+      mood.unfollowed.push(channel);
+    },
     'end stream'({ channel }) {
       mood.ended.push(channel);
     },
@@ -448,9 +458,12 @@ export function start({ port = 4000, controlPort = port && port + 1 } = {}) {
     say({ channel, from, text }) {
       say(channel, { from, text, color: colorsOf[from] });
     },
-    /** A crowd that writes `perSecond` lines, until it is quiet or `seconds` are over. */
-    'talk a lot'({ channel, perSecond = 10, seconds = 60, people = crowd.length }) {
-      let line = 0;
+    /**
+     * A crowd that writes `perSecond` lines, until it is quiet or `seconds` are over. It
+     * takes turns, beginning after the first `startAt` people.
+     */
+    'talk a lot'({ channel, perSecond = 10, seconds = 60, people = crowd.length, startAt = 0 }) {
+      let line = startAt;
       const end = Date.now() + seconds * 1000;
       const talk = setInterval(() => {
         if (Date.now() > end) return stopTalking();

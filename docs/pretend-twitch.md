@@ -2,7 +2,7 @@
 
 A robot opens a test build of Frosty, signs in, reads and writes in chat, and loses its connection, on Android and on iPhone. It never meets the real Twitch. The app asks a small program in `pretend-twitch/` instead, over the network, so nobody needs an account or a secret.
 
-The app can still open web pages, like a link in chat. So on GitHub neither phone can reach Twitch or the emote services at all: the emulator can't look up any name, and the Mac has their names blocked. On your own computer, start the emulator with `-dns-server 127.0.0.1` for the same.
+The app can still open web pages, like a link in chat. So on GitHub neither phone can reach Twitch or the emote services at all: the emulator can't look up any name, and the Mac has the name of every service the app uses blocked. Both check that before the first walk. On your own computer, start the emulator with `-dns-server 127.0.0.1` for the same.
 
 ```
  Maestro ──taps──▶ test build of Frosty ──http and chat──▶ pretend Twitch
@@ -13,7 +13,7 @@ The app can still open web pages, like a link in chat. So on GitHub neither phon
 
 Each walk is a file in `.maestro/walks/` that starts with a fresh app and signs in through Frosty's own login screen. The comment at its top says what somebody does in it and what should happen. `.maestro/changes.json` lists all of them by the pull request they belong to, with the pictures they take, the files of the app each one goes through, and what is left for a person.
 
-A walk takes a picture before it checks what's on it, so one that stops still shows why.
+A walk takes a picture before it checks what's on it, so one that stops still shows why. What a walk can't check, like a gap where an emote should be, goes into `look` in that file. The report then asks whoever reads it to look.
 
 ## Running them
 
@@ -32,7 +32,7 @@ The branch has to be pushed. Which walks run:
   gh workflow run ios-simulator.yml --ref <branch> -f walks="$(bun pretend-twitch/walks.ts --touched origin/main --list)"
   ```
 
-- **With a before and an after:** add `-f before=main`. The same steps first take pictures of `main`'s app, and then the new app goes over it while somebody is signed in.
+- **With a before and an after:** add `-f before=main`. The same steps first take pictures of `main`'s app, and then the new app goes over it while somebody is signed in. `beforeShows` has the words that have to be on such a picture, so one of a wrong screen is never shown.
 
 For a walk you added or changed, use `-f times=10`: one that fails now and then is worse than none. Add it to `.maestro/changes.json` too, or `bun test pretend-twitch` fails.
 
@@ -47,8 +47,8 @@ On your own computer you need [Bun](https://bun.sh), [Maestro](https://maestro.m
 ```bash
 export ALLOW_DEBUG_SIGNED_RELEASE=1          # a debug build stops without a signing key otherwise
 flutter build apk --debug --dart-define=TEST_SERVER=10.0.2.2:4000 --dart-define=CLIENT_ID=pretend
-adb install build/app/outputs/flutter-apk/app-debug.apk
-bun pretend-twitch/walks.ts read-chat        # or no name for all, or --touched origin/main
+# With no name it's all of them, and --touched origin/main in its place works too.
+bun pretend-twitch/walks.ts --app build/app/outputs/flutter-apk/app-debug.apk read-chat
 bun pretend-twitch/report.ts build/walks     # makes build/report
 ```
 
@@ -62,8 +62,8 @@ A walk, or you in a second window, can tell the server what to do. It listens fo
 curl localhost:4001/pretend -d '{"do": "drop chat", "seconds": 20}'
 ```
 
-- **Faults:** `go offline` and `go online`, `be a hotel` (wifi whose own page answers everything), `drop chat`, `lose a message`, `be slow`, `fail`, `expire sign-ins`, and `leave out` a permission. `behave` ends all of them.
-- **People:** `say`, `talk a lot` (a crowd of up to 300) and `be quiet`, `delete`, `silence`, `end stream`.
+- **Faults:** `go offline` and `go online`, `be a hotel` (wifi whose own page answers everything), `drop chat`, `lose a message`, `be slow`, `fail`, `expire sign-ins`, and `leave out` a permission. `behave` ends `be a hotel`, `be slow`, `fail` and `leave out`.
+- **People:** `say`, `talk a lot` (a crowd of up to 300) and `be quiet`, `delete`, `silence`, `end stream`, `unfollow`.
 - **Things to see:** `show video`, `have emotes`, `add an emote`.
 - **The rest:** `reset` starts over, `wait for chat`, `wait`. All of them are in `orders` in `server.ts`, with what they take.
 
@@ -87,7 +87,7 @@ They are JSON in `pretend-twitch/data/`, one entry for each call. An answer has 
 - **`realCall`**: what the drift check asks, when that isn't the call itself.
 - **`{2 hours ago}`** in a value is filled in when the app asks.
 
-An app that asks for something with no entry fails the walk, and the run's summary names it.
+An app that asks for something with no entry fails the run, and the report names it.
 
 `bun test pretend-twitch` checks it against the shared cases in `test/cases/`: every call in there has an answer, every record has the fields the app reads, and chat says the same lines. So when a fact about Twitch changes, change the case first.
 

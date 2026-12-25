@@ -1,5 +1,5 @@
-# Two chats merged into one list. It follows the newest message of both, holds still
-# while somebody reads back, and shows a deleted message as deleted.
+# Two chats merged into one list. It follows the newest message of both and shows a
+# deleted message as deleted.
 appId: com.tommychow.frosty
 name: merged-chats
 ---

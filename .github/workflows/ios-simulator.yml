@@ -260,14 +260,19 @@ jobs:
       # simulator asks this Mac where a name is. Everything else is still there.
       - name: Take the real Twitch off the network
         run: |
-          grep -ohE '\}[a-z0-9.-]+\.[a-z]+' lib/addresses.dart | tr -d '}' | sort -u |
-            cat - <(printf '%s\n' m.twitch.tv passport.twitch.tv www.7tv.app www.betterttv.com) |
-            sed 's/^/0.0.0.0 /' | sudo tee -a /etc/hosts
+          hosts=$(grep -ohE '\}[a-z0-9.-]+\.[a-z]+' lib/addresses.dart | tr -d '}'
+            printf '%s\n' m.twitch.tv passport.twitch.tv clips.twitch.tv static.twitchcdn.net \
+              www.7tv.app cdn.7tv.app www.betterttv.com cdn.frankerfacez.com)
+          # An iPhone asks for the newer kind of address too.
+          for host in $hosts; do printf '0.0.0.0 %s\n:: %s\n' "$host" "$host"; done | sudo tee -a /etc/hosts
           sudo dscacheutil -flushcache
-          if curl -sm 10 -o /dev/null https://www.twitch.tv; then
-            echo "::error::This phone can reach the real Twitch."
-            exit 1
-          fi
+          for host in $hosts; do
+            found=$(dscacheutil -q host -a name "$host" | awk '/address:/ { print $2 }' | sort -u | tr '\n' ' ')
+            case "$found" in
+              '0.0.0.0 ' | '0.0.0.0 :: ' | ':: 0.0.0.0 ') ;;
+              *) echo "::error::This phone may reach the real $host, at: $found"; exit 1 ;;
+            esac
+          done
       - name: Build the Dart code for the pretend Twitch and add it to the app
         run: |
           define() { printf '%s' "$1" | base64; }

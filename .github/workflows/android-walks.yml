@@ -101,7 +101,8 @@ jobs:
           bun pretend-twitch/point-at-server.ts older 10.0.2.2:4000
           cd older
           flutter pub get --enforce-lockfile
-          flutter build apk --debug --target-platform android-x64 --dart-define=CLIENT_ID=pretend
+          flutter build apk --debug --target-platform android-x64 \
+            --dart-define=TEST_SERVER=10.0.2.2:4000 --dart-define=CLIENT_ID=pretend
           mv build/app/outputs/flutter-apk/app-debug.apk ../old.apk
         env:
           ALLOW_DEBUG_SIGNED_RELEASE: '1'
@@ -174,10 +175,11 @@ jobs:
           for scale in window_animation_scale transition_animation_scale animator_duration_scale; do
             "$adb" shell settings put global "$scale" 0
           done
-          if "$adb" shell ping -c 1 -W 3 www.twitch.tv; then
-            echo "::error::This phone can reach the real Twitch."
-            exit 1
-          fi
+          # Only this answer proves it. A ping that gets no reply proves nothing.
+          for host in www.twitch.tv cdn.7tv.app; do
+            "$adb" shell "ping -c 1 -W 3 $host 2>&1" | grep "unknown host $host" ||
+              { echo "::error::This phone may reach the real $host."; exit 1; }
+          done
           # The same layout with a ninth of the pixels, since the processor draws them.
           "$adb" shell wm size 360x800
           "$adb" shell wm density 140

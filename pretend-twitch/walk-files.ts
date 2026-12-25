@@ -1,8 +1,8 @@
 // Which walks there are, which ones a change touches, and how a walk goes through
 // an older app that had other words. Nothing here needs a phone.
 import { Glob } from 'bun';
-import { existsSync, rmSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { existsSync, readFileSync, rmSync } from 'node:fs';
+import { basename, dirname, join } from 'node:path';
 
 export const root = join(import.meta.dir, '..');
 const flows = join(root, '.maestro');
@@ -25,10 +25,25 @@ export function touchedBy(files: string[], touches: Touches, walks = allWalks): 
     const start = Object.keys(touches)
       .filter((it) => file.startsWith(it))
       .sort((a, b) => b.length - a.length)[0];
-    const names = own ? [own] : start ? touches[start] : isInTheApp(file) ? walks : [];
+    const names = own ? [own] : file.startsWith('.maestro/') && !start ? usersOf(file, walks) : start ? touches[start] : isInTheApp(file) ? walks : [];
     for (const name of names) found.add(name);
   }
   return walks.filter((it) => found.has(it));
+}
+
+/** The walks that use [file], which can be through another file. */
+function usersOf(file: string, walks: string[]): string[] {
+  const shared = new Set([basename(file)]);
+  const uses = (path: string) => {
+    const text = readFileSync(path, 'utf8');
+    return [...shared].some((it) => text.includes(it));
+  };
+  const parts = [...new Glob('parts/*').scanSync(folder)];
+  for (let before = 0; before < shared.size; ) {
+    before = shared.size;
+    for (const it of parts) if (uses(join(folder, it))) shared.add(basename(it));
+  }
+  return walks.filter((it) => exists(it) && uses(pathOf(it)));
 }
 
 const isInTheApp = (file: string) => /^(lib|assets|android|ios|pretend-twitch|\.maestro)\/|^pubspec\./.test(file);
@@ -38,9 +53,15 @@ type Command = string | Record<string, any>;
 /**
  * [commands] for an older app, which only has to get to the pictures. So the new
  * words turn into the ones of then, nothing is checked, and a step that can't be
- * done there is passed over.
+ * done there is passed over. That can lead to a wrong screen, so [shows] has the
+ * words that have to be there for a picture that counts, by its name.
  */
-export function forOlderApp(commands: Command[], oldWords: Record<string, string>, isPart = false): Command[] {
+export function forOlderApp(
+  commands: Command[],
+  oldWords: Record<string, string>,
+  isPart = false,
+  shows: Record<string, string> = {},
+): Command[] {
   // The longest first, since a short one can be a piece of it.
   const words = Object.entries(oldWords).sort(([a], [b]) => b.length - a.length);
   const old = (value: any): any => {
@@ -57,9 +78,14 @@ export function forOlderApp(commands: Command[], oldWords: Record<string, string
     if (typeof command === 'string') return command === 'stopRecording' ? [] : [command];
     const [[name, value]] = Object.entries(command);
     if (name === 'assertScreenshot' || (name === 'runScript' && checks.some((it) => value.file?.endsWith(it)))) return [];
-    if (value?.commands) return [{ [name]: { ...old(value), commands: forOlderApp(value.commands, oldWords, isPart) } }];
+    if (value?.commands) return [{ [name]: { ...old(value), commands: forOlderApp(value.commands, oldWords, isPart, shows) } }];
     if (name === 'startRecording') return [];
-    if (name === 'runScript' || name === 'runFlow' || name === 'takeScreenshot') return [command];
+    if (name === 'takeScreenshot' || name === 'runFlow') {
+      const looks = value.env?.NAME;
+      const words = shows[value] ?? shows[`${looks}-light`] ?? shows[`${looks}-dark`];
+      return words ? [{ assertVisible: words }, command] : [command];
+    }
+    if (name === 'runScript') return [command];
     if (isPart) return [{ [name]: old(value) }];
     if (name.startsWith('assert')) return [];
     if (name === 'extendedWaitUntil') {
@@ -74,7 +100,7 @@ export function forOlderApp(commands: Command[], oldWords: Record<string, string
 }
 
 /** Writes the walks for an older app to build/old-walks, and gives back their folder. */
-export async function writeOldWalks(oldWords: Record<string, string>): Promise<string> {
+export async function writeOldWalks(oldWords: Record<string, string>, shows: Record<string, string>): Promise<string> {
   const copy = join(root, 'build/old-walks');
   rmSync(copy, { recursive: true, force: true });
   for (const file of new Glob('**/*').scanSync(flows)) {
@@ -84,7 +110,7 @@ export async function writeOldWalks(oldWords: Record<string, string>): Promise<s
       continue;
     }
     const [head, body] = (await source.text()).split(/^---$/m);
-    const commands = forOlderApp(Bun.YAML.parse(body) as Command[], oldWords, dirname(file) !== 'walks');
+    const commands = forOlderApp(Bun.YAML.parse(body) as Command[], oldWords, dirname(file) !== 'walks', shows);
     // Maestro reads JSON too, which is a kind of YAML.
     await Bun.write(join(copy, file), `${head}---\n${JSON.stringify(commands, null, 1)}\n`);
   }

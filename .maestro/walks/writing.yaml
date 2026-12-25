@@ -1,5 +1,4 @@
-# A long message shows how much room is left and stops at 500 characters. Copying a
-# message into the box and answering one both open the keyboard.
+# A long message shows how much room is left and stops at 500 characters.
 appId: com.tommychow.frosty
 name: writing
 ---

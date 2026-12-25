@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import plan from '../.maestro/changes.json';
 import { filesInLog } from './from-log.ts';
-import { pointAt, realAddresses } from './point-at-server.ts';
+import { pointAt, pointFolderAt, realAddresses } from './point-at-server.ts';
 import { filesIn, phonesIn, writeReport, type Plan, type Result } from './report.ts';
 import { allWalks, forOlderApp, pathOf, root, touchedBy } from './walk-files.ts';
 
@@ -23,6 +23,14 @@ describe('which walks a change touches', () => {
 
   test('a walk that changed is one of them', () => {
     expect(touched('.maestro/walks/d.yaml')).toEqual(['d']);
+  });
+
+  test('a file that walks share touches the walks that use it, also through another one', () => {
+    const touched = (file: string) => touchedBy([file], {});
+    expect(touched('.maestro/walks/parts/near-live.js')).toEqual(['watch']);
+    expect(touched('.maestro/both-looks.yaml')).toContain('merged-chats');
+    expect(touched('.maestro/both-looks.yaml')).not.toContain('read-chat');
+    expect(touched('.maestro/walks/parts/tell.js')).toEqual(allWalks);
   });
 
   test('something in the app that nobody listed could be anything', () => {
@@ -104,6 +112,48 @@ describe('an older app', () => {
     expect(pointed).toContain("scheme: 'http', host: '10.0.2.2', port: 4000, path: '/id.twitch.tv/oauth2/authorize'");
     expect(pointed).toContain("'https://recent-messages.robotty.de/'");
   });
+
+  test('a copy with a setting for the server is left alone, and any other is changed', async () => {
+    const older = mkdtempSync(join(tmpdir(), 'older-'));
+    const file = join(older, 'lib/api.dart');
+    await Bun.write(file, "const url = 'https://api.twitch.tv/helix';");
+    expect(await pointFolderAt('10.0.2.2:4000', older)).toEqual(['lib/api.dart']);
+    expect(await Bun.file(file).text()).toContain('http://10.0.2.2:4000/api.twitch.tv/helix');
+
+    // Without that setting nothing could make sense of these, so this has to know them.
+    const newer = mkdtempSync(join(tmpdir(), 'newer-'));
+    for (const it of ['lib/addresses.dart', 'lib/apis/twitch_gql_api.dart']) {
+      await Bun.write(join(newer, it), Bun.file(join(root, it)));
+    }
+    expect(await pointFolderAt('10.0.2.2:4000', newer)).toEqual([]);
+    const gql = 'lib/apis/twitch_gql_api.dart';
+    expect(await Bun.file(join(newer, gql)).text()).toBe(await Bun.file(join(root, gql)).text());
+  });
+
+  test('a copy that asks for nothing is refused', async () => {
+    const empty = mkdtempSync(join(tmpdir(), 'older-'));
+    await Bun.write(join(empty, 'lib/main.dart'), 'void main() {}');
+    expect(pointFolderAt('10.0.2.2:4000', empty)).rejects.toThrow('asks Twitch');
+  });
+});
+
+describe('the pictures of an older app', () => {
+  test('each is only taken on the screen it is about', () => {
+    const shows = { 'menu-old': 'Old menu', 'page-light': 'Old page' };
+    const looks = { runFlow: { file: '../both-looks.yaml', env: { NAME: 'page' } } };
+    expect(forOlderApp([{ takeScreenshot: 'menu-old' }, { takeScreenshot: 'other' }, looks], {}, false, shows)).toEqual([
+      { assertVisible: 'Old menu' },
+      { takeScreenshot: 'menu-old' },
+      { takeScreenshot: 'other' },
+      { assertVisible: 'Old page' },
+      looks,
+    ]);
+  });
+
+  test('changes.json has the words for each', () => {
+    const tries = plan.changes.flatMap((it) => it.tries) as Plan['changes'][number]['tries'];
+    for (const it of tries) expect(Boolean(it.beforeShows), it.what).toBe(Boolean(it.before));
+  });
 });
 
 describe('the report', () => {
@@ -148,6 +198,37 @@ describe('the report', () => {
     expect(page).toContain("Verdict: 1 of 2 things tried didn't work");
     expect(page).toContain('The walk `menu` stopped at: it never ran');
     expect(page).toContain('| menu | 0 of 1 |');
+  });
+
+  test('what a phone does not do is not counted, and is said', () => {
+    const tries = [...plan.changes[1].tries, { what: 'Tapping a link.', walk: 'read', androidOnly: true }];
+    const own = { ...plan, changes: [{ title: 'Chat', tries }] };
+    const on = (phone: string) => writeReport({ plan: own, results: [passed('read')], files, phone }).page;
+    expect(on('an Android phone')).toContain('Verdict: good, all 2 things tried worked');
+    expect(on('an iPhone')).toContain('Verdict: good, all 1 things tried worked');
+    expect(on('an iPhone')).toContain('**Not tried here, only on Android:** Tapping a link.');
+  });
+
+  test('what only an eye can tell stands beside the picture', () => {
+    const tries = [{ what: 'Opening the menu.', walk: 'menu', look: 'There is no gap.' }];
+    const { page } = writeReport({ plan: { ...plan, changes: [{ title: 'Emotes', tries }] }, results: [passed('menu')], files, phone: 'x' });
+    expect(page).toContain("**Look yourself, the robot can't tell:** There is no gap.");
+  });
+
+  test('something the pretend Twitch has no answer for is not good', () => {
+    const { page } = writeReport({ plan, results: [passed('menu')], files, phone: 'x', unknown: ['GET https://a.b/c'] });
+    expect(page).not.toContain('Verdict: good');
+    expect(page).toContain('- `GET https://a.b/c`');
+  });
+
+  test('a picture that is not there is named', () => {
+    const none = new Map([['before/menu-old', '/b/menu-old.png']]);
+    const { page } = writeReport({ plan, results: [passed('menu')], files: none, phone: 'x' });
+    expect(page).toContain('Missing: `menu-old`, `menu-open`.');
+    const noOlder = writeReport({ plan, results: [passed('menu'), { ...passed('menu'), run: 'before' }], files: new Map([...files].slice(0, 2)), phone: 'x' });
+    expect(noOlder.page).toContain('Missing: `before/menu-old`.');
+    // Without an older app nobody expects its picture.
+    expect(writeReport({ plan, results: [passed('menu')], files: new Map([...files].slice(0, 2)), phone: 'x' }).page).not.toContain('Missing');
   });
 
   test("one failure in ten counts, and the older app's doesn't", () => {

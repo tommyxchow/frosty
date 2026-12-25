@@ -41,6 +41,7 @@ tags: [motion]
     timeout: 2000
 - takeScreenshot: busy-chat-reading-back
 - assertNotVisible: .*Something rude.*
+- assertVisible: .*message deleted.*
 - tapOn:
     text: .*Go to newest.*|.*new message.*
     waitToSettleTimeoutMs: 500

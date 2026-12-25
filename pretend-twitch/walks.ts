@@ -18,7 +18,7 @@ import { join } from 'node:path';
 import { parseArgs } from 'node:util';
 import changes from '../.maestro/changes.json';
 import oldWords from './old-words.json';
-import type { Result } from './report.ts';
+import type { Plan, Result, Saved } from './report.ts';
 import { start } from './server.ts';
 import { allWalks, changedSince, exists, pathOf, root, touchedBy, writeOldWalks } from './walk-files.ts';
 
@@ -144,13 +144,16 @@ async function walk(name: string, files: Record<string, string>) {
 }
 
 if (values['old-app']) {
-  const pictured = new Set(changes.changes.flatMap(({ tries }) => tries.filter((it) => it.before).map((it) => it.walk)));
+  const plan: Plan = changes;
+  const shown = plan.changes.flatMap(({ tries }) => tries.filter((it) => it.before));
+  const pictured = new Set(shown.map((it) => it.walk));
   const before = walks.filter((it) => pictured.has(it));
-  const oldFolder = await writeOldWalks(oldWords);
+  const oldFolder = await writeOldWalks(oldWords, Object.fromEntries(shown.map((it) => [it.before!, it.beforeShows!])));
   const oldPath = (it: string) => join(oldFolder, `${it}.yaml`);
   install(values['old-app']);
   console.log('\nThe older app');
-  // It only takes pictures, so nothing here can fail.
+  // It only takes pictures. One that stops on a wrong screen is missing in the
+  // report, which says so, and that doesn't count against the new app.
   if (before.length) await walk('before', Object.fromEntries(before.map((it) => [it, oldPath(it)])));
   if (part === 1) await walk('sign-in-before', { 'signed-in': oldPath('parts/signed-in') });
   // Only what the new app asks for has to be known.
@@ -175,7 +178,7 @@ for (let time = 1; time <= times; time++) {
   }
 }
 await server.stop();
-await Bun.write(join(output, 'results.json'), JSON.stringify(results, null, 1));
+await Bun.write(join(output, 'results.json'), JSON.stringify({ walks: results, unknown: [...server.unknown] } satisfies Saved, null, 1));
 
 const counted = results.filter(({ run }) => !run.includes('before'));
 const lines = ['| Walk | Passed | Seconds |', '| --- | --- | --- |'];

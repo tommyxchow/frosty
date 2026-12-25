@@ -77,3 +77,28 @@ name: every-emote
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: every-emote-unlocked
+# Willow subscribes to Rowan, so the one for Rowan's followers works here too. It comes second.
+- tapOn:
+    text: Rowan.*Tab.*
+    waitToSettleTimeoutMs: 500
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: every-emote-another-channel
+- tapOn:
+    point: "18%,${output.emotes}"
+    waitToSettleTimeoutMs: 500
+- extendedWaitUntil:
+    visible: (rowanHi|￼) ?
+    timeout: 10000
+- tapOn:
+    text: Send
+    waitToSettleTimeoutMs: 500
+- extendedWaitUntil:
+    notVisible: (rowanHi|￼) ?
+    timeout: 20000
+- runScript:
+    file: parts/heard.js
+    env:
+      LINES: |
+        PRIVMSG #mapletree :mapleHi
+        PRIVMSG #mapletree :rowanHi
