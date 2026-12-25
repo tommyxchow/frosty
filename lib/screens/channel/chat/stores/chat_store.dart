@@ -1693,6 +1693,15 @@ abstract class ChatStoreBase with Store {
     var userStateString = _userState.raw;
     if (userStateString == null) return null;
 
+    // A USERSTATE comes from the server. Say who wrote this message, so a ban or
+    // a timeout can mark it.
+    if (auth.user.details?.login case final login?) {
+      userStateString = userStateString.replaceFirst(
+        ' :tmi.twitch.tv ',
+        ' :$login!$login@$login.tmi.twitch.tv ',
+      );
+    }
+
     if (message == '/me' || message.startsWith('/me ')) {
       userStateString +=
           ' :\x01ACTION ${message.replaceRange(0, 3, '').trim()}\x01';
