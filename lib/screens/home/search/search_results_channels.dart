@@ -30,11 +30,18 @@ class SearchResultsChannels extends StatefulWidget {
 }
 
 class _SearchResultsChannelsState extends State<SearchResultsChannels> {
+  /// The channel being looked up by name, if any. A tap on another one takes
+  /// its place.
+  String? _lookingUp;
+
   Future<void> _handleSearch(BuildContext context, String search) async {
+    if (_lookingUp == search) return;
+    setState(() => _lookingUp = search);
+
     try {
       final channelInfo = await widget.searchStore.searchChannel(search);
 
-      if (!context.mounted) return;
+      if (!context.mounted || _lookingUp != search) return;
 
       Navigator.push(
         context,
@@ -52,7 +59,7 @@ class _SearchResultsChannelsState extends State<SearchResultsChannels> {
       final snackBar = SnackBar(
         content: AlertMessage(message: e.message, centered: false),
       );
-      if (!context.mounted) return;
+      if (!context.mounted || _lookingUp != search) return;
       ScaffoldMessenger.of(context).showSnackBar(snackBar);
     } catch (error) {
       debugPrint('Search channels error: $error');
@@ -62,8 +69,10 @@ class _SearchResultsChannelsState extends State<SearchResultsChannels> {
           centered: false,
         ),
       );
-      if (!context.mounted) return;
+      if (!context.mounted || _lookingUp != search) return;
       ScaffoldMessenger.of(context).showSnackBar(snackBar);
+    } finally {
+      if (mounted && _lookingUp == search) setState(() => _lookingUp = null);
     }
   }
 
@@ -165,7 +174,15 @@ class _SearchResultsChannelsState extends State<SearchResultsChannels> {
                 ListTile(
                   title: Text('Go to channel "${widget.query}"'),
                   onTap: () => _handleSearch(context, widget.query),
-                  trailing: const Icon(Icons.chevron_right_rounded),
+                  trailing: _lookingUp == widget.query
+                      ? const SizedBox.square(
+                          dimension: 24,
+                          child: Padding(
+                            padding: EdgeInsets.all(4),
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          ),
+                        )
+                      : const Icon(Icons.chevron_right_rounded),
                 ),
               ],
             );
