@@ -41,6 +41,12 @@ New or changed logic (stores, API clients, parsing, utils) ships with tests; ext
 - `syncedChatDelay` is runtime-only (`includeFromJson/toJson: false`). Don't persist it with the other settings.
 - Don't remove the `ALLOW_DEBUG_SIGNED_RELEASE` branch in `android/app/build.gradle.kts`. Real releases must still fail if `key.properties` is missing.
 
+## Claude reviews
+
+`.github/workflows/claude-review.yml` reviews a PR by `tommyxchow` from a branch in this repo when it opens and after each push. Every other PR, bots and forks included, is reviewed only when `tommyxchow` comments `/review` on it; on their own PR that asks for another look at the whole diff. A change of only docs, generated files, lockfiles, or images is skipped.
+
+When reviewing: the Gotchas above are deliberate, so report a change that undoes one. CI already runs analyze and the tests and catches stale `.g.dart` files, so leave those out.
+
 ## Releases
 
 When cutting a store or GitHub release, read `docs/release.md` and follow it. That playbook is repo-local, not a global skill. `assets/release-notes.md` keeps about three consecutive versions; drop from the oldest end, never skip.
