@@ -34,8 +34,13 @@ class _ChattersListState extends State<ChattersList> {
   late int _chatterCount;
   late final ReactionDisposer _disposeFilter;
 
+  /// The name that takes the most room, so its row is tall enough for all.
+  /// Kept, since the list is built on every frame while the keyboard opens.
+  String? _widestName;
+
   void _updateNames() {
     _names = widget.chatDetailsStore.filteredUsers.toList();
+    _widestName = null;
     _chatterCount = widget.chatDetailsStore.chatUsers.length;
   }
 
@@ -49,8 +54,7 @@ class _ChattersListState extends State<ChattersList> {
     );
   }
 
-  /// The name that takes the most room, so its row is tall enough for all.
-  String _widestName(BuildContext context) {
+  String _findWidestName(BuildContext context) {
     final style = DefaultTextStyle.of(context).style;
     final widths = <int, double>{};
     double widthOf(int letter) => widths[letter] ??= TextPainter.computeWidth(
@@ -185,7 +189,9 @@ class _ChattersListState extends State<ChattersList> {
                               // One height for every row, so going far down
                               // doesn't lay out all the names in between.
                               SliverPrototypeExtentList.builder(
-                                prototypeItem: _buildName(_widestName(context)),
+                                prototypeItem: _buildName(
+                                  _widestName ??= _findWidestName(context),
+                                ),
                                 itemBuilder: (context, index) =>
                                     _buildName(_names[index]),
                                 itemCount: _names.length,
