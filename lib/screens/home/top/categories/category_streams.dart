@@ -25,12 +25,15 @@ class CategoryStreams extends StatefulWidget {
 }
 
 class _CategoryStreamsState extends State<CategoryStreams> {
+  final _scrollController = ScrollController();
+
   late final _listStore = ListStore(
     listType: ListType.category,
     categoryId: widget.categoryId,
     authStore: context.read<AuthStore>(),
     twitchApi: context.read<TwitchApi>(),
     settingsStore: context.read<SettingsStore>(),
+    scrollController: _scrollController,
   );
 
   @override
@@ -49,6 +52,7 @@ class _CategoryStreamsState extends State<CategoryStreams> {
               listType: ListType.category,
               categoryId: widget.categoryId,
               showJumpButton: true,
+              store: _listStore,
             ),
           ),
           // Single blurred background spanning app bar and category card
@@ -86,6 +90,8 @@ class _CategoryStreamsState extends State<CategoryStreams> {
                         return _TransparentCategoryCard(
                           category: _listStore.categoryDetails!,
                         );
+                      } else if (!_listStore.isCategoryDetailsLoading) {
+                        return const SizedBox.shrink();
                       } else {
                         // Skeleton loader for category card
                         return Padding(
@@ -142,6 +148,7 @@ class _CategoryStreamsState extends State<CategoryStreams> {
   @override
   void dispose() {
     _listStore.dispose();
+    _scrollController.dispose();
     super.dispose();
   }
 }

@@ -1584,7 +1584,7 @@
     }
   },
   {
-    "name": "a category that fails to load stops its streams at the first page",
+    "name": "a category that fails to load doesn't hold up its streams",
     "given": {
       "list": "category",
       "server": [
@@ -1613,17 +1613,16 @@
         "Rowan"
       ],
       "message": null,
-      "loading": true,
-      "more": false,
+      "loading": false,
+      "more": true,
       "asked": [
         "/games?id=gardening",
         "/streams?game_id=gardening"
       ]
-    },
-    "bug": "The failure is never handled, so the list says it is loading for good and never asks for more. It should show the streams it can and keep paging."
+    }
   },
   {
-    "name": "a category Twitch doesn't know stops its streams at the first page",
+    "name": "a category Twitch doesn't know doesn't hold up its streams",
     "given": {
       "list": "category",
       "server": [
@@ -1654,13 +1653,68 @@
         "Rowan"
       ],
       "message": null,
-      "loading": true,
-      "more": false,
+      "loading": false,
+      "more": true,
       "asked": [
         "/games?id=gardening",
         "/streams?game_id=gardening"
       ]
+    }
+  },
+  {
+    "name": "refreshing asks again for a category that failed to load",
+    "given": {
+      "list": "category",
+      "server": [
+        {
+          "asked": "/games?id=gardening",
+          "status": 500
+        },
+        {
+          "asked": "/streams?game_id=gardening",
+          "gives": {
+            "streams": [
+              "Rowan"
+            ],
+            "next": "page-2"
+          }
+        }
+      ]
     },
-    "bug": "The list says it is loading for good. It should keep paging without the category's name."
+    "when": [
+      {
+        "server": [
+          {
+            "asked": "/games?id=gardening",
+            "gives": {
+              "categories": [
+                "Gardening"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "do": "refresh"
+      },
+      {
+        "do": "refresh"
+      }
+    ],
+    "then": {
+      "shown": [
+        "Rowan"
+      ],
+      "message": null,
+      "loading": false,
+      "more": true,
+      "asked": [
+        "/games?id=gardening",
+        "/streams?game_id=gardening",
+        "/games?id=gardening",
+        "/streams?game_id=gardening",
+        "/streams?game_id=gardening"
+      ]
+    }
   }
 ]

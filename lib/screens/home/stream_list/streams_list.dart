@@ -30,6 +30,10 @@ class StreamsList extends StatefulWidget {
 
   final bool showJumpButton;
 
+  /// The list to show, when a page also uses it for something else. The page
+  /// then disposes it. Without one, this makes its own.
+  final ListStore? store;
+
   /// The clock, which a test can set.
   final DateTime Function() now;
 
@@ -39,6 +43,7 @@ class StreamsList extends StatefulWidget {
     this.categoryId,
     this.scrollController,
     this.showJumpButton = false,
+    this.store,
     this.now = DateTime.now,
   });
 
@@ -49,7 +54,6 @@ class StreamsList extends StatefulWidget {
 class _StreamsListState extends State<StreamsList>
     with AutomaticKeepAliveClientMixin, WidgetsBindingObserver {
   late final ListStore _listStore;
-  ScrollController? _scrollController;
 
   @override
   bool get wantKeepAlive => true;
@@ -59,24 +63,22 @@ class _StreamsListState extends State<StreamsList>
     super.initState();
     WidgetsBinding.instance.addObserver(this);
 
-    if (widget.scrollController == null && widget.showJumpButton) {
-      _scrollController = ScrollController();
-    }
-
-    _listStore = ListStore(
-      authStore: context.read<AuthStore>(),
-      settingsStore: context.read<SettingsStore>(),
-      twitchApi: context.read<TwitchApi>(),
-      listType: widget.listType,
-      categoryId: widget.categoryId,
-      scrollController: widget.scrollController ?? _scrollController,
-      now: widget.now,
-    );
+    _listStore =
+        widget.store ??
+        ListStore(
+          authStore: context.read<AuthStore>(),
+          settingsStore: context.read<SettingsStore>(),
+          twitchApi: context.read<TwitchApi>(),
+          listType: widget.listType,
+          categoryId: widget.categoryId,
+          scrollController: widget.scrollController,
+          now: widget.now,
+        );
   }
 
   @override
   void dispose() {
-    _scrollController?.dispose();
+    if (widget.store == null) _listStore.dispose();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
@@ -105,14 +107,19 @@ class _StreamsListState extends State<StreamsList>
     );
   }
 
-  Widget _buildList(BuildContext context) {
-    final extraTopPadding = widget.listType == ListType.top
-        ? kToolbarHeight
-        : widget.listType == ListType.category
-        ? kToolbarHeight + 122
-        : 0.0;
+  /// The height of what lies over the top of the list, below the status bar.
+  double get _extraTopPadding => switch (widget.listType) {
+    ListType.followed => 0,
+    ListType.top => kToolbarHeight,
+    ListType.category =>
+      // A category that can't be loaded leaves its place to the streams.
+      _listStore.categoryDetails == null && !_listStore.isCategoryDetailsLoading
+          ? kToolbarHeight
+          : kToolbarHeight + 122,
+  };
 
-    final topPadding = MediaQuery.of(context).padding.top + extraTopPadding;
+  Widget _buildList(BuildContext context) {
+    final topPadding = MediaQuery.of(context).padding.top + _extraTopPadding;
 
     return RefreshIndicator.adaptive(
       edgeOffset: topPadding,
@@ -133,6 +140,7 @@ class _StreamsListState extends State<StreamsList>
       },
       child: Observer(
         builder: (_) {
+          final extraTopPadding = _extraTopPadding;
           Widget? statusWidget;
 
           if (_listStore.streams.isEmpty) {
@@ -219,9 +227,11 @@ class _StreamsListState extends State<StreamsList>
               statusWidget = AlertMessage(
                 message:
                     _listStore.streamsError ??
-                    (widget.listType == ListType.followed
-                        ? 'No followed streams'
-                        : 'No top streams'),
+                    switch (widget.listType) {
+                      ListType.followed => 'No followed streams',
+                      ListType.top => 'No top streams',
+                      ListType.category => 'No live streams',
+                    },
                 vertical: true,
               );
             }

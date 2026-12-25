@@ -179,16 +179,7 @@ abstract class ListStoreBase with Store {
     this.scrollController,
     this.now = DateTime.now,
   }) : lastTimeRefreshed = now() {
-    if (scrollController != null) {
-      scrollController!.addListener(() {
-        if (scrollController!.position.atEdge ||
-            scrollController!.position.outOfRange) {
-          showJumpButton = false;
-        } else {
-          showJumpButton = true;
-        }
-      });
-    }
+    scrollController?.addListener(_updateJumpButton);
 
     if (listType == ListType.followed) {
       _pinnedStreamsReactionDisposer = reaction(
@@ -351,6 +342,10 @@ abstract class ListStoreBase with Store {
       }
     }
 
+    if (listType == ListType.category && _categoryDetails == null) {
+      _getCategoryDetails();
+    }
+
     await getStreams(fromStart: true);
   }
 
@@ -360,9 +355,13 @@ abstract class ListStoreBase with Store {
 
     _isCategoryDetailsLoading = true;
 
-    final categoryDetails = await twitchApi.getCategory(gameId: categoryId!);
-
-    _categoryDetails = categoryDetails.data.first;
+    try {
+      final categories = await twitchApi.getCategory(gameId: categoryId!);
+      _categoryDetails = categories.data.firstOrNull;
+    } catch (e) {
+      // The streams are worth showing without the category's name.
+      debugPrint('Loading the category failed: $e');
+    }
 
     _isCategoryDetailsLoading = false;
   }
@@ -377,11 +376,16 @@ abstract class ListStoreBase with Store {
     lastTimeRefreshed = now;
   }
 
+  void _updateJumpButton() {
+    final position = scrollController!.position;
+    showJumpButton = !position.atEdge && !position.outOfRange;
+  }
+
+  /// Leaves [scrollController] to whoever made it.
   void dispose() {
+    scrollController?.removeListener(_updateJumpButton);
     _pinnedStreamsReactionDisposer?.call();
     _offlineChannelsExpansionDisposer?.call();
-
-    scrollController?.dispose();
   }
 }
 

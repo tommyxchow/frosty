@@ -1,8 +1,8 @@
-import 'dart:async';
-
 import 'package:flutter_test/flutter_test.dart';
+import 'package:frosty/screens/home/stream_list/streams_list.dart';
 import 'package:frosty/screens/home/top/categories/categories.dart';
 import 'package:frosty/screens/home/top/categories/category_streams.dart';
+import 'package:frosty/widgets/skeleton_loader.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../support/test_app.dart';
@@ -188,16 +188,12 @@ void main() {
       });
     });
 
-    // Bug: the page keeps two copies of the list, and each asks. Once is
-    // enough.
-    testWidgets('asks for everything twice', (tester) async {
+    testWidgets('asks for everything once', (tester) async {
       await withApp(tester, (app) async {
         _answerCategory(app, streams: ['Rowan']);
         await _openCategory(tester, app);
         expect(app.asked..sort(), [
           '/games?id=gardening',
-          '/games?id=gardening',
-          '/streams?game_id=gardening',
           '/streams?game_id=gardening',
         ]);
       });
@@ -218,37 +214,43 @@ void main() {
       });
     });
 
-    // Bug: nobody handles the failure, so the name stays a gray block for good
-    // and an error goes to the crash reports. It should show the streams alone.
-    testWidgets('waits for its name for good when that fails', (tester) async {
+    testWidgets('shows its streams alone when its name fails to load, and '
+        'pulling down asks for the name again', (tester) async {
       await withApp(tester, (app) async {
         _answerCategory(app, streams: ['Rowan']);
         app.twitchAnswers([
           {'asked': '/games?id=gardening', 'status': 500},
         ]);
-        final unhandled = <Object>[];
-        await runZonedGuarded(
-          () => _openCategory(tester, app),
-          (error, _) => unhandled.add(error),
-        );
+        await _openCategory(tester, app);
         await tester.after(60);
-        expect(unhandled, isNotEmpty);
         expect(tester.shownText, ['Rowan', 'Planting a tree', '1,234 viewers']);
+        // Only the pictures in the list are still gray.
+        expect(
+          find.byType(SkeletonLoader).evaluate(),
+          find
+              .descendant(
+                of: find.byType(StreamsList),
+                matching: find.byType(SkeletonLoader),
+              )
+              .evaluate(),
+        );
+
+        _answerCategory(app, streams: ['Rowan']);
+        await tester.pullDown();
+        expect(find.text('Gardening'), findsOneWidget);
       });
     });
 
-    // Bug: it should say that nobody is live.
-    testWidgets('has gray rows for good when Twitch knows neither the category '
-        'nor a stream in it', (tester) async {
+    testWidgets('says that nobody is live when Twitch knows neither the '
+        'category nor a stream in it', (tester) async {
       await withApp(tester, (app) async {
         app.twitchAnswers([
           {'asked': '/games?id=gardening', 'gives': <String, Object>{}},
           {'asked': '/streams?game_id=gardening', 'gives': <String, Object>{}},
         ]);
-        await runZonedGuarded(() => _openCategory(tester, app), (_, _) {});
-        await tester.after(60);
-        expect(tester.showsLoadingRows, isTrue);
-        expect(tester.shownText, isEmpty);
+        await _openCategory(tester, app);
+        expect(tester.showsLoadingRows, isFalse);
+        expect(tester.shownText, ['No live streams']);
       });
     });
 

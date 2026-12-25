@@ -38,7 +38,6 @@ void main() {
     });
   });
 
-  // The screen itself never closes its list, see streams_list_test.dart.
   testWidgets('a followed list that was closed asks for nothing more', (
     tester,
   ) async {

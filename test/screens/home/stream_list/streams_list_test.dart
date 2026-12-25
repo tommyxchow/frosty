@@ -174,10 +174,8 @@ void main() {
       await shows(tester, 'followed', nobody, ['No followed streams']);
     });
 
-    // Bug: it speaks of top streams. It should say that nobody is live in the
-    // category.
-    testWidgets('a category says there are no top streams', (tester) async {
-      await shows(tester, 'category', nobody, ['No top streams']);
+    testWidgets('a category says so', (tester) async {
+      await shows(tester, 'category', nobody, ['No live streams']);
     });
 
     testWidgets('a failure says what went wrong', (tester) async {
@@ -624,26 +622,23 @@ void main() {
       );
     });
 
-    // Bug: a list that is gone keeps listening. Only the one on screen should
-    // ask.
-    testWidgets(
-      'pinning asks once more for every list that was closed before',
-      (tester) async {
-        await withApp(tester, (app) async {
-          await show(tester, app, live: ['Maple'], pinned: ['Maple']);
-          await tester.pumpWidget(const SizedBox());
-          await _show(app, 'followed');
-          await tester.settle();
+    testWidgets('pinning asks once, however many lists were closed before', (
+      tester,
+    ) async {
+      await withApp(tester, (app) async {
+        await show(tester, app, live: ['Maple'], pinned: ['Maple']);
+        await tester.pumpWidget(const SizedBox());
+        await _show(app, 'followed');
+        await tester.settle();
 
-          await tester.holdAndWait(_card('Maple'));
-          await tester.tapAndWait(find.text('Pin Maple'));
-          expect(
-            app.asked.where((it) => it.startsWith('/streams?user_id=')),
-            hasLength(2),
-          );
-        });
-      },
-    );
+        await tester.holdAndWait(_card('Maple'));
+        await tester.tapAndWait(find.text('Pin Maple'));
+        expect(
+          app.asked.where((it) => it.startsWith('/streams?user_id=')),
+          hasLength(1),
+        );
+      });
+    });
   });
 
   testWidgets('a new card size shows at once, without asking again', (
