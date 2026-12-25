@@ -39,12 +39,12 @@ appId: com.tommychow.frosty
     env:
       NAME: 04-top-categories
 
-# Monstercat streams music around the clock, so the channel is nearly always live.
+# Lofi Girl streams music around the clock, so the channel is nearly always live.
 - tapOn: Search.*Tab.*
 - tapOn: Search channels or categories
-- inputText: monstercat
+- inputText: lofigirl
 - extendedWaitUntil:
-    visible: Go to channel "monstercat"
+    visible: Go to channel "lofigirl"
     timeout: 20000
 - runFlow:
     file: both-looks.yaml
@@ -52,7 +52,7 @@ appId: com.tommychow.frosty
       NAME: 05-search
 # Enter puts the keyboard away, which covers the row below it.
 - pressKey: Enter
-- tapOn: Go to channel "monstercat"
+- tapOn: Go to channel "lofigirl"
 - extendedWaitUntil:
     visible: Log in to chat
     timeout: 20000
