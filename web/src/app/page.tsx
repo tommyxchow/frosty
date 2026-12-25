@@ -1,8 +1,8 @@
 'use client'
 
-import screenshotCategories from '@/assets/screenshot-categories.png'
-import screenshotFollowing from '@/assets/screenshot-following.png'
-import screenshotSettings from '@/assets/screenshot-settings.png'
+import screenshotCategories from '@/assets/screenshot-categories.webp'
+import screenshotFollowing from '@/assets/screenshot-following.webp'
+import screenshotSettings from '@/assets/screenshot-settings.webp'
 import { EmotePhysicsBackground } from '@/components/EmotePhysicsBackground'
 import { Footer } from '@/components/Footer'
 import { Header } from '@/components/Header'
@@ -131,14 +131,14 @@ function PhoneMedia({
   isCurrent,
 }: {
   media:
-    | { type: 'video'; src: string }
-    | { type: 'image'; src: StaticImageData }
+    { type: 'video'; src: string } | { type: 'image'; src: StaticImageData }
   title: string
   isCurrent: boolean
 }) {
   const videoRef = useRef<HTMLVideoElement>(null)
 
   useEffect(() => {
+    // eslint-disable-next-line react-you-might-not-need-an-effect/no-event-handler -- syncs the video element, which only an effect can reach
     if (media.type !== 'video') return
     const video = videoRef.current
     if (!video) return
@@ -162,12 +162,12 @@ function PhoneMedia({
         />
       ) : (
         <Image
-            src={media.src}
-            alt={title}
-            fill
-            sizes='(min-width: 768px) 352px, 240px'
-            className='object-contain'
-          />
+          src={media.src}
+          alt={title}
+          fill
+          sizes='(min-width: 768px) 352px, 240px'
+          className='object-contain'
+        />
       )}
     </div>
   )

@@ -3,10 +3,16 @@
 # actual release. Mirrors store-release.yml but stops short of publishing:
 # Android validates the AAB against Google Play (validate_only); iOS builds a
 # fully signed archive via match (readonly) and skips the App Store upload.
+# The monthly run first renews the iOS signing certificate if it is close to expiring.
 name: Release dry-run
 on:
   # Run on demand before cutting a release.
   workflow_dispatch:
+    inputs:
+      renew_signing:
+        description: Renew the iOS signing certificate first, if it expires within 60 days
+        type: boolean
+        default: false
   # Monthly heartbeat so cert expiry, secret rotation, and dependency drift
   # surface on their own between releases.
   schedule:
@@ -33,7 +39,7 @@ jobs:
 
     steps:
       - name: Checkout Frosty repo
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
 
       # Install Ruby and install/cache dependencies with bundler in order to use fastlane.
       - name: Set up Ruby and Bundler
@@ -44,7 +50,7 @@ jobs:
 
       # Setup Java so that we can build the appbundle.
       - name: Set up Java
-        uses: actions/setup-java@v5
+        uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: 21
@@ -83,10 +89,13 @@ jobs:
       # Validate the AAB and credentials against Google Play without publishing.
       - name: Validate release with fastlane (no publish)
         run: cd android && bundle exec fastlane deploy dry_run:true
-  ios:
-    name: Dry-run iOS release
+  renew-ios-signing:
+    name: Renew iOS signing
+    if: github.event_name == 'schedule' || inputs.renew_signing
     runs-on: macos-latest
     environment: release-ios
+    # Two renewals at once would each create a certificate.
+    concurrency: renew-ios-signing
     env:
       APP_STORE_KEY_ID: ${{ secrets.APP_STORE_KEY_ID }}
       APP_STORE_ISSUER_ID: ${{ secrets.APP_STORE_ISSUER_ID }}
@@ -95,7 +104,43 @@ jobs:
       MATCH_PASSWORD: ${{ secrets.MATCH_PASSWORD }}
     steps:
       - name: Checkout Frosty repo
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
+
+      - name: Set up Ruby and Bundler
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: 3.3
+          bundler-cache: true
+
+      # Fail before Apple creates a certificate that couldn't be saved.
+      - name: Check the certificates repo can be written to
+        run: |
+          git init -q "$RUNNER_TEMP/certificates"
+          cd "$RUNNER_TEMP/certificates"
+          git config http.extraHeader "Authorization: Basic $MATCH_GIT_BASIC_AUTHORIZATION"
+          git fetch -q --depth 1 https://github.com/tommyxchow/certificates.git HEAD
+          git push --dry-run https://github.com/tommyxchow/certificates.git FETCH_HEAD:refs/heads/write-check
+
+      - name: Renew the certificate and profile
+        run: cd ios && bundle exec fastlane renew_signing
+  ios:
+    name: Dry-run iOS release
+    # Runs even when the renewal is skipped or fails, so it reports the real state of signing.
+    needs: renew-ios-signing
+    if: ${{ !cancelled() }}
+    runs-on: macos-latest
+    environment: release-ios
+    env:
+      APP_STORE_KEY_ID: ${{ secrets.APP_STORE_KEY_ID }}
+      APP_STORE_ISSUER_ID: ${{ secrets.APP_STORE_ISSUER_ID }}
+      APP_STORE_CREDENTIALS: ${{ secrets.APP_STORE_CREDENTIALS }}
+      MATCH_GIT_BASIC_AUTHORIZATION: ${{ secrets.MATCH_GIT_BASIC_AUTHORIZATION }}
+      MATCH_PASSWORD: ${{ secrets.MATCH_PASSWORD }}
+      # Xcode can need more than the default 3 seconds to list its settings here.
+      FASTLANE_XCODEBUILD_SETTINGS_TIMEOUT: 30
+    steps:
+      - name: Checkout Frosty repo
+        uses: actions/checkout@v7
 
       # Always pick the newest production Xcode on the runner.
       - uses: maxim-lobanov/setup-xcode@v1
