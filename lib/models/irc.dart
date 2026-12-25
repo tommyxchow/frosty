@@ -58,13 +58,11 @@ final _regexMention = RegExp(r'^@([\p{L}\p{N}_]+)', unicode: true);
 final _regexScheme = RegExp('[A-Za-z][A-Za-z0-9+.-]*://');
 
 final _regexWebScheme = RegExp('https?://', caseSensitive: false);
+final _regexWebSchemeEnd = RegExp(r'https?$', caseSensitive: false);
 
-/// What ends the name of a site, so an address after it is only part of it.
-final _regexPathStart = RegExp('[/?#]');
-
-/// The rest of the name in an email address, like `+chat@` in
+/// The rest of an email address, like `+chat@example.com` in
 /// `willow.tree+chat@example.com`.
-final _regexEmailRest = RegExp('[A-Za-z0-9._%+-]*@');
+final _regexEmailRest = RegExp(r'[A-Za-z0-9._%+-]*@[A-Za-z0-9-]+\.[A-Za-z]');
 
 /// The letters of an address right before the part [regexLink] matched, which
 /// has only English ones.
@@ -84,14 +82,18 @@ Uri? _addressIn(String word) {
   final link = regexLink.firstMatch(word);
   if (link == null) return null;
 
-  // Somebody may forget the space in front, like in `wow.https://example.com`.
-  final web = _regexWebScheme.firstMatch(word);
-  if (web != null && !word.substring(0, web.start).contains(_regexPathStart)) {
-    return Uri.tryParse(_withoutPunctuation(word.substring(web.start)));
+  // Somebody may forget the space in front, like in `wow.https://example.com`,
+  // where the match is `wow.https`.
+  final glued = _regexWebSchemeEnd.firstMatch(link[0]!);
+  if (glued != null && word.startsWith('://', link.end)) {
+    return Uri.tryParse(
+      _withoutPunctuation(word.substring(link.start + glued.start)),
+    );
   }
 
   final before = word.substring(0, link.start);
-  final scheme = _regexScheme.firstMatch(before);
+  final scheme =
+      _regexWebScheme.firstMatch(before) ?? _regexScheme.firstMatch(before);
   if (scheme != null) {
     return Uri.tryParse(_withoutPunctuation(word.substring(scheme.start)));
   }
