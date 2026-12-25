@@ -369,17 +369,19 @@
     }
   },
   {
-    "name": "a stall that starts within 5 seconds of a quality change is never dealt with",
+    "name": "a stall that starts within 5 seconds of a quality change is dealt with too",
     "given": { "playing": true, "qualities": ["160p30", "480p30"] },
-    "when": [
-      { "at": 5, "pick": "480p30" },
-      { "at": 9.9, "player": "buffering" }
-    ],
+    "when": [{ "at": 5, "pick": "480p30" }, { "at": 9.9, "player": "buffering" }],
     "then": {
-      "asks": [{ "at": 5, "ask": "quality", "to": "480p30" }],
-      "shows": [{ "at": 60, "loading": false, "paused": false, "error": null }]
-    },
-    "bug": "The picture stays frozen until the viewer refreshes. If it is still stalled 8 seconds later, it should be dealt with like any stall."
+      "asks": [
+        { "at": 5, "ask": "quality", "to": "480p30" },
+        { "at": 17.9, "ask": "jump to live" },
+        { "at": 17.9, "ask": "play" },
+        { "at": 25.9, "ask": "permission", "as": "guest" },
+        { "at": 25.9, "ask": "load" }
+      ],
+      "shows": [{ "at": 9.9, "loading": false }]
+    }
   },
   {
     "name": "a stall that starts 5 seconds after a quality change is dealt with",

@@ -76,6 +76,10 @@ abstract class NativeVideoStoreBase
   var _initializing = true;
   var _initInFlight = false;
   var _controllerInitialized = false;
+
+  /// Whether the player has been given the stream it is meant to play. Until
+  /// then, what it says is about the last one.
+  var _streamHandedOver = false;
   var _totalRefreshAttempts = 0;
   var _highLatencyCount = 0;
 
@@ -429,6 +433,7 @@ abstract class NativeVideoStoreBase
     );
     final hlsUrl = twitchGqlApi.buildHlsUrl(login: userLogin, token: token);
 
+    _streamHandedOver = true;
     await _controller!.loadUrl(
       url: hlsUrl,
       headers: TwitchGqlApi.playbackHttpHeaders,
@@ -565,18 +570,21 @@ abstract class NativeVideoStoreBase
     // automaticallyWaitsToMinimizeStalling = false, AVPlayer silently drops
     // rate to 0 when the buffer empties. The stall timer needs this flag
     // to engage recovery on those stalls.
-    if (_hasPlayedOnce && !_isQualitySwitching) {
+    if (_hasPlayedOnce) {
       _isStalled = true;
-      // Ad-pod entry/exit produces short play/buffer bounces that would
-      // otherwise count toward the CDN-trouble error heuristic.
-      if (!_isAdBreakActive) _recordShortPlayBounceIfNeeded();
+      // Ad-pod entry/exit and quality switches produce short play/buffer
+      // bounces that would otherwise count toward the CDN-trouble error
+      // heuristic.
+      if (!_isAdBreakActive && !_isQualitySwitching) {
+        _recordShortPlayBounceIfNeeded();
+      }
     }
     // Clear _initializing on the first buffering event so the stall
     // recovery timer isn't permanently blocked during init stalls.
     if (_initializing && state == PlayerActivityState.buffering) {
       _initializing = false;
     }
-    if (!_userPaused && !_initializing) _startStallRecoveryTimer();
+    if (!_userPaused && _streamHandedOver) _startStallRecoveryTimer();
   }
 
   void _onPlayerError(Map<String, dynamic>? eventData) {
@@ -725,10 +733,14 @@ abstract class NativeVideoStoreBase
 
     // If the player auto-paused during startup/buffering before playing once,
     // and the user didn't explicitly pause it, force resume and trigger recovery.
-    if (!_userPaused && !_hasPlayedOnce && !_initializing && _error == null) {
-      debugPrint('NativeVideoStore: auto-paused before first play, triggering play');
-      _controller?.play();
-      _startStallRecoveryTimer();
+    if (!_userPaused && !_hasPlayedOnce && _error == null) {
+      if (!_initializing) {
+        debugPrint('NativeVideoStore: auto-paused before first play, triggering play');
+        _controller?.play();
+      }
+      // A new stream starts out stopped, and normally plays by itself. This
+      // covers one that doesn't.
+      if (_streamHandedOver) _startStallRecoveryTimer();
     }
   }
 
@@ -743,9 +755,7 @@ abstract class NativeVideoStoreBase
   bool get _isWaitingForVideo => _loading || _isStalled;
 
   Future<void> _runStallRecovery() async {
-    if (_disposed || !_isWaitingForVideo || _userPaused || _initializing) {
-      return;
-    }
+    if (_disposed || !_isWaitingForVideo || _userPaused) return;
 
     // Note: recovery deliberately does NOT defer during ad breaks. Ad-pod
     // transition glitches resolve well inside the 8s stall window, attempt-1
@@ -1335,6 +1345,7 @@ abstract class NativeVideoStoreBase
     bool preserveHighLatencyCount = false,
   }) {
     _hasPlayedOnce = false;
+    _streamHandedOver = false;
     _userPaused = false;
     _pendingRefreshOnResume = false;
     _reloadWhenLive = false;

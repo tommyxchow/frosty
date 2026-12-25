@@ -402,39 +402,74 @@
     }
   },
   {
-    "name": "a player that starts out stopped is waited for without end",
+    "name": "a player that starts out stopped is handled like a stall",
     "given": {},
     "when": [{ "at": 1, "player": "pause" }],
     "then": {
-      "asks": [{ "at": 0, "ask": "permission", "as": "guest" }, { "at": 0, "ask": "load" }],
-      "until": 120,
-      "shows": [{ "at": 120, "loading": true, "error": null }]
-    },
-    "bug": "Nothing ends the loading state: there is no wait, no message and no new try until the viewer refreshes."
+      "asks": [
+        { "at": 0, "ask": "permission", "as": "guest" },
+        { "at": 0, "ask": "load" },
+        { "at": 9, "ask": "jump to live" },
+        { "at": 9, "ask": "play" },
+        { "at": 17, "ask": "permission", "as": "guest" },
+        { "at": 17, "ask": "load" }
+      ],
+      "until": 60,
+      "shows": [{ "at": 17, "loading": true, "error": null }]
+    }
   },
   {
-    "name": "a player that stops while the stream loads afresh is waited for without end",
+    "name": "a player that stops while the stream loads afresh is handled like a stall",
     "given": { "playing": true },
     "when": [{ "at": 5, "tap": "refresh" }, { "at": 5.5, "player": "pause" }],
     "then": {
-      "asks": [{ "at": 5, "ask": "permission", "as": "guest" }, { "at": 5, "ask": "load" }],
-      "until": 120,
-      "shows": [{ "at": 120, "loading": true, "error": null }]
-    },
-    "bug": "Nothing ends the loading state: there is no wait, no message and no new try until the viewer refreshes."
+      "asks": [
+        { "at": 5, "ask": "permission", "as": "guest" },
+        { "at": 5, "ask": "load" },
+        { "at": 13.5, "ask": "jump to live" },
+        { "at": 13.5, "ask": "play" },
+        { "at": 21.5, "ask": "permission", "as": "guest" },
+        { "at": 21.5, "ask": "load" }
+      ],
+      "until": 60,
+      "shows": [{ "at": 21.5, "loading": true, "error": null }]
+    }
   },
   {
-    "name": "a player that says it is loading and then nothing else is waited for without end",
+    "name": "a player that says it is loading and then nothing else is handled like a stall",
     "given": {},
     "when": [{ "at": 1, "player": "loading" }],
     "then": {
       "asks": [
         { "at": 0, "ask": "permission", "as": "guest" },
-        { "at": 0, "ask": "load" }
+        { "at": 0, "ask": "load" },
+        { "at": 9, "ask": "jump to live" },
+        { "at": 9, "ask": "play" },
+        { "at": 17, "ask": "permission", "as": "guest" },
+        { "at": 17, "ask": "load" }
       ],
-      "shows": [{ "at": 120, "loading": true, "error": null }]
+      "shows": [{ "at": 17, "loading": true, "error": null }],
+      "until": 60
+    }
+  },
+  {
+    "name": "a player that stops while Twitch is slow to give permission is left alone",
+    "given": { "permissionTakes": 20 },
+    "when": [
+      { "at": 22, "player": "play" },
+      { "at": 25, "tap": "refresh" },
+      { "at": 26, "player": "pause" }
+    ],
+    "then": {
+      "asks": [
+        { "at": 0, "ask": "permission", "as": "guest" },
+        { "at": 20, "ask": "load" },
+        { "at": 25, "ask": "permission", "as": "guest" },
+        { "at": 45, "ask": "load" }
+      ],
+      "until": 60
     },
-    "bug": "The viewer is left with a spinner until they refresh. The 8-second wait should cover loading too."
+    "note": "That is the old stream stopping."
   },
   {
     "name": "a player that stops by itself after the first picture is left alone",
