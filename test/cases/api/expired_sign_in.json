@@ -1,0 +1,787 @@
+[
+  {
+    "name": "an expired sign-in asks the user to sign in again",
+    "given": {
+      "permissions": [
+        "chat:read",
+        "chat:edit",
+        "user:read:follows",
+        "user:read:blocked_users",
+        "user:manage:blocked_users",
+        "user:manage:chat_color"
+      ],
+      "everyServerAnswers": 401
+    },
+    "when": [
+      {
+        "theAppAsksFor": [
+          "followed streams"
+        ]
+      }
+    ],
+    "then": {
+      "dialog": {
+        "title": "Session expired",
+        "message": "Your session has expired. Please log in again to continue.",
+        "buttons": [
+          "Cancel",
+          "Log in"
+        ]
+      },
+      "page": null
+    }
+  },
+  {
+    "name": "a sign-in from before the app needed more says what is missing",
+    "given": {
+      "permissions": [
+        "chat:read",
+        "chat:edit",
+        "user:read:follows",
+        "user:read:blocked_users",
+        "user:manage:blocked_users"
+      ],
+      "everyServerAnswers": 401
+    },
+    "when": [
+      {
+        "theAppAsksFor": [
+          "followed streams"
+        ]
+      }
+    ],
+    "then": {
+      "dialog": {
+        "title": "Missing permissions",
+        "message": "Frosty needs additional Twitch permissions:\n\n• Change chat name color\n\nLog in again to grant them.",
+        "buttons": [
+          "Cancel",
+          "Log in"
+        ]
+      },
+      "page": null
+    }
+  },
+  {
+    "name": "someone who isn't signed in is asked to as well",
+    "given": {
+      "permissions": null,
+      "everyServerAnswers": 401
+    },
+    "when": [
+      {
+        "theAppAsksFor": [
+          "name color"
+        ]
+      }
+    ],
+    "then": {
+      "dialog": {
+        "title": "Session expired",
+        "message": "Your session has expired. Please log in again to continue.",
+        "buttons": [
+          "Cancel",
+          "Log in"
+        ]
+      },
+      "page": null
+    }
+  },
+  {
+    "name": "many requests failing at once ask only once",
+    "given": {
+      "permissions": [
+        "chat:read",
+        "chat:edit",
+        "user:read:follows",
+        "user:read:blocked_users",
+        "user:manage:blocked_users",
+        "user:manage:chat_color"
+      ],
+      "everyServerAnswers": 401
+    },
+    "when": [
+      {
+        "theAppAsksFor": [
+          "followed streams",
+          "followed channels",
+          "global emotes",
+          "blocked users"
+        ]
+      }
+    ],
+    "then": {
+      "dialog": {
+        "title": "Session expired",
+        "message": "Your session has expired. Please log in again to continue.",
+        "buttons": [
+          "Cancel",
+          "Log in"
+        ]
+      },
+      "page": null
+    },
+    "note": "The app asks for many things when it opens."
+  },
+  {
+    "name": "one Cancel is enough for all of them",
+    "given": {
+      "permissions": [
+        "chat:read",
+        "chat:edit",
+        "user:read:follows",
+        "user:read:blocked_users",
+        "user:manage:blocked_users",
+        "user:manage:chat_color"
+      ],
+      "everyServerAnswers": 401
+    },
+    "when": [
+      {
+        "theAppAsksFor": [
+          "followed streams",
+          "followed channels",
+          "global emotes"
+        ]
+      },
+      {
+        "tap": "Cancel"
+      }
+    ],
+    "then": {
+      "dialog": null,
+      "page": null
+    }
+  },
+  {
+    "name": "after Cancel, the next failure asks again",
+    "given": {
+      "permissions": [
+        "chat:read",
+        "chat:edit",
+        "user:read:follows",
+        "user:read:blocked_users",
+        "user:manage:blocked_users",
+        "user:manage:chat_color"
+      ],
+      "everyServerAnswers": 401
+    },
+    "when": [
+      {
+        "theAppAsksFor": [
+          "followed streams"
+        ]
+      },
+      {
+        "tap": "Cancel"
+      },
+      {
+        "theAppAsksFor": [
+          "followed streams"
+        ]
+      }
+    ],
+    "then": {
+      "dialog": {
+        "title": "Session expired",
+        "message": "Your session has expired. Please log in again to continue.",
+        "buttons": [
+          "Cancel",
+          "Log in"
+        ]
+      },
+      "page": null
+    }
+  },
+  {
+    "name": "after going back, the next failure asks again",
+    "given": {
+      "permissions": [
+        "chat:read",
+        "chat:edit",
+        "user:read:follows",
+        "user:read:blocked_users",
+        "user:manage:blocked_users",
+        "user:manage:chat_color"
+      ],
+      "everyServerAnswers": 401
+    },
+    "when": [
+      {
+        "theAppAsksFor": [
+          "followed streams"
+        ]
+      },
+      {
+        "goBack": true
+      },
+      {
+        "theAppAsksFor": [
+          "followed streams"
+        ]
+      }
+    ],
+    "then": {
+      "dialog": {
+        "title": "Session expired",
+        "message": "Your session has expired. Please log in again to continue.",
+        "buttons": [
+          "Cancel",
+          "Log in"
+        ]
+      },
+      "page": null
+    }
+  },
+  {
+    "name": "a tap beside the question doesn't close it",
+    "given": {
+      "permissions": [
+        "chat:read",
+        "chat:edit",
+        "user:read:follows",
+        "user:read:blocked_users",
+        "user:manage:blocked_users",
+        "user:manage:chat_color"
+      ],
+      "everyServerAnswers": 401
+    },
+    "when": [
+      {
+        "theAppAsksFor": [
+          "followed streams"
+        ]
+      },
+      {
+        "tapBeside": true
+      }
+    ],
+    "then": {
+      "dialog": {
+        "title": "Session expired",
+        "message": "Your session has expired. Please log in again to continue.",
+        "buttons": [
+          "Cancel",
+          "Log in"
+        ]
+      },
+      "page": null
+    }
+  },
+  {
+    "name": "Log in opens Twitch's page and asks for the usual permissions",
+    "given": {
+      "permissions": [
+        "chat:read",
+        "chat:edit",
+        "user:read:follows",
+        "user:read:blocked_users",
+        "user:manage:blocked_users",
+        "user:manage:chat_color"
+      ],
+      "everyServerAnswers": 401
+    },
+    "when": [
+      {
+        "theAppAsksFor": [
+          "followed streams"
+        ]
+      },
+      {
+        "tap": "Log in"
+      }
+    ],
+    "then": {
+      "dialog": null,
+      "page": {
+        "title": "Connect with Twitch",
+        "asksFor": [
+          "chat:read",
+          "chat:edit",
+          "user:read:follows",
+          "user:read:blocked_users",
+          "user:manage:blocked_users",
+          "user:manage:chat_color"
+        ]
+      }
+    }
+  },
+  {
+    "name": "another failure while the user is signing in asks on top of the page",
+    "given": {
+      "permissions": [
+        "chat:read",
+        "chat:edit",
+        "user:read:follows",
+        "user:read:blocked_users",
+        "user:manage:blocked_users",
+        "user:manage:chat_color"
+      ],
+      "everyServerAnswers": 401
+    },
+    "when": [
+      {
+        "theAppAsksFor": [
+          "followed streams"
+        ]
+      },
+      {
+        "tap": "Log in"
+      },
+      {
+        "theAppAsksFor": [
+          "followed streams"
+        ]
+      }
+    ],
+    "then": {
+      "dialog": {
+        "title": "Session expired",
+        "message": "Your session has expired. Please log in again to continue.",
+        "buttons": [
+          "Cancel",
+          "Log in"
+        ]
+      },
+      "page": {
+        "title": "Connect with Twitch",
+        "asksFor": [
+          "chat:read",
+          "chat:edit",
+          "user:read:follows",
+          "user:read:blocked_users",
+          "user:manage:blocked_users",
+          "user:manage:chat_color"
+        ]
+      }
+    },
+    "bug": "The user is already signing in, so it should stay quiet until they are done."
+  },
+  {
+    "name": "banning without the permission offers to turn on moderator tools",
+    "given": {
+      "permissions": [
+        "chat:read",
+        "chat:edit",
+        "user:read:follows",
+        "user:read:blocked_users",
+        "user:manage:blocked_users",
+        "user:manage:chat_color"
+      ],
+      "everyServerAnswers": 401
+    },
+    "when": [
+      {
+        "theAppAsksFor": [
+          "ban a user"
+        ]
+      }
+    ],
+    "then": {
+      "dialog": {
+        "title": "Enable moderator tools",
+        "message": "Enable moderator tools to manage chat in channels you moderate:\n\n• View channels you moderate\n• Delete chat messages as a moderator\n• Timeout and ban users as a moderator\n\nYou will be asked to authorize these permissions with Twitch.",
+        "buttons": [
+          "Cancel",
+          "Enable"
+        ]
+      },
+      "page": null
+    }
+  },
+  {
+    "name": "lifting a ban without the permission offers the same",
+    "given": {
+      "permissions": [
+        "chat:read",
+        "chat:edit",
+        "user:read:follows",
+        "user:read:blocked_users",
+        "user:manage:blocked_users",
+        "user:manage:chat_color"
+      ],
+      "everyServerAnswers": 401
+    },
+    "when": [
+      {
+        "theAppAsksFor": [
+          "unban a user"
+        ]
+      }
+    ],
+    "then": {
+      "dialog": {
+        "title": "Enable moderator tools",
+        "message": "Enable moderator tools to manage chat in channels you moderate:\n\n• View channels you moderate\n• Delete chat messages as a moderator\n• Timeout and ban users as a moderator\n\nYou will be asked to authorize these permissions with Twitch.",
+        "buttons": [
+          "Cancel",
+          "Enable"
+        ]
+      },
+      "page": null
+    }
+  },
+  {
+    "name": "deleting a message without the permission offers the same",
+    "given": {
+      "permissions": [
+        "chat:read",
+        "chat:edit",
+        "user:read:follows",
+        "user:read:blocked_users",
+        "user:manage:blocked_users",
+        "user:manage:chat_color"
+      ],
+      "everyServerAnswers": 401
+    },
+    "when": [
+      {
+        "theAppAsksFor": [
+          "delete a message"
+        ]
+      }
+    ],
+    "then": {
+      "dialog": {
+        "title": "Enable moderator tools",
+        "message": "Enable moderator tools to manage chat in channels you moderate:\n\n• View channels you moderate\n• Delete chat messages as a moderator\n• Timeout and ban users as a moderator\n\nYou will be asked to authorize these permissions with Twitch.",
+        "buttons": [
+          "Cancel",
+          "Enable"
+        ]
+      },
+      "page": null
+    }
+  },
+  {
+    "name": "one moderator permission of three is not enough",
+    "given": {
+      "permissions": [
+        "chat:read",
+        "chat:edit",
+        "user:read:follows",
+        "user:read:blocked_users",
+        "user:manage:blocked_users",
+        "user:manage:chat_color",
+        "moderator:manage:chat_messages"
+      ],
+      "everyServerAnswers": 401
+    },
+    "when": [
+      {
+        "theAppAsksFor": [
+          "delete a message"
+        ]
+      }
+    ],
+    "then": {
+      "dialog": {
+        "title": "Enable moderator tools",
+        "message": "Enable moderator tools to manage chat in channels you moderate:\n\n• View channels you moderate\n• Delete chat messages as a moderator\n• Timeout and ban users as a moderator\n\nYou will be asked to authorize these permissions with Twitch.",
+        "buttons": [
+          "Cancel",
+          "Enable"
+        ]
+      },
+      "page": null
+    }
+  },
+  {
+    "name": "Enable opens Twitch's page and asks for the moderator permissions too",
+    "given": {
+      "permissions": [
+        "chat:read",
+        "chat:edit",
+        "user:read:follows",
+        "user:read:blocked_users",
+        "user:manage:blocked_users",
+        "user:manage:chat_color"
+      ],
+      "everyServerAnswers": 401
+    },
+    "when": [
+      {
+        "theAppAsksFor": [
+          "ban a user"
+        ]
+      },
+      {
+        "tap": "Enable"
+      }
+    ],
+    "then": {
+      "dialog": null,
+      "page": {
+        "title": "Enable moderator tools",
+        "asksFor": [
+          "chat:read",
+          "chat:edit",
+          "user:read:follows",
+          "user:read:blocked_users",
+          "user:manage:blocked_users",
+          "user:manage:chat_color",
+          "user:read:moderated_channels",
+          "moderator:manage:chat_messages",
+          "moderator:manage:banned_users"
+        ]
+      }
+    }
+  },
+  {
+    "name": "banning with the permission means the sign-in has expired",
+    "given": {
+      "permissions": [
+        "chat:read",
+        "chat:edit",
+        "user:read:follows",
+        "user:read:blocked_users",
+        "user:manage:blocked_users",
+        "user:manage:chat_color",
+        "user:read:moderated_channels",
+        "moderator:manage:chat_messages",
+        "moderator:manage:banned_users"
+      ],
+      "everyServerAnswers": 401
+    },
+    "when": [
+      {
+        "theAppAsksFor": [
+          "ban a user"
+        ]
+      }
+    ],
+    "then": {
+      "dialog": {
+        "title": "Session expired",
+        "message": "Your session has expired. Please log in again to continue.",
+        "buttons": [
+          "Cancel",
+          "Log in"
+        ]
+      },
+      "page": null
+    }
+  },
+  {
+    "name": "the first question stays when a second kind of failure follows",
+    "given": {
+      "permissions": [
+        "chat:read",
+        "chat:edit",
+        "user:read:follows",
+        "user:read:blocked_users",
+        "user:manage:blocked_users",
+        "user:manage:chat_color"
+      ],
+      "everyServerAnswers": 401
+    },
+    "when": [
+      {
+        "theAppAsksFor": [
+          "followed streams"
+        ]
+      },
+      {
+        "theAppAsksFor": [
+          "ban a user"
+        ]
+      }
+    ],
+    "then": {
+      "dialog": {
+        "title": "Session expired",
+        "message": "Your session has expired. Please log in again to continue.",
+        "buttons": [
+          "Cancel",
+          "Log in"
+        ]
+      },
+      "page": null
+    }
+  },
+  {
+    "name": "not knowing which channels the user moderates never bothers them",
+    "given": {
+      "permissions": [
+        "chat:read",
+        "chat:edit",
+        "user:read:follows",
+        "user:read:blocked_users",
+        "user:manage:blocked_users",
+        "user:manage:chat_color"
+      ],
+      "everyServerAnswers": 401
+    },
+    "when": [
+      {
+        "theAppAsksFor": [
+          "moderated channels"
+        ]
+      }
+    ],
+    "then": {
+      "dialog": null,
+      "page": null
+    },
+    "note": "Most people moderate nothing and never gave that permission."
+  },
+  {
+    "name": "a moderator whose sign-in expired isn't bothered by it either",
+    "given": {
+      "permissions": [
+        "chat:read",
+        "chat:edit",
+        "user:read:follows",
+        "user:read:blocked_users",
+        "user:manage:blocked_users",
+        "user:manage:chat_color",
+        "user:read:moderated_channels",
+        "moderator:manage:chat_messages",
+        "moderator:manage:banned_users"
+      ],
+      "everyServerAnswers": 401
+    },
+    "when": [
+      {
+        "theAppAsksFor": [
+          "moderated channels"
+        ]
+      }
+    ],
+    "then": {
+      "dialog": null,
+      "page": null
+    }
+  },
+  {
+    "name": "being refused an anonymous token asks the user to sign in",
+    "given": {
+      "permissions": null,
+      "everyServerAnswers": 401
+    },
+    "when": [
+      {
+        "theAppAsksFor": [
+          "anonymous token"
+        ]
+      }
+    ],
+    "then": {
+      "dialog": {
+        "title": "Session expired",
+        "message": "Your session has expired. Please log in again to continue.",
+        "buttons": [
+          "Cancel",
+          "Log in"
+        ]
+      },
+      "page": null
+    }
+  },
+  {
+    "name": "a token that turns out dead doesn't ask by itself",
+    "given": {
+      "permissions": [
+        "chat:read",
+        "chat:edit",
+        "user:read:follows",
+        "user:read:blocked_users",
+        "user:manage:blocked_users",
+        "user:manage:chat_color"
+      ],
+      "everyServerAnswers": 401
+    },
+    "when": [
+      {
+        "theAppAsksFor": [
+          "check a token"
+        ]
+      }
+    ],
+    "then": {
+      "dialog": null,
+      "page": null
+    },
+    "note": "Whoever checked it signs the user out."
+  },
+  {
+    "name": "another service refusing a request doesn't ask",
+    "given": {
+      "permissions": [
+        "chat:read",
+        "chat:edit",
+        "user:read:follows",
+        "user:read:blocked_users",
+        "user:manage:blocked_users",
+        "user:manage:chat_color"
+      ],
+      "everyServerAnswers": 401
+    },
+    "when": [
+      {
+        "theAppAsksFor": [
+          "BetterTTV global emotes",
+          "FrankerFaceZ global emotes",
+          "7TV global emotes",
+          "recent messages"
+        ]
+      }
+    ],
+    "then": {
+      "dialog": null,
+      "page": null
+    }
+  },
+  {
+    "name": "a dead web cookie doesn't ask",
+    "given": {
+      "permissions": [
+        "chat:read",
+        "chat:edit",
+        "user:read:follows",
+        "user:read:blocked_users",
+        "user:manage:blocked_users",
+        "user:manage:chat_color"
+      ],
+      "everyServerAnswers": 401
+    },
+    "when": [
+      {
+        "theAppAsksFor": [
+          "playback token"
+        ]
+      }
+    ],
+    "then": {
+      "dialog": null,
+      "page": null
+    },
+    "note": "The player asks again without it."
+  },
+  {
+    "name": "being forbidden is not being signed out",
+    "given": {
+      "permissions": [
+        "chat:read",
+        "chat:edit",
+        "user:read:follows",
+        "user:read:blocked_users",
+        "user:manage:blocked_users",
+        "user:manage:chat_color"
+      ],
+      "everyServerAnswers": 403
+    },
+    "when": [
+      {
+        "theAppAsksFor": [
+          "followed streams",
+          "ban a user"
+        ]
+      }
+    ],
+    "then": {
+      "dialog": null,
+      "page": null
+    }
+  }
+]

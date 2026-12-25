@@ -1,0 +1,595 @@
+[
+  {
+    "name": "merging shows every connected chat as one list, by the time each message was sent",
+    "given": { "chats": ["Maple", "Birch"] },
+    "when": [
+      { "do": "message", "chat": "Maple", "text": "one", "at": 1 },
+      { "do": "message", "chat": "Birch", "text": "two", "at": 2 },
+      { "do": "message", "chat": "Maple", "text": "three", "at": 3 },
+      { "do": "wait", "seconds": 0.2 },
+      { "do": "merge" }
+    ],
+    "then": {
+      "merged": true,
+      "shown": ["Maple: one", "Birch: two", "Maple: three"],
+      "following": true,
+      "new": 0
+    },
+    "note": "All the chats are connected and the first is shown. Lines the app writes itself, like the welcome, are left out. At is seconds after the first message. Following means the list moves with new messages, and new counts the ones that came in since it stopped."
+  },
+  {
+    "name": "a message that arrives late goes where its time belongs",
+    "given": { "chats": ["Maple", "Birch"] },
+    "when": [
+      { "do": "merge" },
+      { "do": "message", "chat": "Maple", "text": "second", "at": 2 },
+      { "do": "wait", "seconds": 0.4 },
+      { "do": "message", "chat": "Birch", "text": "first", "at": 1 },
+      { "do": "wait", "seconds": 0.4 }
+    ],
+    "then": {
+      "merged": true,
+      "shown": ["Birch: first", "Maple: second"],
+      "following": true,
+      "new": 0
+    }
+  },
+  {
+    "name": "new messages join the merged list five times a second",
+    "given": { "chats": ["Maple", "Birch"] },
+    "when": [
+      { "do": "wait", "seconds": 0.1 },
+      { "do": "merge" },
+      { "do": "message", "chat": "Birch", "text": "hi", "at": 1 },
+      { "do": "wait", "seconds": 0.19 }
+    ],
+    "then": { "merged": true, "shown": [], "following": true, "new": 0 },
+    "note": "Birch's own list has it by now. The merged list refreshes every fifth of a second from when it is turned on."
+  },
+  {
+    "name": "after a fifth of a second a new message is in the merged list",
+    "given": { "chats": ["Maple", "Birch"] },
+    "when": [
+      { "do": "wait", "seconds": 0.1 },
+      { "do": "merge" },
+      { "do": "message", "chat": "Birch", "text": "hi", "at": 1 },
+      { "do": "wait", "seconds": 0.2 }
+    ],
+    "then": {
+      "merged": true,
+      "shown": ["Birch: hi"],
+      "following": true,
+      "new": 0
+    }
+  },
+  {
+    "name": "a message its own chat hasn't taken in yet isn't merged yet",
+    "given": { "chats": ["Maple", "Birch"] },
+    "when": [
+      { "do": "message", "chat": "Birch", "text": "hi", "at": 1 },
+      { "do": "merge" }
+    ],
+    "then": { "merged": true, "shown": [], "following": true, "new": 0 }
+  },
+  {
+    "name": "turning merged chat off empties the merged list",
+    "given": { "chats": ["Maple", "Birch"] },
+    "when": [
+      { "do": "message", "chat": "Maple", "text": "one", "at": 1 },
+      { "do": "message", "chat": "Birch", "text": "two", "at": 2 },
+      { "do": "message", "chat": "Maple", "text": "three", "at": 3 },
+      { "do": "wait", "seconds": 0.2 },
+      { "do": "merge" },
+      { "do": "unmerge" },
+      { "do": "wait", "seconds": 0.2 }
+    ],
+    "then": { "merged": false, "shown": [], "following": true, "new": 0 }
+  },
+  {
+    "name": "a message with one id in two chats shows once, in the first chat",
+    "given": { "chats": ["Maple", "Birch"] },
+    "when": [
+      {
+        "do": "message",
+        "chat": "Birch",
+        "text": "hi",
+        "at": 1,
+        "tags": { "id": "same" }
+      },
+      {
+        "do": "message",
+        "chat": "Maple",
+        "text": "hi",
+        "at": 1,
+        "tags": { "id": "same" }
+      },
+      { "do": "wait", "seconds": 0.2 },
+      { "do": "merge" }
+    ],
+    "then": {
+      "merged": true,
+      "shown": ["Maple: hi"],
+      "following": true,
+      "new": 0
+    }
+  },
+  {
+    "name": "a message shared between two open chats shows twice",
+    "given": { "chats": ["Maple", "Birch"] },
+    "when": [
+      {
+        "do": "message",
+        "chat": "Birch",
+        "text": "hi",
+        "at": 1,
+        "tags": {
+          "id": "copy",
+          "source-id": "original",
+          "source-room-id": "2000"
+        }
+      },
+      {
+        "do": "message",
+        "chat": "Maple",
+        "text": "hi",
+        "at": 1,
+        "tags": {
+          "id": "original",
+          "source-id": "original",
+          "source-room-id": "2000"
+        }
+      },
+      { "do": "wait", "seconds": 0.2 },
+      { "do": "merge" }
+    ],
+    "then": {
+      "merged": true,
+      "shown": ["Maple: hi", "Birch: hi"],
+      "following": true,
+      "new": 0
+    },
+    "bug": "Channel 2000 is Maple. Twitch gives each copy its own id and puts the first one's in source-id (dev.twitch.tv/docs/chat/irc). The copies should show once."
+  },
+  {
+    "name": "the merged list keeps the latest 100 messages of all chats together",
+    "given": { "chats": ["Maple", "Birch"] },
+    "when": [
+      { "do": "many messages", "chat": "Maple", "from": 1, "to": 60 },
+      { "do": "many messages", "chat": "Birch", "from": 61, "to": 121 },
+      { "do": "wait", "seconds": 0.2 },
+      { "do": "merge" }
+    ],
+    "then": {
+      "merged": true,
+      "shown": [
+        "Maple: 22", "Maple: 23", "Maple: 24", "Maple: 25", "Maple: 26",
+        "Maple: 27", "Maple: 28", "Maple: 29", "Maple: 30", "Maple: 31",
+        "Maple: 32", "Maple: 33", "Maple: 34", "Maple: 35", "Maple: 36",
+        "Maple: 37", "Maple: 38", "Maple: 39", "Maple: 40", "Maple: 41",
+        "Maple: 42", "Maple: 43", "Maple: 44", "Maple: 45", "Maple: 46",
+        "Maple: 47", "Maple: 48", "Maple: 49", "Maple: 50", "Maple: 51",
+        "Maple: 52", "Maple: 53", "Maple: 54", "Maple: 55", "Maple: 56",
+        "Maple: 57", "Maple: 58", "Maple: 59", "Maple: 60", "Birch: 61",
+        "Birch: 62", "Birch: 63", "Birch: 64", "Birch: 65", "Birch: 66",
+        "Birch: 67", "Birch: 68", "Birch: 69", "Birch: 70", "Birch: 71",
+        "Birch: 72", "Birch: 73", "Birch: 74", "Birch: 75", "Birch: 76",
+        "Birch: 77", "Birch: 78", "Birch: 79", "Birch: 80", "Birch: 81",
+        "Birch: 82", "Birch: 83", "Birch: 84", "Birch: 85", "Birch: 86",
+        "Birch: 87", "Birch: 88", "Birch: 89", "Birch: 90", "Birch: 91",
+        "Birch: 92", "Birch: 93", "Birch: 94", "Birch: 95", "Birch: 96",
+        "Birch: 97", "Birch: 98", "Birch: 99", "Birch: 100", "Birch: 101",
+        "Birch: 102", "Birch: 103", "Birch: 104", "Birch: 105", "Birch: 106",
+        "Birch: 107", "Birch: 108", "Birch: 109", "Birch: 110", "Birch: 111",
+        "Birch: 112", "Birch: 113", "Birch: 114", "Birch: 115", "Birch: 116",
+        "Birch: 117", "Birch: 118", "Birch: 119", "Birch: 120", "Birch: 121"
+      ],
+      "following": true,
+      "new": 0
+    }
+  },
+  {
+    "name": "one busy chat can fill all 100 places",
+    "given": { "chats": ["Maple", "Birch"] },
+    "when": [
+      { "do": "message", "chat": "Birch", "text": "hi", "at": 1 },
+      { "do": "many messages", "chat": "Maple", "from": 2, "to": 101 },
+      { "do": "wait", "seconds": 0.2 },
+      { "do": "merge" }
+    ],
+    "then": {
+      "merged": true,
+      "shown": [
+        "Maple: 2", "Maple: 3", "Maple: 4", "Maple: 5", "Maple: 6", "Maple: 7",
+        "Maple: 8", "Maple: 9", "Maple: 10", "Maple: 11", "Maple: 12",
+        "Maple: 13", "Maple: 14", "Maple: 15", "Maple: 16", "Maple: 17",
+        "Maple: 18", "Maple: 19", "Maple: 20", "Maple: 21", "Maple: 22",
+        "Maple: 23", "Maple: 24", "Maple: 25", "Maple: 26", "Maple: 27",
+        "Maple: 28", "Maple: 29", "Maple: 30", "Maple: 31", "Maple: 32",
+        "Maple: 33", "Maple: 34", "Maple: 35", "Maple: 36", "Maple: 37",
+        "Maple: 38", "Maple: 39", "Maple: 40", "Maple: 41", "Maple: 42",
+        "Maple: 43", "Maple: 44", "Maple: 45", "Maple: 46", "Maple: 47",
+        "Maple: 48", "Maple: 49", "Maple: 50", "Maple: 51", "Maple: 52",
+        "Maple: 53", "Maple: 54", "Maple: 55", "Maple: 56", "Maple: 57",
+        "Maple: 58", "Maple: 59", "Maple: 60", "Maple: 61", "Maple: 62",
+        "Maple: 63", "Maple: 64", "Maple: 65", "Maple: 66", "Maple: 67",
+        "Maple: 68", "Maple: 69", "Maple: 70", "Maple: 71", "Maple: 72",
+        "Maple: 73", "Maple: 74", "Maple: 75", "Maple: 76", "Maple: 77",
+        "Maple: 78", "Maple: 79", "Maple: 80", "Maple: 81", "Maple: 82",
+        "Maple: 83", "Maple: 84", "Maple: 85", "Maple: 86", "Maple: 87",
+        "Maple: 88", "Maple: 89", "Maple: 90", "Maple: 91", "Maple: 92",
+        "Maple: 93", "Maple: 94", "Maple: 95", "Maple: 96", "Maple: 97",
+        "Maple: 98", "Maple: 99", "Maple: 100", "Maple: 101"
+      ],
+      "following": true,
+      "new": 0
+    }
+  },
+  {
+    "name": "scrolling up shows every message, not just the latest 100",
+    "given": { "chats": ["Maple", "Birch"] },
+    "when": [
+      { "do": "many messages", "chat": "Maple", "from": 1, "to": 60 },
+      { "do": "many messages", "chat": "Birch", "from": 61, "to": 121 },
+      { "do": "wait", "seconds": 0.2 },
+      { "do": "merge" },
+      { "do": "scroll up" }
+    ],
+    "then": {
+      "merged": true,
+      "shown": [
+        "Maple: 1", "Maple: 2", "Maple: 3", "Maple: 4", "Maple: 5", "Maple: 6",
+        "Maple: 7", "Maple: 8", "Maple: 9", "Maple: 10", "Maple: 11",
+        "Maple: 12", "Maple: 13", "Maple: 14", "Maple: 15", "Maple: 16",
+        "Maple: 17", "Maple: 18", "Maple: 19", "Maple: 20", "Maple: 21",
+        "Maple: 22", "Maple: 23", "Maple: 24", "Maple: 25", "Maple: 26",
+        "Maple: 27", "Maple: 28", "Maple: 29", "Maple: 30", "Maple: 31",
+        "Maple: 32", "Maple: 33", "Maple: 34", "Maple: 35", "Maple: 36",
+        "Maple: 37", "Maple: 38", "Maple: 39", "Maple: 40", "Maple: 41",
+        "Maple: 42", "Maple: 43", "Maple: 44", "Maple: 45", "Maple: 46",
+        "Maple: 47", "Maple: 48", "Maple: 49", "Maple: 50", "Maple: 51",
+        "Maple: 52", "Maple: 53", "Maple: 54", "Maple: 55", "Maple: 56",
+        "Maple: 57", "Maple: 58", "Maple: 59", "Maple: 60", "Birch: 61",
+        "Birch: 62", "Birch: 63", "Birch: 64", "Birch: 65", "Birch: 66",
+        "Birch: 67", "Birch: 68", "Birch: 69", "Birch: 70", "Birch: 71",
+        "Birch: 72", "Birch: 73", "Birch: 74", "Birch: 75", "Birch: 76",
+        "Birch: 77", "Birch: 78", "Birch: 79", "Birch: 80", "Birch: 81",
+        "Birch: 82", "Birch: 83", "Birch: 84", "Birch: 85", "Birch: 86",
+        "Birch: 87", "Birch: 88", "Birch: 89", "Birch: 90", "Birch: 91",
+        "Birch: 92", "Birch: 93", "Birch: 94", "Birch: 95", "Birch: 96",
+        "Birch: 97", "Birch: 98", "Birch: 99", "Birch: 100", "Birch: 101",
+        "Birch: 102", "Birch: 103", "Birch: 104", "Birch: 105", "Birch: 106",
+        "Birch: 107", "Birch: 108", "Birch: 109", "Birch: 110", "Birch: 111",
+        "Birch: 112", "Birch: 113", "Birch: 114", "Birch: 115", "Birch: 116",
+        "Birch: 117", "Birch: 118", "Birch: 119", "Birch: 120", "Birch: 121"
+      ],
+      "following": false,
+      "new": 0
+    }
+  },
+  {
+    "name": "while scrolled up the list holds still and counts what is new",
+    "given": { "chats": ["Maple", "Birch"] },
+    "when": [
+      { "do": "message", "chat": "Maple", "text": "one", "at": 1 },
+      { "do": "message", "chat": "Birch", "text": "two", "at": 2 },
+      { "do": "message", "chat": "Maple", "text": "three", "at": 3 },
+      { "do": "wait", "seconds": 0.2 },
+      { "do": "merge" },
+      { "do": "scroll up" },
+      { "do": "message", "chat": "Birch", "text": "four", "at": 4 },
+      { "do": "message", "chat": "Maple", "text": "five", "at": 5 },
+      { "do": "wait", "seconds": 0.4 }
+    ],
+    "then": {
+      "merged": true,
+      "shown": ["Maple: one", "Birch: two", "Maple: three"],
+      "following": false,
+      "new": 2
+    }
+  },
+  {
+    "name": "new messages count before their chat has taken them in",
+    "given": { "chats": ["Maple", "Birch"] },
+    "when": [
+      { "do": "message", "chat": "Maple", "text": "one", "at": 1 },
+      { "do": "message", "chat": "Birch", "text": "two", "at": 2 },
+      { "do": "message", "chat": "Maple", "text": "three", "at": 3 },
+      { "do": "wait", "seconds": 0.2 },
+      { "do": "merge" },
+      { "do": "scroll up" },
+      { "do": "message", "chat": "Birch", "text": "four", "at": 4 }
+    ],
+    "then": {
+      "merged": true,
+      "shown": ["Maple: one", "Birch: two", "Maple: three"],
+      "following": false,
+      "new": 1
+    }
+  },
+  {
+    "name": "jumping to the latest shows what came in meanwhile at once",
+    "given": { "chats": ["Maple", "Birch"] },
+    "when": [
+      { "do": "message", "chat": "Maple", "text": "one", "at": 1 },
+      { "do": "message", "chat": "Birch", "text": "two", "at": 2 },
+      { "do": "message", "chat": "Maple", "text": "three", "at": 3 },
+      { "do": "wait", "seconds": 0.2 },
+      { "do": "merge" },
+      { "do": "scroll up" },
+      { "do": "message", "chat": "Birch", "text": "four", "at": 4 },
+      { "do": "wait", "seconds": 0.2 },
+      { "do": "jump to latest" }
+    ],
+    "then": {
+      "merged": true,
+      "shown": ["Maple: one", "Birch: two", "Maple: three", "Birch: four"],
+      "following": true,
+      "new": 0
+    }
+  },
+  {
+    "name": "scrolling back down follows again",
+    "given": { "chats": ["Maple", "Birch"] },
+    "when": [
+      { "do": "message", "chat": "Maple", "text": "one", "at": 1 },
+      { "do": "message", "chat": "Birch", "text": "two", "at": 2 },
+      { "do": "message", "chat": "Maple", "text": "three", "at": 3 },
+      { "do": "wait", "seconds": 0.2 },
+      { "do": "merge" },
+      { "do": "scroll up" },
+      { "do": "message", "chat": "Birch", "text": "four", "at": 4 },
+      { "do": "wait", "seconds": 0.2 },
+      { "do": "scroll down" },
+      { "do": "wait", "seconds": 0.2 }
+    ],
+    "then": {
+      "merged": true,
+      "shown": ["Maple: one", "Birch: two", "Maple: three", "Birch: four"],
+      "following": true,
+      "new": 0
+    }
+  },
+  {
+    "name": "turning merged chat off and on again follows the latest",
+    "given": { "chats": ["Maple", "Birch"] },
+    "when": [
+      { "do": "message", "chat": "Maple", "text": "one", "at": 1 },
+      { "do": "message", "chat": "Birch", "text": "two", "at": 2 },
+      { "do": "message", "chat": "Maple", "text": "three", "at": 3 },
+      { "do": "wait", "seconds": 0.2 },
+      { "do": "merge" },
+      { "do": "scroll up" },
+      { "do": "unmerge" },
+      { "do": "message", "chat": "Birch", "text": "four", "at": 4 },
+      { "do": "wait", "seconds": 0.2 },
+      { "do": "merge" }
+    ],
+    "then": {
+      "merged": true,
+      "shown": ["Maple: one", "Birch: two", "Maple: three", "Birch: four"],
+      "following": true,
+      "new": 0
+    }
+  },
+  {
+    "name": "a chat that is scrolled up on its own still adds its messages",
+    "given": { "chats": ["Maple", "Birch"] },
+    "when": [
+      { "do": "scroll up", "chat": "Birch" },
+      { "do": "merge" },
+      { "do": "message", "chat": "Birch", "text": "hi", "at": 1 },
+      { "do": "wait", "seconds": 0.4 }
+    ],
+    "then": {
+      "merged": true,
+      "shown": ["Birch: hi"],
+      "following": true,
+      "new": 0
+    }
+  },
+  {
+    "name": "a finger resting on a message holds the list still",
+    "given": { "chats": ["Maple", "Birch"] },
+    "when": [
+      { "do": "merge" },
+      { "do": "touch" },
+      { "do": "message", "chat": "Birch", "text": "hi", "at": 1 },
+      { "do": "wait", "seconds": 1 }
+    ],
+    "then": { "merged": true, "shown": [], "following": true, "new": 0 },
+    "note": "Otherwise the message being held would slide away before its menu opens."
+  },
+  {
+    "name": "lifting the finger lets the list go on",
+    "given": { "chats": ["Maple", "Birch"] },
+    "when": [
+      { "do": "merge" },
+      { "do": "touch" },
+      { "do": "message", "chat": "Birch", "text": "hi", "at": 1 },
+      { "do": "wait", "seconds": 1 },
+      { "do": "let go" },
+      { "do": "wait", "seconds": 0.2 }
+    ],
+    "then": {
+      "merged": true,
+      "shown": ["Birch: hi"],
+      "following": true,
+      "new": 0
+    }
+  },
+  {
+    "name": "a finger that drags doesn't hold the list",
+    "given": { "chats": ["Maple", "Birch"] },
+    "when": [
+      { "do": "merge" },
+      { "do": "touch" },
+      { "do": "drag", "pixels": 30.0 },
+      { "do": "message", "chat": "Birch", "text": "hi", "at": 1 },
+      { "do": "wait", "seconds": 0.4 }
+    ],
+    "then": {
+      "merged": true,
+      "shown": ["Birch: hi"],
+      "following": true,
+      "new": 0
+    }
+  },
+  {
+    "name": "a chat added while merged joins the list",
+    "given": { "chats": ["Maple", "Birch"] },
+    "when": [
+      { "do": "message", "chat": "Birch", "text": "hi", "at": 1 },
+      { "do": "merge" },
+      { "do": "open", "chat": "Cedar" },
+      { "do": "message", "chat": "Cedar", "text": "hello", "at": 2 },
+      { "do": "wait", "seconds": 0.4 }
+    ],
+    "then": {
+      "merged": true,
+      "shown": ["Birch: hi", "Cedar: hello"],
+      "following": true,
+      "new": 0
+    }
+  },
+  {
+    "name": "closing one of three merged chats takes its messages out",
+    "given": { "chats": ["Maple", "Birch", "Cedar"] },
+    "when": [
+      { "do": "message", "chat": "Birch", "text": "hi", "at": 1 },
+      { "do": "message", "chat": "Cedar", "text": "hello", "at": 2 },
+      { "do": "merge" },
+      { "do": "wait", "seconds": 0.4 },
+      { "do": "close", "chat": "Birch" },
+      { "do": "wait", "seconds": 0.2 }
+    ],
+    "then": {
+      "merged": true,
+      "shown": ["Cedar: hello"],
+      "following": true,
+      "new": 0
+    }
+  },
+  {
+    "name": "closing one of two merged chats ends merging",
+    "given": { "chats": ["Maple", "Birch"] },
+    "when": [
+      { "do": "message", "chat": "Maple", "text": "one", "at": 1 },
+      { "do": "message", "chat": "Birch", "text": "two", "at": 2 },
+      { "do": "message", "chat": "Maple", "text": "three", "at": 3 },
+      { "do": "wait", "seconds": 0.2 },
+      { "do": "merge" },
+      { "do": "close", "chat": "Birch" }
+    ],
+    "then": { "merged": false, "shown": [], "following": true, "new": 0 }
+  },
+  {
+    "name": "disconnecting one of three merged chats takes its messages out",
+    "given": { "chats": ["Maple", "Birch", "Cedar"] },
+    "when": [
+      { "do": "message", "chat": "Birch", "text": "hi", "at": 1 },
+      { "do": "message", "chat": "Cedar", "text": "hello", "at": 2 },
+      { "do": "merge" },
+      { "do": "wait", "seconds": 0.4 },
+      { "do": "disconnect", "chat": "Birch" },
+      { "do": "wait", "seconds": 0.2 }
+    ],
+    "then": {
+      "merged": true,
+      "shown": ["Cedar: hello"],
+      "following": true,
+      "new": 0
+    }
+  },
+  {
+    "name": "disconnecting one of two merged chats ends merging",
+    "given": { "chats": ["Maple", "Birch"] },
+    "when": [
+      { "do": "message", "chat": "Maple", "text": "one", "at": 1 },
+      { "do": "message", "chat": "Birch", "text": "two", "at": 2 },
+      { "do": "message", "chat": "Maple", "text": "three", "at": 3 },
+      { "do": "wait", "seconds": 0.2 },
+      { "do": "merge" },
+      { "do": "disconnect", "chat": "Birch" }
+    ],
+    "then": { "merged": false, "shown": [], "following": true, "new": 0 }
+  },
+  {
+    "name": "closing a chat when only one other is connected leaves merging on",
+    "given": { "chats": ["Maple", "Birch", "Cedar"] },
+    "when": [
+      { "do": "disconnect", "chat": "Cedar" },
+      { "do": "merge" },
+      { "do": "close", "chat": "Birch" }
+    ],
+    "then": { "merged": true, "shown": [], "following": true, "new": 0 },
+    "bug": "Disconnecting Birch would end merging here, and closing it should too. The menu that turns merging off needs two connected chats, so it is gone while merging stays on."
+  },
+  {
+    "name": "closing a chat while scrolled up leaves its messages in a list that is stuck",
+    "given": { "chats": ["Maple", "Birch", "Cedar"] },
+    "when": [
+      { "do": "message", "chat": "Birch", "text": "hi", "at": 1 },
+      { "do": "message", "chat": "Cedar", "text": "hello", "at": 2 },
+      { "do": "merge" },
+      { "do": "wait", "seconds": 0.4 },
+      { "do": "scroll up" },
+      { "do": "close", "chat": "Birch" },
+      { "do": "many messages", "chat": "Cedar", "from": 11, "to": 20 },
+      { "do": "wait", "seconds": 1 }
+    ],
+    "then": {
+      "merged": true,
+      "shown": ["Birch: hi", "Cedar: hello"],
+      "following": false,
+      "new": 0
+    },
+    "bug": "Birch's messages should go, and new should be 10. The list shows a closed chat and says nothing is new until the user goes back to the latest."
+  },
+  {
+    "name": "disconnecting a chat while scrolled up leaves its messages in a list that is stuck",
+    "given": { "chats": ["Maple", "Birch", "Cedar"] },
+    "when": [
+      { "do": "message", "chat": "Birch", "text": "hi", "at": 1 },
+      { "do": "message", "chat": "Cedar", "text": "hello", "at": 2 },
+      { "do": "merge" },
+      { "do": "wait", "seconds": 0.4 },
+      { "do": "scroll up" },
+      { "do": "disconnect", "chat": "Birch" },
+      { "do": "many messages", "chat": "Cedar", "from": 11, "to": 20 },
+      { "do": "wait", "seconds": 1 }
+    ],
+    "then": {
+      "merged": true,
+      "shown": ["Birch: hi", "Cedar: hello"],
+      "following": false,
+      "new": 0
+    },
+    "bug": "The same as closing it: Birch's messages should go, and new should be 10."
+  },
+  {
+    "name": "a line about the room jumps to the top of the merged list",
+    "given": { "chats": ["Maple", "Birch"] },
+    "when": [
+      { "do": "message", "chat": "Maple", "text": "one", "at": 1 },
+      { "do": "message", "chat": "Birch", "text": "two", "at": 2 },
+      { "do": "message", "chat": "Maple", "text": "three", "at": 3 },
+      {
+        "do": "room notice",
+        "chat": "Birch",
+        "text": "This room is now in emote-only mode."
+      },
+      { "do": "wait", "seconds": 0.2 },
+      { "do": "merge" }
+    ],
+    "then": {
+      "merged": true,
+      "shown": [
+        "Birch: This room is now in emote-only mode.", "Maple: one",
+        "Birch: two", "Maple: three"
+      ],
+      "following": true,
+      "new": 0
+    },
+    "bug": "Twitch sends no time with these, and no time sorts as the oldest. It should be last, where it is in Birch's own chat."
+  }
+]

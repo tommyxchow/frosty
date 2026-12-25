@@ -32,6 +32,7 @@ import 'fake_http.dart';
 import 'fake_phone.dart';
 import 'fake_sockets.dart';
 import 'records.dart';
+import 'uncaught.dart';
 
 /// Sizes in logical pixels.
 const phonePortrait = Size(390, 844);
@@ -94,14 +95,12 @@ Future<void> _catchingSocketErrors(
   Future<void> Function(TestApp app) body,
 ) {
   final test = Zone.current;
-  final done = Completer<void>();
-  runZonedGuarded(
-    () => body(app).then(done.complete, onError: done.completeError),
+  return catchingUncaught(
+    () => body(app),
     (error, stack) => error is WebSocketChannelException
         ? app.uncaught.add(error)
         : test.handleUncaughtError(error, stack),
   );
-  return done.future;
 }
 
 class TestApp {
@@ -220,33 +219,50 @@ class TestApp {
 
   /// Opens the chat of a channel and closes it when the test ends. It is still
   /// connecting when this returns.
+  ///
+  /// Chat reads the clock that `pump` moves, or [now].
   ChatStore openChat({
     String channelId = '2002',
     String login = 'mapletree',
     String name = 'MapleTree',
+    DateTime Function()? now,
   }) {
-    final chat = ChatStore(
-      twitchApi: twitchApi,
-      auth: auth,
-      settings: settings,
+    final chat = makeChat(
       channelId: channelId,
-      channelName: login,
-      displayName: name,
-      chatDetailsStore: ChatDetailsStore(
-        twitchApi: twitchApi,
-        channelName: login,
-      ),
-      assetsStore: ChatAssetsStore(
-        twitchApi: twitchApi,
-        bttvApi: bttvApi,
-        ffzApi: ffzApi,
-        sevenTVApi: sevenTVApi,
-        globalAssetsStore: globalAssets,
-      ),
+      login: login,
+      name: name,
+      now: now,
     );
     onClose(chat.dispose);
     return chat;
   }
+
+  /// Like [openChat], for a test that closes the chat itself.
+  ChatStore makeChat({
+    String channelId = '2002',
+    String login = 'mapletree',
+    String name = 'MapleTree',
+    DateTime Function()? now,
+  }) => ChatStore(
+    twitchApi: twitchApi,
+    auth: auth,
+    settings: settings,
+    channelId: channelId,
+    channelName: login,
+    displayName: name,
+    now: now ?? tester.binding.clock.now,
+    chatDetailsStore: ChatDetailsStore(
+      twitchApi: twitchApi,
+      channelName: login,
+    ),
+    assetsStore: ChatAssetsStore(
+      twitchApi: twitchApi,
+      bttvApi: bttvApi,
+      ffzApi: ffzApi,
+      sevenTVApi: sevenTVApi,
+      globalAssetsStore: globalAssets,
+    ),
+  );
 
   /// Lets [time] go by with the chat connected. A plain `pump` of more than a
   /// minute drops the line, since the server never gets to answer its pings.

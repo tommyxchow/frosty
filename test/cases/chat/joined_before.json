@@ -1,0 +1,53 @@
+[
+  {
+    "name": "chat that has not joined yet is still connecting",
+    "given": {},
+    "then": {
+      "connected": false,
+      "joinedBefore": false
+    },
+    "note": "The empty text field says \"Connecting...\" until the first welcome, and \"Chat disconnected\" after a loss."
+  },
+  {
+    "name": "chat that joined is connected",
+    "given": {},
+    "when": [
+      {
+        "server": ":tmi.twitch.tv 001 willow :Welcome, GLHF!"
+      }
+    ],
+    "then": {
+      "connected": true,
+      "joinedBefore": true
+    }
+  },
+  {
+    "name": "chat that lost its line has joined before",
+    "given": {},
+    "when": [
+      {
+        "server": ":tmi.twitch.tv 001 willow :Welcome, GLHF!"
+      },
+      {
+        "connection": "drops"
+      }
+    ],
+    "then": {
+      "connected": false,
+      "joinedBefore": true
+    }
+  },
+  {
+    "name": "chat that lost its line before the welcome is still connecting",
+    "given": {},
+    "when": [
+      {
+        "connection": "drops"
+      }
+    ],
+    "then": {
+      "connected": false,
+      "joinedBefore": false
+    }
+  }
+]

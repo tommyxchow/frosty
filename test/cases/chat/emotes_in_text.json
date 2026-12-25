@@ -1,0 +1,172 @@
+[
+  {
+    "name": "an emote in an empty text field gets a space after it",
+    "given": {
+      "signedInAs": "willow",
+      "emotes": [
+        "treeWave",
+        "leafDance"
+      ],
+      "chatters": [
+        "Rowan",
+        "Hazel"
+      ]
+    },
+    "when": [
+      {
+        "userPicksEmote": "treeWave"
+      }
+    ],
+    "then": {
+      "typed": "treeWave ",
+      "recentEmotes": [
+        "treeWave"
+      ]
+    }
+  },
+  {
+    "name": "an emote after a space is added",
+    "given": {
+      "signedInAs": "willow",
+      "emotes": [
+        "treeWave",
+        "leafDance"
+      ],
+      "chatters": [
+        "Rowan",
+        "Hazel"
+      ]
+    },
+    "when": [
+      {
+        "userPicksEmote": "treeWave"
+      },
+      {
+        "userPicksEmote": "leafDance"
+      }
+    ],
+    "then": {
+      "typed": "treeWave leafDance ",
+      "recentEmotes": [
+        "leafDance",
+        "treeWave"
+      ]
+    }
+  },
+  {
+    "name": "a suggested emote replaces the half typed word",
+    "given": {
+      "signedInAs": "willow",
+      "emotes": [
+        "treeWave",
+        "leafDance"
+      ],
+      "chatters": [
+        "Rowan",
+        "Hazel"
+      ]
+    },
+    "when": [
+      {
+        "userTypes": "hi tre"
+      },
+      {
+        "userPicksSuggestion": "treeWave"
+      }
+    ],
+    "then": {
+      "typed": "hi treeWave ",
+      "recentEmotes": [
+        "treeWave"
+      ]
+    }
+  },
+  {
+    "name": "an emote from the menu goes after what is typed, with a space",
+    "given": {
+      "signedInAs": "willow",
+      "emotes": [
+        "treeWave",
+        "leafDance"
+      ],
+      "chatters": [
+        "Rowan",
+        "Hazel"
+      ]
+    },
+    "when": [
+      {
+        "userTypes": "hi"
+      },
+      {
+        "userPicksEmote": "treeWave"
+      }
+    ],
+    "then": {
+      "typed": "hi treeWave ",
+      "recentEmotes": [
+        "treeWave"
+      ]
+    }
+  },
+  {
+    "name": "an emote from the menu leaves a half typed word alone",
+    "given": {
+      "signedInAs": "willow",
+      "emotes": [
+        "treeWave",
+        "leafDance"
+      ],
+      "chatters": [
+        "Rowan",
+        "Hazel"
+      ]
+    },
+    "when": [
+      {
+        "userTypes": "hi tre"
+      },
+      {
+        "userPicksEmote": "treeWave"
+      }
+    ],
+    "then": {
+      "typed": "hi tre treeWave ",
+      "recentEmotes": [
+        "treeWave"
+      ]
+    }
+  },
+  {
+    "name": "an emote picked again moves to the front of the recent ones",
+    "given": {
+      "signedInAs": "willow",
+      "emotes": [
+        "treeWave",
+        "leafDance"
+      ],
+      "chatters": [
+        "Rowan",
+        "Hazel"
+      ]
+    },
+    "when": [
+      {
+        "userPicksEmote": "treeWave"
+      },
+      {
+        "userPicksEmote": "leafDance"
+      },
+      {
+        "userPicksEmote": "treeWave"
+      }
+    ],
+    "then": {
+      "typed": "treeWave leafDance treeWave ",
+      "recentEmotes": [
+        "treeWave",
+        "leafDance"
+      ]
+    }
+  }
+]

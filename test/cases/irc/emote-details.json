@@ -1,0 +1,99 @@
+[
+  {
+    "name": "an emote shows its name and where it is from",
+    "given": {
+      "emote": {
+        "realName": null,
+        "ownerDisplayName": null,
+        "ownerUsername": null,
+        "name": "treeWave",
+        "type": "twitchGlobal"
+      }
+    },
+    "then": {
+      "title": "treeWave",
+      "about": [
+        "Twitch global emote"
+      ],
+      "copiedName": "treeWave"
+    }
+  },
+  {
+    "name": "an emote a channel renamed shows its first name too, and copies the name used in chat",
+    "given": {
+      "emote": {
+        "realName": "TreeWaveHD",
+        "ownerDisplayName": null,
+        "ownerUsername": null,
+        "name": "treeWave",
+        "type": "sevenTVChannel"
+      }
+    },
+    "then": {
+      "title": "treeWave (TreeWaveHD)",
+      "about": [
+        "7TV channel emote"
+      ],
+      "copiedName": "treeWave"
+    }
+  },
+  {
+    "name": "an emote with a known maker names the maker",
+    "given": {
+      "emote": {
+        "realName": null,
+        "ownerDisplayName": "Birch",
+        "ownerUsername": "birch",
+        "name": "treeWave",
+        "type": "ffzChannel"
+      }
+    },
+    "then": {
+      "title": "treeWave",
+      "about": [
+        "FrankerFaceZ channel emote",
+        "by Birch"
+      ],
+      "copiedName": "treeWave"
+    }
+  },
+  {
+    "name": "a maker with a name in other letters is shown with the login",
+    "given": {
+      "emote": {
+        "realName": null,
+        "ownerDisplayName": "テスト",
+        "ownerUsername": "birch",
+        "name": "treeWave",
+        "type": "ffzGlobal"
+      }
+    },
+    "then": {
+      "title": "treeWave",
+      "about": [
+        "FrankerFaceZ global emote",
+        "by テスト (birch)"
+      ],
+      "copiedName": "treeWave"
+    }
+  },
+  {
+    "name": "a maker with only half a name is left out",
+    "given": {
+      "emote": {
+        "realName": null,
+        "ownerDisplayName": "Birch",
+        "ownerUsername": null,
+        "name": "treeWave",
+        "type": "ffzGlobal"
+      }
+    },
+    "then": {
+      "title": "treeWave",
+      "about": [
+        "FrankerFaceZ global emote"
+      ],
+      "copiedName": "treeWave"
+    }
+  }
+]

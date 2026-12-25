@@ -1,0 +1,177 @@
+[
+  {
+    "name": "a normal message is not shared",
+    "given": {
+      "sharedWith": [
+        "3003"
+      ]
+    },
+    "when": [
+      {
+        "server": "@display-name=Rowan;id=a;user-id=1001;room-id=2002 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Hi"
+      },
+      {
+        "after": 0.2
+      }
+    ],
+    "then": {
+      "isShared": false,
+      "asksWhoShares": 0
+    }
+  },
+  {
+    "name": "the first shared message asks who takes part",
+    "given": {
+      "sharedWith": [
+        "3003"
+      ]
+    },
+    "when": [
+      {
+        "server": "@display-name=Rowan;id=a;user-id=1001;room-id=2002;source-room-id=3003 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Hi"
+      },
+      {
+        "after": 0.2
+      }
+    ],
+    "then": {
+      "isShared": true,
+      "asksWhoShares": 1
+    }
+  },
+  {
+    "name": "more shared messages do not ask again",
+    "given": {
+      "sharedWith": [
+        "3003"
+      ]
+    },
+    "when": [
+      {
+        "server": [
+          "@display-name=Rowan;id=a;user-id=1001;room-id=2002;source-room-id=3003 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Hi",
+          "@display-name=Hazel;id=b;user-id=1002;room-id=2002;source-room-id=2002 :hazel!hazel@hazel.tmi.twitch.tv PRIVMSG #mapletree :Yo",
+          "@display-name=Rowan;id=c;user-id=1001;room-id=2002;source-room-id=3003 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Ok"
+        ]
+      },
+      {
+        "after": 0.2
+      }
+    ],
+    "then": {
+      "isShared": true,
+      "asksWhoShares": 1
+    }
+  },
+  {
+    "name": "a normal message ends the shared chat",
+    "given": {
+      "sharedWith": [
+        "3003"
+      ]
+    },
+    "when": [
+      {
+        "server": "@display-name=Rowan;id=a;user-id=1001;room-id=2002;source-room-id=3003 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Hi"
+      },
+      {
+        "after": 0.2
+      },
+      {
+        "server": "@display-name=Rowan;id=b;user-id=1001;room-id=2002 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Bye"
+      },
+      {
+        "after": 0.2
+      }
+    ],
+    "then": {
+      "isShared": false,
+      "asksWhoShares": 1
+    }
+  },
+  {
+    "name": "a notice in between does not end it",
+    "given": {
+      "sharedWith": [
+        "3003"
+      ]
+    },
+    "when": [
+      {
+        "server": "@display-name=Rowan;id=a;user-id=1001;room-id=2002;source-room-id=3003 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Hi"
+      },
+      {
+        "after": 0.2
+      },
+      {
+        "server": "@msg-id=slow_on :tmi.twitch.tv NOTICE #mapletree :Slow mode is on."
+      },
+      {
+        "after": 0.2
+      }
+    ],
+    "then": {
+      "isShared": true,
+      "asksWhoShares": 1
+    }
+  },
+  {
+    "name": "a second shared chat asks again",
+    "given": {
+      "sharedWith": [
+        "3003"
+      ]
+    },
+    "when": [
+      {
+        "server": "@display-name=Rowan;id=a;user-id=1001;room-id=2002;source-room-id=3003 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Hi"
+      },
+      {
+        "after": 0.2
+      },
+      {
+        "server": "@display-name=Rowan;id=b;user-id=1001;room-id=2002 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Bye"
+      },
+      {
+        "after": 0.2
+      },
+      {
+        "server": "@display-name=Rowan;id=c;user-id=1001;room-id=2002;source-room-id=3003 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Hi"
+      },
+      {
+        "after": 0.2
+      }
+    ],
+    "then": {
+      "isShared": true,
+      "asksWhoShares": 2
+    }
+  },
+  {
+    "name": "a subscription in between does not end it",
+    "given": {
+      "sharedWith": [
+        "3003"
+      ]
+    },
+    "when": [
+      {
+        "server": "@display-name=Rowan;id=a;user-id=1001;room-id=2002;source-room-id=3003 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Hi"
+      },
+      {
+        "after": 0.2
+      },
+      {
+        "server": "@display-name=Hazel;login=hazel;msg-id=sub;system-msg=Hazel\\ssubscribed. :tmi.twitch.tv USERNOTICE #mapletree"
+      },
+      {
+        "after": 0.2
+      }
+    ],
+    "then": {
+      "isShared": true,
+      "asksWhoShares": 1
+    },
+    "note": "Only normal messages always say which channel they come from."
+  }
+]

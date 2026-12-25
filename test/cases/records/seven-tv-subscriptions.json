@@ -1,0 +1,19 @@
+[
+  {
+    "name": "following the emotes of a channel asks for changes to its set",
+    "given": {
+      "emoteSet": "FAKESET"
+    },
+    "then": {
+      "sent": {
+        "op": 35,
+        "d": {
+          "type": "emote_set.update",
+          "condition": {
+            "object_id": "FAKESET"
+          }
+        }
+      }
+    }
+  }
+]

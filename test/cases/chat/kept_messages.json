@@ -1,0 +1,196 @@
+[
+  {
+    "name": "the newest 100 lines are drawn while following chat",
+    "given": {},
+    "when": [
+      {
+        "serverRepeats": {
+          "line": "@display-name=Rowan;id=m{n} :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Number {n}",
+          "times": 150
+        }
+      },
+      {
+        "after": 0.2
+      }
+    ],
+    "then": {
+      "kept": 152,
+      "howMany": 100,
+      "first": "Rowan: Number 51",
+      "last": "Rowan: Number 150"
+    },
+    "note": "Kept lines include \"Connecting to chat...\" and the welcome."
+  },
+  {
+    "name": "every kept line can be reached after scrolling up",
+    "given": {},
+    "when": [
+      {
+        "serverRepeats": {
+          "line": "@display-name=Rowan;id=m{n} :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Number {n}",
+          "times": 150
+        }
+      },
+      {
+        "after": 0.2
+      },
+      {
+        "userScrolls": "up"
+      }
+    ],
+    "then": {
+      "kept": 152,
+      "howMany": 150,
+      "first": "Rowan: Number 1",
+      "last": "Rowan: Number 150"
+    }
+  },
+  {
+    "name": "up to 999 missed messages wait while scrolled up",
+    "given": {},
+    "when": [
+      {
+        "server": "@display-name=Rowan;id=m1;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Good morning"
+      },
+      {
+        "after": 0.2
+      },
+      {
+        "userScrolls": "up"
+      },
+      {
+        "serverRepeats": {
+          "line": "@display-name=Rowan;id=m{n} :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Number {n}",
+          "times": 999
+        }
+      }
+    ],
+    "then": {
+      "kept": 3,
+      "howMany": 1,
+      "first": "Rowan: Good morning",
+      "last": "Rowan: Good morning"
+    }
+  },
+  {
+    "name": "the 1000th missed message lets them all in while scrolled up",
+    "given": {},
+    "when": [
+      {
+        "server": "@display-name=Rowan;id=m1;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Good morning"
+      },
+      {
+        "after": 0.2
+      },
+      {
+        "userScrolls": "up"
+      },
+      {
+        "serverRepeats": {
+          "line": "@display-name=Rowan;id=m{n} :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Number {n}",
+          "times": 1000
+        }
+      }
+    ],
+    "then": {
+      "kept": 1003,
+      "howMany": 1001,
+      "first": "Rowan: Good morning",
+      "last": "Rowan: Number 1000"
+    },
+    "note": "Without this, a chat left scrolled up would pile up missed messages forever."
+  },
+  {
+    "name": "5000 lines are kept",
+    "given": {},
+    "when": [
+      {
+        "serverRepeats": {
+          "line": "@display-name=Rowan;id=m{n} :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Number {n}",
+          "times": 4997
+        }
+      },
+      {
+        "after": 0.2
+      },
+      {
+        "server": "@display-name=Hazel;user-id=1002 :hazel!hazel@hazel.tmi.twitch.tv PRIVMSG #mapletree :One more"
+      },
+      {
+        "after": 0.2
+      }
+    ],
+    "then": {
+      "kept": 5000,
+      "howMany": 100,
+      "first": "Rowan: Number 4899",
+      "last": "Hazel: One more"
+    }
+  },
+  {
+    "name": "the message after 5000 lines drops the oldest 1000",
+    "given": {},
+    "when": [
+      {
+        "serverRepeats": {
+          "line": "@display-name=Rowan;id=m{n} :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Number {n}",
+          "times": 4997
+        }
+      },
+      {
+        "after": 0.2
+      },
+      {
+        "server": "@display-name=Hazel;user-id=1002 :hazel!hazel@hazel.tmi.twitch.tv PRIVMSG #mapletree :One more"
+      },
+      {
+        "after": 0.2
+      },
+      {
+        "server": "@display-name=Hazel;user-id=1002 :hazel!hazel@hazel.tmi.twitch.tv PRIVMSG #mapletree :And another"
+      },
+      {
+        "after": 0.2
+      }
+    ],
+    "then": {
+      "kept": 4001,
+      "oldestKept": "Rowan: Number 999",
+      "howMany": 100,
+      "first": "Rowan: Number 4900",
+      "last": "Hazel: And another"
+    },
+    "note": "The two lines from joining count among the oldest 1000."
+  },
+  {
+    "name": "the limit also holds while scrolled up",
+    "given": {},
+    "when": [
+      {
+        "serverRepeats": {
+          "line": "@display-name=Hazel;id=h{n} :hazel!hazel@hazel.tmi.twitch.tv PRIVMSG #mapletree :Number {n}",
+          "times": 4000
+        }
+      },
+      {
+        "after": 0.2
+      },
+      {
+        "userScrolls": "up"
+      },
+      {
+        "serverRepeats": {
+          "line": "@display-name=Hazel;id=h{n} :hazel!hazel@hazel.tmi.twitch.tv PRIVMSG #mapletree :Number {n}",
+          "times": 1000
+        }
+      }
+    ],
+    "then": {
+      "kept": 4002,
+      "oldestKept": "Hazel: Number 999",
+      "howMany": 4002,
+      "first": "Hazel: Number 999",
+      "last": "Hazel: Number 1000"
+    }
+  }
+]
