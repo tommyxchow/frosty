@@ -53,6 +53,11 @@ class VideoTimingConstants {
   /// check isn't enough to tear down healthy playback.
   static const offlineConfirmationDelay = Duration(seconds: 2);
 
+  /// How long Twitch may go on calling a channel live after its stream ran
+  /// out. During it the app tries for a restarted stream without a word when
+  /// there is none.
+  static const endedStreamGrace = Duration(minutes: 5);
+
   // Overlay
   static const overlayAutoHide = Duration(seconds: 5);
   static const overlayQuickHide = Duration(seconds: 3);

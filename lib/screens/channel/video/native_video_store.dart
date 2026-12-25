@@ -105,6 +105,15 @@ abstract class NativeVideoStoreBase
   /// finds the channel live loads it, whatever that check was for.
   var _reloadWhenLive = false;
 
+  /// When the stream last ran out while its channel was still live, and the
+  /// app went looking for a new one. Null once the viewer asks for it.
+  DateTime? _ranOutAt;
+  bool get _ranOutLately {
+    final at = _ranOutAt;
+    return at != null &&
+        _now().difference(at) < VideoTimingConstants.endedStreamGrace;
+  }
+
   /// Whether Twitch couldn't be reached the last time it was asked about the
   /// channel.
   var _lastCheckFailed = false;
@@ -468,6 +477,7 @@ abstract class NativeVideoStoreBase
     await updateStreamInfo(forceUpdate: true);
     if (_disposed || generation != _initGeneration) return;
     debugPrint('NativeVideoStore load error: $e');
+    if (runInAction(_waitForRestart)) return;
     if (_streamInfo != null) {
       _recordNativePlaybackError(
         e,
@@ -529,9 +539,11 @@ abstract class NativeVideoStoreBase
           _onPlayerError(event.data);
         case PlayerActivityState.paused:
         case PlayerActivityState.stopped:
-        case PlayerActivityState.completed:
         case PlayerActivityState.idle:
           _onPaused();
+        case PlayerActivityState.completed:
+          _onPaused();
+          _onRanOut();
         default:
           break;
       }
@@ -625,6 +637,8 @@ abstract class NativeVideoStoreBase
       });
       return;
     }
+
+    if (_waitForRestart()) return;
 
     // 4xx on the HLS fetch means the current playback session is gone — a
     // fresh GQL token + new query params can land on a different CDN edge
@@ -755,6 +769,44 @@ abstract class NativeVideoStoreBase
       // covers one that doesn't.
       if (_streamHandedOver) _startStallRecoveryTimer();
     }
+  }
+
+  /// The stream is over, but its channel may not be: a streamer who restarts
+  /// quickly gets a new stream without ever showing as offline.
+  Future<void> _onRanOut() async {
+    if (_userPaused || _isOffline) return;
+    // Playing on would only repeat the last seconds.
+    _pendingRefreshOnResume = true;
+    if (_ranOutLately) return;
+
+    final generation = _initGeneration;
+    await updateStreamInfo(forceUpdate: true);
+    if (_disposed ||
+        generation != _initGeneration ||
+        _isOffline ||
+        _userPaused ||
+        !_paused) {
+      return;
+    }
+    if (_lastCheckFailed) {
+      _reloadWhenLive = true;
+      return;
+    }
+    _ranOutAt = _now();
+    unawaited(_handleRefresh(userInitiated: false));
+  }
+
+  /// After a stream ran out, not getting a new one is expected, and no reason
+  /// for a message. The next check that says the channel is live tries again.
+  bool _waitForRestart() {
+    if (!_ranOutLately || _hasPlayedOnce || _isOffline || _lastCheckFailed) {
+      return false;
+    }
+    _loading = false;
+    _paused = true;
+    _pendingRefreshOnResume = true;
+    _reloadWhenLive = true;
+    return true;
   }
 
   void _startStallRecoveryTimer() {
@@ -1019,6 +1071,7 @@ abstract class NativeVideoStoreBase
   /// an error, the automatic recovery gets its tries back.
   void _reloadToPlay() {
     if (_error != null) _forgetFailures();
+    _ranOutAt = null;
     _userPaused = false;
     _handleRefresh(userInitiated: false);
   }
@@ -1088,7 +1141,10 @@ abstract class NativeVideoStoreBase
       // Reset recovery cap, cooldown, and bounce counter on user-initiated
       // refresh (error was shown). Stall recovery calls this with
       // _error == null, preserving the cap.
-      if (userInitiated && _error != null) _forgetFailures();
+      if (userInitiated) {
+        _ranOutAt = null;
+        if (_error != null) _forgetFailures();
+      }
       _lastRefreshTime = _now();
       // The stream comes back as video, in the saved or an automatic quality.
       if (_isAudioOnlyMode) _allowAutoPip(true);

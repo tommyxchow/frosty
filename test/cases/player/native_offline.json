@@ -106,19 +106,132 @@
     }
   },
   {
-    "name": "a player that reaches the end of the stream stops, and the next check shows the channel as offline",
+    "name": "a player that reaches the end of the stream makes the app look whether the channel ended",
     "given": { "playing": true },
-    "when": [
-      { "at": 19, "channel": "offline" },
-      { "at": 20, "player": "completed" }
-    ],
+    "when": [{ "at": 19, "channel": "offline" }, { "at": 20, "player": "completed" }],
     "then": {
       "asks": [],
-      "checks": [30, 32],
+      "checks": [20, 22, 30, 32],
+      "shows": [{ "at": 20, "paused": true, "offline": false }, { "at": 22, "offline": true }]
+    }
+  },
+  {
+    "name": "a stream that ran out while the channel is still live is loaded afresh once",
+    "given": { "playing": true },
+    "when": [
+      { "at": 20, "player": "completed" },
+      { "at": 21, "player": "play" },
+      { "at": 45, "player": "completed" },
+      { "at": 100, "tap": "play or pause" }
+    ],
+    "then": {
+      "asks": [
+        { "at": 20, "ask": "permission", "as": "guest" },
+        { "at": 20, "ask": "load" },
+        { "at": 100, "ask": "permission", "as": "guest" },
+        { "at": 100, "ask": "load" }
+      ],
       "shows": [
-        { "at": 20, "paused": true, "offline": false },
-        { "at": 32, "offline": true }
+        { "at": 20, "loading": true },
+        { "at": 45, "paused": true, "loading": false, "error": null }
+      ],
+      "until": 119
+    },
+    "note": "Someone who restarts quickly never shows as offline. More than once would replay the last seconds of a stream that did end, since Twitch can call a channel live for minutes after that."
+  },
+  {
+    "name": "5 minutes after a stream ran out, the app tries once more by itself",
+    "given": { "playing": true },
+    "when": [
+      { "at": 20, "player": "completed" },
+      { "at": 21, "player": "play" },
+      { "at": 319.9, "player": "completed" },
+      { "at": 320, "player": "play" },
+      { "at": 320.1, "player": "completed" }
+    ],
+    "then": {
+      "asks": [
+        { "at": 20, "ask": "permission", "as": "guest" },
+        { "at": 20, "ask": "load" },
+        { "at": 320.1, "ask": "permission", "as": "guest" },
+        { "at": 320.1, "ask": "load" }
+      ],
+      "until": 325
+    }
+  },
+  {
+    "name": "a stream that ran out and is refused is tried again at each check, without a message",
+    "given": { "playing": true },
+    "when": [
+      { "at": 19, "permission": "refused" },
+      { "at": 20, "player": "completed" },
+      { "at": 70, "permission": "granted" },
+      { "at": 91, "player": "play" }
+    ],
+    "then": {
+      "asks": [
+        { "at": 20, "ask": "permission", "as": "guest" },
+        { "at": 30, "ask": "permission", "as": "guest" },
+        { "at": 60, "ask": "permission", "as": "guest" },
+        { "at": 90, "ask": "permission", "as": "guest" },
+        { "at": 90, "ask": "load" }
+      ],
+      "shows": [
+        { "at": 21, "error": null, "loading": false, "paused": true },
+        { "at": 61, "error": null, "loading": false },
+        { "at": 90, "loading": true }
+      ],
+      "until": 119
+    }
+  },
+  {
+    "name": "a stream that ran out and turns the player away waits for the next check too",
+    "given": { "playing": true },
+    "when": [
+      { "at": 20, "player": "completed" },
+      { "at": 21, "player": "error", "statusCode": 404 },
+      { "at": 50, "channel": "offline" }
+    ],
+    "then": {
+      "asks": [
+        { "at": 20, "ask": "permission", "as": "guest" },
+        { "at": 20, "ask": "load" },
+        { "at": 30, "ask": "permission", "as": "guest" },
+        { "at": 30, "ask": "load" }
+      ],
+      "shows": [{ "at": 21, "error": null, "loading": false }],
+      "until": 59
+    }
+  },
+  {
+    "name": "refreshing a stream that ran out shows why it won't load",
+    "given": { "playing": true },
+    "when": [
+      { "at": 19, "permission": "refused" },
+      { "at": 20, "player": "completed" },
+      { "at": 25, "tap": "refresh" }
+    ],
+    "then": {
+      "shows": [
+        { "at": 33.9, "error": null, "loading": true },
+        {
+          "at": 34,
+          "error": "Native player failed to load. Try the legacy WebView player in Settings."
+        }
       ]
+    }
+  },
+  {
+    "name": "a stream that ran out while Twitch can't be reached is loaded by the next check",
+    "given": { "playing": true },
+    "when": [
+      { "at": 19, "channel": "unreachable" },
+      { "at": 20, "player": "completed" },
+      { "at": 40, "channel": "live" }
+    ],
+    "then": {
+      "asks": [{ "at": 60, "ask": "permission", "as": "guest" }, { "at": 60, "ask": "load" }],
+      "until": 70
     }
   },
   {
