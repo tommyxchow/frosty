@@ -47,11 +47,11 @@ mixin _$ListStore on ListStoreBase, Store {
         () => super.unpinnedStreams,
         name: 'ListStoreBase.unpinnedStreams',
       )).value;
-  Computed<List<dynamic>>? _$allPinnedChannelsComputed;
+  Computed<List<StreamTwitch>>? _$allPinnedChannelsComputed;
 
   @override
-  List<dynamic> get allPinnedChannels =>
-      (_$allPinnedChannelsComputed ??= Computed<List<dynamic>>(
+  List<StreamTwitch> get allPinnedChannels =>
+      (_$allPinnedChannelsComputed ??= Computed<List<StreamTwitch>>(
         () => super.allPinnedChannels,
         name: 'ListStoreBase.allPinnedChannels',
       )).value;

@@ -43,6 +43,7 @@ abstract class ListStoreBase with Store {
   /// Counts the requests of each part of the page. Only the answer to the last
   /// one counts, since an older one is about a list that is gone.
   var _streamsRequest = 0;
+  var _pinnedStreamsRequest = 0;
   var _offlineChannelsRequest = 0;
 
   /// The last time the streams were loaded from the start.
@@ -127,25 +128,34 @@ abstract class ListStoreBase with Store {
         .toList();
   }
 
-  /// All pinned channels (only live streams).
+  /// The pinned channels that are live. One that was just pinned is here before
+  /// Twitch answers, since the followed list already has it.
   @computed
-  List<dynamic> get allPinnedChannels {
+  List<StreamTwitch> get allPinnedChannels {
+    if (listType != ListType.followed) return const [];
+
     final blockedUserIds = authStore.user.blockedUsers
         .map((blockedUser) => blockedUser.userId)
         .toSet();
+    final remaining = settingsStore.pinnedChannelIds.toSet();
 
-    // Get live pinned streams only
-    return _pinnedStreams
-        .where((stream) => !blockedUserIds.contains(stream.userId))
+    return [..._pinnedStreams, ..._allStreams]
+        .where(
+          (stream) =>
+              !blockedUserIds.contains(stream.userId) &&
+              remaining.remove(stream.userId),
+        )
         .toList();
   }
 
-  /// The list of offline followed channels with blocked users filtered out
-  /// and excluding channels that are currently live or pinned.
+  /// The list of offline followed channels, pinned ones included, with blocked
+  /// users filtered out and excluding channels that are currently live.
   @computed
   ObservableList<FollowedChannel> get offlineChannels {
-    final liveChannelIds = streams.map((stream) => stream.userId).toSet();
-    final pinnedChannelIds = settingsStore.pinnedChannelIds.toSet();
+    final liveChannelIds = {
+      for (final stream in streams) stream.userId,
+      for (final stream in allPinnedChannels) stream.userId,
+    };
     final blockedUserIds = authStore.user.blockedUsers
         .map((blockedUser) => blockedUser.userId)
         .toSet();
@@ -154,7 +164,6 @@ abstract class ListStoreBase with Store {
         .where(
           (channel) =>
               !liveChannelIds.contains(channel.broadcasterId) &&
-              !pinnedChannelIds.contains(channel.broadcasterId) &&
               !blockedUserIds.contains(channel.broadcasterId),
         )
         .toList()
@@ -283,21 +292,28 @@ abstract class ListStoreBase with Store {
 
   @action
   Future<void> getPinnedStreams() async {
+    final request = ++_pinnedStreamsRequest;
+
     if (settingsStore.pinnedChannelIds.isEmpty) {
       _pinnedStreams.clear();
       _pinnedStreamsError = null;
+      _isPinnedStreamsLoading = false;
       return;
     }
 
     _isPinnedStreamsLoading = true;
 
     try {
-      _pinnedStreams = (await twitchApi.getStreamsByIds(
+      final pinnedStreams = await twitchApi.getStreamsByIds(
         userIds: settingsStore.pinnedChannelIds,
-      )).data.asObservable();
+      );
+      if (request != _pinnedStreamsRequest) return;
+
+      _pinnedStreams = pinnedStreams.data.asObservable();
 
       _pinnedStreamsError = null;
     } catch (e) {
+      if (request != _pinnedStreamsRequest) return;
       _pinnedStreamsError = describeLoadError(e, 'pinned streams');
     }
 

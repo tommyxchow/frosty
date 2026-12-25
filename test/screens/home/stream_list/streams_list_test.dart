@@ -538,11 +538,8 @@ void main() {
       });
     }
 
-    // Bug: it leaves the list at once, but is under Pinned only when the answer
-    // is there. It should stay where it was until then.
-    testWidgets('a channel is gone while its pin is on the way', (
-      tester,
-    ) async {
+    testWidgets('a channel moves to the pinned ones without waiting for an '
+        'answer', (tester) async {
       await withApp(tester, (app) async {
         await show(tester, app, live: ['Rowan', 'Maple']);
         app.twitchAnswers([
@@ -555,10 +552,16 @@ void main() {
           },
         ]);
         app.settings.pinnedChannelIds = ['maple'];
-        await tester.after(2);
-        expect(find.text('Maple'), findsNothing);
-        await tester.after(1);
-        expect(find.text('Maple'), findsOneWidget);
+        for (final wait in [2, 1]) {
+          await tester.after(wait);
+          expect(tester.shownText.where(_isNameOrHeader), [
+            'PINNED',
+            'Maple',
+            'ALL',
+            'Rowan',
+            'OFFLINE',
+          ]);
+        }
       });
     });
 
@@ -580,6 +583,25 @@ void main() {
         await tester.tapAndWait(find.text('OFFLINE'));
         expect(find.text('Hazel'), findsNothing);
       });
+    });
+
+    testWidgets('a pinned channel can be unpinned while it is offline', (
+      tester,
+    ) async {
+      await withApp(
+        tester,
+        settings: {
+          'pinnedChannelIds': ['maple'],
+        },
+        (app) async {
+          await show(tester, app, live: ['Rowan'], offline: ['Maple']);
+          await tester.tapAndWait(find.text('OFFLINE'));
+          await tester.holdAndWait(find.text('Maple'));
+          await tester.tapAndWait(find.text('Unpin Maple'));
+          expect(app.settings.pinnedChannelIds, isEmpty);
+          expect(find.text('Maple'), findsOneWidget);
+        },
+      );
     });
 
     testWidgets('more offline channels load near the end of the section', (

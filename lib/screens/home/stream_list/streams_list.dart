@@ -1,7 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_mobx/flutter_mobx.dart';
 import 'package:frosty/apis/twitch_api.dart';
-import 'package:frosty/models/stream.dart';
 import 'package:frosty/screens/home/reload_when_stale.dart';
 import 'package:frosty/screens/home/stream_list/large_stream_card.dart';
 import 'package:frosty/screens/home/stream_list/offline_channel_card.dart';
@@ -286,8 +285,7 @@ class _StreamsListState extends State<StreamsList>
                                       _listStore.allPinnedChannels.length,
                                   itemBuilder: (context, index) {
                                     final stream =
-                                        _listStore.allPinnedChannels[index]
-                                            as StreamTwitch;
+                                        _listStore.allPinnedChannels[index];
                                     return Observer(
                                       builder: (context) {
                                         // Only live stream cards since we removed offline pinned channels
@@ -419,17 +417,22 @@ class _StreamsListState extends State<StreamsList>
                                   }
 
                                   return Observer(
-                                    builder: (context) => OfflineChannelCard(
-                                      key: ValueKey(
-                                        _listStore
-                                            .offlineChannels[index]
-                                            .broadcasterId,
-                                      ),
-                                      channelInfo:
-                                          _listStore.offlineChannels[index],
-                                      showPinOption: false,
-                                      isPinned: false,
-                                    ),
+                                    builder: (context) {
+                                      final channel =
+                                          _listStore.offlineChannels[index];
+                                      final isPinned = settingsStore
+                                          .pinnedChannelIds
+                                          .contains(channel.broadcasterId);
+
+                                      return OfflineChannelCard(
+                                        key: ValueKey(channel.broadcasterId),
+                                        channelInfo: channel,
+                                        // Unpinning works from here, but only
+                                        // a live channel can be pinned.
+                                        showPinOption: isPinned,
+                                        isPinned: isPinned,
+                                      );
+                                    },
                                   );
                                 },
                               ),

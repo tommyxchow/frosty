@@ -743,7 +743,7 @@
     }
   },
   {
-    "name": "a late answer brings back pins that were removed meanwhile",
+    "name": "a late answer doesn't bring back pins that were removed meanwhile",
     "given": {
       "pinned": [
         "maple"
@@ -801,10 +801,7 @@
         "Maple",
         "Cedar"
       ],
-      "pinned": [
-        "Maple",
-        "Cedar"
-      ],
+      "pinned": [],
       "offline": [],
       "message": null,
       "loading": false,
@@ -813,8 +810,144 @@
         "/streams/followed?user_id=9001",
         "/streams?user_id=maple&user_id=cedar&first=100"
       ]
+    }
+  },
+  {
+    "name": "the answer about the last pins counts, whichever arrives last",
+    "given": {
+      "pinned": [],
+      "blocked": [],
+      "server": [
+        {
+          "asked": "/streams?user_id=maple&first=100",
+          "gives": {
+            "streams": [
+              "Maple"
+            ]
+          },
+          "takes": 3
+        },
+        {
+          "asked": "/streams?user_id=maple&user_id=cedar&first=100",
+          "gives": {
+            "streams": [
+              "Cedar",
+              "Maple"
+            ]
+          },
+          "takes": 1
+        },
+        {
+          "asked": "/streams/followed?user_id=9001",
+          "gives": {
+            "streams": [
+              "Rowan"
+            ]
+          }
+        }
+      ]
     },
-    "bug": "Nothing is pinned any more, yet both channels are under Pinned and in the list below. The late answer should be ignored."
+    "when": [
+      {
+        "pins": [
+          "maple"
+        ]
+      },
+      {
+        "pins": [
+          "maple",
+          "cedar"
+        ]
+      },
+      {
+        "after": 4
+      }
+    ],
+    "then": {
+      "live": [
+        "Rowan"
+      ],
+      "pinned": [
+        "Cedar",
+        "Maple"
+      ],
+      "offline": [],
+      "message": null,
+      "loading": false,
+      "asked": [
+        "/streams/followed?user_id=9001",
+        "/streams?user_id=maple&first=100",
+        "/streams?user_id=maple&user_id=cedar&first=100"
+      ]
+    }
+  },
+  {
+    "name": "unpinning one of two channels takes effect at once",
+    "given": {
+      "pinned": [
+        "maple",
+        "cedar"
+      ],
+      "blocked": [],
+      "server": [
+        {
+          "asked": "/streams?user_id=maple&user_id=cedar&first=100",
+          "gives": {
+            "streams": [
+              "Maple",
+              "Cedar"
+            ]
+          }
+        },
+        {
+          "asked": "/streams?user_id=cedar&first=100",
+          "gives": {
+            "streams": [
+              "Cedar"
+            ]
+          },
+          "takes": 3
+        },
+        {
+          "asked": "/streams/followed?user_id=9001",
+          "gives": {
+            "streams": [
+              "Rowan",
+              "Maple",
+              "Cedar"
+            ]
+          }
+        }
+      ]
+    },
+    "when": [
+      {
+        "pins": [
+          "cedar"
+        ]
+      },
+      {
+        "after": 1
+      }
+    ],
+    "then": {
+      "live": [
+        "Rowan",
+        "Maple",
+        "Cedar"
+      ],
+      "pinned": [
+        "Cedar"
+      ],
+      "offline": [],
+      "message": null,
+      "loading": true,
+      "asked": [
+        "/streams?user_id=maple&user_id=cedar&first=100",
+        "/streams/followed?user_id=9001",
+        "/streams?user_id=cedar&first=100"
+      ]
+    }
   },
   {
     "name": "the list is still loading while the pinned channels are on their way",
@@ -1237,7 +1370,7 @@
     }
   },
   {
-    "name": "a pinned channel that is offline is nowhere to be found",
+    "name": "a pinned channel that is offline is in the offline section",
     "given": {
       "pinned": [
         "maple"
@@ -1280,6 +1413,7 @@
       ],
       "pinned": [],
       "offline": [
+        "Maple",
         "Hazel"
       ],
       "message": null,
@@ -1289,8 +1423,7 @@
         "/streams/followed?user_id=9001",
         "/channels/followed?user_id=9001&first=20"
       ]
-    },
-    "bug": "Only live channels are under Pinned, and the offline section leaves pinned ones out, so it can't be opened or unpinned until it is live. It should be in one of the two."
+    }
   },
   {
     "name": "a live channel on a page not loaded yet is listed as offline",
