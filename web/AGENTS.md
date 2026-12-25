@@ -25,7 +25,7 @@ Bun installs packages and runs scripts, and Next.js itself runs on Node. Write `
 - React Compiler is on, so don't add `useMemo` or `useCallback` by hand.
 - Don't remove `tw-animate-css`. The shadcn components use it.
 - Nothing resizes images (`images.unoptimized`). Save a new one in `src/assets/` as WebP, 828px wide.
-- TypeScript stays on 6.0, since `typescript-eslint` and `eslint-config-next` need it below 6.1. Move to 7 once both take it.
+- TypeScript stays on 6.0, since `typescript-eslint` and `eslint-config-next` need it below 6.1. Move to 7 once both take it. The `typecheck` script is `bun check`, Bun's own copy of TypeScript 7.1, while `next build` still checks with 6.0.
 - Every page is static. Caching anything between requests needs the R2 setup that's commented out in `open-next.config.ts` and `wrangler.jsonc`.
 - Cloudflare builds this folder with commands saved in its dashboard, not here. It picks Bun because `bun.lock` is here, and the version from `packageManager` in `package.json`, the only place that's pinned. A dashboard command that starts with `pnpm` fails.
 - `bun fmt` formats with the options in `.prettierrc.json`. The two plugins named there are built into Bun and not installed, so an editor that runs Prettier itself can't load them.
