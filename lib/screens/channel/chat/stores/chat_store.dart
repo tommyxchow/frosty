@@ -901,8 +901,15 @@ abstract class ChatStoreBase with Store {
         }
 
         if (!_autoScroll) {
-          // While autoscroll is disabled, occasionally move messages from the buffer to the messages to prevent a memory leak.
-          if (messageBuffer.length >= _messagesToRemove) {
+          // Someone reading back must not be moved, so missed messages wait. To
+          // prevent a memory leak the oldest of them go, which are also the
+          // first to go once everything is let in.
+          if (scrollController.hasClients) {
+            if (messageBuffer.length > _messageLimit) {
+              messageBuffer.removeRange(0, _messagesToRemove);
+            }
+          } else if (messageBuffer.length >= _messagesToRemove) {
+            // Not on the screen itself, but part of the merged view.
             _messages.addAll(messageBuffer);
             messageBuffer.clear();
           }
@@ -910,7 +917,9 @@ abstract class ChatStoreBase with Store {
 
         // If the message limit is reached, remove the oldest messages.
         if (_messages.length >= _messageLimit) {
-          _messages = _messages.sublist(_messagesToRemove).asObservable();
+          _messages = _messages
+              .sublist(_messages.length - _messageLimit + _messagesToRemove)
+              .asObservable();
         }
       } else if (message == 'PING :tmi.twitch.tv') {
         _channel?.sink.add('PONG :tmi.twitch.tv');

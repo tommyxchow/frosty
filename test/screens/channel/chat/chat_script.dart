@@ -780,6 +780,7 @@ class ChatScript {
     'howMany' => _shown.length,
     'first' => _line(_shown.first),
     'last' => _line(_shown.last),
+    'missed' => chat.messageBuffer.length,
     'kept' => chat.messages.length,
     'oldestKept' => _line(chat.messages.first),
     'removed' => {
