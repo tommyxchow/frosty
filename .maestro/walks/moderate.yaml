@@ -44,6 +44,12 @@ name: moderate
     timeout: 30000
 - waitForAnimationToEnd:
     timeout: 3000
+# The sheet keeps the color its message had when it opened.
+- setDarkMode: enabled
+- runScript:
+    file: parts/tell.js
+    env:
+      ORDER: '{"do": "wait", "seconds": 3}'
 - longPressOn:
     text: .*Buy my seeds, very cheap.*
     waitToSettleTimeoutMs: 500
@@ -52,10 +58,26 @@ name: moderate
     timeout: 10000
 - waitForAnimationToEnd:
     timeout: 3000
-- runFlow:
-    file: ../both-looks.yaml
+- takeScreenshot: moderate-tools-dark
+- tapOn:
+    point: "50%,30%"
+    waitToSettleTimeoutMs: 500
+- waitForAnimationToEnd:
+    timeout: 3000
+- setDarkMode: disabled
+- runScript:
+    file: parts/tell.js
     env:
-      NAME: moderate-tools
+      ORDER: '{"do": "wait", "seconds": 3}'
+- longPressOn:
+    text: .*Buy my seeds, very cheap.*
+    waitToSettleTimeoutMs: 500
+- extendedWaitUntil:
+    visible: Time out 10 min
+    timeout: 10000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: moderate-tools-light
 - tapOn:
     text: Delete
     waitToSettleTimeoutMs: 500

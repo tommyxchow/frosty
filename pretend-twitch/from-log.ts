@@ -6,7 +6,7 @@ import { basename, join } from 'node:path';
 
 /** The files in [log], whose lines may start with the moment GitHub got them. */
 export function filesInLog(log: string): { name: string; bytes: Buffer }[] {
-  const text = log.replace(/^\d{4}-\d\d-\d\dT[\d:.]+Z /gm, '').replaceAll('\r', '');
+  const text = log.replace(/^\uFEFF?\d{4}-\d\d-\d\dT[\d:.]+Z /gm, '').replaceAll('\r', '');
   return [...text.matchAll(/^<file ([^>\n]+)>\n([\s\S]*?)\n<\/file>$/gm)].map(([, name, lines]) => ({
     name: basename(name),
     bytes: Buffer.from(lines, 'base64'),

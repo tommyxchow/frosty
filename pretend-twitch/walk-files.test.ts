@@ -166,7 +166,8 @@ describe('the report', () => {
 
   test('a picture comes back out of a log', () => {
     const at = '2026-12-25T21:51:45.1234567Z ';
-    const log = `${at}##[group]a\n${at}<file a.webp>\n${at}aGVs\n${at}bG8=\n${at}</file>\n${at}##[endgroup]\n`;
+    // GitHub joins a log from pieces, and each piece starts with an invisible mark.
+    const log = `${at}##[group]a\n${at}<file a.webp>\n${at}aGVs\n\uFEFF${at}bG8=\n${at}</file>\n${at}##[endgroup]\n`;
     expect(filesInLog(log)).toEqual([{ name: 'a.webp', bytes: Buffer.from('hello') }]);
   });
 });

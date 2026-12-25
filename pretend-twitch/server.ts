@@ -697,7 +697,7 @@ async function pointedHere(response: Response, host: string): Promise<Response> 
 function picture(path: string): Response {
   if (path.includes(movingEmote)) return new Response(Bun.file(join(import.meta.dir, 'pictures/moving.gif')));
   if (path.endsWith('.svg')) {
-    return new Response('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"><rect width="1" height="1"/></svg>', {
+    return new Response('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"><rect width="1" height="1" fill="#C77D0A"/></svg>', {
       headers: { 'content-type': 'image/svg+xml' },
     });
   }
