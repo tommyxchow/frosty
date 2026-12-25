@@ -443,7 +443,7 @@ mixin _$ListStore on ListStoreBase, Store {
   );
 
   @override
-  Future<void> getStreams({bool fromStart = false}) {
+  Future<String?> getStreams({bool fromStart = false}) {
     return _$getStreamsAsyncAction.run(
       () => super.getStreams(fromStart: fromStart),
     );
@@ -477,7 +477,7 @@ mixin _$ListStore on ListStoreBase, Store {
   );
 
   @override
-  Future<void> refreshStreams() {
+  Future<String?> refreshStreams() {
     return _$refreshStreamsAsyncAction.run(() => super.refreshStreams());
   }
 

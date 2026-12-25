@@ -1,6 +1,7 @@
 import 'package:frosty/apis/twitch_api.dart';
 import 'package:frosty/models/category.dart';
 import 'package:frosty/screens/home/load_error.dart';
+import 'package:frosty/screens/home/reload_when_stale.dart';
 import 'package:frosty/screens/settings/stores/auth_store.dart';
 import 'package:mobx/mobx.dart';
 
@@ -24,6 +25,9 @@ abstract class CategoriesStoreBase with Store {
   /// Counts the requests. Only the answer to the last one counts, since an older
   /// one is about a list that is gone.
   var _request = 0;
+
+  /// How many times the list is being fetched again right now.
+  var _refreshes = 0;
 
   /// The last time the categories were loaded from the start.
   DateTime lastTimeRefreshed;
@@ -58,8 +62,10 @@ abstract class CategoriesStoreBase with Store {
   }
 
   /// Fetches the next page of top categories, or the first one [fromStart].
+  /// Returns what went wrong, unless a newer request has taken the place of this
+  /// one.
   @action
-  Future<void> getCategories({bool fromStart = false}) async {
+  Future<String?> getCategories({bool fromStart = false}) async {
     final cursor = fromStart ? null : _categoriesCursor;
     final request = ++_request;
     _isLoading = true;
@@ -67,7 +73,7 @@ abstract class CategoriesStoreBase with Store {
     try {
       final result = await twitchApi.getTopCategories(cursor: cursor);
 
-      if (request != _request) return;
+      if (request != _request) return null;
 
       // A category that lost viewers meanwhile can be on the next page again.
       final loaded = cursor == null ? <CategoryTwitch>[] : _categories;
@@ -80,16 +86,18 @@ abstract class CategoriesStoreBase with Store {
       _categoriesCursor = result.data.isEmpty
           ? null
           : result.pagination?['cursor'];
+      if (cursor == null) lastTimeRefreshed = now();
 
       _error = null;
       _nextPageFailed = false;
     } catch (e) {
-      if (request != _request) return;
+      if (request != _request) return null;
       _error = describeLoadError(e, 'categories');
     }
 
     if (_error != null && cursor != null) _nextPageFailed = true;
     _isLoading = false;
+    return _error;
   }
 
   /// Tries again to load the next page if it failed, after a person scrolled.
@@ -97,19 +105,24 @@ abstract class CategoriesStoreBase with Store {
     if (_nextPageFailed && hasMore) getCategories();
   }
 
-  /// Fetches the categories again from the start.
-  Future<void> refreshCategories() async {
-    final before = lastTimeRefreshed;
-    lastTimeRefreshed = now();
-
-    await getCategories(fromStart: true);
-
-    // A reload that failed leaves the list as old as it was.
-    if (_error != null) lastTimeRefreshed = before;
+  /// Fetches the categories again from the start. Returns what went wrong, if
+  /// anything.
+  Future<String?> refreshCategories() async {
+    _refreshes++;
+    final error = await getCategories(fromStart: true);
+    _refreshes--;
+    return error;
   }
 
-  /// Checks the last time the categories were refreshed and updates them if it has been more than 5 minutes.
-  void checkLastTimeRefreshedAndUpdate() {
-    if (now().difference(lastTimeRefreshed).inMinutes >= 5) refreshCategories();
+  /// Fetches the categories again if they are more than five minutes old, or
+  /// never loaded. Returns what went wrong if the old ones are still shown.
+  Future<FailedReload?> checkLastTimeRefreshedAndUpdate() async {
+    final isOld = now().difference(lastTimeRefreshed).inMinutes >= 5;
+    final neverLoaded = _error != null && _categories.isEmpty;
+    if (!isOld && !neverLoaded || _refreshes > 0) return null;
+
+    final error = await refreshCategories();
+    if (error == null || _categories.isEmpty) return null;
+    return (error: error, loadedAt: lastTimeRefreshed);
   }
 }

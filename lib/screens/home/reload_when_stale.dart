@@ -1,4 +1,9 @@
-import 'package:flutter/widgets.dart';
+import 'package:frosty/widgets/alert_message.dart';
+import 'package:material_ui/material_ui.dart';
+
+/// What went wrong with a reload that nobody asked for, and since when the rows
+/// that are still shown are there.
+typedef FailedReload = ({String error, DateTime loadedAt});
 
 /// Reloads the list in [child] when someone looks at it again and it is old:
 /// after the app, its tab or its page comes back, or the screen turns.
@@ -6,24 +11,28 @@ import 'package:flutter/widgets.dart';
 /// Further down than one screen the list stays as it is, since other rows would
 /// take the place of the ones someone was looking at. It reloads once they are
 /// back at the top.
+///
+/// If the reload fails, a message says so once, since the old rows would look
+/// like new ones.
 class ReloadWhenStale extends StatefulWidget {
   final ScrollController? scrollController;
 
+  /// Whether the list is the one on the screen, for a list next to others that
+  /// someone swipes between. What hides a whole tab or page is noticed here.
+  final bool isOpen;
+
   /// Reloads the list if it is old enough.
-  final VoidCallback reloadIfStale;
+  final Future<FailedReload?> Function() reloadIfStale;
 
   /// Called each time someone stops scrolling.
   final VoidCallback onScrollEnd;
 
   final Widget child;
 
-  /// Whether the list is the one on the screen, for a list next to others that
-  /// someone swipes between. What hides a whole tab or page is noticed here.
-  final bool isOpen;
-
   const ReloadWhenStale({
     super.key,
     required this.scrollController,
+    this.isOpen = true,
     required this.reloadIfStale,
     required this.onScrollEnd,
     required this.child,
@@ -32,12 +41,14 @@ class ReloadWhenStale extends StatefulWidget {
   @override
   State<ReloadWhenStale> createState() => _ReloadWhenStaleState();
 }
-    this.isOpen = true,
 
 class _ReloadWhenStaleState extends State<ReloadWhenStale>
     with WidgetsBindingObserver {
   var _isOnScreen = false;
   var _waitsForTop = false;
+
+  /// Since when the rows were there that someone was told about.
+  DateTime? _toldAbout;
 
   bool get _isNearTop =>
       widget.scrollController?.positions.every(
@@ -52,7 +63,18 @@ class _ReloadWhenStaleState extends State<ReloadWhenStale>
     if (!_isOnScreen) return;
 
     _waitsForTop = !_isNearTop;
-    if (!_waitsForTop) widget.reloadIfStale();
+    if (!_waitsForTop) _reloadIfStale();
+  }
+
+  Future<void> _reloadIfStale() async {
+    final failed = await widget.reloadIfStale();
+    if (failed == null || !mounted || !_isOnScreen) return;
+    if (failed.loadedAt == _toldAbout) return;
+
+    _toldAbout = failed.loadedAt;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: AlertMessage(message: failed.error, centered: false)),
+    );
   }
 
   @override

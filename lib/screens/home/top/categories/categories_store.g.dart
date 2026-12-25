@@ -103,7 +103,7 @@ mixin _$CategoriesStore on CategoriesStoreBase, Store {
   );
 
   @override
-  Future<void> getCategories({bool fromStart = false}) {
+  Future<String?> getCategories({bool fromStart = false}) {
     return _$getCategoriesAsyncAction.run(
       () => super.getCategories(fromStart: fromStart),
     );

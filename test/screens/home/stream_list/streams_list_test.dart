@@ -38,8 +38,7 @@ void main() {
           case 'leave the app':
             _setAppState(tester, AppLifecycleState.paused);
           case 'leave the app and come back':
-            _setAppState(tester, AppLifecycleState.paused);
-            _setAppState(tester, AppLifecycleState.resumed);
+            _leaveAndComeBack(tester);
           case 'open another tab and come back':
             // A tab redraws the lists, and that is all a list notices of it.
             await _show(app, list, now: () => now);
@@ -77,14 +76,84 @@ void main() {
           now = now.add(const Duration(minutes: 5));
           tester.view.physicalSize = const Size(390, 700);
           await tester.settle();
-          _setAppState(tester, AppLifecycleState.paused);
-          _setAppState(tester, AppLifecycleState.resumed);
+          _leaveAndComeBack(tester);
           await tester.settle();
           expect(app.asked, hasLength(1));
 
           await tester.scrollUntilVisible(find.text('Name01'), -200);
           await tester.settle();
           expect(app.asked, hasLength(2));
+        });
+      });
+
+      testWidgets('that never loaded loads at the next look', (tester) async {
+        await withApp(tester, (app) async {
+          _answerLists(app, down: true);
+          await _show(app, list, now: () => now);
+          await tester.settle();
+          expect(tester.shownText, [_down]);
+
+          _answerLists(app);
+          _leaveAndComeBack(tester);
+          await tester.settle();
+          expect(find.text('Name01'), findsOneWidget);
+          expect(app.asked, hasLength(2));
+        });
+      });
+
+      testWidgets('says so once when it fails to reload', (tester) async {
+        await withApp(tester, (app) async {
+          await open(tester, app);
+
+          Future<void> comeBack({
+            required bool down,
+            required bool says,
+          }) async {
+            _answerLists(app, rows: 30, down: down);
+            _leaveAndComeBack(tester);
+            await tester.settle();
+            await tester.slideIn();
+            expect(find.text(_down), says ? findsOneWidget : findsNothing);
+            expect(find.text('Name01'), findsOneWidget);
+            // The message goes away by itself.
+            await tester.after(5);
+            await tester.slideIn();
+            expect(find.text(_down), findsNothing);
+          }
+
+          now = now.add(const Duration(minutes: 5));
+          await comeBack(down: true, says: true);
+          await comeBack(down: true, says: false);
+          await comeBack(down: false, says: false);
+          now = now.add(const Duration(minutes: 5));
+          await comeBack(down: true, says: true);
+          expect(app.asked, hasLength(5));
+        });
+      });
+
+      testWidgets('is still old after two reloads at once failed', (
+        tester,
+      ) async {
+        await withApp(tester, (app) async {
+          await open(tester, app);
+          now = now.add(const Duration(minutes: 5));
+          _answerLists(app, down: true, takes: 10);
+          _leaveAndComeBack(tester);
+          await tester.settle();
+          _leaveAndComeBack(tester);
+          await tester.settle();
+          expect(app.asked, hasLength(2), reason: 'it is reloading already');
+
+          await tester.pullDown();
+          await tester.after(10);
+          await tester.slideIn();
+          expect(app.asked, hasLength(3));
+
+          _leaveAndComeBack(tester);
+          await tester.settle();
+          expect(app.asked, hasLength(4));
+          await tester.after(10);
+          await tester.slideIn();
         });
       });
 
@@ -841,6 +910,11 @@ Finder _card(String name) => find.descendant(
 void _setAppState(WidgetTester tester, AppLifecycleState state) =>
     tester.binding.handleAppLifecycleStateChanged(state);
 
+void _leaveAndComeBack(WidgetTester tester) {
+  _setAppState(tester, AppLifecycleState.paused);
+  _setAppState(tester, AppLifecycleState.resumed);
+}
+
 Future<void> _show(
   TestApp app,
   String list, {
@@ -872,20 +946,28 @@ Future<void> _show(
   );
 }
 
+const _down = 'Server error. Please try again later';
+
 /// Answers every list with [rows] rows, or fails when Twitch is [down].
-void _answerLists(TestApp app, {int rows = 1, bool down = false}) =>
-    app.twitchAnswers([
-      for (final asked in ['/streams', _followed, '/streams?game_id=gardening'])
-        {
-          'asked': asked,
-          if (down) 'status': 500 else 'gives': {'streams': _names(rows)},
-        },
-      for (final asked in ['/games/top', '/games?id=gardening'])
-        {
-          'asked': asked,
-          if (down) 'status': 500 else 'gives': {'categories': _names(rows)},
-        },
-    ]);
+void _answerLists(
+  TestApp app, {
+  int rows = 1,
+  bool down = false,
+  num takes = 0,
+}) => app.twitchAnswers([
+  for (final asked in ['/streams', _followed, '/streams?game_id=gardening'])
+    {
+      'asked': asked,
+      'takes': takes,
+      if (down) 'status': 500 else 'gives': {'streams': _names(rows)},
+    },
+  for (final asked in ['/games/top', '/games?id=gardening'])
+    {
+      'asked': asked,
+      'takes': takes,
+      if (down) 'status': 500 else 'gives': {'categories': _names(rows)},
+    },
+]);
 
 Future<void> _showTop(
   WidgetTester tester,
