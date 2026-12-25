@@ -909,6 +909,45 @@
     }
   },
   {
+    "name": "a message by someone the viewer highlighted stands out",
+    "given": {
+      "settings": {
+        "highlightedChatters": [
+          "rowan"
+        ]
+      },
+      "lines": [
+        "@display-name=Rowan;id=message-1;room-id=2002;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Good morning"
+      ]
+    },
+    "then": {
+      "shown": [
+        "Rowan: Good morning"
+      ],
+      "highlighted": true
+    }
+  },
+  {
+    "name": "highlighting someone leaves people with a longer name alone",
+    "given": {
+      "settings": {
+        "highlightedChatters": [
+          "rowan2",
+          "row"
+        ]
+      },
+      "lines": [
+        "@display-name=Rowan;id=message-1;room-id=2002;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Good morning"
+      ]
+    },
+    "then": {
+      "shown": [
+        "Rowan: Good morning"
+      ],
+      "highlighted": false
+    }
+  },
+  {
     "name": "a message that names the signed-in person stands out",
     "given": {
       "lines": [

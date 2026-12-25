@@ -208,6 +208,7 @@ abstract class _SettingsStoreBase with Store {
   static const defaultAutoSyncChatDelay = false;
   static const defaultChatDelay = 0.0;
   static const defaultMutedWords = <String>[];
+  static const defaultHighlightedChatters = <String>[];
   static const defaultMatchWholeWord = true;
 
   // Messages options
@@ -361,9 +362,23 @@ abstract class _SettingsStoreBase with Store {
   @observable
   List<String> mutedWords = defaultMutedWords;
 
+  /// Logins of the people whose messages stand out in every chat.
+  @JsonKey(defaultValue: defaultHighlightedChatters)
+  @observable
+  List<String> highlightedChatters = defaultHighlightedChatters;
+
   @JsonKey(defaultValue: defaultMatchWholeWord)
   @observable
   bool matchWholeWord = defaultMatchWholeWord;
+
+  @action
+  void toggleHighlightedChatter(String login) =>
+      highlightedChatters = highlightedChatters.contains(login)
+      ? [
+          for (final other in highlightedChatters)
+            if (other != login) other,
+        ]
+      : [...highlightedChatters, login];
 
   @action
   void resetChatSettings() {
@@ -409,6 +424,7 @@ abstract class _SettingsStoreBase with Store {
     chatDelay = defaultChatDelay;
     syncedChatDelay = defaultChatDelay;
     mutedWords = defaultMutedWords;
+    highlightedChatters = defaultHighlightedChatters;
     matchWholeWord = defaultMatchWholeWord;
   }
 

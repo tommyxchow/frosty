@@ -51,6 +51,7 @@
         "autoSyncChatDelay": false,
         "chatDelay": 0.0,
         "mutedWords": [],
+        "highlightedChatters": [],
         "matchWholeWord": true,
         "shareCrashLogsAndAnalytics": true,
         "fullScreen": false,
@@ -119,6 +120,9 @@
         "mud",
         "weeds"
       ],
+      "highlightedChatters": [
+        "rowan"
+      ],
       "matchWholeWord": false,
       "shareCrashLogsAndAnalytics": false,
       "fullScreen": true,
@@ -186,6 +190,9 @@
           "mud",
           "weeds"
         ],
+        "highlightedChatters": [
+          "rowan"
+        ],
         "matchWholeWord": false,
         "shareCrashLogsAndAnalytics": false,
         "fullScreen": true,
@@ -252,6 +259,7 @@
         "autoSyncChatDelay": false,
         "chatDelay": 0.0,
         "mutedWords": [],
+        "highlightedChatters": [],
         "matchWholeWord": true,
         "shareCrashLogsAndAnalytics": true,
         "fullScreen": false,
@@ -317,6 +325,7 @@
         "autoSyncChatDelay": false,
         "chatDelay": 0.0,
         "mutedWords": [],
+        "highlightedChatters": [],
         "matchWholeWord": true,
         "shareCrashLogsAndAnalytics": true,
         "fullScreen": false,
@@ -380,6 +389,7 @@
         "autoSyncChatDelay": false,
         "chatDelay": 0.0,
         "mutedWords": [],
+        "highlightedChatters": [],
         "matchWholeWord": true,
         "shareCrashLogsAndAnalytics": true,
         "fullScreen": false,
@@ -443,6 +453,7 @@
         "autoSyncChatDelay": true,
         "chatDelay": 0.0,
         "mutedWords": [],
+        "highlightedChatters": [],
         "matchWholeWord": true,
         "shareCrashLogsAndAnalytics": true,
         "fullScreen": false,
@@ -508,6 +519,7 @@
         "autoSyncChatDelay": false,
         "chatDelay": 5.0,
         "mutedWords": [],
+        "highlightedChatters": [],
         "matchWholeWord": true,
         "shareCrashLogsAndAnalytics": true,
         "fullScreen": false,
@@ -570,6 +582,7 @@
         "autoSyncChatDelay": false,
         "chatDelay": 0.0,
         "mutedWords": [],
+        "highlightedChatters": [],
         "matchWholeWord": true,
         "shareCrashLogsAndAnalytics": true,
         "fullScreen": false,
@@ -632,6 +645,7 @@
         "autoSyncChatDelay": false,
         "chatDelay": 0.0,
         "mutedWords": [],
+        "highlightedChatters": [],
         "matchWholeWord": true,
         "shareCrashLogsAndAnalytics": true,
         "fullScreen": false,
@@ -694,6 +708,7 @@
         "autoSyncChatDelay": false,
         "chatDelay": 0.0,
         "mutedWords": [],
+        "highlightedChatters": [],
         "matchWholeWord": true,
         "shareCrashLogsAndAnalytics": true,
         "fullScreen": false,
@@ -757,6 +772,7 @@
         "autoSyncChatDelay": false,
         "chatDelay": 0.0,
         "mutedWords": [],
+        "highlightedChatters": [],
         "matchWholeWord": true,
         "shareCrashLogsAndAnalytics": true,
         "fullScreen": false,
@@ -835,6 +851,7 @@
         "autoSyncChatDelay": false,
         "chatDelay": 0.0,
         "mutedWords": [],
+        "highlightedChatters": [],
         "matchWholeWord": true,
         "shareCrashLogsAndAnalytics": true,
         "fullScreen": false,
@@ -844,12 +861,16 @@
     }
   },
   {
-    "name": "a muted word that isn't text is left out and the others are kept",
+    "name": "a muted word or highlighted chatter that isn't text is left out and the others are kept",
     "given": {
       "mutedWords": [
         "mud",
         7,
         "weeds"
+      ],
+      "highlightedChatters": [
+        7,
+        "rowan"
       ]
     },
     "then": {
@@ -903,6 +924,9 @@
         "mutedWords": [
           "mud",
           "weeds"
+        ],
+        "highlightedChatters": [
+          "rowan"
         ],
         "matchWholeWord": true,
         "shareCrashLogsAndAnalytics": true,
@@ -966,6 +990,7 @@
         "autoSyncChatDelay": false,
         "chatDelay": 0.0,
         "mutedWords": [],
+        "highlightedChatters": [],
         "matchWholeWord": true,
         "shareCrashLogsAndAnalytics": true,
         "fullScreen": false,
@@ -1030,6 +1055,7 @@
         "autoSyncChatDelay": false,
         "chatDelay": 0.0,
         "mutedWords": [],
+        "highlightedChatters": [],
         "matchWholeWord": true,
         "shareCrashLogsAndAnalytics": true,
         "fullScreen": false,

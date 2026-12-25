@@ -15,6 +15,8 @@ class UserActionsModal extends StatelessWidget {
   final bool showPinOption;
   final bool? isPinned;
   final bool isHighlighted;
+
+  /// Offers to highlight this person's messages. Only chat does.
   final VoidCallback? onHighlightToggle;
 
   /// Optional moderation actions (shown at the top) for chat contexts. Kept as
@@ -63,14 +65,9 @@ class UserActionsModal extends StatelessWidget {
           ),
         if (onHighlightToggle != null)
           ListTile(
-            leading: Icon(
-              isHighlighted ? Icons.highlight_off : Icons.highlight,
-              color: isHighlighted
-                  ? Theme.of(context).colorScheme.error
-                  : Theme.of(context).colorScheme.primary,
-            ),
+            leading: const Icon(Icons.highlight_rounded),
             title: Text(
-              isHighlighted ? 'Remove highlight for $name' : 'Highlight $name',
+              '${isHighlighted ? 'Stop highlighting' : 'Highlight'} $name',
             ),
             onTap: () {
               onHighlightToggle!();

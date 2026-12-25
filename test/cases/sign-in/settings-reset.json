@@ -38,7 +38,7 @@
     }
   },
   {
-    "name": "resetting chat settings also clears muted words and the extra chat tabs",
+    "name": "resetting chat settings also clears muted words, highlighted chatters and the extra chat tabs",
     "given": "every setting changed, as in settings-reading",
     "when": [
       {
@@ -81,6 +81,7 @@
         "autoSyncChatDelay",
         "chatDelay",
         "mutedWords",
+        "highlightedChatters",
         "matchWholeWord"
       ]
     }
@@ -171,6 +172,7 @@
         "autoSyncChatDelay",
         "chatDelay",
         "mutedWords",
+        "highlightedChatters",
         "matchWholeWord",
         "shareCrashLogsAndAnalytics",
         "fullScreen",

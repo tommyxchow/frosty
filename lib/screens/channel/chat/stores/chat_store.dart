@@ -380,19 +380,6 @@ abstract class ChatStoreBase with Store {
         !sharedChatBubbles.isFocused(sourceChannelId);
   }
 
-  final highlightedUsers = ObservableSet<String>();
-
-  @action
-  void toggleHighlight(String username) {
-    if (highlightedUsers.contains(username)) {
-      highlightedUsers.remove(username);
-    } else {
-      highlightedUsers.add(username);
-    }
-  }
-
-  bool isHighlighted(String username) => highlightedUsers.contains(username);
-
   /// Timer used for dismissing the notification.
   Timer? _notificationTimer;
 

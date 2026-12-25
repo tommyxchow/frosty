@@ -404,18 +404,6 @@ mixin _$ChatStore on ChatStoreBase, Store {
   }
 
   @override
-  void toggleHighlight(String username) {
-    final _$actionInfo = _$ChatStoreBaseActionController.startAction(
-      name: 'ChatStoreBase.toggleHighlight',
-    );
-    try {
-      return super.toggleHighlight(username);
-    } finally {
-      _$ChatStoreBaseActionController.endAction(_$actionInfo);
-    }
-  }
-
-  @override
   void _handleIRCData(String data) {
     final _$actionInfo = _$ChatStoreBaseActionController.startAction(
       name: 'ChatStoreBase._handleIRCData',

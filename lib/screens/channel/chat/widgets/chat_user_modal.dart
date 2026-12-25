@@ -126,8 +126,13 @@ class _ChatUserModalState extends State<ChatUserModal> {
                       name: name,
                       userLogin: widget.username,
                       userId: widget.userId,
-                      isHighlighted: widget.chatStore.highlightedUsers.contains(widget.username),
-                      onHighlightToggle: () => widget.chatStore.toggleHighlight(widget.username),
+                      isHighlighted: widget
+                          .chatStore
+                          .settings
+                          .highlightedChatters
+                          .contains(widget.username),
+                      onHighlightToggle: () => widget.chatStore.settings
+                          .toggleHighlightedChatter(widget.username),
                       // Moderator actions for this user (no messageId → no
                       // Delete); renders nothing for non-moderators.
                       moderationActions: ModerationActions(

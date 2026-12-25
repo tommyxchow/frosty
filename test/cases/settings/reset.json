@@ -57,6 +57,9 @@
         "mutedWords": [
           "apples"
         ],
+        "highlightedChatters": [
+          "rowan"
+        ],
         "matchWholeWord": false,
         "shareCrashLogsAndAnalytics": false,
         "fullScreen": true,
@@ -118,6 +121,7 @@
         "autoSyncChatDelay": false,
         "chatDelay": 0.0,
         "mutedWords": [],
+        "highlightedChatters": [],
         "matchWholeWord": true,
         "shareCrashLogsAndAnalytics": true,
         "fullScreen": false,

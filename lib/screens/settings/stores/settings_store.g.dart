@@ -85,6 +85,11 @@ SettingsStore _$SettingsStoreFromJson(
           ?.map((e) => e as String)
           .toList() ??
       []
+  ..highlightedChatters =
+      (json['highlightedChatters'] as List<dynamic>?)
+          ?.map((e) => e as String)
+          .toList() ??
+      []
   ..matchWholeWord = json['matchWholeWord'] as bool? ?? true
   ..shareCrashLogsAndAnalytics =
       json['shareCrashLogsAndAnalytics'] as bool? ?? true
@@ -146,6 +151,7 @@ Map<String, dynamic> _$SettingsStoreToJson(
   'autoSyncChatDelay': instance.autoSyncChatDelay,
   'chatDelay': instance.chatDelay,
   'mutedWords': instance.mutedWords,
+  'highlightedChatters': instance.highlightedChatters,
   'matchWholeWord': instance.matchWholeWord,
   'shareCrashLogsAndAnalytics': instance.shareCrashLogsAndAnalytics,
   'fullScreen': instance.fullScreen,
@@ -1066,6 +1072,24 @@ mixin _$SettingsStore on _SettingsStoreBase, Store {
     });
   }
 
+  late final _$highlightedChattersAtom = Atom(
+    name: '_SettingsStoreBase.highlightedChatters',
+    context: context,
+  );
+
+  @override
+  List<String> get highlightedChatters {
+    _$highlightedChattersAtom.reportRead();
+    return super.highlightedChatters;
+  }
+
+  @override
+  set highlightedChatters(List<String> value) {
+    _$highlightedChattersAtom.reportWrite(value, super.highlightedChatters, () {
+      super.highlightedChatters = value;
+    });
+  }
+
   late final _$matchWholeWordAtom = Atom(
     name: '_SettingsStoreBase.matchWholeWord',
     context: context,
@@ -1206,6 +1230,18 @@ mixin _$SettingsStore on _SettingsStoreBase, Store {
   }
 
   @override
+  void toggleHighlightedChatter(String login) {
+    final _$actionInfo = _$_SettingsStoreBaseActionController.startAction(
+      name: '_SettingsStoreBase.toggleHighlightedChatter',
+    );
+    try {
+      return super.toggleHighlightedChatter(login);
+    } finally {
+      _$_SettingsStoreBaseActionController.endAction(_$actionInfo);
+    }
+  }
+
+  @override
   void resetChatSettings() {
     final _$actionInfo = _$_SettingsStoreBaseActionController.startAction(
       name: '_SettingsStoreBase.resetChatSettings',
@@ -1303,6 +1339,7 @@ autoSyncChatDelay: ${autoSyncChatDelay},
 chatDelay: ${chatDelay},
 syncedChatDelay: ${syncedChatDelay},
 mutedWords: ${mutedWords},
+highlightedChatters: ${highlightedChatters},
 matchWholeWord: ${matchWholeWord},
 shareCrashLogsAndAnalytics: ${shareCrashLogsAndAnalytics},
 fullScreen: ${fullScreen},
