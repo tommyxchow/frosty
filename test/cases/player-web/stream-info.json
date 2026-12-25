@@ -1,0 +1,109 @@
+[
+  {
+    "name": "a live channel answers with its stream",
+    "given": ["live"],
+    "when": [{ "ask": "a" }],
+    "then": { "a": "live", "requests": ["stream"] }
+  },
+  {
+    "name": "a live channel that is missing once is looked for again after two seconds",
+    "given": ["offline", "live"],
+    "when": [{ "ask": "a" }, { "after": 2 }],
+    "then": { "a": "live", "requests": ["stream", "stream"] },
+    "note": "Twitch now and then leaves a live channel out of its answer. Believing it would interrupt a healthy video."
+  },
+  {
+    "name": "not before two seconds",
+    "given": ["offline", "live"],
+    "when": [{ "ask": "a" }, { "after": 1.999 }],
+    "then": { "a": "waiting", "requests": ["stream"] }
+  },
+  {
+    "name": "an error counts like a missing stream",
+    "given": ["unreachable", "live"],
+    "when": [{ "ask": "a" }, { "after": 2 }],
+    "then": { "a": "live", "requests": ["stream", "stream"] }
+  },
+  {
+    "name": "a channel missing twice is offline, and its channel page says what it was about",
+    "given": ["offline", "offline"],
+    "when": [{ "ask": "a" }, { "after": 2 }],
+    "then": { "a": "offline", "requests": ["stream", "stream", "channel"] }
+  },
+  {
+    "name": "when nothing answers it is not called offline",
+    "given": ["unreachable", "unreachable", "unreachable"],
+    "when": [{ "ask": "a" }, { "after": 2 }],
+    "then": { "a": "unknown", "requests": ["stream", "stream", "channel"] }
+  },
+  {
+    "name": "asking again within five seconds is skipped",
+    "given": ["live", "live"],
+    "when": [{ "ask": "a" }, { "after": 4.999 }, { "ask": "b" }],
+    "then": { "a": "live", "b": "skipped", "requests": ["stream"] }
+  },
+  {
+    "name": "asking again after five seconds is not",
+    "given": ["live", "live"],
+    "when": [{ "ask": "a" }, { "after": 5 }, { "ask": "b" }],
+    "then": { "a": "live", "b": "live", "requests": ["stream", "stream"] }
+  },
+  {
+    "name": "a skipped question does not push the next one back",
+    "given": ["live", "live"],
+    "when": [
+      { "ask": "a" },
+      { "after": 3 },
+      { "ask": "b" },
+      { "after": 2 },
+      { "ask": "c" }
+    ],
+    "then": { "a": "live", "b": "skipped", "c": "live", "requests": ["stream", "stream"] }
+  },
+  {
+    "name": "someone who brings up the controls gets an answer right away",
+    "given": ["live", "live"],
+    "when": [{ "ask": "a" }, { "ask at once": "b" }],
+    "then": { "a": "live", "b": "live", "requests": ["stream", "stream"] }
+  },
+  {
+    "name": "the five seconds start over after that answer",
+    "given": ["live", "live"],
+    "when": [
+      { "ask": "a" },
+      { "after": 3 },
+      { "ask at once": "b" },
+      { "after": 4 },
+      { "ask": "c" }
+    ],
+    "then": { "a": "live", "b": "live", "c": "skipped", "requests": ["stream", "stream"] }
+  },
+  {
+    "name": "asking while an answer is on its way shares it",
+    "given": ["offline", "live"],
+    "when": [
+      { "ask": "a" },
+      { "after": 1 },
+      { "ask": "b" },
+      { "ask at once": "c" },
+      { "after": 1 }
+    ],
+    "then": { "a": "live", "b": "live", "c": "live", "requests": ["stream", "stream"] }
+  },
+  {
+    "name": "a failure is not shared with the next question",
+    "given": ["unreachable", "unreachable", "unreachable", "live"],
+    "when": [{ "ask": "a" }, { "after": 2 }, { "ask at once": "b" }],
+    "then": {
+      "a": "unknown",
+      "b": "live",
+      "requests": ["stream", "stream", "channel", "stream"]
+    }
+  },
+  {
+    "name": "the five seconds count from the question, not from a slow answer",
+    "given": ["offline", "live", "live"],
+    "when": [{ "ask": "a" }, { "after": 2 }, { "after": 3 }, { "ask": "b" }],
+    "then": { "a": "live", "b": "live", "requests": ["stream", "stream", "stream"] }
+  }
+]

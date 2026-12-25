@@ -1,0 +1,108 @@
+[
+  {
+    "name": "Frosty's controls replace Twitch's",
+    "given": {},
+    "then": { "page": { "Twitch controls": [], "style sheets": 1 } }
+  },
+  {
+    "name": "with Frosty's controls off Twitch's stay",
+    "given": { "settings": { "showOverlay": false } },
+    "then": {
+      "page": {
+        "Twitch controls": ["top bar", "player controls", "disclosures", "preview background"],
+        "settings menu opened": 0
+      }
+    }
+  },
+  {
+    "name": "a long press brings Twitch's controls back while the video plays on",
+    "given": { "settings": { "toggleableOverlay": true } },
+    "when": [{ "person": "long-presses the video" }],
+    "then": {
+      "page": {
+        "Twitch controls": ["top bar", "player controls", "disclosures", "preview background"],
+        "playing": true
+      }
+    }
+  },
+  {
+    "name": "another long press hides them again",
+    "given": { "settings": { "toggleableOverlay": true } },
+    "when": [{ "person": "long-presses the video" }, { "person": "long-presses the video" }],
+    "then": { "page": { "Twitch controls": [], "style sheets": 1 } }
+  },
+  {
+    "name": "making the same page ready twice does not pile up styles",
+    "given": {},
+    "when": [{ "page starts loading": null }, { "page finishes loading": null }],
+    "then": { "page": { "Twitch controls": [], "style sheets": 1 } }
+  },
+  {
+    "name": "the button pauses the video",
+    "given": { "page": { "menu": false } },
+    "when": [{ "person": "presses play or pause" }],
+    "then": {
+      "page": { "playing": false },
+      "page says": ["0.0 playing", "0.0 paused"],
+      "app": { "paused": true, "loading": false }
+    }
+  },
+  {
+    "name": "the button plays it again",
+    "given": { "page": { "menu": false } },
+    "when": [{ "person": "presses play or pause" }, { "person": "presses play or pause" }],
+    "then": {
+      "page": { "playing": true },
+      "page says": ["0.0 playing", "0.0 paused", "0.0 playing"],
+      "app": { "paused": false }
+    }
+  },
+  {
+    "name": "a video the phone paused plays again when the app is back",
+    "given": {},
+    "when": [{ "on the page": { "video pauses": null } }, { "phone": "brings the app back" }],
+    "then": { "page": { "playing": true }, "app": { "paused": false } }
+  },
+  {
+    "name": "a video the person paused is still paused when the app is back",
+    "given": {},
+    "when": [{ "person": "presses play or pause" }, { "phone": "brings the app back" }],
+    "then": { "page": { "playing": false }, "app": { "paused": true } }
+  },
+  {
+    "name": "the button does nothing on a page that has no video yet",
+    "given": { "page": { "video": "missing" } },
+    "when": [{ "person": "presses play or pause" }],
+    "then": { "app": { "loading": true, "paused": true } }
+  },
+  {
+    "name": "a video that fell far behind jumps to the newest part it has",
+    "given": {},
+    "when": [{ "page says": { "latency": "30s" } }],
+    "then": { "page": { "position": 150, "playing": true } }
+  },
+  {
+    "name": "an iPhone's picture-in-picture button opens the small window",
+    "given": { "phone": "iPhone" },
+    "when": [{ "person": "presses picture-in-picture" }],
+    "then": {
+      "page": { "picture-in-picture": true },
+      "app": { "in picture-in-picture": true, "controls shown": true }
+    }
+  },
+  {
+    "name": "pressing it again closes the window",
+    "given": { "phone": "iPhone" },
+    "when": [{ "person": "presses picture-in-picture" }, { "person": "presses picture-in-picture" }],
+    "then": { "page": { "picture-in-picture": false }, "app": { "in picture-in-picture": false } }
+  },
+  {
+    "name": "closing the window itself tells Frosty too",
+    "given": { "phone": "iPhone" },
+    "when": [
+      { "person": "presses picture-in-picture" },
+      { "on the page": { "picture-in-picture window closes": null } }
+    ],
+    "then": { "app": { "in picture-in-picture": false } }
+  }
+]
