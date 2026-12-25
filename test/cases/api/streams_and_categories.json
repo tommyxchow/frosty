@@ -919,65 +919,18 @@
       "call": "streams of some channels",
       "with": {
         "userIds": []
-      },
-      "servers": [
-        {
-          "status": 200,
-          "body": {
-            "data": [
-              {
-                "id": "s1001",
-                "user_id": "1001",
-                "user_login": "rowan",
-                "user_name": "Rowan",
-                "game_id": "501",
-                "game_name": "Gardening",
-                "type": "live",
-                "title": "Planting a tree",
-                "viewer_count": 1234,
-                "started_at": "2026-01-01T12:00:00Z",
-                "thumbnail_url": "https://example.com/1001-{width}x{height}.jpg"
-              }
-            ],
-            "pagination": {}
-          }
-        }
-      ]
-    },
-    "then": {
-      "requests": [
-        {
-          "method": "GET",
-          "url": "https://api.twitch.tv/helix/streams",
-          "query": {
-            "first": "100"
-          },
-          "headers": {
-            "authorization": "Bearer FAKE-APP-TOKEN",
-            "client-id": "{client id}"
-          }
-        }
-      ],
-      "result": {
-        "streams": [
-          {
-            "userId": "1001",
-            "login": "rowan",
-            "name": "Rowan",
-            "categoryId": "501",
-            "category": "Gardening",
-            "title": "Planting a tree",
-            "viewers": 1234,
-            "startedAt": "2026-01-01T12:00:00Z",
-            "thumbnail": "https://example.com/1001-{width}x{height}.jpg"
-          }
-        ]
       }
     },
-    "bug": "With no ids Twitch answers with the 100 most watched streams, as if they were pinned. It should return nothing without asking. The pinned list checks for this itself, so nobody sees it today."
+    "then": {
+      "requests": [],
+      "result": {
+        "streams": []
+      }
+    },
+    "note": "With no ids Twitch would answer with the 100 most watched streams."
   },
   {
-    "name": "more than 100 pinned channels",
+    "name": "more than 100 pinned channels are asked for in groups, and the most watched still comes first",
     "given": {
       "call": "streams of some channels",
       "with": {
@@ -1087,11 +1040,52 @@
       },
       "servers": [
         {
-          "status": 400,
+          "status": 200,
           "body": {
-            "error": "Bad Request",
-            "status": 400,
-            "message": "The parameter \"user_id\" is over the limit"
+            "data": [
+              {
+                "user_id": "1001",
+                "user_login": "rowan",
+                "user_name": "Rowan",
+                "game_id": "501",
+                "game_name": "Gardening",
+                "title": "Planting a tree",
+                "viewer_count": 900,
+                "started_at": "2026-01-01T12:00:00Z",
+                "thumbnail_url": "https://example.com/1001-{width}x{height}.jpg"
+              },
+              {
+                "user_id": "1002",
+                "user_login": "hazel",
+                "user_name": "Hazel",
+                "game_id": "501",
+                "game_name": "Gardening",
+                "title": "Planting a tree",
+                "viewer_count": 20,
+                "started_at": "2026-01-01T12:00:00Z",
+                "thumbnail_url": "https://example.com/1002-{width}x{height}.jpg"
+              }
+            ],
+            "pagination": {}
+          }
+        },
+        {
+          "status": 200,
+          "body": {
+            "data": [
+              {
+                "user_id": "1100",
+                "user_login": "willow",
+                "user_name": "Willow",
+                "game_id": "501",
+                "game_name": "Gardening",
+                "title": "Planting a tree",
+                "viewer_count": 300,
+                "started_at": "2026-01-01T12:00:00Z",
+                "thumbnail_url": "https://example.com/1100-{width}x{height}.jpg"
+              }
+            ],
+            "pagination": {}
           }
         }
       ]
@@ -1202,9 +1196,20 @@
               "1096",
               "1097",
               "1098",
-              "1099",
-              "1100"
+              "1099"
             ],
+            "first": "100"
+          },
+          "headers": {
+            "authorization": "Bearer FAKE-APP-TOKEN",
+            "client-id": "{client id}"
+          }
+        },
+        {
+          "method": "GET",
+          "url": "https://api.twitch.tv/helix/streams",
+          "query": {
+            "user_id": "1100",
             "first": "100"
           },
           "headers": {
@@ -1213,12 +1218,45 @@
           }
         }
       ],
-      "error": {
-        "kind": "other",
-        "message": "The parameter \"user_id\" is over the limit"
+      "result": {
+        "streams": [
+          {
+            "userId": "1001",
+            "login": "rowan",
+            "name": "Rowan",
+            "categoryId": "501",
+            "category": "Gardening",
+            "title": "Planting a tree",
+            "viewers": 900,
+            "startedAt": "2026-01-01T12:00:00Z",
+            "thumbnail": "https://example.com/1001-{width}x{height}.jpg"
+          },
+          {
+            "userId": "1100",
+            "login": "willow",
+            "name": "Willow",
+            "categoryId": "501",
+            "category": "Gardening",
+            "title": "Planting a tree",
+            "viewers": 300,
+            "startedAt": "2026-01-01T12:00:00Z",
+            "thumbnail": "https://example.com/1100-{width}x{height}.jpg"
+          },
+          {
+            "userId": "1002",
+            "login": "hazel",
+            "name": "Hazel",
+            "categoryId": "501",
+            "category": "Gardening",
+            "title": "Planting a tree",
+            "viewers": 20,
+            "startedAt": "2026-01-01T12:00:00Z",
+            "thumbnail": "https://example.com/1002-{width}x{height}.jpg"
+          }
+        ]
       }
     },
-    "bug": "Twitch takes at most 100 ids, so with 101 pinned channels none of them load. It should ask in groups of 100."
+    "note": "Twitch takes at most 100 ids at a time."
   },
   {
     "name": "the category tab asks for the most watched categories",

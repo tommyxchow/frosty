@@ -115,11 +115,27 @@ class _Stage {
         ]),
       );
     await tester.pumpThrough(app.globalAssets.ensureLoaded());
-    assets.ffzRoomInfo = RoomFFZ.fromJson({
-      'set': 1,
-      'mod_urls': channel['moderator'],
-      'vip_badge': channel['vip'],
-    });
+    app.http.mock.onGet(
+      'https://api.frankerfacez.com/v1/room/id/2002',
+      (server) => server.reply(200, {
+        'room': {
+          'set': 1,
+          'mod_urls': channel['moderator'],
+          'vip_badge': channel['vip'],
+        },
+        'sets': {
+          '1': {'emoticons': <Json>[]},
+        },
+      }),
+    );
+    await tester.pumpThrough(
+      assets.assetsFuture(
+        channelId: '2002',
+        headers: const {},
+        onEmoteError: (_) {},
+        onBadgeError: (_) {},
+      ),
+    );
   }
 
   Future<void> draw(

@@ -354,7 +354,8 @@ void main() {
       await chat.drop();
       await chat.welcomeLine(2);
       // Opened offline, the channel's emote set is only known by now.
-      chat.store.assetsStore.sevenTvEmoteSetId = 'emote-set';
+      chat.offline.answers['https://7tv.io/v3/users/twitch/2002'] =
+          '{"emote_set": {"id": "emote-set", "emotes": []}}';
       loading.complete();
       await chat.until(() => chat.sevenTVTries == 1, 'the 7TV line');
     });

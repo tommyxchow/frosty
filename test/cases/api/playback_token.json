@@ -382,7 +382,8 @@
         }
       ],
       "error": {
-        "kind": "unreadable reply"
+        "kind": "other",
+        "message": "Unexpected reply from the server. Please try again later"
       }
     },
     "note": "There is no third try."
@@ -496,7 +497,8 @@
         }
       ],
       "error": {
-        "kind": "unreadable reply"
+        "kind": "other",
+        "message": "Unexpected reply from the server. Please try again later"
       }
     },
     "note": "Asking again wouldn't help, so the app doesn't."

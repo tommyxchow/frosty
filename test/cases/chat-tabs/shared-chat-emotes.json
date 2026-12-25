@@ -47,20 +47,20 @@
     },
     "when": [{"do": "message", "shared": true}],
     "then": {
-      "asked": ["Maple", "Maple", "Birch", "Cedar"],
+      "asked": ["Maple", "Birch", "Cedar"],
       "emotes": {
         "mapleHi": "twitch channel",
-        "treeWave": "bttv channel",
+        "treeWave": "ffz channel",
         "birchHi": "twitch channel",
         "cedarHi": "7tv channel"
       },
-      "badges": { "subscriber/0": "Birch", "bits/1": "Birch" },
+      "badges": { "subscriber/0": "Maple", "bits/1": "Birch" },
       "people": ["Maple", "Birch", "Cedar"]
     },
-    "bug": "Birch answers last, so its subscriber badge replaces Maple's and Maple's subscribers get the wrong one. The app reads a message's badges tag, which is about the open channel, so Maple's badge should win. The sending channel's badges are in the source-badges tag. Maple is also asked for twice."
+    "note": "Birch answers last. The app reads a message's badges tag, which is about the open channel, so Maple's badge wins. The sending channel's badges are in the source-badges tag."
   },
   {
-    "name": "in a shared chat the channel that answers last wins a name both have",
+    "name": "in a shared chat the open channel wins a name both have, even when it answers last",
     "given": {
       "offered": {
         "Maple": {
@@ -80,7 +80,7 @@
     },
     "when": [{"do": "message", "shared": true}],
     "then": {
-      "asked": ["Maple", "Maple", "Birch"],
+      "asked": ["Maple", "Birch"],
       "emotes": {
         "mapleHi": "twitch channel",
         "treeWave": "ffz channel",
@@ -88,8 +88,7 @@
       },
       "badges": { "subscriber/0": "Maple", "bits/1": "Birch" },
       "people": ["Maple", "Birch"]
-    },
-    "bug": "This time Maple answers last, so Maple wins. The open channel should always win its own names."
+    }
   },
   {
     "name": "more shared messages don't load anything again",
@@ -115,13 +114,13 @@
       { "do": "message", "shared": true }
     ],
     "then": {
-      "asked": ["Maple", "Maple", "Birch"],
+      "asked": ["Maple", "Birch"],
       "emotes": {
         "mapleHi": "twitch channel",
-        "treeWave": "bttv channel",
+        "treeWave": "ffz channel",
         "birchHi": "twitch channel"
       },
-      "badges": { "subscriber/0": "Birch", "bits/1": "Birch" },
+      "badges": { "subscriber/0": "Maple", "bits/1": "Birch" },
       "people": ["Maple", "Birch"]
     }
   },
@@ -149,7 +148,7 @@
       { "do": "message", "shared": false }
     ],
     "then": {
-      "asked": ["Maple", "Maple", "Birch", "Maple"],
+      "asked": ["Maple", "Birch", "Maple"],
       "emotes": { "mapleHi": "twitch channel", "treeWave": "ffz channel" },
       "badges": { "subscriber/0": "Maple" },
       "people": ["Maple", "Birch"]
@@ -180,13 +179,13 @@
       { "do": "message", "shared": true }
     ],
     "then": {
-      "asked": ["Maple", "Maple", "Birch", "Maple", "Maple", "Birch"],
+      "asked": ["Maple", "Birch", "Maple", "Birch"],
       "emotes": {
         "mapleHi": "twitch channel",
-        "treeWave": "bttv channel",
+        "treeWave": "ffz channel",
         "birchHi": "twitch channel"
       },
-      "badges": { "subscriber/0": "Birch", "bits/1": "Birch" },
+      "badges": { "subscriber/0": "Maple", "bits/1": "Birch" },
       "people": ["Maple", "Birch"]
     }
   },
@@ -264,13 +263,13 @@
     },
     "when": [{"do": "message", "shared": true}],
     "then": {
-      "asked": ["Maple", "Maple", "Birch"],
+      "asked": ["Maple", "Birch"],
       "emotes": {
         "mapleHi": "twitch channel",
-        "treeWave": "bttv channel",
+        "treeWave": "ffz channel",
         "birchHi": "twitch channel"
       },
-      "badges": { "subscriber/0": "Birch", "bits/1": "Birch" },
+      "badges": { "subscriber/0": "Maple", "bits/1": "Birch" },
       "people": ["Maple"]
     }
   },
@@ -326,19 +325,89 @@
       { "do": "reload" }
     ],
     "then": {
-      "asked": ["Maple", "Maple", "Birch", "Maple", "Maple", "Birch", "Cedar"],
+      "asked": ["Maple", "Birch", "Maple", "Birch", "Cedar"],
       "emotes": {
         "mapleHi": "twitch channel",
-        "treeWave": "bttv channel",
+        "treeWave": "ffz channel",
         "birchHi": "twitch channel",
         "cedarHi": "7tv channel"
       },
-      "badges": { "subscriber/0": "Birch", "bits/1": "Birch" },
+      "badges": { "subscriber/0": "Maple", "bits/1": "Birch" },
       "people": ["Maple", "Birch", "Cedar"]
     }
   },
   {
-    "name": "a reload in a shared chat loses the other channels when the open one answers last",
+    "name": "a reload in a shared chat drops a channel that left it",
+    "given": {
+      "offered": {
+        "Maple": {
+          "twitch channel": ["mapleHi"],
+          "ffz channel": ["treeWave"],
+          "twitch channel badges": ["subscriber/0"]
+        },
+        "Birch": {
+          "twitch channel": ["birchHi"],
+          "bttv channel": ["treeWave"],
+          "twitch channel badges": ["subscriber/0", "bits/1"]
+        },
+        "Cedar": { "7tv channel": ["cedarHi"] }
+      },
+      "session": ["Maple", "Birch"],
+      "slow": { "Birch": {"bttv channel": 0.5, "twitch channel badges": 0.5} }
+    },
+    "when": [
+      { "do": "message", "shared": true },
+      { "do": "session becomes", "channels": ["Maple", "Cedar"] },
+      { "do": "reload" }
+    ],
+    "then": {
+      "asked": ["Maple", "Birch", "Maple", "Cedar"],
+      "emotes": {
+        "mapleHi": "twitch channel",
+        "treeWave": "ffz channel",
+        "cedarHi": "7tv channel"
+      },
+      "badges": { "subscriber/0": "Maple" },
+      "people": ["Maple", "Birch", "Cedar"]
+    }
+  },
+  {
+    "name": "a reload keeps the other channels when Twitch can't say who shares the chat",
+    "given": {
+      "offered": {
+        "Maple": {
+          "twitch channel": ["mapleHi"],
+          "ffz channel": ["treeWave"],
+          "twitch channel badges": ["subscriber/0"]
+        },
+        "Birch": {
+          "twitch channel": ["birchHi"],
+          "bttv channel": ["treeWave"],
+          "twitch channel badges": ["subscriber/0", "bits/1"]
+        },
+        "Cedar": { "7tv channel": ["cedarHi"] }
+      },
+      "session": ["Maple", "Birch"],
+      "slow": { "Birch": {"bttv channel": 0.5, "twitch channel badges": 0.5} }
+    },
+    "when": [
+      { "do": "message", "shared": true },
+      { "do": "session becomes", "channels": null },
+      { "do": "reload" }
+    ],
+    "then": {
+      "asked": ["Maple", "Birch", "Maple"],
+      "emotes": {
+        "mapleHi": "twitch channel",
+        "treeWave": "ffz channel",
+        "birchHi": "twitch channel"
+      },
+      "badges": { "subscriber/0": "Maple", "bits/1": "Birch" },
+      "people": ["Maple", "Birch"]
+    }
+  },
+  {
+    "name": "a reload in a shared chat keeps the other channels when the open one answers last",
     "given": {
       "offered": {
         "Maple": {
@@ -358,11 +427,14 @@
     },
     "when": [{"do": "message", "shared": true}, {"do": "reload"}],
     "then": {
-      "asked": ["Maple", "Maple", "Birch", "Maple", "Maple", "Birch"],
-      "emotes": { "mapleHi": "twitch channel", "treeWave": "ffz channel" },
-      "badges": { "subscriber/0": "Maple" },
+      "asked": ["Maple", "Birch", "Maple", "Birch"],
+      "emotes": {
+        "mapleHi": "twitch channel",
+        "treeWave": "ffz channel",
+        "birchHi": "twitch channel"
+      },
+      "badges": { "subscriber/0": "Maple", "bits/1": "Birch" },
       "people": ["Maple", "Birch"]
-    },
-    "bug": "Birch's emotes and badges should stay while the chat is shared. Its emotes turn into plain text and its badges go, until a load where Maple isn't last."
+    }
   }
 ]

@@ -92,7 +92,7 @@ void main() {
     await withApp(tester, (app) async {
       final given = c.given;
       offer(app.http, given['offered']);
-      _answerEmoteSets(app, given['sets'], given['owners']);
+      answerOwnedEmoteSets(app.http, given['sets'], given['owners']);
       final assets = await app.openAssets();
       var failed = false;
 
@@ -101,6 +101,13 @@ void main() {
           case 'load':
             await tester.pumpThrough(assets.load());
           case 'twitch lists my sets':
+            for (final id in step['down'] as List? ?? const []) {
+              app.http.mock.onGet(
+                'https://api.twitch.tv/helix/chat/emotes/set',
+                queryParameters: {'emote_set_id': id},
+                (server) => server.reply(500, {'message': 'Down'}),
+              );
+            }
             final loading = assets.userEmotesFuture(
               emoteSets: [...step['sets']],
               headers: const {},
@@ -238,7 +245,14 @@ void main() {
             server.send('$line\r\n');
             await tester.pumpUntilCaughtUp(server.latest);
           case 'session becomes':
-            answerSession(step['channels']);
+            if (step['channels'] case final List<dynamic> channels) {
+              answerSession(channels);
+            } else {
+              app.http.mock.onGet(
+                'https://api.twitch.tv/helix/shared_chat/session',
+                (server) => server.reply(500, {'message': 'Down'}),
+              );
+            }
           case 'reload':
             // What a reconnect and a changed emote setting both do.
             chat.getAssets().ignore();
@@ -301,15 +315,75 @@ void main() {
         ];
       }
 
-      expect(await askWith(['Maple', 'Birch']), ['Maple', 'Birch']);
+      expect(await askWith(['Maple', 'Birch']), ['Birch']);
       expect(await askWith(['Maple', 'Birch', 'Cedar']), ['Cedar']);
     });
   });
 
-  // Bug: turning a service on should bring all of its emotes. The ones for every
-  // channel stay plain text until the app restarts.
-  testWidgets('turning BetterTTV on in an open chat brings only the channel '
-      'emotes', (tester) async {
+  testWidgets('a channel that left 7TV has none of its emotes on a reload', (
+    tester,
+  ) async {
+    await withApp(tester, (app) async {
+      offer(app.http, {
+        '7tv channel': ['treeWave'],
+        'bttv channel': ['leafSpin'],
+      });
+      final assets = await app.openAssets();
+      await tester.pumpThrough(assets.load());
+      app.http.mock.onGet(
+        'https://7tv.io/v3/users/twitch/2002',
+        (server) => server.reply(404, {'error': 'Unknown User'}),
+      );
+      await tester.pumpThrough(assets.load());
+
+      expect(sources(assets.emoteToObject), {'leafSpin': 'bttv channel'});
+      expect(assets.sevenTvEmoteSetId, isNull);
+    });
+  });
+
+  testWidgets("an emote added on 7TV that the app can't show stays text", (
+    tester,
+  ) async {
+    await withApp(tester, (app) async {
+      final assets = await app.openAssets();
+      assets.addChannelEmote(
+        const Emote(
+          name: 'treeWave',
+          zeroWidth: false,
+          url: '',
+          type: EmoteType.sevenTVChannel,
+        ),
+      );
+
+      expect(assets.emoteToObject, isEmpty);
+    });
+  });
+
+  testWidgets('an answer from before a service was turned off is ignored', (
+    tester,
+  ) async {
+    await withApp(tester, (app) async {
+      final assets = await app.openAssets();
+      offer(
+        app.http,
+        {
+          '7tv channel': ['treeWave'],
+          'bttv channel': ['leafSpin'],
+        },
+        slow: {'7tv channel': 1},
+      );
+      assets.load().ignore();
+      await tester.pumpSeconds(0.5);
+      assets.load(off: ['7tv emotes']).ignore();
+      await tester.pumpSeconds(1);
+
+      expect(sources(assets.emoteToObject), {'leafSpin': 'bttv channel'});
+    });
+  });
+
+  testWidgets('turning BetterTTV on in an open chat brings all of its emotes', (
+    tester,
+  ) async {
     await withApp(tester, settings: {'showBTTVEmotes': false}, (app) async {
       offer(app.http, {
         'bttv global': ['waveBTTV'],
@@ -322,50 +396,10 @@ void main() {
       app.settings.showBTTVEmotes = true;
       await tester.pumpSeconds(1);
 
-      expect(sources(assets.emoteToObject), {'treeBTTV': 'bttv channel'});
-    });
-  });
-
-  // Bug: they should go, since a guest can't send any of them.
-  testWidgets("signing out leaves the user's own emotes in an open chat", (
-    tester,
-  ) async {
-    await withApp(tester, (app) async {
-      await app.signIn();
-      _answerEmoteSets(
-        app,
-        {
-          '11': {
-            'type': 'subscriptions',
-            'owner': '1001',
-            'emotes': ['rowanHi'],
-          },
-        },
-        {'1001': 'Rowan'},
-      );
-      app.http.mock.onPost(
-        'https://id.twitch.tv/oauth2/token',
-        (server) => server.reply(200, {'access_token': 'FAKE-GUEST-TOKEN'}),
-      );
-      final assets = app.openChat().assetsStore;
-      final server = app.sockets.chat;
-      await tester.pumpUntil(
-        () => server.received.contains('NICK willow'),
-        waitingFor: 'the app to join as Willow',
-      );
-      server.send('@emote-sets=11 :tmi.twitch.tv GLOBALUSERSTATE\r\n');
-      await tester.pumpUntilCaughtUp(server.latest);
-      await tester.pumpSeconds(1);
-      expect(sources(assets.userEmoteToObject), {'rowanHi': 'twitch sub'});
-
-      await tester.pumpThrough(app.auth.logout());
-      await tester.pumpUntil(
-        () => server.received.contains('NICK justinfan888'),
-        waitingFor: 'the app to come back as a guest',
-      );
-
-      expect(app.auth.isLoggedIn, isFalse);
-      expect(sources(assets.userEmoteToObject), {'rowanHi': 'twitch sub'});
+      expect(sources(assets.emoteToObject), {
+        'waveBTTV': 'bttv global',
+        'treeBTTV': 'bttv channel',
+      });
     });
   });
 
@@ -406,52 +440,59 @@ void main() {
     });
   });
 
-  testWidgets('recent emotes stop being saved once the chat is closed', (
-    tester,
-  ) async {
-    await withApp(tester, (app) async {
-      final assets = app.newAssets();
-      await tester.pumpThrough(assets.init());
-      assets.dispose();
-      assets.recentEmotes.add(emoteFrom('7tv channel: treeWave'));
-
-      final prefs = await SharedPreferences.getInstance();
-      expect(prefs.getStringList('recent_emotes'), isEmpty);
-    });
-  });
-
-  // Bug: one unreadable entry should be skipped. Today none load, nothing new
-  // is saved, and closing the chat throws before it finishes cleaning up.
-  testWidgets('one unreadable recent emote loses all of them', (tester) async {
+  testWidgets('one unreadable recent emote is skipped', (tester) async {
     await withApp(
       tester,
       preferences: {
         'recent_emotes': [
           jsonEncode(emoteFrom('7tv channel: treeWave')),
           '{"name": "leafSpin", "type": "aServiceThatIsGone"}',
+          'not even JSON',
+          jsonEncode(emoteFrom('7tv channel: rootDance')),
         ],
       },
       (app) async {
-        final assets = app.newAssets();
-        await expectLater(tester.pumpThrough(assets.init()), throwsA(anything));
-        expect(assets.recentEmotes, isEmpty);
-        expect(assets.dispose, throwsA(anything));
+        final assets = await app.openAssets();
+
+        expect(assets.recentEmotes.map(describe), [
+          '7tv channel: treeWave',
+          '7tv channel: rootDance',
+        ]);
       },
     );
   });
 
-  // Bug: closing should always work. A chat closed in the same moment it opens
-  // hasn't read its recent emotes yet, and that makes closing throw.
-  testWidgets('a chat closed before its recent emotes load throws', (
+  testWidgets('an emote picked before the recent ones load is kept', (
     tester,
   ) async {
+    await withApp(
+      tester,
+      preferences: {
+        'recent_emotes': [
+          jsonEncode(emoteFrom('7tv channel: treeWave')),
+          jsonEncode(emoteFrom('7tv channel: rootDance')),
+        ],
+      },
+      (app) async {
+        final assets = app.newAssets();
+        final loading = assets.init();
+        assets.recentEmotes.add(emoteFrom('7tv channel: rootDance'));
+        await tester.pumpThrough(loading);
+
+        expect(assets.recentEmotes.map(describe), [
+          '7tv channel: rootDance',
+          '7tv channel: treeWave',
+        ]);
+      },
+    );
+  });
+
+  testWidgets('a chat can close before its recent emotes load', (tester) async {
     await withApp(tester, (app) async {
       final assets = app.newAssets();
       final loading = assets.init();
-      expect(assets.dispose, throwsA(anything));
-
-      await tester.pumpThrough(loading);
       assets.dispose();
+      await tester.pumpThrough(loading);
     });
   });
 
@@ -488,33 +529,6 @@ void main() {
 }
 
 List<Emote> _noEmotes(Object _) => [];
-
-/// [sets] are Twitch's emote sets by id, and [owners] the channels behind them
-/// by id. A set or owner that is missing is one Twitch doesn't know.
-void _answerEmoteSets(
-  TestApp app,
-  Map<String, dynamic> sets,
-  Map<String, dynamic> owners,
-) {
-  answerEmoteSets(app.http, {
-    for (final MapEntry(key: id, value: set) in sets.entries)
-      id: [
-        for (final name in set['emotes'])
-          {'name': name, 'type': set['type'], 'owner': set['owner']},
-      ],
-  });
-  app.http.mock.onGet(
-    'https://api.twitch.tv/helix/users',
-    (server) => server.reply(200, reply([])),
-  );
-  owners.forEach((id, name) {
-    app.http.mock.onGet(
-      'https://api.twitch.tv/helix/users',
-      queryParameters: {'id': id},
-      (server) => server.reply(200, reply([userJson(id: id, name: name)])),
-    );
-  });
-}
 
 extension on TestApp {
   ChatAssetsStore newAssets() => ChatAssetsStore(

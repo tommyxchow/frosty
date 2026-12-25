@@ -342,12 +342,15 @@ class _User extends Mock implements UserStore {}
 
 class _Auth extends Mock implements AuthStore {}
 
-/// Lets no request through, and keeps the address of each.
+/// Lets no request through but the ones in [answers], and keeps the address of each.
 class _Offline implements HttpClientAdapter {
   final asked = <Uri>[];
 
   /// Set this to keep every request waiting until it completes.
   Completer<void>? hold;
+
+  /// The requests that do get through, by address, with their JSON.
+  final answers = <String, String>{};
 
   @override
   Future<ResponseBody> fetch(
@@ -357,6 +360,15 @@ class _Offline implements HttpClientAdapter {
   ) async {
     asked.add(options.uri);
     await hold?.future;
+    if (answers['${options.uri}'] case final answer?) {
+      return ResponseBody.fromString(
+        answer,
+        200,
+        headers: {
+          Headers.contentTypeHeader: [Headers.jsonContentType],
+        },
+      );
+    }
     throw DioException.connectionError(
       requestOptions: options,
       reason: 'offline',
