@@ -62,7 +62,7 @@ class EmoteMenuPanel extends StatelessWidget {
               (e) => EmoteMenuSection(
                 chatStore: chatStore,
                 emotes: e.value,
-                disabled: e.key.contains('Channel') && !isSubbed,
+                disabled: e.key == 'Channel Emotes' && !isSubbed,
               ),
             )
             .toList(),
