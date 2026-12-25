@@ -168,5 +168,101 @@
         "leafDance"
       ]
     }
+  },
+  {
+    "name": "an emote picked while a suggestion is still sending stays",
+    "given": {
+      "signedInAs": "willow",
+      "emotes": [
+        "treeWave"
+      ]
+    },
+    "when": [
+      {
+        "server": "@color=#1E90FF;display-name=Willow;mod=0 :tmi.twitch.tv USERSTATE #mapletree"
+      },
+      {
+        "userTypes": "hi tree"
+      },
+      {
+        "userPicksSuggestion": "treeWave"
+      },
+      {
+        "userSendsText": true
+      },
+      {
+        "userPicksEmote": "leafDance"
+      },
+      {
+        "server": "@color=#1E90FF;display-name=Willow;id=sent-1;mod=0 :tmi.twitch.tv USERSTATE #mapletree"
+      },
+      {
+        "after": 0.2
+      }
+    ],
+    "then": {
+      "typed": "leafDance ",
+      "sending": false,
+      "shown": [
+        "Willow: hi treeWave"
+      ]
+    }
+  },
+  {
+    "name": "a suggestion picked while sending doesn't cut into the text",
+    "given": {
+      "signedInAs": "willow",
+      "emotes": [
+        "treeWave"
+      ]
+    },
+    "when": [
+      {
+        "server": "@color=#1E90FF;display-name=Willow;mod=0 :tmi.twitch.tv USERSTATE #mapletree"
+      },
+      {
+        "userTypes": "hi tree and goodbye"
+      },
+      {
+        "userMovesCursor": 7
+      },
+      {
+        "userSendsText": true
+      },
+      {
+        "userPicksSuggestion": "treeWave"
+      },
+      {
+        "server": "@msg-id=msg_slowmode :tmi.twitch.tv NOTICE #mapletree :This room is in slow mode."
+      }
+    ],
+    "then": {
+      "typed": "hi tree and goodbye treeWave ",
+      "sending": false
+    }
+  },
+  {
+    "name": "a message pasted while sending stays whole",
+    "given": {
+      "signedInAs": "willow"
+    },
+    "when": [
+      {
+        "server": "@color=#1E90FF;display-name=Willow;mod=0 :tmi.twitch.tv USERSTATE #mapletree"
+      },
+      {
+        "userSends": "Hello"
+      },
+      {
+        "userReplacesText": "Hello Hello Hello"
+      },
+      {
+        "server": "@color=#1E90FF;display-name=Willow;id=sent-1;mod=0 :tmi.twitch.tv USERSTATE #mapletree"
+      }
+    ],
+    "then": {
+      "typed": "Hello Hello Hello",
+      "sending": false
+    }
   }
 ]

@@ -285,6 +285,9 @@ abstract class ChatStoreBase with Store {
   /// What the text field and the reply held when that message was sent. Only
   /// these are cleared once it is confirmed, not what came after.
   var _sentInput = '';
+
+  /// What picked emotes added behind it since.
+  var _addedWhileSending = '';
   IRCMessage? _sentReply;
 
   /// The answer the server still owes since the last send, or null once it has
@@ -1671,6 +1674,7 @@ abstract class ChatStoreBase with Store {
     // text is retained so that deferred build is possible.
     _pendingSentMessageText = text;
     _sentInput = message;
+    _addedWhileSending = '';
     toSend = _buildLocalEcho(text);
   }
 
@@ -1728,14 +1732,11 @@ abstract class ChatStoreBase with Store {
     _sentReply = null;
   }
 
-  /// Takes the sent message out of the text field, but not an emote picked or
-  /// a new message begun since.
+  /// Takes the sent message out of the text field, but not an emote picked
+  /// since. Any other text was put there in its place, and stays.
   void _clearSentInput() {
-    final input = textController.text;
-    if (input == _sentInput) {
-      textController.clear();
-    } else if (input.startsWith('$_sentInput ')) {
-      textController.text = input.substring(_sentInput.length).trimLeft();
+    if (textController.text == '$_sentInput$_addedWhileSending') {
+      textController.text = _addedWhileSending.trimLeft();
     }
   }
 
@@ -1801,12 +1802,13 @@ abstract class ChatStoreBase with Store {
     var before = text.substring(0, cursor);
     final after = text.substring(cursor);
 
-    if (autocompleteMode && _showEmoteAutocomplete) {
+    if (autocompleteMode && _showEmoteAutocomplete && !_isWaitingForAck) {
       before = before.substring(0, before.length - _emoteSearch.value.length);
     } else if (before.isNotEmpty && !before.endsWith(' ')) {
       before += ' ';
     }
     before += '${emote.name} ';
+    if (_isWaitingForAck) _addedWhileSending += before.substring(cursor);
 
     textController.value = TextEditingValue(
       text: before + (after.startsWith(' ') ? after.substring(1) : after),
