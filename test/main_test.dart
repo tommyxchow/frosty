@@ -240,6 +240,41 @@ void main() {
     );
   });
 
+  testWidgets('dragging a setting saves it a few times and not every frame', (
+    tester,
+  ) async {
+    await withApp(
+      tester,
+      startUp: false,
+      secureStorage: {'default_token': 'FAKE-GUEST'},
+      preferences: _usedBefore,
+      (app) async {
+        final whole = await startWholeApp(
+          tester,
+          app,
+          FakeTwitch(app.http, accounts: {'FAKE-GUEST': <String, dynamic>{}}),
+        );
+        await tester.pump(const Duration(seconds: 1));
+
+        final prefs = await SharedPreferences.getInstance();
+        double saved() =>
+            (jsonDecode(prefs.getString('settings')!) as Map)['chatWidth']
+                as double;
+        final widths = {saved()};
+        for (var frame = 1; frame <= 60; frame++) {
+          whole.settings.chatWidth = 0.2 + frame / 1000;
+          await tester.pump(const Duration(microseconds: 16667));
+          widths.add(saved());
+        }
+        // It was saved before the drag too.
+        expect(widths.length - 1, lessThanOrEqualTo(3));
+
+        await tester.pump(const Duration(milliseconds: 500));
+        expect(saved(), 0.26);
+      },
+    );
+  });
+
   testWidgets('the system theme is followed until one is picked', (
     tester,
   ) async {

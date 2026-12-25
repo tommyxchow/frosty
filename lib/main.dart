@@ -166,7 +166,18 @@ void main() async {
   }
 
   // Create a MobX reaction that will save the settings on disk every time they are changed.
-  autorun((_) => prefs.setString('settings', jsonEncode(settingsStore)));
+  // A drag changes one on every frame, so the next save waits a little.
+  Timer? justSaved;
+  autorun(
+    (_) {
+      prefs.setString('settings', jsonEncode(settingsStore));
+      justSaved = Timer(_timeBetweenSaves, () {});
+    },
+    scheduler: (save) => Timer(
+      justSaved?.isActive ?? false ? _timeBetweenSaves : Duration.zero,
+      save,
+    ),
+  );
 
   /// Initialize API services with a common Dio client.
   /// This will prevent every request from creating a new client instance.
@@ -229,6 +240,8 @@ void main() async {
 }
 
 // Navigator key for sleep timer. Allows navigation popping without context.
+const _timeBetweenSaves = Duration(milliseconds: 500);
+
 final navigatorKey = GlobalKey<NavigatorState>();
 
 /// First parts of a Twitch address that are a page of its own and not a channel.
