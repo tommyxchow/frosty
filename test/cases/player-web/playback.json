@@ -169,5 +169,33 @@
     ],
     "then": { "crashes": 1 },
     "bug": "It should be ignored. A phone short of memory throws the page away while the app is in the background, so this is when it happens."
+  },
+  {
+    "name": "another channel on top pauses this one, and going back plays it",
+    "given": {},
+    "when": [
+      { "person": "opens another channel on top" },
+      { "page says": "the video is paused" },
+      { "phone": "brings the app back" },
+      { "person": "comes back from the other channel" }
+    ],
+    "then": { "asked of the page": ["pause", "play"] }
+  },
+  {
+    "name": "a video the person paused stays paused after another channel",
+    "given": {},
+    "when": [
+      { "person": "presses play or pause" },
+      { "page says": "the video is paused" },
+      { "person": "opens another channel on top" },
+      { "person": "comes back from the other channel" }
+    ],
+    "then": { "asked of the page": ["pause", "pause"] }
+  },
+  {
+    "name": "a video that starts under another channel is paused right away",
+    "given": {},
+    "when": [{ "person": "opens another channel on top" }, { "page says": "the video is playing" }],
+    "then": { "asked of the page": ["pause", "pause"] }
   }
 ]

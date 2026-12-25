@@ -29,9 +29,12 @@ class WebPlayer {
     TestApp app, {
     String? phone,
     String twitch = 'live',
+    bool hasPip = true,
     bool autoPip = true,
   }) async {
-    app.phone.pip.isAvailable = autoPip;
+    app.phone.pip
+      ..isAvailable = hasPip
+      ..startsByItself = autoPip;
     final page = PlayerPage();
     WebViewPlatform.instance = _WebViews(page);
     final player = WebPlayer._(app, page, phone)..twitch(twitch);
@@ -220,6 +223,10 @@ class WebPlayer {
 
   void _person(String action) {
     switch (action) {
+      case 'opens another channel on top':
+        store.setCovered(true);
+      case 'comes back from the other channel':
+        store.setCovered(false);
       case 'taps the video':
         store.handleVideoTap();
       case 'long-presses the video':
@@ -317,7 +324,7 @@ class WebPlayer {
         (arguments as Map)['isPlaying'] as bool
             ? 'show a pause button'
             : 'show a play button',
-      'isAutoPipAvailable' => null,
+      'isAutoPipAvailable' || 'isPipAvailable' => null,
       final other => other,
     };
   }

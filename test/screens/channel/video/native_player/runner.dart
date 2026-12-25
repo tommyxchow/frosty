@@ -47,6 +47,7 @@ Future<void> actOut(WidgetTester tester, Case c) async {
     'saved',
     'ready',
     'playing',
+    'pictureInPicture',
     'autoPictureInPicture',
   });
   _refuseUnknown(then, const {
@@ -213,8 +214,9 @@ class NativePlayerRun {
     _offer(_given['qualities'] as List<dynamic>? ?? const []);
     _behind = (_given['behind'] as num?)?.toDouble();
     _answerFromPlayer();
-    _app.phone.pip.isAvailable =
-        _given['autoPictureInPicture'] as bool? ?? true;
+    _app.phone.pip
+      ..isAvailable = _given['pictureInPicture'] as bool? ?? true
+      ..startsByItself = _given['autoPictureInPicture'] as bool? ?? true;
 
     if (_given['chatDelayBefore'] case final num delay) {
       _app.settings.syncedChatDelay = delay.toDouble();
@@ -418,6 +420,10 @@ class NativePlayerRun {
         _app.settings.showVideo = on;
       case {'app': 'comes back'}:
         video.handleAppResume();
+      case {'anotherChannel': 'opens on top'}:
+        video.setCovered(true);
+      case {'anotherChannel': 'goes away'}:
+        video.setCovered(false);
       case {'android': 'picture in picture starts'}:
         video.handleAndroidPipChanged(true);
       case {'android': 'picture in picture stops'}:
@@ -625,7 +631,9 @@ class NativePlayerRun {
       final arguments = call.arguments as Map?;
       switch (call.method) {
         case 'enterPipMode':
-          ask('start picture in picture');
+          ask('start picture in picture', {
+            'byItselfLater': arguments!['autoEnter'],
+          });
         case 'setAutoPipMode':
           ask(
             arguments!['autoEnter'] as bool
@@ -636,7 +644,7 @@ class NativePlayerRun {
           ask('window button', {
             'to': arguments!['isPlaying'] as bool ? 'pause' : 'play',
           });
-        case 'isAutoPipAvailable':
+        case 'isAutoPipAvailable' || 'isPipAvailable':
           break;
         default:
           throw StateError('Unknown call to the phone: ${call.method}');

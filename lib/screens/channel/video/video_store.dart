@@ -81,6 +81,9 @@ abstract class VideoStoreBase with Store implements VideoPlayerInterface {
   /// "they meant it".
   var _userPaused = false;
 
+  /// Whether another channel lies on top of this one.
+  var _isCovered = false;
+
   /// The video web view params used for enabling auto play.
   late final PlatformWebViewControllerCreationParams _videoWebViewParams;
 
@@ -176,6 +179,8 @@ abstract class VideoStoreBase with Store implements VideoPlayerInterface {
             _loading = false;
             _paused = false;
             if (_isAndroid) pip.setIsPlaying(true);
+            // It was still loading when another channel opened on top.
+            if (_isCovered) _tellVideoTo('pause');
           },
         )
         ..addJavaScriptChannel(
@@ -221,6 +226,12 @@ abstract class VideoStoreBase with Store implements VideoPlayerInterface {
   late final ReactionDisposer _disposeVideoModeReaction;
 
   ReactionDisposer? _disposeAndroidAutoPipReaction;
+
+  /// Whether this Android can start picture-in-picture by itself. Null until it
+  /// has answered.
+  bool? _autoPipAvailable;
+
+  var _disposed = false;
 
   /// Disposes the latency settings reaction.
   ReactionDisposer? _disposeLatencySettingsReaction;
@@ -356,12 +367,17 @@ abstract class VideoStoreBase with Store implements VideoPlayerInterface {
 
     // On Android, enable auto PiP mode (setAutoEnterEnabled) if the device supports it.
     if (_isAndroid) {
-      _disposeAndroidAutoPipReaction = autorun((_) async {
-        // setAutoPipMode is only implemented on Android S+ — invoking it on
-        // older versions throws a PlatformException, so skip when unavailable.
-        if (!await SimplePip.isAutoPipAvailable) return;
-        pip.setAutoPipMode(autoEnter: settingsStore.showVideo);
-      });
+      _disposeAndroidAutoPipReaction = reaction(
+        (_) => settingsStore.showVideo,
+        (_) async {
+          // setAutoPipMode is only implemented on Android S+ — invoking it on
+          // older versions throws a PlatformException, so skip when unavailable.
+          _autoPipAvailable ??= await SimplePip.isAutoPipAvailable;
+          if (_disposed || !_autoPipAvailable!) return;
+          pip.setAutoPipMode(autoEnter: settingsStore.showVideo);
+        },
+        fireImmediately: true,
+      );
     }
 
     updateStreamInfo();
@@ -768,9 +784,13 @@ abstract class VideoStoreBase with Store implements VideoPlayerInterface {
   /// that, so a resume there is rejected no matter what we do.
   void _resumeIfSuspended() {
     if (!settingsStore.showVideo || !_paused || _userPaused) return;
+    _tellVideoTo('play');
+  }
+
+  void _tellVideoTo(String action) {
     try {
       videoWebViewController.runJavaScript(
-        '(window._videoEl || document.getElementsByTagName("video")[0])?.play();',
+        '(window._videoEl || document.getElementsByTagName("video")[0])?.$action();',
       );
     } catch (e) {
       debugPrint(e.toString());
@@ -787,12 +807,29 @@ abstract class VideoStoreBase with Store implements VideoPlayerInterface {
   @override
   @action
   void handleAppResume() {
+    if (_isCovered) return;
     if (!settingsStore.showVideo) {
       updateStreamInfo(forceUpdate: true);
       return;
     }
 
     _resumeIfSuspended();
+  }
+
+  @override
+  void setCovered(bool isCovered) {
+    if (_disposed || isCovered == _isCovered) return;
+    _isCovered = isCovered;
+    if (isCovered) {
+      if (settingsStore.showVideo) _tellVideoTo('pause');
+      return;
+    }
+    // The other channel turned this off as it went away.
+    if (_isAndroid && _autoPipAvailable == true) {
+      pip.setAutoPipMode(autoEnter: settingsStore.showVideo);
+    }
+    updateStreamInfo(forceUpdate: true);
+    if (settingsStore.showVideo && !_userPaused) _tellVideoTo('play');
   }
 
   /// Updates the stream info from the Twitch API.
@@ -876,19 +913,7 @@ abstract class VideoStoreBase with Store implements VideoPlayerInterface {
     // Remember the user's intent so handleAppResume knows whether a pause is
     // theirs or something the page did to itself.
     _userPaused = !_paused;
-    try {
-      if (_paused) {
-        videoWebViewController.runJavaScript(
-          '(window._videoEl || document.getElementsByTagName("video")[0])?.play();',
-        );
-      } else {
-        videoWebViewController.runJavaScript(
-          '(window._videoEl || document.getElementsByTagName("video")[0])?.pause();',
-        );
-      }
-    } catch (e) {
-      debugPrint(e.toString());
-    }
+    _tellVideoTo(_paused ? 'play' : 'pause');
   }
 
   /// Initiate picture in picture if available.
@@ -899,7 +924,7 @@ abstract class VideoStoreBase with Store implements VideoPlayerInterface {
   void requestPictureInPicture() {
     try {
       if (_isAndroid) {
-        pip.enterPipMode(autoEnter: true);
+        _enterAndroidPip();
       } else if (_isIOS) {
         videoWebViewController.runJavaScript(
           '(window._videoEl || document.getElementsByTagName("video")[0])?.requestPictureInPicture();',
@@ -908,6 +933,12 @@ abstract class VideoStoreBase with Store implements VideoPlayerInterface {
     } catch (e) {
       debugPrint(e.toString());
     }
+  }
+
+  Future<void> _enterAndroidPip() async {
+    // Asking a phone without it closes the app on Android 7.
+    if (_isCovered || !await SimplePip.isPipAvailable || _disposed) return;
+    pip.enterPipMode(autoEnter: true);
   }
 
   /// Toggle picture-in-picture mode.
@@ -941,10 +972,9 @@ abstract class VideoStoreBase with Store implements VideoPlayerInterface {
   @action
   void dispose() {
     // Disable auto PiP when leaving so that we don't enter PiP on other screens.
-    if (_isAndroid) {
-      SimplePip.isAutoPipAvailable.then((isAutoPipAvailable) {
-        if (isAutoPipAvailable) pip.setAutoPipMode(autoEnter: false);
-      });
+    _disposed = true;
+    if (_isAndroid && _autoPipAvailable == true) {
+      pip.setAutoPipMode(autoEnter: false);
     }
 
     _overlayTimer?.cancel();

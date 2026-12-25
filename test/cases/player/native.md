@@ -23,6 +23,7 @@ Times are to the nearest tenth of a second. When something falls on the same ten
 | `saved` | the last quality picked, by channel | none |
 | `settings` | saved settings that differ from the defaults | none |
 | `chatDelayBefore` | the chat delay left over from the last channel, in seconds | 0 |
+| `pictureInPicture` | whether this Android has picture in picture at all. Version 7 doesn't | true |
 | `autoPictureInPicture` | whether this Android can start picture in picture by itself | true |
 
 `settings`, and what they are when left out:
@@ -46,6 +47,7 @@ Times are to the nearest tenth of a second. When something falls on the same ten
 - `lockScreen`: the viewer pauses or plays from the lock screen. The app hears only that the player paused or plays, never who did it.
 - `tap`, `hold`, `pick`: something the viewer does. A tap on `refresh` is the only thing called refreshing. When the app does it, the stream is loaded afresh.
 - `app`: `comes back` after being in the background.
+- `anotherChannel`: `opens on top` of this one, or `goes away` again.
 - `videoOn`: the viewer turns the video on or off, and off leaves only the chat.
 - `leave`: the viewer leaves the channel.
 - `android`: Android's picture-in-picture window opens or closes. An iPhone says this through `player`.
@@ -59,7 +61,7 @@ Times are to the nearest tenth of a second. When something falls on the same ten
   - `load`: hand the player the stream
   - `play`, `pause`, `jump to live`, `shut down`: ask the player
   - `quality`: ask the player to switch `to` this one. `Auto` lets it choose
-  - `start picture in picture`, `stop picture in picture`: open or close the small window
+  - `start picture in picture`, `stop picture in picture`: open or close the small window. On Android, `byItselfLater` is what the phone is told at the same time about opening it when the viewer goes to another app
   - `allow automatic picture in picture`, `forbid automatic picture in picture`: whether the phone may open the small window by itself when the viewer goes to another app
   - `window button`: make the button in Android's small window `play` or `pause`
 - Four things are asked too but aren't listed: how far behind live the player is, the live setup, the lock screen's text, and the channel's picture. `shows` has them where they matter. Checks of the channel are in `checks`.

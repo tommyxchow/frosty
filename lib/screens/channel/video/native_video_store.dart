@@ -67,6 +67,12 @@ abstract class NativeVideoStoreBase
   bool _overlayWasVisibleBeforePip = true;
   var _userPaused = false;
 
+  /// Whether another channel lies on top of this one.
+  var _isCovered = false;
+
+  /// Whether nothing but the viewer may start the video.
+  bool get _staysPaused => _userPaused || _isCovered;
+
   String? _profileImageUrl;
   var _manualPipRequested = false;
   var _lastPipWasAutomatic = false;
@@ -247,11 +253,7 @@ abstract class NativeVideoStoreBase
         (showVideo) async {
           _autoPipAvailable ??= await SimplePip.isAutoPipAvailable;
           if (_disposed || !_autoPipAvailable!) return;
-          if (showVideo) {
-            _pip.setAutoPipMode();
-          } else {
-            _pip.setAutoPipMode(autoEnter: false);
-          }
+          _pip.setAutoPipMode(autoEnter: _mayStartPipByItself);
         },
         fireImmediately: true,
       );
@@ -560,6 +562,8 @@ abstract class NativeVideoStoreBase
   }
 
   void _onPlaying() {
+    // It was still loading when another channel opened on top.
+    if (_isCovered) _controller?.pause();
     // It had stopped and plays again, so it was started from somewhere else,
     // like the lock screen. A player that hadn't stopped yet only says once
     // more that it plays, and is about to do as the viewer asked.
@@ -609,7 +613,7 @@ abstract class NativeVideoStoreBase
     if (_initializing && state == PlayerActivityState.buffering) {
       _initializing = false;
     }
-    if (!_userPaused && _streamHandedOver) _startStallRecoveryTimer();
+    if (!_staysPaused && _streamHandedOver) _startStallRecoveryTimer();
   }
 
   void _onPlayerError(Map<String, dynamic>? eventData) {
@@ -645,7 +649,7 @@ abstract class NativeVideoStoreBase
     // with a working manifest. Skip the user-facing error and retry
     // immediately (handleRefresh updates _lastRefreshTime itself).
     if (_isRefusal(statusCode) && !_refreshCapReached()) {
-      if (_userPaused) {
+      if (_staysPaused) {
         // Don't yank a user-paused stream back to life — the refresh would
         // reload with autoplay. Defer until they resume.
         _pendingRefreshOnResume = true;
@@ -735,7 +739,7 @@ abstract class NativeVideoStoreBase
       return;
     }
 
-    if (_userPaused) {
+    if (_staysPaused) {
       // The player is orphaned either way, but don't auto-resume a stream
       // the user paused — rebuild when they tap play.
       _disposeController();
@@ -765,7 +769,7 @@ abstract class NativeVideoStoreBase
 
     // If the player auto-paused during startup/buffering before playing once,
     // and the user didn't explicitly pause it, force resume and trigger recovery.
-    if (!_userPaused && !_hasPlayedOnce && _error == null) {
+    if (!_staysPaused && !_hasPlayedOnce && _error == null) {
       if (!_initializing) {
         debugPrint('NativeVideoStore: auto-paused before first play, triggering play');
         _controller?.play();
@@ -779,7 +783,7 @@ abstract class NativeVideoStoreBase
   /// The stream is over, but its channel may not be: a streamer who restarts
   /// quickly gets a new stream without ever showing as offline.
   Future<void> _onRanOut() async {
-    if (_userPaused || _isOffline) return;
+    if (_staysPaused || _isOffline) return;
     // Playing on would only repeat the last seconds.
     _pendingRefreshOnResume = true;
     if (_ranOutLately) return;
@@ -789,7 +793,7 @@ abstract class NativeVideoStoreBase
     if (_disposed ||
         generation != _initGeneration ||
         _isOffline ||
-        _userPaused ||
+        _staysPaused ||
         !_paused) {
       return;
     }
@@ -825,7 +829,7 @@ abstract class NativeVideoStoreBase
   bool get _isWaitingForVideo => _loading || _isStalled;
 
   Future<void> _runStallRecovery() async {
-    if (_disposed || !_isWaitingForVideo || _userPaused) return;
+    if (_disposed || !_isWaitingForVideo || _staysPaused) return;
 
     // Note: recovery deliberately does NOT defer during ad breaks. Ad-pod
     // transition glitches resolve well inside the 8s stall window, attempt-1
@@ -845,7 +849,7 @@ abstract class NativeVideoStoreBase
 
     // Twitch can take seconds to answer. Paused since then: leave it paused,
     // and when jumping to live hadn't helped, load afresh once they play.
-    if (_userPaused) {
+    if (_staysPaused) {
       if (_stallRecoveryAttempt > 0) _pendingRefreshOnResume = true;
       return;
     }
@@ -978,7 +982,7 @@ abstract class NativeVideoStoreBase
     if (rounded >= VideoTimingConstants.highLatencyThresholdSeconds &&
         !_paused &&
         !_loading &&
-        !_userPaused) {
+        !_staysPaused) {
       // Still high after several interventions — the reading can't be
       // trusted (device clock skew) or the device genuinely can't keep up.
       // Either way, looping seeks/refreshes forever makes playback worse.
@@ -1026,7 +1030,7 @@ abstract class NativeVideoStoreBase
     // Skip chat sync when the player isn't actively progressing against
     // the live edge — a stall/pause leaves the live edge racing ahead and
     // would inflate syncedChatDelay unbounded.
-    if (_paused || _loading || _userPaused || _isStalled) return;
+    if (_paused || _loading || _staysPaused || _isStalled) return;
     _chatLatencySync.report(seconds);
   }
 
@@ -1134,7 +1138,7 @@ abstract class NativeVideoStoreBase
     // refresh until they tap play (handlePausePlay consumes the flag). The
     // error paths set the flag themselves to preserve attempt counters;
     // this guard covers every other producer (e.g. the init-retry timer).
-    if (!userInitiated && _userPaused) {
+    if (!userInitiated && _staysPaused) {
       _pendingRefreshOnResume = true;
       return Future<void>.value();
     }
@@ -1200,9 +1204,7 @@ abstract class NativeVideoStoreBase
   @override
   void requestPictureInPicture() {
     if (_isAndroid) {
-      // autoEnter for future background transitions is managed by the showVideo
-      // reaction (setAutoPipMode) — don't also pass it here.
-      _pip.enterPipMode();
+      _enterAndroidPip();
     } else {
       // Skip manual PiP if the last session was auto-triggered (swipe gesture).
       // Entering manual PiP right after auto-PiP causes gray window artifacts
@@ -1212,6 +1214,13 @@ abstract class NativeVideoStoreBase
       _manualPipRequested = true;
       _controller?.enterPictureInPicture();
     }
+  }
+
+  Future<void> _enterAndroidPip() async {
+    // Asking a phone without it closes the app on Android 7.
+    if (!await SimplePip.isPipAvailable || _disposed) return;
+    // This replaces what the phone was told about opening it by itself.
+    _pip.enterPipMode(autoEnter: _mayStartPipByItself);
   }
 
   @override
@@ -1303,6 +1312,11 @@ abstract class NativeVideoStoreBase
     }
   }
 
+  bool get _mayStartPipByItself =>
+      _autoPipAvailable == true &&
+      settingsStore.showVideo &&
+      !_isAudioOnlyMode;
+
   void _queueOrApplyInitialQuality(String quality) {
     if (_hasPlayedOnce) {
       unawaited(setStreamQuality(quality));
@@ -1351,7 +1365,25 @@ abstract class NativeVideoStoreBase
   @override
   @action
   void handleAppResume() {
-    if (_isInPipMode) return;
+    if (_isInPipMode || _isCovered) return;
+    _resume();
+  }
+
+  @override
+  void setCovered(bool isCovered) {
+    if (_disposed || isCovered == _isCovered) return;
+    _isCovered = isCovered;
+    if (isCovered) {
+      _stallRecoveryTimer?.cancel();
+      _controller?.pause();
+      return;
+    }
+    // The other channel turned this off as it went away.
+    if (_isAndroid) _allowAutoPip(!_isAudioOnlyMode);
+    runInAction(_resume);
+  }
+
+  void _resume() {
     _highLatencyCount = 0;
     updateStreamInfo(forceUpdate: true);
     if (_userPaused || _isOffline) return;

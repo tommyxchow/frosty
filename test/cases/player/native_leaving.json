@@ -240,5 +240,84 @@
       ],
       "shows": [{ "at": 20, "loading": false, "error": null }]
     }
+  },
+  {
+    "name": "another channel on top pauses this one, and going back plays it",
+    "given": { "playing": true },
+    "when": [
+      { "at": 10, "anotherChannel": "opens on top" },
+      { "at": 10.1, "player": "pause" },
+      { "at": 60, "app": "comes back" },
+      { "at": 100, "anotherChannel": "goes away" }
+    ],
+    "then": { "asks": [{ "at": 10, "ask": "pause" }, { "at": 100, "ask": "play" }], "until": 110 }
+  },
+  {
+    "name": "a video the viewer paused stays paused after another channel",
+    "given": { "playing": true },
+    "when": [
+      { "at": 2, "tap": "play or pause" },
+      { "at": 2.1, "player": "pause" },
+      { "at": 10, "anotherChannel": "opens on top" },
+      { "at": 100, "anotherChannel": "goes away" }
+    ],
+    "then": { "asks": [{ "at": 2, "ask": "pause" }, { "at": 10, "ask": "pause" }], "until": 110 }
+  },
+  {
+    "name": "a video that starts under another channel is paused right away",
+    "given": {},
+    "when": [
+      { "at": 1, "anotherChannel": "opens on top" },
+      { "at": 2, "player": "play" },
+      { "at": 2.1, "player": "pause" },
+      { "at": 60, "anotherChannel": "goes away" }
+    ],
+    "then": {
+      "asks": [
+        { "at": 0, "ask": "permission", "as": "guest" },
+        { "at": 0, "ask": "load" },
+        { "at": 1, "ask": "pause" },
+        { "at": 2, "ask": "pause" },
+        { "at": 60, "ask": "play" }
+      ],
+      "until": 70
+    }
+  },
+  {
+    "name": "a stream refused under another channel waits, and loads on the way back",
+    "given": { "playing": true },
+    "when": [
+      { "at": 10, "anotherChannel": "opens on top" },
+      { "at": 10.1, "player": "pause" },
+      { "at": 60, "player": "error", "statusCode": 404 },
+      { "at": 100, "anotherChannel": "goes away" }
+    ],
+    "then": {
+      "asks": [
+        { "at": 10, "ask": "pause" },
+        { "at": 100, "ask": "permission", "as": "guest" },
+        { "at": 100, "ask": "load" }
+      ],
+      "until": 110
+    }
+  },
+  {
+    "name": "on Android, picture in picture may start by itself again after another channel",
+    "given": { "playing": true, "phone": "android" },
+    "when": [
+      { "at": 10, "anotherChannel": "opens on top" },
+      { "at": 10.1, "player": "pause" },
+      { "at": 100, "anotherChannel": "goes away" }
+    ],
+    "then": {
+      "asks": [
+        { "at": 10, "ask": "pause" },
+        { "at": 10.1, "ask": "window button", "to": "play" },
+        { "at": 100, "ask": "play" },
+        { "at": 100, "ask": "allow automatic picture in picture" }
+      ],
+      "until": 110
+    },
+    "note": "The other channel forbids it as it goes."
   }
 ]
