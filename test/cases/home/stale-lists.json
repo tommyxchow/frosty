@@ -1,0 +1,229 @@
+[
+  {
+    "name": "coming back after five minutes reloads the followed list",
+    "given": {
+      "list": "followed"
+    },
+    "when": [
+      {
+        "after": 300,
+        "do": "leave the app and come back"
+      }
+    ],
+    "then": {
+      "loads": 2
+    }
+  },
+  {
+    "name": "coming back after five minutes reloads the top list",
+    "given": {
+      "list": "top"
+    },
+    "when": [
+      {
+        "after": 300,
+        "do": "leave the app and come back"
+      }
+    ],
+    "then": {
+      "loads": 2
+    }
+  },
+  {
+    "name": "coming back after five minutes reloads one category's streams",
+    "given": {
+      "list": "category"
+    },
+    "when": [
+      {
+        "after": 300,
+        "do": "leave the app and come back"
+      }
+    ],
+    "then": {
+      "loads": 2
+    }
+  },
+  {
+    "name": "coming back after five minutes reloads the category list",
+    "given": {
+      "list": "categories"
+    },
+    "when": [
+      {
+        "after": 300,
+        "do": "leave the app and come back"
+      }
+    ],
+    "then": {
+      "loads": 2
+    }
+  },
+  {
+    "name": "coming back sooner than five minutes changes nothing",
+    "given": {
+      "list": "top"
+    },
+    "when": [
+      {
+        "after": 299,
+        "do": "leave the app and come back"
+      }
+    ],
+    "then": {
+      "loads": 1
+    }
+  },
+  {
+    "name": "coming back sooner than five minutes changes nothing for categories",
+    "given": {
+      "list": "categories"
+    },
+    "when": [
+      {
+        "after": 299,
+        "do": "leave the app and come back"
+      }
+    ],
+    "then": {
+      "loads": 1
+    }
+  },
+  {
+    "name": "leaving the app doesn't reload anything by itself",
+    "given": {
+      "list": "top"
+    },
+    "when": [
+      {
+        "after": 600,
+        "do": "leave the app"
+      }
+    ],
+    "then": {
+      "loads": 1
+    }
+  },
+  {
+    "name": "staying on the list doesn't reload it, however long",
+    "given": {
+      "list": "top"
+    },
+    "when": [
+      {
+        "after": 3600
+      }
+    ],
+    "then": {
+      "loads": 1
+    }
+  },
+  {
+    "name": "turning the phone counts as coming back",
+    "given": {
+      "list": "top"
+    },
+    "when": [
+      {
+        "after": 300,
+        "do": "turn the phone"
+      }
+    ],
+    "then": {
+      "loads": 2
+    }
+  },
+  {
+    "name": "turning the phone counts as coming back for categories",
+    "given": {
+      "list": "categories"
+    },
+    "when": [
+      {
+        "after": 300,
+        "do": "turn the phone"
+      }
+    ],
+    "then": {
+      "loads": 2
+    }
+  },
+  {
+    "name": "each reload starts the five minutes over",
+    "given": {
+      "list": "top"
+    },
+    "when": [
+      {
+        "after": 300,
+        "do": "leave the app and come back"
+      },
+      {
+        "after": 299,
+        "do": "leave the app and come back"
+      }
+    ],
+    "then": {
+      "loads": 2
+    }
+  },
+  {
+    "name": "a list that is still old reloads each time",
+    "given": {
+      "list": "top"
+    },
+    "when": [
+      {
+        "after": 300,
+        "do": "leave the app and come back"
+      },
+      {
+        "after": 300,
+        "do": "leave the app and come back"
+      }
+    ],
+    "then": {
+      "loads": 3
+    }
+  },
+  {
+    "name": "a quick look starts the five minutes over without reloading",
+    "given": {
+      "list": "top"
+    },
+    "when": [
+      {
+        "after": 180,
+        "do": "leave the app and come back"
+      },
+      {
+        "after": 180,
+        "do": "leave the app and come back"
+      }
+    ],
+    "then": {
+      "loads": 1
+    },
+    "bug": "The list is six minutes old at the second look. Only a reload should start the time over, or someone who checks every few minutes never sees new streams."
+  },
+  {
+    "name": "a quick look at categories starts the five minutes over without reloading",
+    "given": {
+      "list": "categories"
+    },
+    "when": [
+      {
+        "after": 180,
+        "do": "leave the app and come back"
+      },
+      {
+        "after": 180,
+        "do": "leave the app and come back"
+      }
+    ],
+    "then": {
+      "loads": 1
+    },
+    "bug": "The list is six minutes old at the second look. Only a reload should start the time over."
+  }
+]
