@@ -582,18 +582,22 @@ abstract class NativeVideoStoreBase
   /// `mediaOnlyPause` layout started with, and `onPipAction` — which toggles
   /// blind — then does the opposite of what the button shows.
   void _syncPipPlaybackState({required bool isPlaying}) {
-    if (!_isAndroid) return;
+    // The window has one button for the whole app, which belongs to the channel
+    // on top.
+    if (!_isAndroid || _isCovered) return;
     _pip.setIsPlaying(isPlaying);
   }
 
   void _onPlaying() {
-    // It was still loading when another channel opened on top.
-    if (_isCovered) _controller?.pause();
+    // It was still loading when another channel opened on top, or when the
+    // viewer closed the small window.
+    final mustStop = _isCovered || (_userPaused && !_hasPlayedOnce);
+    if (mustStop) _controller?.pause();
     // It had stopped and plays again, so it was started from somewhere else,
     // like the lock screen. A player that hadn't stopped yet only says once
     // more that it plays, and is about to do as the viewer asked.
     if (_paused) {
-      _userPaused = false;
+      if (!mustStop) _userPaused = false;
       _pendingRefreshOnResume = false;
     }
     _loading = false;
@@ -617,7 +621,7 @@ abstract class NativeVideoStoreBase
   }
 
   void _onBufferingOrLoading(PlayerActivityState state) {
-    if (!_isQualitySwitching && !_hasPlayedOnce) {
+    if (!_isQualitySwitching && !_hasPlayedOnce && !_userPaused) {
       _loading = true;
     }
     // Track mid-stream stalls separately from initial loading. With
@@ -786,7 +790,8 @@ abstract class NativeVideoStoreBase
     _healthyPlaybackTimer?.cancel();
     _paused = true;
     _syncPipPlaybackState(isPlaying: false);
-    _isStalled = false;
+    // A covered video that had stalled still has when the viewer comes back.
+    if (!_isCovered) _isStalled = false;
     _isQualitySwitching = false;
     _stallRecoveryTimer?.cancel();
 
@@ -1135,6 +1140,8 @@ abstract class NativeVideoStoreBase
       _controller!.play();
     } else {
       _userPaused = true;
+      // The same goes for this pause, so the button wouldn't show it.
+      if (_isIOS && _isInPipMode) runInAction(() => _paused = true);
       _controller!.pause();
     }
   }
@@ -1380,7 +1387,8 @@ abstract class NativeVideoStoreBase
       _offlineChannelInfo = result.offlineChannel;
       // Confirmed offline (transient errors returned above) — flush the
       // chat delay since there's no video to sync against.
-      _chatLatencySync.reset();
+      // Under another channel, the delay is that channel's.
+      if (!_isCovered) _chatLatencySync.reset();
     });
   }
 
@@ -1403,6 +1411,10 @@ abstract class NativeVideoStoreBase
     // The other channel turned this off as it went away.
     if (_isAndroid) _allowAutoPip(!_isAudioOnlyMode);
     runInAction(_resume);
+    // Nothing watched over a stream that hung while it was covered.
+    if (_isWaitingForVideo && _streamHandedOver && !_staysPaused) {
+      _startStallRecoveryTimer();
+    }
   }
 
   void _resume() {
@@ -1419,6 +1431,18 @@ abstract class NativeVideoStoreBase
   @override
   @action
   void handleAndroidPipChanged(bool isInPip) => _setPipActive(isInPip);
+
+  @override
+  @action
+  void handleAndroidPipClosed() {
+    _userPaused = true;
+    _controller?.pause();
+    if (!_loading) return;
+    // It may never come. Play then loads it afresh.
+    _loading = false;
+    _pendingRefreshOnResume = true;
+    _stallRecoveryTimer?.cancel();
+  }
 
   /// Shared PiP enter/exit overlay state machine, driven by the Android
   /// activity callback and the iOS controller's PiP stream.

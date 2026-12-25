@@ -162,6 +162,36 @@ void main() {
     });
   });
 
+  for (final (what, change) in [
+    (
+      'the phone is turned',
+      (TestApp _, ChannelScreen screen) => screen.resize(phonePortrait),
+    ),
+    (
+      'full screen comes on',
+      (TestApp app, ChannelScreen screen) async {
+        app.settings.fullScreen = true;
+        await screen.settle();
+      },
+    ),
+  ]) {
+    testWidgets('a video pulled down while $what goes back', (tester) async {
+      await _watching(tester, size: phoneLandscape, (app, screen) async {
+        final finger = await tester.startGesture(screen.emptySpot);
+        await finger.moveBy(const Offset(0, 40));
+        await finger.moveBy(const Offset(0, 50));
+        await tester.pump();
+        await change(app, screen);
+        await screen.wait(const Duration(seconds: 1));
+        expect(screen.seesText(_pullHint), isFalse);
+        expect(tester.getTopLeft(screen.video).dy, 0);
+        await finger.up();
+        await screen.wait(const Duration(seconds: 1));
+        expect(tester.getTopLeft(screen.video).dy, 0);
+      });
+    });
+  }
+
   testWidgets('the video can be caught while it goes back', (tester) async {
     await _watching(tester, (app, screen) async {
       final home = tester.getCenter(screen.video).dy;
@@ -1160,6 +1190,28 @@ void main() {
         expect(app.phone.player.callsTo('pause'), hasLength(1));
       });
     });
+
+    testWidgets("on Android, the small window's button fits the first again", (
+      tester,
+    ) async {
+      await _watching(tester, phone: 'android', (app, screen) async {
+        app.phone.player.report('pause');
+        await tester.pump();
+        await openSage(app, screen);
+        // What the other channel left behind.
+        app.phone.pip.calls.clear();
+        await screen.goBack();
+        await screen.settle();
+        final button = app.phone.pip.calls.lastWhere(
+          (call) => call.method == 'setIsPlaying',
+        );
+        expect(button.arguments, {'isPlaying': false});
+        expect(
+          app.phone.pip.calls.map((call) => call.method).toList(),
+          containsAllInOrder(['setPipLayout', 'setIsPlaying']),
+        );
+      });
+    });
   });
 
   group("Android's small window", () {
@@ -1212,6 +1264,30 @@ void main() {
       });
     });
 
+    testWidgets('closing it while the video loads keeps it quiet', (
+      tester,
+    ) async {
+      await _opened(tester, phone: 'android', (app, screen) async {
+        await becomes(tester, [AppLifecycleState.inactive]);
+        await app.phone.pip.enter();
+        await becomes(tester, [
+          AppLifecycleState.hidden,
+          AppLifecycleState.paused,
+        ]);
+        await app.phone.pip.exit();
+        await tester.pump();
+
+        app.phone.player.calls.clear();
+        await screen.play();
+        expect(app.phone.player.callsTo('pause'), hasLength(1));
+        await becomes(tester, [
+          AppLifecycleState.hidden,
+          AppLifecycleState.inactive,
+          AppLifecycleState.resumed,
+        ]);
+      });
+    });
+
     testWidgets('a phone without one is never asked for its buttons', (
       tester,
     ) async {
@@ -1227,6 +1303,26 @@ void main() {
           isNot(contains(anyOf('setPipLayout', 'enterPipMode'))),
         );
       });
+    });
+  });
+
+  testWidgets('sideways, where the chat goes can change while watching', (
+    tester,
+  ) async {
+    await _watching(tester, size: phoneLandscape, (app, screen) async {
+      app.settings.landscapeChatLeftSide = true;
+      await screen.settle();
+      expect(_place(screen, screen.chat, phoneLandscape), 'left');
+
+      app.settings.landscapeForceVerticalChat = true;
+      await screen.settle();
+      await screen.doubleTapVideo();
+      expect(app.settings.fullScreen, isFalse);
+
+      app.settings.landscapeForceVerticalChat = false;
+      await screen.settle();
+      await screen.doubleTapVideo();
+      expect(app.settings.fullScreen, isTrue);
     });
   });
 

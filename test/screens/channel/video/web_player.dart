@@ -269,6 +269,10 @@ class WebPlayer {
         store.handleAndroidPipChanged(true);
       case 'leaves picture-in-picture':
         store.handleAndroidPipChanged(false);
+      case 'closes picture-in-picture':
+        store
+          ..handleAndroidPipChanged(false)
+          ..handleAndroidPipClosed();
       case _:
         throw ArgumentError('No phone "$what"');
     }

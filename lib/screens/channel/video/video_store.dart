@@ -163,12 +163,13 @@ abstract class VideoStoreBase with Store implements VideoPlayerInterface {
           'VideoPause',
           onMessageReceived: (message) {
             _paused = true;
-            if (_isAndroid) pip.setIsPlaying(false);
+            _syncPipButton();
             // With Twitch's own controls the viewer pauses on the page. The
             // phone only stops a video while the app is in the background.
             final appState = WidgetsBinding.instance.lifecycleState;
             if (!settingsStore.showOverlay &&
                 !_isCovered &&
+                !_loading &&
                 (appState == null || appState == AppLifecycleState.resumed)) {
               _userPaused = true;
             }
@@ -177,14 +178,16 @@ abstract class VideoStoreBase with Store implements VideoPlayerInterface {
         ..addJavaScriptChannel(
           'VideoPlaying',
           onMessageReceived: (message) {
+            // It was still loading when another channel opened on top, or when
+            // the viewer closed the small window.
+            final mustStop = _isCovered || (_userPaused && _loading);
             // It had stopped and plays again, so an earlier pause is over. A
             // video that hadn't stopped yet is about to do as the viewer asked.
-            if (_paused) _userPaused = false;
+            if (_paused && !mustStop) _userPaused = false;
             _loading = false;
             _paused = false;
-            if (_isAndroid) pip.setIsPlaying(true);
-            // It was still loading when another channel opened on top.
-            if (_isCovered) _tellVideoTo('pause');
+            _syncPipButton();
+            if (mustStop) _tellVideoTo('pause');
           },
         )
         ..addJavaScriptChannel(
@@ -697,6 +700,14 @@ abstract class VideoStoreBase with Store implements VideoPlayerInterface {
   @action
   void handleAndroidPipChanged(bool isInPip) => _setPipActive(isInPip);
 
+  @override
+  void handleAndroidPipClosed() {
+    // One the page stopped by itself plays when the viewer comes back.
+    if (_paused && !_loading) return;
+    _userPaused = true;
+    _tellVideoTo('pause');
+  }
+
   /// Shared PiP enter/exit state machine.
   ///
   /// Driven by the Android activity callback and, on iOS, by the web PiP API
@@ -753,6 +764,12 @@ abstract class VideoStoreBase with Store implements VideoPlayerInterface {
   void _resumeIfSuspended() {
     if (!settingsStore.showVideo || !_paused || _userPaused) return;
     _tellVideoTo('play');
+  }
+
+  /// Android's small window has one button for the whole app, which belongs to
+  /// the channel on top.
+  void _syncPipButton() {
+    if (_isAndroid && !_isCovered) pip.setIsPlaying(!_paused);
   }
 
   void _tellVideoTo(String action) {

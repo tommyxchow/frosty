@@ -209,5 +209,90 @@
     "when": [{ "at": 2, "tap": "picture in picture" }],
     "then": { "asks": [], "until": 10 },
     "note": "Android 7 closes the app when it is asked."
+  },
+  {
+    "name": "closing Android's small window while the stream loads keeps it quiet once it is there",
+    "given": { "phone": "android", "autoPictureInPicture": false },
+    "when": [
+      { "at": 0.5, "android": "picture in picture starts" },
+      { "at": 2, "android": "picture in picture is closed" },
+      { "at": 3, "player": "buffering" },
+      { "at": 5, "player": "play" },
+      { "at": 5.1, "player": "pause" },
+      { "at": 60, "app": "comes back" },
+      { "at": 70, "tap": "play or pause" }
+    ],
+    "then": {
+      "asks": [
+        { "at": 0, "ask": "permission", "as": "guest" },
+        { "at": 0, "ask": "load" },
+        { "at": 2, "ask": "pause" },
+        { "at": 5, "ask": "pause" },
+        { "at": 5, "ask": "window button", "to": "pause" },
+        { "at": 5.1, "ask": "window button", "to": "play" },
+        { "at": 70, "ask": "play" }
+      ],
+      "shows": [{ "at": 4, "loading": false, "paused": true }],
+      "until": 71
+    }
+  },
+  {
+    "name": "closing Android's small window on a stream that never starts leaves a play button that loads it afresh",
+    "given": { "phone": "android", "autoPictureInPicture": false },
+    "when": [
+      { "at": 0.5, "android": "picture in picture starts" },
+      { "at": 2, "android": "picture in picture is closed" },
+      { "at": 60, "app": "comes back" },
+      { "at": 70, "tap": "play or pause" }
+    ],
+    "then": {
+      "asks": [
+        { "at": 0, "ask": "permission", "as": "guest" },
+        { "at": 0, "ask": "load" },
+        { "at": 2, "ask": "pause" },
+        { "at": 70, "ask": "permission", "as": "guest" },
+        { "at": 70, "ask": "load" }
+      ],
+      "shows": [{ "at": 60, "loading": false, "paused": true }, { "at": 70, "loading": true }],
+      "until": 71
+    }
+  },
+  {
+    "name": "closing Android's small window while a refused stream is tried again ends that",
+    "given": { "phone": "android", "autoPictureInPicture": false, "playing": true },
+    "when": [
+      { "at": 2, "android": "picture in picture starts" },
+      { "at": 3, "permission": "refused" },
+      { "at": 3, "player": "error", "statusCode": 404 },
+      { "at": 4, "android": "picture in picture is closed" },
+      { "at": 60, "permission": "granted" },
+      { "at": 60, "tap": "play or pause" }
+    ],
+    "then": {
+      "asks": [
+        { "at": 3, "ask": "permission", "as": "guest" },
+        { "at": 3, "ask": "window button", "to": "play" },
+        { "at": 4, "ask": "pause" },
+        { "at": 60, "ask": "permission", "as": "guest" },
+        { "at": 60, "ask": "load" }
+      ],
+      "until": 61
+    }
+  },
+  {
+    "name": "on an iPhone, a video paused with the app's button and played from the small window can be paused again",
+    "given": { "playing": true },
+    "when": [
+      { "at": 2, "player": "picture in picture starts" },
+      { "at": 3, "tap": "play or pause" },
+      { "at": 4, "player": "play" },
+      { "at": 5, "tap": "play or pause" }
+    ],
+    "then": {
+      "asks": [{ "at": 3, "ask": "pause" }, { "at": 5, "ask": "pause" }],
+      "shows": [{ "at": 3, "paused": true }, { "at": 4, "paused": false }],
+      "until": 6
+    },
+    "note": "An iPhone's player doesn't say that it paused while in picture in picture."
   }
 ]

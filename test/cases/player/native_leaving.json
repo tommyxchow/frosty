@@ -315,12 +315,79 @@
     "then": {
       "asks": [
         { "at": 10, "ask": "pause" },
-        { "at": 10.1, "ask": "window button", "to": "play" },
         { "at": 100, "ask": "play" },
         { "at": 100, "ask": "allow automatic picture in picture" }
       ],
       "until": 110
     },
     "note": "The other channel forbids it as it goes."
+  },
+  {
+    "name": "a stream that hangs under another channel is helped on after the way back",
+    "given": {},
+    "when": [
+      { "at": 1, "player": "loading" },
+      { "at": 2, "anotherChannel": "opens on top" },
+      { "at": 20, "anotherChannel": "goes away" }
+    ],
+    "then": {
+      "asks": [
+        { "at": 0, "ask": "permission", "as": "guest" },
+        { "at": 0, "ask": "load" },
+        { "at": 2, "ask": "pause" },
+        { "at": 28, "ask": "jump to live" },
+        { "at": 28, "ask": "play" },
+        { "at": 36, "ask": "permission", "as": "guest" },
+        { "at": 36, "ask": "load" }
+      ],
+      "until": 37
+    }
+  },
+  {
+    "name": "a video that stalled before another channel opened is helped on after the way back",
+    "given": { "playing": true },
+    "when": [
+      { "at": 5, "player": "buffering" },
+      { "at": 6, "anotherChannel": "opens on top" },
+      { "at": 6.1, "player": "pause" },
+      { "at": 20, "anotherChannel": "goes away" }
+    ],
+    "then": {
+      "asks": [
+        { "at": 6, "ask": "pause" },
+        { "at": 20, "ask": "play" },
+        { "at": 28, "ask": "jump to live" },
+        { "at": 28, "ask": "play" }
+      ],
+      "until": 29
+    }
+  },
+  {
+    "name": "a covered channel that ends leaves the chat delay to the one on top",
+    "given": { "playing": true, "behind": 10, "settings": { "autoSyncChatDelay": true } },
+    "when": [
+      { "at": 4, "anotherChannel": "opens on top" },
+      { "at": 4.1, "player": "pause" },
+      { "at": 5, "channel": "offline" }
+    ],
+    "then": { "shows": [{ "at": 4, "chatDelay": 10 }, { "at": 90, "chatDelay": 10 }], "until": 91 }
+  },
+  {
+    "name": "on Android, a covered channel leaves the small window's button to the one on top",
+    "given": { "phone": "android", "autoPictureInPicture": false },
+    "when": [
+      { "at": 1, "anotherChannel": "opens on top" },
+      { "at": 2, "player": "play" },
+      { "at": 2.1, "player": "pause" }
+    ],
+    "then": {
+      "asks": [
+        { "at": 0, "ask": "permission", "as": "guest" },
+        { "at": 0, "ask": "load" },
+        { "at": 1, "ask": "pause" },
+        { "at": 2, "ask": "pause" }
+      ],
+      "until": 3
+    }
   }
 ]

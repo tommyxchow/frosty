@@ -164,6 +164,9 @@ class _VideoChatState extends State<VideoChat>
     // Asking a phone without it for buttons closes the app on Android 7.
     if (!await SimplePip.isPipAvailable) return;
     await pip.setPipActionsLayout(PipActionsLayout.mediaOnlyPause);
+    // The button still shows what the last channel did.
+    if (!mounted || _open.lastOrNull != this) return;
+    await pip.setIsPlaying(!_videoStore.paused);
   }
 
   void _handleAndroidPipChanged(bool isInPip) {
@@ -177,9 +180,7 @@ class _VideoChatState extends State<VideoChat>
       AppLifecycleState.hidden || AppLifecycleState.paused => true,
       _ => false,
     };
-    if (!isInPip && isClosed && !_videoStore.paused) {
-      _videoStore.handlePausePlay();
-    }
+    if (!isInPip && isClosed) _videoStore.handleAndroidPipClosed();
   }
 
   @override
@@ -246,7 +247,7 @@ class _VideoChatState extends State<VideoChat>
   }
 
   void _handlePipDragCancel() {
-    if (!_isPipDragging) return;
+    if (!mounted || !_isPipDragging) return;
     _animateSpringBack();
   }
 
@@ -289,11 +290,11 @@ class _VideoChatState extends State<VideoChat>
     });
   }
 
-  Widget _buildPipDragDetector({required Widget child}) => GestureDetector(
-    onPanStart: _handlePipDragStart,
-    onPanUpdate: _handlePipDragUpdate,
-    onPanEnd: _handlePipDragEnd,
-    onPanCancel: _handlePipDragCancel,
+  Widget _buildPipDragDetector({required Widget child}) => _PullDown(
+    onStart: _handlePipDragStart,
+    onUpdate: _handlePipDragUpdate,
+    onEnd: _handlePipDragEnd,
+    onCancel: _handlePipDragCancel,
     child: child,
   );
 
@@ -391,17 +392,20 @@ class _VideoChatState extends State<VideoChat>
     );
 
     final isNative = _videoStore is NativeVideoStore;
-    final toggleFullScreen =
-        context.isLandscape && !settingsStore.landscapeForceVerticalChat
+    final isLandscape = context.isLandscape;
+    // Null where there is no full screen, since a tap waits for a second one
+    // otherwise. Read inside an Observer, so that the setting counts right away.
+    VoidCallback? toggleFullScreen() =>
+        isLandscape && !settingsStore.landscapeForceVerticalChat
         ? () => settingsStore.fullScreen = !settingsStore.fullScreen
         : null;
 
-    final overlay = GestureDetector(
+    Widget buildOverlay() => GestureDetector(
       // All of the video takes taps, except over Twitch's own page. That can
       // have buttons only it knows, like the one that confirms your age.
       behavior: isNative ? HitTestBehavior.opaque : null,
       onLongPress: _videoStore.handleToggleOverlay,
-      onDoubleTap: toggleFullScreen,
+      onDoubleTap: toggleFullScreen(),
       onTap: () {
         if (_chatStore.assetsStore.showEmoteMenu) {
           _chatStore.assetsStore.showEmoteMenu = false;
@@ -457,12 +461,12 @@ class _VideoChatState extends State<VideoChat>
           _wasWriting = _chatStore.textFieldFocusNode.hasFocus,
       child: Observer(
         builder: (_) => settingsStore.showOverlay
-            ? overlay
+            ? buildOverlay()
             : isNative
             ? GestureDetector(
                 behavior: HitTestBehavior.opaque,
                 onLongPress: _videoStore.handleToggleOverlay,
-                onDoubleTap: toggleFullScreen,
+                onDoubleTap: toggleFullScreen(),
                 child: const SizedBox.expand(),
               )
             : const SizedBox.shrink(),
@@ -637,6 +641,9 @@ class _VideoChatState extends State<VideoChat>
                 // so they need a pull of their own.
                 final videoTouches = _buildPipDragDetector(child: controls);
 
+                // What a LayoutBuilder reads isn't noticed when it changes.
+                final isChatLeft = settingsStore.landscapeChatLeftSide;
+
                 return ColoredBox(
                   color: settingsStore.showVideo
                       ? Colors.black
@@ -659,8 +666,7 @@ class _VideoChatState extends State<VideoChat>
                                         builder: (_) => DraggableDivider(
                                           currentWidth: chatWidth,
                                           maxWidth: 0.6,
-                                          isResizableOnLeft: settingsStore
-                                              .landscapeChatLeftSide,
+                                          isResizableOnLeft: isChatLeft,
                                           showHandle:
                                               _videoStore.overlayVisible &&
                                               settingsStore
@@ -687,9 +693,7 @@ class _VideoChatState extends State<VideoChat>
                                       return Stack(
                                         children: [
                                           Row(
-                                            children:
-                                                settingsStore
-                                                    .landscapeChatLeftSide
+                                            children: isChatLeft
                                                 ? [
                                                     overlayChat,
                                                     Expanded(
@@ -708,15 +712,11 @@ class _VideoChatState extends State<VideoChat>
                                             Positioned(
                                               top: 0,
                                               bottom: 0,
-                                              left:
-                                                  settingsStore
-                                                      .landscapeChatLeftSide
+                                              left: isChatLeft
                                                   ? (totalWidth * chatWidth) -
                                                         12
                                                   : null,
-                                              right:
-                                                  !settingsStore
-                                                      .landscapeChatLeftSide
+                                              right: !isChatLeft
                                                   ? (totalWidth * chatWidth) -
                                                         12
                                                   : null,
@@ -767,8 +767,7 @@ class _VideoChatState extends State<VideoChat>
                                       builder: (_) => DraggableDivider(
                                         currentWidth: chatWidth,
                                         maxWidth: 0.6,
-                                        isResizableOnLeft:
-                                            settingsStore.landscapeChatLeftSide,
+                                        isResizableOnLeft: isChatLeft,
                                         showHandle: _videoStore.overlayVisible,
                                         onDragStart: () {
                                           setState(() {
@@ -791,9 +790,7 @@ class _VideoChatState extends State<VideoChat>
                                     return Stack(
                                       children: [
                                         Row(
-                                          children:
-                                              settingsStore
-                                                  .landscapeChatLeftSide
+                                          children: isChatLeft
                                               ? [
                                                   chatContainer,
                                                   Expanded(
@@ -816,15 +813,11 @@ class _VideoChatState extends State<VideoChat>
                                         Positioned(
                                           top: 0,
                                           bottom: 0,
-                                          left:
-                                              settingsStore
-                                                  .landscapeChatLeftSide
+                                          left: isChatLeft
                                               ? (availableWidth * chatWidth) -
                                                     12
                                               : null,
-                                          right:
-                                              !settingsStore
-                                                  .landscapeChatLeftSide
+                                          right: !isChatLeft
                                               ? (availableWidth * chatWidth) -
                                                     12
                                               : null,
@@ -913,6 +906,46 @@ class _VideoChatState extends State<VideoChat>
 
     SystemChrome.setPreferredOrientations([]);
 
+    super.dispose();
+  }
+}
+
+/// Follows a finger that pulls down. When the layout changes under the finger
+/// this goes away and hears nothing more, so it calls the pull off itself.
+class _PullDown extends StatefulWidget {
+  const _PullDown({
+    required this.onStart,
+    required this.onUpdate,
+    required this.onEnd,
+    required this.onCancel,
+    required this.child,
+  });
+
+  final GestureDragStartCallback onStart;
+  final GestureDragUpdateCallback onUpdate;
+  final GestureDragEndCallback onEnd;
+  final VoidCallback onCancel;
+  final Widget child;
+
+  @override
+  State<_PullDown> createState() => _PullDownState();
+}
+
+class _PullDownState extends State<_PullDown> {
+  @override
+  Widget build(BuildContext context) => GestureDetector(
+    onPanStart: widget.onStart,
+    onPanUpdate: widget.onUpdate,
+    onPanEnd: widget.onEnd,
+    onPanCancel: widget.onCancel,
+    child: widget.child,
+  );
+
+  @override
+  void dispose() {
+    // Nothing may be drawn anew while the screen is being taken apart.
+    final callOff = widget.onCancel;
+    WidgetsBinding.instance.addPostFrameCallback((_) => callOff());
     super.dispose();
   }
 }
