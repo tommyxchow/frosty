@@ -1,0 +1,62 @@
+[
+  {
+    "name": "a font size between two steps drops the fraction",
+    "given": {
+      "row": "Font size",
+      "saved": {
+        "fontSize": 12.9
+      }
+    },
+    "then": {
+      "shown": "12"
+    }
+  },
+  {
+    "name": "a chat delay between two steps drops the fraction",
+    "given": {
+      "row": "Chat delay",
+      "saved": {
+        "chatDelay": 4.9
+      }
+    },
+    "then": {
+      "shown": "4 seconds"
+    }
+  },
+  {
+    "name": "a message spacing between two steps is rounded",
+    "given": {
+      "row": "Message spacing",
+      "saved": {
+        "messageSpacing": 7.6
+      }
+    },
+    "then": {
+      "shown": "8px"
+    }
+  },
+  {
+    "name": "an opacity between two steps is rounded to a whole percent",
+    "given": {
+      "row": "Overlay chat opacity",
+      "saved": {
+        "fullScreenChatOverlayOpacity": 0.256
+      }
+    },
+    "then": {
+      "shown": "26%"
+    }
+  },
+  {
+    "name": "a scale between two steps keeps two decimals",
+    "given": {
+      "row": "Badge scale",
+      "saved": {
+        "badgeScale": 1.2345
+      }
+    },
+    "then": {
+      "shown": "1.23x"
+    }
+  }
+]

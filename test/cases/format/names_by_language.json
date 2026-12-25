@@ -1,0 +1,103 @@
+[
+  {
+    "name": "a Korean name is shown with the login",
+    "given": {
+      "displayName": "단풍나무",
+      "login": "rowan"
+    },
+    "then": {
+      "shown": "단풍나무 (rowan)"
+    }
+  },
+  {
+    "name": "a Chinese name is shown with the login",
+    "given": {
+      "displayName": "枫树",
+      "login": "rowan"
+    },
+    "then": {
+      "shown": "枫树 (rowan)"
+    }
+  },
+  {
+    "name": "a Russian name is shown with the login",
+    "given": {
+      "displayName": "Клён",
+      "login": "rowan"
+    },
+    "then": {
+      "shown": "Клён (rowan)"
+    }
+  },
+  {
+    "name": "an Arabic name is shown with the login",
+    "given": {
+      "displayName": "قيقب",
+      "login": "rowan"
+    },
+    "then": {
+      "shown": "قيقب (rowan)"
+    }
+  },
+  {
+    "name": "a Thai name is shown with the login",
+    "given": {
+      "displayName": "เมเปิล",
+      "login": "rowan"
+    },
+    "then": {
+      "shown": "เมเปิล (rowan)"
+    }
+  },
+  {
+    "name": "an accented name with a plain letter in it is shown alone",
+    "given": {
+      "displayName": "Érable",
+      "login": "rowan"
+    },
+    "then": {
+      "shown": "Érable"
+    }
+  },
+  {
+    "name": "a name of accented letters only is shown with the login",
+    "given": {
+      "displayName": "ÉÀÜ",
+      "login": "rowan"
+    },
+    "then": {
+      "shown": "ÉÀÜ (rowan)"
+    }
+  },
+  {
+    "name": "a name in Arabic digits is shown with the login",
+    "given": {
+      "displayName": "١٢٣",
+      "login": "rowan"
+    },
+    "then": {
+      "shown": "١٢٣ (rowan)"
+    }
+  },
+  {
+    "name": "a name of digits and symbols that matches the login is shown alone",
+    "given": {
+      "displayName": "12_34",
+      "login": "12_34"
+    },
+    "then": {
+      "shown": "12_34"
+    }
+  },
+  {
+    "name": "a missing name shows the login in brackets",
+    "given": {
+      "displayName": "",
+      "login": "rowan"
+    },
+    "then": {
+      "shown": " (rowan)"
+    },
+    "bug": "Twitch sends an empty name for someone who never set one. It should show \"rowan\"."
+  }
+]
