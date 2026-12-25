@@ -453,6 +453,8 @@ class ChatScript {
         if (_silent) await _letLinesTalk();
       case 'userTypes':
         await tester.enterText(find.byType(TextField), '$value');
+      case 'userReplacesText':
+        chat.textController.text = '$value';
       case 'userPicksEmote':
         chat.addEmote(emote(name: '$value'));
       case 'userPicksSuggestion':

@@ -231,6 +231,11 @@ abstract class ChatStoreBase with Store {
   /// [toSend] couldn't be built up front).
   String? _pendingSentMessageText;
 
+  /// What the text field and the reply held when that message was sent. Only
+  /// these are cleared once it is confirmed, not what came after.
+  var _sentInput = '';
+  IRCMessage? _sentReply;
+
   /// The answer the server still owes since the last send, or null once it has
   /// answered. Every message is followed by a PING, and lines arrive in order,
   /// so its PONG proves that this connection delivered the message.
@@ -1551,6 +1556,8 @@ abstract class ChatStoreBase with Store {
     // confirming USERSTATE lands (see the Command.userState handler). The raw
     // text is retained so that deferred build is possible.
     _pendingSentMessageText = text;
+    _sentInput = message;
+    _sentReply = replyingToMessage;
     toSend = _buildLocalEcho(text);
   }
 
@@ -1603,8 +1610,20 @@ abstract class ChatStoreBase with Store {
     _pendingSentMessageText = null;
     _sendingTimeoutTimer?.cancel();
     _isWaitingForAck = false;
-    textController.clear();
-    replyingToMessage = null;
+    _clearSentInput();
+    if (identical(replyingToMessage, _sentReply)) replyingToMessage = null;
+    _sentReply = null;
+  }
+
+  /// Takes the sent message out of the text field, but not an emote picked or
+  /// a new message begun since.
+  void _clearSentInput() {
+    final input = textController.text;
+    if (input == _sentInput) {
+      textController.clear();
+    } else if (input.startsWith('$_sentInput ')) {
+      textController.text = input.substring(_sentInput.length).trimLeft();
+    }
   }
 
   /// Builds the optimistic local echo of an outgoing [message] from the current
@@ -1619,7 +1638,7 @@ abstract class ChatStoreBase with Store {
           ' :\x01ACTION ${message.replaceRange(0, 3, '').trim()}\x01';
     } else {
       userStateString +=
-          ' :${replyingToMessage?.tags['display-name'] != null ? '@${replyingToMessage!.tags['display-name']} ' : ''}${message.trim()}';
+          ' :${_sentReply?.tags['display-name'] != null ? '@${_sentReply!.tags['display-name']} ' : ''}${message.trim()}';
     }
 
     final userChatMessage = IRCMessage.fromString(userStateString);
@@ -1628,13 +1647,11 @@ abstract class ChatStoreBase with Store {
       userChatMessage.tags['user-id'] = auth.user.details!.id;
     }
 
-    if (replyingToMessage != null && replyingToMessage!.tags['id'] != null) {
-      userChatMessage.tags['reply-parent-msg-id'] =
-          replyingToMessage!.tags['id']!;
+    if (_sentReply != null && _sentReply!.tags['id'] != null) {
+      userChatMessage.tags['reply-parent-msg-id'] = _sentReply!.tags['id']!;
       userChatMessage.tags['reply-parent-display-name'] =
-          replyingToMessage!.tags['display-name'] ?? '';
-      userChatMessage.tags['reply-parent-msg-body'] =
-          replyingToMessage!.message ?? '';
+          _sentReply!.tags['display-name'] ?? '';
+      userChatMessage.tags['reply-parent-msg-body'] = _sentReply!.message ?? '';
     }
 
     // Ensure a timestamp so merged-mode sorting works correctly.
