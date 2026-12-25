@@ -31,6 +31,10 @@ name: expired-sign-in
     start: 50%,30%
     end: 50%,80%
 - assertNotVisible: .*Your session has expired.*
+# Signing in keeps the tab that is open, which is Top since the sign-in ran out.
+- tapOn: Following.*
+- waitForAnimationToEnd:
+    timeout: 5000
 # These weren't loaded before, and only somebody signed in gets them.
 - tapOn: Offline.*
 - extendedWaitUntil:
