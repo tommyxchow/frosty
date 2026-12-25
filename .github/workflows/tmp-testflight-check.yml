@@ -34,10 +34,10 @@ jobs:
               [ "$a" = sync_code_signing ] && echo "module SharedValues; MATCH_PROVISIONING_PROFILE_MAPPING = :MATCH_PROVISIONING_PROFILE_MAPPING unless const_defined?(:MATCH_PROVISIONING_PROFILE_MAPPING); end"
               echo "class ${class}Action < Action"
               echo "def self.run(params)"
-              echo "File.write(ENV['TRACE'], \"$a #{params.is_a?(Hash) ? params.inspect : params.values.inspect}\n\", mode: 'a')"
+              echo "File.write(ENV['TRACE'], \"$a #{params.values(ask: false).compact.inspect}\n\", mode: 'a')"
               [ "$a" = sync_code_signing ] && echo "Actions.lane_context[SharedValues::MATCH_PROVISIONING_PROFILE_MAPPING] = { 'com.tommychow.frosty' => 'PROFILE' }"
               echo "end"
-              echo "def self.available_options; nil; end"
+              echo "def self.available_options; %i[key_id issuer_id key_content is_key_content_base64 readonly code_sign_identity profile_name workspace scheme output_directory export_options submit_for_review force precheck_include_in_app_purchases skip_screenshots automatic_release submission_information skip_waiting_for_build_processing].map { |k| FastlaneCore::ConfigItem.new(key: k, description: k.to_s, optional: true, skip_type_validation: true) }; end"
               echo "def self.is_supported?(p); true; end"
               echo "end; end; end"
             } > "ios/fastlane/actions/$a.rb"
@@ -66,7 +66,7 @@ jobs:
           flutter-version-file: pubspec.yaml
           cache: true
       - name: Xcode knows the internal-only option
-        run: xcodebuild -help | grep -A3 testFlightInternalTestingOnly
+        run: xcodebuild -help 2>&1 | grep -A3 testFlightInternalTestingOnly
       - name: Set the version and prepare the build
         run: |
           IFS='.+' read -r major minor patch build <<< "$(sed -n 's/^version: //p' pubspec.yaml)"
