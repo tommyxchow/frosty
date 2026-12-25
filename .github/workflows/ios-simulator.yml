@@ -1,6 +1,5 @@
 # Builds a branch on a GitHub Mac, opens it in the iPhone simulator, and runs a
-# Maestro flow from .maestro/ in light and dark. The run's artifact holds the
-# pictures and a video of each. How to start it is in AGENTS.md.
+# Maestro flow from .maestro/. The run's artifact holds its pictures and a video. How to start it is in AGENTS.md.
 name: iOS simulator
 on:
   # TEMPORARY, to try it before this file is on main.
@@ -36,8 +35,13 @@ jobs:
           persist-credentials: false
       - name: Check the flow exists
         run: test -f ".maestro/$FLOW.yaml"
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
+        with:
+          flutter-version-file: pubspec.yaml
+          cache: true
       # Both take a while and don't need the build, so they run beside it. The
-      # flow step waits for them.
+      # flow step waits for them. They start after Flutter is unpacked, since the
+      # simulator's start slows that down more than it saves.
       - name: Start the simulator and download Maestro, in the background
         run: |
           # iOS 27.0, since Maestro reads the screen several times slower on 27.2.
@@ -52,10 +56,6 @@ jobs:
           (date; xcrun simctl bootstatus "$device" -b; date) > "$RUNNER_TEMP/boot.log" 2>&1 &
           (date; curl -fsSL -o "$RUNNER_TEMP/maestro.part" "https://github.com/mobile-dev-inc/Maestro/releases/download/cli-$MAESTRO_VERSION/maestro.zip" &&
             mv "$RUNNER_TEMP/maestro.part" "$RUNNER_TEMP/maestro.zip"; date) > "$RUNNER_TEMP/curl.log" 2>&1 &
-      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
-        with:
-          flutter-version-file: pubspec.yaml
-          cache: true
       # The app without its Dart code, which all sits in App.framework. It only
       # changes with the packages, the ios folder, the workflow, or Xcode.
       - name: Find the last native build
@@ -110,9 +110,9 @@ jobs:
         env:
           CLIENT_ID: ${{ secrets.CLIENT_ID }}
           SECRET: ${{ secrets.SECRET }}
-      - name: Run the flow in light and dark
+      - name: Run the flow
         run: |
-          date; sysctl -n vm.loadavg; cat "$RUNNER_TEMP/boot.log" "$RUNNER_TEMP/curl.log"
+          date; sysctl -n vm.loadavg; cat "$RUNNER_TEMP/boot.log" "$RUNNER_TEMP/curl.log"; du -sh "$FLUTTER_ROOT"/bin/cache/*  "$FLUTTER_ROOT"/bin/cache/artifacts/engine/* "$FLUTTER_ROOT/.git" | sort -h | tail -30
           until [ -f "$RUNNER_TEMP/maestro.zip" ]; do sleep 2; done
           echo "$MAESTRO_SHA256  $RUNNER_TEMP/maestro.zip" | shasum -a 256 -c
           unzip -q "$RUNNER_TEMP/maestro.zip" -d "$RUNNER_TEMP"
@@ -120,20 +120,17 @@ jobs:
           xcrun simctl bootstatus "$DEVICE" -b
           date
           xcrun simctl install "$DEVICE" "$RUNNER_TEMP/Runner.app"
-          failed=0
-          for look in light dark; do
-            mkdir -p "pictures/$look"
-            xcrun simctl ui "$DEVICE" appearance "$look"
-            xcrun simctl io "$DEVICE" recordVideo --codec h264 "pictures/$look.mp4" &
-            video=$!
-            "$RUNNER_TEMP/maestro/bin/maestro" --device "$DEVICE" test \
-              --test-output-dir "$RUNNER_TEMP/output/$look" ".maestro/$FLOW.yaml" || failed=1
-            kill -INT $video
-            wait $video || true
-            find "$RUNNER_TEMP/output/$look" -name '*.png' -exec cp {} "pictures/$look/" \;
-          done
-          find "$RUNNER_TEMP/output" -type f; ls -lR pictures
-          exit $failed
+          date
+          mkdir pictures
+          xcrun simctl io "$DEVICE" recordVideo --codec h264 "pictures/$FLOW.mp4" &
+          video=$!
+          "$RUNNER_TEMP/maestro/bin/maestro" --device "$DEVICE" test \
+            --test-output-dir "$RUNNER_TEMP/output" ".maestro/$FLOW.yaml" || failed=1
+          kill -INT $video
+          wait $video || true
+          find "$RUNNER_TEMP/output" -name '*.png' -exec cp {} pictures/ \;
+          ls -l pictures
+          exit ${failed:-0}
       # Pictures and videos only. Anyone can download a public repo's artifacts,
       # and logs or the app itself could hold the Twitch secret.
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

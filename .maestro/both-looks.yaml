@@ -1,0 +1,11 @@
+# Saves the current screen in light and in dark, named by the flow that runs this.
+appId: com.tommychow.frosty
+---
+- setDarkMode: enabled
+- waitForAnimationToEnd:
+    timeout: 1000
+- takeScreenshot: ${NAME}-dark
+- setDarkMode: disabled
+- waitForAnimationToEnd:
+    timeout: 1000
+- takeScreenshot: ${NAME}-light
