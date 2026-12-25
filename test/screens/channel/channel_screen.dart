@@ -87,7 +87,8 @@ void answerPlayback(TestApp app, {List<String> forSubscribers = const []}) {
   );
 }
 
-/// Every call the app made to rotate the phone or show its bars, in order.
+/// Every call the app made to rotate the phone, show its bars or draw a player,
+/// in order.
 class SystemCalls {
   SystemCalls() {
     final messenger =
@@ -95,6 +96,11 @@ class SystemCalls {
     messenger.allMessagesHandler = (channel, handler, message) {
       if (channel == SystemChannels.platform.name) {
         _record(SystemChannels.platform.codec.decodeMethodCall(message));
+      }
+      if (channel == SystemChannels.platform_views.name) {
+        _recordView(
+          SystemChannels.platform_views.codec.decodeMethodCall(message),
+        );
       }
       return handler?.call(message) ??
           messenger.delegate.send(channel, message);
@@ -107,6 +113,16 @@ class SystemCalls {
 
   /// `hidden` or `shown`, one for each time the app said so.
   final bars = <String>[];
+
+  /// How many times the phone was asked to draw a native player from nothing.
+  var playerViews = 0;
+
+  void _recordView(MethodCall call) {
+    if (call.method != 'create') return;
+    if ((call.arguments as Map)['viewType'] == 'native_video_player') {
+      playerViews++;
+    }
+  }
 
   void _record(MethodCall call) {
     switch (call.method) {
@@ -140,7 +156,6 @@ class ChannelScreen {
     String id = '1001',
     String name = 'Rowan',
     String? login,
-    bool dark = false,
     List<String> forSubscribers = const [],
   }) async {
     system;
@@ -148,7 +163,6 @@ class ChannelScreen {
     await app.show(
       const Scaffold(body: Center(child: Text('Home'))),
       size: size,
-      dark: dark,
     );
     await openAnother(id: id, name: name, login: login);
   }

@@ -179,6 +179,45 @@ void main() {
     });
   }
 
+  for (final web in [false, true]) {
+    final player = web ? 'the web player' : 'the native player';
+
+    testWidgets('$player starts with the quality picked on the last visit', (
+      tester,
+    ) async {
+      const offered = ['Auto', '480p30', '720p60'];
+      Future<void> openSheet() async {
+        await tester.tap(find.byIcon(Icons.settings));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 500));
+      }
+
+      await _watching(tester, web: web, qualities: offered, (
+        app,
+        screen,
+      ) async {
+        await openSheet();
+        await tester.tap(find.widgetWithText(ListTile, '480p30'));
+        await screen.wait(const Duration(milliseconds: 500));
+        await screen.goBack();
+        app.phone.player.calls.clear();
+
+        await screen.openAnother(id: '1001', name: 'Rowan');
+        await screen.play(qualities: offered);
+        await tester.pumpUntil(
+          () => _qualityAskedOf(app, web: web) != null,
+          waitingFor: 'the player to be told the quality',
+        );
+        expect(_qualityAskedOf(app, web: web), web ? 'row 1' : '480p30');
+        await openSheet();
+        final row = tester.widget<ListTile>(
+          find.widgetWithText(ListTile, '480p30'),
+        );
+        expect(row.trailing, isNotNull);
+      });
+    });
+  }
+
   testWidgets('the picture-in-picture button asks the player for it', (
     tester,
   ) async {
@@ -241,7 +280,7 @@ void main() {
     });
   });
 
-  testWidgets('new viewers and a new title show after a refresh', (
+  testWidgets('new viewers and a new title show when the controls come back', (
     tester,
   ) async {
     await _watching(tester, (app, screen) async {
@@ -268,13 +307,14 @@ Future<void> _watching(
   bool web = false,
   Size size = phonePortrait,
   Map<String, dynamic> settings = const {},
+  List<String> qualities = const [],
 }) => withApp(tester, settings: {...settings, if (web) ...webPlayer}, (
   app,
 ) async {
   final screen = ChannelScreen(tester, app);
   answerChannelInfo(app, stream: streamJson());
   await screen.open(size: size);
-  await screen.play();
+  await screen.play(qualities: qualities);
   await body(app, screen);
 });
 
@@ -312,6 +352,8 @@ String? _qualityAskedOf(TestApp app, {required bool web}) {
     return ((call?.arguments as Map?)?['quality'] as Map?)?['label'];
   }
   final pick = RegExp(r'inputs\[(\d+)\]\.click');
-  final script = app.phone.webViews.latest.scripts.lastWhere(pick.hasMatch);
-  return 'row ${pick.firstMatch(script)!.group(1)}';
+  final script = app.phone.webViews.latest.scripts
+      .where(pick.hasMatch)
+      .lastOrNull;
+  return script == null ? null : 'row ${pick.firstMatch(script)!.group(1)}';
 }

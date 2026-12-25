@@ -4,6 +4,7 @@ import 'package:frosty/widgets/chat_input/chat_text_field.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../support/cases.dart';
+import '../../support/fake_player.dart';
 import '../../support/fake_web_view.dart';
 import '../../support/records.dart';
 import '../../support/test_app.dart';
@@ -88,8 +89,16 @@ void main() {
               Offset(0, 70.0 * speed.sign),
               speed.abs().toDouble(),
             );
+          } else if (step['wait'] case final num seconds) {
+            await screen.wait(Duration(seconds: seconds.toInt()));
+          } else if (step['video'] case final String now) {
+            await _change(app, screen, to: now);
+          } else if (step['letGoAt'] case final num speed) {
+            await _letGoAt(finger!, speed.toDouble());
+            finger = null;
           } else if (step['letGo'] == true) {
             await finger!.up();
+            finger = null;
           } else {
             if (finger == null) {
               finger = await tester.startGesture(screen.emptySpot);
@@ -131,7 +140,9 @@ void main() {
     });
   });
 
-  // Known bug, pinned as is: letting go should always put the video back.
+  // Known bug, pinned as is: letting go should always put the video back. The
+  // hint stays on top of it and takes every touch, so no button works, not even
+  // once the video plays again.
   testWidgets('a video that pauses while it is pulled down stays down after '
       'letting go', (tester) async {
     await _watching(tester, (app, screen) async {
@@ -146,6 +157,14 @@ void main() {
       await screen.wait(const Duration(seconds: 10));
       expect(screen.seesText(_pullHint), isTrue);
       expect(tester.getCenter(screen.video).dy, greaterThan(home.dy));
+
+      screen.report(playing: true);
+      await tester.pump();
+      for (var taps = 0; taps < 2; taps++) {
+        expect(screen.hasControls, isFalse);
+        await screen.tapVideo();
+      }
+      expect(screen.seesText(_pullHint), isTrue);
     });
   });
 
@@ -200,6 +219,7 @@ void main() {
               ? app.phone.webViews.latest.loaded.length
               : app.phone.player.callsTo('load').length;
           expect(loads, 1);
+          if (name == 'native') expect(screen.system.playerViews, 1);
           expect(app.sockets.chat.attempts, 1);
         });
       });
@@ -291,9 +311,13 @@ void main() {
       tester,
     ) async {
       await _watching(tester, (app, screen) async {
+        await screen.tapVideo();
+        expect(screen.hasControls, isFalse);
         await screen.doubleTapVideo();
-        expect(app.settings.fullScreen, isFalse);
+        expect(screen.hasControls, isFalse);
+        await screen.tapVideo();
         expect(screen.hasControls, isTrue);
+        expect(app.settings.fullScreen, isFalse);
       });
     });
 
@@ -487,23 +511,19 @@ void main() {
 
     // Known bug, pinned as is: the time live and the viewers should shrink or
     // make way. A drag to the widest chat is all it takes to get here.
-    testWidgets(
-      'beside the widest chat, a sideways phone cuts off the viewers',
-      (tester) async {
-        await withApp(tester, settings: {'chatWidth': 0.6}, (app) async {
-          final screen = ChannelScreen(tester, app);
-          answerChannelInfo(app, stream: streamJson());
-          await screen.open(size: phoneLandscape);
-          expect('${tester.takeException()}', contains('overflowed'));
-          expect(
-            tester.getRect(find.text('1,234')).right,
-            greaterThan(
-              tester.getRect(find.byTooltip('Enter picture-in-picture')).left,
-            ),
-          );
-        });
-      },
-    );
+    testWidgets('beside the widest chat, a sideways phone has no room for the '
+        'time live and the viewers', (tester) async {
+      final started = DateTime.now().subtract(const Duration(hours: 3));
+      await withApp(tester, settings: {'chatWidth': 0.6}, (app) async {
+        final screen = ChannelScreen(tester, app);
+        answerChannelInfo(
+          app,
+          stream: streamJson(startedAt: started.toUtc().toIso8601String()),
+        );
+        await screen.open(size: phoneLandscape);
+        expect('${tester.takeException()}', contains('overflowed'));
+      });
+    });
   });
 
   group('chat', () {
@@ -519,6 +539,29 @@ void main() {
         await screen.tapButton('Show chat overlay');
         expect(screen.isSeen(screen.chat), isTrue);
         expect(app.sockets.chat.attempts, 1);
+      });
+    });
+
+    testWidgets('turning the phone while writing keeps the keyboard and the '
+        'words', (tester) async {
+      // A narrower chat has no room for the text field.
+      await _watching(tester, settings: {'chatWidth': 0.45}, signedIn: true, (
+        app,
+        screen,
+      ) async {
+        await screen.openKeyboard();
+        tester.testTextInput.enterText('hello there');
+        await tester.pump();
+        await screen.resize(phoneLandscape);
+        await screen.settle();
+        expect(tester.testTextInput.isVisible, isTrue);
+        expect(
+          tester
+              .widget<ChatTextField>(find.byType(ChatTextField))
+              .controller
+              .text,
+          'hello there',
+        );
       });
     });
 
@@ -723,7 +766,7 @@ void main() {
         );
         expect(
           app.phone.player.calls.map((call) => call.method),
-          contains(anyOf('pause', 'dispose')),
+          contains('dispose'),
         );
         expect(app.phone.wakelock.isOn, isFalse);
         expect(screen.system.bars.last, 'shown');
@@ -790,37 +833,66 @@ void main() {
         () => screen.seesText('Baking bread'),
         waitingFor: 'the other channel',
       );
+      if (!app.settings.useNativePlayer) return;
+      await screen.tester.pump(FakePlayer.startUp);
+      app.phone.player.report('isInitialized');
+      await screen.tester.pumpUntil(
+        () => app.phone.player.playing?.contains('sage') ?? false,
+        waitingFor: 'the other video',
+      );
     }
 
-    testWidgets('it shows the new one, and back returns to the first', (
-      tester,
-    ) async {
-      await _watching(tester, settings: webPlayer, (app, screen) async {
-        await openSage(app, screen);
-        expect(
-          '${app.phone.webViews.latest.loaded.single}',
-          contains('channel=sage'),
-        );
+    for (final (name, settings) in [
+      ('native', <String, dynamic>{}),
+      ('web', webPlayer),
+    ]) {
+      testWidgets('the $name player shows the new one, and back returns to the '
+          'first', (tester) async {
+        await _watching(tester, settings: settings, (app, screen) async {
+          final web = name == 'web';
+          await openSage(app, screen);
+          final playing = web
+              ? '${app.phone.webViews.latest.loaded.single}'
+              : app.phone.player.playing;
+          expect(playing, contains('sage'));
 
-        await screen.goBack();
-        expect('${app.phone.webViews.latest.loaded.last}', 'about:blank');
-        expect(screen.seesText('Planting a tree'), isTrue);
-        expect(find.text('Baking bread'), findsNothing);
-        expect(app.phone.webViews.all.first.loaded, hasLength(1));
+          app.phone.player.calls.clear();
+          await screen.goBack();
+          if (web) {
+            expect('${app.phone.webViews.latest.loaded.last}', 'about:blank');
+            expect(app.phone.webViews.all.first.loaded, hasLength(1));
+          } else {
+            await tester.pumpUntil(
+              () => app.phone.player.callsTo('dispose').isNotEmpty,
+              waitingFor: 'the second player to go',
+            );
+            expect(app.phone.player.callsTo('dispose'), hasLength(1));
+            expect(app.phone.player.callsTo('load'), isEmpty);
+          }
+          expect(screen.seesText('Planting a tree'), isTrue);
+          expect(find.text('Baking bread'), findsNothing);
+        });
       });
-    });
 
-    // Known bug, pinned as is: the first video should pause while another
-    // covers it. Nothing tells it to, so both can be heard.
-    testWidgets('the first video is not told to stop', (tester) async {
-      await _watching(tester, settings: webPlayer, (app, screen) async {
-        final first = app.phone.webViews.latest;
-        first.scripts.clear();
-        await openSage(app, screen);
-        expect(first.loaded, hasLength(1));
-        expect(first.scripts.join(), isNot(contains('pause()')));
+      // Known bug, pinned as is: the first video should pause while another
+      // covers it. The app tells it nothing, so both can be heard.
+      testWidgets('the first video is not told to stop in the $name player', (
+        tester,
+      ) async {
+        await _watching(tester, settings: settings, (app, screen) async {
+          app.phone.player.calls.clear();
+          final first = app.phone.webViews.all.firstOrNull;
+          first?.scripts.clear();
+          await openSage(app, screen);
+          if (first != null) {
+            expect(first.loaded, hasLength(1));
+            expect(first.scripts.join(), isNot(contains('pause()')));
+          }
+          final told = app.phone.player.calls.map((call) => call.method);
+          expect(told, isNot(contains(anyOf('pause', 'dispose'))));
+        });
       });
-    });
+    }
 
     // Known bug, pinned as is: they should be hidden again. Leaving the second
     // channel shows them, and the first still thinks they are hidden.
@@ -887,6 +959,33 @@ Future<void> _watching(
   await body(app, screen);
 });
 
+/// Changes what the video does while a finger is on it.
+Future<void> _change(
+  TestApp app,
+  ChannelScreen screen, {
+  required String to,
+}) async {
+  switch (to) {
+    case 'loads and plays':
+      await screen.play();
+    case 'comes back from picture-in-picture':
+      app.phone.player.reportPip(started: false);
+    default:
+      screen.report(playing: to == 'plays');
+  }
+}
+
+/// Moves [finger] down at [speed], in points per second, and lifts it.
+Future<void> _letGoAt(TestGesture finger, double speed) async {
+  const step = Duration(milliseconds: 10);
+  var now = const Duration(seconds: 1);
+  for (var i = 0; i < 6; i++) {
+    now += step;
+    await finger.moveBy(Offset(0, speed / 100), timeStamp: now);
+  }
+  await finger.up(timeStamp: now);
+}
+
 void _expectHome(ChannelScreen screen) {
   expect(screen.video, findsNothing);
   expect(screen.seesText('Home'), isTrue);
@@ -900,12 +999,17 @@ String _place(ChannelScreen screen, Finder what, Size size) {
 
   final isWide = box.width == size.width;
   if (isWide && box.top == 0) return 'top';
-  if (isWide) {
-    return screen.isSeen(screen.video) ? 'below the video' : 'below the title';
-  }
+  if (isWide && !screen.isSeen(screen.video)) return 'below the title';
 
-  final side = box.left == 0 ? 'left' : 'right';
   final video = screen.tester.getRect(screen.video);
+  if (isWide) {
+    return box.top >= video.bottom ? 'below the video' : 'covering the video';
+  }
+  final side = box.left == 0
+      ? 'left'
+      : box.right == size.width
+      ? 'right'
+      : 'middle';
   final overVideo = box != video && video.overlaps(box);
   return overVideo ? 'over the $side of the video' : side;
 }

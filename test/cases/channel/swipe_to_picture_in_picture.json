@@ -69,9 +69,47 @@
     "then": { "opens": false, "vibrations": [] }
   },
   {
+    "name": "pulling on past far enough vibrates only once",
+    "given": { "video": "playing" },
+    "when": [{ "pull": 90 }, { "pull": 10 }, { "letGo": true }],
+    "then": { "opens": true, "vibrations": ["mediumImpact", "mediumImpact"] }
+  },
+  {
+    "name": "a pull that starts while the video is paused doesn't count, even if it plays before the end",
+    "given": { "video": "playing" },
+    "when": [{ "pull": 40 }, { "letGo": true }, { "wait": 1 }, { "video": "pauses" }, { "pull": 10 }, { "video": "plays" }, { "pull": 120 }, { "letGoAt": 700 }],
+    "then": { "opens": false, "vibrations": [] },
+    "note": "wait is in seconds. letGoAt is the speed in points per second when the finger leaves."
+  },
+  {
+    "name": "a pull that starts while the video loads doesn't count, even if it plays before the end",
+    "given": { "video": "loading" },
+    "when": [{ "pull": 10 }, { "video": "loads and plays" }, { "pull": 120 }, { "letGoAt": 700 }],
+    "then": { "opens": false, "vibrations": [] }
+  },
+  {
+    "name": "a pull that starts in picture-in-picture doesn't count, even if the video comes back before the end",
+    "given": { "video": "in picture-in-picture" },
+    "when": [{ "pull": 10 }, { "video": "comes back from picture-in-picture" }, { "pull": 120 }, { "letGoAt": 700 }],
+    "then": { "opens": false, "vibrations": [] }
+  },
+  {
     "name": "sideways beside the chat it works the same",
     "given": { "video": "playing", "phone": "sideways" },
     "when": [{ "pull": 80 }, { "letGo": true }],
+    "then": { "opens": true, "vibrations": ["mediumImpact", "mediumImpact"] }
+  },
+  {
+    "name": "a second pull while the video is still moving back does nothing",
+    "given": { "video": "playing" },
+    "when": [{ "pull": 70 }, { "letGo": true }, { "pull": 120 }, { "letGo": true }],
+    "then": { "opens": false, "vibrations": [] },
+    "bug": "It should open. The video takes a quarter of a second to move back, and until then the hint on it takes every touch."
+  },
+  {
+    "name": "a second pull once the video is back works",
+    "given": { "video": "playing" },
+    "when": [{ "pull": 70 }, { "letGo": true }, { "wait": 1 }, { "pull": 80 }, { "letGo": true }],
     "then": { "opens": true, "vibrations": ["mediumImpact", "mediumImpact"] }
   },
   {

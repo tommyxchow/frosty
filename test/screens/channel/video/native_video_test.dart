@@ -12,13 +12,16 @@ void main() {
   testWidgets('a live channel plays, with nothing over the picture', (
     tester,
   ) async {
-    await withApp(tester, (app) async {
+    // The app's own controls would lie over it.
+    await withApp(tester, settings: {'showOverlay': false}, (app) async {
       final screen = ChannelScreen(tester, app);
       answerChannelInfo(app, stream: streamJson());
       await screen.open();
-      await screen.play();
-
       expect(screen.video, findsOneWidget);
+      expect(screen.video.hitTestable(), findsNothing);
+
+      await screen.play();
+      expect(screen.video.hitTestable(), findsOneWidget);
       expect(app.phone.player.playing, contains('/channel/hls/rowan.m3u8'));
       expect(find.byIcon(Icons.tv_off_rounded), findsNothing);
       expect(find.byIcon(Icons.error_outline_rounded), findsNothing);
@@ -43,9 +46,7 @@ void main() {
     },
   );
 
-  testWidgets('a player that fails says why, until a refresh works', (
-    tester,
-  ) async {
+  testWidgets('a player that fails says why, until a refresh', (tester) async {
     await withApp(tester, (app) async {
       final screen = ChannelScreen(tester, app);
       answerChannelInfo(app, stream: streamJson());
