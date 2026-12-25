@@ -245,5 +245,89 @@
         }
       }
     }
+  },
+  {
+    "name": "an emote past the end of the message is left out",
+    "given": {
+      "line": "@id=m1;emotes=502:20-24/501:0-7 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :treeWave hello"
+    },
+    "then": {
+      "emotes": {
+        "treeWave": {
+          "image": "https://static-cdn.jtvnw.net/emoticons/v2/501/default/dark/3.0",
+          "kind": "twitchSub"
+        }
+      }
+    }
+  },
+  {
+    "name": "an emote with its end before its start is left out",
+    "given": {
+      "line": "@id=m1;emotes=502:7-0/501:0-7 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :treeWave hello"
+    },
+    "then": {
+      "emotes": {
+        "treeWave": {
+          "image": "https://static-cdn.jtvnw.net/emoticons/v2/501/default/dark/3.0",
+          "kind": "twitchSub"
+        }
+      }
+    }
+  },
+  {
+    "name": "an emote without a place is left out",
+    "given": {
+      "line": "@id=m1;emotes=502:/503/501:0-7/ :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :treeWave hello"
+    },
+    "then": {
+      "emotes": {
+        "treeWave": {
+          "image": "https://static-cdn.jtvnw.net/emoticons/v2/501/default/dark/3.0",
+          "kind": "twitchSub"
+        }
+      }
+    }
+  },
+  {
+    "name": "an emote with half a place is left out",
+    "given": {
+      "line": "@id=m1;emotes=502:0/501:0-7 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :treeWave hello"
+    },
+    "then": {
+      "emotes": {
+        "treeWave": {
+          "image": "https://static-cdn.jtvnw.net/emoticons/v2/501/default/dark/3.0",
+          "kind": "twitchSub"
+        }
+      }
+    }
+  },
+  {
+    "name": "an emote whose place is not a number is left out",
+    "given": {
+      "line": "@id=m1;emotes=502:a-b/501:0-7 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :treeWave hello"
+    },
+    "then": {
+      "emotes": {
+        "treeWave": {
+          "image": "https://static-cdn.jtvnw.net/emoticons/v2/501/default/dark/3.0",
+          "kind": "twitchSub"
+        }
+      }
+    }
+  },
+  {
+    "name": "an emote that ends past the message is left out",
+    "given": {
+      "line": "@id=m1;emotes=502:9-14/501:0-7 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :treeWave hello"
+    },
+    "then": {
+      "emotes": {
+        "treeWave": {
+          "image": "https://static-cdn.jtvnw.net/emoticons/v2/501/default/dark/3.0",
+          "kind": "twitchSub"
+        }
+      }
+    }
   }
 ]

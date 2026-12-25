@@ -1242,30 +1242,26 @@ class IRCMessage {
       final characters = message.runes.toList();
 
       for (final emoteIdAndPosition in emotes) {
-        final indexBetweenIdAndPositions = emoteIdAndPosition.indexOf(':');
-        final emoteId = emoteIdAndPosition.substring(
-          0,
-          indexBetweenIdAndPositions,
-        );
+        final [emoteId, ...positions] = emoteIdAndPosition.split(':');
 
         // Parse the range to extract the associated word.
-        // If there is more than one index, use the first.
-        // Otherwise, use the provided index.
-        final String range;
-        if (emoteIdAndPosition.contains(',')) {
-          range = emoteIdAndPosition.substring(
-            indexBetweenIdAndPositions + 1,
-            emoteIdAndPosition.indexOf(','),
-          );
-        } else {
-          range = emoteIdAndPosition.substring(indexBetweenIdAndPositions + 1);
+        // If there is more than one range, use the first.
+        final range = positions.firstOrNull?.split(',').first.split('-');
+        final (startIndex, endIndex) = switch (range) {
+          [final start, final end] => (int.tryParse(start), int.tryParse(end)),
+          _ => (null, null),
+        };
+
+        // Leave the emote as text rather than lose the whole message.
+        if (startIndex == null ||
+            endIndex == null ||
+            startIndex < 0 ||
+            startIndex > endIndex ||
+            endIndex >= characters.length) {
+          continue;
         }
 
         // Extract the word associated with this emoteId by using the provided indices.
-        final indexSplit = range.split('-');
-        final startIndex = int.parse(indexSplit[0]);
-        final endIndex = int.parse(indexSplit[1]);
-
         final emoteWord = String.fromCharCodes(
           characters.sublist(startIndex, endIndex + 1),
         );
