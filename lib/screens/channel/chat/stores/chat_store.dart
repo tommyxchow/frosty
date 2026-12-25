@@ -383,20 +383,22 @@ abstract class ChatStoreBase with Store {
   /// The list of chat messages that should be rendered. Used to prevent jank when resuming scroll.
   @computed
   List<IRCMessage> get renderMessages {
-    // If autoscroll is disabled, render ALL messages in chat.
-    // The second condition is to prevent an out-of-range index error with sublist.
-    final base = (!_autoScroll || _messages.length < _renderMessageLimit)
-        ? _messages
-        : _messages.sublist(_messages.length - _renderMessageLimit);
-
     // Filter out messages from shared chat participant channels the user
     // has hidden. Short-circuit when nothing is hidden (the common case).
-    if (sharedChatBubbles.hiddenChannelIds.isEmpty) return base;
-    return base.where((message) {
-      final sourceChannelId = message.sourceChannelId;
-      return sourceChannelId == null ||
-          !sharedChatBubbles.hiddenChannelIds.contains(sourceChannelId);
-    }).toList();
+    // This comes before the limit, or a busy hidden channel would leave little
+    // or nothing to show.
+    final hidden = sharedChatBubbles.hiddenChannelIds;
+    final base = hidden.isEmpty
+        ? _messages
+        : _messages
+              .where((message) => !hidden.contains(message.sourceChannelId))
+              .toList();
+
+    // If autoscroll is disabled, render ALL messages in chat.
+    // The second condition is to prevent an out-of-range index error with sublist.
+    return (!_autoScroll || base.length < _renderMessageLimit)
+        ? base
+        : base.sublist(base.length - _renderMessageLimit);
   }
 
   /// If the chat should automatically scroll/jump to the latest message.
