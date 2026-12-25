@@ -110,24 +110,20 @@ void main() {
     });
   });
 
-  // Bug: the button is still called "Cancel" once something is typed, so a
-  // screen reader says "Cancel" on the button that adds the word. It should be
-  // "Add keyword" as soon as there is text.
-  testWidgets('the button keeps its name while typing', (tester) async {
+  // A screen reader says it out loud.
+  testWidgets('the button is called what it does while typing', (tester) async {
     await withApp(tester, (app) async {
       await openWords(app);
       expect(find.byTooltip('Cancel'), findsOneWidget);
       await tester.enterText(field, 'apples');
       await tester.pumpAndSettle();
-      expect(find.byTooltip('Cancel'), findsOneWidget);
-      expect(find.byTooltip('Add keyword'), findsNothing);
+      expect(find.byTooltip('Cancel'), findsNothing);
+      expect(find.byTooltip('Add keyword'), findsOneWidget);
     });
   });
 
-  // Bug: every keystroke throws away where the cursor was and the letters still
-  // being composed. Typing in the middle of a word jumps to its end, and
-  // Japanese or Korean keyboards lose the unfinished word. Both should stay.
-  testWidgets('typing in the middle of a word loses the place', (tester) async {
+  // Japanese and Korean keyboards compose a word before it is finished.
+  testWidgets('typing in the middle of a word keeps the place', (tester) async {
     await withApp(tester, (app) async {
       await openWords(app);
       await tester.showKeyboard(field);
@@ -141,15 +137,14 @@ void main() {
       await tester.pump();
       final value = tester.widget<TextField>(field).controller!.value;
       expect(value.text, 'apXples');
-      expect(value.selection.baseOffset, isNot(3));
-      expect(value.composing, TextRange.empty);
+      expect(value.selection.baseOffset, 3);
+      expect(value.composing, const TextRange(start: 0, end: 3));
     });
   });
 
-  // Bug: the offer to undo shows on the page behind the list, where the list
-  // covers it. It should be reachable without closing the list.
   testWidgets(
-    'undo is out of reach until the list is closed, and waits there',
+    'undo shows on top of the list, puts the keyboard away and leaves after '
+    '4 seconds',
     (tester) async {
       await withApp(
         tester,
@@ -158,19 +153,24 @@ void main() {
         },
         (app) async {
           await openWords(app);
-          await tapRemove(tester, 0);
-          await tester.pumpAndSettle();
-          expect(find.text("Removed 'apples'"), findsOneWidget);
-          expect(find.text('Undo').hitTestable(), findsNothing);
+          for (final undo in [true, false]) {
+            await tester.showKeyboard(field);
+            await tapRemove(tester, 0);
+            await tester.pumpAndSettle();
+            // The keyboard would cover it.
+            expect(tester.testTextInput.isVisible, isFalse);
+            expect(find.text("Removed 'apples'"), findsOneWidget);
+            expect(find.text('Undo').hitTestable(), findsOneWidget);
 
-          await tester.pump(const Duration(minutes: 1));
-          await tester.tapAt(const Offset(5, 5));
-          await tester.pumpAndSettle();
-          expect(find.text('Undo').hitTestable(), findsOneWidget);
-          await tester.tap(find.text('Undo'));
-          await tester.pumpAndSettle();
-          expect(app.settings.mutedWords, ['apples']);
-          expect(find.text("Removed 'apples'"), findsNothing);
+            if (undo) {
+              await tester.tap(find.text('Undo'));
+            } else {
+              await tester.pump(const Duration(seconds: 4));
+            }
+            await tester.pumpAndSettle();
+            expect(find.text("Removed 'apples'"), findsNothing);
+            expect(app.settings.mutedWords, [if (undo) 'apples']);
+          }
         },
       );
     },
