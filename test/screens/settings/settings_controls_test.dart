@@ -1,5 +1,7 @@
-import 'package:flutter/semantics.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:frosty/screens/settings/stores/settings_store.dart';
+import 'package:frosty/screens/settings/widgets/settings_list_select.dart';
 import 'package:frosty/widgets/section_header.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -175,6 +177,63 @@ void main() {
       }
       await finger.up();
       await tester.pumpAndSettle();
+    });
+  });
+
+  testWidgets('a choice never ends in dots, whatever the phone and text size', (
+    tester,
+  ) async {
+    await withApp(tester, (app) async {
+      final sets = [themeNames, timestampNames, landscapeCutoutNames];
+      for (final width in [300.0, 320.0, 340.0, 360.0, 390.0, 430.0]) {
+        for (final textScale in [1.0, 1.15, 1.3, 1.6, 2.0, 3.1]) {
+          for (var selected = 0; selected < 4; selected++) {
+            await app.show(
+              Scaffold(
+                body: ListView(
+                  children: [
+                    for (final options in sets)
+                      SettingsListSelect(
+                        selectedOption: options[selected % options.length],
+                        options: options,
+                        onChanged: (_) {},
+                      ),
+                  ],
+                ),
+              ),
+              size: Size(width, 2000),
+              textScale: textScale,
+            );
+            await tester.pumpAndSettle();
+            expect(
+              [
+                for (final text in tester.renderObjectList<RenderParagraph>(
+                  find.byType(RichText),
+                ))
+                  if (text.didExceedMaxLines) text.text.toPlainText(),
+              ],
+              isEmpty,
+              reason: '$width wide, text $textScale, choice $selected',
+            );
+          }
+        }
+      }
+    });
+  });
+
+  testWidgets('choices stay side by side with a check mark when they fit', (
+    tester,
+  ) async {
+    await withApp(tester, (app) async {
+      await openPage(app, 'Chat', size: const Size(430, 4000));
+      final buttons = tester.widgetList<SegmentedButton<String>>(
+        find.byType(SegmentedButton<String>),
+      );
+      expect(buttons, hasLength(2));
+      for (final button in buttons) {
+        expect(button.direction, Axis.horizontal);
+        expect(button.showSelectedIcon, isTrue);
+      }
     });
   });
 }

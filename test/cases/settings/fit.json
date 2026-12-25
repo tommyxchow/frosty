@@ -48,7 +48,7 @@
     }
   },
   {
-    "name": "the general page shortens some text on a small phone with Android's largest text, right to left",
+    "name": "the general page fits on a small phone with Android's largest text, right to left",
     "given": {
       "open": "General",
       "screen": [
@@ -60,14 +60,11 @@
     },
     "then": {
       "cutOff": [],
-      "shortened": [
-        "System"
-      ]
-    },
-    "bug": "Choices side by side end in dots instead of wrapping, so they are hard to tell apart. All of it should be readable."
+      "shortened": []
+    }
   },
   {
-    "name": "the general page shortens some text on a phone with the iPhone's largest text",
+    "name": "the general page fits on a phone with the iPhone's largest text",
     "given": {
       "open": "General",
       "screen": [
@@ -79,11 +76,8 @@
     },
     "then": {
       "cutOff": [],
-      "shortened": [
-        "System"
-      ]
-    },
-    "bug": "Choices side by side end in dots instead of wrapping, so they are hard to tell apart. All of it should be readable."
+      "shortened": []
+    }
   },
   {
     "name": "the general page fits on a phone held sideways with large text",
@@ -150,7 +144,7 @@
     }
   },
   {
-    "name": "the chat page does not fit on a small phone with Android's largest text, right to left",
+    "name": "the chat page fits on a small phone with Android's largest text, right to left",
     "given": {
       "open": "Chat",
       "screen": [
@@ -161,25 +155,12 @@
       "rightToLeft": true
     },
     "then": {
-      "cutOff": [
-        "Message scale",
-        "Message spacing",
-        "Chat delay",
-        "Overlay chat opacity"
-      ],
-      "shortened": [
-        "Disabled",
-        "12-hour",
-        "24-hour",
-        "None",
-        "Right",
-        "Both"
-      ]
-    },
-    "bug": "A slider's title and value share one line that never wraps, so the value runs off the screen. Choices side by side end in dots instead of wrapping, so they are hard to tell apart. All of it should be readable."
+      "cutOff": [],
+      "shortened": []
+    }
   },
   {
-    "name": "the chat page does not fit on a phone with the iPhone's largest text",
+    "name": "the chat page fits on a phone with the iPhone's largest text",
     "given": {
       "open": "Chat",
       "screen": [
@@ -190,25 +171,9 @@
       "rightToLeft": false
     },
     "then": {
-      "cutOff": [
-        "Badge scale",
-        "Emote scale",
-        "Message scale",
-        "Message spacing",
-        "Chat delay",
-        "Overlay chat opacity"
-      ],
-      "shortened": [
-        "Disabled",
-        "12-hour",
-        "24-hour",
-        "None",
-        "Left",
-        "Right",
-        "Both"
-      ]
-    },
-    "bug": "A slider's title and value share one line that never wraps, so the value runs off the screen. Choices side by side end in dots instead of wrapping, so they are hard to tell apart. All of it should be readable."
+      "cutOff": [],
+      "shortened": []
+    }
   },
   {
     "name": "the chat page fits on a phone held sideways with large text",
@@ -275,7 +240,7 @@
     }
   },
   {
-    "name": "the list of muted keywords shortens some text on a small phone with Android's largest text, right to left",
+    "name": "the list of muted keywords fits on a small phone with Android's largest text, right to left",
     "given": {
       "open": "Muted keywords",
       "screen": [
@@ -287,14 +252,11 @@
     },
     "then": {
       "cutOff": [],
-      "shortened": [
-        "Enter keywords to mute"
-      ]
-    },
-    "bug": "The hint ends in dots. All of it should be readable."
+      "shortened": []
+    }
   },
   {
-    "name": "the list of muted keywords shortens some text on a phone with the iPhone's largest text",
+    "name": "the list of muted keywords fits on a phone with the iPhone's largest text",
     "given": {
       "open": "Muted keywords",
       "screen": [
@@ -306,11 +268,8 @@
     },
     "then": {
       "cutOff": [],
-      "shortened": [
-        "Enter keywords to mute"
-      ]
-    },
-    "bug": "The hint ends in dots. All of it should be readable."
+      "shortened": []
+    }
   },
   {
     "name": "the list of muted keywords fits on a phone held sideways with large text",
