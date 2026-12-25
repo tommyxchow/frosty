@@ -110,47 +110,48 @@ void main() {
     });
   });
 
-  // Bug: the button is still called "Cancel" once something is typed, so a
-  // screen reader says "Cancel" on the button that adds the word. It should be
-  // "Add keyword" as soon as there is text.
-  testWidgets('the button keeps its name while typing', (tester) async {
-    await withApp(tester, (app) async {
-      await openWords(app);
-      expect(find.byTooltip('Cancel'), findsOneWidget);
-      await tester.enterText(field, 'apples');
-      await tester.pumpAndSettle();
-      expect(find.byTooltip('Cancel'), findsOneWidget);
-      expect(find.byTooltip('Add keyword'), findsNothing);
-    });
-  });
+  runWidgetCase(
+    'settings/known-bugs',
+    'the button for a muted keyword is still called Cancel once something is typed',
+    (tester, c) async {
+      await withApp(tester, (app) async {
+        await openWords(app);
+        expect(find.byTooltip('Cancel'), findsOneWidget);
+        await tester.enterText(field, 'apples');
+        await tester.pumpAndSettle();
+        expect(find.byTooltip('Cancel'), findsOneWidget);
+        expect(find.byTooltip('Add keyword'), findsNothing);
+      });
+    },
+  );
 
-  // Bug: every keystroke throws away where the cursor was and the letters still
-  // being composed. Typing in the middle of a word jumps to its end, and
-  // Japanese or Korean keyboards lose the unfinished word. Both should stay.
-  testWidgets('typing in the middle of a word loses the place', (tester) async {
-    await withApp(tester, (app) async {
-      await openWords(app);
-      await tester.showKeyboard(field);
-      tester.testTextInput.updateEditingValue(
-        const TextEditingValue(
-          text: 'apXples',
-          selection: TextSelection.collapsed(offset: 3),
-          composing: TextRange(start: 0, end: 3),
-        ),
-      );
-      await tester.pump();
-      final value = tester.widget<TextField>(field).controller!.value;
-      expect(value.text, 'apXples');
-      expect(value.selection.baseOffset, isNot(3));
-      expect(value.composing, TextRange.empty);
-    });
-  });
+  runWidgetCase(
+    'settings/known-bugs',
+    'typing in the middle of a muted keyword loses the place',
+    (tester, c) async {
+      await withApp(tester, (app) async {
+        await openWords(app);
+        await tester.showKeyboard(field);
+        tester.testTextInput.updateEditingValue(
+          const TextEditingValue(
+            text: 'apXples',
+            selection: TextSelection.collapsed(offset: 3),
+            composing: TextRange(start: 0, end: 3),
+          ),
+        );
+        await tester.pump();
+        final value = tester.widget<TextField>(field).controller!.value;
+        expect(value.text, 'apXples');
+        expect(value.selection.baseOffset, isNot(3));
+        expect(value.composing, TextRange.empty);
+      });
+    },
+  );
 
-  // Bug: the offer to undo shows on the page behind the list, where the list
-  // covers it. It should be reachable without closing the list.
-  testWidgets(
-    'undo is out of reach until the list is closed, and waits there',
-    (tester) async {
+  runWidgetCase(
+    'settings/known-bugs',
+    'undo for a removed keyword is out of reach until the list is closed',
+    (tester, c) async {
       await withApp(
         tester,
         settings: {
