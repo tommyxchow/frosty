@@ -1201,6 +1201,30 @@ void main() {
       });
     });
 
+    testWidgets('closing it while the video loads keeps it quiet', (
+      tester,
+    ) async {
+      await _opened(tester, phone: 'android', (app, screen) async {
+        await becomes(tester, [AppLifecycleState.inactive]);
+        await app.phone.pip.enter();
+        await becomes(tester, [
+          AppLifecycleState.hidden,
+          AppLifecycleState.paused,
+        ]);
+        await app.phone.pip.exit();
+        await tester.pump();
+
+        app.phone.player.calls.clear();
+        await screen.play();
+        expect(app.phone.player.callsTo('pause'), hasLength(1));
+        await becomes(tester, [
+          AppLifecycleState.hidden,
+          AppLifecycleState.inactive,
+          AppLifecycleState.resumed,
+        ]);
+      });
+    });
+
     testWidgets('a phone without one is never asked for its buttons', (
       tester,
     ) async {

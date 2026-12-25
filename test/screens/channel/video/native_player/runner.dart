@@ -407,6 +407,10 @@ class NativePlayerRun {
         video.handleAndroidPipChanged(true);
       case {'android': 'picture in picture stops'}:
         video.handleAndroidPipChanged(false);
+      case {'android': 'picture in picture is closed'}:
+        video
+          ..handleAndroidPipChanged(false)
+          ..handleAndroidPipClosed();
       case {'leave': true}:
         _left = true;
         await _tester.pumpWidget(const SizedBox());

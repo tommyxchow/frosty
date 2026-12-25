@@ -453,6 +453,18 @@ mixin _$NativeVideoStore on NativeVideoStoreBase, Store {
   }
 
   @override
+  void handleAndroidPipClosed() {
+    final _$actionInfo = _$NativeVideoStoreBaseActionController.startAction(
+      name: 'NativeVideoStoreBase.handleAndroidPipClosed',
+    );
+    try {
+      return super.handleAndroidPipClosed();
+    } finally {
+      _$NativeVideoStoreBaseActionController.endAction(_$actionInfo);
+    }
+  }
+
+  @override
   void dispose() {
     final _$actionInfo = _$NativeVideoStoreBaseActionController.startAction(
       name: 'NativeVideoStoreBase.dispose',

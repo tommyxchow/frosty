@@ -177,9 +177,7 @@ class _VideoChatState extends State<VideoChat>
       AppLifecycleState.hidden || AppLifecycleState.paused => true,
       _ => false,
     };
-    if (!isInPip && isClosed && !_videoStore.paused) {
-      _videoStore.handlePausePlay();
-    }
+    if (!isInPip && isClosed) _videoStore.handleAndroidPipClosed();
   }
 
   @override

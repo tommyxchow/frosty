@@ -575,13 +575,15 @@ abstract class NativeVideoStoreBase
   }
 
   void _onPlaying() {
-    // It was still loading when another channel opened on top.
-    if (_isCovered) _controller?.pause();
+    // It was still loading when another channel opened on top, or when the
+    // viewer closed the small window.
+    final mustStop = _isCovered || (_userPaused && !_hasPlayedOnce);
+    if (mustStop) _controller?.pause();
     // It had stopped and plays again, so it was started from somewhere else,
     // like the lock screen. A player that hadn't stopped yet only says once
     // more that it plays, and is about to do as the viewer asked.
     if (_paused) {
-      _userPaused = false;
+      if (!mustStop) _userPaused = false;
       _pendingRefreshOnResume = false;
     }
     _loading = false;
@@ -605,7 +607,7 @@ abstract class NativeVideoStoreBase
   }
 
   void _onBufferingOrLoading(PlayerActivityState state) {
-    if (!_isQualitySwitching && !_hasPlayedOnce) {
+    if (!_isQualitySwitching && !_hasPlayedOnce && !_userPaused) {
       _loading = true;
     }
     // Track mid-stream stalls separately from initial loading. With
@@ -1123,6 +1125,8 @@ abstract class NativeVideoStoreBase
       _controller!.play();
     } else {
       _userPaused = true;
+      // The same goes for this pause, so the button wouldn't show it.
+      if (_isIOS && _isInPipMode) runInAction(() => _paused = true);
       _controller!.pause();
     }
   }
@@ -1407,6 +1411,18 @@ abstract class NativeVideoStoreBase
   @override
   @action
   void handleAndroidPipChanged(bool isInPip) => _setPipActive(isInPip);
+
+  @override
+  @action
+  void handleAndroidPipClosed() {
+    _userPaused = true;
+    _controller?.pause();
+    if (!_loading) return;
+    // It may never come. Play then loads it afresh.
+    _loading = false;
+    _pendingRefreshOnResume = true;
+    _stallRecoveryTimer?.cancel();
+  }
 
   /// Shared PiP enter/exit overlay state machine, driven by the Android
   /// activity callback and the iOS controller's PiP stream.

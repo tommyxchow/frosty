@@ -48,5 +48,9 @@ abstract class VideoPlayerInterface {
   /// its overlay state, and its playback, with the OS PiP window.
   void handleAndroidPipChanged(bool isInPip);
 
+  /// The viewer closed that window, so nothing may play until they say so. That
+  /// goes for a video that is still loading too.
+  void handleAndroidPipClosed();
+
   void dispose();
 }
