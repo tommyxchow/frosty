@@ -5,6 +5,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart' show AppLifecycleState;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frosty/screens/channel/video/video_store.dart';
 // The classes a fake web view extends are published only from here.
@@ -250,7 +251,14 @@ class WebPlayer {
 
   void _phoneDoes(String what) {
     switch (what) {
+      case 'puts the app in the background':
+        _tester.binding.handleAppLifecycleStateChanged(
+          AppLifecycleState.inactive,
+        );
       case 'brings the app back':
+        _tester.binding.handleAppLifecycleStateChanged(
+          AppLifecycleState.resumed,
+        );
         store.handleAppResume();
       case 'enters picture-in-picture':
         store.handleAndroidPipChanged(true);

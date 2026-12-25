@@ -164,11 +164,22 @@ abstract class VideoStoreBase with Store implements VideoPlayerInterface {
           onMessageReceived: (message) {
             _paused = true;
             if (_isAndroid) pip.setIsPlaying(false);
+            // With Twitch's own controls the viewer pauses on the page. The
+            // phone only stops a video while the app is in the background.
+            final appState = WidgetsBinding.instance.lifecycleState;
+            if (!settingsStore.showOverlay &&
+                !_isCovered &&
+                (appState == null || appState == AppLifecycleState.resumed)) {
+              _userPaused = true;
+            }
           },
         )
         ..addJavaScriptChannel(
           'VideoPlaying',
           onMessageReceived: (message) {
+            // It had stopped and plays again, so an earlier pause is over. A
+            // video that hadn't stopped yet is about to do as the viewer asked.
+            if (_paused) _userPaused = false;
             _loading = false;
             _paused = false;
             if (_isAndroid) pip.setIsPlaying(true);
@@ -1024,15 +1035,15 @@ const _kInitVideoJs = r'''
     }, timeout);
   });
 
-  _queuePromise(async () => {
-    const videoElement = await _asyncQuerySelector("video");
+  // Only the first time, since a later mute is the viewer's.
+  window._turnSoundOn = (videoElement) => {
+    if (videoElement._soundTurnedOn) return;
+    videoElement._soundTurnedOn = true;
+    videoElement.muted = false;
+    videoElement.volume = 1.0;
+  };
 
-    // Null check in case element was not found within timeout
-    if (!videoElement) {
-      console.warn("Video element not found within timeout");
-      return;
-    }
-
+  window._setUpVideo = async (videoElement) => {
     // Cache for reuse in play/pause/PiP calls
     window._videoEl = videoElement;
 
@@ -1049,8 +1060,7 @@ const _kInitVideoJs = r'''
       videoElement.addEventListener("playing", () => {
         VideoPlaying.postMessage("video playing");
         // Ensure video is unmuted and captions are hidden
-        videoElement.muted = false;
-        videoElement.volume = 1.0;
+        _turnSoundOn(videoElement);
         if (videoElement.textTracks && videoElement.textTracks.length > 0) {
           videoElement.textTracks[0].mode = "hidden";
         }
@@ -1068,8 +1078,7 @@ const _kInitVideoJs = r'''
     if (!videoElement.paused) {
       VideoPlaying.postMessage("video playing");
       // Ensure video is unmuted and captions are hidden
-      videoElement.muted = false;
-      videoElement.volume = 1.0;
+      _turnSoundOn(videoElement);
       if (videoElement.textTracks && videoElement.textTracks.length > 0) {
         videoElement.textTracks[0].mode = "hidden";
       }
@@ -1077,6 +1086,20 @@ const _kInitVideoJs = r'''
 
     // Explicitly attempt autoplay in case the player loaded paused
     try { await videoElement.play(); } catch (e) {}
+  };
+
+  _queuePromise(async () => {
+    const videoElement = await _asyncQuerySelector("video");
+    if (videoElement) return _setUpVideo(videoElement);
+
+    // A slow page can take longer. What waits in the queue goes on without it.
+    const observer = new MutationObserver(() => {
+      const lateVideo = document.querySelector("video");
+      if (!lateVideo) return;
+      observer.disconnect();
+      _setUpVideo(lateVideo);
+    });
+    observer.observe(document.body, { childList: true, subtree: true });
   });
 ''';
 

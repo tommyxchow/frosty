@@ -87,27 +87,24 @@
     "then": { "asked of the page": [], "stream checks": 1 }
   },
   {
-    "name": "coming back plays a video the person paused with Twitch's own button",
+    "name": "coming back leaves a video paused that the person paused with Twitch's own button",
     "given": { "settings": { "showOverlay": false } },
     "when": [{ "page says": "the video is paused" }, { "phone": "brings the app back" }],
-    "then": { "asked of the page": ["play"] },
-    "bug": "The person meant that pause, so it should stay paused. The app can't tell it from a pause by the phone, since the page doesn't say who paused."
+    "then": { "asked of the page": [] }
   },
   {
-    "name": "coming back leaves the video paused after the person played it with Twitch's own button",
+    "name": "coming back plays a video the phone stopped after the person had played it with Twitch's own button",
     "given": { "settings": { "toggleableOverlay": true } },
     "when": [
       { "person": "presses play or pause" },
       { "page says": "the video is paused" },
       { "person": "long-presses the video" },
       { "page says": "the video is playing" },
+      { "phone": "puts the app in the background" },
       { "page says": "the video is paused" },
       { "phone": "brings the app back" }
     ],
-    "then": {
-      "asked of the page": ["pause", "show the Twitch controls", "stop measuring latency"]
-    },
-    "bug": "The person pressed play since, so the phone's pause should be undone. Playing should clear the memory of the earlier pause."
+    "then": { "asked of the page": ["pause", "show the Twitch controls", "stop measuring latency", "play"] }
   },
   {
     "name": "refreshing starts over",
@@ -156,19 +153,13 @@
     "name": "pressing the button on a page that is gone is not a crash",
     "given": {},
     "when": [{ "page breaks": true }, { "person": "presses play or pause" }],
-    "then": { "crashes": 1, "paused": false },
-    "bug": "It should be ignored, which is what the code tries to do. It looks for the failure before the page has answered."
+    "then": { "crashes": 0, "paused": false }
   },
   {
     "name": "coming back to a page that is gone is not a crash",
     "given": {},
-    "when": [
-      { "page says": "the video is paused" },
-      { "page breaks": true },
-      { "phone": "brings the app back" }
-    ],
-    "then": { "crashes": 1 },
-    "bug": "It should be ignored. A phone short of memory throws the page away while the app is in the background, so this is when it happens."
+    "when": [{ "page says": "the video is paused" }, { "page breaks": true }, { "phone": "brings the app back" }],
+    "then": { "crashes": 0 }
   },
   {
     "name": "another channel on top pauses this one, and going back plays it",
