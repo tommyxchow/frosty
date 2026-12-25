@@ -35,6 +35,9 @@ abstract class ChatStoreBase with Store {
   /// The total maximum amount of messages in chat.
   static const _messageLimit = 5000;
 
+  /// The most characters Twitch takes in one message.
+  static const maxMessageLength = 500;
+
   /// The maximum amount of messages to render when autoscroll is enabled.
   static const _renderMessageLimit = 100;
 
@@ -1669,6 +1672,13 @@ abstract class ChatStoreBase with Store {
               'Cannot send message - chat is disconnected. Reconnecting...',
         ),
       );
+      return;
+    }
+
+    // Typing stops there, but emotes from the menu can go past it.
+    if (message.runes.length > maxMessageLength) {
+      HapticFeedback.mediumImpact();
+      updateNotification('Messages can have up to $maxMessageLength characters');
       return;
     }
 

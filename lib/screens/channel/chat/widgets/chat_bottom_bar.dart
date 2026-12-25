@@ -291,8 +291,8 @@ class ChatBottomBar extends StatelessWidget {
                                   : null,
                               suffixIcon: Row(
                                 mainAxisSize: MainAxisSize.min,
-                                spacing: 8,
                                 children: [
+                                  _LengthCounter(chatStore: chatStore),
                                   if (!chatStore
                                           .settings
                                           .emoteMenuButtonOnLeft &&
@@ -321,6 +321,7 @@ class ChatBottomBar extends StatelessWidget {
                                   : 'Chat',
                               controller: chatStore.textController,
                               onSubmitted: chatStore.sendMessage,
+                              maxLength: ChatStoreBase.maxMessageLength,
                             ),
                           );
                         },
@@ -417,4 +418,35 @@ class ChatBottomBar extends StatelessWidget {
       },
     );
   }
+}
+
+/// Counts the characters once a message gets close to the longest one allowed.
+class _LengthCounter extends StatelessWidget {
+  final ChatStore chatStore;
+
+  const _LengthCounter({required this.chatStore});
+
+  @override
+  Widget build(BuildContext context) => Observer(
+    builder: (context) {
+      const most = ChatStoreBase.maxMessageLength;
+      final length = chatStore.inputText.runes.length;
+      if (length < most - 50) return const SizedBox.shrink();
+
+      final colors = Theme.of(context).colorScheme;
+      final hasButtonAfter = !chatStore.settings.emoteMenuButtonOnLeft;
+      return Padding(
+        padding: EdgeInsets.only(left: 8, right: hasButtonAfter ? 0 : 12),
+        child: Text(
+          '$length/$most',
+          semanticsLabel: '$length of $most characters',
+          style: TextStyle(
+            fontSize: 12,
+            color: length > most ? colors.error : colors.onSurfaceVariant,
+            fontFeatures: const [FontFeature.tabularFigures()],
+          ),
+        ),
+      );
+    },
+  );
 }

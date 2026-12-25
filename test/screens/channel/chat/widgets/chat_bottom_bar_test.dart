@@ -404,4 +404,52 @@ void main() {
       );
     });
   });
+
+  group('a long message', () {
+    Finder counter(String text) => find.descendant(
+      of: find.byType(ChatTextField),
+      matching: find.text(text),
+    );
+
+    testWidgets('is counted from 450 characters, and typing stops at 500', (
+      tester,
+    ) async {
+      await withChat(tester, (screen) async {
+        await screen.type('a' * 449);
+        expect(find.textContaining('/500'), findsNothing);
+        await screen.type('a' * 450);
+        expect(counter('450/500'), findsOneWidget);
+
+        await screen.type('${'a' * 500}bcd');
+        expect(counter('500/500'), findsOneWidget);
+        expect(screen.typed, 'a' * 500);
+
+        screen.server.received.clear();
+        await screen.tap(find.byTooltip('Send'));
+        await tester.pumpUntilCaughtUp(screen.server);
+        expect(
+          screen.server.received,
+          contains('PRIVMSG #mapletree :${'a' * 500}'),
+        );
+      });
+    });
+
+    testWidgets('that an emote made too long stays in the field', (
+      tester,
+    ) async {
+      await withChat(tester, (screen) async {
+        screen.server.received.clear();
+        final text = '${'a' * 498} tree ';
+        screen.chat.textController.text = text;
+        await screen.settle();
+        expect(counter('504/500'), findsOneWidget);
+
+        await screen.tap(find.byTooltip('Send'));
+        await tester.pump(const Duration(seconds: 1));
+        expect(screen.server.received, isEmpty);
+        expect(screen.typed, text);
+        expect(screen.notification, 'Messages can have up to 500 characters');
+      });
+    });
+  });
 }

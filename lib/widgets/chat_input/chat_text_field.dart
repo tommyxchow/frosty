@@ -2,6 +2,7 @@ import 'package:extended_text_field/extended_text_field.dart';
 // The patched extended_text_field still takes Flutter's original decoration.
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart' as legacy;
+import 'package:flutter/services.dart';
 import 'package:frosty/widgets/chat_input/emote_text_span_builder.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -16,6 +17,7 @@ class ChatTextField extends StatelessWidget {
     required this.onSubmitted,
     this.prefixIcon,
     this.suffixIcon,
+    this.maxLength,
   });
 
   final TextEditingController controller;
@@ -24,6 +26,9 @@ class ChatTextField extends StatelessWidget {
   final String hintText;
   final EmoteTextSpanBuilder emotes;
   final ValueChanged<String> onSubmitted;
+
+  /// How many characters can be typed, or null for no limit.
+  final int? maxLength;
   final Widget? prefixIcon;
   final Widget? suffixIcon;
 
@@ -41,6 +46,7 @@ class ChatTextField extends StatelessWidget {
         minLines: 1,
         maxLines: 3,
         specialTextSpanBuilder: emotes,
+        inputFormatters: [LengthLimitingTextInputFormatter(maxLength)],
         decoration: legacy.InputDecoration(
           contentPadding: theme.contentPadding,
           filled: theme.filled,
