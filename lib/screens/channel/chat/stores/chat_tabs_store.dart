@@ -194,6 +194,9 @@ abstract class ChatTabsStoreBase with Store {
   /// Channel profiles for badge rendering in merged view.
   final _tabChannelProfiles = ObservableMap<String, UserTwitch>();
 
+  /// The channels whose profile is on its way.
+  final _profilesAskedFor = <String>{};
+
   /// Scroll controller for the merged chat view.
   final mergedScrollController = ScrollController();
 
@@ -536,11 +539,14 @@ abstract class ChatTabsStoreBase with Store {
   /// Fetches the channel profile for badge rendering in merged view.
   Future<void> _fetchTabChannelProfile(ChatTabInfo tab) async {
     if (_tabChannelProfiles.containsKey(tab.channelId)) return;
+    if (!_profilesAskedFor.add(tab.channelId)) return;
     try {
       final user = await twitchApi.getUser(id: tab.channelId);
       _tabChannelProfiles[tab.channelId] = user;
     } catch (e) {
       debugPrint('Failed to fetch profile for ${tab.channelLogin}: $e');
+    } finally {
+      _profilesAskedFor.remove(tab.channelId);
     }
   }
 
@@ -665,13 +671,7 @@ abstract class ChatTabsStoreBase with Store {
     );
 
     // Switch to the new tab, snapshotting the outgoing tab's lastSeenMessageId.
-    final newIndex = _tabs.length - 1;
-    setActiveTab(newIndex);
-
-    // If in merged mode, fetch the new tab's channel profile
-    if (mergedMode) {
-      _fetchTabChannelProfile(_tabs[newIndex]);
-    }
+    setActiveTab(_tabs.length - 1);
 
     // Sync to settings for persistence
     _syncSecondaryTabsToSettings();
@@ -740,6 +740,7 @@ abstract class ChatTabsStoreBase with Store {
     // Ensure the new active tab is activated (in case it was lazy)
     activateTab(activeTabIndex);
     _endMergedModeIfAlone();
+    if (mergedMode) _fetchTabChannelProfile(activeTab);
 
     // Sync to settings for persistence
     _syncSecondaryTabsToSettings();

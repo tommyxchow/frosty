@@ -52,17 +52,33 @@
     }
   },
   {
-    "name": "a chat added while merged is asked for twice",
+    "name": "a chat added while merged is asked for once",
     "given": {
       "chats": ["Maple", "Birch"],
       "known": ["Maple", "Birch", "Cedar"]
     },
     "when": [{"do": "merge"}, {"do": "open", "chat": "Cedar"}],
     "then": {
-      "asked": ["Maple", "Birch", "Cedar", "Cedar"],
+      "asked": ["Maple", "Birch", "Cedar"],
       "pictures": ["Maple", "Birch", "Cedar"]
+    }
+  },
+  {
+    "name": "a chat that connects because another was closed gets its picture too",
+    "given": {
+      "chats": ["Maple", "Birch", "Cedar", "Aspen"],
+      "known": ["Maple", "Birch", "Cedar", "Aspen"]
     },
-    "bug": "Once is enough. The second request leaves before the first one is answered."
+    "when": [
+      { "do": "disconnect", "chat": "Cedar" },
+      { "do": "merge" },
+      { "do": "choose", "chat": "Birch" },
+      { "do": "close", "chat": "Birch" }
+    ],
+    "then": {
+      "asked": ["Maple", "Birch", "Aspen", "Cedar"],
+      "pictures": ["Maple", "Aspen", "Cedar"]
+    }
   },
   {
     "name": "a channel Twitch didn't know is asked for again when its chat is chosen",
