@@ -14,6 +14,8 @@ class UserActionsModal extends StatelessWidget {
   final String userId;
   final bool showPinOption;
   final bool? isPinned;
+  final bool isHighlighted;
+  final VoidCallback? onHighlightToggle;
 
   /// Optional moderation actions (shown at the top) for chat contexts. Kept as
   /// an injected widget so this generic modal stays chat-agnostic.
@@ -27,6 +29,8 @@ class UserActionsModal extends StatelessWidget {
     required this.userId,
     this.showPinOption = false,
     this.isPinned,
+    this.isHighlighted = false,
+    this.onHighlightToggle,
     this.moderationActions,
   });
 
@@ -54,6 +58,22 @@ class UserActionsModal extends StatelessWidget {
                 ];
               }
 
+              Navigator.pop(context);
+            },
+          ),
+        if (onHighlightToggle != null)
+          ListTile(
+            leading: Icon(
+              isHighlighted ? Icons.highlight_off : Icons.highlight,
+              color: isHighlighted
+                  ? Theme.of(context).colorScheme.error
+                  : Theme.of(context).colorScheme.primary,
+            ),
+            title: Text(
+              isHighlighted ? 'Remove highlight for $name' : 'Highlight $name',
+            ),
+            onTap: () {
+              onHighlightToggle!();
               Navigator.pop(context);
             },
           ),
