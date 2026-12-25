@@ -174,6 +174,29 @@ void main() {
     });
   });
 
+  testWidgets('a long title fits a narrow screen with large text', (
+    tester,
+  ) async {
+    await withApp(tester, (app) async {
+      await app.show(
+        Scaffold(
+          body: StreamInfoBar(
+            streamInfo: StreamTwitch.fromJson(
+              streamJson(
+                title: 'Planting a tree, then another tree ' * 5,
+                game: 'Gardening for people with very long afternoons',
+              ),
+            ),
+          ),
+        ),
+        size: const Size(320, 640),
+        textScale: 1.5,
+      );
+      expect(tester.takeException(), isNull);
+      expect(find.text('Rowan'), findsOneWidget);
+    });
+  });
+
   runWidgetCase(
     'channel/known-bugs',
     'with larger text, a name as long as Twitch allows does not fit beside the video buttons',
