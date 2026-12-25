@@ -189,7 +189,7 @@
     },
     "when": [
       {
-        "userTypes": "me@ro"
+        "userTypes": "row@an"
       }
     ],
     "then": {

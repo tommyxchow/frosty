@@ -88,6 +88,40 @@
     }
   },
   {
+    "name": "emotes of the other channels work again in a second shared chat",
+    "given": {
+      "emotes": [
+        "treeWave"
+      ],
+      "sharedWith": [
+        "3003"
+      ],
+      "guestEmotes": [
+        "guestWave"
+      ]
+    },
+    "when": [
+      {
+        "server": "@display-name=Rowan;id=a;user-id=1001;room-id=2002;source-room-id=3003 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Hi"
+      },
+      {
+        "server": "@display-name=Rowan;id=b;user-id=1001;room-id=2002 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Bye"
+      },
+      {
+        "server": "@display-name=Rowan;id=c;user-id=1001;room-id=2002;source-room-id=3003 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Back"
+      },
+      {
+        "after": 0.2
+      }
+    ],
+    "then": {
+      "emotes": [
+        "guestWave",
+        "treeWave"
+      ]
+    }
+  },
+  {
     "name": "turning 7TV off takes its emotes away",
     "given": {
       "emotes": [

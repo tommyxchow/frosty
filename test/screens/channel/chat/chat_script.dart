@@ -5,7 +5,7 @@ library;
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:flutter/foundation.dart';
+import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frosty/models/irc.dart';
 import 'package:frosty/screens/channel/chat/details/chat_details_store.dart';
@@ -50,26 +50,6 @@ void runChatCases(String path, {bool joined = true}) {
           await script._play(step as Json);
         }
         final then = c.then as Json;
-        if (then['emotes'] case final List<dynamic> emotes) {
-          await tester.pumpUntil(
-            () => listEquals(script._read('emotes') as List?, emotes),
-            waitingFor: '$emotes to work, got ${script._read('emotes')}',
-          );
-        }
-        if (then['asksForEmoteSets'] case final List<dynamic> sets) {
-          await tester.pumpUntil(
-            () =>
-                (script._read('asksForEmoteSets') as List).length >=
-                sets.length,
-            waitingFor: 'the app to load emote sets',
-          );
-        }
-        if (then['asksWhoShares'] case final int asks) {
-          await tester.pumpUntil(
-            () => script._read('asksWhoShares') as int >= asks,
-            waitingFor: 'the app to ask who shares',
-          );
-        }
         if (then['sentToSevenTv'] case final List<dynamic> sent) {
           await tester.pumpUntil(
             () => app.sockets.events.received.length >= sent.length,
@@ -134,11 +114,18 @@ class ChatScript {
   var _sentBefore = 0;
   var _askedWhatYouModerate = 0;
 
+  /// The chat as it was last drawn. A change that doesn't lead to a redraw is
+  /// one nobody sees.
+  var _drawn = <({IRCMessage message, String? removal})>[];
+
   /// Each status line as it appeared, with the seconds since the steps began.
   final _timeline = <List<Object>>[];
   final _seen = <IRCMessage>{};
   var _finishedSleeping = 0;
   var _hasLeft = false;
+
+  /// Requests on their way. Those a case answers late are not waited for.
+  final _unanswered = <RequestOptions>[];
   var _silent = false;
 
   /// Once the line has been lost, time moves in small slices, so each try
@@ -151,6 +138,22 @@ class ChatScript {
 
   Future<void> _open({required bool needsScreen}) async {
     _answerRequests();
+    app.http.dio.interceptors.add(
+      InterceptorsWrapper(
+        onRequest: (options, handler) {
+          _unanswered.add(options);
+          handler.next(options);
+        },
+        onResponse: (response, handler) {
+          _unanswered.remove(response.requestOptions);
+          handler.next(response);
+        },
+        onError: (error, handler) {
+          _unanswered.remove(error.requestOptions);
+          handler.next(error);
+        },
+      ),
+    );
     final login = given['signedInAs'] as String?;
     if (login != null) {
       await _signIn(login);
@@ -161,8 +164,6 @@ class ChatScript {
       );
       await tester.pumpThrough(app.auth.init());
     }
-    if (given['serverTurnsAway'] == true) _server.refusing = true;
-
     _askedWhatYouModerate = app.http.requestsTo(_moderated).length;
     _start = _now();
     chat = _guarded(_openChat);
@@ -177,6 +178,14 @@ class ChatScript {
             _timeline.add([_seconds(), text]);
           }
         }
+      }).call,
+    );
+    app.onClose(
+      autorun((_) {
+        _drawn = [
+          for (final message in chat.renderMessages)
+            (message: message, removal: _removal(message)),
+        ];
       }).call,
     );
     if (needsScreen) {
@@ -322,11 +331,8 @@ class ChatScript {
   Future<void> _join() async {
     if (given['settings']?['show7TVEmotes'] != false &&
         given['sevenTvAnswersAfter'] == null) {
-      final emotes = given['emotes'] as List? ?? const [];
       await tester.pumpUntil(
-        () =>
-            chat.assetsStore.sevenTvEmoteSetId != null &&
-            emotes.every(chat.assetsStore.emoteToObject.containsKey),
+        () => chat.assetsStore.sevenTvEmoteSetId != null,
         waitingFor: 'the emotes to load',
       );
     }
@@ -596,7 +602,18 @@ class ChatScript {
       waitingFor: 'the app to hear from the server',
     );
     await _catchUp();
+    await tester.pumpUntil(
+      () => _unanswered.every(_isLate),
+      waitingFor: 'answers to its requests',
+    );
   }
+
+  bool _isLate(RequestOptions request) => switch ('${request.uri}') {
+    _history => _historyIsPending,
+    '$_sevenTvUser/2002' =>
+      _seconds() < (given['sevenTvAnswersAfter'] as num? ?? 0),
+    _ => false,
+  };
 
   /// Waits until the app has read every line sent to it and the server has
   /// read every line from the app.
@@ -661,8 +678,9 @@ class ChatScript {
     ...app.sockets.events.connections,
   ].where((connection) => connection.isOpen).toList();
 
-  Iterable<IRCMessage> get _shown =>
-      chat.renderMessages.where((message) => !_before.contains(message));
+  Iterable<IRCMessage> get _shown => _drawn
+      .map((drawn) => drawn.message)
+      .where((message) => !_before.contains(message));
 
   Object? _read(String what) => switch (what) {
     'shown' => [for (final message in _shown) _line(message)],
@@ -672,7 +690,7 @@ class ChatScript {
     'kept' => chat.messages.length,
     'oldestKept' => _line(chat.messages.first),
     'removed' => {
-      for (final message in _shown) message.tags['id']: ?_removal(message),
+      for (final (:message, :removal) in _drawn) message.tags['id']: ?removal,
     },
     'sent' => _server.received.skip(_sentBefore).toList(),
     'tries' => _server.attempts,

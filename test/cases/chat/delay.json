@@ -455,5 +455,67 @@
       ]
     },
     "bug": "They had already arrived, so they should show when their time comes."
+  },
+  {
+    "name": "choosing Reconnect in the menu loses what was held back",
+    "given": {
+      "settings": {
+        "chatDelay": 5.0
+      }
+    },
+    "when": [
+      {
+        "after": 6
+      },
+      {
+        "server": "@display-name=Rowan;id=m1;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Good morning"
+      },
+      {
+        "after": 1,
+        "userReconnects": true
+      },
+      {
+        "server": ":tmi.twitch.tv 001 willow :Welcome, GLHF!"
+      },
+      {
+        "after": 10
+      }
+    ],
+    "then": {
+      "shown": [
+        "Welcome to MapleTree's chat!"
+      ],
+      "removed": {},
+      "sent": [
+        "CAP REQ :twitch.tv/tags twitch.tv/commands",
+        "PASS oauth:FAKE-APP-TOKEN",
+        "NICK justinfan888",
+        "JOIN #mapletree"
+      ]
+    },
+    "bug": "The message had already arrived, so it should show when its time comes."
+  },
+  {
+    "name": "the emote sets the server names are loaded at once",
+    "given": {
+      "signedInAs": "willow",
+      "settings": {
+        "chatDelay": 5.0
+      }
+    },
+    "when": [
+      {
+        "after": 6
+      },
+      {
+        "server": "@display-name=Willow;emote-sets=0,301 :tmi.twitch.tv GLOBALUSERSTATE"
+      }
+    ],
+    "then": {
+      "asksForEmoteSets": [
+        "0",
+        "301"
+      ]
+    }
   }
 ]

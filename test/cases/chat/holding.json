@@ -383,5 +383,68 @@
         "Rowan: Good morning"
       ]
     }
+  },
+  {
+    "name": "a hold lasts however much arrives",
+    "given": {},
+    "when": [
+      {
+        "userTouches": {
+          "at": [
+            0,
+            0
+          ],
+          "finger": 1
+        }
+      },
+      {
+        "serverRepeats": {
+          "line": "@display-name=Hazel;id=h{n} :hazel!hazel@hazel.tmi.twitch.tv PRIVMSG #mapletree :Number {n}",
+          "times": 1000
+        }
+      },
+      {
+        "server": "@display-name=Rowan;id=m1;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Good morning"
+      },
+      {
+        "after": 0.2
+      }
+    ],
+    "then": {
+      "shown": []
+    }
+  },
+  {
+    "name": "a finger that never touched the list does not end a hold",
+    "given": {},
+    "when": [
+      {
+        "userTouches": {
+          "at": [
+            0,
+            0
+          ],
+          "finger": 1
+        }
+      },
+      {
+        "userDrags": {
+          "at": [
+            0,
+            90
+          ],
+          "finger": 2
+        }
+      },
+      {
+        "server": "@display-name=Rowan;id=m1;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Good morning"
+      },
+      {
+        "after": 0.2
+      }
+    ],
+    "then": {
+      "shown": []
+    }
   }
 ]

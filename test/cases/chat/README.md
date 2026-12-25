@@ -21,7 +21,8 @@ All optional.
 | `blocked`, `chatters`, `emotes` | logins blocked, names that already wrote, 7TV emotes of the channel |
 | `history` | what the recent messages service answers. `"fails"` means it doesn't |
 | `historyAnswersAfter`, `sevenTvAnswersAfter` | seconds until that answer comes |
-| `sharedWith` | channel ids that share this chat |
+| `sharedWith`, `guestEmotes` | channel ids that share this chat, and the 7TV emotes of guest 3003 |
+| `moderator` | signed in with the extra permission to moderate |
 | `mergedAs` | the open tab's channel id, when several tabs are merged into one list |
 
 ## when
@@ -37,7 +38,7 @@ All optional.
 | `videoLag` | the player measured that the video is this many seconds behind |
 | `user...` | what the person does. Touches are in points from the top left |
 
-Between two steps, wait until the app and the server have read everything sent so far. Time stands still while you wait.
+Between two steps, wait until the app and the server have read everything sent so far and every request has its answer. Time stands still while you wait.
 
 ## then
 
@@ -55,3 +56,8 @@ Between two steps, wait until the app and the server have read everything sent s
 | `emoteChoices`, `chatterChoices` | what the app suggests while typing |
 | `canUnban` | ids of people whose ban or timeout can be lifted |
 | `found` | names in the chatter list, after searching |
+| `emotes` | emotes that turn into pictures in chat, by name |
+| `asks...` | what the app requested: how often, or for which ids |
+| `sleepLeft`, `sleepFinished` | seconds left, and how often the timer ended |
+
+Other fields say what they mean. `rejections.json` is a plain table: send a message, let each notice arrive, and see whether the app takes the message back.

@@ -464,5 +464,177 @@
       ]
     },
     "bug": "It says 0s for a whole second. It should say nothing, or 1s."
+  },
+  {
+    "name": "turning the video on without a delay counts nothing",
+    "given": {
+      "settings": {
+        "showVideo": false
+      }
+    },
+    "when": [
+      {
+        "userChanges": {
+          "showVideo": true
+        }
+      }
+    ],
+    "then": {
+      "timeline": [],
+      "shown": []
+    }
+  },
+  {
+    "name": "a measured lag without the video counts nothing",
+    "given": {
+      "settings": {
+        "autoSyncChatDelay": true,
+        "showVideo": false
+      }
+    },
+    "when": [
+      {
+        "videoLag": 3
+      }
+    ],
+    "then": {
+      "timeline": [],
+      "shown": []
+    }
+  },
+  {
+    "name": "a measurement after coming back counts down again",
+    "given": {
+      "settings": {
+        "autoSyncChatDelay": true
+      }
+    },
+    "when": [
+      {
+        "videoLag": 1
+      },
+      {
+        "after": 1
+      },
+      {
+        "connection": "drops"
+      },
+      {
+        "server": ":tmi.twitch.tv 001 willow :Welcome, GLHF!"
+      },
+      {
+        "videoLag": 3
+      }
+    ],
+    "then": {
+      "timeline": [
+        [
+          0,
+          "Chat will sync in 1s..."
+        ],
+        [
+          1,
+          "Reconnecting... (attempt 1 of 5)"
+        ],
+        [
+          1,
+          "Reconnected (1 attempt, 0s)"
+        ],
+        [
+          1,
+          "Chat will sync in 3s..."
+        ]
+      ],
+      "shown": [
+        "Reconnected (1 attempt, 0s)",
+        "Welcome to MapleTree's chat!",
+        "Chat will sync in 3s..."
+      ]
+    }
+  },
+  {
+    "name": "a measurement after the lag was gone counts down again",
+    "given": {
+      "settings": {
+        "autoSyncChatDelay": true
+      }
+    },
+    "when": [
+      {
+        "videoLag": 1
+      },
+      {
+        "after": 1
+      },
+      {
+        "videoLag": 0
+      },
+      {
+        "videoLag": 3
+      }
+    ],
+    "then": {
+      "timeline": [
+        [
+          0,
+          "Chat will sync in 1s..."
+        ],
+        [
+          1,
+          "Chat will sync in 3s..."
+        ]
+      ],
+      "shown": [
+        "Chat will sync in 3s..."
+      ]
+    }
+  },
+  {
+    "name": "a measurement after the video was off and on counts down again",
+    "given": {
+      "settings": {
+        "autoSyncChatDelay": true
+      }
+    },
+    "when": [
+      {
+        "videoLag": 1
+      },
+      {
+        "after": 1
+      },
+      {
+        "userChanges": {
+          "showVideo": false
+        }
+      },
+      {
+        "userChanges": {
+          "showVideo": true
+        }
+      },
+      {
+        "videoLag": 3
+      }
+    ],
+    "then": {
+      "timeline": [
+        [
+          0,
+          "Chat will sync in 1s..."
+        ],
+        [
+          1,
+          "Chat will sync in 1s..."
+        ],
+        [
+          1,
+          "Chat will sync in 3s..."
+        ]
+      ],
+      "shown": [
+        "Chat will sync in 3s..."
+      ]
+    }
   }
 ]

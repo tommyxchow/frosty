@@ -71,28 +71,6 @@
     "note": "A message on its way, a warning, a held finger, a sleep timer, a countdown and held back messages."
   },
   {
-    "name": "leaving during a wait stops the tries",
-    "given": {},
-    "when": [
-      {
-        "connection": "is refused"
-      },
-      {
-        "connection": "drops"
-      },
-      {
-        "userLeaves": true
-      },
-      {
-        "after": 60
-      }
-    ],
-    "then": {
-      "openLines": 0,
-      "tries": 2
-    }
-  },
-  {
     "name": "leaving while the app joins hangs up",
     "given": {},
     "when": [
@@ -109,6 +87,86 @@
     "then": {
       "openLines": 0,
       "tries": 2
+    }
+  },
+  {
+    "name": "turning 7TV emotes off hangs up its line only",
+    "given": {},
+    "when": [
+      {
+        "userChanges": {
+          "show7TVEmotes": false
+        }
+      }
+    ],
+    "then": {
+      "openLines": 1,
+      "tries": 1
+    }
+  },
+  {
+    "name": "leaving during a countdown stops it",
+    "given": {
+      "settings": {
+        "autoSyncChatDelay": true
+      }
+    },
+    "when": [
+      {
+        "videoLag": 5
+      },
+      {
+        "after": 1.5
+      },
+      {
+        "userLeaves": true
+      },
+      {
+        "after": 10
+      }
+    ],
+    "then": {
+      "openLines": 0,
+      "tries": 1,
+      "timeline": [
+        [
+          0,
+          "Chat will sync in 5s..."
+        ],
+        [
+          1,
+          "Chat will sync in 4s..."
+        ]
+      ]
+    }
+  },
+  {
+    "name": "changing a setting after leaving does nothing",
+    "given": {},
+    "when": [
+      {
+        "userLeaves": true
+      },
+      {
+        "userChanges": {
+          "chatDelay": 3
+        }
+      },
+      {
+        "userChanges": {
+          "showVideo": false
+        }
+      },
+      {
+        "userChanges": {
+          "showVideo": true
+        }
+      }
+    ],
+    "then": {
+      "openLines": 0,
+      "tries": 1,
+      "timeline": []
     }
   }
 ]

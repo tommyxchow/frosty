@@ -739,5 +739,106 @@
       "connected": true
     },
     "bug": "The wait should end when chat is back. It runs on, replaces the working line and leaves \"attempt 0 of 5\" on the screen."
+  },
+  {
+    "name": "leaving during a wait stops the countdown and the tries",
+    "given": {
+      "signedInAs": "willow"
+    },
+    "when": [
+      {
+        "connection": "is refused"
+      },
+      {
+        "connection": "drops"
+      },
+      {
+        "after": 3.5
+      },
+      {
+        "userLeaves": true
+      },
+      {
+        "after": 60
+      }
+    ],
+    "then": {
+      "timeline": [
+        [
+          0,
+          "Reconnecting... (attempt 1 of 5)"
+        ],
+        [
+          0,
+          "Reconnecting in 1s... (attempt 2 of 5)"
+        ],
+        [
+          1,
+          "Reconnecting... (attempt 2 of 5)"
+        ],
+        [
+          1,
+          "Reconnecting in 2s... (attempt 3 of 5)"
+        ],
+        [
+          2,
+          "Reconnecting in 1s... (attempt 3 of 5)"
+        ],
+        [
+          3,
+          "Reconnecting... (attempt 3 of 5)"
+        ],
+        [
+          3,
+          "Reconnecting in 4s... (attempt 4 of 5)"
+        ]
+      ],
+      "tries": 4,
+      "connected": false
+    }
+  },
+  {
+    "name": "each return is timed from its own loss",
+    "given": {
+      "signedInAs": "willow"
+    },
+    "when": [
+      {
+        "connection": "drops"
+      },
+      {
+        "server": ":tmi.twitch.tv 001 willow :Welcome, GLHF!"
+      },
+      {
+        "after": 5,
+        "connection": "drops"
+      },
+      {
+        "after": 1,
+        "server": ":tmi.twitch.tv 001 willow :Welcome, GLHF!"
+      }
+    ],
+    "then": {
+      "timeline": [
+        [
+          0,
+          "Reconnecting... (attempt 1 of 5)"
+        ],
+        [
+          0,
+          "Reconnected (1 attempt, 0s)"
+        ],
+        [
+          5,
+          "Reconnecting... (attempt 1 of 5)"
+        ],
+        [
+          6,
+          "Reconnected (1 attempt, 1s)"
+        ]
+      ],
+      "tries": 3,
+      "connected": true
+    }
   }
 ]

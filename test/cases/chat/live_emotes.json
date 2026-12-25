@@ -922,5 +922,43 @@
       ]
     },
     "bug": "It should connect again. Nothing does until chat itself reconnects, and 7TV closes lines for every restart."
+  },
+  {
+    "name": "turning 7TV emotes off asks for nothing more, even after coming back",
+    "given": {},
+    "when": [
+      {
+        "userChanges": {
+          "show7TVEmotes": false
+        }
+      },
+      {
+        "connection": "drops"
+      },
+      {
+        "server": ":tmi.twitch.tv 001 willow :Welcome, GLHF!"
+      },
+      {
+        "after": 0.2
+      }
+    ],
+    "then": {
+      "shown": [
+        "Reconnected (1 attempt, 0s)",
+        "Welcome to MapleTree's chat!"
+      ],
+      "emotes": [],
+      "sentToSevenTv": [
+        {
+          "op": 35,
+          "d": {
+            "type": "emote_set.update",
+            "condition": {
+              "object_id": "emote-set-1"
+            }
+          }
+        }
+      ]
+    }
   }
 ]
