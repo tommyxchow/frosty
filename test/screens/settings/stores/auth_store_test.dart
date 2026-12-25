@@ -21,69 +21,69 @@ void main() {
 /// `when` happens step by step, and `then` is what the app knows afterwards.
 Future<void> _playCase(WidgetTester tester, Case c) async {
   final given = c.given as Map<String, dynamic>;
-  await withApp(tester, secureStorage: Map.from(given['saved'] as Map? ?? {}), (
-    app,
-  ) async {
-    final twitch = FakeTwitch(
-      app.http,
-      accounts: given['tokens'] as Map<String, dynamic>? ?? {},
-      blockedPages: [
-        for (final page in given['blockedPages'] as List? ?? [])
-          [
-            for (final user in page as List)
-              FakeTwitch.blocked(
-                id: user['id'] as String,
-                name: user['name'] as String,
-                login: user['login'] as String?,
-              ),
-          ],
-      ],
-      moderates: given['moderates'] as List? ?? [],
-    );
-    app.phone.cookies.twitchToken = given['webCookie'] as String?;
-    await app.show(const SizedBox());
-    final uncaught = <Object>[];
+  await withApp(
+    tester,
+    startUp: false,
+    secureStorage: Map.from(given['saved'] as Map? ?? {}),
+    (app) async {
+      final twitch = FakeTwitch(
+        app.http,
+        accounts: given['tokens'] as Map<String, dynamic>? ?? {},
+        blockedPages: [
+          for (final page in given['blockedPages'] as List? ?? [])
+            [
+              for (final user in page as List)
+                FakeTwitch.blocked(
+                  id: user['id'] as String,
+                  name: user['name'] as String,
+                  login: user['login'] as String?,
+                ),
+            ],
+        ],
+        moderates: given['moderates'] as List? ?? [],
+      );
+      app.phone.cookies.twitchToken = given['webCookie'] as String?;
+      await app.show(const SizedBox());
+      final uncaught = <Object>[];
 
-    for (final step in c.when.cast<Map<String, dynamic>>()) {
-      await _play(step, tester, app, twitch, uncaught);
-    }
+      for (final step in c.when.cast<Map<String, dynamic>>()) {
+        await _play(step, tester, app, twitch, uncaught);
+      }
 
-    final auth = app.auth;
-    final dialog = tester
-        .widgetList<Text>(find.byType(Text))
-        .map((text) => text.data)
-        .toList();
-    final now = <String, Object?>{
-      'signedIn': auth.isLoggedIn,
-      'user': auth.user.details?.id,
-      'token': auth.token,
-      'permissions': [...auth.grantedScopes],
-      'moderatorTools': auth.hasModeratorScopes,
-      'webSession': auth.gqlToken,
-      'connectionProblem': auth.error != null,
-      'blocked': [for (final user in auth.user.blockedUsers) user.displayName],
-      'blockedLogins': [
-        for (final user in auth.user.blockedUsers) user.userLogin,
-      ],
-      'moderates': [...auth.user.moderatedChannels],
-      'saved': {...app.phone.secureStorage.values},
-      'asked': [...twitch.asked],
-      'crashLabels': {
-        ...app.phone.firebase.keys,
-        'user': app.phone.firebase.userId,
-      },
-      'dialog': dialog,
-      'uncaught': [for (final error in uncaught) '$error'],
-    };
-    final then = {'uncaught': <String>[], ...c.then as Map<String, dynamic>};
-    // The app shows one "session expired" at a time, and remembers that one
-    // is open even in the next test.
-    if (find.text('Cancel').evaluate().isNotEmpty) {
-      await tester.tap(find.text('Cancel'));
-    }
-    expect(then.keys, everyElement(isIn(now.keys)));
-    expect({for (final key in then.keys) key: now[key]}, then);
-  });
+      final auth = app.auth;
+      final dialog = tester
+          .widgetList<Text>(find.byType(Text))
+          .map((text) => text.data)
+          .toList();
+      final now = <String, Object?>{
+        'signedIn': auth.isLoggedIn,
+        'user': auth.user.details?.id,
+        'token': auth.token,
+        'permissions': [...auth.grantedScopes],
+        'moderatorTools': auth.hasModeratorScopes,
+        'webSession': auth.gqlToken,
+        'connectionProblem': auth.error != null,
+        'blocked': [
+          for (final user in auth.user.blockedUsers) user.displayName,
+        ],
+        'blockedLogins': [
+          for (final user in auth.user.blockedUsers) user.userLogin,
+        ],
+        'moderates': [...auth.user.moderatedChannels],
+        'saved': {...app.phone.secureStorage.values},
+        'asked': [...twitch.asked],
+        'crashLabels': {
+          ...app.phone.firebase.keys,
+          'user': app.phone.firebase.userId,
+        },
+        'dialog': dialog,
+        'uncaught': [for (final error in uncaught) '$error'],
+      };
+      final then = {'uncaught': <String>[], ...c.then as Map<String, dynamic>};
+      expect(then.keys, everyElement(isIn(now.keys)));
+      expect({for (final key in then.keys) key: now[key]}, then);
+    },
+  );
 }
 
 Future<void> _play(

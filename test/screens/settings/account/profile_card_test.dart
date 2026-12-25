@@ -22,7 +22,7 @@ void main() {
     Map<String, String> saved,
     Future<void> Function(TestApp app, FakeTwitch twitch) body, {
     bool offline = false,
-  }) => withApp(tester, secureStorage: saved, (app) async {
+  }) => withApp(tester, startUp: false, secureStorage: saved, (app) async {
     final twitch = FakeTwitch(app.http, accounts: willow)..offline = offline;
     await tester.pumpThrough(app.auth.init());
     await app.show(Scaffold(body: ProfileCard(authStore: app.auth)));

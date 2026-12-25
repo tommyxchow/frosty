@@ -11,26 +11,29 @@ void main() {
     WidgetTester tester,
     List<List<Json>> pages,
     Future<void> Function(TestApp app, FakeTwitch twitch) body,
-  ) => withApp(tester, secureStorage: {'user_token': 'FAKE-WILLOW'}, (
-    app,
-  ) async {
-    final twitch = FakeTwitch(
-      app.http,
-      accounts: {
-        'FAKE-WILLOW': {
-          'id': '9001',
-          'name': 'Willow',
-          'permissions': <String>[],
+  ) => withApp(
+    tester,
+    startUp: false,
+    secureStorage: {'user_token': 'FAKE-WILLOW'},
+    (app) async {
+      final twitch = FakeTwitch(
+        app.http,
+        accounts: {
+          'FAKE-WILLOW': {
+            'id': '9001',
+            'name': 'Willow',
+            'permissions': <String>[],
+          },
         },
-      },
-      blockedPages: pages,
-    );
-    await tester.pumpThrough(app.auth.init());
-    await app.show(Scaffold(body: BlockedUsers(authStore: app.auth)));
-    await tester.pumpAndSettle();
-    twitch.asked.clear();
-    await body(app, twitch);
-  });
+        blockedPages: pages,
+      );
+      await tester.pumpThrough(app.auth.init());
+      await app.show(Scaffold(body: BlockedUsers(authStore: app.auth)));
+      await tester.pumpAndSettle();
+      twitch.asked.clear();
+      await body(app, twitch);
+    },
+  );
 
   testWidgets('nobody blocked says so', (tester) async {
     await withList(tester, [], (app, _) async {

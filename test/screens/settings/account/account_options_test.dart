@@ -11,20 +11,27 @@ void main() {
   Future<void> withSheet(
     WidgetTester tester,
     Future<void> Function(TestApp app) body,
-  ) => withApp(tester, secureStorage: {'default_token': 'FAKE-GUEST'}, (
-    app,
-  ) async {
-    await app.signIn(
-      user: userJson(id: '9001', name: 'Willow'),
-      blocked: [
-        {'user_id': '3001', 'user_login': 'bramble', 'display_name': 'Bramble'},
-      ],
-    );
-    await app.show(Scaffold(body: ProfileCard(authStore: app.auth)));
-    await tester.tap(find.textContaining('Willow'));
-    await tester.pumpAndSettle();
-    await body(app);
-  });
+  ) => withApp(
+    tester,
+    startUp: false,
+    secureStorage: {'default_token': 'FAKE-GUEST'},
+    (app) async {
+      await app.signIn(
+        user: userJson(id: '9001', name: 'Willow'),
+        blocked: [
+          {
+            'user_id': '3001',
+            'user_login': 'bramble',
+            'display_name': 'Bramble',
+          },
+        ],
+      );
+      await app.show(Scaffold(body: ProfileCard(authStore: app.auth)));
+      await tester.tap(find.textContaining('Willow'));
+      await tester.pumpAndSettle();
+      await body(app);
+    },
+  );
 
   testWidgets('logging out asks first, and Cancel keeps the person', (
     tester,
