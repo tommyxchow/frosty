@@ -275,19 +275,20 @@ class Emote {
   /// other trace of it.
   @JsonKey(includeToJson: false)
   String get pageUrl {
-    final id = switch (Uri.tryParse(url)?.pathSegments) {
+    final path = Uri.tryParse(url)?.pathSegments.skip(pathPartsBefore);
+    final id = switch (path?.toList()) {
       ['emote', final id, ...] when id.isNotEmpty => id,
       _ => null,
     };
     if (id == null) return url;
     return switch (type) {
       EmoteType.sevenTVGlobal ||
-      EmoteType.sevenTVChannel => 'https://7tv.app/emotes/$id',
+      EmoteType.sevenTVChannel => '$sevenTVEmotePagesUrl/$id',
       EmoteType.bttvGlobal ||
       EmoteType.bttvChannel ||
-      EmoteType.bttvShared => 'https://betterttv.com/emotes/$id',
+      EmoteType.bttvShared => '$bttvEmotePagesUrl/$id',
       EmoteType.ffzGlobal ||
-      EmoteType.ffzChannel => 'https://www.frankerfacez.com/emoticon/$id',
+      EmoteType.ffzChannel => '$ffzEmotePagesUrl/$id',
       _ => url,
     };
   }

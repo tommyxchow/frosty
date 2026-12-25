@@ -38,6 +38,10 @@ const _real = [
   'https://api.frankerfacez.com/v1',
   'https://7tv.io/v3',
   'wss://events.7tv.io/v3',
+  'https://7tv.app/emotes',
+  'https://betterttv.com/emotes',
+  'https://www.frankerfacez.com/emoticon',
+  'https://www.twitch.tv',
   'https:',
 ];
 
@@ -73,16 +77,12 @@ void main() {
   test('nothing else in the app has an address of its own', () {
     // Pages a person opens, and what the video says it comes from.
     const links = {
-      r'https://7tv.app/emotes/$id',
-      r'https://betterttv.com/emotes/$id',
       r'https://github.com/tommyxchow/frosty',
       r'https://github.com/tommyxchow/frosty/releases/tag/v$version',
       r'https://player.twitch.tv',
       r'https://recent-messages.robotty.de/',
       r'https://tommychow.com',
       r'https://www.buymeacoffee.com/tommychow',
-      r'https://www.frankerfacez.com/emoticon/$id',
-      r'https://www.twitch.tv/$userLogin/report',
     };
     final address = RegExp(r'''(?:https?|wss?)://\w[^'"]*|host: ['"][^'"]*''');
     final found = <String>{

@@ -39,6 +39,7 @@ const people = bodyOf('helix/users');
 const channels = bodyOf('helix/channels');
 /** Where Willow is a moderator. */
 const moderated = new Set(bodyOf('moderation/channels').map((it) => it.broadcaster_login));
+const blockedAtFirst = bodyOf('helix/users/blocks');
 const willow = people.find((it) => it.login === 'willow')!;
 
 /** Somebody of a crowd too big to write down, like Acorn7. Their address has the number too. */
@@ -69,6 +70,8 @@ const wellBehaved = {
   leavesOut: '',
   /** A live channel has a video. Without one it looks like a stream that just ended. */
   hasVideo: false,
+  /** Channels whose stream is over, by login. */
+  ended: [] as string[],
   /** How many emotes MapleTree has on 7TV, in place of the one in data/. */
   emoteCount: 0,
 };
@@ -92,6 +95,8 @@ export function start({ port = 4000, controlPort = port && port + 1 } = {}) {
   let heard: string[] = [];
   /** What a moderator did, as the call with who or what it was about. */
   let moderation: string[] = [];
+  /** Whom Willow blocks, like Twitch lists them. */
+  let blocks = [...blockedAtFirst];
   /** Every message in chat by its id, so that it can be deleted. */
   let said = new Map<string, { channel: string; login: string; text: string }>();
   /** The browser that opened the login page, as it named itself. */
@@ -155,6 +160,7 @@ export function start({ port = 4000, controlPort = port && port + 1 } = {}) {
       }
       const missing = found.needs?.find((name) => !query.has(name));
       if (missing) return error(400, 'Bad Request', `Missing required parameter "${missing}"`);
+      if (real === `${helix}users/blocks` && request.method !== 'GET') block(request.method, query.get('target_user_id')!);
       if (real.startsWith(`${helix}moderation/`) && request.method !== 'GET') await moderate(request, real, query);
     }
 
@@ -173,6 +179,14 @@ export function start({ port = 4000, controlPort = port && port + 1 } = {}) {
       return JSON.parse(own.replaceAll(`"${emote.name}"`, `"fox${index + 1}"`));
     });
     return { ...user, emote_set: { ...user.emote_set, emotes, emote_count: emotes.length } };
+  }
+
+  function block(method: string, id: string) {
+    blocks = blocks.filter((it) => it.user_id !== id);
+    const person = everybody.find((it) => it.id === id);
+    if (method === 'PUT' && person) {
+      blocks.unshift({ user_id: id, user_login: person.login, display_name: person.display_name });
+    }
   }
 
   /** Twitch tells everybody in the channel what a moderator did, and so does this. */
@@ -198,6 +212,8 @@ export function start({ port = 4000, controlPort = port && port + 1 } = {}) {
     let data = body.data as Json[];
     if (!Array.isArray(data)) return body;
     if (found.call === `GET ${helix}users`) data = everybody;
+    if (found.call === `GET ${helix}users/blocks`) data = blocks;
+    if (found.call.startsWith(`GET ${helix}streams`)) data = data.filter((it) => !mood.ended.includes(it.user_login));
     const asked = Object.entries(filter).filter(([name]) => query.has(name));
     if (asked.length) {
       data = data.filter((it) => asked.some(([name, field]) => query.getAll(name).includes(it[field!])));
@@ -387,6 +403,7 @@ export function start({ port = 4000, controlPort = port && port + 1 } = {}) {
       mood = structuredClone(wellBehaved);
       heard = [];
       moderation = [];
+      blocks = [...blockedAtFirst];
       said = new Map();
       stopTalking();
       goOnline();
@@ -407,6 +424,9 @@ export function start({ port = 4000, controlPort = port && port + 1 } = {}) {
     },
     'show video'() {
       mood.hasVideo = true;
+    },
+    'end stream'({ channel }) {
+      mood.ended.push(channel);
     },
     'have emotes'({ count }) {
       mood.emoteCount = Number(count);
@@ -538,7 +558,10 @@ export function start({ port = 4000, controlPort = port && port + 1 } = {}) {
       if (host === 'twitch.tv' && path === '/login') {
         return page(`<p>Signed in</p><script>location.replace('/www.twitch.tv/?no-reload=true')</script>`);
       }
-      if (host === 'www.twitch.tv') return page('<p>Home</p>');
+      if (host === 'www.twitch.tv') return page(path.endsWith('/report') ? '<p>Report somebody</p>' : '<p>Home</p>');
+      // What "Open in browser" opens, with the emote's id at the end.
+      const emotePage = emotePages[host];
+      if (emotePage) return page(`<h1>${emotePage}</h1><p>The page of emote ${Bun.escapeHTML(path.split('/').pop()!)}</p>`);
       if (/^(static-cdn\.jtvnw\.net|cdn\.)/.test(host)) return picture(path);
       if (host === 'gql.twitch.tv') return Response.json(playbackToken);
       // Without a video a live channel looks like a stream that just ended. Nothing
@@ -588,6 +611,12 @@ const sevenTV = otherServices.find((it) => it.call === 'GET https://7tv.io/v3/us
 
 /** leafSpin, the one emote here that moves: it goes through four colors in a second. */
 const movingEmote = '5b0000000000000000000103';
+
+const emotePages: Record<string, string> = {
+  '7tv.app': 'Pretend 7TV',
+  'betterttv.com': 'Pretend BetterTTV',
+  'www.frankerfacez.com': 'Pretend FrankerFaceZ',
+};
 
 /** Not a service of Twitch's, whose video comes from a different address each time. */
 const video = 'video.pretend';

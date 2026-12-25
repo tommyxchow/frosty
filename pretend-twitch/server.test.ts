@@ -330,6 +330,28 @@ describe('misbehaving', () => {
     expect(Date.now() - from).toBeGreaterThanOrEqual(200);
   });
 
+  test('a stream can end, and somebody can be blocked and unblocked', async () => {
+    const token = (await signIn()).get('access_token');
+    const names = async (url: string, field: string) =>
+      (await (await get(url, token)).json()).data.map((it: any) => it[field]);
+    const streams = 'https://api.twitch.tv/helix/streams';
+    expect(await names(streams, 'user_login')).toContain('birch');
+    await tell({ do: 'end stream', channel: 'birch' });
+    expect(await names(streams, 'user_login')).not.toContain('birch');
+
+    const list = 'https://api.twitch.tv/helix/users/blocks';
+    await get(`${list}?target_user_id=1002`, token, { method: 'PUT' });
+    expect(await names(`${list}?broadcaster_id=9001`, 'display_name')).toEqual(['Hazel', 'Nettle']);
+    await get(`${list}?target_user_id=1002`, token, { method: 'DELETE' });
+    expect(await names(`${list}?broadcaster_id=9001`, 'display_name')).toEqual(['Nettle']);
+  });
+
+  test("an emote's page is there for each service", async () => {
+    for (const address of ['7tv.app/emotes', 'betterttv.com/emotes', 'www.frankerfacez.com/emoticon']) {
+      expect(await (await get(`https://${address}/77`)).text()).toContain('The page of emote 77');
+    }
+  });
+
   test('somebody can be made to talk', async () => {
     const chat = await openChat('', 'justinfan888');
     await chat.settle();
