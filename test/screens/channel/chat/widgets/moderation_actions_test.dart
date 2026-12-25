@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:frosty/screens/channel/chat/widgets/moderation_actions.dart';
 import 'package:http_mock_adapter/http_mock_adapter.dart';
 
 import '../chat_screen.dart';
@@ -8,10 +9,11 @@ const _bansUrl = 'https://api.twitch.tv/helix/moderation/bans';
 const _enable = 'Enable moderator tools…';
 const _letBackIn = 'Remove ban or timeout';
 
-List<String> _offered() => [
-  for (final action in ['Delete', 'Timeout 10min', 'Ban', _letBackIn, _enable])
-    if (find.text(action).evaluate().isNotEmpty) action,
-];
+const _why = 'Authorize Twitch permissions to delete, timeout, and ban.';
+
+/// What the open menu offers a moderator, in order.
+List<String> _offered() =>
+    linesIn(find.byType(ModerationActions))..remove(_why);
 
 /// Twitch removing Rowan, for some seconds or for good.
 String _removed([int? seconds]) =>
@@ -33,8 +35,8 @@ void main() {
           if (given['signedIn'] != false)
             userState(mod: given['badge'] == true),
           chatLine('Good morning'),
-          if (given['removed'] case final removed?)
-            _removed(removed is int ? removed : null),
+          if (given['removed'] case final Json removed)
+            _removed(removed['seconds']),
         ]);
         if (given['from'] == 'person') {
           await screen.openPersonMenu('Rowan');
@@ -156,10 +158,7 @@ void main() {
     await withChat(tester, (screen) async {
       await screen.receive([userState(mod: true), chatLine('Good morning')]);
       await screen.longPress(screen.message('Good morning'));
-      expect(
-        find.text('Authorize Twitch permissions to delete, timeout, and ban.'),
-        findsOneWidget,
-      );
+      expect(find.text(_why), findsOneWidget);
       await screen.tap(find.text(_enable));
       expect(findWebView(), findsOneWidget);
       expect(find.text('Copy message'), findsNothing);

@@ -7,7 +7,7 @@
     "then": {
       "offers": []
     },
-    "note": "\"toolsAllowed\" is whether the person let the app use Twitch's moderator tools when signing in. \"from\" is where the menu is opened: by holding a message, or from the sheet about a person."
+    "note": "\"toolsAllowed\" is whether the person let the app use Twitch's moderator tools when signing in. \"from\" is where the menu is opened: by holding a message, or from the sheet about a person. This channel is 2002, and \"moderates\" lists the channels Twitch says the person moderates. \"badge\" is whether chat gives them the moderator badge here. \"removed\" is a timeout of some seconds, or a ban when there is no number."
   },
   {
     "name": "a viewer who allowed the tools for other channels is offered nothing",
@@ -122,7 +122,9 @@
       "moderates": [
         "2002"
       ],
-      "removed": 600
+      "removed": {
+        "seconds": 600
+      }
     },
     "then": {
       "offers": [
@@ -140,7 +142,9 @@
       "moderates": [
         "2002"
       ],
-      "removed": "for good",
+      "removed": {
+        "seconds": null
+      },
       "from": "person"
     },
     "then": {
@@ -155,7 +159,9 @@
     "name": "a viewer cannot let anyone back in",
     "given": {
       "toolsAllowed": false,
-      "removed": 600
+      "removed": {
+        "seconds": 600
+      }
     },
     "then": {
       "offers": []

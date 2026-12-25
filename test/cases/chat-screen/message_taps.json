@@ -31,8 +31,10 @@
       "tapped": "example.com/tree"
     },
     "then": {
-      "crashes": true
+      "opens": null,
+      "reportsCrash": true
     },
+    "note": "With \"reportsCrash\" the app stays open, but the failure is reported as a crash because nothing handled it.",
     "bug": "Opening it inside the app needs an http or https address, so the tap fails without a word. It should open https://example.com/tree."
   },
   {
@@ -57,7 +59,8 @@
       "tapped": "(https://example.com/tree)"
     },
     "then": {
-      "crashes": true
+      "opens": null,
+      "reportsCrash": true
     },
     "bug": "The parentheses are taken as part of the address. It should open https://example.com/tree."
   },
@@ -80,7 +83,8 @@
       "tapped": "tree.pdf"
     },
     "then": {
-      "crashes": true
+      "opens": null,
+      "reportsCrash": true
     },
     "bug": "It is no web address. It should be plain text, or say that it cannot be opened."
   },
@@ -91,6 +95,7 @@
       "tapped": "@fern"
     },
     "then": {
+      "opens": null,
       "looksUp": "fern"
     }
   },
@@ -101,6 +106,7 @@
       "tapped": "@fern,"
     },
     "then": {
+      "opens": null,
       "looksUp": "fern"
     }
   },
@@ -111,6 +117,7 @@
       "tapped": "@fern!"
     },
     "then": {
+      "opens": null,
       "looksUp": "fern!"
     },
     "bug": "Nobody has that name, so nothing opens. It should look up \"fern\"."
@@ -122,6 +129,7 @@
       "tapped": "@fern."
     },
     "then": {
+      "opens": null,
       "looksUp": "fern."
     },
     "bug": "Nobody has that name, so nothing opens. It should look up \"fern\"."
@@ -133,6 +141,7 @@
       "tapped": "@fern:"
     },
     "then": {
+      "opens": null,
       "looksUp": "fern:"
     },
     "bug": "Nobody has that name, so nothing opens. It should look up \"fern\"."
@@ -143,6 +152,8 @@
       "text": "hello there",
       "tapped": "hello"
     },
-    "then": {}
+    "then": {
+      "opens": null
+    }
   }
 ]

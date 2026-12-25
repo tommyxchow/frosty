@@ -3,8 +3,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../chat_screen.dart';
 
-const _menu = ['Copy message', 'Copy message and paste', 'Reply to message'];
-
 void main() {
   runWidgetCases('chat-screen/message_taps', (tester, c) async {
     await withChat(tester, settings: c.given['settings'] ?? const {}, (
@@ -20,11 +18,11 @@ void main() {
       final opened = screen.app.phone.links.opened.singleOrNull;
       final lookedUp = screen.app.http.requests.skip(before).firstOrNull?.uri;
       expect({
-        if (opened != null) 'opens': opened.url,
+        'opens': opened?.url,
         if (opened != null) 'in': opened.inApp ? 'app' : 'browser',
         'looksUp': ?lookedUp?.queryParameters['login'],
         // Looking up somebody who is not there has its own test.
-        if (crashes.isNotEmpty && lookedUp == null) 'crashes': true,
+        if (crashes.isNotEmpty && lookedUp == null) 'reportsCrash': true,
       }, c.then);
     });
   });
@@ -160,8 +158,8 @@ void main() {
       final copied = screen.app.phone.system.clipboard;
       expect({
         'menu': [
-          for (final item in _menu)
-            if (find.text(item).evaluate().isNotEmpty) item,
+          for (final item in find.byType(ListTile).evaluate())
+            linesIn(find.byWidget(item.widget)).single,
         ],
         'copied': copied,
       }, c.then);

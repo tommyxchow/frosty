@@ -20,7 +20,8 @@
         "body": null
       },
       "says": "Message deleted"
-    }
+    },
+    "note": "The channel is 2002 and the signed-in moderator 9001. They hold message-1, written by Rowan, 1001. \"says\" is the message that pops up over the chat."
   },
   {
     "name": "someone is timed out for ten minutes",
