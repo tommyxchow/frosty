@@ -226,6 +226,41 @@
     }
   },
   {
+    "name": "leaving the login page right after allowing the app keeps what is below it",
+    "given": {
+      "saved": {
+        "default_token": "FAKE-GUEST"
+      },
+      "tokens": {
+        "FAKE-GUEST": {},
+        "FAKE-WILLOW": {
+          "id": "9001",
+          "name": "Willow",
+          "permissions": [
+            "chat:read"
+          ]
+        }
+      },
+      "from": "settings"
+    },
+    "when": [
+      {
+        "page": "https://twitch.tv/login#access_token=FAKE-WILLOW&scope=chat%3Aread&token_type=bearer"
+      },
+      {
+        "person": "goes back"
+      },
+      {
+        "page": "https://www.twitch.tv/?no-reload=true"
+      }
+    ],
+    "then": {
+      "signedIn": true,
+      "pageOpen": false,
+      "shows": "Log in again"
+    }
+  },
+  {
     "name": "a login page that leaves no web session keeps the saved one",
     "given": {
       "saved": {

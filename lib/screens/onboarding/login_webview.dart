@@ -21,7 +21,7 @@ void openEnableModeratorTools(AuthStore authStore, {BuildContext? context}) {
 }
 
 /// Reusable WebView widget for Twitch OAuth login flow
-class LoginWebView extends StatelessWidget {
+class LoginWebView extends StatefulWidget {
   /// Optional widget to navigate to after successful login
   final Widget? routeAfter;
 
@@ -36,13 +36,25 @@ class LoginWebView extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
-    final authStore = context.read<AuthStore>();
+  State<LoginWebView> createState() => _LoginWebViewState();
+}
 
+class _LoginWebViewState extends State<LoginWebView> {
+  // Made once, since a new one starts the login over.
+  late final _controller = context
+      .read<AuthStore>()
+      .createAuthWebViewController(
+        findLoginPage: () => mounted ? ModalRoute.of(context) : null,
+        routeAfter: widget.routeAfter,
+        upgradeModeratorScopes: widget.upgradeModeratorScopes,
+      );
+
+  @override
+  Widget build(BuildContext context) {
     return Scaffold(
       appBar: FrostyAppBar(
         title: Text(
-          upgradeModeratorScopes
+          widget.upgradeModeratorScopes
               ? 'Enable moderator tools'
               : 'Connect with Twitch',
         ),
@@ -68,12 +80,7 @@ class LoginWebView extends StatelessWidget {
           ),
         ],
       ),
-      body: WebViewWidget(
-        controller: authStore.createAuthWebViewController(
-          routeAfter: routeAfter,
-          upgradeModeratorScopes: upgradeModeratorScopes,
-        ),
-      ),
+      body: WebViewWidget(controller: _controller),
     );
   }
 }

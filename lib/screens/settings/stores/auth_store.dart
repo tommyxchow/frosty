@@ -135,8 +135,12 @@ abstract class AuthBase with Store {
   Future<bool>? _loginPageAnswer;
 
   /// Navigation handler for the login webview. Fires on every navigation request (whenever the URL changes).
+  ///
+  /// [findLoginPage] gives the page it is on, or null once that is gone. It can
+  /// close before Twitch is done, and then what is below it stays.
   NavigationDecision handleNavigation({
     required NavigationRequest request,
+    required Route<void>? Function() findLoginPage,
     Widget? routeAfter,
     bool upgradeModeratorScopes = false,
   }) {
@@ -176,14 +180,18 @@ abstract class AuthBase with Store {
         return NavigationDecision.navigate;
       }
 
+      final loginPage = findLoginPage();
+      final navigator = navigatorKey.currentState;
+      if (loginPage == null || !loginPage.isActive || navigator == null) {
+        return NavigationDecision.navigate;
+      }
+
+      // Its help or a question can be on top.
+      navigator.popUntil((route) => route == loginPage);
+      // Pop the WebView to return to the previous screen
+      navigator.pop();
       if (routeAfter != null) {
-        navigatorKey.currentState?.pop();
-        navigatorKey.currentState?.push(
-          MaterialPageRoute(builder: (context) => routeAfter),
-        );
-      } else {
-        // Pop the WebView to return to the previous screen
-        navigatorKey.currentState?.pop();
+        navigator.push(MaterialPageRoute(builder: (context) => routeAfter));
       }
     }
 
@@ -192,6 +200,7 @@ abstract class AuthBase with Store {
   }
 
   WebViewController createAuthWebViewController({
+    required Route<void>? Function() findLoginPage,
     Widget? routeAfter,
     bool upgradeModeratorScopes = false,
   }) {
@@ -220,6 +229,7 @@ abstract class AuthBase with Store {
           onNavigationRequest: (request) {
             NavigationDecision decide() => handleNavigation(
               request: request,
+              findLoginPage: findLoginPage,
               routeAfter: routeAfter,
               upgradeModeratorScopes: upgradeModeratorScopes,
             );
