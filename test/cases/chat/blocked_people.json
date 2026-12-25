@@ -115,5 +115,35 @@
       ]
     },
     "bug": "They should be hidden at once. The block is stored under \"Rowan\", but messages come from \"rowan\". It works after the next start."
+  },
+  {
+    "name": "a reply to someone blocked shows without the quote",
+    "given": {
+      "signedInAs": "willow",
+      "blocked": [
+        "rowan"
+      ]
+    },
+    "when": [
+      {
+        "server": "@display-name=Hazel;tmi-sent-ts=1420070400000;reply-parent-display-name=Rowan;reply-parent-msg-body=good\\sone;reply-parent-msg-id=m1;reply-parent-user-id=1001;reply-parent-user-login=rowan;id=m2;user-id=1002 :hazel!hazel@hazel.tmi.twitch.tv PRIVMSG #mapletree :@Rowan I agree"
+      },
+      {
+        "after": 0.2
+      }
+    ],
+    "then": {
+      "shown": [
+        "Hazel: @Rowan I agree"
+      ],
+      "lastMessage": {
+        "id": "m2",
+        "userId": "1002",
+        "sentAt": "2015-01-01T00:00:00.000Z",
+        "repliesTo": null,
+        "repliesToName": null,
+        "repliesToText": null
+      }
+    }
   }
 ]

@@ -121,6 +121,11 @@ abstract class ChatStoreBase with Store {
     );
   }
 
+  bool _isBlocked(String? login) =>
+      !_userState.mod &&
+      channelName != auth.user.details?.login &&
+      auth.user.blockedUsers.any((blocked) => blocked.userLogin == login);
+
   bool _isMuted(String? text) =>
       text != null && (_mutedWords?.hasMatch(text.toLowerCase()) ?? false);
 
@@ -747,16 +752,7 @@ abstract class ChatStoreBase with Store {
         }
 
         // Filter messages from any blocked users if not a moderator or not the channel owner.
-        if (!_userState.mod &&
-            channelName != auth.user.details?.login &&
-            auth.user.blockedUsers
-                .where(
-                  (blockedUser) =>
-                      blockedUser.userLogin == parsedIRCMessage.user,
-                )
-                .isNotEmpty) {
-          continue;
-        }
+        if (_isBlocked(parsedIRCMessage.user)) continue;
 
         // Filter messages containing any muted words, but only what people
         // write: a notice or a ban is news from the server. Must use `continue`
@@ -766,6 +762,14 @@ abstract class ChatStoreBase with Store {
             parsedIRCMessage.command == Command.privateMessage ||
             parsedIRCMessage.command == Command.userNotice;
         if (isFromPerson && _isMuted(parsedIRCMessage.message)) continue;
+
+        // A reply would bring back what the two filters above hid.
+        final tags = parsedIRCMessage.tags;
+        if (tags['reply-parent-msg-body'] case final quote?
+            when _isMuted(quote) ||
+                _isBlocked(tags['reply-parent-user-login'])) {
+          tags.removeWhere((tag, _) => tag.startsWith('reply-parent-'));
+        }
 
         switch (parsedIRCMessage.command) {
           case Command.privateMessage:
