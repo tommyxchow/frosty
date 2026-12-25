@@ -321,10 +321,15 @@ abstract class ChatStoreBase with Store {
   /// Pending delayed 7TV payloads waiting to be rendered.
   final _pendingSevenTVCallbacks = Queue<_DelayedCallback>();
 
-  /// Whether messages wait because the person is reading back.
+  /// Whether messages from others wait because the person is reading back.
   @computed
   bool get hasMissedMessages =>
-      !_autoScroll && messageBuffer.any((m) => m.tags['id'] != null);
+      !_autoScroll &&
+      messageBuffer.any(
+        (message) =>
+            message.tags['id'] != null &&
+            message.user != auth.user.details?.login,
+      );
 
   /// The set of message IDs that have been revealed by the user (for deleted messages).
   final revealedMessageIds = ObservableSet<String>();

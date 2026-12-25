@@ -20,6 +20,7 @@ void main() {
     tester,
   ) async {
     await withApp(tester, (app) async {
+      await app.signIn();
       final tabs =
           ChatTabsStore(
             twitchApi: app.twitchApi,
@@ -51,16 +52,18 @@ void main() {
       tabs.setActiveTab(0);
       expect(tabs.hasUnreadMessages(1), isFalse);
 
-      birch.messageBuffer.add(IRCMessage.createNotice(message: 'A notice'));
+      // Neither the app's own lines nor your own messages count.
+      birch.messageBuffer
+        ..add(IRCMessage.createNotice(message: 'A notice'))
+        ..add(_message('willow'));
       expect(tabs.hasUnreadMessages(1), isFalse);
 
-      birch.messageBuffer.add(
-        IRCMessage.fromString(
-          '@display-name=Rowan;id=m1;user-id=1001 '
-          ':rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #birchtree :Hi',
-        ),
-      );
+      birch.messageBuffer.add(_message('rowan'));
       expect(tabs.hasUnreadMessages(1), isTrue);
     });
   });
 }
+
+IRCMessage _message(String login) => IRCMessage.fromString(
+  '@id=by-$login :$login!$login@$login.tmi.twitch.tv PRIVMSG #birchtree :Hi',
+);
