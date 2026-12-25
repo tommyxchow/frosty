@@ -1,0 +1,140 @@
+[
+  {
+    "name": "a smiley is an emoji",
+    "given": {
+      "character": "😀"
+    },
+    "then": {
+      "isEmoji": true
+    }
+  },
+  {
+    "name": "a hand with a skin tone is an emoji",
+    "given": {
+      "character": "👍🏽"
+    },
+    "then": {
+      "isEmoji": true
+    }
+  },
+  {
+    "name": "a heart is an emoji",
+    "given": {
+      "character": "❤️"
+    },
+    "then": {
+      "isEmoji": true
+    }
+  },
+  {
+    "name": "an old weather symbol is an emoji",
+    "given": {
+      "character": "☀️"
+    },
+    "then": {
+      "isEmoji": true
+    }
+  },
+  {
+    "name": "a star is an emoji",
+    "given": {
+      "character": "⭐"
+    },
+    "then": {
+      "isEmoji": true
+    }
+  },
+  {
+    "name": "a vehicle is an emoji",
+    "given": {
+      "character": "🚀"
+    },
+    "then": {
+      "isEmoji": true
+    }
+  },
+  {
+    "name": "a flag is an emoji",
+    "given": {
+      "character": "🇯🇵"
+    },
+    "then": {
+      "isEmoji": true
+    }
+  },
+  {
+    "name": "a family joined into one character is an emoji",
+    "given": {
+      "character": "👨‍👩‍👧"
+    },
+    "then": {
+      "isEmoji": true
+    }
+  },
+  {
+    "name": "a trademark sign is an emoji",
+    "given": {
+      "character": "™"
+    },
+    "then": {
+      "isEmoji": true
+    },
+    "note": "So are © and ®. Phones draw all three as text unless asked."
+  },
+  {
+    "name": "an emoji from 2020 or later is text",
+    "given": {
+      "character": "🪴"
+    },
+    "then": {
+      "isEmoji": false
+    },
+    "bug": "Drawn as ordinary text. It should be drawn as an emoji like the others."
+  },
+  {
+    "name": "a number in a box is text",
+    "given": {
+      "character": "1️⃣"
+    },
+    "then": {
+      "isEmoji": false
+    },
+    "bug": "Drawn as ordinary text. It should be drawn as an emoji like the others."
+  },
+  {
+    "name": "a letter is text",
+    "given": {
+      "character": "a"
+    },
+    "then": {
+      "isEmoji": false
+    }
+  },
+  {
+    "name": "a digit is text",
+    "given": {
+      "character": "7"
+    },
+    "then": {
+      "isEmoji": false
+    }
+  },
+  {
+    "name": "a punctuation mark is text",
+    "given": {
+      "character": "!"
+    },
+    "then": {
+      "isEmoji": false
+    }
+  },
+  {
+    "name": "a Japanese letter is text",
+    "given": {
+      "character": "テ"
+    },
+    "then": {
+      "isEmoji": false
+    }
+  }
+]
