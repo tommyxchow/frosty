@@ -107,7 +107,7 @@ abstract class AuthBase with Store {
   /// Authentication headers for Twitch API requests.
   @computed
   Map<String, String> get headersTwitch => {
-    'Authorization': 'Bearer $_token',
+    if (_token != null) 'Authorization': 'Bearer $_token',
     'Client-Id': clientId,
   };
 
