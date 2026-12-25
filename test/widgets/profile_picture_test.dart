@@ -79,9 +79,7 @@ void main() {
     });
   });
 
-  // Bug: it should show no picture until the new one is there. For a moment one
-  // person has another's face.
-  testWidgets('when the person changes, the old picture stays until the new '
+  testWidgets('when the person changes, there is no picture until the new '
       'person is found', (tester) async {
     await withImages(tester, (app, images) async {
       _hasUser(app, 'hazel');
@@ -91,7 +89,7 @@ void main() {
 
       await app.show(_pictures(['linden']));
       await tester.pump(const Duration(seconds: 2));
-      expect(FakeImages.shown, findsOneWidget);
+      expect(FakeImages.shown, findsNothing);
       expect(images.downloads, ['https://example.com/picture-of-hazel.png']);
 
       await tester.pump(const Duration(seconds: 2));

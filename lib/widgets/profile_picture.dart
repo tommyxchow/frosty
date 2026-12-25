@@ -61,6 +61,8 @@ class _ProfilePictureState extends State<ProfilePicture> {
 
     return ClipOval(
       child: FutureBuilder<String>(
+        // Someone else starts without a picture, not with this person's.
+        key: ValueKey(widget.userLogin),
         future: _getProfileImageUrl(),
         builder: (context, snapshot) {
           return snapshot.hasData
