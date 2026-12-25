@@ -1,0 +1,493 @@
+[
+  {
+    "name": "logging in opens Twitch's own page and asks for six permissions",
+    "given": {
+      "saved": {
+        "default_token": "FAKE-GUEST"
+      },
+      "tokens": {
+        "FAKE-GUEST": {}
+      },
+      "from": "settings"
+    },
+    "then": {
+      "opens": {
+        "address": "https://id.twitch.tv/oauth2/authorize",
+        "asks": {
+          "redirect_uri": "https://twitch.tv/login",
+          "response_type": "token",
+          "scope": "chat:read chat:edit user:read:follows user:read:blocked_users user:manage:blocked_users user:manage:chat_color",
+          "force_verify": "true"
+        }
+      },
+      "pageOpen": true
+    },
+    "note": "force_verify makes Twitch show who is logging in each time, so another account can be picked."
+  },
+  {
+    "name": "someone who turned on moderator tools is asked for those permissions again after signing out",
+    "given": {
+      "saved": {
+        "default_token": "FAKE-GUEST",
+        "last_user_id": "9001",
+        "moderator_scopes_opt_in_user_id": "9001"
+      },
+      "tokens": {
+        "FAKE-GUEST": {}
+      },
+      "from": "settings"
+    },
+    "then": {
+      "permissionsAsked": "chat:read chat:edit user:read:follows user:read:blocked_users user:manage:blocked_users user:manage:chat_color user:read:moderated_channels moderator:manage:chat_messages moderator:manage:banned_users"
+    }
+  },
+  {
+    "name": "moderator tools turned on by one account aren't asked for when another signed in last",
+    "given": {
+      "saved": {
+        "default_token": "FAKE-GUEST",
+        "last_user_id": "9002",
+        "moderator_scopes_opt_in_user_id": "9001"
+      },
+      "tokens": {
+        "FAKE-GUEST": {}
+      },
+      "from": "settings"
+    },
+    "then": {
+      "permissionsAsked": "chat:read chat:edit user:read:follows user:read:blocked_users user:manage:blocked_users user:manage:chat_color"
+    }
+  },
+  {
+    "name": "someone signed in with moderator tools who logs in again keeps them",
+    "given": {
+      "saved": {
+        "user_token": "FAKE-WILLOW",
+        "moderator_scopes_opt_in_user_id": "9001"
+      },
+      "tokens": {
+        "FAKE-WILLOW": {
+          "id": "9001",
+          "name": "Willow",
+          "permissions": [
+            "chat:read"
+          ]
+        }
+      },
+      "from": "settings"
+    },
+    "then": {
+      "permissionsAsked": "chat:read chat:edit user:read:follows user:read:blocked_users user:manage:blocked_users user:manage:chat_color user:read:moderated_channels moderator:manage:chat_messages moderator:manage:banned_users"
+    }
+  },
+  {
+    "name": "someone signed in isn't asked for the moderator permissions another account chose",
+    "given": {
+      "saved": {
+        "user_token": "FAKE-WILLOW",
+        "last_user_id": "9002",
+        "moderator_scopes_opt_in_user_id": "9002"
+      },
+      "tokens": {
+        "FAKE-WILLOW": {
+          "id": "9001",
+          "name": "Willow",
+          "permissions": [
+            "chat:read"
+          ]
+        }
+      },
+      "from": "settings"
+    },
+    "then": {
+      "permissionsAsked": "chat:read chat:edit user:read:follows user:read:blocked_users user:manage:blocked_users user:manage:chat_color"
+    }
+  },
+  {
+    "name": "turning on moderator tools asks for all nine permissions",
+    "given": {
+      "saved": {
+        "user_token": "FAKE-WILLOW"
+      },
+      "tokens": {
+        "FAKE-WILLOW": {
+          "id": "9001",
+          "name": "Willow",
+          "permissions": [
+            "chat:read"
+          ]
+        }
+      },
+      "from": "moderator tools"
+    },
+    "then": {
+      "permissionsAsked": "chat:read chat:edit user:read:follows user:read:blocked_users user:manage:blocked_users user:manage:chat_color user:read:moderated_channels moderator:manage:chat_messages moderator:manage:banned_users"
+    }
+  },
+  {
+    "name": "coming back from Twitch signs the person in, and the page stays until Twitch's home page opens",
+    "given": {
+      "saved": {
+        "default_token": "FAKE-GUEST"
+      },
+      "tokens": {
+        "FAKE-GUEST": {},
+        "FAKE-WILLOW": {
+          "id": "9001",
+          "name": "Willow",
+          "permissions": [
+            "chat:read"
+          ]
+        }
+      },
+      "from": "settings"
+    },
+    "when": [
+      {
+        "page": "https://twitch.tv/login#access_token=FAKE-WILLOW&scope=chat%3Aread&token_type=bearer"
+      }
+    ],
+    "then": {
+      "signedIn": true,
+      "pageOpen": true,
+      "webSession": null
+    },
+    "note": "The home page is the sign that Twitch has also set its web cookies."
+  },
+  {
+    "name": "Twitch's home page closes the login page and picks up the web session",
+    "given": {
+      "saved": {
+        "default_token": "FAKE-GUEST"
+      },
+      "tokens": {
+        "FAKE-GUEST": {},
+        "FAKE-WILLOW": {
+          "id": "9001",
+          "name": "Willow",
+          "permissions": [
+            "chat:read"
+          ]
+        }
+      },
+      "from": "settings",
+      "webCookie": "FAKE-WEB"
+    },
+    "when": [
+      {
+        "page": "https://twitch.tv/login#access_token=FAKE-WILLOW&scope=chat%3Aread&token_type=bearer"
+      },
+      {
+        "page": "https://www.twitch.tv/?no-reload=true"
+      }
+    ],
+    "then": {
+      "signedIn": true,
+      "pageOpen": false,
+      "webSession": "FAKE-WEB",
+      "saved": {
+        "default_token": "FAKE-GUEST",
+        "user_token": "FAKE-WILLOW",
+        "last_user_id": "9001",
+        "gql_token": "FAKE-WEB"
+      }
+    }
+  },
+  {
+    "name": "a login page that leaves no web session keeps the saved one",
+    "given": {
+      "saved": {
+        "user_token": "FAKE-WILLOW",
+        "gql_token": "FAKE-WEB"
+      },
+      "tokens": {
+        "FAKE-WILLOW": {
+          "id": "9001",
+          "name": "Willow",
+          "permissions": [
+            "chat:read"
+          ]
+        }
+      },
+      "from": "settings"
+    },
+    "when": [
+      {
+        "page": "https://www.twitch.tv/?no-reload=true"
+      }
+    ],
+    "then": {
+      "signedIn": true,
+      "pageOpen": false,
+      "webSession": "FAKE-WEB",
+      "saved": {
+        "user_token": "FAKE-WILLOW",
+        "last_user_id": "9001",
+        "gql_token": "FAKE-WEB"
+      }
+    }
+  },
+  {
+    "name": "other pages on the way change nothing",
+    "given": {
+      "saved": {
+        "default_token": "FAKE-GUEST"
+      },
+      "tokens": {
+        "FAKE-GUEST": {},
+        "FAKE-WILLOW": {
+          "id": "9001",
+          "name": "Willow",
+          "permissions": [
+            "chat:read"
+          ]
+        }
+      },
+      "from": "settings",
+      "webCookie": "FAKE-WEB"
+    },
+    "when": [
+      {
+        "page": "https://www.twitch.tv/login?client_id=FAKE-CLIENT"
+      },
+      {
+        "page": "https://www.twitch.tv/"
+      },
+      {
+        "page": "https://id.twitch.tv/oauth2/authorize?error=none"
+      },
+      {
+        "page": "https://example.com/login#access_token=FAKE-WILLOW&token_type=bearer"
+      }
+    ],
+    "then": {
+      "signedIn": false,
+      "pageOpen": true,
+      "webSession": null,
+      "saved": {
+        "default_token": "FAKE-GUEST"
+      }
+    }
+  },
+  {
+    "name": "closing the login page changes nothing",
+    "given": {
+      "saved": {
+        "default_token": "FAKE-GUEST"
+      },
+      "tokens": {
+        "FAKE-GUEST": {}
+      },
+      "from": "settings"
+    },
+    "when": [
+      {
+        "person": "goes back"
+      }
+    ],
+    "then": {
+      "signedIn": false,
+      "pageOpen": false,
+      "saved": {
+        "default_token": "FAKE-GUEST"
+      }
+    }
+  },
+  {
+    "name": "refusing on Twitch's page signs nobody in",
+    "given": {
+      "saved": {
+        "default_token": "FAKE-GUEST"
+      },
+      "tokens": {
+        "FAKE-GUEST": {}
+      },
+      "from": "settings"
+    },
+    "when": [
+      {
+        "page": "https://twitch.tv/login?error=access_denied&error_description=The+user+denied+you+access"
+      }
+    ],
+    "then": {
+      "signedIn": false,
+      "pageOpen": true,
+      "saved": {
+        "default_token": "FAKE-GUEST"
+      }
+    }
+  },
+  {
+    "name": "refusing still closes the page and saves Twitch's web session for a guest",
+    "given": {
+      "saved": {
+        "default_token": "FAKE-GUEST"
+      },
+      "tokens": {
+        "FAKE-GUEST": {}
+      },
+      "from": "settings",
+      "webCookie": "FAKE-WEB"
+    },
+    "when": [
+      {
+        "page": "https://twitch.tv/login?error=access_denied&error_description=The+user+denied+you+access"
+      },
+      {
+        "page": "https://www.twitch.tv/?no-reload=true"
+      }
+    ],
+    "then": {
+      "signedIn": false,
+      "pageOpen": false,
+      "webSession": "FAKE-WEB",
+      "saved": {
+        "default_token": "FAKE-GUEST",
+        "gql_token": "FAKE-WEB"
+      }
+    },
+    "bug": "The page closes as if it had worked, without a word, and a guest's video plays as whoever is signed in to Twitch on the web. It should say access was refused and save nothing."
+  },
+  {
+    "name": "on the first run, Twitch's home page leads to the setup step",
+    "given": {
+      "saved": {
+        "default_token": "FAKE-GUEST"
+      },
+      "tokens": {
+        "FAKE-GUEST": {},
+        "FAKE-WILLOW": {
+          "id": "9001",
+          "name": "Willow",
+          "permissions": [
+            "chat:read"
+          ]
+        }
+      },
+      "from": "first run"
+    },
+    "when": [
+      {
+        "page": "https://twitch.tv/login#access_token=FAKE-WILLOW&scope=chat%3Aread&token_type=bearer"
+      },
+      {
+        "page": "https://www.twitch.tv/?no-reload=true"
+      }
+    ],
+    "then": {
+      "signedIn": true,
+      "pageOpen": false,
+      "shows": "Setup"
+    }
+  },
+  {
+    "name": "on the first run, refusing also leads to the setup step",
+    "given": {
+      "saved": {
+        "default_token": "FAKE-GUEST"
+      },
+      "tokens": {
+        "FAKE-GUEST": {}
+      },
+      "from": "first run"
+    },
+    "when": [
+      {
+        "page": "https://twitch.tv/login?error=access_denied&error_description=The+user+denied+you+access"
+      },
+      {
+        "page": "https://www.twitch.tv/?no-reload=true"
+      }
+    ],
+    "then": {
+      "signedIn": false,
+      "pageOpen": false,
+      "shows": "Setup"
+    },
+    "note": "The app works without an account, so this is the same as Skip."
+  },
+  {
+    "name": "turning on moderator tools isn't closed by Twitch's home page",
+    "given": {
+      "saved": {
+        "user_token": "FAKE-WILLOW"
+      },
+      "tokens": {
+        "FAKE-WILLOW": {
+          "id": "9001",
+          "name": "Willow",
+          "permissions": [
+            "chat:read"
+          ]
+        }
+      },
+      "from": "moderator tools"
+    },
+    "when": [
+      {
+        "page": "https://www.twitch.tv/?no-reload=true"
+      }
+    ],
+    "then": {
+      "signedIn": true,
+      "pageOpen": true
+    },
+    "note": "It is meant to close itself once the new permissions are checked and saved."
+  },
+  {
+    "name": "allowing moderator tools again closes the page once the new permissions are saved",
+    "given": {
+      "saved": {
+        "user_token": "FAKE-WILLOW"
+      },
+      "tokens": {
+        "FAKE-WILLOW": {
+          "id": "9001",
+          "name": "Willow",
+          "permissions": [
+            "chat:read",
+            "chat:edit",
+            "user:read:follows",
+            "user:read:blocked_users",
+            "user:manage:blocked_users",
+            "user:manage:chat_color",
+            "user:read:moderated_channels",
+            "moderator:manage:chat_messages",
+            "moderator:manage:banned_users"
+          ]
+        },
+        "FAKE-WILLOW-MOD": {
+          "id": "9001",
+          "name": "Willow",
+          "permissions": [
+            "chat:read",
+            "chat:edit",
+            "user:read:follows",
+            "user:read:blocked_users",
+            "user:manage:blocked_users",
+            "user:manage:chat_color",
+            "user:read:moderated_channels",
+            "moderator:manage:chat_messages",
+            "moderator:manage:banned_users"
+          ]
+        }
+      },
+      "from": "moderator tools"
+    },
+    "when": [
+      {
+        "page": "https://twitch.tv/login#access_token=FAKE-WILLOW-MOD&scope=chat%3Aread&token_type=bearer"
+      }
+    ],
+    "then": {
+      "signedIn": true,
+      "pageOpen": false,
+      "saved": {
+        "user_token": "FAKE-WILLOW-MOD",
+        "last_user_id": "9001",
+        "moderator_scopes_opt_in_user_id": "9001"
+      }
+    },
+    "note": "Willow already has the permissions here. For anyone else this fails today: see \"someone who allows moderator tools is told they didn't\" in moderator-tools."
+  }
+]
