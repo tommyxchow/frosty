@@ -174,22 +174,6 @@ class ChatMessage extends StatelessWidget {
               onTap: () async {
                 await copyMessage();
 
-                final effectiveChatDelay =
-                    chatStore.settings.effectiveChatDelay;
-
-                final hasChatDelay =
-                    chatStore.settings.showVideo && effectiveChatDelay > 0;
-
-                if (hasChatDelay) {
-                  _effectiveInputStore.updateNotification(
-                    'Chatting is disabled due to message delay (${effectiveChatDelay.toInt()}s)',
-                  );
-                  if (context.mounted) {
-                    Navigator.pop(context);
-                  }
-                  return;
-                }
-
                 // In merged mode, switch to the source tab so the paste
                 // targets the correct channel's composer.
                 onActivateSourceTab?.call();

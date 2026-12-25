@@ -239,7 +239,7 @@ void main() {
     },
   );
 
-  testWidgets('with a chat delay a message is copied but not pasted', (
+  testWidgets('with a chat delay a message can be pasted too', (
     tester,
   ) async {
     await withChat(tester, (screen) async {
@@ -247,12 +247,9 @@ void main() {
       screen.app.settings.chatDelay = 8;
       await screen.longPress(screen.message('Good morning'));
       await screen.tap(find.text('Copy message and paste'));
-      expect(screen.typed, isEmpty);
+      expect(screen.typed, 'Good morning');
       expect(screen.app.phone.system.clipboard, 'Good morning');
-      expect(
-        screen.notification,
-        'Chatting is disabled due to message delay (8s)',
-      );
+      expect(screen.notification, 'Message copied');
       expect(find.text('Copy message and paste'), findsNothing);
     });
   });
