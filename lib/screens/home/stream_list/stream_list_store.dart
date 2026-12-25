@@ -6,6 +6,7 @@ import 'package:frosty/models/stream.dart';
 import 'package:frosty/screens/home/load_error.dart';
 import 'package:frosty/screens/settings/stores/auth_store.dart';
 import 'package:frosty/screens/settings/stores/settings_store.dart';
+import 'package:frosty/services/profile_pictures.dart';
 import 'package:mobx/mobx.dart';
 
 part 'stream_list_store.g.dart';
@@ -314,6 +315,11 @@ abstract class ListStoreBase with Store {
 
       if (request != _streamsRequest) return;
 
+      ProfilePictures.load(
+        newStreams.data.map((stream) => stream.userLogin),
+        twitchApi,
+      );
+
       // A stream that lost viewers meanwhile can be on the next page again.
       final loaded = cursor == null ? <StreamTwitch>[] : _allStreams;
       final ids = {for (final stream in loaded) stream.userId};
@@ -381,6 +387,11 @@ abstract class ListStoreBase with Store {
       );
 
       if (request != _offlineChannelsRequest) return;
+
+      ProfilePictures.load(
+        followedChannels.data.map((channel) => channel.broadcasterLogin),
+        twitchApi,
+      );
 
       final loaded = cursor == null ? <FollowedChannel>[] : _allOfflineChannels;
       final ids = {for (final channel in loaded) channel.broadcasterId};

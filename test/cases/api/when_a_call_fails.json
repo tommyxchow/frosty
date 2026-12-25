@@ -138,6 +138,21 @@
     }
   },
   {
+    "name": "users: the failure is passed on",
+    "given": {
+      "call": "users",
+      "with": {
+        "logins": [
+          "rowan",
+          "fern"
+        ]
+      }
+    },
+    "then": {
+      "everyFailure": "is passed on"
+    }
+  },
+  {
     "name": "channel: the failure is passed on",
     "given": {
       "call": "channel",

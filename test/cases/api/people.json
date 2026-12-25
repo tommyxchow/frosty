@@ -70,6 +70,73 @@
     }
   },
   {
+    "name": "several users are looked up in one request, and one who doesn't exist is left out",
+    "given": {
+      "call": "users",
+      "with": {
+        "logins": [
+          "rowan",
+          "nobody",
+          "fern"
+        ]
+      },
+      "servers": [
+        {
+          "status": 200,
+          "body": {
+            "data": [
+              {
+                "id": "1001",
+                "login": "rowan",
+                "display_name": "Rowan",
+                "profile_image_url": "https://example.com/1001.png"
+              },
+              {
+                "id": "1002",
+                "login": "fern",
+                "display_name": "Fern",
+                "profile_image_url": "https://example.com/1002.png"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "then": {
+      "requests": [
+        {
+          "method": "GET",
+          "url": "https://api.twitch.tv/helix/users",
+          "query": {
+            "login": [
+              "rowan",
+              "nobody",
+              "fern"
+            ]
+          },
+          "headers": {
+            "authorization": "Bearer FAKE-APP-TOKEN",
+            "client-id": "{client id}"
+          }
+        }
+      ],
+      "result": [
+        {
+          "userId": "1001",
+          "login": "rowan",
+          "name": "Rowan",
+          "picture": "https://example.com/1001.png"
+        },
+        {
+          "userId": "1002",
+          "login": "fern",
+          "name": "Fern",
+          "picture": "https://example.com/1002.png"
+        }
+      ]
+    }
+  },
+  {
     "name": "a user looked up by login",
     "given": {
       "call": "user",

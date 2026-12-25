@@ -308,6 +308,23 @@ class TwitchApi extends BaseApiClient {
     return _readUser(data);
   }
 
+  /// Returns the people with these [userLogins], up to 100. Someone who doesn't
+  /// exist is left out.
+  Future<List<UserTwitch>> getUsers({required List<String> userLogins}) async {
+    final data = await get<JsonMap>(
+      '/users',
+      queryParameters: {
+        'login': userLogins.length == 1 ? userLogins.single : userLogins,
+      },
+    );
+
+    return readReply(
+      () => [
+        for (final user in data['data'] as JsonList) UserTwitch.fromJson(user),
+      ],
+    );
+  }
+
   /// Returns a [Channel] object containing a channels's info associated with the given [userId].
   Future<Channel> getChannel({required String userId}) async {
     final data = await get<JsonMap>(

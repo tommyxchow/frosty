@@ -79,9 +79,7 @@ void main() {
     });
   });
 
-  // Bug: it should show no picture until the new one is there. For a moment one
-  // person has another's face.
-  testWidgets('when the person changes, the old picture stays until the new '
+  testWidgets('when the person changes, the old picture goes before the new '
       'person is found', (tester) async {
     await withImages(tester, (app, images) async {
       _hasUser(app, 'hazel');
@@ -91,7 +89,7 @@ void main() {
 
       await app.show(_pictures(['linden']));
       await tester.pump(const Duration(seconds: 2));
-      expect(FakeImages.shown, findsOneWidget);
+      expect(FakeImages.shown, findsNothing);
       expect(images.downloads, ['https://example.com/picture-of-hazel.png']);
 
       await tester.pump(const Duration(seconds: 2));
@@ -100,6 +98,32 @@ void main() {
         waitingFor: 'the new picture',
       );
       expect(images.downloads.last, contains('picture-of-linden'));
+    });
+  });
+
+  testWidgets('people shown together are looked up in one request, and one who '
+      'is gone has no picture', (tester) async {
+    await withImages(tester, (app, images) async {
+      app.http.mock.onGet(
+        _users,
+        queryParameters: {
+          'login': ['maple', 'nobody', 'willow'],
+        },
+        (server) => server.reply(
+          200,
+          reply([
+            userJson(id: 'picture-of-willow', name: 'willow'),
+            userJson(id: 'picture-of-maple', name: 'maple'),
+          ]),
+        ),
+      );
+      await app.show(_pictures(['maple', 'nobody', 'willow']));
+      await images.waitFor(2);
+      expect(app.http.requestsTo(_users), hasLength(1));
+      expect(images.downloads, [
+        'https://example.com/picture-of-maple.png',
+        'https://example.com/picture-of-willow.png',
+      ]);
     });
   });
 }
