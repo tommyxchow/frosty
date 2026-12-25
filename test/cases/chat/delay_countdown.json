@@ -441,7 +441,7 @@
     }
   },
   {
-    "name": "a delay under a second counts down from nothing",
+    "name": "a delay under a second needs no countdown",
     "given": {
       "settings": {
         "chatDelay": 0.5
@@ -453,17 +453,9 @@
       }
     ],
     "then": {
-      "timeline": [
-        [
-          0,
-          "Chat will sync in 0s..."
-        ]
-      ],
-      "shown": [
-        "Chat will sync in 0s..."
-      ]
-    },
-    "bug": "It says 0s for a whole second. It should say nothing, or 1s."
+      "timeline": [],
+      "shown": []
+    }
   },
   {
     "name": "turning the video on without a delay counts nothing",

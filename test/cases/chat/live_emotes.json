@@ -653,7 +653,7 @@
     }
   },
   {
-    "name": "only the first of several emotes added together arrives",
+    "name": "several emotes added together all arrive",
     "given": {},
     "when": [
       {
@@ -727,9 +727,11 @@
     ],
     "then": {
       "shown": [
-        "Rowan added 7TV emote \"treeWave\" to chat"
+        "Rowan added 7TV emote \"treeWave\" to chat",
+        "Rowan added 7TV emote \"leafDance\" to chat"
       ],
       "emotes": [
+        "leafDance",
         "treeWave"
       ],
       "sentToSevenTv": [
@@ -743,11 +745,169 @@
           }
         }
       ]
-    },
-    "bug": "Both should arrive."
+    }
   },
   {
-    "name": "a renamed emote keeps its old name",
+    "name": "several emotes removed together all stop working",
+    "given": {},
+    "when": [
+      {
+        "sevenTv": [
+          {
+            "op": 0,
+            "d": {
+              "type": "emote_set.update",
+              "body": {
+                "id": "emote-set-1",
+                "actor": {
+                  "username": "rowan",
+                  "display_name": "Rowan"
+                },
+                "pushed": [
+                  {
+                    "key": "emotes",
+                    "value": {
+                      "id": "id-treeWave",
+                      "name": "treeWave",
+                      "data": {
+                        "id": "id-treeWave",
+                        "name": "treeWave",
+                        "flags": 0,
+                        "owner": null,
+                        "host": {
+                          "url": "//cdn.example.com/treeWave",
+                          "files": [
+                            {
+                              "name": "1x.webp",
+                              "width": 32,
+                              "height": 32,
+                              "format": "WEBP"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "key": "emotes",
+                    "value": {
+                      "id": "id-leafDance",
+                      "name": "leafDance",
+                      "data": {
+                        "id": "id-leafDance",
+                        "name": "leafDance",
+                        "flags": 0,
+                        "owner": null,
+                        "host": {
+                          "url": "//cdn.example.com/leafDance",
+                          "files": [
+                            {
+                              "name": "1x.webp",
+                              "width": 32,
+                              "height": 32,
+                              "format": "WEBP"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "op": 0,
+            "d": {
+              "type": "emote_set.update",
+              "body": {
+                "id": "emote-set-1",
+                "actor": {
+                  "username": "rowan",
+                  "display_name": "Rowan"
+                },
+                "pulled": [
+                  {
+                    "key": "emotes",
+                    "old_value": {
+                      "id": "id-treeWave",
+                      "name": "treeWave",
+                      "data": {
+                        "id": "id-treeWave",
+                        "name": "treeWave",
+                        "flags": 0,
+                        "owner": null,
+                        "host": {
+                          "url": "//cdn.example.com/treeWave",
+                          "files": [
+                            {
+                              "name": "1x.webp",
+                              "width": 32,
+                              "height": 32,
+                              "format": "WEBP"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "key": "emotes",
+                    "old_value": {
+                      "id": "id-leafDance",
+                      "name": "leafDance",
+                      "data": {
+                        "id": "id-leafDance",
+                        "name": "leafDance",
+                        "flags": 0,
+                        "owner": null,
+                        "host": {
+                          "url": "//cdn.example.com/leafDance",
+                          "files": [
+                            {
+                              "name": "1x.webp",
+                              "width": 32,
+                              "height": 32,
+                              "format": "WEBP"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "after": 0.2
+      }
+    ],
+    "then": {
+      "shown": [
+        "Rowan added 7TV emote \"treeWave\" to chat",
+        "Rowan added 7TV emote \"leafDance\" to chat",
+        "Rowan removed 7TV emote \"treeWave\" from chat",
+        "Rowan removed 7TV emote \"leafDance\" from chat"
+      ],
+      "emotes": [],
+      "sentToSevenTv": [
+        {
+          "op": 35,
+          "d": {
+            "type": "emote_set.update",
+            "condition": {
+              "object_id": "emote-set-1"
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "a renamed emote works by its new name only",
     "given": {},
     "when": [
       {
@@ -859,9 +1019,89 @@
     ],
     "then": {
       "shown": [
-        "Rowan added 7TV emote \"treeWave\" to chat"
+        "Rowan added 7TV emote \"treeWave\" to chat",
+        "Rowan renamed 7TV emote \"treeWave\" to \"treeHello\""
       ],
       "emotes": [
+        "treeHello"
+      ],
+      "sentToSevenTv": [
+        {
+          "op": 35,
+          "d": {
+            "type": "emote_set.update",
+            "condition": {
+              "object_id": "emote-set-1"
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "two emotes can swap names, and a new name for the whole set changes nothing",
+    "given": {
+      "emotes": [
+        "treeWave",
+        "leafDance"
+      ]
+    },
+    "when": [
+      {
+        "sevenTv": {
+          "op": 0,
+          "d": {
+            "type": "emote_set.update",
+            "body": {
+              "id": "emote-set-1",
+              "actor": {
+                "username": "rowan",
+                "display_name": "Rowan"
+              },
+              "updated": [
+                {
+                  "key": "emotes",
+                  "old_value": {
+                    "id": "treeWave",
+                    "name": "treeWave"
+                  },
+                  "value": {
+                    "id": "treeWave",
+                    "name": "leafDance"
+                  }
+                },
+                {
+                  "key": "emotes",
+                  "old_value": {
+                    "id": "leafDance",
+                    "name": "leafDance"
+                  },
+                  "value": {
+                    "id": "leafDance",
+                    "name": "treeWave"
+                  }
+                },
+                {
+                  "key": "name",
+                  "old_value": "Autumn",
+                  "value": "Winter"
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "after": 0.2
+      }
+    ],
+    "then": {
+      "shown": [
+        "Rowan renamed 7TV emote \"treeWave\" to \"leafDance\"",
+        "Rowan renamed 7TV emote \"leafDance\" to \"treeWave\""
+      ],
+      "emotes": [
+        "leafDance",
         "treeWave"
       ],
       "sentToSevenTv": [
@@ -875,35 +1115,16 @@
           }
         }
       ]
-    },
-    "bug": "The new name should work and the old one should stop. Renames are ignored."
+    }
   },
   {
-    "name": "live changes never start when chat joins before 7TV answers",
+    "name": "live changes start once 7TV answers, also after chat has joined",
     "given": {
       "sevenTvAnswersAfter": 2
     },
     "when": [
       {
         "after": 3
-      }
-    ],
-    "then": {
-      "shown": [],
-      "emotes": [],
-      "sentToSevenTv": []
-    },
-    "bug": "The app should ask once it knows the emotes. It only asks while joining."
-  },
-  {
-    "name": "live changes stop for good when the 7TV line is lost",
-    "given": {},
-    "when": [
-      {
-        "sevenTvConnection": "drops"
-      },
-      {
-        "after": 60
       }
     ],
     "then": {
@@ -920,8 +1141,160 @@
           }
         }
       ]
+    }
+  },
+  {
+    "name": "a lost 7TV line is opened again",
+    "given": {},
+    "when": [
+      {
+        "sevenTvConnection": "drops"
+      },
+      {
+        "after": 2
+      }
+    ],
+    "then": {
+      "shown": [],
+      "emotes": [],
+      "sentToSevenTv": [
+        {
+          "op": 35,
+          "d": {
+            "type": "emote_set.update",
+            "condition": {
+              "object_id": "emote-set-1"
+            }
+          }
+        },
+        {
+          "op": 35,
+          "d": {
+            "type": "emote_set.update",
+            "condition": {
+              "object_id": "emote-set-1"
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "asking again leaves one 7TV line open",
+    "given": {},
+    "when": [
+      {
+        "userChanges": {
+          "showBTTVEmotes": false
+        }
+      },
+      {
+        "after": 5
+      }
+    ],
+    "then": {
+      "sentToSevenTv": [
+        {
+          "op": 35,
+          "d": {
+            "type": "emote_set.update",
+            "condition": {
+              "object_id": "emote-set-1"
+            }
+          }
+        },
+        {
+          "op": 35,
+          "d": {
+            "type": "emote_set.update",
+            "condition": {
+              "object_id": "emote-set-1"
+            }
+          }
+        }
+      ],
+      "sevenTvTries": 2,
+      "openLines": 2
+    }
+  },
+  {
+    "name": "a lost 7TV line stays closed when 7TV emotes are turned off",
+    "given": {},
+    "when": [
+      {
+        "sevenTvConnection": "drops"
+      },
+      {
+        "userChanges": {
+          "show7TVEmotes": false
+        }
+      },
+      {
+        "after": 5
+      }
+    ],
+    "then": {
+      "sentToSevenTv": [
+        {
+          "op": 35,
+          "d": {
+            "type": "emote_set.update",
+            "condition": {
+              "object_id": "emote-set-1"
+            }
+          }
+        }
+      ],
+      "sevenTvTries": 1
+    }
+  },
+  {
+    "name": "a 7TV line that is turned away is tried again, later each time",
+    "given": {},
+    "when": [
+      {
+        "sevenTvConnection": "is refused"
+      },
+      {
+        "sevenTvConnection": "drops"
+      },
+      {
+        "after": 6
+      },
+      {
+        "sevenTvConnection": "is accepted"
+      },
+      {
+        "after": 1.5
+      }
+    ],
+    "then": {
+      "sentToSevenTv": [
+        {
+          "op": 35,
+          "d": {
+            "type": "emote_set.update",
+            "condition": {
+              "object_id": "emote-set-1"
+            }
+          }
+        },
+        {
+          "op": 35,
+          "d": {
+            "type": "emote_set.update",
+            "condition": {
+              "object_id": "emote-set-1"
+            }
+          }
+        }
+      ],
+      "sevenTvTries": 4,
+      "reports": [
+        "7TV WebSocket error, channel=mapletree"
+      ]
     },
-    "bug": "It should connect again. Nothing does until chat itself reconnects, and 7TV closes lines for every restart."
+    "note": "The tries come 1, 3 and 7 seconds after the loss. Only the first one that fails is reported."
   },
   {
     "name": "turning 7TV emotes off asks for nothing more, even after coming back",
@@ -1127,7 +1500,7 @@
     }
   },
   {
-    "name": "a held back change is lost with the 7TV line",
+    "name": "a held back change still happens after the 7TV line is lost",
     "given": {
       "settings": {
         "chatDelay": 5.0
@@ -1187,6 +1560,97 @@
       }
     ],
     "then": {
+      "shown": [
+        "Rowan added 7TV emote \"treeWave\" to chat"
+      ],
+      "emotes": [
+        "treeWave"
+      ],
+      "sentToSevenTv": [
+        {
+          "op": 35,
+          "d": {
+            "type": "emote_set.update",
+            "condition": {
+              "object_id": "emote-set-1"
+            }
+          }
+        },
+        {
+          "op": 35,
+          "d": {
+            "type": "emote_set.update",
+            "condition": {
+              "object_id": "emote-set-1"
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "a held back change is dropped when 7TV emotes are turned off",
+    "given": {
+      "settings": {
+        "chatDelay": 5.0
+      }
+    },
+    "when": [
+      {
+        "after": 6
+      },
+      {
+        "sevenTv": {
+          "op": 0,
+          "d": {
+            "type": "emote_set.update",
+            "body": {
+              "id": "emote-set-1",
+              "actor": {
+                "username": "rowan",
+                "display_name": "Rowan"
+              },
+              "pushed": [
+                {
+                  "key": "emotes",
+                  "value": {
+                    "id": "id-treeWave",
+                    "name": "treeWave",
+                    "data": {
+                      "id": "id-treeWave",
+                      "name": "treeWave",
+                      "flags": 0,
+                      "owner": null,
+                      "host": {
+                        "url": "//cdn.example.com/treeWave",
+                        "files": [
+                          {
+                            "name": "1x.webp",
+                            "width": 32,
+                            "height": 32,
+                            "format": "WEBP"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "after": 1,
+        "userChanges": {
+          "show7TVEmotes": false
+        }
+      },
+      {
+        "after": 10
+      }
+    ],
+    "then": {
       "shown": [],
       "emotes": [],
       "sentToSevenTv": [
@@ -1200,7 +1664,6 @@
           }
         }
       ]
-    },
-    "bug": "It had already arrived, so it should happen when its time comes."
+    }
   }
 ]

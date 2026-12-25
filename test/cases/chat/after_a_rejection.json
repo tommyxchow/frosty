@@ -245,7 +245,7 @@
     }
   },
   {
-    "name": "a rejection with a muted word in it goes unseen",
+    "name": "a rejection with a muted word in it still says why",
     "given": {
       "settings": {
         "mutedWords": [
@@ -274,14 +274,15 @@
         "PRIVMSG #mapletree :Hello"
       ],
       "shown": [
-        "Willow: Hello"
+        "You are sending messages too quickly."
       ],
       "sending": false,
-      "typed": "",
+      "typed": "Hello",
       "notification": null,
-      "vibrations": []
-    },
-    "bug": "Muted words should not hide what the server says to you. The rejected message shows as sent."
+      "vibrations": [
+        "heavyImpact"
+      ]
+    }
   },
   {
     "name": "a newer reason stays for its own 5 seconds",

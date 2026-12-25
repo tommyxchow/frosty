@@ -83,15 +83,14 @@
     }
   },
   {
-    "name": "an unknown command is not seen as a rejection",
+    "name": "an unknown command is a rejection",
     "given": {
       "notices": [
         "unrecognized_cmd"
       ]
     },
     "then": {
-      "rejected": false
-    },
-    "bug": "Twitch refused it, but the app waits 10 seconds and then shows it as sent."
+      "rejected": true
+    }
   }
 ]

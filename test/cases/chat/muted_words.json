@@ -204,7 +204,7 @@
     }
   },
   {
-    "name": "a muted phrase is never hidden when matching whole words",
+    "name": "a muted phrase is hidden when matching whole words",
     "given": {
       "settings": {
         "mutedWords": [
@@ -222,14 +222,11 @@
       }
     ],
     "then": {
-      "shown": [
-        "Rowan: this is the end of it"
-      ]
-    },
-    "bug": "It should be hidden. Whole words is the default, and it compares one word at a time."
+      "shown": []
+    }
   },
   {
-    "name": "a muted word next to a comma or a full stop is not hidden",
+    "name": "a muted word next to a comma is hidden",
     "given": {
       "settings": {
         "mutedWords": [
@@ -247,11 +244,139 @@
       }
     ],
     "then": {
-      "shown": [
-        "Rowan: spoiler, sorry"
-      ]
+      "shown": []
+    }
+  },
+  {
+    "name": "any punctuation can stand around a muted word",
+    "given": {
+      "settings": {
+        "mutedWords": [
+          "spoiler"
+        ],
+        "matchWholeWord": true
+      }
     },
-    "bug": "It should be hidden. Only spaces end a word."
+    "when": [
+      {
+        "server": [
+          "@display-name=Rowan;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :(spoiler)",
+          "@display-name=Rowan;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :\"Spoiler!\"",
+          "@display-name=Rowan;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :a spoiler.",
+          "@display-name=Rowan;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :@spoiler hi",
+          "@display-name=Rowan;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :no-spoiler zone",
+          "@display-name=Rowan;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :🍁spoiler"
+        ]
+      },
+      {
+        "after": 0.2
+      }
+    ],
+    "then": {
+      "shown": []
+    }
+  },
+  {
+    "name": "a muted word inside a longer one stays when matching whole words",
+    "given": {
+      "settings": {
+        "mutedWords": [
+          "can",
+          "rowan",
+          "über"
+        ],
+        "matchWholeWord": true
+      }
+    },
+    "when": [
+      {
+        "server": [
+          "@display-name=Rowan;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :I can't",
+          "@display-name=Rowan;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :rowans",
+          "@display-name=Rowan;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :rowan_1",
+          "@display-name=Rowan;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :can2",
+          "@display-name=Rowan;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :überall",
+          "@display-name=Rowan;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :scan it"
+        ]
+      },
+      {
+        "after": 0.2
+      }
+    ],
+    "then": {
+      "shown": [
+        "Rowan: I can't",
+        "Rowan: rowans",
+        "Rowan: rowan_1",
+        "Rowan: can2",
+        "Rowan: überall",
+        "Rowan: scan it"
+      ]
+    }
+  },
+  {
+    "name": "muted signs are matched as they are",
+    "given": {
+      "settings": {
+        "mutedWords": [
+          "c++",
+          ":)",
+          "a.b"
+        ],
+        "matchWholeWord": true
+      }
+    },
+    "when": [
+      {
+        "server": [
+          "@display-name=Rowan;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :I like c++",
+          "@display-name=Rowan;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :well :) ok",
+          "@display-name=Rowan;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :axb",
+          "@display-name=Rowan;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :c+"
+        ]
+      },
+      {
+        "after": 0.2
+      }
+    ],
+    "then": {
+      "shown": [
+        "Rowan: axb",
+        "Rowan: c+"
+      ]
+    }
+  },
+  {
+    "name": "turning off whole words takes effect at once",
+    "given": {
+      "settings": {
+        "mutedWords": [
+          "spoil"
+        ],
+        "matchWholeWord": true
+      }
+    },
+    "when": [
+      {
+        "server": "@display-name=Rowan;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :spoiler"
+      },
+      {
+        "userChanges": {
+          "matchWholeWord": false
+        }
+      },
+      {
+        "server": "@display-name=Rowan;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :spoiler two"
+      },
+      {
+        "after": 0.2
+      }
+    ],
+    "then": {
+      "shown": [
+        "Rowan: spoiler"
+      ]
+    }
   },
   {
     "name": "one muted message does not hide the rest sent with it",
@@ -309,6 +434,68 @@
       "shown": [
         "Rowan: a spoiler"
       ]
+    }
+  },
+  {
+    "name": "a reply to a message with a muted word shows without the quote",
+    "given": {
+      "settings": {
+        "mutedWords": [
+          "spoiler"
+        ]
+      }
+    },
+    "when": [
+      {
+        "server": "@display-name=Hazel;tmi-sent-ts=1420070400000;reply-parent-display-name=Rowan;reply-parent-msg-body=a\\sspoiler!;reply-parent-msg-id=m1;reply-parent-user-id=1001;reply-parent-user-login=rowan;id=m2;user-id=1002 :hazel!hazel@hazel.tmi.twitch.tv PRIVMSG #mapletree :@Rowan I agree"
+      },
+      {
+        "after": 0.2
+      }
+    ],
+    "then": {
+      "shown": [
+        "Hazel: @Rowan I agree"
+      ],
+      "lastMessage": {
+        "id": "m2",
+        "userId": "1002",
+        "sentAt": "2015-01-01T00:00:00.000Z",
+        "repliesTo": null,
+        "repliesToName": null,
+        "repliesToText": null
+      }
+    }
+  },
+  {
+    "name": "a reply to any other message keeps the quote",
+    "given": {
+      "settings": {
+        "mutedWords": [
+          "spoiler"
+        ]
+      }
+    },
+    "when": [
+      {
+        "server": "@display-name=Hazel;tmi-sent-ts=1420070400000;reply-parent-display-name=Rowan;reply-parent-msg-body=good\\sone;reply-parent-msg-id=m1;reply-parent-user-id=1001;reply-parent-user-login=rowan;id=m2;user-id=1002 :hazel!hazel@hazel.tmi.twitch.tv PRIVMSG #mapletree :@Rowan I agree"
+      },
+      {
+        "after": 0.2
+      }
+    ],
+    "then": {
+      "shown": [
+        "Hazel: @Rowan I agree"
+      ],
+      "lastMessage": {
+        "id": "m2",
+        "userId": "1002",
+        "sentAt": "2015-01-01T00:00:00.000Z",
+        "repliesTo": "m1",
+        "repliesToName": "Rowan",
+        "repliesToText": "good one"
+      }
     }
   }
 ]

@@ -111,7 +111,18 @@ class FakeSocketServer {
 class FakeConnection {
   FakeConnection._(this._webSocket, this._socket) : _zone = Zone.current {
     _webSocket.listen(
-      (frame) => received.add(frame as String),
+      (frame) {
+        final line = frame as String;
+        if (line.startsWith('PING ')) {
+          if (answersPings) {
+            _webSocket.add(
+              ':tmi.twitch.tv PONG tmi.twitch.tv ${line.substring(5)}\r\n',
+            );
+          }
+        } else {
+          received.add(line);
+        }
+      },
       onDone: () => isOpen = false,
       onError: (_) => isOpen = false,
     );
@@ -123,8 +134,13 @@ class FakeConnection {
   // The server runs on the real clock even when a widget test drives it.
   final Zone _zone;
 
-  /// What the app has sent here, in order.
+  /// What the app has sent here, in order. The app also asks chat for a sign of
+  /// life now and then, which is left out.
   final received = <String>[];
+
+  /// While false, the app's PINGs go unanswered, like on a line that died
+  /// without a goodbye.
+  bool answersPings = true;
 
   bool isOpen = true;
 

@@ -90,7 +90,7 @@
     }
   },
   {
-    "name": "messages sent together with a ping are lost",
+    "name": "messages sent together with a ping still show",
     "given": {
       "signedInAs": "willow"
     },
@@ -119,10 +119,10 @@
       "connected": true,
       "shown": [
         "Connecting to chat...",
-        "Welcome to MapleTree's chat!"
+        "Welcome to MapleTree's chat!",
+        "Rowan: Good morning"
       ]
-    },
-    "bug": "The message after the ping should show too. Reading stops at the ping."
+    }
   },
   {
     "name": "recent messages show above the new ones when that is on",
@@ -297,8 +297,8 @@
       "connected": true,
       "shown": [
         "Connecting to chat...",
-        "Reconnected (1 attempt, 0s)",
         "Welcome to MapleTree's chat!",
+        "Reconnected (1 attempt, 0s)",
         "Welcome to MapleTree's chat!"
       ]
     }
@@ -336,14 +336,14 @@
       "connected": true,
       "shown": [
         "Connecting to chat...",
-        "Reconnected (1 attempt, 0s)",
         "Welcome to MapleTree's chat!",
+        "Reconnected (1 attempt, 0s)",
         "Welcome to MapleTree's chat!"
       ]
     }
   },
   {
-    "name": "a refused sign-in looks like a lost connection",
+    "name": "a refused sign-in is said once and not tried again",
     "given": {
       "signedInAs": "willow"
     },
@@ -352,15 +352,11 @@
         "server": ":tmi.twitch.tv NOTICE * :Login authentication failed"
       },
       {
-        "connection": "closes"
+        "after": 60
       }
     ],
     "then": {
       "sent": [
-        "CAP REQ :twitch.tv/tags twitch.tv/commands",
-        "PASS oauth:FAKE-TOKEN",
-        "NICK willow",
-        "JOIN #mapletree",
         "CAP REQ :twitch.tv/tags twitch.tv/commands",
         "PASS oauth:FAKE-TOKEN",
         "NICK willow",
@@ -369,10 +365,9 @@
       "connected": false,
       "shown": [
         "Connecting to chat...",
-        "Reconnecting... (attempt 1 of 5)"
+        "Twitch refused your login. Please log in again."
       ]
-    },
-    "bug": "It should say that signing in failed. The notice is ignored, and the same token is tried five more times."
+    }
   },
   {
     "name": "recent messages show once, also after coming back",

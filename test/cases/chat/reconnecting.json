@@ -74,7 +74,7 @@
     }
   },
   {
-    "name": "five failed tries wait 0, 1, 2, 4 and 8 seconds, then chat gives up",
+    "name": "five failed tries wait 0, 1, 2, 4 and 8 seconds, then one follows every 30 seconds",
     "given": {
       "signedInAs": "willow"
     },
@@ -176,10 +176,10 @@
           "Chat disconnected. Please check your connection."
         ]
       ],
-      "tries": 6,
+      "tries": 7,
       "connected": false
     },
-    "note": "The first try is instant to get past a short hiccup. Six tries are the first join and five more."
+    "note": "The first try is instant to get past a short hiccup. Seven tries are the first join, five quick ones and one slow one."
   },
   {
     "name": "a server that comes back during the third wait is joined at the end of it",
@@ -333,7 +333,7 @@
     }
   },
   {
-    "name": "tapping Reconnect after chat gave up joins again",
+    "name": "tapping Reconnect after the quick tries joins at once",
     "given": {
       "signedInAs": "willow"
     },
@@ -442,6 +442,14 @@
         [
           15,
           "Chat disconnected. Please check your connection."
+        ],
+        [
+          20,
+          "Reconnecting... (attempt 1 of 5)"
+        ],
+        [
+          20,
+          "Reconnected (1 attempt, 0s)"
         ]
       ],
       "tries": 7,
@@ -641,7 +649,7 @@
           "Chat disconnected. Please check your connection."
         ]
       ],
-      "tries": 12,
+      "tries": 11,
       "connected": false
     }
   },
@@ -760,7 +768,7 @@
     }
   },
   {
-    "name": "choosing Reconnect in the menu during a wait throws the new line away",
+    "name": "choosing Reconnect in the menu ends the wait",
     "given": {
       "signedInAs": "willow"
     },
@@ -797,16 +805,11 @@
         [
           0,
           "Reconnected (2 attempts, 0s)"
-        ],
-        [
-          1,
-          "Reconnecting... (attempt 0 of 5)"
         ]
       ],
-      "tries": 4,
+      "tries": 3,
       "connected": true
-    },
-    "bug": "The wait should end when chat is back. It runs on, replaces the working line and leaves \"attempt 0 of 5\" on the screen."
+    }
   },
   {
     "name": "leaving during a wait stops the countdown and the tries",

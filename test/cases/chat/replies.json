@@ -161,7 +161,7 @@
     }
   },
   {
-    "name": "your own unconfirmed message can not be answered properly",
+    "name": "an answer to your own unconfirmed message is sent as a normal message",
     "given": {
       "signedInAs": "willow"
     },
@@ -180,16 +180,147 @@
       },
       {
         "userSends": "Me again"
+      },
+      {
+        "server": "@color=#1E90FF;display-name=Willow;id=sent-2;mod=0 :tmi.twitch.tv USERSTATE #mapletree"
+      },
+      {
+        "after": 0.2
       }
     ],
     "then": {
       "sent": [
         "PRIVMSG #mapletree :Hello",
-        "@reply-parent-msg-id=local-1420070410000 PRIVMSG #mapletree :Me again"
+        "PRIVMSG #mapletree :Me again"
       ],
-      "replyingTo": "local-1420070410000",
-      "last": "Willow: Hello"
+      "replyingTo": null,
+      "last": "Willow: Me again"
     },
-    "bug": "The id was made up on the phone, so the server knows no such message. It should be sent as a normal message."
+    "note": "The server never said which id that message has."
+  },
+  {
+    "name": "a reply begun while another message is sending stays",
+    "given": {
+      "signedInAs": "willow"
+    },
+    "when": [
+      {
+        "server": [
+          "@color=#1E90FF;display-name=Willow;mod=0 :tmi.twitch.tv USERSTATE #mapletree",
+          "@display-name=Rowan;id=m1;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Good morning"
+        ]
+      },
+      {
+        "after": 0.2
+      },
+      {
+        "userSends": "Hello"
+      },
+      {
+        "userRepliesTo": "m1"
+      },
+      {
+        "server": "@color=#1E90FF;display-name=Willow;id=sent-1;mod=0 :tmi.twitch.tv USERSTATE #mapletree"
+      },
+      {
+        "after": 0.2
+      }
+    ],
+    "then": {
+      "sent": [
+        "PRIVMSG #mapletree :Hello"
+      ],
+      "replyingTo": "m1",
+      "last": "Willow: Hello"
+    }
+  },
+  {
+    "name": "an action as a reply names who it answers",
+    "given": {
+      "signedInAs": "willow"
+    },
+    "when": [
+      {
+        "server": [
+          "@color=#1E90FF;display-name=Willow;mod=0 :tmi.twitch.tv USERSTATE #mapletree",
+          "@display-name=Rowan;id=m1;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Good morning"
+        ]
+      },
+      {
+        "after": 0.2
+      },
+      {
+        "userRepliesTo": "m1"
+      },
+      {
+        "userSends": "/me waves back"
+      },
+      {
+        "server": "@color=#1E90FF;display-name=Willow;id=sent-1;mod=0 :tmi.twitch.tv USERSTATE #mapletree"
+      },
+      {
+        "after": 0.2
+      }
+    ],
+    "then": {
+      "sent": [
+        "@reply-parent-msg-id=m1 PRIVMSG #mapletree :/me waves back"
+      ],
+      "replyingTo": null,
+      "last": "Willow @Rowan waves back",
+      "lastMessage": {
+        "id": "sent-1",
+        "userId": "9001",
+        "sentAt": "2015-01-01T00:00:00.200Z",
+        "repliesTo": "m1",
+        "repliesToName": "Rowan",
+        "repliesToText": "Good morning"
+      }
+    },
+    "note": "A reply starts with the name on every device, and the app leaves that first word out when it draws one."
+  },
+  {
+    "name": "a reply to someone without a display name uses the login",
+    "given": {
+      "signedInAs": "willow"
+    },
+    "when": [
+      {
+        "server": [
+          "@color=#1E90FF;display-name=Willow;mod=0 :tmi.twitch.tv USERSTATE #mapletree",
+          "@id=m1;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Good morning"
+        ]
+      },
+      {
+        "after": 0.2
+      },
+      {
+        "userRepliesTo": "m1"
+      },
+      {
+        "userSends": "Hello you"
+      },
+      {
+        "server": "@color=#1E90FF;display-name=Willow;id=sent-1;mod=0 :tmi.twitch.tv USERSTATE #mapletree"
+      },
+      {
+        "after": 0.2
+      }
+    ],
+    "then": {
+      "sent": [
+        "@reply-parent-msg-id=m1 PRIVMSG #mapletree :Hello you"
+      ],
+      "replyingTo": null,
+      "last": "Willow: @rowan Hello you",
+      "lastMessage": {
+        "id": "sent-1",
+        "userId": "9001",
+        "sentAt": "2015-01-01T00:00:00.200Z",
+        "repliesTo": "m1",
+        "repliesToName": "rowan",
+        "repliesToText": "Good morning"
+      }
+    }
   }
 ]
