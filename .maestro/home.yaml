@@ -1,0 +1,8 @@
+# The quick look: opens the app without signing in and saves the Top page.
+appId: com.tommychow.frosty
+---
+- runFlow: start.yaml
+- runFlow:
+    file: both-looks.yaml
+    env:
+      NAME: home

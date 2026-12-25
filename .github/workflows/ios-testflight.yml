@@ -1,0 +1,69 @@
+# Puts main on Tommy's iPhone through TestFlight, for internal testers only.
+# Started by hand, and it sends a build to Apple, so run it only when Tommy asks.
+#
+# The signing keys are in the release-ios environment, which GitHub opens to
+# main and release tags only. Never add a trigger that runs a pull request's
+# code, or a cache, since other workflows can write to main's.
+name: iOS TestFlight
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Sign and build, but send nothing to Apple
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency: ios-testflight
+env:
+  BUNDLE_GEMFILE: ${{ github.workspace }}/android/Gemfile
+  # Installs only what Gemfile.lock says.
+  BUNDLE_FROZEN: 'true'
+  LC_ALL: en_US.UTF-8
+  LANG: en_US.UTF-8
+jobs:
+  testflight:
+    name: Build and send to TestFlight
+    if: github.ref == 'refs/heads/main'
+    runs-on: macos-latest
+    timeout-minutes: 60
+    environment: release-ios
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # The same Xcode as the store release, so this tests what will ship.
+      - uses: maxim-lobanov/setup-xcode@ed7a3b1fda3918c0306d1b724322adc0b8cc0a90 # v1.7.0
+        with:
+          xcode-version: latest-stable
+      - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
+        with:
+          ruby-version: 3.3
+      - run: bundle install
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
+        with:
+          flutter-version-file: pubspec.yaml
+      # Apple takes no more builds of a version that is out, so this uses the next
+      # patch version. The build number stays under the next release's: 5.2.0+70
+      # gives 5.2.1 (70.3.1), and a real 5.2.1+71 can still follow it.
+      - name: Set the version and prepare the build
+        run: |
+          IFS='.+' read -r major minor patch build <<< "$(sed -n 's/^version: //p' pubspec.yaml)"
+          flutter build ios --no-codesign --config-only \
+            --build-name "$major.$minor.$((patch + 1))" \
+            --build-number "$build.$GITHUB_RUN_NUMBER.$GITHUB_RUN_ATTEMPT" \
+            --dart-define "CLIENT_ID=$CLIENT_ID" --dart-define "SECRET=$SECRET"
+        env:
+          CLIENT_ID: ${{ secrets.CLIENT_ID }}
+          SECRET: ${{ secrets.SECRET }}
+      - name: Sign, build, and send with fastlane
+        run: cd ios && bundle exec fastlane internal "dry_run:$DRY_RUN"
+        env:
+          DRY_RUN: ${{ inputs.dry_run }}
+          APP_STORE_KEY_ID: ${{ secrets.APP_STORE_KEY_ID }}
+          APP_STORE_ISSUER_ID: ${{ secrets.APP_STORE_ISSUER_ID }}
+          APP_STORE_CREDENTIALS: ${{ secrets.APP_STORE_CREDENTIALS }}
+          MATCH_GIT_BASIC_AUTHORIZATION: ${{ secrets.MATCH_GIT_BASIC_AUTHORIZATION }}
+          MATCH_PASSWORD: ${{ secrets.MATCH_PASSWORD }}
+          # Xcode can need more than the default 3 seconds to list its settings here.
+          FASTLANE_XCODEBUILD_SETTINGS_TIMEOUT: 30

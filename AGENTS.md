@@ -41,6 +41,22 @@ New or changed logic (stores, API clients, parsing, utils) ships with tests; ext
 - `syncedChatDelay` is runtime-only (`includeFromJson/toJson: false`). Don't persist it with the other settings.
 - Don't remove the `ALLOW_DEBUG_SIGNED_RELEASE` branch in `android/app/build.gradle.kts`. Real releases must still fail if `key.properties` is missing.
 
+## iPhone without a Mac
+
+`ios-simulator.yml` builds a pushed branch on a GitHub Mac, runs a Maestro flow from `.maestro/` in the iPhone simulator, and returns the flow's pictures and a video. In Bash, on macOS or Windows:
+
+```bash
+run=$(gh workflow run ios-simulator.yml --ref "$(git branch --show-current)" -f flow=home | grep -oE '[0-9]+$')
+gh run watch "$run" --exit-status >/dev/null; gh run download "$run" -D "build/ios-simulator/$run"
+```
+
+- `flow=home` saves the Top page, and `flow=tour` walks through eight screens and takes about three minutes longer. To check something else, add a flow to `.maestro/` on your branch and name it in `flow`. Start it like `home.yaml`: `start.yaml` gets past the first screens, and `both-looks.yaml` saves a screen in light and dark. After a tap that slides to another screen, add `waitForAnimationToEnd`, since a tap during the slide can do nothing. A flow finds things by the text on screen or a `Semantics` label, never by a widget `Key`, so it still works if the app is rewritten.
+- The repo is public, so anyone can see a run's logs, pictures, and videos. Never sign in to an account in a flow. To check something signed in, use the Android emulator or TestFlight, where Tommy signs in by hand.
+- It's a debug build on a simulator, so judge speed, video playback, and push on a real iPhone. Keep a flow off live channels unless the check needs one: a playing stream makes every step about ten times slower.
+- A change to only Dart code reuses the last native build. After a change to `pubspec.*` or `ios/`, a branch's first run takes about five minutes longer.
+
+`ios-testflight.yml` puts `main` on Tommy's iPhone through TestFlight. It sends a build to Apple, so run it only when Tommy asks: `gh workflow run ios-testflight.yml`. With `-f dry_run=true` it signs and builds, and sends nothing.
+
 ## Claude reviews
 
 `.github/workflows/claude-review.yml` reviews a PR by `tommyxchow` from a branch in this repo when it opens and after each push. Every other PR, bots and forks included, is reviewed only when `tommyxchow` comments `/review` on it; on their own PR that asks for another look at the whole diff. A change of only docs, generated files, lockfiles, or images is skipped.
