@@ -179,5 +179,11 @@
       { "person": "presses play or pause" }
     ],
     "then": { "title": "Planting a tree", "paused": false, "asked of the page": ["pause"] }
+  },
+  {
+    "name": "refreshing an offline channel right after a check asks again, and doesn't load for good",
+    "given": { "twitch": "offline" },
+    "when": [{ "after": 3 }, { "person": "refreshes" }, { "after": 3 }],
+    "then": { "loading": false, "offline title": "Planting a tree" }
   }
 ]

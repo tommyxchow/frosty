@@ -294,5 +294,79 @@
       "until": 6
     },
     "note": "An iPhone's player doesn't say that it paused while in picture in picture."
+  },
+  {
+    "name": "a channel that ended in Android's small window still loads by itself when it is live again",
+    "given": { "phone": "android", "autoPictureInPicture": false, "playing": true },
+    "when": [
+      { "at": 2, "android": "picture in picture starts" },
+      { "at": 3, "channel": "offline" },
+      { "at": 35, "android": "picture in picture is closed" },
+      { "at": 40, "app": "comes back" },
+      { "at": 50, "channel": "live" }
+    ],
+    "then": {
+      "asks": [{ "at": 60, "ask": "permission", "as": "guest" }, { "at": 60, "ask": "load" }],
+      "shows": [{ "at": 60, "loading": true, "offline": false }],
+      "until": 61
+    }
+  },
+  {
+    "name": "after closing Android's small window, a channel that ended and is live again waits for the viewer",
+    "given": { "phone": "android", "autoPictureInPicture": false, "playing": true },
+    "when": [
+      { "at": 2, "android": "picture in picture starts" },
+      { "at": 3, "channel": "offline" },
+      { "at": 35, "android": "picture in picture is closed" },
+      { "at": 50, "channel": "live" },
+      { "at": 100, "app": "comes back" }
+    ],
+    "then": {
+      "asks": [
+        { "at": 60, "ask": "pause" },
+        { "at": 100, "ask": "permission", "as": "guest" },
+        { "at": 100, "ask": "load" }
+      ],
+      "until": 101
+    },
+    "note": "The new view first plays what is left of the old stream."
+  },
+  {
+    "name": "after closing Android's small window on a failed stream, it waits for the viewer when the connection is back",
+    "given": { "phone": "android", "autoPictureInPicture": false, "playing": true },
+    "when": [
+      { "at": 2, "android": "picture in picture starts" },
+      { "at": 3, "channel": "unreachable" },
+      { "at": 3, "player": "error", "message": "Broken" },
+      { "at": 10, "android": "picture in picture is closed" },
+      { "at": 20, "channel": "live" },
+      { "at": 100, "app": "comes back" }
+    ],
+    "then": {
+      "asks": [
+        { "at": 3, "ask": "window button", "to": "play" },
+        { "at": 100, "ask": "permission", "as": "guest" },
+        { "at": 100, "ask": "load" }
+      ],
+      "until": 101
+    }
+  },
+  {
+    "name": "a video paused from the lock screen can be played from there after Android's small window is closed",
+    "given": { "phone": "android", "autoPictureInPicture": false, "playing": true },
+    "when": [
+      { "at": 2, "android": "picture in picture starts" },
+      { "at": 3, "lockScreen": "pause" },
+      { "at": 4, "android": "picture in picture is closed" },
+      { "at": 10, "lockScreen": "play" }
+    ],
+    "then": {
+      "asks": [
+        { "at": 3, "ask": "window button", "to": "play" },
+        { "at": 10, "ask": "window button", "to": "pause" }
+      ],
+      "shows": [{ "at": 10, "paused": false }],
+      "until": 11
+    }
   }
 ]

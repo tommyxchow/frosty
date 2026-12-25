@@ -278,5 +278,82 @@
     "given": { "phone": "Android" },
     "when": [{ "person": "opens another channel on top" }, { "page says": "the video is paused" }],
     "then": { "asked of Android": [] }
+  },
+  {
+    "name": "closing Android's small window on a page that never plays leaves a play button",
+    "given": { "phone": "Android", "so far": "the page has loaded" },
+    "when": [
+      { "phone": "enters picture-in-picture" },
+      { "phone": "closes picture-in-picture" },
+      { "page says": "the video is paused" },
+      { "phone": "brings the app back" }
+    ],
+    "then": { "loading": false, "paused": true }
+  },
+  {
+    "name": "with Twitch's own controls, a page left loading in the small window can be played on the way back",
+    "given": { "phone": "Android", "so far": "the page has loaded", "settings": { "showOverlay": false } },
+    "when": [
+      { "phone": "enters picture-in-picture" },
+      { "phone": "closes picture-in-picture" },
+      { "page says": "the video is paused" },
+      { "phone": "brings the app back" },
+      { "page says": "the video is playing" }
+    ],
+    "then": {
+      "loading": false,
+      "paused": false,
+      "asked of the page": ["get ready and play", "accept the content warning", "pause"]
+    }
+  },
+  {
+    "name": "closing Android's small window a second time still stops a page that hasn't played yet",
+    "given": { "phone": "Android", "so far": "the page has loaded" },
+    "when": [
+      { "phone": "enters picture-in-picture" },
+      { "phone": "closes picture-in-picture" },
+      { "phone": "brings the app back" },
+      { "person": "presses play or pause" },
+      { "phone": "enters picture-in-picture" },
+      { "phone": "closes picture-in-picture" },
+      { "page says": "the video is playing" },
+      { "page says": "the video is paused" }
+    ],
+    "then": {
+      "asked of the page": [
+        "get ready and play",
+        "hide the Twitch controls",
+        "list the qualities",
+        "accept the content warning",
+        "pause",
+        "play",
+        "pause",
+        "pause"
+      ],
+      "paused": true
+    }
+  },
+  {
+    "name": "going over to Twitch's own controls after that, the first press on play counts",
+    "given": { "phone": "Android", "so far": "the page has loaded", "settings": { "toggleableOverlay": true } },
+    "when": [
+      { "phone": "enters picture-in-picture" },
+      { "phone": "closes picture-in-picture" },
+      { "phone": "brings the app back" },
+      { "person": "long-presses the video" },
+      { "page says": "the video is playing" }
+    ],
+    "then": {
+      "paused": false,
+      "asked of the page": [
+        "get ready and play",
+        "hide the Twitch controls",
+        "list the qualities",
+        "accept the content warning",
+        "pause",
+        "show the Twitch controls",
+        "stop measuring latency"
+      ]
+    }
   }
 ]

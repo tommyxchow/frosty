@@ -483,18 +483,17 @@
     }
   },
   {
-    "name": "refreshing an offline channel too soon after a check shows it as loading until the next one",
+    "name": "refreshing an offline channel right after a check asks again too",
     "given": { "channel": "offline" },
     "when": [{ "at": 4, "tap": "refresh" }],
     "then": {
-      "checks": [0, 2, 30, 32],
+      "checks": [0, 2, 4, 6],
       "shows": [
         { "at": 4, "loading": true, "offline": true },
-        { "at": 31.9, "loading": true, "offline": true },
-        { "at": 32, "loading": false, "offline": true }
-      ]
-    },
-    "bug": "Nothing was asked, so nothing ends the loading state for up to half a minute. The app already knows that the channel is offline and should say so again, or check at once."
+        { "at": 6, "loading": false, "offline": true }
+      ],
+      "until": 20
+    }
   },
   {
     "name": "refreshing a channel that is back shows it as live at once",
@@ -520,7 +519,7 @@
     }
   },
   {
-    "name": "refreshing a channel that is back too soon after a check hides the video and loads it twice",
+    "name": "refreshing a channel that is back shows it at once, also right after a check",
     "given": { "channel": "offline" },
     "when": [
       { "at": 3, "channel": "live" },
@@ -532,16 +531,20 @@
         { "at": 0, "ask": "permission", "as": "guest" },
         { "at": 0, "ask": "load" },
         { "at": 4, "ask": "permission", "as": "guest" },
-        { "at": 4, "ask": "load" },
-        { "at": 30, "ask": "permission", "as": "guest" },
-        { "at": 30, "ask": "load" }
+        { "at": 4, "ask": "load" }
       ],
-      "checks": [0, 2, 30],
+      "checks": [0, 2, 4, 30],
       "shows": [
-        { "at": 5, "offline": true, "player": false, "loading": false, "paused": false },
-        { "at": 30, "offline": false, "title": "Planting a tree", "player": true, "loading": true }
-      ]
-    },
-    "bug": "The new stream plays behind the offline picture, and the next check loads it a second time. A refresh on an offline channel should always check."
+        {
+          "at": 5,
+          "offline": false,
+          "title": "Planting a tree",
+          "player": true,
+          "loading": false,
+          "paused": false
+        }
+      ],
+      "until": 50
+    }
   }
 ]

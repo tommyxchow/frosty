@@ -70,8 +70,13 @@ abstract class NativeVideoStoreBase
   /// Whether another channel lies on top of this one.
   var _isCovered = false;
 
+  /// Whether the viewer closed Android's small window on a video that had
+  /// already stopped. They didn't pause it, so it goes on once they are back,
+  /// but not while the app is out of sight.
+  var _waitsForReturn = false;
+
   /// Whether nothing but the viewer may start the video.
-  bool get _staysPaused => _userPaused || _isCovered;
+  bool get _staysPaused => _userPaused || _isCovered || _waitsForReturn;
 
   String? _profileImageUrl;
   var _manualPipRequested = false;
@@ -589,6 +594,11 @@ abstract class NativeVideoStoreBase
   }
 
   void _onPlaying() {
+    // Only what is left of a stream that ended or failed.
+    if (_waitsForReturn && (_isOffline || _needsReloadToPlay)) {
+      _controller?.pause();
+      return;
+    }
     // It was still loading when another channel opened on top, or when the
     // viewer closed the small window.
     final mustStop = _isCovered || (_userPaused && !_hasPlayedOnce);
@@ -597,7 +607,10 @@ abstract class NativeVideoStoreBase
     // like the lock screen. A player that hadn't stopped yet only says once
     // more that it plays, and is about to do as the viewer asked.
     if (_paused) {
-      if (!mustStop) _userPaused = false;
+      if (!mustStop) {
+        _userPaused = false;
+        _waitsForReturn = false;
+      }
       _pendingRefreshOnResume = false;
     }
     _loading = false;
@@ -1228,7 +1241,9 @@ abstract class NativeVideoStoreBase
     } else {
       unawaited(_initPlayer());
     }
-    unawaited(updateStreamInfo());
+    // Someone who refreshes an offline channel wants to know whether it is back,
+    // however recent the last check was.
+    unawaited(updateStreamInfo(forceUpdate: userInitiated && _isOffline));
     return Future<void>.value();
   }
 
@@ -1418,6 +1433,7 @@ abstract class NativeVideoStoreBase
   }
 
   void _resume() {
+    _waitsForReturn = false;
     _highLatencyCount = 0;
     updateStreamInfo(forceUpdate: true);
     if (_userPaused || _isOffline) return;
@@ -1435,6 +1451,10 @@ abstract class NativeVideoStoreBase
   @override
   @action
   void handleAndroidPipClosed() {
+    if (_paused && !_loading) {
+      _waitsForReturn = true;
+      return;
+    }
     _userPaused = true;
     _controller?.pause();
     if (!_loading) return;
