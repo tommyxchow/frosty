@@ -101,7 +101,12 @@ void main() {
         if (!opens) {
           expect(whole.errors, hasLength(1));
           whole.errors.clear();
+          return;
         }
+        // Someone offline is tried again until Twitch answers.
+        twitch.slow.clear();
+        await tester.pumpThrough(whole.auth.logout());
+        await tester.pump(const Duration(minutes: 11));
       },
     );
   });

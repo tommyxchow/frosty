@@ -43,7 +43,7 @@
     }
   },
   {
-    "name": "a new sign-in is checked with the guest's token, so its permissions look empty",
+    "name": "a new sign-in is checked with its own token, so its permissions count at once",
     "given": {
       "saved": {
         "default_token": "FAKE-GUEST"
@@ -71,15 +71,17 @@
     ],
     "then": {
       "signedIn": true,
-      "permissions": [],
+      "permissions": [
+        "chat:read",
+        "chat:edit"
+      ],
       "asked": [
         "GET /validate as FAKE-GUEST",
-        "GET /validate as FAKE-GUEST",
+        "GET /validate as FAKE-WILLOW",
         "GET /users as FAKE-WILLOW",
         "GET /users/blocks as FAKE-WILLOW"
       ]
-    },
-    "bug": "Every request to Twitch gets the current token, even the one that checks a new token. The second check should be as FAKE-WILLOW and the permissions chat:read and chat:edit."
+    }
   },
   {
     "name": "the permissions are right from the next open",
@@ -158,7 +160,7 @@
     }
   },
   {
-    "name": "a token Twitch doesn't know signs nobody in, but is saved over the guest's",
+    "name": "a token Twitch doesn't know signs nobody in, and the guest's is kept",
     "given": {
       "saved": {
         "default_token": "FAKE-GUEST"
@@ -179,52 +181,17 @@
     "then": {
       "signedIn": false,
       "user": null,
-      "token": "FAKE-UNKNOWN",
-      "saved": {
-        "default_token": "FAKE-GUEST",
-        "user_token": "FAKE-UNKNOWN"
-      },
-      "dialog": [
-        "Session expired",
-        "Your session has expired. Please log in again to continue.",
-        "Cancel",
-        "Log in"
-      ]
-    },
-    "bug": "The check runs with the guest's token and passes, so the app is left with a token that every request fails with until the next open. It should keep FAKE-GUEST and save nothing."
-  },
-  {
-    "name": "the next open drops a token Twitch doesn't know",
-    "given": {
-      "saved": {
-        "default_token": "FAKE-GUEST"
-      },
-      "tokens": {
-        "FAKE-GUEST": {}
-      }
-    },
-    "when": [
-      {
-        "app": "starts"
-      },
-      {
-        "person": "signs in",
-        "token": "FAKE-UNKNOWN"
-      },
-      {
-        "app": "starts"
-      }
-    ],
-    "then": {
-      "signedIn": false,
       "token": "FAKE-GUEST",
       "saved": {
         "default_token": "FAKE-GUEST"
-      }
+      },
+      "dialog": [
+        "Twitch didn't accept that login. Please try again."
+      ]
     }
   },
   {
-    "name": "signing in after a first open with no connection does nothing",
+    "name": "signing in after a first open with no connection works",
     "given": {
       "saved": {},
       "tokens": {
@@ -253,15 +220,19 @@
       }
     ],
     "then": {
-      "signedIn": false,
-      "token": null,
-      "saved": {},
+      "signedIn": true,
+      "token": "FAKE-WILLOW",
+      "saved": {
+        "user_token": "FAKE-WILLOW",
+        "last_user_id": "9001"
+      },
       "asked": [
         "POST /token offline",
-        "GET /validate as null"
+        "GET /validate as FAKE-WILLOW",
+        "GET /users as FAKE-WILLOW",
+        "GET /users/blocks as FAKE-WILLOW"
       ]
-    },
-    "bug": "There is no guest token yet, so the new token is checked with no token at all and refused without a word. It should sign Willow in."
+    }
   },
   {
     "name": "signing in with no connection changes nothing",
@@ -390,7 +361,7 @@
     }
   },
   {
-    "name": "signing in after a connection problem leaves the problem showing",
+    "name": "signing in after a connection problem clears it",
     "given": {
       "saved": {
         "default_token": "FAKE-GUEST"
@@ -424,9 +395,8 @@
     "then": {
       "signedIn": true,
       "user": "9001",
-      "connectionProblem": true
-    },
-    "bug": "The settings page keeps saying it can't connect to Twitch, and hides the account, until Reconnect is tapped. Signing in should clear the problem."
+      "connectionProblem": false
+    }
   },
   {
     "name": "someone with moderator tools who signs in again is asked for them next time too",
