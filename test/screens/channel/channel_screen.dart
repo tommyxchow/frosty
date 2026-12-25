@@ -97,6 +97,10 @@ class SystemCalls {
       if (channel == SystemChannels.platform.name) {
         _record(SystemChannels.platform.codec.decodeMethodCall(message));
       }
+      if (channel == 'native_device_orientation') {
+        final call = const StandardMethodCodec().decodeMethodCall(message);
+        asksHowItIsHeld = (call.arguments as Map)['useSensor'] == true;
+      }
       if (channel == SystemChannels.platform_views.name) {
         _recordView(
           SystemChannels.platform_views.codec.decodeMethodCall(message),
@@ -113,6 +117,10 @@ class SystemCalls {
 
   /// `hidden` or `shown`, one for each time the app said so.
   final bars = <String>[];
+
+  /// Whether the app last asked how the phone is really held, which a rotation
+  /// lock doesn't change. Null means it never asked.
+  bool? asksHowItIsHeld;
 
   /// How many times the phone was asked to draw a native player from nothing.
   var playerViews = 0;

@@ -438,9 +438,11 @@ void main() {
             double shown() =>
                 tester.getSize(screen.chat).width / tabletLandscape.width;
 
+            _expectLineAtChatEdge(screen);
             await drag(0.1);
             await screen.settle();
             expect(shown(), closeTo(0.4, 0.001));
+            _expectLineAtChatEdge(screen);
             expect(app.settings.toJson()['chatWidth'], closeTo(0.4, 0.001));
 
             await drag(0.5);
@@ -454,6 +456,44 @@ void main() {
         );
       });
     }
+
+    for (final (where, settings) in [
+      ('beside the video', <String, dynamic>{}),
+      ('over the video', {'fullScreen': true, 'fullScreenChatOverlay': true}),
+    ]) {
+      testWidgets('a chat $where keeps up with the finger', (tester) async {
+        await _watching(
+          tester,
+          size: tabletLandscape,
+          settings: {...settings, 'chatWidth': 0.3},
+          (app, screen) async {
+            final finger = await tester.startGesture(
+              tester.getCenter(screen.divider),
+            );
+            await finger.moveBy(const Offset(-40, 0));
+            await tester.pump();
+            for (var moves = 0; moves < 3; moves++) {
+              await finger.moveBy(const Offset(-50, 0));
+              await tester.pump();
+              _expectLineAtChatEdge(screen);
+            }
+            await finger.up();
+          },
+        );
+      });
+    }
+
+    testWidgets('it stays at the edge of the chat beside a camera cutout', (
+      tester,
+    ) async {
+      tester.view.padding = const FakeViewPadding(left: 44, right: 44);
+      await _watching(
+        tester,
+        size: phoneLandscape,
+        settings: {'chatWidth': 0.45},
+        (app, screen) async => _expectLineAtChatEdge(screen),
+      );
+    });
 
     testWidgets('its handle comes and goes with the controls', (tester) async {
       await _watching(tester, size: phoneLandscape, (app, screen) async {
@@ -497,6 +537,7 @@ void main() {
 
             await screen.tapButton('Enter a message');
             expect(shown(), closeTo(0.5, 0.001));
+            _expectLineAtChatEdge(screen);
             await screen.tapVideo();
             await screen.settle();
             expect(shown(), closeTo(0.2, 0.001));
@@ -709,6 +750,7 @@ void main() {
       await _opened(tester, settings: chatOnly, (app, screen) async {
         await tester.pump(const Duration(seconds: 1));
         expect(app.phone.player.calls, isEmpty);
+        expect(screen.overlay, findsNothing);
 
         app.settings.showVideo = true;
         await screen.settle();
@@ -858,24 +900,27 @@ void main() {
   });
 
   group('coming back to the app', () {
-    Future<void> leaveAndReturn(WidgetTester tester) async {
-      for (final state in [
-        AppLifecycleState.inactive,
-        AppLifecycleState.hidden,
-        AppLifecycleState.inactive,
-        AppLifecycleState.resumed,
-      ]) {
-        tester.binding.handleAppLifecycleStateChanged(state);
-      }
-      await tester.pump();
-    }
+    testWidgets('a channel that was left stays silent', (tester) async {
+      await _watching(tester, (app, screen) async {
+        screen.report(playing: false);
+        await screen.goBack();
+        await tester.pumpUntil(
+          () => app.phone.player.callsTo('dispose').isNotEmpty,
+          waitingFor: 'the player to go',
+        );
+        app.phone.player.calls.clear();
+        await _leaveAndReturn(tester);
+        await screen.settle();
+        expect(app.phone.player.calls, isEmpty);
+      });
+    });
 
     testWidgets('a video the phone stopped plays again', (tester) async {
       await _watching(tester, (app, screen) async {
         screen.report(playing: false);
         await tester.pump();
         app.phone.player.calls.clear();
-        await leaveAndReturn(tester);
+        await _leaveAndReturn(tester);
         expect(app.phone.player.callsTo('play'), hasLength(1));
       });
     });
@@ -886,7 +931,7 @@ void main() {
         screen.report(playing: false);
         await tester.pump();
         app.phone.player.calls.clear();
-        await leaveAndReturn(tester);
+        await _leaveAndReturn(tester);
         expect(app.phone.player.callsTo('play'), isEmpty);
       });
     });
@@ -1056,6 +1101,27 @@ Future<void> _letGoAt(TestGesture finger, double speed) async {
     await finger.moveBy(Offset(0, speed / 100), timeStamp: now);
   }
   await finger.up(timeStamp: now);
+}
+
+/// Leaves the app for another one, and comes back.
+Future<void> _leaveAndReturn(WidgetTester tester) async {
+  for (final state in [
+    AppLifecycleState.inactive,
+    AppLifecycleState.hidden,
+    AppLifecycleState.inactive,
+    AppLifecycleState.resumed,
+  ]) {
+    tester.binding.handleAppLifecycleStateChanged(state);
+  }
+  await tester.pump();
+}
+
+void _expectLineAtChatEdge(ChannelScreen screen) {
+  final chat = screen.tester.getRect(screen.chat);
+  final edge = screen.app.settings.landscapeChatLeftSide
+      ? chat.right
+      : chat.left;
+  expect(screen.tester.getCenter(screen.divider).dx, closeTo(edge, 0.5));
 }
 
 void _expectHome(ChannelScreen screen) {

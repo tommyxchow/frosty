@@ -67,6 +67,11 @@
     "then": { "shows": ["Rowan", "Offline"], "pictureOf": "rowan" }
   },
   {
+    "name": "an offline channel sent with no login asks for the picture by name",
+    "given": { "offline": { "name": "Rowan", "login": "", "title": "", "game": "" }, "openedAs": "Rowan" },
+    "then": { "shows": ["Rowan", "Offline"], "pictureOf": "Rowan" }
+  },
+  {
     "name": "before Twitch answers, the name it was opened with shows",
     "given": { "offline": null, "openedAs": "Rowan" },
     "then": { "shows": ["Rowan", "Offline"], "pictureOf": "Rowan" },

@@ -129,6 +129,9 @@ void main() {
             : 'Exit landscape mode',
       );
       expect(screen.system.rotations, c.then['allows']);
+      if (c.given['screen'] == 'upright') {
+        expect(screen.system.asksHowItIsHeld, isTrue);
+      }
     });
   });
 
@@ -277,6 +280,46 @@ void main() {
         await tester.pump(const Duration(milliseconds: 400));
         expect(find.text(meaning), findsOneWidget);
       }
+    });
+  });
+
+  testWidgets('the time live counts from when the stream started', (
+    tester,
+  ) async {
+    await withApp(tester, (app) async {
+      final screen = ChannelScreen(tester, app);
+      final started = DateTime.now().toUtc().subtract(
+        const Duration(hours: 3, minutes: 30),
+      );
+      answerChannelInfo(
+        app,
+        stream: streamJson(startedAt: started.toIso8601String()),
+      );
+      await screen.open();
+      await screen.play();
+      expect(
+        find.textContaining(RegExp(r'^3:(29|30|31):\d\d$')),
+        findsOneWidget,
+      );
+    });
+  });
+
+  testWidgets("opening the list asks Twitch's page for its qualities again", (
+    tester,
+  ) async {
+    await _watching(tester, web: true, qualities: ['Auto', '480p30'], (
+      app,
+      screen,
+    ) async {
+      final page = app.phone.webViews.latest;
+      page.scripts.clear();
+      await tester.tap(find.byIcon(Icons.settings));
+      await screen.wait(const Duration(milliseconds: 500));
+      expect(page.scripts.join(), contains('StreamQualities.postMessage'));
+
+      page.post('StreamQualities', '["Auto", "480p30", "720p60"]');
+      await tester.pump();
+      expect(find.text('720p60'), findsOneWidget);
     });
   });
 

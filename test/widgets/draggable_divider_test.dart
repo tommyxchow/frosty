@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frosty/widgets/draggable_divider.dart';
 import 'package:material_ui/material_ui.dart';
@@ -83,6 +84,26 @@ void main() {
     expect(shares, hasLength(1));
 
     await finger.up();
+    await tester.pump();
+    expect(divider, isNot(paints..rrect()));
+  });
+
+  testWidgets('a mouse over it shows a line, even with the handle hidden', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _Split(width: 1000, share: 0.3, showHandle: false, onShare: (_) {}),
+    );
+    final divider = find.byType(DraggableDivider);
+    final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+    await mouse.addPointer(location: Offset.zero);
+    expect(divider, isNot(paints..rrect()));
+
+    await mouse.moveTo(tester.getCenter(divider));
+    await tester.pump();
+    expect(divider, paints..rrect());
+
+    await mouse.moveTo(Offset.zero);
     await tester.pump();
     expect(divider, isNot(paints..rrect()));
   });

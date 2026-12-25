@@ -120,6 +120,22 @@ void main() {
     },
   );
 
+  testWidgets('a refresh before anything has loaded starts a new player', (
+    tester,
+  ) async {
+    await withApp(tester, (app) async {
+      final screen = ChannelScreen(tester, app);
+      answerChannelInfo(app, stream: streamJson());
+      await screen.open();
+      expect(screen.system.playerViews, 1);
+      await screen.tapButton('Refresh');
+      expect(screen.system.playerViews, 2);
+
+      await screen.play();
+      expect(screen.isSeen(screen.spinner), isFalse);
+    });
+  });
+
   testWidgets('a quality with no picture says audio only', (tester) async {
     await withApp(tester, (app) async {
       final screen = ChannelScreen(tester, app);
@@ -139,6 +155,15 @@ void main() {
       await pick('Audio Only');
       expect(find.text('Audio Only'), findsOneWidget);
       await pick('720p60');
+      expect(find.text('Audio Only'), findsNothing);
+
+      // The stream ends while only the sound plays.
+      await pick('Audio Only');
+      answerChannelInfo(app, channel: channelJson());
+      await screen.tapVideo();
+      await screen.tapVideo();
+      await screen.waitUntilOffline();
+      expect(find.byIcon(Icons.tv_off_rounded), findsOneWidget);
       expect(find.text('Audio Only'), findsNothing);
     });
   });
