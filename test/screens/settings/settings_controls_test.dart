@@ -180,46 +180,52 @@ void main() {
     });
   });
 
-  testWidgets('a choice never ends in dots, whatever the phone and text size', (
-    tester,
-  ) async {
-    await withApp(tester, (app) async {
-      final sets = [themeNames, timestampNames, landscapeCutoutNames];
-      for (final width in [300.0, 320.0, 340.0, 360.0, 390.0, 430.0]) {
-        for (final textScale in [1.0, 1.15, 1.3, 1.6, 2.0, 3.1]) {
-          for (var selected = 0; selected < 4; selected++) {
-            await app.show(
-              Scaffold(
-                body: ListView(
-                  children: [
-                    for (final options in sets)
-                      SettingsListSelect(
-                        selectedOption: options[selected % options.length],
-                        options: options,
-                        onChanged: (_) {},
-                      ),
-                  ],
+  for (final bold in [false, true]) {
+    testWidgets('a choice never ends in dots, whatever the phone and text size'
+        '${bold ? ', with bold text' : ''}', (tester) async {
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          FakeAccessibilityFeatures(boldText: bold);
+      addTearDown(
+        tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+      );
+      await withApp(tester, (app) async {
+        final sets = [themeNames, timestampNames, landscapeCutoutNames];
+        for (final width in [300.0, 320.0, 340.0, 360.0, 390.0, 430.0]) {
+          for (final textScale in [1.0, 1.15, 1.3, 1.6, 2.0, 3.1]) {
+            for (var selected = 0; selected < 4; selected++) {
+              await app.show(
+                Scaffold(
+                  body: ListView(
+                    children: [
+                      for (final options in sets)
+                        SettingsListSelect(
+                          selectedOption: options[selected % options.length],
+                          options: options,
+                          onChanged: (_) {},
+                        ),
+                    ],
+                  ),
                 ),
-              ),
-              size: Size(width, 2000),
-              textScale: textScale,
-            );
-            await tester.pumpAndSettle();
-            expect(
-              [
-                for (final text in tester.renderObjectList<RenderParagraph>(
-                  find.byType(RichText),
-                ))
-                  if (text.didExceedMaxLines) text.text.toPlainText(),
-              ],
-              isEmpty,
-              reason: '$width wide, text $textScale, choice $selected',
-            );
+                size: Size(width, 2000),
+                textScale: textScale,
+              );
+              await tester.pumpAndSettle();
+              expect(
+                [
+                  for (final text in tester.renderObjectList<RenderParagraph>(
+                    find.byType(RichText),
+                  ))
+                    if (text.didExceedMaxLines) text.text.toPlainText(),
+                ],
+                isEmpty,
+                reason: '$width wide, text $textScale, choice $selected',
+              );
+            }
           }
         }
-      }
+      });
     });
-  });
+  }
 
   testWidgets('choices stay side by side with a check mark when they fit', (
     tester,

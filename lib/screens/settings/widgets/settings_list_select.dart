@@ -34,15 +34,22 @@ class SettingsListSelect extends StatelessWidget {
                 .map((option) => _widthOf(context, option))
                 .reduce(max);
 
+            final stacked = widest + _padding > room;
+
             return SegmentedButton(
-              style: const ButtonStyle(visualDensity: VisualDensity.compact),
-              direction: widest + _padding > room
-                  ? Axis.vertical
-                  : Axis.horizontal,
+              style: stacked
+                  // The usual round ends would cut into the first and last row.
+                  ? SegmentedButton.styleFrom(
+                      shape: const RoundedRectangleBorder(
+                        borderRadius: BorderRadius.all(Radius.circular(20)),
+                      ),
+                    )
+                  : const ButtonStyle(visualDensity: VisualDensity.compact),
+              direction: stacked ? Axis.vertical : Axis.horizontal,
               // Better no check mark than a name that ends in dots. The color
               // shows which one is selected too.
               showSelectedIcon:
-                  widest + _padding > room ||
+                  stacked ||
                   _widthOf(context, selectedOption) + _paddingWithIcon <= room,
               segments: options
                   .map(
@@ -67,10 +74,14 @@ class SettingsListSelect extends StatelessWidget {
   static const _paddingWithIcon = 54.0;
 
   double _widthOf(BuildContext context, String option) {
+    final style = Theme.of(context).textTheme.labelLarge;
     final painter = TextPainter(
       text: TextSpan(
         text: option,
-        style: Theme.of(context).textTheme.labelLarge,
+        // Text does the same when the phone is set to bold text.
+        style: MediaQuery.boldTextOf(context)
+            ? style?.copyWith(fontWeight: FontWeight.bold)
+            : style,
       ),
       textScaler: MediaQuery.textScalerOf(context),
       textDirection: Directionality.of(context),
