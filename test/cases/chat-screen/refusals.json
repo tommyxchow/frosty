@@ -1,0 +1,307 @@
+[
+  {
+    "name": "refused in emote-only mode, the message stays to be changed",
+    "given": {
+      "typed": "Good morning"
+    },
+    "when": [
+      {
+        "server": "@msg-id=msg_emoteonly :tmi.twitch.tv NOTICE #mapletree :This room is in emote only mode."
+      }
+    ],
+    "then": {
+      "typed": "Good morning",
+      "says": "This room is in emote only mode.",
+      "canWrite": true
+    },
+    "note": "\"says\" is the message that pops up over the chat."
+  },
+  {
+    "name": "refused in followers-only mode",
+    "given": {
+      "typed": "Good morning"
+    },
+    "when": [
+      {
+        "server": "@msg-id=msg_followersonly :tmi.twitch.tv NOTICE #mapletree :This room is in 10 minutes followers-only mode."
+      }
+    ],
+    "then": {
+      "typed": "Good morning",
+      "says": "This room is in 10 minutes followers-only mode.",
+      "canWrite": true
+    }
+  },
+  {
+    "name": "refused in subscribers-only mode",
+    "given": {
+      "typed": "Good morning"
+    },
+    "when": [
+      {
+        "server": "@msg-id=msg_subsonly :tmi.twitch.tv NOTICE #mapletree :This room is in subscribers only mode."
+      }
+    ],
+    "then": {
+      "typed": "Good morning",
+      "says": "This room is in subscribers only mode.",
+      "canWrite": true
+    }
+  },
+  {
+    "name": "refused in slow mode",
+    "given": {
+      "typed": "Good morning"
+    },
+    "when": [
+      {
+        "server": "@msg-id=msg_slowmode :tmi.twitch.tv NOTICE #mapletree :This room is in slow mode. You are sending messages too quickly."
+      }
+    ],
+    "then": {
+      "typed": "Good morning",
+      "says": "This room is in slow mode. You are sending messages too quickly.",
+      "canWrite": true
+    }
+  },
+  {
+    "name": "refused in unique-chat mode",
+    "given": {
+      "typed": "Good morning"
+    },
+    "when": [
+      {
+        "server": "@msg-id=msg_r9k :tmi.twitch.tv NOTICE #mapletree :This room is in unique-chat mode."
+      }
+    ],
+    "then": {
+      "typed": "Good morning",
+      "says": "This room is in unique-chat mode.",
+      "canWrite": true
+    }
+  },
+  {
+    "name": "refused while banned",
+    "given": {
+      "typed": "Good morning"
+    },
+    "when": [
+      {
+        "server": "@msg-id=msg_banned :tmi.twitch.tv NOTICE #mapletree :You are permanently banned from talking in mapletree."
+      }
+    ],
+    "then": {
+      "typed": "Good morning",
+      "says": "You are permanently banned from talking in mapletree.",
+      "canWrite": true
+    }
+  },
+  {
+    "name": "refused while timed out",
+    "given": {
+      "typed": "Good morning"
+    },
+    "when": [
+      {
+        "server": "@msg-id=msg_timedout :tmi.twitch.tv NOTICE #mapletree :You are timed out for 60 more seconds."
+      }
+    ],
+    "then": {
+      "typed": "Good morning",
+      "says": "You are timed out for 60 more seconds.",
+      "canWrite": true
+    }
+  },
+  {
+    "name": "refused for writing too much",
+    "given": {
+      "typed": "Good morning"
+    },
+    "when": [
+      {
+        "server": "@msg-id=msg_ratelimit :tmi.twitch.tv NOTICE #mapletree :Your message was not sent because you are sending messages too quickly."
+      }
+    ],
+    "then": {
+      "typed": "Good morning",
+      "says": "Your message was not sent because you are sending messages too quickly.",
+      "canWrite": true
+    }
+  },
+  {
+    "name": "refused for repeating oneself",
+    "given": {
+      "typed": "Good morning"
+    },
+    "when": [
+      {
+        "server": "@msg-id=msg_duplicate :tmi.twitch.tv NOTICE #mapletree :Your message was not sent because it is identical to the previous one you sent."
+      }
+    ],
+    "then": {
+      "typed": "Good morning",
+      "says": "Your message was not sent because it is identical to the previous one you sent.",
+      "canWrite": true
+    }
+  },
+  {
+    "name": "refused because the account cannot write there",
+    "given": {
+      "typed": "Good morning"
+    },
+    "when": [
+      {
+        "server": "@msg-id=msg_channel_blocked :tmi.twitch.tv NOTICE #mapletree :Your account is not in good standing in this channel."
+      }
+    ],
+    "then": {
+      "typed": "Good morning",
+      "says": "Your account is not in good standing in this channel.",
+      "canWrite": true
+    }
+  },
+  {
+    "name": "refused because the account is suspended",
+    "given": {
+      "typed": "Good morning"
+    },
+    "when": [
+      {
+        "server": "@msg-id=msg_suspended :tmi.twitch.tv NOTICE #mapletree :You don't have permission to perform that action."
+      }
+    ],
+    "then": {
+      "typed": "Good morning",
+      "says": "You don't have permission to perform that action.",
+      "canWrite": true
+    }
+  },
+  {
+    "name": "refused for following too short a time",
+    "given": {
+      "typed": "Good morning"
+    },
+    "when": [
+      {
+        "server": "@msg-id=msg_followersonly_followed :tmi.twitch.tv NOTICE #mapletree :This room is in 10 minutes followers-only mode. You have been following for 2 minutes."
+      }
+    ],
+    "then": {
+      "typed": "Good morning",
+      "says": "This room is in 10 minutes followers-only mode. You have been following for 2 minutes.",
+      "canWrite": true
+    }
+  },
+  {
+    "name": "refused for not following",
+    "given": {
+      "typed": "Good morning"
+    },
+    "when": [
+      {
+        "server": "@msg-id=msg_followersonly_zero :tmi.twitch.tv NOTICE #mapletree :This room is in followers-only mode. Follow mapletree to join the community!"
+      }
+    ],
+    "then": {
+      "typed": "Good morning",
+      "says": "This room is in followers-only mode. Follow mapletree to join the community!",
+      "canWrite": true
+    }
+  },
+  {
+    "name": "refused without a verified email",
+    "given": {
+      "typed": "Good morning"
+    },
+    "when": [
+      {
+        "server": "@msg-id=msg_verified_email :tmi.twitch.tv NOTICE #mapletree :This room requires a verified account to chat."
+      }
+    ],
+    "then": {
+      "typed": "Good morning",
+      "says": "This room requires a verified account to chat.",
+      "canWrite": true
+    }
+  },
+  {
+    "name": "refused without a verified phone number",
+    "given": {
+      "typed": "Good morning"
+    },
+    "when": [
+      {
+        "server": "@msg-id=msg_requires_verified_phone_number :tmi.twitch.tv NOTICE #mapletree :A verified phone number is required to chat in this channel."
+      }
+    ],
+    "then": {
+      "typed": "Good morning",
+      "says": "A verified phone number is required to chat in this channel.",
+      "canWrite": true
+    }
+  },
+  {
+    "name": "refused until a moderator has looked at it",
+    "given": {
+      "typed": "Good morning"
+    },
+    "when": [
+      {
+        "server": "@msg-id=msg_rejected :tmi.twitch.tv NOTICE #mapletree :Hey! Your message is being checked by mods and has not been sent."
+      }
+    ],
+    "then": {
+      "typed": "Good morning",
+      "says": "Hey! Your message is being checked by mods and has not been sent.",
+      "canWrite": true
+    }
+  },
+  {
+    "name": "refused because of its words",
+    "given": {
+      "typed": "Good morning"
+    },
+    "when": [
+      {
+        "server": "@msg-id=msg_rejected_mandatory :tmi.twitch.tv NOTICE #mapletree :Your message was not posted due to conflicts with the channel's moderation settings."
+      }
+    ],
+    "then": {
+      "typed": "Good morning",
+      "says": "Your message was not posted due to conflicts with the channel's moderation settings.",
+      "canWrite": true
+    }
+  },
+  {
+    "name": "refused because of its characters",
+    "given": {
+      "typed": "Good morning"
+    },
+    "when": [
+      {
+        "server": "@msg-id=msg_bad_characters :tmi.twitch.tv NOTICE #mapletree :Your message was rejected because it contained too many Unicode characters."
+      }
+    ],
+    "then": {
+      "typed": "Good morning",
+      "says": "Your message was rejected because it contained too many Unicode characters.",
+      "canWrite": true
+    }
+  },
+  {
+    "name": "a notice about something else leaves the message on its way",
+    "given": {
+      "typed": "Good morning"
+    },
+    "when": [
+      {
+        "server": "@msg-id=slow_on :tmi.twitch.tv NOTICE #mapletree :This room is now in slow mode."
+      }
+    ],
+    "then": {
+      "typed": "Good morning",
+      "says": null,
+      "canWrite": false
+    }
+  }
+]

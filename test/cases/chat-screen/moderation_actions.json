@@ -1,0 +1,276 @@
+[
+  {
+    "name": "a message is deleted",
+    "given": {
+      "tapped": "Delete",
+      "answer": {
+        "status": 204,
+        "body": null
+      }
+    },
+    "then": {
+      "request": {
+        "method": "DELETE",
+        "url": "https://api.twitch.tv/helix/moderation/chat",
+        "query": {
+          "broadcaster_id": "2002",
+          "moderator_id": "9001",
+          "message_id": "message-1"
+        },
+        "body": null
+      },
+      "says": "Message deleted"
+    },
+    "note": "The channel is 2002 and the signed-in moderator 9001. They hold message-1, written by Rowan, 1001. \"says\" is the message that pops up over the chat."
+  },
+  {
+    "name": "someone is timed out for ten minutes",
+    "given": {
+      "tapped": "Timeout 10min",
+      "answer": {
+        "status": 200,
+        "body": {
+          "data": [
+            {
+              "user_id": "1001"
+            }
+          ]
+        }
+      }
+    },
+    "then": {
+      "request": {
+        "method": "POST",
+        "url": "https://api.twitch.tv/helix/moderation/bans",
+        "query": {
+          "broadcaster_id": "2002",
+          "moderator_id": "9001"
+        },
+        "body": {
+          "data": {
+            "user_id": "1001",
+            "duration": 600
+          }
+        }
+      },
+      "says": "Rowan timed out for 10 minutes."
+    }
+  },
+  {
+    "name": "someone is banned",
+    "given": {
+      "tapped": "Ban",
+      "answer": {
+        "status": 200,
+        "body": {
+          "data": [
+            {
+              "user_id": "1001"
+            }
+          ]
+        }
+      }
+    },
+    "then": {
+      "request": {
+        "method": "POST",
+        "url": "https://api.twitch.tv/helix/moderation/bans",
+        "query": {
+          "broadcaster_id": "2002",
+          "moderator_id": "9001"
+        },
+        "body": {
+          "data": {
+            "user_id": "1001"
+          }
+        }
+      },
+      "says": "Rowan banned."
+    }
+  },
+  {
+    "name": "someone is let back in",
+    "given": {
+      "tapped": "Remove ban or timeout",
+      "answer": {
+        "status": 204,
+        "body": null
+      }
+    },
+    "then": {
+      "request": {
+        "method": "DELETE",
+        "url": "https://api.twitch.tv/helix/moderation/bans",
+        "query": {
+          "broadcaster_id": "2002",
+          "moderator_id": "9001",
+          "user_id": "1001"
+        },
+        "body": null
+      },
+      "says": "Removed ban/timeout for Rowan."
+    }
+  },
+  {
+    "name": "Twitch's reason is shown when a message cannot be deleted",
+    "given": {
+      "tapped": "Delete",
+      "answer": {
+        "status": 400,
+        "body": {
+          "message": "You cannot delete another moderator's messages."
+        }
+      }
+    },
+    "then": {
+      "request": {
+        "method": "DELETE",
+        "url": "https://api.twitch.tv/helix/moderation/chat",
+        "query": {
+          "broadcaster_id": "2002",
+          "moderator_id": "9001",
+          "message_id": "message-1"
+        },
+        "body": null
+      },
+      "says": "You cannot delete another moderator's messages."
+    }
+  },
+  {
+    "name": "Twitch's reason is shown when someone cannot be banned",
+    "given": {
+      "tapped": "Ban",
+      "answer": {
+        "status": 400,
+        "body": {
+          "message": "The user specified in the user_id field may not be banned."
+        }
+      }
+    },
+    "then": {
+      "request": {
+        "method": "POST",
+        "url": "https://api.twitch.tv/helix/moderation/bans",
+        "query": {
+          "broadcaster_id": "2002",
+          "moderator_id": "9001"
+        },
+        "body": {
+          "data": {
+            "user_id": "1001"
+          }
+        }
+      },
+      "says": "The user specified in the user_id field may not be banned."
+    }
+  },
+  {
+    "name": "a timeout Twitch answers with nothing has failed",
+    "given": {
+      "tapped": "Timeout 10min",
+      "answer": {
+        "status": 200,
+        "body": {
+          "data": []
+        }
+      }
+    },
+    "then": {
+      "request": {
+        "method": "POST",
+        "url": "https://api.twitch.tv/helix/moderation/bans",
+        "query": {
+          "broadcaster_id": "2002",
+          "moderator_id": "9001"
+        },
+        "body": {
+          "data": {
+            "user_id": "1001",
+            "duration": 600
+          }
+        }
+      },
+      "says": "Failed to timeout user"
+    }
+  },
+  {
+    "name": "a ban Twitch answers with nothing has failed",
+    "given": {
+      "tapped": "Ban",
+      "answer": {
+        "status": 200,
+        "body": {
+          "data": []
+        }
+      }
+    },
+    "then": {
+      "request": {
+        "method": "POST",
+        "url": "https://api.twitch.tv/helix/moderation/bans",
+        "query": {
+          "broadcaster_id": "2002",
+          "moderator_id": "9001"
+        },
+        "body": {
+          "data": {
+            "user_id": "1001"
+          }
+        }
+      },
+      "says": "Failed to ban user"
+    }
+  },
+  {
+    "name": "without permission it says so",
+    "given": {
+      "tapped": "Remove ban or timeout",
+      "answer": {
+        "status": 403,
+        "body": {
+          "message": "FAKE"
+        }
+      }
+    },
+    "then": {
+      "request": {
+        "method": "DELETE",
+        "url": "https://api.twitch.tv/helix/moderation/bans",
+        "query": {
+          "broadcaster_id": "2002",
+          "moderator_id": "9001",
+          "user_id": "1001"
+        },
+        "body": null
+      },
+      "says": "Access denied. Insufficient permissions"
+    }
+  },
+  {
+    "name": "when Twitch is down it says so",
+    "given": {
+      "tapped": "Timeout 10min",
+      "answer": {
+        "status": 500,
+        "body": {}
+      }
+    },
+    "then": {
+      "request": {
+        "method": "POST",
+        "url": "https://api.twitch.tv/helix/moderation/bans",
+        "query": {
+          "broadcaster_id": "2002",
+          "moderator_id": "9001"
+        },
+        "body": {
+          "data": {
+            "user_id": "1001",
+            "duration": 600
+          }
+        }
+      },
+      "says": "Server error. Please try again later"
+    }
+  }
+]
