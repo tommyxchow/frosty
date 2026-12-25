@@ -94,7 +94,7 @@ void main() {
           _answerLists(app, down: true);
           await _show(app, list, now: () => now);
           await tester.settle();
-          expect(tester.shownText, [_down]);
+          expect(tester.shownText, [_down, 'Retry']);
 
           _answerLists(app);
           _leaveAndComeBack(tester);
@@ -417,14 +417,35 @@ void main() {
         tester,
         'top',
         {'offline': true},
-        ['No internet connection. Please check your network.'],
+        ['No internet connection. Please check your network.', 'Retry'],
       );
       await shows(
         tester,
         'followed',
         {'status': 500},
-        ['Server error. Please try again later', 'OFFLINE'],
+        ['Server error. Please try again later', 'Retry', 'OFFLINE'],
       );
+    });
+
+    testWidgets('Retry loads a list that failed', (tester) async {
+      await withApp(tester, (app) async {
+        app.twitchAnswers([
+          {'asked': '/streams', 'offline': true},
+        ]);
+        await _show(app, 'top');
+        await tester.settle();
+        app.twitchAnswers([
+          {
+            'asked': '/streams',
+            'gives': {
+              'streams': ['Rowan'],
+            },
+          },
+        ]);
+        await tester.tapAndWait(find.text('Retry'));
+        expect(find.text('Rowan'), findsOneWidget);
+        expect(find.text('Retry'), findsNothing);
+      });
     });
 
     // As after unfollowing a pinned channel.
@@ -558,7 +579,10 @@ void main() {
         ]);
         await _showTop(tester, app, _names(5), next: 'page-2');
         expect(tester.shownText.where(_isNameOrHeader), _names(5));
-        expect(tester.shownText.last, message);
+        expect(tester.shownText.skip(tester.shownText.length - 2), [
+          message,
+          'Retry',
+        ]);
         await tester.after(60);
         expect(app.asked, hasLength(2), reason: 'it waits for a scroll');
 
@@ -578,6 +602,32 @@ void main() {
         expect(find.text('Last'), findsOneWidget);
         expect(find.text(message), findsNothing);
         await tester.slideIn();
+      });
+    });
+
+    testWidgets('Retry asks again for a next page that failed, once', (
+      tester,
+    ) async {
+      await withApp(tester, (app) async {
+        app.twitchAnswers([
+          {'asked': '/streams?after=page-2', 'status': 500},
+        ]);
+        await _showTop(tester, app, _names(5), next: 'page-2');
+        app.twitchAnswers([
+          {
+            'asked': '/streams?after=page-2',
+            'gives': {
+              'streams': ['Last'],
+            },
+            'takes': 10,
+          },
+        ]);
+        await tester.tapAndWait(find.text('Retry'));
+        await tester.tapAndWait(find.text('Retry'));
+        expect(app.asked, hasLength(3), reason: 'the second tap does nothing');
+        await tester.after(10);
+        expect(find.text('Last'), findsOneWidget);
+        expect(find.text('Retry'), findsNothing);
       });
     });
 
@@ -869,6 +919,7 @@ void main() {
           '1,234 viewers',
           'OFFLINE',
           'Server error. Please try again later',
+          'Retry',
         ]);
 
         // Scrolling on an empty section asks once more, not for good.
@@ -912,6 +963,7 @@ void main() {
           expect(tester.shownText, [
             'PINNED',
             'Server error. Please try again later',
+            'Retry',
             'ALL',
             'Rowan',
             'Planting a tree',
@@ -919,6 +971,17 @@ void main() {
             '1,234 viewers',
             'OFFLINE',
           ]);
+
+          app.twitchAnswers([
+            {
+              'asked': '/streams?user_id=maple&first=100',
+              'gives': {
+                'streams': ['Maple'],
+              },
+            },
+          ]);
+          await tester.tapAndWait(find.text('Retry'));
+          expect(find.text('Maple'), findsOneWidget);
         },
       );
     });
@@ -976,7 +1039,8 @@ void main() {
 
 /// A name in these tests is one word, and so is a header.
 bool _isNameOrHeader(String words) =>
-    !words.contains(' ') && words != 'Gardening' && words != '1,234';
+    !words.contains(' ') &&
+    !['Gardening', '1,234', 'Retry'].contains(words);
 
 List<String> _names(int count) => [
   for (var i = 1; i <= count; i++) 'Name${'$i'.padLeft(2, '0')}',

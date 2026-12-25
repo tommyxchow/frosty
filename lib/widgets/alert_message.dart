@@ -10,6 +10,9 @@ class AlertMessage extends StatelessWidget {
   final IconData? trailingIcon;
   final VoidCallback? onTrailingIconPressed;
 
+  /// A button that follows the message, like one to try again.
+  final Widget? action;
+
   const AlertMessage({
     super.key,
     required this.message,
@@ -19,6 +22,7 @@ class AlertMessage extends StatelessWidget {
     this.vertical = false,
     this.trailingIcon,
     this.onTrailingIconPressed,
+    this.action,
   });
 
   @override
@@ -41,6 +45,7 @@ class AlertMessage extends StatelessWidget {
             textAlign: centered ? TextAlign.center : TextAlign.start,
             style: TextStyle(color: color ?? defaultColor),
           ),
+          ?action,
         ],
       );
     } else {
@@ -67,6 +72,7 @@ class AlertMessage extends StatelessWidget {
               iconSize: 20,
             ),
           ],
+          ?action,
         ],
       );
     }
