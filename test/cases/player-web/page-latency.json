@@ -165,6 +165,15 @@
     "then": { "timers left on the page": 0, "page": { "stats on": false } }
   },
   {
+    "name": "settings without the advanced page are closed after ten seconds, so the qualities can be read",
+    "given": { "settings": { "showLatency": true }, "page": { "advanced": false } },
+    "when": [{ "after": 12 }],
+    "then": {
+      "app": { "latency": null, "qualities": ["Auto", "1080p60 (Source)", "720p60", "480p"] },
+      "page": { "settings menu open": false, "stats on": false }
+    }
+  },
+  {
     "name": "stats the person had turned on are switched off after a reading",
     "given": { "settings": { "showLatency": true }, "page": { "stats": true } },
     "when": [{ "after": 3 }],
