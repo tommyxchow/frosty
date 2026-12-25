@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
+import 'package:frosty/addresses.dart';
 import 'package:frosty/apis/base_api_client.dart';
 import 'package:frosty/constants.dart';
 import 'package:frosty/models/playback_access_token.dart';
@@ -11,7 +12,7 @@ import 'package:frosty/models/playback_access_token.dart';
 /// Uses the Twitch web client ID (not the app's registered client ID)
 /// since the GQL endpoint requires it.
 class TwitchGqlApi extends BaseApiClient {
-  TwitchGqlApi(Dio dio) : super(dio, 'https://gql.twitch.tv');
+  TwitchGqlApi(Dio dio) : super(dio, twitchGqlUrl);
 
   /// Browser-consistent User-Agent for playback-related requests. Twitch has
   /// rejected access-token requests with non-browser UAs before
@@ -102,7 +103,7 @@ class TwitchGqlApi extends BaseApiClient {
     // Usher v2 — what the web player and streamlink use today. Same query
     // params and token; the multivariant playlist is standards-compliant
     // (EXT-X-SESSION-DATA + STREAM-INF only, no EXT-X-MEDIA/TWITCH-INFO).
-    return 'https://usher.ttvnw.net/api/v2/channel/hls/$login.m3u8'
+    return '$twitchPlaylistUrl/$login.m3u8'
         '?sig=${token.signature}'
         '&token=$encodedToken'
         '&allow_source=true'

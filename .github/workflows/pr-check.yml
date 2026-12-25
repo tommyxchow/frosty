@@ -11,6 +11,11 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - run: node --test scripts/claude-review.test.mjs
+      # The pretend Twitch has to say what test/cases/ says.
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: 1.5.0
+      - run: bun test pretend-twitch
       # Match the JDK the release workflows build with, so the release-mode APK
       # check below faithfully catches what would break a real release.
       - uses: actions/setup-java@v6
@@ -41,6 +46,18 @@ jobs:
       # to debug signing via ALLOW_DEBUG_SIGNED_RELEASE). Catches release-only
       # breakage that debug builds and tests miss (AOT compile, icon tree-shaking,
       # plugin/Gradle release incompatibility).
-      - run: flutter build apk --release
+      - run: flutter build apk --release --dart-define=TEST_SERVER=pretend.invalid
         env:
           ALLOW_DEBUG_SIGNED_RELEASE: '1'
+      # The setting above sends a test build to a pretend Twitch. A store build has
+      # to ignore it, so its name must not be in the app, and the real one must.
+      - name: Verify a store build can only ask the real Twitch
+        run: |
+          unzip -q build/app/outputs/flutter-apk/app-release.apk 'lib/*/libapp.so' -d "$RUNNER_TEMP/store"
+          for code in "$RUNNER_TEMP"/store/lib/*/libapp.so; do
+            grep -q 'https://api.twitch.tv/helix' "$code"
+            if grep -q 'pretend.invalid' "$code"; then
+              echo "::error::${code#"$RUNNER_TEMP"/store/} holds the address of a test server."
+              exit 1
+            fi
+          done

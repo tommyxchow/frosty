@@ -1,0 +1,726 @@
+[
+  {
+    "call": "GET https://api.twitch.tv/helix/users",
+    "source": "https://dev.twitch.tv/docs/api/reference/users.md#get-users",
+    "filter": {"id": "id", "login": "login"},
+    "orWhoseTokenItIs": "id",
+    "body": {
+      "data": [
+        {
+          "id": "1001",
+          "login": "rowan",
+          "display_name": "Rowan",
+          "type": "",
+          "broadcaster_type": "affiliate",
+          "description": "",
+          "profile_image_url": "https://static-cdn.jtvnw.net/jtv_user_pictures/rowan-profile_image-300x300.png",
+          "offline_image_url": "",
+          "view_count": 0,
+          "created_at": "2020-01-01T12:00:00Z"
+        },
+        {
+          "id": "1002",
+          "login": "hazel",
+          "display_name": "Hazel",
+          "type": "",
+          "broadcaster_type": "",
+          "description": "",
+          "profile_image_url": "https://static-cdn.jtvnw.net/jtv_user_pictures/hazel-profile_image-300x300.png",
+          "offline_image_url": "",
+          "view_count": 0,
+          "created_at": "2020-01-01T12:00:00Z"
+        },
+        {
+          "id": "1003",
+          "login": "aspen",
+          "display_name": "Aspen",
+          "type": "",
+          "broadcaster_type": "",
+          "description": "",
+          "profile_image_url": "https://static-cdn.jtvnw.net/jtv_user_pictures/aspen-profile_image-300x300.png",
+          "offline_image_url": "",
+          "view_count": 0,
+          "created_at": "2020-01-01T12:00:00Z"
+        },
+        {
+          "id": "2002",
+          "login": "mapletree",
+          "display_name": "MapleTree",
+          "type": "",
+          "broadcaster_type": "affiliate",
+          "description": "",
+          "profile_image_url": "https://static-cdn.jtvnw.net/jtv_user_pictures/mapletree-profile_image-300x300.png",
+          "offline_image_url": "",
+          "view_count": 0,
+          "created_at": "2020-01-01T12:00:00Z"
+        },
+        {
+          "id": "3003",
+          "login": "birch",
+          "display_name": "Birch",
+          "type": "",
+          "broadcaster_type": "affiliate",
+          "description": "",
+          "profile_image_url": "https://static-cdn.jtvnw.net/jtv_user_pictures/birch-profile_image-300x300.png",
+          "offline_image_url": "",
+          "view_count": 0,
+          "created_at": "2020-01-01T12:00:00Z"
+        },
+        {
+          "id": "9001",
+          "login": "willow",
+          "display_name": "Willow",
+          "type": "",
+          "broadcaster_type": "",
+          "description": "",
+          "profile_image_url": "https://static-cdn.jtvnw.net/jtv_user_pictures/willow-profile_image-300x300.png",
+          "offline_image_url": "",
+          "view_count": 0,
+          "created_at": "2020-01-01T12:00:00Z"
+        }
+      ]
+    }
+  },
+  {
+    "call": "GET https://api.twitch.tv/helix/users/blocks",
+    "source": "https://dev.twitch.tv/docs/api/reference/users.md#get-user-block-list",
+    "scope": "user:read:blocked_users",
+    "needs": ["broadcaster_id"],
+    "body": {
+      "data": [{"user_id": "4004", "user_login": "nettle", "display_name": "Nettle"}],
+      "pagination": {}
+    }
+  },
+  {
+    "call": "PUT https://api.twitch.tv/helix/users/blocks",
+    "source": "https://dev.twitch.tv/docs/api/reference/users.md#block-user",
+    "scope": "user:manage:blocked_users",
+    "needs": ["target_user_id"],
+    "status": 204
+  },
+  {
+    "call": "DELETE https://api.twitch.tv/helix/users/blocks",
+    "source": "https://dev.twitch.tv/docs/api/reference/users.md#unblock-user",
+    "scope": "user:manage:blocked_users",
+    "needs": ["target_user_id"],
+    "status": 204
+  },
+  {
+    "call": "GET https://api.twitch.tv/helix/streams",
+    "source": "https://dev.twitch.tv/docs/api/reference/streams.md#get-streams",
+    "filter": {"user_id": "user_id", "user_login": "user_login", "game_id": "game_id"},
+    "body": {
+      "data": [
+        {
+          "id": "401001",
+          "user_id": "1001",
+          "user_login": "rowan",
+          "user_name": "Rowan",
+          "game_id": "501",
+          "game_name": "Gardening",
+          "type": "live",
+          "title": "Planting a tree",
+          "tags": ["English"],
+          "viewer_count": 1234,
+          "started_at": "{2 hours ago}",
+          "language": "en",
+          "thumbnail_url": "https://static-cdn.jtvnw.net/previews-ttv/live_user_rowan-{width}x{height}.jpg",
+          "tag_ids": [],
+          "is_mature": false
+        },
+        {
+          "id": "402002",
+          "user_id": "2002",
+          "user_login": "mapletree",
+          "user_name": "MapleTree",
+          "game_id": "502",
+          "game_name": "Chores",
+          "type": "live",
+          "title": "Raking leaves",
+          "tags": ["English"],
+          "viewer_count": 87,
+          "started_at": "{3 hours ago}",
+          "language": "en",
+          "thumbnail_url": "https://static-cdn.jtvnw.net/previews-ttv/live_user_mapletree-{width}x{height}.jpg",
+          "tag_ids": [],
+          "is_mature": false
+        },
+        {
+          "id": "403003",
+          "user_id": "3003",
+          "user_login": "birch",
+          "user_name": "Birch",
+          "game_id": "501",
+          "game_name": "Gardening",
+          "type": "live",
+          "title": "Watering the garden",
+          "tags": ["English"],
+          "viewer_count": 45,
+          "started_at": "{1 hours ago}",
+          "language": "en",
+          "thumbnail_url": "https://static-cdn.jtvnw.net/previews-ttv/live_user_birch-{width}x{height}.jpg",
+          "tag_ids": [],
+          "is_mature": false
+        }
+      ],
+      "pagination": {}
+    }
+  },
+  {
+    "call": "GET https://api.twitch.tv/helix/streams/followed",
+    "source": "https://dev.twitch.tv/docs/api/reference/streams.md#get-followed-streams",
+    "scope": "user:read:follows",
+    "needs": ["user_id"],
+    "body": {
+      "data": [
+        {
+          "id": "401001",
+          "user_id": "1001",
+          "user_login": "rowan",
+          "user_name": "Rowan",
+          "game_id": "501",
+          "game_name": "Gardening",
+          "type": "live",
+          "title": "Planting a tree",
+          "tags": ["English"],
+          "viewer_count": 1234,
+          "started_at": "{2 hours ago}",
+          "language": "en",
+          "thumbnail_url": "https://static-cdn.jtvnw.net/previews-ttv/live_user_rowan-{width}x{height}.jpg",
+          "tag_ids": [],
+          "is_mature": false
+        },
+        {
+          "id": "402002",
+          "user_id": "2002",
+          "user_login": "mapletree",
+          "user_name": "MapleTree",
+          "game_id": "502",
+          "game_name": "Chores",
+          "type": "live",
+          "title": "Raking leaves",
+          "tags": ["English"],
+          "viewer_count": 87,
+          "started_at": "{3 hours ago}",
+          "language": "en",
+          "thumbnail_url": "https://static-cdn.jtvnw.net/previews-ttv/live_user_mapletree-{width}x{height}.jpg",
+          "tag_ids": [],
+          "is_mature": false
+        }
+      ],
+      "pagination": {}
+    }
+  },
+  {
+    "call": "GET https://api.twitch.tv/helix/channels",
+    "source": "https://dev.twitch.tv/docs/api/reference/channels.md#get-channel-information",
+    "needs": ["broadcaster_id"],
+    "filter": {"broadcaster_id": "broadcaster_id"},
+    "body": {
+      "data": [
+        {
+          "broadcaster_id": "1001",
+          "broadcaster_login": "rowan",
+          "broadcaster_name": "Rowan",
+          "broadcaster_language": "en",
+          "game_id": "501",
+          "game_name": "Gardening",
+          "title": "Planting a tree",
+          "delay": 0,
+          "tags": ["English"],
+          "content_classification_labels": [],
+          "is_branded_content": false
+        },
+        {
+          "broadcaster_id": "1002",
+          "broadcaster_login": "hazel",
+          "broadcaster_name": "Hazel",
+          "broadcaster_language": "en",
+          "game_id": "501",
+          "game_name": "Gardening",
+          "title": "Back on Monday",
+          "delay": 0,
+          "tags": ["English"],
+          "content_classification_labels": [],
+          "is_branded_content": false
+        },
+        {
+          "broadcaster_id": "1003",
+          "broadcaster_login": "aspen",
+          "broadcaster_name": "Aspen",
+          "broadcaster_language": "en",
+          "game_id": "502",
+          "game_name": "Chores",
+          "title": "Sweeping up",
+          "delay": 0,
+          "tags": ["English"],
+          "content_classification_labels": [],
+          "is_branded_content": false
+        },
+        {
+          "broadcaster_id": "2002",
+          "broadcaster_login": "mapletree",
+          "broadcaster_name": "MapleTree",
+          "broadcaster_language": "en",
+          "game_id": "502",
+          "game_name": "Chores",
+          "title": "Raking leaves",
+          "delay": 0,
+          "tags": ["English"],
+          "content_classification_labels": [],
+          "is_branded_content": false
+        },
+        {
+          "broadcaster_id": "3003",
+          "broadcaster_login": "birch",
+          "broadcaster_name": "Birch",
+          "broadcaster_language": "en",
+          "game_id": "501",
+          "game_name": "Gardening",
+          "title": "Watering the garden",
+          "delay": 0,
+          "tags": ["English"],
+          "content_classification_labels": [],
+          "is_branded_content": false
+        },
+        {
+          "broadcaster_id": "9001",
+          "broadcaster_login": "willow",
+          "broadcaster_name": "Willow",
+          "broadcaster_language": "en",
+          "game_id": "",
+          "game_name": "",
+          "title": "",
+          "delay": 0,
+          "tags": ["English"],
+          "content_classification_labels": [],
+          "is_branded_content": false
+        }
+      ]
+    }
+  },
+  {
+    "call": "GET https://api.twitch.tv/helix/channels/followed",
+    "source": "https://dev.twitch.tv/docs/api/reference/channels.md#get-followed-channels",
+    "scope": "user:read:follows",
+    "needs": ["user_id"],
+    "body": {
+      "total": 4,
+      "data": [
+        {
+          "broadcaster_id": "2002",
+          "broadcaster_login": "mapletree",
+          "broadcaster_name": "MapleTree",
+          "followed_at": "2025-04-02T10:20:30Z"
+        },
+        {
+          "broadcaster_id": "1001",
+          "broadcaster_login": "rowan",
+          "broadcaster_name": "Rowan",
+          "followed_at": "2025-03-02T10:20:30Z"
+        },
+        {
+          "broadcaster_id": "1002",
+          "broadcaster_login": "hazel",
+          "broadcaster_name": "Hazel",
+          "followed_at": "2025-02-02T10:20:30Z"
+        },
+        {
+          "broadcaster_id": "1003",
+          "broadcaster_login": "aspen",
+          "broadcaster_name": "Aspen",
+          "followed_at": "2025-01-02T10:20:30Z"
+        }
+      ],
+      "pagination": {}
+    }
+  },
+  {
+    "call": "GET https://api.twitch.tv/helix/search/channels",
+    "source": "https://dev.twitch.tv/docs/api/reference/search.md#search-channels",
+    "needs": ["query"],
+    "search": ["broadcaster_login", "display_name"],
+    "body": {
+      "data": [
+        {
+          "broadcaster_language": "en",
+          "broadcaster_login": "rowan",
+          "display_name": "Rowan",
+          "game_id": "501",
+          "game_name": "Gardening",
+          "id": "1001",
+          "is_live": true,
+          "tag_ids": [],
+          "tags": ["English"],
+          "thumbnail_url": "https://static-cdn.jtvnw.net/jtv_user_pictures/rowan-profile_image-300x300.png",
+          "title": "Planting a tree",
+          "started_at": "{2 hours ago}"
+        },
+        {
+          "broadcaster_language": "en",
+          "broadcaster_login": "hazel",
+          "display_name": "Hazel",
+          "game_id": "501",
+          "game_name": "Gardening",
+          "id": "1002",
+          "is_live": false,
+          "tag_ids": [],
+          "tags": ["English"],
+          "thumbnail_url": "https://static-cdn.jtvnw.net/jtv_user_pictures/hazel-profile_image-300x300.png",
+          "title": "Back on Monday",
+          "started_at": ""
+        },
+        {
+          "broadcaster_language": "en",
+          "broadcaster_login": "aspen",
+          "display_name": "Aspen",
+          "game_id": "502",
+          "game_name": "Chores",
+          "id": "1003",
+          "is_live": false,
+          "tag_ids": [],
+          "tags": ["English"],
+          "thumbnail_url": "https://static-cdn.jtvnw.net/jtv_user_pictures/aspen-profile_image-300x300.png",
+          "title": "Sweeping up",
+          "started_at": ""
+        },
+        {
+          "broadcaster_language": "en",
+          "broadcaster_login": "mapletree",
+          "display_name": "MapleTree",
+          "game_id": "502",
+          "game_name": "Chores",
+          "id": "2002",
+          "is_live": true,
+          "tag_ids": [],
+          "tags": ["English"],
+          "thumbnail_url": "https://static-cdn.jtvnw.net/jtv_user_pictures/mapletree-profile_image-300x300.png",
+          "title": "Raking leaves",
+          "started_at": "{3 hours ago}"
+        },
+        {
+          "broadcaster_language": "en",
+          "broadcaster_login": "birch",
+          "display_name": "Birch",
+          "game_id": "501",
+          "game_name": "Gardening",
+          "id": "3003",
+          "is_live": true,
+          "tag_ids": [],
+          "tags": ["English"],
+          "thumbnail_url": "https://static-cdn.jtvnw.net/jtv_user_pictures/birch-profile_image-300x300.png",
+          "title": "Watering the garden",
+          "started_at": "{1 hours ago}"
+        }
+      ],
+      "pagination": {}
+    }
+  },
+  {
+    "call": "GET https://api.twitch.tv/helix/search/categories",
+    "source": "https://dev.twitch.tv/docs/api/reference/search.md#search-categories",
+    "needs": ["query"],
+    "search": ["name"],
+    "body": {
+      "data": [
+        {
+          "id": "501",
+          "name": "Gardening",
+          "box_art_url": "https://static-cdn.jtvnw.net/ttv-boxart/501-{width}x{height}.jpg"
+        },
+        {
+          "id": "502",
+          "name": "Chores",
+          "box_art_url": "https://static-cdn.jtvnw.net/ttv-boxart/502-{width}x{height}.jpg"
+        }
+      ],
+      "pagination": {}
+    }
+  },
+  {
+    "call": "GET https://api.twitch.tv/helix/games/top",
+    "source": "https://dev.twitch.tv/docs/api/reference/games.md#get-top-games",
+    "body": {
+      "data": [
+        {
+          "id": "501",
+          "name": "Gardening",
+          "box_art_url": "https://static-cdn.jtvnw.net/ttv-boxart/501-{width}x{height}.jpg",
+          "igdb_id": ""
+        },
+        {
+          "id": "502",
+          "name": "Chores",
+          "box_art_url": "https://static-cdn.jtvnw.net/ttv-boxart/502-{width}x{height}.jpg",
+          "igdb_id": ""
+        }
+      ],
+      "pagination": {}
+    }
+  },
+  {
+    "call": "GET https://api.twitch.tv/helix/games",
+    "source": "https://dev.twitch.tv/docs/api/reference/games.md#get-games",
+    "filter": {"id": "id"},
+    "body": {
+      "data": [
+        {
+          "id": "501",
+          "name": "Gardening",
+          "box_art_url": "https://static-cdn.jtvnw.net/ttv-boxart/501-{width}x{height}.jpg",
+          "igdb_id": ""
+        },
+        {
+          "id": "502",
+          "name": "Chores",
+          "box_art_url": "https://static-cdn.jtvnw.net/ttv-boxart/502-{width}x{height}.jpg",
+          "igdb_id": ""
+        }
+      ]
+    }
+  },
+  {
+    "call": "GET https://api.twitch.tv/helix/subscriptions",
+    "source": "https://dev.twitch.tv/docs/api/reference/subscriptions.md#get-broadcaster-subscriptions",
+    "scope": "channel:read:subscriptions",
+    "needs": ["broadcaster_id"],
+    "body": {"data": [], "pagination": {}, "total": 0, "points": 0}
+  },
+  {
+    "call": "GET https://api.twitch.tv/helix/chat/emotes/global",
+    "source": "https://dev.twitch.tv/docs/api/reference/chat.md#get-global-emotes",
+    "body": {
+      "data": [
+        {
+          "id": "11",
+          "name": "treeWave",
+          "images": {
+            "url_1x": "https://static-cdn.jtvnw.net/emoticons/v2/11/static/light/1.0",
+            "url_2x": "https://static-cdn.jtvnw.net/emoticons/v2/11/static/light/2.0",
+            "url_4x": "https://static-cdn.jtvnw.net/emoticons/v2/11/static/light/3.0"
+          },
+          "format": ["static"],
+          "scale": ["1.0", "2.0", "3.0"],
+          "theme_mode": ["light", "dark"]
+        },
+        {
+          "id": "12",
+          "name": "leafy",
+          "images": {
+            "url_1x": "https://static-cdn.jtvnw.net/emoticons/v2/12/static/light/1.0",
+            "url_2x": "https://static-cdn.jtvnw.net/emoticons/v2/12/static/light/2.0",
+            "url_4x": "https://static-cdn.jtvnw.net/emoticons/v2/12/static/light/3.0"
+          },
+          "format": ["static"],
+          "scale": ["1.0", "2.0", "3.0"],
+          "theme_mode": ["light", "dark"]
+        }
+      ],
+      "template": "https://static-cdn.jtvnw.net/emoticons/v2/{{id}}/{{format}}/{{theme_mode}}/{{scale}}"
+    }
+  },
+  {
+    "call": "GET https://api.twitch.tv/helix/chat/emotes",
+    "source": "https://dev.twitch.tv/docs/api/reference/chat.md#get-channel-emotes",
+    "needs": ["broadcaster_id"],
+    "only": {"broadcaster_id": "2002"},
+    "body": {
+      "data": [
+        {
+          "id": "21",
+          "name": "mapleHi",
+          "images": {
+            "url_1x": "https://static-cdn.jtvnw.net/emoticons/v2/21/static/light/1.0",
+            "url_2x": "https://static-cdn.jtvnw.net/emoticons/v2/21/static/light/2.0",
+            "url_4x": "https://static-cdn.jtvnw.net/emoticons/v2/21/static/light/3.0"
+          },
+          "tier": "",
+          "emote_type": "follower",
+          "emote_set_id": "601",
+          "format": ["static"],
+          "scale": ["1.0", "2.0", "3.0"],
+          "theme_mode": ["light", "dark"]
+        }
+      ],
+      "template": "https://static-cdn.jtvnw.net/emoticons/v2/{{id}}/{{format}}/{{theme_mode}}/{{scale}}"
+    }
+  },
+  {
+    "call": "GET https://api.twitch.tv/helix/chat/emotes/set",
+    "source": "https://dev.twitch.tv/docs/api/reference/chat.md#get-emote-sets",
+    "needs": ["emote_set_id"],
+    "filter": {"emote_set_id": "emote_set_id"},
+    "body": {
+      "data": [
+        {
+          "id": "11",
+          "name": "treeWave",
+          "images": {
+            "url_1x": "https://static-cdn.jtvnw.net/emoticons/v2/11/static/light/1.0",
+            "url_2x": "https://static-cdn.jtvnw.net/emoticons/v2/11/static/light/2.0",
+            "url_4x": "https://static-cdn.jtvnw.net/emoticons/v2/11/static/light/3.0"
+          },
+          "emote_type": "globals",
+          "emote_set_id": "0",
+          "owner_id": "0",
+          "format": ["static"],
+          "scale": ["1.0", "2.0", "3.0"],
+          "theme_mode": ["light", "dark"]
+        },
+        {
+          "id": "31",
+          "name": "rowanLove",
+          "images": {
+            "url_1x": "https://static-cdn.jtvnw.net/emoticons/v2/31/static/light/1.0",
+            "url_2x": "https://static-cdn.jtvnw.net/emoticons/v2/31/static/light/2.0",
+            "url_4x": "https://static-cdn.jtvnw.net/emoticons/v2/31/static/light/3.0"
+          },
+          "emote_type": "subscriptions",
+          "emote_set_id": "602",
+          "owner_id": "1001",
+          "format": ["static"],
+          "scale": ["1.0", "2.0", "3.0"],
+          "theme_mode": ["light", "dark"]
+        }
+      ],
+      "template": "https://static-cdn.jtvnw.net/emoticons/v2/{{id}}/{{format}}/{{theme_mode}}/{{scale}}"
+    }
+  },
+  {
+    "call": "GET https://api.twitch.tv/helix/chat/badges/global",
+    "source": "https://dev.twitch.tv/docs/api/reference/chat.md#get-global-chat-badges",
+    "body": {
+      "data": [
+        {
+          "set_id": "moderator",
+          "versions": [
+            {
+              "id": "1",
+              "image_url_1x": "https://static-cdn.jtvnw.net/badges/v1/moderator-1/1",
+              "image_url_2x": "https://static-cdn.jtvnw.net/badges/v1/moderator-1/2",
+              "image_url_4x": "https://static-cdn.jtvnw.net/badges/v1/moderator-1/3",
+              "title": "Moderator",
+              "description": "Moderator",
+              "click_action": null,
+              "click_url": null
+            }
+          ]
+        },
+        {
+          "set_id": "vip",
+          "versions": [
+            {
+              "id": "1",
+              "image_url_1x": "https://static-cdn.jtvnw.net/badges/v1/vip-1/1",
+              "image_url_2x": "https://static-cdn.jtvnw.net/badges/v1/vip-1/2",
+              "image_url_4x": "https://static-cdn.jtvnw.net/badges/v1/vip-1/3",
+              "title": "VIP",
+              "description": "VIP",
+              "click_action": null,
+              "click_url": null
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "call": "GET https://api.twitch.tv/helix/chat/badges",
+    "source": "https://dev.twitch.tv/docs/api/reference/chat.md#get-channel-chat-badges",
+    "needs": ["broadcaster_id"],
+    "only": {"broadcaster_id": "2002"},
+    "body": {
+      "data": [
+        {
+          "set_id": "subscriber",
+          "versions": [
+            {
+              "id": "0",
+              "image_url_1x": "https://static-cdn.jtvnw.net/badges/v1/subscriber-0/1",
+              "image_url_2x": "https://static-cdn.jtvnw.net/badges/v1/subscriber-0/2",
+              "image_url_4x": "https://static-cdn.jtvnw.net/badges/v1/subscriber-0/3",
+              "title": "Subscriber",
+              "description": "Subscriber",
+              "click_action": null,
+              "click_url": null
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "call": "GET https://api.twitch.tv/helix/chat/color",
+    "source": "https://dev.twitch.tv/docs/api/reference/chat.md#get-user-chat-color",
+    "needs": ["user_id"],
+    "filter": {"user_id": "user_id"},
+    "body": {
+      "data": [{"user_id": "9001", "user_login": "willow", "user_name": "Willow", "color": "#1E90FF"}]
+    }
+  },
+  {
+    "call": "PUT https://api.twitch.tv/helix/chat/color",
+    "source": "https://dev.twitch.tv/docs/api/reference/chat.md#update-user-chat-color",
+    "scope": "user:manage:chat_color",
+    "needs": ["user_id", "color"],
+    "status": 204
+  },
+  {
+    "call": "GET https://api.twitch.tv/helix/shared_chat/session",
+    "source": "https://dev.twitch.tv/docs/api/reference/chat.md#get-shared-chat-session",
+    "needs": ["broadcaster_id"],
+    "only": {"broadcaster_id": "5005"},
+    "body": {
+      "data": [
+        {
+          "session_id": "session-1",
+          "host_broadcaster_id": "5005",
+          "participants": [{"broadcaster_id": "5005"}, {"broadcaster_id": "1002"}],
+          "created_at": "{2 hours ago}",
+          "updated_at": "{1 hours ago}"
+        }
+      ]
+    }
+  },
+  {
+    "call": "GET https://api.twitch.tv/helix/moderation/channels",
+    "source": "https://dev.twitch.tv/docs/api/reference/moderation.md#get-moderated-channels",
+    "scope": "user:read:moderated_channels",
+    "needs": ["user_id"],
+    "body": {
+      "data": [{"broadcaster_id": "1001", "broadcaster_login": "rowan", "broadcaster_name": "Rowan"}],
+      "pagination": {}
+    }
+  },
+  {
+    "call": "POST https://api.twitch.tv/helix/moderation/bans",
+    "source": "https://dev.twitch.tv/docs/api/reference/moderation.md#ban-user",
+    "scope": "moderator:manage:banned_users",
+    "needs": ["broadcaster_id", "moderator_id"],
+    "body": {
+      "data": [
+        {
+          "broadcaster_id": "1001",
+          "moderator_id": "9001",
+          "user_id": "1003",
+          "created_at": "{0 hours ago}",
+          "end_time": null
+        }
+      ]
+    }
+  },
+  {
+    "call": "DELETE https://api.twitch.tv/helix/moderation/bans",
+    "source": "https://dev.twitch.tv/docs/api/reference/moderation.md#unban-user",
+    "scope": "moderator:manage:banned_users",
+    "needs": ["broadcaster_id", "moderator_id", "user_id"],
+    "status": 204
+  },
+  {
+    "call": "DELETE https://api.twitch.tv/helix/moderation/chat",
+    "source": "https://dev.twitch.tv/docs/api/reference/moderation.md#delete-chat-messages",
+    "scope": "moderator:manage:chat_messages",
+    "needs": ["broadcaster_id", "moderator_id"],
+    "status": 204
+  }
+]

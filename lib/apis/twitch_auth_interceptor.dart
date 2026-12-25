@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:frosty/addresses.dart';
 import 'package:frosty/screens/settings/stores/auth_store.dart';
 
 /// Dio interceptor that automatically adds Twitch authentication headers
@@ -15,7 +16,7 @@ class TwitchAuthInterceptor extends Interceptor {
   ) async {
     // Checking and getting a token happens at the other address, so that goes
     // through. Almost always there is no check, and nothing to wait for.
-    if (options.uri.host == 'api.twitch.tv') {
+    if ('${options.uri}'.startsWith(twitchHelixUrl)) {
       var hasWaited = false;
       while (_authStore.tokenCheck != null) {
         await _authStore.tokenCheck;
@@ -53,7 +54,6 @@ class TwitchAuthInterceptor extends Interceptor {
     final url = uri.toString();
 
     // Add headers for Twitch Helix API and OAuth endpoints
-    return url.startsWith('https://api.twitch.tv/helix') ||
-        url.startsWith('https://id.twitch.tv/oauth2');
+    return url.startsWith(twitchHelixUrl) || url.startsWith(twitchOAuthUrl);
   }
 }

@@ -12,6 +12,13 @@ Main CI green on current `HEAD`. Then `gh workflow run "Release dry-run"` on tha
 
 Click any pending Apple agreement first (`developer.apple.com/account`, then App Store Connect Business) or the iOS job 403s. There is no API for that. On Play, glance Console Home and **Policy and programs > App content** (`Needs attention`); a banner about the Developer Distribution Agreement or a new declaration can block the AAB the same way.
 
+Then ask Tommy to try the real app for about five minutes. The walks in `docs/pretend-twitch.md` run against a pretend Twitch, which can't show these. Show them this list, and wait for their yes:
+
+- Signing in on Twitch's own page works.
+- The channels they follow are there.
+- A live stream plays.
+- One message they send in chat arrives.
+
 ## iOS signing certificate
 
 Apple's distribution certificate lasts a year, and iOS builds can't be signed without a current one. Apps already on the App Store keep working. The monthly **Release dry-run** renews it once it is within 60 days of expiring. It also rebuilds the matching profile every time, and saves both to the private `certificates` repo.
