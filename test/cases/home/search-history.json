@@ -414,6 +414,31 @@
     }
   },
   {
+    "name": "Enter on a word that was cut short saves only that",
+    "given": {
+      "saved": []
+    },
+    "when": [
+      {
+        "types": "ninjaa"
+      },
+      {
+        "after": 0.3
+      },
+      {
+        "types": "ninja"
+      },
+      {
+        "presses": "Enter"
+      }
+    ],
+    "then": {
+      "saved": [
+        "ninja"
+      ]
+    }
+  },
+  {
     "name": "typing on after Enter keeps the search before it",
     "given": {
       "saved": []
@@ -520,6 +545,32 @@
       "saved": [
         "elm",
         "oak"
+      ]
+    }
+  },
+  {
+    "name": "Enter on other words keeps the search before it",
+    "given": {
+      "saved": []
+    },
+    "when": [
+      {
+        "types": "minecraft"
+      },
+      {
+        "after": 0.3
+      },
+      {
+        "types": "mario"
+      },
+      {
+        "presses": "Enter"
+      }
+    ],
+    "then": {
+      "saved": [
+        "mario",
+        "minecraft"
       ]
     }
   },

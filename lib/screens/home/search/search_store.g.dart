@@ -149,6 +149,18 @@ mixin _$SearchStore on SearchStoreBase, Store {
   }
 
   @override
+  void finishSearch() {
+    final _$actionInfo = _$SearchStoreBaseActionController.startAction(
+      name: 'SearchStoreBase.finishSearch',
+    );
+    try {
+      return super.finishSearch();
+    } finally {
+      _$SearchStoreBaseActionController.endAction(_$actionInfo);
+    }
+  }
+
+  @override
   void _performSearch(String query) {
     final _$actionInfo = _$SearchStoreBaseActionController.startAction(
       name: 'SearchStoreBase._performSearch',

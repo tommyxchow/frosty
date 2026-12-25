@@ -37,6 +37,7 @@ class _SearchResultsChannelsState extends State<SearchResultsChannels> {
   Future<void> _handleSearch(BuildContext context, String search) async {
     if (_lookingUp == search) return;
     setState(() => _lookingUp = search);
+    widget.searchStore.finishSearch();
 
     try {
       final channelInfo = await widget.searchStore.searchChannel(search);
@@ -127,19 +128,22 @@ class _SearchResultsChannelsState extends State<SearchResultsChannels> {
                   );
 
                   return InkWell(
-                    onTap: () => Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        settings: const RouteSettings(
-                          name: VideoChat.routeName,
+                    onTap: () {
+                      widget.searchStore.finishSearch();
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          settings: const RouteSettings(
+                            name: VideoChat.routeName,
+                          ),
+                          builder: (context) => VideoChat(
+                            userId: channel.id,
+                            userName: channel.displayName,
+                            userLogin: channel.broadcasterLogin,
+                          ),
                         ),
-                        builder: (context) => VideoChat(
-                          userId: channel.id,
-                          userName: channel.displayName,
-                          userLogin: channel.broadcasterLogin,
-                        ),
-                      ),
-                    ),
+                      );
+                    },
                     onLongPress: () {
                       HapticFeedback.mediumImpact();
 
