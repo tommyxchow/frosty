@@ -368,7 +368,8 @@
       }
     },
     "then": {
-      "shows": "nothing"
+      "shows": "nothing",
+      "everOpens": false
     },
     "bug": "Nothing ever shows, at this open or any later one, until the app is reinstalled. It should use the defaults."
   },
@@ -395,7 +396,8 @@
       }
     },
     "then": {
-      "shows": "nothing"
+      "shows": "nothing",
+      "everOpens": false
     },
     "bug": "Nothing ever shows, at this open or any later one, until the app is reinstalled. It should use the defaults."
   }

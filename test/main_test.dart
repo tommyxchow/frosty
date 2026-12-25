@@ -55,12 +55,14 @@ void main() {
             expect(find.byType(Home), findsOneWidget);
           case 'nothing':
             expect(whole.isOpen, isFalse);
+          default:
+            fail('Unknown screen "${then['shows']}"');
         }
         final prefs = await SharedPreferences.getInstance();
         for (final check in then.keys) {
           final expected = then[check];
           switch (check) {
-            case 'shows':
+            case 'shows' || 'everOpens':
               break;
             case 'signedIn':
               expect(whole.auth.isLoggedIn, expected);
@@ -93,6 +95,12 @@ void main() {
         // Lets an answer that is still on its way arrive before the end.
         await tester.pump(const Duration(minutes: 11));
         await tester.pump(Duration.zero);
+        final opens = then['everOpens'] as bool? ?? true;
+        expect(whole.isOpen, opens);
+        if (!opens) {
+          expect(whole.errors, hasLength(1));
+          whole.errors.clear();
+        }
       },
     );
   });
@@ -157,31 +165,29 @@ void main() {
 
   runWidgetCases('sign-in/crashes', (tester, c) async {
     final error = _errors[c.given['error']]!;
-    await withApp(
-      tester,
-      secureStorage: {'default_token': 'FAKE-GUEST'},
-      (app) async {
-        final whole = await startWholeApp(
-          tester,
-          app,
-          FakeTwitch(app.http, accounts: {'FAKE-GUEST': <String, dynamic>{}}),
-        );
-        final reports = app.phone.firebase.errors;
-        String outcome() => reports.single.fatal ? 'crash' : 'logged';
+    await withApp(tester, secureStorage: {'default_token': 'FAKE-GUEST'}, (
+      app,
+    ) async {
+      final whole = await startWholeApp(
+        tester,
+        app,
+        FakeTwitch(app.http, accounts: {'FAKE-GUEST': <String, dynamic>{}}),
+      );
+      final reports = app.phone.firebase.errors;
+      String outcome() => reports.single.fatal ? 'crash' : 'logged';
 
-        reports.clear();
-        whole.onDrawingError(FlutterErrorDetails(exception: error));
-        await tester.pump();
-        expect(outcome(), c.then['whileDrawing']);
+      reports.clear();
+      whole.onDrawingError(FlutterErrorDetails(exception: error));
+      await tester.pump();
+      expect(outcome(), c.then['whileDrawing']);
 
-        reports.clear();
-        // True tells the phone not to close the app.
-        expect(whole.onBackgroundError(error, StackTrace.empty), isTrue);
-        await tester.pump();
-        expect(outcome(), c.then['inTheBackground']);
-        expect(reports.single.reason, '${error.runtimeType}');
-      },
-    );
+      reports.clear();
+      // True tells the phone not to close the app.
+      expect(whole.onBackgroundError(error, StackTrace.empty), isTrue);
+      await tester.pump();
+      expect(outcome(), c.then['inTheBackground']);
+      expect(reports.single.reason, '${error.runtimeType}');
+    });
   });
 
   testWidgets('a changed setting shows and is saved right away', (

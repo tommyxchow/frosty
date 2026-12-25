@@ -22,7 +22,12 @@ import 'support/test_app.dart';
 
 /// The app after [startWholeApp], with its own stores.
 class WholeApp {
-  WholeApp._(this._tester, this.onDrawingError, this.onBackgroundError);
+  WholeApp._(
+    this._tester,
+    this.errors,
+    this.onDrawingError,
+    this.onBackgroundError,
+  );
 
   final WidgetTester _tester;
 
@@ -30,8 +35,9 @@ class WholeApp {
   final FlutterExceptionHandler onDrawingError;
   final bool Function(Object error, StackTrace stack) onBackgroundError;
 
-  /// What stopped it from opening, if anything did.
-  Object? failure;
+  /// What nobody caught, like what stopped it from opening. A test that expects
+  /// one clears it, any other fails the test at the end.
+  final List<Object> errors;
 
   bool get isOpen => find.byType(frosty.MyApp).evaluate().isNotEmpty;
 
@@ -61,8 +67,9 @@ Future<WholeApp> startWholeApp(
 
   final testDrawing = FlutterError.onError;
   final testBackground = PlatformDispatcher.instance.onError;
-  Object? failure;
-  runZonedGuarded(frosty.main, (error, _) => failure ??= error);
+  final errors = <Object>[];
+  addTearDown(() => expect(errors, isEmpty));
+  runZonedGuarded(frosty.main, (error, _) => errors.add(error));
   // Reading and tidying the picture cache uses the real disk.
   for (var i = 0; i < 50; i++) {
     await tester.runAsync(() => Future<void>.delayed(Duration.zero));
@@ -71,10 +78,11 @@ Future<WholeApp> startWholeApp(
 
   final whole = WholeApp._(
     tester,
+    errors,
     FlutterError.onError!,
     PlatformDispatcher.instance.onError!,
-  )..failure = failure;
-  // From here an error the test didn't ask for fails it, as usual.
+  );
+  // From here a mistake in drawing fails the test, as usual.
   FlutterError.onError = testDrawing;
   PlatformDispatcher.instance.onError = testBackground;
   return whole;
