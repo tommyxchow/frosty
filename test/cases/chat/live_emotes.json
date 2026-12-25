@@ -1297,6 +1297,91 @@
     "note": "The tries come 1, 3 and 7 seconds after the loss. Only the first one that fails is reported."
   },
   {
+    "name": "a 7TV line that greets and hangs up is tried later each time",
+    "given": {},
+    "when": [
+      {
+        "sevenTv": {
+          "op": 1,
+          "d": {
+            "heartbeat_interval": 45000,
+            "session_id": "FAKE-SESSION"
+          }
+        }
+      },
+      {
+        "sevenTvConnection": "closes"
+      },
+      {
+        "after": 1.5
+      },
+      {
+        "sevenTv": {
+          "op": 1,
+          "d": {
+            "heartbeat_interval": 45000,
+            "session_id": "FAKE-SESSION"
+          }
+        }
+      },
+      {
+        "sevenTvConnection": "closes"
+      },
+      {
+        "after": 1.5
+      }
+    ],
+    "then": {
+      "sevenTvTries": 2
+    },
+    "note": "The second wait is 2 seconds, or a struggling server would be asked every second."
+  },
+  {
+    "name": "a 7TV line that held for minutes is opened again after a second",
+    "given": {},
+    "when": [
+      {
+        "sevenTvConnection": "closes"
+      },
+      {
+        "after": 1.5
+      },
+      {
+        "after": 120
+      },
+      {
+        "sevenTvConnection": "closes"
+      },
+      {
+        "after": 1.5
+      }
+    ],
+    "then": {
+      "sevenTvTries": 3
+    }
+  },
+  {
+    "name": "a lost 7TV line waits while chat is away",
+    "given": {},
+    "when": [
+      {
+        "connection": "is refused"
+      },
+      {
+        "connection": "drops"
+      },
+      {
+        "sevenTvConnection": "drops"
+      },
+      {
+        "after": 5
+      }
+    ],
+    "then": {
+      "sevenTvTries": 1
+    }
+  },
+  {
     "name": "turning 7TV emotes off asks for nothing more, even after coming back",
     "given": {},
     "when": [

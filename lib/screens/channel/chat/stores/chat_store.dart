@@ -196,10 +196,12 @@ abstract class ChatStoreBase with Store {
   /// The subscription that handles the 7TV WebSocket connection.
   StreamSubscription? _sevenTVChannelListener;
 
-  /// The wait before the 7TV line is opened again, and how many tries have
-  /// failed since it last said something.
+  /// The wait before the 7TV line is opened again, and how many lines in a row
+  /// were lost within a minute. One that only says hello doesn't count as good,
+  /// or a struggling server would be asked every second.
   Timer? _sevenTVRetryTimer;
   var _sevenTVRetries = 0;
+  DateTime? _sevenTVOpenedAt;
   var _isSevenTVOutageReported = false;
 
   static const _maxRetries = 5;
@@ -1130,7 +1132,9 @@ abstract class ChatStoreBase with Store {
   /// every line when it restarts. While chat itself is away nothing is tried,
   /// since its welcome opens the line anyway.
   void _retrySevenTV() {
-    if (_shouldDisconnect || !settings.show7TVEmotes) return;
+    if (now().difference(_sevenTVOpenedAt!) > const Duration(minutes: 1)) {
+      _sevenTVRetries = 0;
+    }
     final wait = Duration(seconds: 1 << min(_sevenTVRetries, 8));
     _sevenTVRetries++;
     _sevenTVRetryTimer = Timer(wait, () {
@@ -1152,6 +1156,7 @@ abstract class ChatStoreBase with Store {
     _sevenTVChannelListener?.cancel();
     _sevenTVRetryTimer?.cancel();
     _sevenTVChannel?.sink.close(1000);
+    _sevenTVOpenedAt = now();
     _sevenTVChannel = IOWebSocketChannel.connect(
       Uri.parse('wss://events.7tv.io/v3'),
       pingInterval: _pingInterval,
@@ -1221,7 +1226,6 @@ abstract class ChatStoreBase with Store {
 
     _sevenTVChannelListener = _sevenTVChannel?.stream.listen(
       (data) {
-        _sevenTVRetries = 0;
         _isSevenTVOutageReported = false;
         if (!_hasActiveChatDelay) {
           listener(data);
