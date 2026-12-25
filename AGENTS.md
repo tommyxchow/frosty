@@ -45,7 +45,7 @@ New or changed logic (stores, API clients, parsing, utils) ships with tests; ext
 
 `.github/workflows/claude-review.yml` reviews a PR by `tommyxchow` from a branch in this repo when it opens and after each push. Every other PR, bots and forks included, is reviewed only when `tommyxchow` comments `/review` on it; on their own PR that asks for another look at the whole diff. A change of only docs, generated files, lockfiles, or images is skipped.
 
-When reviewing: the Gotchas above are deliberate, so report a change that undoes one. CI already runs analyze and the tests and catches stale `.g.dart` files, so leave those out.
+What a review looks for and how it's worded is in `.github/claude-review.md`. Change it there, not in the workflow or the script.
 
 ## Releases
 

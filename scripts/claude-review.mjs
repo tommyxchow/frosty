@@ -1,9 +1,17 @@
 // The parts of .github/workflows/claude-review.yml that aren't Claude: `prepare`
 // writes the files it reads, and `post` puts what it found on the PR.
 import { execFileSync } from 'node:child_process';
-import { appendFileSync, mkdirSync, writeFileSync } from 'node:fs';
+import { randomUUID } from 'node:crypto';
+import {
+  appendFileSync,
+  mkdirSync,
+  readFileSync,
+  writeFileSync,
+} from 'node:fs';
 
-const MAX_FINDINGS = 7;
+// Only a backstop. How many to report is set in .github/claude-review.md.
+const MAX_FINDINGS = 20;
+const MAX_SUGGESTION_LINES = 10;
 const COMPARE_LIMIT = 300; // GitHub leaves out any files past this.
 const BOT = 'github-actions[bot]';
 
@@ -81,48 +89,147 @@ export function earlierPoints({ reviews, comments }) {
   };
 }
 
-// An annotation like @observable would notify whoever has that name. In code
-// too, since the text can be shaped so that GitHub doesn't see it as code.
-const withoutMentions = (text) => text.replace(/@(?=\w)/g, '@\u200b');
+const HIDDEN = '\\p{C}\\p{Default_Ignorable_Code_Point}\\u2800';
 
 /**
- * Builds the review GitHub is sent. Lines it would refuse go in the body.
- * `points` is what earlier reviews said.
+ * Makes one plain paragraph of the model's words. An invisible space after each
+ * @ keeps an annotation like @observable from notifying whoever has that name,
+ * and does the same to HTML, to entities (&#64; is an @), and to a heading or
+ * list at the start. It goes in code too, since the text can be shaped so that
+ * GitHub doesn't see it as code.
+ */
+const plain = (text) =>
+  text
+    .replace(/\s+/g, ' ')
+    .replace(new RegExp(`[${HIDDEN}]`, 'gu'), '')
+    .replace(/(`|~)\1{2,}/g, ' ') // A gap, so what's left can't join up.
+    .trim()
+    .replace(/@|<(?=[a-z!/?])|&(?=[a-z#])/gi, '$&\u200b')
+    .replace(/^(?=[#>\-+*[]|\d+[.)])/, '\u200b');
+
+// Its own ** goes first, so that nothing joins up after the escaping.
+const bold = (text) => `**${plain(text.replaceAll('**', ' '))}**`;
+
+// What a suggestion can't hold, since it goes into the code as it is: a fence,
+// which would end the block early, an @name, and characters nobody can see.
+const UNSAFE = new RegExp(`\`\`\`|@\\w|(?![\\n\\t ])[${HIDDEN}\\p{Z}]`, 'u');
+
+/**
+ * Finds the lines a suggestion replaces, or nothing when it isn't safe to
+ * offer. `old` has to match the diff exactly, or pressing the button would
+ * replace something other than what Claude meant.
+ */
+export function placeSuggestion({ line, suggestion }, patch) {
+  if (!suggestion || UNSAFE.test(suggestion.new)) return undefined;
+  const [before, after] = [suggestion.old, suggestion.new].map((text) =>
+    text.replace(/\n$/, ''),
+  );
+  const old = before.split('\n');
+  const longest = Math.max(old.length, after.split('\n').length);
+  if (before === after || longest > MAX_SUGGESTION_LINES) return undefined;
+
+  const lines = numberLines(patch);
+  const starts = [...lines.keys()].filter((i) => {
+    const range = lines.slice(i, i + old.length);
+    return (
+      range.length === old.length &&
+      range.some((entry) => entry.line === line) &&
+      range.every(
+        (entry, j) =>
+          entry.line !== undefined && entry.text.slice(1) === old[j],
+      )
+    );
+  });
+  // With repeated lines there's no telling which ones it meant.
+  if (starts.length !== 1) return undefined;
+  const from = lines[starts[0]].line;
+  return {
+    from,
+    to: from + old.length - 1,
+    block: ['```suggestion', ...(after ? [after] : []), '```'].join('\n'),
+  };
+}
+
+function buildComment(finding, patch) {
+  const { path, line, notice, when, fix } = finding;
+  const words = [bold(notice), plain(when), `Fix: ${plain(fix)}`];
+  const placed = placeSuggestion(finding, patch);
+  return {
+    path,
+    ...(placed && placed.from < placed.to
+      ? { start_line: placed.from, start_side: 'RIGHT' }
+      : {}),
+    line: placed?.to ?? line,
+    side: 'RIGHT',
+    body: [...words, ...(placed ? [placed.block] : [])].join('\n\n'),
+  };
+}
+
+const problems = (count) => `${count} problem${count === 1 ? '' : 's'}`;
+
+/** Says in one sentence whether to merge. `again` is for a later review. */
+function verdict({ first, later, commit, again }) {
+  if (first) {
+    const rest = later ? `, and ${later} worth a look` : '';
+    return `Don't merge ${commit} yet: ${problems(first)} to fix first${rest}.`;
+  }
+  const nothing = again ? 'Nothing new' : 'Nothing';
+  if (later) {
+    const them = `${problems(later)} ${later === 1 ? 'is' : 'are'}`;
+    return `${nothing} blocks merging ${commit}, but ${them} worth a look.`;
+  }
+  return `${again ? nothing : 'No problems'} found in ${commit}.`;
+}
+
+/**
+ * Builds the review GitHub is sent. A finding on a line GitHub would refuse is
+ * written out in the body. `points` is what earlier reviews said.
  */
 export function buildReview({ findings, files, head, points }) {
-  const inDiff = new Set(
-    files.flatMap((file) =>
-      numberLines(file.patch).map(({ line }) => `${file.filename}:${line}`),
-    ),
-  );
-  const kept = findings.slice(0, MAX_FINDINGS);
-  const isInline = ({ path, line }) => inDiff.has(`${path}:${line}`);
+  const patches = new Map(files.map((file) => [file.filename, file.patch]));
+  const isInline = ({ path, line }) =>
+    numberLines(patches.get(path)).some((entry) => entry.line === line);
 
-  const commit = head.slice(0, 7);
-  const count = `${kept.length} problem${kept.length === 1 ? '' : 's'}`;
-  const summary = kept.length
-    ? `Found ${count} in ${commit}${kept.length > 1 ? ', worst first' : ''}.`
-    : `${points.length ? 'Nothing new' : 'No problems'} found in ${commit}.`;
+  // Claude gives them worst first, and that order holds within each level.
+  const kept = [...findings]
+    .sort((a, b) => Number(b.blocks) - Number(a.blocks))
+    .slice(0, MAX_FINDINGS);
+  const first = kept.filter(({ blocks }) => blocks);
+  const later = kept.filter(({ blocks }) => !blocks);
+  const list = (some) =>
+    some
+      .map((finding) => {
+        const { path, line, notice, when, fix } = finding;
+        if (isInline(finding)) return `- ${plain(notice)}`;
+        return `- ${bold(notice)} ${plain(when)} Fix: ${plain(fix)} (\`${plain(path)}:${line}\`)`;
+      })
+      .join('\n');
+  const lists =
+    first.length && later.length
+      ? ['Fix before merging:', list(first), 'Worth a look:', list(later)]
+      : [list(kept)];
   const unseen = files
     .filter(isUnseen)
     .filter(({ sha }) => !points.some(({ body }) => body.includes(sha)));
-  const unseenNames = unseen.map(({ filename }) => `\`${filename}\``);
-  const note = unseen.length ? ` Not looked at: ${unseenNames.join(', ')}.` : '';
-  const rest = kept
-    .filter((finding) => !isInline(finding))
-    .map(({ path, line, problem }) => `- \`${path}:${line}\`: ${problem}`);
-  const lines = [summary + note, ...(rest.length ? ['', ...rest] : [])];
+  const unseenNames = unseen.map(({ filename }) => `\`${plain(filename)}\``);
+  const note = unseen.length ? `Not looked at: ${unseenNames.join(', ')}.` : '';
+  const opening = verdict({
+    first: first.length,
+    later: later.length,
+    commit: head.slice(0, 7),
+    again: points.length > 0,
+  });
+  const body = kept.length
+    ? [opening, ...lists, ...(note ? [note] : [])].join('\n\n')
+    : [opening, note].join(' ').trim();
 
   return {
     commit_id: head,
     event: 'COMMENT',
-    body: `${marker([head, ...unseen.map(({ sha }) => sha)])}\n${withoutMentions(lines.join('\n'))}`,
-    comments: kept.filter(isInline).map(({ path, line, problem }) => ({
-      path,
-      line,
-      side: 'RIGHT',
-      body: withoutMentions(problem),
-    })),
+    body: `${marker([head, ...unseen.map(({ sha }) => sha)])}\n${body}`,
+    comments: kept
+      .filter(isInline)
+      .map((finding) => buildComment(finding, patches.get(finding.path))),
   };
 }
 
@@ -172,7 +279,13 @@ function prepare() {
   mkdirSync('review-input', { recursive: true });
   writeFileSync('review-input/diff.txt', formatDiff(files));
   writeFileSync('review-input/earlier.json', JSON.stringify(points, null, 2));
-  appendFileSync(process.env.GITHUB_OUTPUT, `head=${head}\n`);
+  // The end marker is random so that no line of the file can pass for it.
+  const instructions = readFileSync('.github/claude-review.md', 'utf8');
+  const end = randomUUID();
+  appendFileSync(
+    process.env.GITHUB_OUTPUT,
+    `head=${head}\ninstructions<<${end}\n${instructions}\n${end}\n`,
+  );
 }
 
 function post() {
