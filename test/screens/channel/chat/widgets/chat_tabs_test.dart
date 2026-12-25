@@ -1,6 +1,8 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frosty/screens/channel/chat/widgets/chat_tabs.dart';
+import 'package:frosty/screens/channel/chat/widgets/chat_user_modal.dart';
+import 'package:frosty/screens/channel/chat/widgets/reply_thread.dart';
 import 'package:frosty/widgets/chat_input/chat_text_field.dart';
 import 'package:http_mock_adapter/http_mock_adapter.dart';
 import 'package:material_ui/material_ui.dart';
@@ -82,21 +84,6 @@ Json _savedChat(String id, String name) => {
   'displayName': name,
 };
 
-/// Settings with [count] chats beside the first one, saved from before.
-Json _otherChats(int count) => {
-  'persistChatTabs': true,
-  'secondaryTabs': [
-    for (var i = 1; i <= count; i++) _savedChat('300$i', 'Tree$i'),
-  ],
-};
-
-/// Checks that [message] is there, but under the open chat menu.
-void _expectBehindTheMenu(String message) {
-  expect(find.text(message), findsOneWidget);
-  expect(find.text(message).hitTestable(), findsNothing);
-  expect(find.text('Reconnect').hitTestable(), findsOneWidget);
-}
-
 void main() {
   testWidgets('one chat has no bar, and adding another shows both', (
     tester,
@@ -105,76 +92,49 @@ void main() {
       expect(_chips(), isEmpty);
       await _addBySearch(screen, '1002', 'Fern');
       await screen.joined('fern');
-      await screen.tapAway();
+      expect(find.text('Reconnect'), findsNothing, reason: 'the menu closes');
       expect(_chips(), ['MapleTree', 'Fern']);
       expect(_selected(tester), 'Fern');
     });
   });
 
-  runWidgetCase(
-    'chat-screen/known-bugs',
-    'the chat menu stays open over a chat that was just added',
-    (tester, c) async {
-      await withChat(tester, (screen) async {
-        await _addBySearch(screen, '1002', 'Fern');
-        await screen.joined('fern');
-        expect(find.text('Reconnect').hitTestable(), findsOneWidget);
-        expect(_chip('Fern'), findsOneWidget);
-        expect(_chip('Fern').hitTestable(), findsNothing);
-      });
-    },
-  );
-
   testWidgets('adding a chat that is open goes to it', (tester) async {
     await withChat(tester, (screen) async {
       await screen.addChat();
       await _addBySearch(screen, '2002', 'MapleTree');
-      expect(find.text('Channel already open, switched to it'), findsOneWidget);
-      await screen.tapAway();
+      expect(
+        find.text('Channel already open, switched to it').hitTestable(),
+        findsOneWidget,
+      );
       expect(_chips(), ['MapleTree', 'Fern']);
       expect(_selected(tester), 'MapleTree');
     });
   });
 
-  runWidgetCase(
-    'chat-screen/known-bugs',
-    'the chat menu covers the news that a chat was open already',
-    (tester, c) async {
-      await withChat(tester, (screen) async {
-        await screen.addChat();
-        await _addBySearch(screen, '2002', 'MapleTree');
-        _expectBehindTheMenu('Channel already open, switched to it');
-      });
-    },
-  );
-
   testWidgets('ten chats are the most that can be open', (tester) async {
-    await withChat(tester, settings: _otherChats(8), (screen) async {
-      await _addBySearch(screen, '1002', 'Fern');
-      await screen.joined('fern');
-      await screen.tapAway();
-      expect(screen.tabs.tabs, hasLength(10));
-
-      await screen.tap(find.byTooltip('More').hitTestable());
-      await screen.tap(find.text('Add chat'));
-      expect(find.text('Maximum 10 chats open'), findsOneWidget);
-      expect(find.text('Search for a channel'), findsNothing);
-    });
-  });
-
-  runWidgetCase(
-    'chat-screen/known-bugs',
-    'asking for an eleventh chat seems to do nothing',
-    (tester, c) async {
-      await withChat(tester, settings: _otherChats(9), (screen) async {
+    await withChat(
+      tester,
+      settings: {
+        'persistChatTabs': true,
+        'secondaryTabs': [
+          for (var i = 1; i <= 8; i++) _savedChat('300$i', 'Tree$i'),
+        ],
+      },
+      (screen) async {
+        await _addBySearch(screen, '1002', 'Fern');
+        await screen.joined('fern');
         expect(screen.tabs.tabs, hasLength(10));
+
         await screen.tap(find.byTooltip('More').hitTestable());
         await screen.tap(find.text('Add chat'));
+        expect(
+          find.text('Maximum 10 chats open').hitTestable(),
+          findsOneWidget,
+        );
         expect(find.text('Search for a channel'), findsNothing);
-        _expectBehindTheMenu('Maximum 10 chats open');
-      });
-    },
-  );
+      },
+    );
+  });
 
   testWidgets('each chat shows its own messages and its own text', (
     tester,
@@ -442,6 +402,49 @@ void main() {
           ],
           ['2002', '2002', '1002'],
         );
+      });
+    });
+
+    testWidgets("a sheet about the other chat's messages works for this one", (
+      tester,
+    ) async {
+      await withMerged(tester, (screen, fern) async {
+        await screen.receive([
+          chatLine('see tree.pdf', from: 'Oak', id: 'maple-3'),
+          chatLine(
+            '@Oak thanks',
+            from: 'Ivy',
+            id: 'maple-4',
+            tags: {
+              'reply-parent-msg-id': 'maple-3',
+              'reply-parent-display-name': 'Oak',
+              'reply-parent-user-login': 'oak',
+              'reply-parent-msg-body': 'question',
+            },
+          ),
+        ]);
+
+        Future<void> tapTheLinkIn(Type sheet) async {
+          screen.chat.updateNotification('');
+          await screen.tapText('tree.pdf', within: find.byType(sheet));
+          expect(screen.chat.notification, 'Can\'t open "tree.pdf"');
+          await screen.tapAway();
+        }
+
+        await screen.tapText('Oak', within: screen.message('see tree.pdf'));
+        await tapTheLinkIn(ChatUserModal);
+        await screen.tapText('question', within: screen.message('thanks'));
+        await tapTheLinkIn(ReplyThread);
+
+        await screen.tapText('question', within: screen.message('thanks'));
+        await screen.longPress(
+          find.descendant(
+            of: find.byType(ReplyThread),
+            matching: find.textContaining('thanks', findRichText: true),
+          ),
+        );
+        await screen.tap(find.text('Reply to message'));
+        expect(_selected(tester), 'MapleTree');
       });
     });
 

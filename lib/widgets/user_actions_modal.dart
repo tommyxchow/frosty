@@ -1,4 +1,5 @@
 import 'package:flutter/services.dart';
+import 'package:flutter_mobx/flutter_mobx.dart';
 import 'package:frosty/screens/settings/stores/auth_store.dart';
 import 'package:frosty/screens/settings/stores/settings_store.dart';
 import 'package:frosty/widgets/blurred_container.dart';
@@ -70,7 +71,14 @@ class UserActionsModal extends StatelessWidget {
                     Navigator.pop(context);
                   }
                 }),
-            title: Text('Block $name'),
+            title: Observer(
+              builder: (_) {
+                final isBlocked = authStore.user.blockedUsers.any(
+                  (user) => user.userId == userId,
+                );
+                return Text('${isBlocked ? 'Unblock' : 'Block'} $name');
+              },
+            ),
           ),
         ListTile(
           leading: const Icon(Icons.outlined_flag_rounded),

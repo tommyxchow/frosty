@@ -169,29 +169,31 @@ void main() {
         await screen.tap(find.text('Save'));
         expect(screen.asked(_colorUrl).last, 'PUT user_id=9001&color=coral');
         expect(find.text('Save'), findsNothing);
-        expect(find.text('Chat color updated successfully!'), findsOneWidget);
+        expect(
+          find.text('Chat color updated successfully!').hitTestable(),
+          findsOneWidget,
+        );
       });
     });
 
-    runWidgetCase(
-      'chat-screen/known-bugs',
-      'the chat menu covers the news that a color was saved',
-      (tester, c) async {
-        await withChat(tester, (screen) async {
-          screen.app.http.mock.onPut(
-            _colorUrl,
-            (server) => server.reply(204, null),
-          );
-          await _openColors(screen, current: '');
-          await screen.tap(find.text('Coral'));
-          await screen.tap(find.text('Save'));
-          final message = find.text('Chat color updated successfully!');
-          expect(message, findsOneWidget);
-          expect(message.hitTestable(), findsNothing);
-          expect(find.text('Reconnect').hitTestable(), findsOneWidget);
-        });
-      },
-    );
+    testWidgets('a color that could not be saved says so', (tester) async {
+      await withChat(tester, (screen) async {
+        screen.app.http.mock.onPut(
+          _colorUrl,
+          (server) => server.reply(500, null),
+        );
+        await screen.receive([userState()]);
+        await _openColors(screen, current: '#8a2be2');
+        await screen.tap(find.text('Coral'));
+        await screen.tap(find.text('Save'));
+        expect(
+          find
+              .text('Failed to update chat color. Please try again.')
+              .hitTestable(),
+          findsOneWidget,
+        );
+      });
+    });
 
     testWidgets('a color outside the list ticks nothing', (tester) async {
       await withChat(tester, (screen) async {
@@ -294,13 +296,32 @@ void main() {
         await tester.pump(const Duration(seconds: 298));
         await screen.settle();
         expect(find.byType(Settings), findsOneWidget);
-        // The last second is a bug: sleep_timer.json has it, as "at zero the
-        // menu says nothing more".
         await tester.pump(const Duration(seconds: 1));
         await screen.settle();
         expect(find.byType(Settings), findsNothing);
         expect(find.text('Sleep timer'), findsNothing);
         expect(screen.input, findsOneWidget);
+      });
+    });
+
+    testWidgets('it goes on when the chat it was set in closes, and shows in '
+        'the others', (tester) async {
+      await withChat(tester, (screen) async {
+        await screen.addChat();
+        await _openMenu(screen);
+        await setTimer(screen, 5);
+        await screen.settle();
+        await screen.tapAway();
+
+        screen.tabs.removeTab(1);
+        await screen.settle();
+        await _openMenu(screen);
+        expect(linesIn(entry()).single, startsWith('4m 5'));
+
+        await screen.tap(find.text('Settings'));
+        await tester.pump(const Duration(minutes: 5));
+        await screen.settle();
+        expect(find.byType(Settings), findsNothing);
       });
     });
 

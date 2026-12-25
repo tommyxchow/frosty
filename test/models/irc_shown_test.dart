@@ -1,12 +1,11 @@
 /// What a chat message becomes on screen, and what tapping its parts does.
 library;
 
-import 'dart:async';
-
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:frosty/models/badges.dart';
 import 'package:frosty/models/emotes.dart';
 import 'package:frosty/models/irc.dart';
 import 'package:frosty/models/user.dart';
@@ -107,6 +106,19 @@ class _Stage {
         }),
       )
       ..onGet(
+        'https://api.frankerfacez.com/v1/room/id/2002',
+        (server) => server.reply(200, {
+          'room': {
+            'set': 1,
+            'mod_urls': channel['moderator'],
+            'vip_badge': channel['vip'],
+          },
+          'sets': {
+            '1': {'emoticons': <Json>[]},
+          },
+        }),
+      )
+      ..onGet(
         'https://api.betterttv.net/3/cached/badges',
         (server) => server.reply(200, [
           if (bttv != null)
@@ -117,11 +129,14 @@ class _Stage {
         ]),
       );
     await tester.pumpThrough(app.globalAssets.ensureLoaded());
-    assets.ffzRoomInfo = RoomFFZ.fromJson({
-      'set': 1,
-      'mod_urls': channel['moderator'],
-      'vip_badge': channel['vip'],
-    });
+    await tester.pumpThrough(
+      assets.assetsFuture(
+        channelId: '2002',
+        headers: const {},
+        onEmoteError: (Object error) => <Emote>[],
+        onBadgeError: (Object error) => <String, ChatBadge>{},
+      ),
+    );
   }
 
   Future<void> draw(
@@ -257,11 +272,7 @@ void main() {
         IRCMessage.fromString(c.given['line']),
         deleted: c.given['deleted'] ?? false,
       );
-      if (c.then['pieces'] == null) {
-        expect(tester.takeException(), isNotNull);
-      } else {
-        expect(stage.pieces, _expected(c.then['pieces']));
-      }
+      expect(stage.pieces, _expected(c.then['pieces']));
     });
   });
 
@@ -360,19 +371,8 @@ void main() {
       final text = find.textRange.ofSubstring(c.when.single['tap']);
       expect(text, findsOne);
 
-      // An address the app can't open throws, and in the app nobody hears it.
-      // Any other error is a real failure, like a tap that hits nothing.
-      final errors = <Object?>[];
-      await runZonedGuarded(
-        () => tester.tapOnText(text),
-        (error, _) => errors.add(error),
-      );
+      await tester.tapOnText(text);
       await tester.pump(kDoubleTapTimeout);
-      errors.add(tester.takeException());
-      expect(
-        errors.nonNulls,
-        everyElement(anyOf(isArgumentError, isFormatException)),
-      );
       opened.addAll([
         for (final link in app.phone.links.opened)
           {'link': link.url, 'in': link.inApp ? 'app' : 'browser'},

@@ -90,14 +90,14 @@
     }
   },
   {
-    "name": "a missing name shows the login in brackets",
+    "name": "a missing name shows the login",
     "given": {
       "displayName": "",
       "login": "rowan"
     },
     "then": {
-      "shown": " (rowan)"
+      "shown": "rowan"
     },
-    "bug": "Twitch sends an empty name for someone who never set one. It should show \"rowan\"."
+    "note": "Twitch sends an empty name for someone who never set one."
   }
 ]

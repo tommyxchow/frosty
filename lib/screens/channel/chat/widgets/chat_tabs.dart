@@ -19,7 +19,12 @@ class ChatTabs extends StatelessWidget {
   const ChatTabs({super.key, required this.chatTabsStore, this.listPadding});
 
   Future<void> _handleAddChat(BuildContext context) async {
+    // Closes the menu this was opened from, which would cover what comes next.
+    void closeMenus() =>
+        Navigator.of(context).popUntil((route) => route is! PopupRoute);
+
     if (!chatTabsStore.canAddTab) {
+      closeMenus();
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Maximum 10 chats open'),
@@ -38,7 +43,10 @@ class ChatTabs extends StatelessWidget {
         displayName: result.displayName,
       );
 
-      if (!added && context.mounted) {
+      if (!context.mounted) return;
+      closeMenus();
+
+      if (!added) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text('Channel already open, switched to it'),
@@ -51,7 +59,11 @@ class ChatTabs extends StatelessWidget {
 
   /// Wraps a tab bar item (a tab chip or a shared-chat bubble) with its
   /// trailing gap and centering, keyed for the reorderable list.
-  Widget _wrapItem({required Key key, required bool isLast, required Widget child}) {
+  Widget _wrapItem({
+    required Key key,
+    required bool isLast,
+    required Widget child,
+  }) {
     return Padding(
       key: key,
       padding: EdgeInsets.only(right: isLast ? 0 : 4),
@@ -70,8 +82,8 @@ class ChatTabs extends StatelessWidget {
         // channel itself, which is already shown as its own tab chip).
         final sharedChatParticipants = activeStore.isInSharedChatMode
             ? activeStore.assetsStore.channelIdToUserTwitch.entries
-                .where((entry) => entry.key != activeStore.channelId)
-                .toList()
+                  .where((entry) => entry.key != activeStore.channelId)
+                  .toList()
             : const <MapEntry<String, UserTwitch>>[];
         final showTabBar =
             chatTabsStore.showTabBar || sharedChatParticipants.isNotEmpty;
@@ -112,17 +124,23 @@ class ChatTabs extends StatelessWidget {
                       )
                     : IndexedStack(
                         index: activeIndex,
-                        children: tabs.map((tabInfo) {
-                          if (tabInfo.chatStore == null) {
-                            return const SizedBox.shrink();
-                          }
-                          return Chat(
-                            key: ValueKey(tabInfo.channelId),
-                            chatStore: tabInfo.chatStore!,
-                            listPadding: adjustedPadding,
-                            onAddChat: () => _handleAddChat(context),
-                          );
-                        }).toList(),
+                        children: [
+                          for (final (index, tabInfo) in tabs.indexed)
+                            if (tabInfo.chatStore case final store?)
+                              // Off, a hidden chat stops drawing its messages
+                              // and playing their emotes.
+                              TickerMode(
+                                key: ValueKey(tabInfo.channelId),
+                                enabled: index == activeIndex,
+                                child: Chat(
+                                  chatStore: store,
+                                  listPadding: adjustedPadding,
+                                  onAddChat: () => _handleAddChat(context),
+                                ),
+                              )
+                            else
+                              const SizedBox.shrink(),
+                        ],
                       ),
               ),
               if (showTabBar)
@@ -143,7 +161,8 @@ class ChatTabs extends StatelessWidget {
                           right: showMerge ? 33 : 0,
                           child: ReorderableListView.builder(
                             scrollDirection: Axis.horizontal,
-                            itemCount: tabs.length + sharedChatParticipants.length,
+                            itemCount:
+                                tabs.length + sharedChatParticipants.length,
                             padding: EdgeInsets.only(
                               left: 12,
                               right: showMerge ? 32 : 12,
@@ -247,8 +266,9 @@ class ChatTabs extends StatelessWidget {
           visualDensity: VisualDensity.compact,
           style: IconButton.styleFrom(
             minimumSize: const Size(42, 42),
-            backgroundColor:
-                Theme.of(context).colorScheme.surfaceContainerHighest,
+            backgroundColor: Theme.of(
+              context,
+            ).colorScheme.surfaceContainerHighest,
           ),
           onPressed: () {
             HapticFeedback.selectionClick();
@@ -273,43 +293,44 @@ class ChatTabs extends StatelessWidget {
         final theme = Theme.of(context);
         final isActivated = tabInfo.isActivated;
         final hasUnread = chatTabsStore.hasUnreadMessages(index);
-        final dimmed = !isActivated || !(tabInfo.chatStore?.isConnected ?? false);
+        final dimmed =
+            !isActivated || !(tabInfo.chatStore?.isConnected ?? false);
 
         InputChip buildChip({VoidCallback? onDeleted}) => InputChip(
-              avatar: Badge(
-                smallSize: 8,
-                backgroundColor: theme.colorScheme.primary,
-                isLabelVisible: hasUnread,
-                child: Opacity(
-                  opacity: dimmed ? 0.5 : 1.0,
-                  child: ProfilePicture(
-                    userLogin: tabInfo.channelLogin,
-                    radius: 12,
-                  ),
-                ),
+          avatar: Badge(
+            smallSize: 8,
+            backgroundColor: theme.colorScheme.primary,
+            isLabelVisible: hasUnread,
+            child: Opacity(
+              opacity: dimmed ? 0.5 : 1.0,
+              child: ProfilePicture(
+                userLogin: tabInfo.channelLogin,
+                radius: 12,
               ),
-              label: Text(
-                displayName,
-                style: dimmed
-                    ? TextStyle(
-                        color: theme.textTheme.bodyMedium?.color
-                            ?.withValues(alpha: 0.5),
-                      )
-                    : null,
-              ),
-              selected: isActive,
-              showCheckmark: false,
-              visualDensity: VisualDensity.compact,
-              materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-              onPressed: () {
-                if (isActive) return;
-                HapticFeedback.selectionClick();
-                chatTabsStore.setActiveTab(index);
-              },
-              onDeleted: onDeleted,
-              deleteButtonTooltipMessage:
-                  onDeleted != null ? 'Tab options' : null,
-            );
+            ),
+          ),
+          label: Text(
+            displayName,
+            style: dimmed
+                ? TextStyle(
+                    color: theme.textTheme.bodyMedium?.color?.withValues(
+                      alpha: 0.5,
+                    ),
+                  )
+                : null,
+          ),
+          selected: isActive,
+          showCheckmark: false,
+          visualDensity: VisualDensity.compact,
+          materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+          onPressed: () {
+            if (isActive) return;
+            HapticFeedback.selectionClick();
+            chatTabsStore.setActiveTab(index);
+          },
+          onDeleted: onDeleted,
+          deleteButtonTooltipMessage: onDeleted != null ? 'Tab options' : null,
+        );
 
         if (!isSecondary) return buildChip();
 
@@ -342,8 +363,7 @@ class ChatTabs extends StatelessWidget {
               },
             ),
           ],
-          anchorBuilder: (context, toggle) =>
-              buildChip(onDeleted: toggle),
+          anchorBuilder: (context, toggle) => buildChip(onDeleted: toggle),
         );
       },
     );
@@ -369,31 +389,33 @@ class ChatTabs extends StatelessWidget {
         final isHidden = activeStore.sharedChatBubbles.isHidden(channelId);
 
         InputChip buildChip({VoidCallback? onDeleted}) => InputChip(
-              avatar: Opacity(
-                opacity: isHidden ? 0.5 : 1.0,
-                child: ProfilePicture(userLogin: user.login, radius: 12),
-              ),
-              label: Text(
-                displayName,
-                style: isHidden
-                    ? TextStyle(
-                        color: theme.textTheme.bodyMedium?.color
-                            ?.withValues(alpha: 0.5),
-                      )
-                    : null,
-              ),
-              selected: isFocused,
-              showCheckmark: false,
-              visualDensity: VisualDensity.compact,
-              materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-              onPressed: () {
-                HapticFeedback.selectionClick();
-                activeStore.sharedChatBubbles.toggleFocus(channelId);
-              },
-              onDeleted: onDeleted,
-              deleteButtonTooltipMessage:
-                  onDeleted != null ? 'Channel options' : null,
-            );
+          avatar: Opacity(
+            opacity: isHidden ? 0.5 : 1.0,
+            child: ProfilePicture(userLogin: user.login, radius: 12),
+          ),
+          label: Text(
+            displayName,
+            style: isHidden
+                ? TextStyle(
+                    color: theme.textTheme.bodyMedium?.color?.withValues(
+                      alpha: 0.5,
+                    ),
+                  )
+                : null,
+          ),
+          selected: isFocused,
+          showCheckmark: false,
+          visualDensity: VisualDensity.compact,
+          materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+          onPressed: () {
+            HapticFeedback.selectionClick();
+            activeStore.sharedChatBubbles.toggleFocus(channelId);
+          },
+          onDeleted: onDeleted,
+          deleteButtonTooltipMessage: onDeleted != null
+              ? 'Channel options'
+              : null,
+        );
 
         return _AnchoredPopupMenu(
           itemsBuilder: (close) => [
@@ -429,7 +451,7 @@ class ChatTabs extends StatelessWidget {
 /// animation hook in this Flutter version, so we drive one ourselves.
 class _AnchoredPopupMenu extends StatefulWidget {
   final Widget Function(BuildContext context, VoidCallback toggle)
-      anchorBuilder;
+  anchorBuilder;
   final List<Widget> Function(VoidCallback close) itemsBuilder;
 
   const _AnchoredPopupMenu({
@@ -445,17 +467,17 @@ class _AnchoredPopupMenuState extends State<_AnchoredPopupMenu>
     with SingleTickerProviderStateMixin {
   final _link = LayerLink();
   final _portalCtrl = OverlayPortalController();
-  late final _anim = AnimationController(
-    duration: const Duration(milliseconds: 150),
-    reverseDuration: const Duration(milliseconds: 100),
-    vsync: this,
-  )..addStatusListener((status) {
-      if (status == AnimationStatus.dismissed && _portalCtrl.isShowing) {
-        _portalCtrl.hide();
-      }
-    });
-  late final _curve =
-      CurvedAnimation(parent: _anim, curve: Curves.easeOut);
+  late final _anim =
+      AnimationController(
+        duration: const Duration(milliseconds: 150),
+        reverseDuration: const Duration(milliseconds: 100),
+        vsync: this,
+      )..addStatusListener((status) {
+        if (status == AnimationStatus.dismissed && _portalCtrl.isShowing) {
+          _portalCtrl.hide();
+        }
+      });
+  late final _curve = CurvedAnimation(parent: _anim, curve: Curves.easeOut);
   late final _scale = Tween<double>(begin: 0.92, end: 1.0).animate(_curve);
 
   @override
@@ -512,8 +534,9 @@ class _AnchoredPopupMenuState extends State<_AnchoredPopupMenu>
                           Radius.circular(12),
                         ),
                         side: BorderSide(
-                          color: theme.colorScheme.outlineVariant
-                              .withValues(alpha: 0.5),
+                          color: theme.colorScheme.outlineVariant.withValues(
+                            alpha: 0.5,
+                          ),
                           width: 0.5,
                         ),
                       ),

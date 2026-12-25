@@ -202,21 +202,47 @@ void main() {
     },
   );
 
-  runWidgetCase(
-    'chat-screen/known-bugs',
-    'a /me reply is shown without its first word',
-    (tester, c) async {
-      await withChat(tester, (screen) async {
-        await screen.receive([userState(), chatLine('How are you?')]);
-        await screen.longPress(screen.message('How are you?'));
-        await screen.tap(find.text('Reply to message'));
-        await screen.type('/me waves back');
-        await screen.tap(find.byTooltip('Send'));
-        await screen.receive([userState(id: 'message-9')]);
-        expect(screen.messages.last, ['Rowan: How are you?', 'Willow back']);
-      });
-    },
-  );
+  testWidgets('a /me reply is shown whole', (tester) async {
+    await withChat(tester, (screen) async {
+      await screen.receive([userState(), chatLine('How are you?')]);
+      await screen.longPress(screen.message('How are you?'));
+      await screen.tap(find.text('Reply to message'));
+      await screen.type('/me waves back');
+      await screen.tap(find.byTooltip('Send'));
+      await screen.receive([userState(id: 'message-9')]);
+      expect(screen.messages.last, [
+        'Rowan: How are you?',
+        'Willow waves back',
+      ]);
+    });
+  });
+
+  for (final shown in [true, false]) {
+    testWidgets(
+      'with Twitch emotes ${shown ? 'on, one is a picture' : 'off, one is text'} while replying and typing',
+      (tester) async {
+        await withChat(tester, settings: {'showTwitchEmotes': shown}, (
+          screen,
+        ) async {
+          answerEmoteSets(screen.app.http, {
+            'own': [
+              {'name': 'mapleHi', 'type': 'globals', 'owner': '0'},
+            ],
+          });
+          await screen.receive([
+            globalUserState(['own']),
+            chatLine('hi leafHug', tags: {'emotes': 'leafHug:3-9'}),
+          ]);
+          await screen.longPress(screen.message('hi'));
+          await screen.tap(find.text('Reply to message'));
+          await screen.type('mapleHi there');
+          expect(picturesIn(find.byType(ChatBottomBar)), [
+            if (shown) ...['leafHug', 'mapleHi'],
+          ]);
+        });
+      },
+    );
+  }
 
   testWidgets('a reply can be called off without losing the text', (
     tester,
@@ -277,7 +303,10 @@ void main() {
           expect(screen.isTyping, isTrue, reason: 'the keyboard stays');
           expect(
             screen.chat.textController.selection,
-            TextSelection.collapsed(offset: screen.typed.length),
+            TextSelection.collapsed(
+              offset: screen.typed.indexOf('$choice ') + choice.length + 1,
+            ),
+            reason: 'typing goes on behind the choice',
           );
         }
 
@@ -357,6 +386,8 @@ void main() {
         ) async {
           expect(find.byType(ChatTextField), findsOneWidget);
           expect(find.byTooltip('Enter a message'), findsNothing);
+          await screen.type('hello');
+          expect(find.byTooltip('Send'), findsOneWidget);
         });
       });
     }
@@ -372,21 +403,5 @@ void main() {
         },
       );
     });
-
-    runWidgetCase(
-      'chat-screen/known-bugs',
-      'sideways without the video there is no button to send',
-      (tester, c) async {
-        await withChat(
-          tester,
-          settings: {'showVideo': false},
-          size: phoneLandscape,
-          (screen) async {
-            await screen.type('hello');
-            expect(find.byTooltip('Send'), findsNothing);
-          },
-        );
-      },
-    );
   });
 }

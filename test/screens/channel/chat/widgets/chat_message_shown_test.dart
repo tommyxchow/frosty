@@ -45,6 +45,7 @@ void main() {
 
   const icons = {
     'star': Icons.star_rounded,
+    'prime': Icons.workspace_premium_rounded,
     'gift': Icons.card_giftcard_rounded,
     'people': Icons.people_rounded,
     'megaphone': Icons.campaign_rounded,

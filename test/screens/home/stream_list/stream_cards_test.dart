@@ -200,16 +200,12 @@ void main() {
     });
   });
 
-  runWidgetCase(
-    'home/known-bugs',
-    'a large card with a long name runs off the screen',
-    (tester, c) async {
-      await withApp(tester, settings: {'largeStreamCard': true}, (app) async {
-        await _showStream(tester, app, {'name': _longName});
-        expect('${tester.takeException()}', contains('overflowed'));
-      });
-    },
-  );
+  testWidgets('a large card cuts a long name short', (tester) async {
+    await withApp(tester, settings: {'largeStreamCard': true}, (app) async {
+      await _showStream(tester, app, {'name': _longName});
+      expect(tester.takeException(), isNull);
+    });
+  });
 
   group("a card's category", () {
     void answerCategory(TestApp app) => app.twitchAnswers([

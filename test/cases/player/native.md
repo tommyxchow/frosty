@@ -23,6 +23,7 @@ Times are to the nearest tenth of a second. When something falls on the same ten
 | `saved` | the last quality picked, by channel | none |
 | `settings` | saved settings that differ from the defaults | none |
 | `chatDelayBefore` | the chat delay left over from the last channel, in seconds | 0 |
+| `pictureInPicture` | whether this Android has picture in picture at all. Version 7 doesn't | true |
 | `autoPictureInPicture` | whether this Android can start picture in picture by itself | true |
 
 `settings`, and what they are when left out:
@@ -46,6 +47,7 @@ Times are to the nearest tenth of a second. When something falls on the same ten
 - `lockScreen`: the viewer pauses or plays from the lock screen. The app hears only that the player paused or plays, never who did it.
 - `tap`, `hold`, `pick`: something the viewer does. A tap on `refresh` is the only thing called refreshing. When the app does it, the stream is loaded afresh.
 - `app`: `comes back` after being in the background.
+- `anotherChannel`: `opens on top` of this one, or `goes away` again.
 - `videoOn`: the viewer turns the video on or off, and off leaves only the chat.
 - `leave`: the viewer leaves the channel.
 - `android`: Android's picture-in-picture window opens or closes. An iPhone says this through `player`.
@@ -59,7 +61,7 @@ Times are to the nearest tenth of a second. When something falls on the same ten
   - `load`: hand the player the stream
   - `play`, `pause`, `jump to live`, `shut down`: ask the player
   - `quality`: ask the player to switch `to` this one. `Auto` lets it choose
-  - `start picture in picture`, `stop picture in picture`: open or close the small window
+  - `start picture in picture`, `stop picture in picture`: open or close the small window. On Android, `byItselfLater` is what the phone is told at the same time about opening it when the viewer goes to another app
   - `allow automatic picture in picture`, `forbid automatic picture in picture`: whether the phone may open the small window by itself when the viewer goes to another app
   - `window button`: make the button in Android's small window `play` or `pause`
 - Four things are asked too but aren't listed: how far behind live the player is, the live setup, the lock screen's text, and the channel's picture. `shows` has them where they matter. Checks of the channel are in `checks`.
@@ -67,7 +69,6 @@ Times are to the nearest tenth of a second. When something falls on the same ten
 - `shows`: what the viewer sees at a time, in the table below.
 - `vibrations`, `reports`: vibrations and crash reports, over the whole case. The app also reports every request to Twitch that fails, which `reports` leaves out.
 - `stillWaiting`: how long each wait still running right after `leave` was set for, in seconds. Left out, there must be none. What is listed is Twitch being slow, or the 2 seconds before it is asked again whether a channel ended. At the end of the case nothing may be left.
-- `uncaughtError`: exactly one error got away and went to the crash reports.
 
 | `shows` | Means |
 | --- | --- |
@@ -78,7 +79,7 @@ Times are to the nearest tenth of a second. When something falls on the same ten
 | `controlsAllowed` | they may show at all. Holding the video changes this |
 | `error` | the message over the video |
 | `title` | the stream's title |
-| `offline` | Twitch said that the channel is offline. With no answer from Twitch this stays false, though the viewer sees the same picture as for an offline channel |
+| `offline` | Twitch said that the channel is offline. With no answer from Twitch this stays false |
 | `player` | the video is on screen |
 | `quality`, `qualities` | the one picked, and all to pick from |
 | `subscribersOnly` | the qualities marked as for subscribers |

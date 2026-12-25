@@ -320,7 +320,7 @@
     "note": "It is drawn a little larger than the text."
   },
   {
-    "name": "an emoji after a word has two spaces before it",
+    "name": "an emoji after a word has one space before it",
     "given": {
       "line": "@display-name=Rowan;id=m1 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :hi 😀",
       "emotes": []
@@ -331,14 +331,33 @@
           "tappable": "Rowan"
         },
         {
-          "text": ": hi  "
+          "text": ": hi "
         },
         {
           "emoji": "😀"
         }
       ]
+    }
+  },
+  {
+    "name": "a link with an emoji in it is one link",
+    "given": {
+      "line": "@display-name=Rowan;id=m1 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :see https://example.com/🌳/map",
+      "emotes": []
     },
-    "bug": "It should have one space."
+    "then": {
+      "pieces": [
+        {
+          "tappable": "Rowan"
+        },
+        {
+          "text": ": see "
+        },
+        {
+          "tappable": "https://example.com/🌳/map"
+        }
+      ]
+    }
   },
   {
     "name": "a zero width emote sits on top of the emote before it",
@@ -536,7 +555,7 @@
     }
   },
   {
-    "name": "a zero width emote does not sit on an emoji when another emoji follows",
+    "name": "a zero width emote sits on the emoji before it when another emoji follows",
     "given": {
       "line": "@display-name=Rowan;id=m1 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :😀 mask 😀",
       "emotes": [
@@ -565,23 +584,19 @@
           "text": ": "
         },
         {
-          "emoji": "😀"
+          "stack": [
+            "😀",
+            "https://example.com/mask.webp"
+          ]
         },
         {
-          "text": "  "
-        },
-        {
-          "image": "https://example.com/mask.webp"
-        },
-        {
-          "text": "  "
+          "text": " "
         },
         {
           "emoji": "😀"
         }
       ]
-    },
-    "bug": "It should sit on the first emoji, as it does without the second one."
+    }
   },
   {
     "name": "a zero width emote after a word stands beside it",
@@ -804,6 +819,81 @@
     "note": "The name is shown above the message instead."
   },
   {
+    "name": "a reply leaves out the login too when that is what it starts with",
+    "given": {
+      "line": "@display-name=Rowan;id=m1;reply-parent-display-name=テスト;reply-parent-user-login=willow :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :@willow good morning",
+      "emotes": []
+    },
+    "then": {
+      "pieces": [
+        {
+          "tappable": "Rowan"
+        },
+        {
+          "text": ": good morning"
+        }
+      ]
+    }
+  },
+  {
+    "name": "a reply that does not start with the name is shown whole",
+    "given": {
+      "line": "@display-name=Rowan;id=m1;reply-parent-display-name=Willow :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :\u0001ACTION waves back\u0001",
+      "emotes": []
+    },
+    "then": {
+      "pieces": [
+        {
+          "tappable": "Rowan"
+        },
+        {
+          "text": " waves back"
+        }
+      ]
+    },
+    "note": "Your own /me reply is one."
+  },
+  {
+    "name": "a reply that starts with another name keeps it",
+    "given": {
+      "line": "@display-name=Rowan;id=m1;reply-parent-display-name=Willow :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :\u0001ACTION @fern waves\u0001",
+      "emotes": []
+    },
+    "then": {
+      "pieces": [
+        {
+          "tappable": "Rowan"
+        },
+        {
+          "text": " "
+        },
+        {
+          "tappable": "@fern"
+        },
+        {
+          "text": " waves"
+        }
+      ]
+    }
+  },
+  {
+    "name": "a reply without words shows only its sender",
+    "given": {
+      "line": "@display-name=Rowan;id=m1;reply-parent-display-name=Willow :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :󠀀",
+      "emotes": []
+    },
+    "then": {
+      "pieces": [
+        {
+          "tappable": "Rowan"
+        },
+        {
+          "text": ":"
+        }
+      ]
+    }
+  },
+  {
     "name": "a zero width emote does not sit on the hidden name of a reply",
     "given": {
       "line": "@display-name=Rowan;id=m1;reply-parent-display-name=Willow :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :@Willow mask hi",
@@ -896,14 +986,21 @@
     "note": "The line about me does not say my login, so there is none to show."
   },
   {
-    "name": "a message without a display name cannot be shown",
+    "name": "a message without a display name shows the login",
     "given": {
       "line": "@id=m1 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Hi",
       "emotes": []
     },
     "then": {
-      "pieces": null
+      "pieces": [
+        {
+          "tappable": "rowan"
+        },
+        {
+          "text": ": Hi"
+        }
+      ]
     },
-    "bug": "Twitch says the name may be empty. It should fall back to the login."
+    "note": "Twitch says the name may be empty."
   }
 ]

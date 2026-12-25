@@ -16,9 +16,8 @@
       "phoneLanguage": "en"
     },
     "then": {
-      "shown": "1 viewers"
-    },
-    "bug": "It should be \"1 viewer\"."
+      "shown": "1 viewer"
+    }
   },
   {
     "name": "the largest count without a separator",

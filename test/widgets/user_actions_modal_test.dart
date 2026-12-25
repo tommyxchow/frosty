@@ -94,8 +94,9 @@ void main() {
       app.http.mock.onPut(_blocksUrl, (server) => server.reply(204, null));
       await _tap(tester, 'Block Rowan');
       await _tap(tester, 'Yes');
-      final request = app.http.requestsTo(_blocksUrl).last;
-      expect(request.method, 'PUT');
+      final request = app.http
+          .requestsTo(_blocksUrl)
+          .singleWhere((request) => request.method == 'PUT');
       expect(request.uri.queryParameters, {'target_user_id': '1001'});
       expect(app.auth.user.blockedUsers.single.userId, '1001');
       expect(find.text('Block Rowan'), findsNothing);
@@ -118,8 +119,8 @@ void main() {
       app.http.mock
         ..onDelete(_blocksUrl, (server) => server.reply(204, null))
         ..onGet(_blocksUrl, (server) => server.reply(200, reply([])));
-      await tester.tap(find.byIcon(Icons.block_rounded));
-      await tester.pumpAndSettle();
+      expect(find.text('Block Rowan'), findsNothing);
+      await _tap(tester, 'Unblock Rowan');
       expect(
         find.text('Are you sure you want to unblock "Rowan"?'),
         findsOneWidget,
@@ -128,21 +129,6 @@ void main() {
       expect(app.auth.user.blockedUsers, isEmpty);
     });
   });
-
-  runWidgetCase(
-    'chat-screen/known-bugs',
-    'the menu offers to block someone who is blocked already',
-    (tester, c) async {
-      await _withMenu(tester, blocked: [_blockedRowan], (app) async {
-        expect(find.text('Unblock Rowan'), findsNothing);
-        await _tap(tester, 'Block Rowan');
-        expect(
-          find.text('Are you sure you want to unblock "Rowan"?'),
-          findsOneWidget,
-        );
-      });
-    },
-  );
 
   testWidgets("reporting opens Twitch's page about the person", (tester) async {
     await _withMenu(tester, (app) async {
@@ -195,15 +181,13 @@ void main() {
       });
     });
 
-    testWidgets('someone blocked whose name has a capital is still seen', (
+    testWidgets('someone blocked whose name has a capital is not seen', (
       tester,
     ) async {
       await withChat(tester, (screen) async {
-        // A bug: chat/blocked_people.json has it, as "someone blocked while
-        // watching still shows".
         expect(
           await writesAfterBlocking(screen, chatLine('Good morning')),
-          hasLength(1),
+          isEmpty,
         );
       });
     });

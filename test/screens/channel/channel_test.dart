@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frosty/screens/channel/chat/widgets/chat_bottom_bar.dart';
+import 'package:frosty/screens/channel/chat/widgets/chat_message.dart';
 import 'package:frosty/screens/channel/video/stream_info_bar.dart';
 import 'package:frosty/widgets/chat_input/chat_text_field.dart';
 import 'package:material_ui/material_ui.dart';
@@ -141,33 +142,80 @@ void main() {
     });
   });
 
-  runWidgetCase(
-    'channel/known-bugs',
-    'a video that pauses while it is pulled down stays down after letting go',
-    (tester, c) async {
-      await _watching(tester, (app, screen) async {
-        final home = tester.getCenter(screen.video);
+  testWidgets('a video that pauses while it is pulled down goes back, and its '
+      'buttons work', (tester) async {
+    await _watching(tester, (app, screen) async {
+      final home = tester.getCenter(screen.video);
+      final finger = await tester.startGesture(screen.emptySpot);
+      await finger.moveBy(const Offset(0, 40));
+      await finger.moveBy(const Offset(0, 90));
+      screen.report(playing: false);
+      await tester.pump();
+
+      await finger.up();
+      await screen.wait(const Duration(seconds: 1));
+      expect(screen.seesText(_pullHint), isFalse);
+      expect(tester.getCenter(screen.video), home);
+      expect(app.phone.player.callsTo('enterPictureInPicture'), isEmpty);
+      await screen.tapButton('Play');
+      expect(app.phone.player.callsTo('play'), hasLength(1));
+    });
+  });
+
+  for (final (what, change) in [
+    (
+      'the phone is turned',
+      (TestApp _, ChannelScreen screen) => screen.resize(phonePortrait),
+    ),
+    (
+      'full screen comes on',
+      (TestApp app, ChannelScreen screen) async {
+        app.settings.fullScreen = true;
+        await screen.settle();
+      },
+    ),
+  ]) {
+    testWidgets('a video pulled down while $what goes back', (tester) async {
+      await _watching(tester, size: phoneLandscape, (app, screen) async {
         final finger = await tester.startGesture(screen.emptySpot);
         await finger.moveBy(const Offset(0, 40));
         await finger.moveBy(const Offset(0, 50));
-        screen.report(playing: false);
         await tester.pump();
-
+        await change(app, screen);
+        await screen.wait(const Duration(seconds: 1));
+        expect(screen.seesText(_pullHint), isFalse);
+        expect(tester.getTopLeft(screen.video).dy, 0);
         await finger.up();
-        await screen.wait(const Duration(seconds: 10));
-        expect(screen.seesText(_pullHint), isTrue);
-        expect(tester.getCenter(screen.video).dy, greaterThan(home.dy));
-
-        screen.report(playing: true);
-        await tester.pump();
-        for (var taps = 0; taps < 2; taps++) {
-          expect(screen.hasControls, isFalse);
-          await screen.tapVideo();
-        }
-        expect(screen.seesText(_pullHint), isTrue);
+        await screen.wait(const Duration(seconds: 1));
+        expect(tester.getTopLeft(screen.video).dy, 0);
       });
-    },
-  );
+    });
+  }
+
+  testWidgets('the video can be caught while it goes back', (tester) async {
+    await _watching(tester, (app, screen) async {
+      final home = tester.getCenter(screen.video).dy;
+      double down() => tester.getCenter(screen.video).dy - home;
+      final spot = screen.emptySpot;
+      final first = await tester.startGesture(spot);
+      await first.moveBy(const Offset(0, 40));
+      await first.moveBy(const Offset(0, 70));
+      await first.up();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 50));
+      final caughtAt = down();
+      expect(caughtAt, greaterThan(20));
+
+      final second = await tester.startGesture(spot);
+      await second.moveBy(const Offset(0, 40));
+      await second.moveBy(const Offset(0, 10));
+      await tester.pump();
+      expect(down(), closeTo(caughtAt + 10, 1));
+      await second.up();
+      await screen.wait(const Duration(seconds: 1));
+      expect(down(), 0);
+    });
+  });
 
   group('which player', () {
     testWidgets('the native player is used at first', (tester) async {
@@ -198,6 +246,28 @@ void main() {
         await screen.openAnother(id: '1001', name: 'Rowan');
         expect(findWebView(), findsOneWidget);
       });
+    });
+
+    testWidgets('in full screen with chat hidden, its messages wait to be '
+        'drawn', (tester) async {
+      await _watching(
+        tester,
+        size: phoneLandscape,
+        settings: {'fullScreen': true},
+        (app, screen) async {
+          await screen.connectChat();
+          final server = app.sockets.chat.latest;
+          server.send('${chatLine('Good morning', channel: 'rowan')}\r\n');
+          await tester.pumpUntilCaughtUp(server);
+          await screen.settle();
+          final message = find.byType(ChatMessage, skipOffstage: false);
+          expect(message, findsNothing);
+
+          app.settings.fullScreenChatOverlay = true;
+          await screen.settle();
+          expect(screen.isSeen(find.textContaining('Good morning')), isTrue);
+        },
+      );
     });
 
     for (final (name, settings) in [
@@ -244,6 +314,24 @@ void main() {
         await tester.pump(const Duration(milliseconds: 200));
         await tester.pump(const Duration(milliseconds: 200));
         expect(screen.hasControls, isFalse);
+      });
+    });
+
+    testWidgets('hidden, they ask for no more frames', (tester) async {
+      await _watching(tester, (app, screen) async {
+        await screen.tapVideo();
+        await screen.settle();
+
+        var frames = 0;
+        for (var i = 0; i < 60; i++) {
+          if (tester.binding.hasScheduledFrame) frames++;
+          await tester.pump(const Duration(milliseconds: 16));
+        }
+        expect(frames, 0);
+
+        await screen.tapVideo();
+        await screen.settle();
+        expect(tester.binding.hasScheduledFrame, isTrue);
       });
     });
 
@@ -315,18 +403,15 @@ void main() {
       });
     });
 
-    runWidgetCase(
-      'channel/known-bugs',
-      'sideways, tapping a paused video twice halfway down does not turn on full screen',
-      (tester, c) async {
-        await _watching(tester, size: phoneLandscape, (app, screen) async {
-          screen.report(playing: false);
-          await tester.pump();
-          await screen.doubleTapVideo(spot: screen.middle);
-          expect(app.settings.fullScreen, isFalse);
-        });
-      },
-    );
+    testWidgets('sideways, tapping a paused video twice halfway down turns on '
+        'full screen', (tester) async {
+      await _watching(tester, size: phoneLandscape, (app, screen) async {
+        screen.report(playing: false);
+        await tester.pump();
+        await screen.doubleTapVideo(spot: screen.middle);
+        expect(app.settings.fullScreen, isTrue);
+      });
+    });
 
     testWidgets('sideways, tapping a playing video twice halfway down turns '
         'on full screen', (tester) async {
@@ -364,25 +449,60 @@ void main() {
       });
     });
 
-    runWidgetCase(
-      'channel/known-bugs',
-      'holding the native player again does not bring the controls back',
-      (tester, c) async {
-        await _watching(tester, settings: {'toggleableOverlay': true}, (
-          app,
-          screen,
-        ) async {
-          await screen.holdVideo();
-          await screen.holdVideo();
-          expect(screen.overlay, findsNothing);
-          expect(app.settings.showOverlay, isFalse);
+    for (final (where, size, settings) in [
+      ('', phonePortrait, <String, dynamic>{}),
+      (' in full screen', phoneLandscape, {'fullScreen': true}),
+    ]) {
+      testWidgets('holding the native player again$where brings them back', (
+        tester,
+      ) async {
+        await _watching(
+          tester,
+          size: size,
+          settings: {'toggleableOverlay': true, ...settings},
+          (app, screen) async {
+            await screen.holdVideo();
+            expect(screen.overlay, findsNothing);
+            await screen.holdVideo();
+            expect(app.settings.showOverlay, isTrue);
+            expect(screen.hasControls, isTrue);
+          },
+        );
+      });
+    }
 
-          app.settings.showOverlay = true;
-          await screen.settle();
-          expect(screen.hasControls, isTrue);
-        });
-      },
-    );
+    testWidgets('with them off, tapping the native player twice still leaves '
+        'full screen', (tester) async {
+      await _watching(
+        tester,
+        size: phoneLandscape,
+        settings: {'showOverlay': false, 'fullScreen': true},
+        (app, screen) async {
+          await screen.doubleTapVideo();
+          expect(app.settings.fullScreen, isFalse);
+        },
+      );
+    });
+
+    testWidgets("with them off, touches on Twitch's own page are left to it", (
+      tester,
+    ) async {
+      await _watching(
+        tester,
+        size: phoneLandscape,
+        settings: {
+          ...webPlayer,
+          'showOverlay': false,
+          'toggleableOverlay': true,
+        },
+        (app, screen) async {
+          await screen.doubleTapVideo();
+          await screen.holdVideo();
+          expect(app.settings.fullScreen, isFalse);
+          expect(app.settings.showOverlay, isFalse);
+        },
+      );
+    });
 
     testWidgets('holding the video does nothing unless it is turned on', (
       tester,
@@ -419,21 +539,18 @@ void main() {
       });
     });
 
-    runWidgetCase(
-      'channel/known-bugs',
-      'in full screen nothing says that the video loads',
-      (tester, c) async {
-        await _opened(
-          tester,
-          size: phoneLandscape,
-          settings: {'fullScreen': true},
-          (app, screen) async {
-            expect(screen.spinner, findsNothing);
-            expect(find.byTooltip('Pause'), findsNothing);
-          },
-        );
-      },
-    );
+    testWidgets('the sign shows in full screen too', (tester) async {
+      await _opened(
+        tester,
+        size: phoneLandscape,
+        settings: {'fullScreen': true},
+        (app, screen) async {
+          expect(screen.isSeen(screen.spinner), isTrue);
+          await screen.play();
+          expect(screen.isSeen(screen.spinner), isFalse);
+        },
+      );
+    });
   });
 
   group('the line between video and chat', () {
@@ -605,22 +722,24 @@ void main() {
       });
     }
 
-    runWidgetCase(
-      'channel/known-bugs',
-      'beside the widest chat, a sideways phone has no room for the time live and the viewers',
-      (tester, c) async {
-        final started = DateTime.now().subtract(const Duration(hours: 3));
-        await withApp(tester, settings: {'chatWidth': 0.6}, (app) async {
-          final screen = ChannelScreen(tester, app);
-          answerChannelInfo(
-            app,
-            stream: streamJson(startedAt: started.toUtc().toIso8601String()),
-          );
-          await screen.open(size: phoneLandscape);
-          expect('${tester.takeException()}', contains('overflowed'));
-        });
-      },
-    );
+    testWidgets('beside the widest chat, the time live and the viewers still '
+        'fit over the video of a sideways phone', (tester) async {
+      final started = DateTime.now().subtract(const Duration(hours: 3));
+      await withApp(tester, settings: {'chatWidth': 0.6}, (app) async {
+        final screen = ChannelScreen(tester, app);
+        answerChannelInfo(
+          app,
+          stream: streamJson(startedAt: started.toUtc().toIso8601String()),
+        );
+        await screen.open(size: phoneLandscape);
+        await screen.play();
+        expect(tester.takeException(), isNull);
+        final viewers = tester.getRect(find.text('1,234'));
+        final next = tester.getRect(find.byTooltip('Enter picture-in-picture'));
+        expect(viewers.width, greaterThan(0));
+        expect(viewers.right, lessThanOrEqualTo(next.left));
+      });
+    });
   });
 
   group('chat', () {
@@ -714,18 +833,19 @@ void main() {
       });
     });
 
-    runWidgetCase(
-      'channel/known-bugs',
-      'a tap on the video puts the keyboard away and hides the controls with it',
-      (tester, c) async {
-        await _watching(tester, signedIn: true, (app, screen) async {
-          await screen.openKeyboard();
-          await screen.tapVideo();
-          expect(tester.testTextInput.isVisible, isFalse);
-          expect(screen.hasControls, isFalse);
-        });
-      },
-    );
+    testWidgets('a tap on the video puts the keyboard away, and only that', (
+      tester,
+    ) async {
+      await _watching(tester, signedIn: true, (app, screen) async {
+        await screen.openKeyboard();
+        await screen.tapVideo();
+        expect(tester.testTextInput.isVisible, isFalse);
+        expect(screen.hasControls, isTrue);
+
+        await screen.tapVideo();
+        expect(screen.hasControls, isFalse);
+      });
+    });
   });
 
   group('with the video off', () {
@@ -779,20 +899,18 @@ void main() {
       });
     });
 
-    runWidgetCase(
-      'channel/known-bugs',
-      'with the video off, a channel nobody could ask about says it is offline',
-      (tester, c) async {
-        await withApp(tester, settings: chatOnly, (app) async {
-          final screen = ChannelScreen(tester, app);
-          answerChannelInfo(app);
-          await screen.open();
-          await screen.waitUntilOffline();
-          expect(screen.seesText('Rowan'), isTrue);
-          expect(screen.seesText('Offline'), isTrue);
-        });
-      },
-    );
+    testWidgets('a channel nobody could ask about is not called offline', (
+      tester,
+    ) async {
+      await withApp(tester, settings: chatOnly, (app) async {
+        final screen = ChannelScreen(tester, app);
+        answerChannelInfo(app);
+        await screen.open();
+        await screen.wait(const Duration(seconds: 2));
+        expect(screen.seesText('Rowan'), isTrue);
+        expect(screen.seesText('Offline'), isFalse);
+      });
+    });
 
     testWidgets('nothing plays, and turning it on starts the video', (
       tester,
@@ -1042,38 +1160,38 @@ void main() {
           expect(find.text('Baking bread'), findsNothing);
         });
       });
-    }
 
-    for (final (name, settings) in [
-      (
-        'the first video is not told to stop when another channel opens in the native player',
-        <String, dynamic>{},
-      ),
-      (
-        'the first video is not told to stop when another channel opens in the web player',
-        webPlayer,
-      ),
-    ]) {
-      runWidgetCase('channel/known-bugs', name, (tester, c) async {
+      testWidgets('the first video pauses, and plays again on the way back, in '
+          'the $name player', (tester) async {
         await _watching(tester, settings: settings, (app, screen) async {
-          app.phone.player.calls.clear();
           final first = app.phone.webViews.all.firstOrNull;
-          first?.scripts.clear();
+          int told(String action) =>
+              first?.scripts
+                  .where((script) => script.endsWith('?.$action();'))
+                  .length ??
+              app.phone.player.callsTo(action).length;
+
           await openSage(app, screen);
+          expect(told('pause'), 1);
           if (first != null) {
-            expect(first.loaded, hasLength(1));
-            expect(first.scripts.join(), isNot(contains('pause()')));
+            first.post('VideoPause', '');
+          } else {
+            screen.report(playing: false);
           }
-          final told = app.phone.player.calls.map((call) => call.method);
-          expect(told, isNot(contains(anyOf('pause', 'dispose'))));
+          await tester.pump();
+          await _leaveAndReturn(tester);
+
+          final played = told('play');
+          await screen.goBack();
+          await screen.settle();
+          expect(told('play') - played, 1);
         });
       });
     }
 
-    runWidgetCase(
-      'channel/known-bugs',
-      'sideways, going back to the first channel leaves the system bars on',
-      (tester, c) async {
+    testWidgets(
+      'sideways, going back to the first hides the system bars again',
+      (tester) async {
         await _watching(tester, size: phoneLandscape, settings: webPlayer, (
           app,
           screen,
@@ -1082,27 +1200,181 @@ void main() {
           expect(screen.system.bars.last, 'hidden');
           await screen.goBack();
           await screen.settle();
-          expect(screen.system.bars.last, 'shown');
+          expect(screen.system.bars.last, 'hidden');
         });
       },
     );
+
+    testWidgets('on Android, the small window follows the first again', (
+      tester,
+    ) async {
+      await _watching(tester, phone: 'android', (app, screen) async {
+        await openSage(app, screen);
+        await screen.goBack();
+        await screen.settle();
+
+        await app.phone.pip.enter();
+        await tester.pump();
+        expect(tester.getSize(screen.video), phonePortrait);
+        expect(screen.chat, findsNothing);
+        app.phone.player.calls.clear();
+        await app.phone.pip.tap('pause');
+        expect(app.phone.player.callsTo('pause'), hasLength(1));
+      });
+    });
+
+    testWidgets("on Android, the small window's button fits the first again", (
+      tester,
+    ) async {
+      await _watching(tester, phone: 'android', (app, screen) async {
+        app.phone.player.report('pause');
+        await tester.pump();
+        await openSage(app, screen);
+        // What the other channel left behind.
+        app.phone.pip.calls.clear();
+        await screen.goBack();
+        await screen.settle();
+        final button = app.phone.pip.calls.lastWhere(
+          (call) => call.method == 'setIsPlaying',
+        );
+        expect(button.arguments, {'isPlaying': false});
+        expect(
+          app.phone.pip.calls.map((call) => call.method).toList(),
+          containsAllInOrder(['setPipLayout', 'setIsPlaying']),
+        );
+      });
+    });
   });
 
-  runWidgetCase(
-    'channel/known-bugs',
-    'a sideways phone with chat kept below the video has no room for the chat',
-    (tester, c) async {
-      await withApp(tester, settings: {'landscapeForceVerticalChat': true}, (
-        app,
-      ) async {
-        final screen = ChannelScreen(tester, app);
-        answerChannelInfo(app, stream: streamJson());
-        await screen.open(size: phoneLandscape);
-        expect('${tester.takeException()}', contains('overflowed'));
-        expect(tester.getSize(screen.chat).height, 0);
+  group("Android's small window", () {
+    Future<void> becomes(WidgetTester tester, List<AppLifecycleState> states) {
+      states.forEach(tester.binding.handleAppLifecycleStateChanged);
+      return tester.pump();
+    }
+
+    testWidgets('shows only the video, and making it big again plays on', (
+      tester,
+    ) async {
+      await _watching(tester, phone: 'android', (app, screen) async {
+        await becomes(tester, [AppLifecycleState.inactive]);
+        await app.phone.pip.enter();
+        await tester.pump();
+        expect(tester.getSize(screen.video), phonePortrait);
+        expect(screen.chat, findsNothing);
+        expect(screen.overlay, findsNothing);
+
+        app.phone.player.calls.clear();
+        await app.phone.pip.exit();
+        await becomes(tester, [AppLifecycleState.resumed]);
+        expect(screen.chat, findsOneWidget);
+        expect(app.phone.player.callsTo('pause'), isEmpty);
       });
-    },
-  );
+    });
+
+    testWidgets('closing it pauses the video', (tester) async {
+      await _watching(tester, phone: 'android', (app, screen) async {
+        await becomes(tester, [AppLifecycleState.inactive]);
+        await app.phone.pip.enter();
+        await tester.pump();
+
+        app.phone.player.calls.clear();
+        await becomes(tester, [
+          AppLifecycleState.hidden,
+          AppLifecycleState.paused,
+        ]);
+        await app.phone.pip.exit();
+        await tester.pump();
+        expect(app.phone.player.callsTo('pause'), hasLength(1));
+
+        screen.report(playing: false);
+        await becomes(tester, [
+          AppLifecycleState.hidden,
+          AppLifecycleState.inactive,
+          AppLifecycleState.resumed,
+        ]);
+        expect(app.phone.player.callsTo('play'), isEmpty);
+      });
+    });
+
+    testWidgets('closing it while the video loads keeps it quiet', (
+      tester,
+    ) async {
+      await _opened(tester, phone: 'android', (app, screen) async {
+        await becomes(tester, [AppLifecycleState.inactive]);
+        await app.phone.pip.enter();
+        await becomes(tester, [
+          AppLifecycleState.hidden,
+          AppLifecycleState.paused,
+        ]);
+        await app.phone.pip.exit();
+        await tester.pump();
+
+        app.phone.player.calls.clear();
+        await screen.play();
+        expect(app.phone.player.callsTo('pause'), hasLength(1));
+        await becomes(tester, [
+          AppLifecycleState.hidden,
+          AppLifecycleState.inactive,
+          AppLifecycleState.resumed,
+        ]);
+      });
+    });
+
+    testWidgets('a phone without one is never asked for its buttons', (
+      tester,
+    ) async {
+      await withApp(tester, (app) async {
+        app.phone.pip.isAvailable = false;
+        final screen = ChannelScreen(tester, app, phone: 'android');
+        answerChannelInfo(app, stream: streamJson());
+        await screen.open();
+        await screen.play();
+        await screen.tapButton('Enter picture-in-picture');
+        expect(
+          app.phone.pip.calls.map((call) => call.method),
+          isNot(contains(anyOf('setPipLayout', 'enterPipMode'))),
+        );
+      });
+    });
+  });
+
+  testWidgets('sideways, where the chat goes can change while watching', (
+    tester,
+  ) async {
+    await _watching(tester, size: phoneLandscape, (app, screen) async {
+      app.settings.landscapeChatLeftSide = true;
+      await screen.settle();
+      expect(_place(screen, screen.chat, phoneLandscape), 'left');
+
+      app.settings.landscapeForceVerticalChat = true;
+      await screen.settle();
+      await screen.doubleTapVideo();
+      expect(app.settings.fullScreen, isFalse);
+
+      app.settings.landscapeForceVerticalChat = false;
+      await screen.settle();
+      await screen.doubleTapVideo();
+      expect(app.settings.fullScreen, isTrue);
+    });
+  });
+
+  testWidgets('a sideways phone with chat kept below the video leaves the chat '
+      'room', (tester) async {
+    await withApp(tester, settings: {'landscapeForceVerticalChat': true}, (
+      app,
+    ) async {
+      final screen = ChannelScreen(tester, app);
+      answerChannelInfo(app, stream: streamJson());
+      await screen.open(size: phoneLandscape);
+      expect(tester.takeException(), isNull);
+      expect(tester.getSize(screen.chat).height, closeTo(156, 1));
+      expect(tester.getSize(screen.video).height, closeTo(234, 1));
+      expect(tester.getCenter(screen.video).dx, phoneLandscape.width / 2);
+
+      await screen.doubleTapVideo();
+      expect(app.settings.fullScreen, isFalse);
+    });
+  });
 }
 
 /// Opens a live channel and runs [body] while the video is still loading.
@@ -1112,8 +1384,9 @@ Future<void> _opened(
   Size size = phonePortrait,
   Map<String, dynamic>? settings,
   bool signedIn = false,
+  String? phone,
 }) => withApp(tester, settings: settings ?? const {}, (app) async {
-  final screen = ChannelScreen(tester, app);
+  final screen = ChannelScreen(tester, app, phone: phone);
   if (signedIn) await app.signIn();
   answerChannelInfo(app, stream: streamJson());
   await screen.open(size: size);
@@ -1128,13 +1401,18 @@ Future<void> _watching(
   Size size = phonePortrait,
   Map<String, dynamic>? settings,
   bool signedIn = false,
-}) => _opened(tester, size: size, settings: settings, signedIn: signedIn, (
-  app,
-  screen,
-) async {
-  if (app.settings.showVideo) await screen.play();
-  await body(app, screen);
-});
+  String? phone,
+}) => _opened(
+  tester,
+  size: size,
+  settings: settings,
+  signedIn: signedIn,
+  phone: phone,
+  (app, screen) async {
+    if (app.settings.showVideo) await screen.play();
+    await body(app, screen);
+  },
+);
 
 /// Changes what the video does while a finger is on it.
 Future<void> _change(

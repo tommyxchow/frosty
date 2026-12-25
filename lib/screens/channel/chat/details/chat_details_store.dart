@@ -39,8 +39,11 @@ abstract class ChatDetailsStoreBase with Store {
   final chatUsers = SplayTreeSet<String>();
 
   @computed
-  Iterable<String> get filteredUsers =>
-      chatUsers.where((user) => user.contains(_filterText));
+  Iterable<String> get filteredUsers {
+    // Logins are lowercase, and phones capitalize the first letter.
+    final filter = _filterText.toLowerCase();
+    return chatUsers.where((user) => user.contains(filter));
+  }
 
   ChatDetailsStoreBase({required this.twitchApi, required this.channelName}) {
     scrollController.addListener(() {

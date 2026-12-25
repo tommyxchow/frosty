@@ -226,7 +226,7 @@
     }
   },
   {
-    "name": "a subscription to a channel that no longer exists loses the sets after it",
+    "name": "emotes from a channel that no longer exists are under other emotes",
     "given": {
       "offered": {},
       "sets": {
@@ -246,17 +246,24 @@
     },
     "when": [{"do": "twitch lists my sets", "sets": ["13", "17", "11"]}],
     "then": {
-      "twitch": [{"title": "Hazel", "emotes": ["hazelHi"]}],
+      "twitch": [
+        { "title": "Hazel", "emotes": ["hazelHi"] },
+        { "title": "Other Emotes", "emotes": ["goneHi"] },
+        { "title": "Rowan", "emotes": ["rowanHi"] }
+      ],
       "7tv": [],
       "bttv": [],
       "ffz": [],
-      "mine": { "hazelHi": "twitch sub" },
-      "failed": true
-    },
-    "bug": "Only the group's title is unknown. goneHi and everything after it should still be usable, but they are missing from the menu and typed ones show as text."
+      "mine": {
+        "hazelHi": "twitch sub",
+        "goneHi": "twitch sub",
+        "rowanHi": "twitch sub"
+      },
+      "failed": false
+    }
   },
   {
-    "name": "a reconnect lists the user's emotes twice",
+    "name": "a reconnect lists the user's emotes once",
     "given": {
       "offered": {},
       "sets": {
@@ -273,17 +280,47 @@
       { "do": "twitch lists my sets", "sets": ["11"] }
     ],
     "then": {
-      "twitch": [{"title": "Rowan", "emotes": ["rowanHi", "rowanHi"]}],
+      "twitch": [{"title": "Rowan", "emotes": ["rowanHi"]}],
       "7tv": [],
       "bttv": [],
       "ffz": [],
       "mine": { "rowanHi": "twitch sub" },
       "failed": false
-    },
-    "bug": "Twitch sends the sets again on every connection. The menu should show each emote once, and it grows with every reconnect."
+    }
   },
   {
-    "name": "loading the channel again lists its Twitch emotes twice",
+    "name": "a set that fails to load on a reconnect keeps its emotes, and one Twitch no longer lists goes",
+    "given": {
+      "offered": {},
+      "sets": {
+        "11": {
+          "type": "subscriptions",
+          "owner": "1001",
+          "emotes": ["rowanHi"]
+        },
+        "13": {
+          "type": "subscriptions",
+          "owner": "1002",
+          "emotes": ["hazelHi"]
+        }
+      },
+      "owners": { "1001": "Rowan", "1002": "Hazel" }
+    },
+    "when": [
+      { "do": "twitch lists my sets", "sets": ["11", "13"] },
+      { "do": "twitch lists my sets", "sets": ["11"], "down": ["11"] }
+    ],
+    "then": {
+      "twitch": [{"title": "Rowan", "emotes": ["rowanHi"]}],
+      "7tv": [],
+      "bttv": [],
+      "ffz": [],
+      "mine": { "rowanHi": "twitch sub" },
+      "failed": false
+    }
+  },
+  {
+    "name": "loading the channel again lists its Twitch emotes once",
     "given": {
       "offered": { "twitch channel": ["treeTwitch"] },
       "sets": {},
@@ -291,15 +328,12 @@
     },
     "when": [{"do": "load"}, {"do": "load"}],
     "then": {
-      "twitch": [
-        { "title": "Channel Emotes", "emotes": ["treeTwitch", "treeTwitch"] }
-      ],
+      "twitch": [{"title": "Channel Emotes", "emotes": ["treeTwitch"]}],
       "7tv": [],
       "bttv": [],
       "ffz": [],
       "mine": {},
       "failed": false
-    },
-    "bug": "Every reconnect and every change to an emote setting loads again. The menu should show each emote once."
+    }
   }
 ]

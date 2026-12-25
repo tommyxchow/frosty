@@ -261,7 +261,7 @@
     }
   },
   {
-    "name": "after five failed tries the person is signed out at 60 seconds, even if the connection is back",
+    "name": "after five failed tries the sign-in is tried once a minute, and comes back with the connection",
     "given": {
       "saved": {
         "user_token": "FAKE-WILLOW",
@@ -306,26 +306,27 @@
         "phone": "comes online"
       },
       {
-        "after": 10
+        "after": 59.9
       },
       {
-        "app": "starts"
+        "after": 0.1
       }
     ],
     "then": {
-      "signedIn": false,
-      "user": null,
-      "token": "FAKE-GUEST",
-      "webSession": null,
+      "signedIn": true,
+      "user": "9001",
+      "token": "FAKE-WILLOW",
+      "webSession": "FAKE-WEB",
       "saved": {
+        "user_token": "FAKE-WILLOW",
+        "gql_token": "FAKE-WEB",
         "default_token": "FAKE-GUEST",
         "last_user_id": "9001"
       }
-    },
-    "bug": "Nothing said the sign-in was bad, the phone was only offline, like on a train. At 60 seconds the app forgets it without asking Twitch again. It should stop trying and keep the saved sign-in for the next open."
+    }
   },
   {
-    "name": "five failed tries with no connection at 60 seconds either sign the person out the same way",
+    "name": "an hour with no connection forgets nothing",
     "given": {
       "saved": {
         "user_token": "FAKE-WILLOW",
@@ -352,36 +353,22 @@
         "app": "starts"
       },
       {
-        "after": 10
-      },
-      {
-        "after": 10
-      },
-      {
-        "after": 10
-      },
-      {
-        "after": 10
-      },
-      {
-        "after": 10
-      },
-      {
-        "after": 10
+        "after": 3600
       }
     ],
     "then": {
       "signedIn": false,
       "user": null,
-      "token": "FAKE-GUEST",
-      "webSession": null,
+      "token": "FAKE-WILLOW",
+      "webSession": "FAKE-WEB",
       "saved": {
+        "user_token": "FAKE-WILLOW",
+        "gql_token": "FAKE-WEB",
         "default_token": "FAKE-GUEST",
         "last_user_id": "9001"
-      },
-      "connectionProblem": false
+      }
     },
-    "bug": "Same as with the connection back: the saved sign-in is gone for good, though Twitch never refused it."
+    "note": "Not getting through says nothing about the sign-in, so only a refusal from Twitch removes it."
   },
   {
     "name": "trouble at Twitch is waited out like a missing connection",
@@ -597,14 +584,14 @@
       },
       "asked": [
         "GET /validate offline",
-        "GET /validate as FAKE-WILLOW",
+        "GET /validate as FAKE-HAZEL",
         "GET /users as FAKE-HAZEL",
         "GET /users/blocks as FAKE-HAZEL"
       ]
     }
   },
   {
-    "name": "a good sign-in whose profile can't load shows a connection problem and keeps the sign-in",
+    "name": "a good sign-in whose profile can't load shows a connection problem, keeps the sign-in and tries again",
     "given": {
       "saved": {
         "user_token": "FAKE-WILLOW"
@@ -629,7 +616,7 @@
         "app": "starts"
       },
       {
-        "after": 60
+        "after": 10
       }
     ],
     "then": {
@@ -642,9 +629,10 @@
       },
       "asked": [
         "GET /validate as FAKE-WILLOW",
+        "GET /users as FAKE-WILLOW",
+        "GET /validate as FAKE-WILLOW",
         "GET /users as FAKE-WILLOW"
       ]
-    },
-    "bug": "One failed answer about the profile leaves the person looking signed out until Reconnect is tapped or the app is opened again. It should try again by itself, as it does when the sign-in can't be checked."
+    }
   }
 ]

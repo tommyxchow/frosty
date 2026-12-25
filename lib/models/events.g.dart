@@ -52,4 +52,7 @@ SevenTVEventEmoteSetBody _$SevenTVEventEmoteSetBodyFromJson(
   pulled: (json['pulled'] as List<dynamic>?)
       ?.map((e) => SevenTVEventUpdatedEmote.fromJson(e as Map<String, dynamic>))
       .toList(),
+  renames: json['updated'] == null
+      ? const []
+      : _renamesFrom(json['updated'] as List?),
 );

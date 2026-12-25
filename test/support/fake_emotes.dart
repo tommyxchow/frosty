@@ -174,6 +174,7 @@ void answerSharedChat(
   FakeHttp http,
   List<String> channelIds, {
   String? askedFor,
+  int seconds = 0,
 }) {
   http.mock.onGet(
     sharedChatUrl,
@@ -192,6 +193,7 @@ void answerSharedChat(
             'updated_at': recordTime,
           },
       ]),
+      delay: Duration(seconds: seconds),
     ),
   );
 }
@@ -203,6 +205,34 @@ void answerEmoteSets(FakeHttp http, Map<String, List<Json>> sets) {
       'https://api.twitch.tv/helix/chat/emotes/set',
       queryParameters: {'emote_set_id': id},
       (server) => server.reply(200, reply(emotes.map(twitchEmote).toList())),
+    );
+  });
+}
+
+/// Like [answerEmoteSets], with [sets] as a case spells them out and [owners]
+/// as the channels behind them by id. A set or owner that is missing is one
+/// Twitch doesn't know.
+void answerOwnedEmoteSets(
+  FakeHttp http,
+  Map<String, dynamic> sets,
+  Map<String, dynamic> owners,
+) {
+  answerEmoteSets(http, {
+    for (final MapEntry(key: id, value: set) in sets.entries)
+      id: [
+        for (final name in set['emotes'])
+          {'name': name, 'type': set['type'], 'owner': set['owner']},
+      ],
+  });
+  http.mock.onGet(
+    'https://api.twitch.tv/helix/users',
+    (server) => server.reply(200, reply([])),
+  );
+  owners.forEach((id, name) {
+    http.mock.onGet(
+      'https://api.twitch.tv/helix/users',
+      queryParameters: {'id': id},
+      (server) => server.reply(200, reply([userJson(id: id, name: name)])),
     );
   });
 }

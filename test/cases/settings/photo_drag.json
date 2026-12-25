@@ -62,15 +62,18 @@
     "then": { "closes": true, "leaves": "up" }
   },
   {
-    "name": "a photo 10 points below its start leaves downward when flicked up",
+    "name": "a photo 10 points below its start leaves upward when flicked up",
     "given": { "screenHeight": 1000, "dragged": 10, "speed": -900 },
-    "then": { "closes": true, "leaves": "down" },
-    "bug": "The photo turns around and leaves against the finger. It should leave upward, the way it was flicked."
+    "then": { "closes": true, "leaves": "up" }
   },
   {
-    "name": "a photo still below its start when flicked up leaves downward",
+    "name": "a photo still below its start leaves upward when flicked up",
     "given": { "screenHeight": 1000, "dragged": 50, "speed": -900 },
-    "then": { "closes": true, "leaves": "down" },
-    "bug": "The photo turns around and leaves against the finger. It should leave upward, the way it was flicked."
+    "then": { "closes": true, "leaves": "up" }
+  },
+  {
+    "name": "a photo dragged far down and let go while drifting back up still leaves downward",
+    "given": { "screenHeight": 1000, "dragged": 400, "speed": -300 },
+    "then": { "closes": true, "leaves": "down" }
   }
 ]

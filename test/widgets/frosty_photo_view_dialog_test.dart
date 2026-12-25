@@ -200,25 +200,21 @@ void main() {
     });
   });
 
-  runWidgetCase(
-    'settings/known-bugs',
-    'a zoomed photo can\'t be moved up and down',
-    (tester, c) async {
-      await withImages(tester, (app, images) async {
-        await _open(tester, app, images);
-        await _doubleTap(tester);
-        expect(tester.getRect(FakeImages.shown).top, lessThan(0));
-        final before = _center(tester);
-        await tester.timedDragFrom(
-          const Offset(200, 400),
-          const Offset(0, 200),
-          const Duration(milliseconds: 300),
-        );
-        await tester.pumpAndSettle();
-        expect(_center(tester), before);
-      }, size: const Size(100, 1000));
-    },
-  );
+  testWidgets('a zoomed photo can be moved up and down', (tester) async {
+    await withImages(tester, (app, images) async {
+      await _open(tester, app, images);
+      await _doubleTap(tester);
+      expect(tester.getRect(FakeImages.shown).top, lessThan(0));
+      final before = _center(tester);
+      await tester.timedDragFrom(
+        const Offset(200, 400),
+        const Offset(0, 200),
+        const Duration(milliseconds: 300),
+      );
+      await tester.pumpAndSettle();
+      expect(_center(tester).dy, greaterThan(before.dy));
+    }, size: const Size(100, 1000));
+  });
 
   testWidgets('a stream photo opens at once from the picture on its card, and '
       'the original is downloaded only when asked for', (tester) async {
@@ -244,6 +240,29 @@ void main() {
     });
   });
 
+  testWidgets('the original is downloaded again once its card has a new '
+      'picture', (tester) async {
+    await withImages(tester, (app, images) async {
+      await images.alreadyShown('https://example.com/1001.jpg');
+      for (final card in ['card-1001-9am', 'card-1001-3pm']) {
+        await images.alreadyShown(
+          'https://example.com/1001-130x73.jpg',
+          cacheKey: card,
+        );
+        await _open(tester, app, images, url: _streamUrl, cacheKey: card);
+        await tester.tap(find.text('View original'));
+        await tester.pump();
+        await images.waitFor(1);
+        await tester.tap(find.byIcon(Icons.close));
+        await tester.pumpAndSettle();
+      }
+      expect(images.downloads, [
+        'https://example.com/1001.jpg',
+        'https://example.com/1001.jpg',
+      ]);
+    });
+  });
+
   testWidgets('an emote has only one size, so there is no original to view', (
     tester,
   ) async {
@@ -254,22 +273,20 @@ void main() {
     });
   });
 
-  runWidgetCase(
-    'settings/known-bugs',
-    'a stream photo whose card never loaded is asked for with no size filled in',
-    (tester, c) async {
-      await withImages(tester, (app, images) async {
-        await _open(
-          tester,
-          app,
-          images,
-          url: _streamUrl,
-          cacheKey: 'card-1002',
-        );
-        expect(images.downloads.map(Uri.decodeFull), [_streamUrl]);
-      });
-    },
-  );
+  testWidgets('a stream photo whose card never loaded asks for the size the '
+      'card would', (tester) async {
+    await withImages(tester, (app, images) async {
+      await _open(
+        tester,
+        app,
+        images,
+        url: 'https://example.com/1002-{width}x{height}.jpg',
+        cacheKey: 'card-1002',
+      );
+      expect(images.downloads, ['https://example.com/1002-130x73.jpg']);
+      expect(find.text('View original'), findsOneWidget);
+    });
+  });
 
   testWidgets('a photo that cannot be downloaded shows a broken picture and '
       'still closes', (tester) async {
@@ -288,19 +305,17 @@ void main() {
     });
   });
 
-  runWidgetCase(
-    'settings/known-bugs',
-    'tapping the X right after a flick closes the page behind the photo too',
-    (tester, c) async {
-      await withImages(tester, (app, images) async {
-        await _open(tester, app, images);
-        await _drag(tester, 100, speed: 900);
-        await tester.pump(const Duration(milliseconds: 60));
-        await tester.tap(find.byIcon(Icons.close));
-        await tester.pumpAndSettle();
-        expect(_photo, findsNothing);
-        expect(find.text('Open'), findsNothing);
-      });
-    },
-  );
+  testWidgets('tapping the X right after a flick closes only the photo', (
+    tester,
+  ) async {
+    await withImages(tester, (app, images) async {
+      await _open(tester, app, images);
+      await _drag(tester, 100, speed: 900);
+      await tester.pump(const Duration(milliseconds: 60));
+      await tester.tap(find.byIcon(Icons.close));
+      await tester.pumpAndSettle();
+      expect(_photo, findsNothing);
+      expect(find.text('Open'), findsOneWidget);
+    });
+  });
 }

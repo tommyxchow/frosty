@@ -9,12 +9,40 @@ class TwitchAuthInterceptor extends Interceptor {
   const TwitchAuthInterceptor(this._authStore);
 
   @override
-  void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
+  Future<void> onRequest(
+    RequestOptions options,
+    RequestInterceptorHandler handler,
+  ) async {
+    // Checking and getting a token happens at the other address, so that goes
+    // through. Almost always there is no check, and nothing to wait for.
+    if (options.uri.host == 'api.twitch.tv') {
+      var hasWaited = false;
+      while (_authStore.tokenCheck != null) {
+        await _authStore.tokenCheck;
+        hasWaited = true;
+      }
+      // One try is enough for all that waited.
+      if (_authStore.token == null && !hasWaited) {
+        await _authStore.fetchMissingGuestToken();
+      }
+      // Twitch would refuse it, which looks like a sign-in that ran out.
+      if (_authStore.token == null) {
+        return handler.reject(
+          DioException.connectionError(
+            requestOptions: options,
+            reason: 'There is no token to ask Twitch with',
+          ),
+        );
+      }
+    }
+
     // Check if this is a Twitch API request that needs authentication
     if (_shouldAddTwitchHeaders(options.uri)) {
-      // Add Twitch auth headers automatically
-      final twitchHeaders = _authStore.headersTwitch;
-      options.headers.addAll(twitchHeaders);
+      // A request that brings its own token keeps it, like the check of a new
+      // sign-in, which isn't the current one yet.
+      _authStore.headersTwitch.forEach(
+        (name, value) => options.headers.putIfAbsent(name, () => value),
+      );
     }
 
     handler.next(options);

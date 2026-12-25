@@ -49,15 +49,14 @@
     "then": { "page": { "captions": false } }
   },
   {
-    "name": "a video muted with Twitch's button has sound again after a pause",
+    "name": "a video muted with Twitch's button stays muted after a pause",
     "given": { "settings": { "showOverlay": false } },
     "when": [
       { "on the page": { "person mutes": null } },
       { "on the page": { "video pauses": null } },
       { "on the page": { "video plays": null } }
     ],
-    "then": { "page": { "muted": false, "volume": 1 } },
-    "bug": "The person muted it, so it should stay muted. The sound is only meant to be turned on when the page starts out muted."
+    "then": { "page": { "muted": true, "volume": 0 } }
   },
   {
     "name": "a video that appears later is found",
@@ -66,15 +65,14 @@
     "then": { "page": { "playing": true }, "page says": ["9.5 playing"], "app": { "loading": false } }
   },
   {
-    "name": "a video that takes more than ten seconds to appear is never noticed",
+    "name": "a video that takes more than ten seconds to appear is still noticed",
     "given": { "page": { "video": "missing", "menu": false } },
     "when": [{ "after": 10 }, { "on the page": { "video appears": "playing" } }, { "after": 60 }],
     "then": {
-      "page": { "playing": true, "warnings": ["Video element not found within timeout"] },
-      "page says": [],
-      "app": { "loading": true, "paused": true }
-    },
-    "bug": "The video plays, but Frosty shows it as loading until the person refreshes. It should keep looking."
+      "page": { "playing": true, "warnings": [] },
+      "page says": ["10.0 playing"],
+      "app": { "loading": false, "paused": false }
+    }
   },
   {
     "name": "making the same page ready twice does not report everything twice",

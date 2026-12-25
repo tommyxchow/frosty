@@ -9,6 +9,13 @@ part of 'chat_store.dart';
 // ignore_for_file: non_constant_identifier_names, unnecessary_brace_in_string_interps, unnecessary_lambdas, prefer_expression_function_bodies, lines_longer_than_80_chars, avoid_as, avoid_annotating_with_dynamic, no_leading_underscores_for_local_identifiers
 
 mixin _$ChatStore on ChatStoreBase, Store {
+  Computed<bool>? _$hasMissedMessagesComputed;
+
+  @override
+  bool get hasMissedMessages => (_$hasMissedMessagesComputed ??= Computed<bool>(
+    () => super.hasMissedMessages,
+    name: 'ChatStoreBase.hasMissedMessages',
+  )).value;
   Computed<List<IRCMessage>>? _$renderMessagesComputed;
 
   @override
@@ -40,24 +47,6 @@ mixin _$ChatStore on ChatStoreBase, Store {
     () => super.bottomBarHeight,
     name: 'ChatStoreBase.bottomBarHeight',
   )).value;
-
-  late final _$timeRemainingAtom = Atom(
-    name: 'ChatStoreBase.timeRemaining',
-    context: context,
-  );
-
-  @override
-  Duration get timeRemaining {
-    _$timeRemainingAtom.reportRead();
-    return super.timeRemaining;
-  }
-
-  @override
-  set timeRemaining(Duration value) {
-    _$timeRemainingAtom.reportWrite(value, super.timeRemaining, () {
-      super.timeRemaining = value;
-    });
-  }
 
   late final _$_notificationAtom = Atom(
     name: 'ChatStoreBase._notification',
@@ -429,6 +418,30 @@ mixin _$ChatStore on ChatStoreBase, Store {
   }
 
   @override
+  void _handleDisconnect() {
+    final _$actionInfo = _$ChatStoreBaseActionController.startAction(
+      name: 'ChatStoreBase._handleDisconnect',
+    );
+    try {
+      return super._handleDisconnect();
+    } finally {
+      _$ChatStoreBaseActionController.endAction(_$actionInfo);
+    }
+  }
+
+  @override
+  void _reconnectNow() {
+    final _$actionInfo = _$ChatStoreBaseActionController.startAction(
+      name: 'ChatStoreBase._reconnectNow',
+    );
+    try {
+      return super._reconnectNow();
+    } finally {
+      _$ChatStoreBaseActionController.endAction(_$actionInfo);
+    }
+  }
+
+  @override
   void addMessages() {
     final _$actionInfo = _$ChatStoreBaseActionController.startAction(
       name: 'ChatStoreBase.addMessages',
@@ -477,6 +490,18 @@ mixin _$ChatStore on ChatStoreBase, Store {
   }
 
   @override
+  void _settleUnconfirmedSend() {
+    final _$actionInfo = _$ChatStoreBaseActionController.startAction(
+      name: 'ChatStoreBase._settleUnconfirmedSend',
+    );
+    try {
+      return super._settleUnconfirmedSend();
+    } finally {
+      _$ChatStoreBaseActionController.endAction(_$actionInfo);
+    }
+  }
+
+  @override
   void addEmote(Emote emote, {bool autocompleteMode = false}) {
     final _$actionInfo = _$ChatStoreBaseActionController.startAction(
       name: 'ChatStoreBase.addEmote',
@@ -513,36 +538,6 @@ mixin _$ChatStore on ChatStoreBase, Store {
   }
 
   @override
-  void updateSleepTimer({
-    required Duration duration,
-    required VoidCallback onTimerFinished,
-  }) {
-    final _$actionInfo = _$ChatStoreBaseActionController.startAction(
-      name: 'ChatStoreBase.updateSleepTimer',
-    );
-    try {
-      return super.updateSleepTimer(
-        duration: duration,
-        onTimerFinished: onTimerFinished,
-      );
-    } finally {
-      _$ChatStoreBaseActionController.endAction(_$actionInfo);
-    }
-  }
-
-  @override
-  void cancelSleepTimer() {
-    final _$actionInfo = _$ChatStoreBaseActionController.startAction(
-      name: 'ChatStoreBase.cancelSleepTimer',
-    );
-    try {
-      return super.cancelSleepTimer();
-    } finally {
-      _$ChatStoreBaseActionController.endAction(_$actionInfo);
-    }
-  }
-
-  @override
   void unfocusInput() {
     final _$actionInfo = _$ChatStoreBaseActionController.startAction(
       name: 'ChatStoreBase.unfocusInput',
@@ -569,9 +564,9 @@ mixin _$ChatStore on ChatStoreBase, Store {
   @override
   String toString() {
     return '''
-timeRemaining: ${timeRemaining},
 expandChat: ${expandChat},
 replyingToMessage: ${replyingToMessage},
+hasMissedMessages: ${hasMissedMessages},
 renderMessages: ${renderMessages},
 matchingEmotes: ${matchingEmotes},
 matchingChatters: ${matchingChatters},

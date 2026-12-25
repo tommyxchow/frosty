@@ -146,6 +146,9 @@ class ChatScript {
   /// meets the server at the moment the app makes it.
   var _hasBeenLost = false;
 
+  /// The same for the 7TV line.
+  var _hasLostSevenTv = false;
+
   DateTime _now() => tester.binding.clock.now();
 
   // ── Setting up ──
@@ -288,6 +291,13 @@ class ChatScript {
           },
         }),
       );
+    for (final id in ['2002', ...?given['sharedWith'] as List?]) {
+      app.http.mock.onGet(
+        'https://api.twitch.tv/helix/users',
+        queryParameters: {'id': id},
+        (server) => server.reply(200, reply([userJson(id: '$id')])),
+      );
+    }
     answerSharedChat(app.http, [
       if (given['sharedWith'] case final List<dynamic> partners) ...[
         '2002',
@@ -370,7 +380,10 @@ class ChatScript {
           await _catchUpSevenTv();
         case 'sevenTvConnection' when value == 'is refused':
           app.sockets.events.refusing = true;
+        case 'sevenTvConnection' when value == 'is accepted':
+          app.sockets.events.refusing = false;
         case 'sevenTvConnection':
+          _hasLostSevenTv = true;
           final connection = app.sockets.events.latest;
           value == 'closes' ? connection.close() : connection.drop();
           await tester.pumpUntil(
@@ -397,8 +410,20 @@ class ChatScript {
       case 'userSends':
         chat.textController.text = '$value';
         chat.sendMessage('$value');
+        // A silent server still reads, but nothing else waits for it.
+        if (_silent) await _letLinesTalk();
+      case 'userSendsText':
+        chat.sendMessage(chat.textController.text);
+      case 'userMergesChats':
+        await app.show(const SizedBox());
       case 'userTypes':
         await tester.enterText(find.byType(TextField), '$value');
+      case 'userReplacesText':
+        chat.textController.text = '$value';
+      case 'userMovesCursor':
+        chat.textController.selection = TextSelection.collapsed(
+          offset: value as int,
+        );
       case 'userPicksEmote':
         chat.addEmote(emote(name: '$value'));
       case 'userPicksSuggestion':
@@ -474,12 +499,12 @@ class ChatScript {
       case 'userUnhides':
         chat.sharedChatBubbles.show('$value');
       case 'userSetsSleepTimer':
-        chat.updateSleepTimer(
-          duration: _duration(value as num),
-          onTimerFinished: () => _finishedSleeping++,
+        chat.sleepTimer.start(
+          _duration(value as num),
+          onFinished: () => _finishedSleeping++,
         );
       case 'userCancelsSleepTimer':
-        chat.cancelSleepTimer();
+        chat.sleepTimer.cancel();
       case 'userLeaves':
         _hasLeft = true;
         chat.dispose();
@@ -527,6 +552,7 @@ class ChatScript {
         await _losingTheLine((line) => line.close());
       case 'goes silent':
         _silent = true;
+        _server.latest.answersPings = false;
       case 'is refused':
         _server.refusing = true;
       case 'is accepted':
@@ -561,8 +587,9 @@ class ChatScript {
   Future<void> _serverSends(List<String> lines) async {
     final connection = _server.latest;
     connection.send('${lines.join('\r\n')}\r\n');
-    // Asked to reconnect, the app hangs up and tries again.
-    if (lines.contains(':tmi.twitch.tv RECONNECT')) {
+    // Asked to reconnect, the app hangs up and tries again. Refused, it hangs up.
+    if (lines.contains(':tmi.twitch.tv RECONNECT') ||
+        lines.any((line) => line.startsWith(':tmi.twitch.tv NOTICE * :'))) {
       _hasBeenLost = true;
       await tester.pumpUntil(
         () => !connection.isOpen,
@@ -583,6 +610,7 @@ class ChatScript {
       () => !line.isOpen && _timeline.length > statuses,
       waitingFor: 'the app to notice the lost line',
     );
+    _silent = false;
     await _settle();
   }
 
@@ -609,13 +637,16 @@ class ChatScript {
 
   /// Whether a try is on its way that the server has yet to answer.
   bool get _isWaitingForServer {
-    if (_server.attempts == 0 && _historyIsPending) return false;
+    if (_server.attempts == 0 && _historyIsPending && _seconds() < 7) {
+      return false;
+    }
     if (_server.connections.isNotEmpty && _server.latest.isOpen) {
       return _server.latest.received.length < 4;
     }
     final status = _timeline.lastOrNull?.last as String? ?? '';
     return !status.startsWith('Reconnecting in ') &&
-        !status.startsWith('Chat disconnected');
+        !status.startsWith('Chat disconnected') &&
+        !status.startsWith('Twitch refused');
   }
 
   bool get _historyIsPending =>
@@ -673,7 +704,7 @@ class ChatScript {
     while (left > Duration.zero) {
       var slice = left;
       if (!_silent) {
-        final most = _hasBeenLost || !chat.isConnected
+        final most = _hasBeenLost || _hasLostSevenTv || !chat.isConnected
             ? const Duration(milliseconds: 100)
             : const Duration(seconds: 30);
         if (slice > most) slice = most;
@@ -691,6 +722,7 @@ class ChatScript {
         _hasBeenLost = true;
         await _waitForTry(tries, connections, statuses);
       }
+      if (_hasLostSevenTv) await _catchUpSevenTv();
       if (left > Duration.zero) await _settle();
     }
   }
@@ -713,6 +745,7 @@ class ChatScript {
     'howMany' => _shown.length,
     'first' => _line(_shown.first),
     'last' => _line(_shown.last),
+    'missed' => chat.messageBuffer.length,
     'kept' => chat.messages.length,
     'oldestKept' => _line(chat.messages.first),
     'removed' => {
@@ -725,6 +758,7 @@ class ChatScript {
     'openLines' => _openLines.length,
     'sending' => chat.isWaitingForAck,
     'typed' => chat.textController.text,
+    'cursor' => chat.textController.selection.baseOffset,
     'notification' => chat.notification,
     'vibrations' => app.phone.system.haptics,
     'replyingTo' => chat.replyingToMessage?.tags['id'],
@@ -756,7 +790,13 @@ class ChatScript {
     'sentToSevenTv' => [
       for (final line in app.sockets.events.received) jsonDecode(line),
     ],
+    'sevenTvTries' => app.sockets.events.attempts,
     'emotes' => chat.assetsStore.emoteToObject.keys.toList()..sort(),
+    'otherNames' => {
+      for (final MapEntry(:key, :value)
+          in chat.assetsStore.emoteToObject.entries)
+        key: ?value.realName,
+    },
     'channelEmotes' => [
       for (final emote in chat.assetsStore.sevenTVEmotes)
         if (emote.type == EmoteType.sevenTVChannel) emote.name,
@@ -782,7 +822,7 @@ class ChatScript {
     'recentEmotes' => [
       for (final emote in chat.assetsStore.recentEmotes) emote.name,
     ],
-    'sleepLeft' => chat.timeRemaining.inSeconds,
+    'sleepLeft' => chat.sleepTimer.timeLeft.inSeconds,
     'sleepFinished' => _finishedSleeping,
     _ => throw ArgumentError('Nothing reads "$what"'),
   };
@@ -790,6 +830,7 @@ class ChatScript {
   static bool _isStatus(String text) =>
       text.startsWith('Reconnect') ||
       text.startsWith('Chat disconnected') ||
+      text.startsWith('Twitch refused') ||
       text.startsWith('Chat will sync');
 
   static String _line(IRCMessage message) {

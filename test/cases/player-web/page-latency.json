@@ -64,16 +64,15 @@
     "then": { "page": { "stats opened": 1 }, "app": { "controls shown": false } }
   },
   {
-    "name": "controls that come back after a minute away show an old reading for a while",
+    "name": "controls that come back after a minute away start a reading at once",
     "given": { "settings": { "showLatency": true } },
     "when": [
       { "after": 91 },
       { "on the page": { "latency becomes": "7 sec." } },
       { "person": "taps the video" },
-      { "after": 3.5 }
+      { "after": 1.5 }
     ],
-    "then": { "page": { "stats opened": 1 }, "app": { "controls shown": true, "latency": "5s" } },
-    "bug": "A reading should start as soon as the controls are back and be there 1.5 seconds later. The page looks for them only every five seconds, so the new one can come after they have hidden again."
+    "then": { "page": { "stats opened": 2 }, "app": { "controls shown": true, "latency": "7s" } }
   },
   {
     "name": "controls that come back after a minute away do get a new reading",
@@ -174,17 +173,15 @@
     }
   },
   {
-    "name": "stats the person had turned on are switched off after a reading",
+    "name": "stats the person had turned on stay on after a reading",
     "given": { "settings": { "showLatency": true }, "page": { "stats": true } },
     "when": [{ "after": 3 }],
-    "then": { "app": { "latency": "5s" }, "page": { "stats on": false } },
-    "bug": "The reading is right, but the person's own stats should be left on afterwards."
+    "then": { "app": { "latency": "5s" }, "page": { "stats on": true } }
   },
   {
-    "name": "a reading with a decimal comma loses the part before it",
+    "name": "a reading with a decimal comma is rounded like any other",
     "given": { "settings": { "showLatency": true }, "page": { "latency": "4,69 sec." } },
     "when": [{ "after": 3 }],
-    "then": { "app": { "latency": "69s" } },
-    "bug": "It should be 5s. At 69 seconds the app thinks the video is far behind and jumps to live."
+    "then": { "app": { "latency": "5s" } }
   }
 ]

@@ -1,5 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_mobx/flutter_mobx.dart';
+import 'package:frosty/apis/base_api_client.dart' show ApiException;
 import 'package:frosty/screens/settings/stores/auth_store.dart';
 import 'package:frosty/utils.dart';
 import 'package:frosty/widgets/alert_message.dart';
@@ -11,28 +12,52 @@ class BlockedUsers extends StatelessWidget {
 
   const BlockedUsers({super.key, required this.authStore});
 
+  Future<void> _refresh(BuildContext context) async {
+    HapticFeedback.lightImpact();
+    try {
+      await authStore.user.refreshBlockedUsers();
+    } on ApiException catch (e) {
+      debugPrint('Refreshing the block list failed: $e');
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: AlertMessage(
+            message: "Couldn't load your blocked users",
+            centered: false,
+          ),
+        ),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Observer(
       builder: (context) {
         if (authStore.user.blockedUsers.isEmpty) {
           return RefreshIndicator.adaptive(
-            onRefresh: () async {
-              HapticFeedback.lightImpact();
-              await authStore.user.refreshBlockedUsers();
-            },
-            child: const Center(
-              child: AlertMessage(message: 'No blocked users', vertical: true),
+            onRefresh: () => _refresh(context),
+            child: const CustomScrollView(
+              // It has to move to be pulled down.
+              physics: AlwaysScrollableScrollPhysics(),
+              slivers: [
+                SliverFillRemaining(
+                  hasScrollBody: false,
+                  child: Center(
+                    child: AlertMessage(
+                      message: 'No blocked users',
+                      vertical: true,
+                    ),
+                  ),
+                ),
+              ],
             ),
           );
         }
 
         return SettingsPageLayout(
           hasBottomPadding: false,
-          onRefresh: () async {
-            HapticFeedback.lightImpact();
-            await authStore.user.refreshBlockedUsers();
-          },
+          onRefresh: () => _refresh(context),
           children: authStore.user.blockedUsers.map((blockedUser) {
             final displayName = getReadableName(
               blockedUser.displayName,

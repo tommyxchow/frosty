@@ -78,12 +78,16 @@ void main() {
   runWidgetCases('chat-tabs/unread', (tester, c) async {
     await withApp(tester, (app) async {
       final tabs = await _Tabs.open(app, c.given['chats']);
+      late List<String> onScreen;
+      app.watch(
+        () => onScreen = [
+          for (final (index, name) in tabs.names.indexed)
+            if (tabs.store.hasUnreadMessages(index)) name,
+        ],
+      );
       await tabs.playAll(c.when);
 
-      expect([
-        for (final (index, name) in tabs.names.indexed)
-          if (tabs.store.hasUnreadMessages(index)) name,
-      ], c.then['unread']);
+      expect(onScreen, c.then['unread']);
     });
   });
 
@@ -150,8 +154,8 @@ void main() {
     await withApp(tester, (app) async {
       await app.signIn();
       final tabs = await _Tabs.open(app, c.given['chats']);
-      final chats = {
-        for (final tab in tabs.store.tabs) tab.displayName: tab.chatStore!,
+      Map<String, ChatStore> chats() => {
+        for (final tab in tabs.store.tabs) tab.displayName: ?tab.chatStore,
       };
       // As on the chat screen: a text box per chat, or one while merged.
       await app.show(
@@ -162,7 +166,7 @@ void main() {
                 for (final chat
                     in tabs.store.mergedMode
                         ? [tabs.store.activeChatStore]
-                        : chats.values)
+                        : chats().values)
                   TextField(
                     controller: chat.textController,
                     focusNode: chat.textFieldFocusNode,
@@ -176,12 +180,12 @@ void main() {
       await tester.pump();
 
       List<String> where(bool Function(ChatStore chat) test) => [
-        for (final MapEntry(key: name, value: chat) in chats.entries)
+        for (final MapEntry(key: name, value: chat) in chats().entries)
           if (test(chat)) name,
       ];
       expect({
         'active': tabs.store.activeTab.displayName,
-        'drafts': chats.map(
+        'drafts': chats().map(
           (name, chat) => MapEntry(name, chat.textController.text),
         ),
         'answering': where((chat) => chat.replyingToMessage != null),
@@ -252,22 +256,41 @@ void main() {
     });
   });
 
-  runWidgetCase(
-    'chat-tabs/known-bugs',
-    'disconnecting a chat out of sight changes nothing on the screen',
-    (tester, c) async {
-      await withApp(tester, (app) async {
-        final tabs = await _Tabs.open(app, ['Maple', 'Birch']);
-        late List<String> onScreen;
-        app.watch(() => onScreen = tabs.connected);
+  testWidgets("disconnecting a chat that isn't shown tells the screen", (
+    tester,
+  ) async {
+    await withApp(tester, (app) async {
+      final tabs = await _Tabs.open(app, ['Maple', 'Birch']);
+      late List<String> onScreen;
+      app.watch(() => onScreen = tabs.connected);
 
-        await tabs.play({'do': 'disconnect', 'chat': 'Birch'});
+      await tabs.play({'do': 'disconnect', 'chat': 'Birch'});
 
-        expect(tabs.connected, ['Maple']);
-        expect(onScreen, ['Maple', 'Birch']);
-      });
-    },
-  );
+      expect(onScreen, ['Maple']);
+    });
+  });
+
+  testWidgets('a busy chat in the background redraws its tab only once', (
+    tester,
+  ) async {
+    await withApp(tester, (app) async {
+      final tabs = await _Tabs.open(app, ['Maple', 'Birch']);
+      final drawn = <bool>[];
+      app.watch(() => drawn.add(tabs.store.hasUnreadMessages(1)));
+
+      for (var second = 1; second <= 3; second++) {
+        await tabs.play({
+          'do': 'message',
+          'chat': 'Birch',
+          'text': '$second',
+          'at': second,
+        });
+        await tabs.play({'do': 'wait', 'seconds': 0.2});
+      }
+
+      expect(drawn, [false, true]);
+    });
+  });
 
   testWidgets('a place in the tab bar that is not there changes nothing', (
     tester,
@@ -314,6 +337,73 @@ void main() {
     });
   });
 
+  testWidgets(
+    "signing out removes the user's own emotes from every open chat",
+    (tester) async {
+      await withApp(tester, (app) async {
+        await app.signIn();
+        answerOwnedEmoteSets(
+          app.http,
+          {
+            '11': {
+              'type': 'subscriptions',
+              'owner': '1001',
+              'emotes': ['rowanHi'],
+            },
+          },
+          {'1001': 'Rowan'},
+        );
+        app.http.mock.onPost(
+          'https://id.twitch.tv/oauth2/token',
+          (server) => server.reply(200, {'access_token': 'FAKE-GUEST-TOKEN'}),
+        );
+        final tabs = await _Tabs.open(app, ['Maple', 'Birch']);
+        Future<void> listEmotes(String channel) async {
+          final chat = tabs._connectionOf(channel);
+          chat.send('@emote-sets=11 :tmi.twitch.tv GLOBALUSERSTATE\r\n');
+          await tester.pumpUntilCaughtUp(chat);
+        }
+
+        late List<Map<String, String>> onScreen;
+        app.watch(
+          () => onScreen = [
+            for (final tab in tabs.store.tabs)
+              sources(tab.chatStore!.assetsStore.userEmoteToObject),
+          ],
+        );
+        await listEmotes('Maple');
+        await tester.pump(const Duration(milliseconds: 100));
+        await tester.pump(const Duration(milliseconds: 100));
+        expect(onScreen, [
+          {'rowanHi': 'twitch sub'},
+          <String, String>{},
+        ]);
+
+        // Birch's are still on their way when the user signs out.
+        const late = Duration(seconds: 5);
+        app.http.mock.onGet(
+          'https://api.twitch.tv/helix/chat/emotes/set',
+          queryParameters: {'emote_set_id': '11'},
+          (server) => server.reply(
+            200,
+            reply([
+              {'id': 'rowanHi', 'name': 'rowanHi', 'emote_type': 'globals'},
+            ]),
+            delay: late,
+          ),
+        );
+        await listEmotes('Birch');
+        await tester.pumpThrough(app.auth.logout());
+        await tabs.settle();
+        await tester.pump(late);
+        await tester.pump();
+
+        expect(app.auth.isLoggedIn, isFalse);
+        expect(onScreen, [<String, String>{}, <String, String>{}]);
+      });
+    },
+  );
+
   testWidgets('the screen stays awake until the channel is left', (
     tester,
   ) async {
@@ -326,6 +416,25 @@ void main() {
       expect(wakelock.isOn, isTrue);
 
       tabs.store.dispose();
+      await tester.pump();
+      expect(wakelock.isOn, isFalse);
+    });
+  });
+
+  testWidgets('the screen stays awake when a second channel closes', (
+    tester,
+  ) async {
+    await withApp(tester, (app) async {
+      // One opened from a link is on top of the one before it.
+      final below = _Tabs(app, 'Maple', close: false);
+      final above = _Tabs(app, 'Birch', close: false);
+      final wakelock = app.phone.wakelock;
+
+      above.store.dispose();
+      await tester.pump();
+      expect(wakelock.isOn, isTrue);
+
+      below.store.dispose();
       await tester.pump();
       expect(wakelock.isOn, isFalse);
     });

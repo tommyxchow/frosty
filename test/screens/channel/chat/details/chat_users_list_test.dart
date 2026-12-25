@@ -1,3 +1,4 @@
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frosty/screens/channel/chat/details/chat_users_list.dart';
 import 'package:frosty/screens/channel/chat/widgets/chat_user_modal.dart';
@@ -42,8 +43,7 @@ void main() {
 
       expect({
         'title': take(
-          (line) =>
-              line.endsWith('chatters found') && line.startsWith(RegExp(r'\d')),
+          (line) => RegExp(r'^\d.* chatters? found$').hasMatch(line),
         ),
         'message': take((line) => line.startsWith('No ')),
         'names': shown,
@@ -78,7 +78,7 @@ void main() {
     await withChat(tester, (screen) async {
       await _openList(screen, ['Rowan']);
       await screen.receive([chatLine('hi', from: 'Fern', id: 'message-9')]);
-      expect(_shown(), ['1 chatters found', 'rowan']);
+      expect(_shown(), ['1 chatter found', 'rowan']);
 
       await tester.fling(find.text('rowan'), const Offset(0, 400), 1000);
       await screen.settle();
@@ -136,22 +136,97 @@ void main() {
     });
   });
 
-  runWidgetCase(
-    'chat-screen/known-bugs',
-    'tapping someone who no longer exists does nothing',
-    (tester, c) async {
-      await withChat(tester, (screen) async {
-        screen.doesNotKnow('rowan');
-        await _openList(screen, ['Rowan']);
-        expect(
-          await crashesFrom(tester, () => screen.tap(find.text('rowan'))),
-          hasLength(1),
+  testWidgets('tapping someone opens them after someone new wrote', (
+    tester,
+  ) async {
+    await withChat(tester, (screen) async {
+      screen.knows(userJson());
+      screen.knows(userJson(id: '1004', name: 'Mia'));
+      await _openList(screen, ['Fern', 'Rowan']);
+      await screen.receive([chatLine('hi', from: 'Mia', id: 'message-9')]);
+      await screen.tap(find.text('rowan'));
+      expect(linesIn(find.byType(ChatUserModal)).first, 'Rowan');
+    });
+  });
+
+  testWidgets('going far down a long list only draws the names that show', (
+    tester,
+  ) async {
+    await withChat(tester, (screen) async {
+      screen.chat.chatDetailsStore.chatUsers.addAll([
+        for (var i = 10000; i < 15000; i++) 'guest$i',
+      ]);
+      await _openList(screen, []);
+
+      var drawn = 0;
+      debugOnRebuildDirtyWidget = (element, _) {
+        if (element.widget case Text(
+          :final data?,
+        ) when data.startsWith('guest')) {
+          drawn++;
+        }
+      };
+      final position = screen.chat.chatDetailsStore.scrollController.position;
+      position.jumpTo(position.maxScrollExtent);
+      await tester.pump();
+      debugOnRebuildDirtyWidget = null;
+
+      expect(find.text('guest14999'), findsOneWidget);
+      expect(drawn, lessThan(60));
+    });
+  });
+
+  testWidgets('a long name shows in full with large text', (tester) async {
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await withChat(tester, (screen) async {
+      const long = 'wwwwillowtreewatcher12345';
+      await _openList(screen, [long, 'Fern']);
+      for (final scale in [1.0, 2.0, 3.0]) {
+        tester.platformDispatcher.textScaleFactorTestValue = scale;
+        await screen.settle();
+        final name = tester.renderObject<RenderParagraph>(
+          find.descendant(of: find.text(long), matching: find.byType(RichText)),
         );
-        expect(find.byType(ChatUserModal), findsNothing);
-        expect(find.byType(SnackBar), findsNothing);
-        expect(screen.notification, isNull);
-        expect(_list, findsOneWidget);
-      });
-    },
-  );
+        expect(
+          name.size.height,
+          name.getMaxIntrinsicHeight(name.size.width),
+          reason: 'at $scale',
+        );
+      }
+    });
+  });
+
+  testWidgets('tapping someone who no longer exists says so', (tester) async {
+    await withChat(tester, (screen) async {
+      screen.doesNotKnow('rowan');
+      await _openList(screen, ['Rowan']);
+      await screen.tap(find.text('rowan'));
+      expect(screen.notification, 'There\'s no one named "rowan"');
+      expect(find.byType(ChatUserModal), findsNothing);
+      expect(_list, findsNothing, reason: 'it would cover what chat says');
+    });
+  });
+
+  testWidgets('a lookup that fails late leaves the sheet of somebody else', (
+    tester,
+  ) async {
+    await withChat(tester, (screen) async {
+      screen.knows(userJson());
+      screen.app.http.mock.onGet(
+        usersUrl,
+        queryParameters: {'login': 'fern'},
+        (server) =>
+            server.reply(200, reply([]), delay: const Duration(seconds: 5)),
+      );
+      await _openList(screen, ['Rowan', 'Fern']);
+      await screen.tap(find.text('fern'));
+      await screen.tap(find.text('rowan'));
+      expect(find.byType(ChatUserModal), findsOneWidget);
+
+      await tester.pump(const Duration(seconds: 5));
+      await screen.settle();
+      expect(screen.notification, 'There\'s no one named "fern"');
+      expect(find.byType(ChatUserModal), findsOneWidget);
+    });
+  });
 }

@@ -28,6 +28,179 @@ const String _twitchIrcServer = 'tmi.twitch.tv';
 const String _emoteModeSuffix = '/default/dark/3.0';
 const double _emojiSizeOffset = 5.0;
 
+/// Whether [login] is in [message] as a whole name, not inside a longer one.
+bool _mentions(String message, String login) {
+  bool isPartOfName(int index) =>
+      index >= 0 &&
+      index < message.length &&
+      _regexNameCharacter.matchAsPrefix(message, index) != null;
+
+  // Few messages have the name at all, so this rarely gets past the search.
+  for (
+    var start = message.indexOf(login);
+    start != -1;
+    start = message.indexOf(login, start + 1)
+  ) {
+    if (!isPartOfName(start - 1) && !isPartOfName(start + login.length)) {
+      return true;
+    }
+  }
+  return false;
+}
+
+/// What a login is made of, in lowercase.
+final _regexNameCharacter = RegExp('[a-z0-9_]');
+
+/// The name in a word that starts with it, like `willow` in `@willow!`.
+final _regexMention = RegExp(r'^@([\p{L}\p{N}_]+)', unicode: true);
+
+/// The start of an address that says how to open it, like `https://`.
+final _regexScheme = RegExp('[A-Za-z][A-Za-z0-9+.-]*://');
+
+final _regexWebScheme = RegExp('https?://', caseSensitive: false);
+final _regexWebSchemeEnd = RegExp(r'https?$', caseSensitive: false);
+
+/// The rest of an email address, like `+chat@example.com` in
+/// `willow.tree+chat@example.com`.
+final _regexEmailRest = RegExp(r'[A-Za-z0-9._%+-]*@[A-Za-z0-9-]+\.[A-Za-z]');
+
+/// The letters of an address right before the part [regexLink] matched, which
+/// has only English ones.
+final _regexAddressStart = RegExp(r'[\p{Script=Latin}0-9.-]*$', unicode: true);
+
+/// The file names [regexLink] matches. They look like links on purpose, but no
+/// page is behind them.
+final _regexFileName = RegExp(
+  r'^[A-Za-z0-9_-]+\.'
+  r'(?:exe|png|jpe?g|gif|bmp|webp|mp4|avi|zip|rar|pdf)$',
+  caseSensitive: false,
+);
+
+/// The address to open for [word], which chat shows as a link, or null when it
+/// holds none, like an email address or a file name.
+Uri? _addressIn(String word) {
+  final link = regexLink.firstMatch(word);
+  if (link == null) return null;
+
+  // Somebody may forget the space in front, like in `wow.https://example.com`,
+  // where the match is `wow.https`.
+  final glued = _regexWebSchemeEnd.firstMatch(link[0]!);
+  if (glued != null && word.startsWith('://', link.end)) {
+    return Uri.tryParse(
+      _withoutPunctuation(word.substring(link.start + glued.start)),
+    );
+  }
+
+  final before = word.substring(0, link.start);
+  final scheme =
+      _regexWebScheme.firstMatch(before) ?? _regexScheme.firstMatch(before);
+  if (scheme != null) {
+    return Uri.tryParse(_withoutPunctuation(word.substring(scheme.start)));
+  }
+
+  // An email address, where the match is either side of the `@`.
+  if (before.endsWith('@') || word.startsWith(_regexEmailRest, link.end)) {
+    return null;
+  }
+  // The match leaves out a query right after the name, like `example.com?a=1`.
+  final hasQuery = word.startsWith(RegExp('[?#]'), link.end);
+  final address = _withoutPunctuation(
+    word.substring(
+      _regexAddressStart.firstMatch(before)!.start,
+      hasQuery ? word.length : link.end,
+    ),
+  );
+  if (_regexFileName.hasMatch(address)) return null;
+  return Uri.tryParse('https://$address');
+}
+
+/// Leaves out the punctuation around an address, but keeps a bracket that
+/// closes one inside it, like `/Willow_(tree)`.
+String _withoutPunctuation(String address) {
+  const closing = {')': '(', ']': '[', '}': '{', '>': '<'};
+  var end = address.length;
+  while (end > 0) {
+    final last = address[end - 1];
+    if (closing[last] case final String opening) {
+      final rest = address.substring(0, end);
+      if (last.allMatches(rest).length <= opening.allMatches(rest).length) {
+        break;
+      }
+    } else if (!'.,!?;:\'"…”’»。、！？）」'.contains(last)) {
+      break;
+    }
+    end--;
+  }
+  return address.substring(0, end);
+}
+
+/// Cuts [word] around the emoji in it, so that each run of emoji is a word of
+/// its own. An address keeps the emoji inside it.
+List<String> _splitEmoji(String word) {
+  if (!regexEmoji.hasMatch(word)) return [word];
+
+  final link = regexLink.firstMatch(word);
+  final linkStart = link?.start ?? 0;
+  final linkEnd = linkStart + (link == null ? 0 : _lengthOfLink(link[0]!));
+
+  final parts = <String>[];
+  final part = StringBuffer();
+  var partIsEmoji = false;
+  var position = 0;
+  for (final character in word.characters) {
+    final isInLink = position >= linkStart && position < linkEnd;
+    final isEmoji = !isInLink && regexEmoji.hasMatch(character);
+    if (isEmoji != partIsEmoji && part.isNotEmpty) {
+      parts.add('$part');
+      part.clear();
+    }
+    partIsEmoji = isEmoji;
+    part.write(character);
+    position += character.length;
+  }
+  return parts..add('$part');
+}
+
+/// How much of [link] is the address. Emoji right after it are not, unless
+/// nothing else is there, like in `example.com/🌳`.
+int _lengthOfLink(String link) {
+  final characters = link.characters.toList();
+  var end = characters.length;
+  while (end > 0 && regexEmoji.hasMatch(characters[end - 1])) {
+    end--;
+  }
+  if (end > 0 && '/='.contains(characters[end - 1])) return link.length;
+  return characters.take(end).join().length;
+}
+
+/// Whether [word] is drawn as an emoji. An address with one in it is not.
+bool _isEmoji(String word) =>
+    regexEmoji.hasMatch(word) && !regexLink.hasMatch(word);
+
+/// Opens [address], and calls [onFailed] when there is none or it can't be
+/// opened.
+Future<void> _openAddress(
+  Uri? address, {
+  required bool launchExternal,
+  VoidCallback? onFailed,
+}) async {
+  try {
+    if (address != null) {
+      final opened = await launchUrl(
+        address,
+        mode: launchExternal
+            ? LaunchMode.externalApplication
+            : LaunchMode.inAppBrowserView,
+      );
+      // Inside the app, false means that the person closed the page.
+      if (opened || !launchExternal) return;
+    }
+  } catch (e) {
+    debugPrint('Failed to open a link: $e');
+  }
+  onFailed?.call();
+}
+
 /// The object representation of a Twitch IRC message.
 class IRCMessage {
   final String raw;
@@ -80,31 +253,18 @@ class IRCMessage {
     final bannedUser = ircMessage.message;
     final banDuration = ircMessage.tags['ban-duration'];
 
-    // Search the messages for the banned/timed-out user.
-    messages.asMap().forEach((i, message) {
-      if (message.user == bannedUser) {
-        // Mark the message for removal.
-        messages[i].command = Command.clearChat;
+    // Mark what the banned/timed-out user has written.
+    for (final message in messages.followedBy(bufferedMessages)) {
+      if (message.user != bannedUser) continue;
+      message.command = Command.clearChat;
 
-        // If timed-out, indicate the duration.
-        if (banDuration != null) {
-          messages[i].tags['ban-duration'] = banDuration;
-        }
+      // If timed-out, indicate the duration. A ban after that has none.
+      if (banDuration != null) {
+        message.tags['ban-duration'] = banDuration;
+      } else {
+        message.tags.remove('ban-duration');
       }
-    });
-
-    // Search the buffered messages for the banned/timed-out user.
-    bufferedMessages.asMap().forEach((i, bufferedMessage) {
-      if (bufferedMessage.user == bannedUser) {
-        // Mark the message for removal.
-        bufferedMessages[i].command = Command.clearChat;
-
-        // If timed-out, indicate the duration.
-        if (banDuration != null) {
-          bufferedMessages[i].tags['ban-duration'] = banDuration;
-        }
-      }
-    });
+    }
   }
 
   /// Applies the given CLEARMSG message to the provided messages and buffer.
@@ -114,6 +274,7 @@ class IRCMessage {
     required IRCMessage ircMessage,
   }) {
     final targetId = ircMessage.tags['target-msg-id'];
+    if (targetId == null) return;
 
     // Search for the message associated with the ID and mark the message for deletion.
     for (var i = 0; i < messages.length; i++) {
@@ -181,9 +342,9 @@ class IRCMessage {
               size: badgeSize,
               color:
                   Theme.of(context).iconTheme.color?.withValues(alpha: 0.5) ??
-                  Theme.of(context).colorScheme.onSurfaceVariant.withValues(
-                    alpha: 0.5,
-                  ),
+                  Theme.of(
+                    context,
+                  ).colorScheme.onSurfaceVariant.withValues(alpha: 0.5),
             ),
           ),
         ),
@@ -258,9 +419,9 @@ class IRCMessage {
     ChatAssetsStore assetsStore,
     double badgeSize,
     bool launchExternal,
-    bool isHistorical,
   ) {
     var skipBot = false;
+    final firstBadge = span.length;
     final twitchBadgeToObject = assetsStore.twitchBadgesToObject;
     final ffzUserToBadges = assetsStore.userToFFZBadges;
     final sevenTVUserToBadges = assetsStore.userTo7TVBadges;
@@ -347,9 +508,8 @@ class IRCMessage {
 
         if (badge.name == 'Bot') {
           if (!skipBot) {
-            final indexToInsert = isHistorical ? 2 : 0;
             span.insert(
-              indexToInsert,
+              firstBadge,
               _createBadgeSpan(
                 context,
                 badge: badge,
@@ -358,7 +518,7 @@ class IRCMessage {
                 launchExternal: launchExternal,
               ),
             );
-            span.insert(indexToInsert + 1, const TextSpan(text: ' '));
+            span.insert(firstBadge + 1, const TextSpan(text: ' '));
           }
         } else {
           span.add(
@@ -422,7 +582,8 @@ class IRCMessage {
     // Adjust color for theme contrast using the common utility
     color = utils.adjustChatNameColor(context, color);
 
-    final displayName = tags['display-name']!;
+    // Twitch leaves the name out when it's empty.
+    final displayName = tags['display-name'] ?? user ?? '';
     span.add(
       TextSpan(
         text: user != null
@@ -437,11 +598,20 @@ class IRCMessage {
     if (action == false) span.add(const TextSpan(text: ':'));
   }
 
+  /// Whether the first word is the name of the person this message answers.
+  bool get _startsWithReplyName {
+    final displayName = tags['reply-parent-display-name'];
+    final first = split?.firstOrNull?.toLowerCase();
+    if (displayName == null || first == null) return false;
+    return first == '@${displayName.toLowerCase()}' ||
+        first == '@${tags['reply-parent-user-login']}';
+  }
+
   /// Adds message content with emotes, emojis and text processing
   void _addMessageContent(
     BuildContext context,
     List<InlineSpan> span,
-    Map<String, Emote> emoteToObject,
+    Emote? Function(String word) emoteFor,
     double emoteSize,
     double emoteScale,
     bool showMessage,
@@ -450,6 +620,7 @@ class IRCMessage {
     void Function(String)? onTapPingedUser,
     void Function()? onTapDeletedMessage, {
     Color? linkColor,
+    void Function(String)? onLinkFailed,
   }) {
     if (!showMessage) {
       span.add(
@@ -469,10 +640,9 @@ class IRCMessage {
       return;
     }
 
-    // Check if the message is a reply. If it is, remove the reply username from the message.
-    final words = tags.containsKey('reply-parent-display-name')
-        ? split?.sublist(1)
-        : split;
+    // Twitch starts a reply with the name it answers, which is shown above the
+    // message instead. Your own /me reply doesn't start with it.
+    final words = _startsWithReplyName ? split!.sublist(1) : split;
 
     if (words != null) {
       // Keep a local span which will be reversed and added to the final span.
@@ -484,7 +654,7 @@ class IRCMessage {
       // Terminate after the first word in the message reached.
       while (index != -1) {
         final word = words[index];
-        final emote = emoteToObject[word] ?? localEmotes?[word];
+        final emote = emoteFor(word);
 
         if (emote != null) {
           // If the emote is zero-width and not the first word, process the stack.
@@ -495,12 +665,14 @@ class IRCMessage {
               words,
               index,
               emote,
-              emoteToObject,
+              emoteFor,
               emoteSize,
               emoteScale,
               textStyle,
               launchExternal,
               linkColor: linkColor,
+              onTapPingedUser: onTapPingedUser,
+              onLinkFailed: onLinkFailed,
             );
           } else {
             localSpan.add(
@@ -518,7 +690,7 @@ class IRCMessage {
             index--;
           }
         } else {
-          if (regexEmoji.hasMatch(word)) {
+          if (_isEmoji(word)) {
             localSpan.add(
               _createEmojiSpan(
                 emoji: word,
@@ -535,6 +707,7 @@ class IRCMessage {
                 linkColor: linkColor,
                 launchExternal: launchExternal,
                 onTapPingedUser: onTapPingedUser,
+                onLinkFailed: onLinkFailed,
               ),
             );
           }
@@ -555,12 +728,14 @@ class IRCMessage {
     List<String> words,
     int startIndex,
     Emote startEmote,
-    Map<String, Emote> emoteToObject,
+    Emote? Function(String word) emoteFor,
     double emoteSize,
     double emoteScale,
     TextStyle? textStyle,
     bool launchExternal, {
     Color? linkColor,
+    void Function(String)? onTapPingedUser,
+    void Function(String)? onLinkFailed,
   }) {
     final emoteStack = <Emote>[];
     var index = startIndex;
@@ -570,14 +745,14 @@ class IRCMessage {
     while (nextEmote != null && nextEmote.zeroWidth && index != 0) {
       emoteStack.add(nextEmote);
       index--;
-      nextEmote = emoteToObject[words[index]] ?? localEmotes?[words[index]];
+      nextEmote = emoteFor(words[index]);
     }
 
     // If there's one more emote that's NOT zero-width, add it to the base of the stack.
     if (nextEmote != null) emoteStack.add(nextEmote);
 
     // Check if the next word is an emoji to be added to the stack.
-    final nextWordIsEmoji = regexEmoji.hasMatch(words[index]);
+    final nextWordIsEmoji = _isEmoji(words[index]);
 
     // Create the stack of emotes with the base emoji if there is one.
     final children = [
@@ -597,7 +772,8 @@ class IRCMessage {
     ];
 
     // Create the message for the tooltip
-    final message = emoteStack.reversed.map((emote) => emote.name);
+    final names = emoteStack.reversed.map((emote) => emote.name);
+    final namesOnTop = nextWordIsEmoji ? names : names.skip(1);
     final emoji = words[index];
 
     localSpan.add(
@@ -621,9 +797,9 @@ class IRCMessage {
             title: nextWordIsEmoji
                 ? emoji
                 : '${emoteStack.last.name} (${emoteStack.last.type})',
-            subtitle: Text(
-              'with ${nextWordIsEmoji ? message.join(' + ') : message.skip(1).join(' + ')}',
-            ),
+            subtitle: namesOnTop.isEmpty
+                ? null
+                : Text('with ${namesOnTop.join(' + ')}'),
             launchExternal: launchExternal,
           ),
           child: Stack(
@@ -643,6 +819,8 @@ class IRCMessage {
           style: textStyle,
           linkColor: linkColor,
           launchExternal: launchExternal,
+          onTapPingedUser: onTapPingedUser,
+          onLinkFailed: onLinkFailed,
         ),
       );
     }
@@ -664,6 +842,8 @@ class IRCMessage {
     void Function()? onTapName,
     void Function(String)? onTapPingedUser,
     void Function()? onTapDeletedMessage,
+    void Function(String)? onLinkFailed,
+    bool showTwitchEmotes = true,
     bool showMessage = true,
     Map<String, UserTwitch>? channelIdToUserTwitch,
     TimestampType timestamp = TimestampType.disabled,
@@ -685,11 +865,11 @@ class IRCMessage {
     final isHistorical = tags['historical'] == '1';
     final effectiveTimestamp =
         (timestamp == TimestampType.disabled &&
-                ((isHistorical && showHistoricalTimestamps) || forceTimestamp))
-            ? (MediaQuery.alwaysUse24HourFormatOf(context)
-                ? TimestampType.twentyFour
-                : TimestampType.twelve)
-            : timestamp;
+            ((isHistorical && showHistoricalTimestamps) || forceTimestamp))
+        ? (MediaQuery.alwaysUse24HourFormatOf(context)
+              ? TimestampType.twentyFour
+              : TimestampType.twelve)
+        : timestamp;
 
     _addTimestamp(span, style, effectiveTimestamp);
     _addHistoricalAndChannelBadges(
@@ -700,14 +880,7 @@ class IRCMessage {
       currentChannelId,
     );
 
-    _addUserBadges(
-      context,
-      span,
-      assetsStore,
-      badgeSize,
-      launchExternal,
-      isHistorical,
-    );
+    _addUserBadges(context, span, assetsStore, badgeSize, launchExternal);
 
     _addUsername(span, context, onTapName);
 
@@ -719,7 +892,8 @@ class IRCMessage {
     _addMessageContent(
       context,
       span,
-      emoteToObject,
+      (word) =>
+          emoteToObject[word] ?? (showTwitchEmotes ? localEmotes : null)?[word],
       emoteSize,
       emoteScale,
       showMessage,
@@ -728,6 +902,7 @@ class IRCMessage {
       onTapPingedUser,
       onTapDeletedMessage,
       linkColor: linkColor,
+      onLinkFailed: onLinkFailed,
     );
 
     return span;
@@ -838,6 +1013,7 @@ class IRCMessage {
     TextStyle? style,
     Color? linkColor,
     Function(String)? onTapPingedUser,
+    void Function(String)? onLinkFailed,
   }) {
     if (text.startsWith('@')) {
       return TextSpan(
@@ -845,9 +1021,8 @@ class IRCMessage {
         style: style?.copyWith(fontWeight: FontWeight.bold),
         recognizer: TapGestureRecognizer()
           ..onTap = () {
-            if (onTapPingedUser != null) {
-              onTapPingedUser(text.substring(1).split(',')[0]);
-            }
+            final name = _regexMention.firstMatch(text)?.group(1);
+            if (name != null) onTapPingedUser?.call(name);
           },
       );
     } else if (regexLink.hasMatch(text)) {
@@ -859,11 +1034,10 @@ class IRCMessage {
           decorationColor: linkColor,
         ),
         recognizer: TapGestureRecognizer()
-          ..onTap = () => launchUrl(
-            Uri.parse(text),
-            mode: launchExternal
-                ? LaunchMode.externalApplication
-                : LaunchMode.inAppBrowserView,
+          ..onTap = () => _openAddress(
+            _addressIn(text),
+            launchExternal: launchExternal,
+            onFailed: () => onLinkFailed?.call(text),
           ),
       );
     } else {
@@ -902,7 +1076,7 @@ class IRCMessage {
     required Widget leading,
     required String url,
     required String title,
-    required Widget subtitle,
+    required Widget? subtitle,
     required bool launchExternal,
     bool showCopyName = true,
   }) {
@@ -950,12 +1124,7 @@ class IRCMessage {
             leading: const Icon(Icons.launch_rounded),
             title: const Text('Open in browser'),
             onTap: () {
-              launchUrl(
-                Uri.parse(url),
-                mode: launchExternal
-                    ? LaunchMode.externalApplication
-                    : LaunchMode.inAppBrowserView,
-              );
+              _openAddress(Uri.tryParse(url), launchExternal: launchExternal);
 
               Navigator.pop(context);
             },
@@ -1052,6 +1221,15 @@ class IRCMessage {
       }
     }
 
+    // Check if IRC actions like "/me" were called.
+    var action = false;
+    if (message != null &&
+        message.startsWith(_ircActionPrefix) &&
+        message.endsWith(_ircActionSuffix)) {
+      action = true;
+      message = message.substring(_ircActionPrefixLength, message.length - 1);
+    }
+
     // Now process any Twitch emotes contained in the message tags.
     // The map containing emotes from the user's tags to their URL.
     // This may include sub emotes that they can access but other users cannot.
@@ -1062,32 +1240,33 @@ class IRCMessage {
       // Emotes and their indices are separated by '/' so split them there.
       final emotes = emoteTags.split('/');
 
+      // Twitch counts an emoji as one character, but Dart counts it as two.
+      final characters = message.runes.toList();
+
       for (final emoteIdAndPosition in emotes) {
-        final indexBetweenIdAndPositions = emoteIdAndPosition.indexOf(':');
-        final emoteId = emoteIdAndPosition.substring(
-          0,
-          indexBetweenIdAndPositions,
-        );
+        final [emoteId, ...positions] = emoteIdAndPosition.split(':');
 
         // Parse the range to extract the associated word.
-        // If there is more than one index, use the first.
-        // Otherwise, use the provided index.
-        final String range;
-        if (emoteIdAndPosition.contains(',')) {
-          range = emoteIdAndPosition.substring(
-            indexBetweenIdAndPositions + 1,
-            emoteIdAndPosition.indexOf(','),
-          );
-        } else {
-          range = emoteIdAndPosition.substring(indexBetweenIdAndPositions + 1);
+        // If there is more than one range, use the first.
+        final range = positions.firstOrNull?.split(',').first.split('-');
+        final (startIndex, endIndex) = switch (range) {
+          [final start, final end] => (int.tryParse(start), int.tryParse(end)),
+          _ => (null, null),
+        };
+
+        // Leave the emote as text rather than lose the whole message.
+        if (startIndex == null ||
+            endIndex == null ||
+            startIndex < 0 ||
+            startIndex > endIndex ||
+            endIndex >= characters.length) {
+          continue;
         }
 
         // Extract the word associated with this emoteId by using the provided indices.
-        final indexSplit = range.split('-');
-        final startIndex = int.parse(indexSplit[0]);
-        final endIndex = int.parse(indexSplit[1]);
-
-        final emoteWord = message.substring(startIndex, endIndex + 1);
+        final emoteWord = String.fromCharCodes(
+          characters.sublist(startIndex, endIndex + 1),
+        );
 
         // Store the emote word and its associated URL for later use.
         localEmotes[emoteWord] = Emote(
@@ -1099,58 +1278,25 @@ class IRCMessage {
       }
     }
 
-    var action = false;
     var mention = false;
     List<String>? split;
     if (message != null) {
-      // Check if IRC actions like "/me" were called.
-      if (message.startsWith(_ircActionPrefix) &&
-          message.endsWith(_ircActionSuffix)) {
-        action = true;
-        message = message.substring(_ircActionPrefixLength, message.length - 1);
-      }
-
       // Check if the message mentions the logged-in user
       if (userLogin != null) {
-        mention = message.toLowerCase().contains(userLogin);
+        mention = _mentions(message.toLowerCase(), userLogin);
       }
 
       // Escape the message
-      message = message
+      final words = message
           .split(' ')
           // Also remove any "INVALID/UNDEFINED" Unicode characters.
           // Rendering this character on iOS shows a question mark inside a square.
           // This character is used by some clients to bypass restrictions on repeating message.
           .map((word) => word.replaceAll(_invalidUnicodeChar, '').trim())
           .where((element) => element != '')
-          .join(' ');
-
-      final emojiBuffer = StringBuffer();
-      final wordBuffer = StringBuffer();
-      split = <String>[];
-
-      for (final character in message.characters) {
-        if (regexEmoji.hasMatch(character)) {
-          if (wordBuffer.isNotEmpty) {
-            split.addAll(wordBuffer.toString().split(' '));
-            wordBuffer.clear();
-          }
-          emojiBuffer.write(character);
-        } else {
-          if (emojiBuffer.isNotEmpty) {
-            split.add(emojiBuffer.toString());
-            emojiBuffer.clear();
-          }
-          wordBuffer.write(character);
-        }
-      }
-
-      if (wordBuffer.isNotEmpty) {
-        split.addAll(
-          wordBuffer.toString().split(' ').where((element) => element != ''),
-        );
-      }
-      if (emojiBuffer.isNotEmpty) split.add(emojiBuffer.toString());
+          .toList();
+      message = words.join(' ');
+      split = [for (final word in words) ..._splitEmoji(word)];
     }
 
     // Check and parse the command.
@@ -1249,9 +1395,7 @@ class IRCMessage {
     String? actionLabel,
   }) => IRCMessage(
     raw: '',
-    tags: {
-      'tmi-sent-ts': '${DateTime.now().millisecondsSinceEpoch}',
-    },
+    tags: {'tmi-sent-ts': '${DateTime.now().millisecondsSinceEpoch}'},
     command: Command.notice,
     message: message,
     actionCallback: actionCallback,
@@ -1333,6 +1477,11 @@ final regexEmoji = RegExp(
   r'\u{2934}-\u{2935}\u{2b05}-\u{2b07}\u{2b1b}'
   r'-\u{2b1c}\u{3297}\u{3299}\u{303d}\u{00a9}'
   r'\u{00ae}\u{2122}\u{23f3}\u{24c2}\u{23e9}'
-  r'-\u{23ef}\u{25b6}\u{23f8}-\u{23fa}\u{200d}]+',
+  r'-\u{23ef}\u{25b6}\u{23f8}-\u{23fa}'
+  // The ones that list was missing, like those from 2020 on, and the box around
+  // a number. `\p{Emoji}` would be shorter, but it throws where the data for it
+  // isn't built in, as in the Dart analyzer.
+  r'\u{231a}\u{231b}\u{23f0}\u{25fd}\u{25fe}'
+  r'\u{1f7e0}-\u{1f7eb}\u{1f7f0}\u{1fa70}-\u{1faff}\u{20e3}]+',
   unicode: true,
 );

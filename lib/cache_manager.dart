@@ -5,8 +5,11 @@ import 'package:path_provider/path_provider.dart';
 
 class CustomCacheManager {
   static const key = 'libCachedImageData';
-  static final _repo = CacheObjectProvider(databaseName: key);
-  static final instance = CacheManager(
+
+  static _SavedPictures _repo = _SavedPictures(databaseName: key);
+  static CacheManager? _instance;
+
+  static CacheManager get instance => _instance ??= CacheManager(
     Config(
       key,
       stalePeriod: const Duration(days: 30),
@@ -23,10 +26,12 @@ class CustomCacheManager {
       return;
     }
 
-    final allFiles = cacheDir.listSync(recursive: true).toList();
+    // A few at a time, since listing thousands at once holds up the first page.
+    final allFiles = await cacheDir.list(recursive: true).toList();
 
-    await _repo.open();
-    final cachedObjects = await _repo.getAllObjects();
+    final repo = _repo;
+    await repo.open();
+    final cachedObjects = await repo.getAllObjects();
     final dbFiles = cachedObjects.map((e) => e.relativePath).toSet();
 
     final orphanedFiles = allFiles.where((file) {
@@ -40,5 +45,30 @@ class CustomCacheManager {
       await Future.wait(deletions);
       // ignore: empty_catches
     } catch (e) {}
+  }
+}
+
+/// The list of saved pictures.
+///
+/// The package never opens it again after one failed try, and leaves everyone
+/// else who asked for it waiting. So a failure is passed on to them here, and
+/// the next picture starts over with a new list.
+class _SavedPictures extends CacheObjectProvider {
+  _SavedPictures({super.databaseName});
+
+  @override
+  Future<bool> open() async {
+    try {
+      return await super.open();
+    } catch (error, stackTrace) {
+      final waiting = openCompleter;
+      if (waiting != null && !waiting.isCompleted) {
+        CustomCacheManager._repo = _SavedPictures(databaseName: databaseName);
+        CustomCacheManager._instance = null;
+        waiting.future.ignore();
+        waiting.completeError(error, stackTrace);
+      }
+      rethrow;
+    }
   }
 }

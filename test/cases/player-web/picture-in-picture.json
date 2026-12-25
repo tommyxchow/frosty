@@ -67,18 +67,16 @@
     "note": "Asking would fail before Android 12."
   },
   {
-    "name": "Android is told nothing when the person switches to chat only",
+    "name": "Android is told not to when the person switches to chat only",
     "given": { "phone": "Android" },
     "when": [{ "settings": { "showVideo": false } }],
-    "then": { "asked of Android": [] },
-    "bug": "It should be told not to shrink any more. Leaving the app in chat only still opens a small window with no video in it."
+    "then": { "asked of Android": ["do not shrink the video when the app is left"] }
   },
   {
-    "name": "Android is told nothing when the person brings the video back",
+    "name": "and to do so again when the person brings the video back",
     "given": { "phone": "Android", "settings": { "showVideo": false } },
     "when": [{ "settings": { "showVideo": true } }],
-    "then": { "asked of Android": [] },
-    "bug": "It should be told to shrink the video from now on. Leaving the app does nothing until the channel is opened again."
+    "then": { "asked of Android": ["shrink the video when the app is left"] }
   },
   {
     "name": "Android's small window shows the right button",
@@ -178,7 +176,7 @@
     "then": { "controls shown": false }
   },
   {
-    "name": "an iPhone that doesn't report the end is stuck in picture-in-picture after a visit to chat only",
+    "name": "a visit to chat only ends picture-in-picture on an iPhone that doesn't say so",
     "given": { "phone": "iPhone" },
     "when": [
       { "page says": "picture-in-picture started" },
@@ -191,8 +189,7 @@
       { "person": "taps the video" },
       { "after": 60 }
     ],
-    "then": { "in picture-in-picture": true, "controls shown": true },
-    "bug": "The new page is not in picture-in-picture, so the tap should hide the controls, as after a refresh. The old page is gone before it can be relied on to say that its window closed."
+    "then": { "in picture-in-picture": false, "controls shown": false }
   },
   {
     "name": "refreshing on an iPhone ends picture-in-picture",
@@ -202,7 +199,7 @@
     "note": "The page that had the video is gone, and its window with it."
   },
   {
-    "name": "reloading a video that fell behind makes Frosty forget it is in Android's small window",
+    "name": "reloading a video that fell behind keeps Android's small window and its controls",
     "given": { "phone": "Android" },
     "when": [
       { "phone": "enters picture-in-picture" },
@@ -210,8 +207,7 @@
       { "page says": { "latency": "40s" } },
       { "after": 5 }
     ],
-    "then": { "in picture-in-picture": false, "controls shown": false },
-    "bug": "The small window belongs to the app, not to the page, so it is still open. Frosty should stay in picture-in-picture until Android says it ended."
+    "then": { "in picture-in-picture": true, "controls shown": true }
   },
   {
     "name": "the end of Android's small window does not itself play a video that stopped in it",
@@ -234,5 +230,130 @@
       { "phone": "brings the app back" }
     ],
     "then": { "asked of the page": ["play"] }
+  },
+  {
+    "name": "an Android without picture-in-picture is never asked for it",
+    "given": { "phone": "Android", "has picture-in-picture": false },
+    "when": [{ "person": "presses picture-in-picture" }],
+    "then": { "asked of Android": [] },
+    "note": "Android 7 closes the app when it is asked."
+  },
+  {
+    "name": "closing Android's small window pauses the video, and it stays paused",
+    "given": { "phone": "Android" },
+    "when": [
+      { "phone": "enters picture-in-picture" },
+      { "phone": "closes picture-in-picture" },
+      { "page says": "the video is paused" },
+      { "phone": "brings the app back" }
+    ],
+    "then": { "asked of the page": ["pause"], "paused": true }
+  },
+  {
+    "name": "closing Android's small window while the page loads keeps the video quiet once it is there",
+    "given": { "phone": "Android", "so far": "the page has loaded" },
+    "when": [
+      { "phone": "enters picture-in-picture" },
+      { "phone": "closes picture-in-picture" },
+      { "page says": "the video is playing" },
+      { "page says": "the video is paused" },
+      { "phone": "brings the app back" },
+      { "person": "presses play or pause" }
+    ],
+    "then": {
+      "asked of the page": [
+        "get ready and play",
+        "hide the Twitch controls",
+        "list the qualities",
+        "accept the content warning",
+        "pause",
+        "pause",
+        "play"
+      ],
+      "paused": true
+    }
+  },
+  {
+    "name": "a covered channel leaves the small window's button to the one on top",
+    "given": { "phone": "Android" },
+    "when": [{ "person": "opens another channel on top" }, { "page says": "the video is paused" }],
+    "then": { "asked of Android": [] }
+  },
+  {
+    "name": "closing Android's small window on a page that never plays leaves a play button",
+    "given": { "phone": "Android", "so far": "the page has loaded" },
+    "when": [
+      { "phone": "enters picture-in-picture" },
+      { "phone": "closes picture-in-picture" },
+      { "page says": "the video is paused" },
+      { "phone": "brings the app back" }
+    ],
+    "then": { "loading": false, "paused": true }
+  },
+  {
+    "name": "with Twitch's own controls, a page left loading in the small window can be played on the way back",
+    "given": { "phone": "Android", "so far": "the page has loaded", "settings": { "showOverlay": false } },
+    "when": [
+      { "phone": "enters picture-in-picture" },
+      { "phone": "closes picture-in-picture" },
+      { "page says": "the video is paused" },
+      { "phone": "brings the app back" },
+      { "page says": "the video is playing" }
+    ],
+    "then": {
+      "loading": false,
+      "paused": false,
+      "asked of the page": ["get ready and play", "accept the content warning", "pause"]
+    }
+  },
+  {
+    "name": "closing Android's small window a second time still stops a page that hasn't played yet",
+    "given": { "phone": "Android", "so far": "the page has loaded" },
+    "when": [
+      { "phone": "enters picture-in-picture" },
+      { "phone": "closes picture-in-picture" },
+      { "phone": "brings the app back" },
+      { "person": "presses play or pause" },
+      { "phone": "enters picture-in-picture" },
+      { "phone": "closes picture-in-picture" },
+      { "page says": "the video is playing" },
+      { "page says": "the video is paused" }
+    ],
+    "then": {
+      "asked of the page": [
+        "get ready and play",
+        "hide the Twitch controls",
+        "list the qualities",
+        "accept the content warning",
+        "pause",
+        "play",
+        "pause",
+        "pause"
+      ],
+      "paused": true
+    }
+  },
+  {
+    "name": "going over to Twitch's own controls after that, the first press on play counts",
+    "given": { "phone": "Android", "so far": "the page has loaded", "settings": { "toggleableOverlay": true } },
+    "when": [
+      { "phone": "enters picture-in-picture" },
+      { "phone": "closes picture-in-picture" },
+      { "phone": "brings the app back" },
+      { "person": "long-presses the video" },
+      { "page says": "the video is playing" }
+    ],
+    "then": {
+      "paused": false,
+      "asked of the page": [
+        "get ready and play",
+        "hide the Twitch controls",
+        "list the qualities",
+        "accept the content warning",
+        "pause",
+        "show the Twitch controls",
+        "stop measuring latency"
+      ]
+    }
   }
 ]

@@ -44,7 +44,7 @@
     ]
   },
   {
-    "name": "live channels are in the reverse of Twitch's order",
+    "name": "live channels keep Twitch's order",
     "given": [
       {
         "name": "Ash",
@@ -64,13 +64,12 @@
       }
     ],
     "then": [
-      "Birch",
-      "Oak",
       "Ash",
+      "Oak",
+      "Birch",
       "Elm"
     ],
-    "note": "Twitch puts the best match first.",
-    "bug": "The best live match ends up under the worse ones. It should be Ash, Oak, Birch, then Elm."
+    "note": "Twitch puts the best match first."
   },
   {
     "name": "a single channel is shown alone",

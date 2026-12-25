@@ -37,14 +37,14 @@
     },
     "then": {
       "started": {
-        "url": "https://api.twitch.tv/helix/streams/followed?user_id=9001",
+        "url": "https://api.twitch.tv/helix/streams/followed",
         "method": "GET"
       },
       "finished": {
         "status": 401
       }
     },
-    "note": "The whole address is handed over, with everything after the question mark."
+    "note": "Who it was about stays on the phone."
   },
   {
     "name": "a request without a reply has no status",
@@ -61,7 +61,7 @@
     },
     "then": {
       "started": {
-        "url": "https://api.twitch.tv/helix/users/blocks?target_user_id=3001",
+        "url": "https://api.twitch.tv/helix/users/blocks",
         "method": "PUT"
       },
       "finished": {}
@@ -87,7 +87,7 @@
     },
     "then": {
       "started": {
-        "url": "https://api.twitch.tv/helix/moderation/bans?broadcaster_id=1001&moderator_id=9001",
+        "url": "https://api.twitch.tv/helix/moderation/bans",
         "method": "POST"
       },
       "finished": {
@@ -110,7 +110,7 @@
     },
     "then": {
       "started": {
-        "url": "https://api.twitch.tv/helix/users/blocks?target_user_id=3001",
+        "url": "https://api.twitch.tv/helix/users/blocks",
         "method": "DELETE"
       },
       "finished": {

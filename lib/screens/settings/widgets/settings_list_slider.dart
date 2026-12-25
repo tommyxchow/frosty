@@ -49,10 +49,12 @@ class _SettingsListSliderState extends State<SettingsListSlider> {
   @override
   Widget build(BuildContext context) {
     return ListTile(
-      title: Row(
+      // The value moves below the title when large text leaves it no room.
+      title: Wrap(
+        alignment: WrapAlignment.spaceBetween,
+        spacing: 8,
         children: [
           Text(widget.title),
-          const Spacer(),
           Text(
             widget.trailing,
             style: const TextStyle(
@@ -72,8 +74,7 @@ class _SettingsListSliderState extends State<SettingsListSlider> {
               min: widget.min,
               max: widget.max,
               divisions: widget.divisions,
-              onChanged:
-                  widget.onChanged != null ? _handleChanged : null,
+              onChanged: widget.onChanged != null ? _handleChanged : null,
             ),
             if (widget.subtitle != null) Text(widget.subtitle!),
           ],

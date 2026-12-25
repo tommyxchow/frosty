@@ -23,6 +23,14 @@ mixin _$ListStore on ListStoreBase, Store {
     () => super.isLoading,
     name: 'ListStoreBase.isLoading',
   )).value;
+  Computed<bool>? _$isLoadingFirstStreamsComputed;
+
+  @override
+  bool get isLoadingFirstStreams =>
+      (_$isLoadingFirstStreamsComputed ??= Computed<bool>(
+        () => super.isLoadingFirstStreams,
+        name: 'ListStoreBase.isLoadingFirstStreams',
+      )).value;
   Computed<bool>? _$hasMoreOfflineChannelsComputed;
 
   @override
@@ -39,11 +47,19 @@ mixin _$ListStore on ListStoreBase, Store {
         () => super.streams,
         name: 'ListStoreBase.streams',
       )).value;
-  Computed<List<dynamic>>? _$allPinnedChannelsComputed;
+  Computed<List<StreamTwitch>>? _$unpinnedStreamsComputed;
 
   @override
-  List<dynamic> get allPinnedChannels =>
-      (_$allPinnedChannelsComputed ??= Computed<List<dynamic>>(
+  List<StreamTwitch> get unpinnedStreams =>
+      (_$unpinnedStreamsComputed ??= Computed<List<StreamTwitch>>(
+        () => super.unpinnedStreams,
+        name: 'ListStoreBase.unpinnedStreams',
+      )).value;
+  Computed<List<StreamTwitch>>? _$allPinnedChannelsComputed;
+
+  @override
+  List<StreamTwitch> get allPinnedChannels =>
+      (_$allPinnedChannelsComputed ??= Computed<List<StreamTwitch>>(
         () => super.allPinnedChannels,
         name: 'ListStoreBase.allPinnedChannels',
       )).value;
@@ -55,6 +71,53 @@ mixin _$ListStore on ListStoreBase, Store {
         () => super.offlineChannels,
         name: 'ListStoreBase.offlineChannels',
       )).value;
+  Computed<String?>? _$errorComputed;
+
+  @override
+  String? get error => (_$errorComputed ??= Computed<String?>(
+    () => super.error,
+    name: 'ListStoreBase.error',
+  )).value;
+
+  late final _$_streamsCursorAtom = Atom(
+    name: 'ListStoreBase._streamsCursor',
+    context: context,
+  );
+
+  @override
+  String? get _streamsCursor {
+    _$_streamsCursorAtom.reportRead();
+    return super._streamsCursor;
+  }
+
+  @override
+  set _streamsCursor(String? value) {
+    _$_streamsCursorAtom.reportWrite(value, super._streamsCursor, () {
+      super._streamsCursor = value;
+    });
+  }
+
+  late final _$_offlineChannelsCursorAtom = Atom(
+    name: 'ListStoreBase._offlineChannelsCursor',
+    context: context,
+  );
+
+  @override
+  String? get _offlineChannelsCursor {
+    _$_offlineChannelsCursorAtom.reportRead();
+    return super._offlineChannelsCursor;
+  }
+
+  @override
+  set _offlineChannelsCursor(String? value) {
+    _$_offlineChannelsCursorAtom.reportWrite(
+      value,
+      super._offlineChannelsCursor,
+      () {
+        super._offlineChannelsCursor = value;
+      },
+    );
+  }
 
   late final _$_allStreamsAtom = Atom(
     name: 'ListStoreBase._allStreams',
@@ -98,6 +161,24 @@ mixin _$ListStore on ListStoreBase, Store {
         super._isAllStreamsLoading = value;
       },
     );
+  }
+
+  late final _$_hasLoadedStreamsAtom = Atom(
+    name: 'ListStoreBase._hasLoadedStreams',
+    context: context,
+  );
+
+  @override
+  bool get _hasLoadedStreams {
+    _$_hasLoadedStreamsAtom.reportRead();
+    return super._hasLoadedStreams;
+  }
+
+  @override
+  set _hasLoadedStreams(bool value) {
+    _$_hasLoadedStreamsAtom.reportWrite(value, super._hasLoadedStreams, () {
+      super._hasLoadedStreams = value;
+    });
   }
 
   late final _$_pinnedStreamsAtom = Atom(
@@ -272,23 +353,87 @@ mixin _$ListStore on ListStoreBase, Store {
     );
   }
 
-  late final _$_errorAtom = Atom(
-    name: 'ListStoreBase._error',
+  late final _$_streamsErrorAtom = Atom(
+    name: 'ListStoreBase._streamsError',
     context: context,
   );
 
-  String? get error {
-    _$_errorAtom.reportRead();
-    return super._error;
+  String? get streamsError {
+    _$_streamsErrorAtom.reportRead();
+    return super._streamsError;
   }
 
   @override
-  String? get _error => error;
+  String? get _streamsError => streamsError;
 
   @override
-  set _error(String? value) {
-    _$_errorAtom.reportWrite(value, super._error, () {
-      super._error = value;
+  set _streamsError(String? value) {
+    _$_streamsErrorAtom.reportWrite(value, super._streamsError, () {
+      super._streamsError = value;
+    });
+  }
+
+  late final _$_pinnedStreamsErrorAtom = Atom(
+    name: 'ListStoreBase._pinnedStreamsError',
+    context: context,
+  );
+
+  String? get pinnedStreamsError {
+    _$_pinnedStreamsErrorAtom.reportRead();
+    return super._pinnedStreamsError;
+  }
+
+  @override
+  String? get _pinnedStreamsError => pinnedStreamsError;
+
+  @override
+  set _pinnedStreamsError(String? value) {
+    _$_pinnedStreamsErrorAtom.reportWrite(value, super._pinnedStreamsError, () {
+      super._pinnedStreamsError = value;
+    });
+  }
+
+  late final _$_offlineChannelsErrorAtom = Atom(
+    name: 'ListStoreBase._offlineChannelsError',
+    context: context,
+  );
+
+  String? get offlineChannelsError {
+    _$_offlineChannelsErrorAtom.reportRead();
+    return super._offlineChannelsError;
+  }
+
+  @override
+  String? get _offlineChannelsError => offlineChannelsError;
+
+  @override
+  set _offlineChannelsError(String? value) {
+    _$_offlineChannelsErrorAtom.reportWrite(
+      value,
+      super._offlineChannelsError,
+      () {
+        super._offlineChannelsError = value;
+      },
+    );
+  }
+
+  late final _$_nextPageFailedAtom = Atom(
+    name: 'ListStoreBase._nextPageFailed',
+    context: context,
+  );
+
+  bool get nextPageFailed {
+    _$_nextPageFailedAtom.reportRead();
+    return super._nextPageFailed;
+  }
+
+  @override
+  bool get _nextPageFailed => nextPageFailed;
+
+  @override
+  set _nextPageFailed(bool value) {
+    _$_nextPageFailedAtom.reportWrite(value, super._nextPageFailed, () {
+      super._nextPageFailed = value;
     });
   }
 
@@ -298,8 +443,10 @@ mixin _$ListStore on ListStoreBase, Store {
   );
 
   @override
-  Future<void> getStreams() {
-    return _$getStreamsAsyncAction.run(() => super.getStreams());
+  Future<String?> getStreams({bool fromStart = false}) {
+    return _$getStreamsAsyncAction.run(
+      () => super.getStreams(fromStart: fromStart),
+    );
   }
 
   late final _$getPinnedStreamsAsyncAction = AsyncAction(
@@ -318,9 +465,9 @@ mixin _$ListStore on ListStoreBase, Store {
   );
 
   @override
-  Future<void> getOfflineChannels() {
+  Future<void> getOfflineChannels({bool fromStart = false}) {
     return _$getOfflineChannelsAsyncAction.run(
-      () => super.getOfflineChannels(),
+      () => super.getOfflineChannels(fromStart: fromStart),
     );
   }
 
@@ -330,7 +477,7 @@ mixin _$ListStore on ListStoreBase, Store {
   );
 
   @override
-  Future<void> refreshStreams() {
+  Future<String?> refreshStreams() {
     return _$refreshStreamsAsyncAction.run(() => super.refreshStreams());
   }
 
@@ -353,10 +500,13 @@ showJumpButton: ${showJumpButton},
 isOfflineChannelsExpanded: ${isOfflineChannelsExpanded},
 hasMore: ${hasMore},
 isLoading: ${isLoading},
+isLoadingFirstStreams: ${isLoadingFirstStreams},
 hasMoreOfflineChannels: ${hasMoreOfflineChannels},
 streams: ${streams},
+unpinnedStreams: ${unpinnedStreams},
 allPinnedChannels: ${allPinnedChannels},
-offlineChannels: ${offlineChannels}
+offlineChannels: ${offlineChannels},
+error: ${error}
     ''';
   }
 }

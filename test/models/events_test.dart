@@ -13,6 +13,8 @@ void main() {
       'by': change.body?.actor.displayName,
       'added': change.body?.pushed?.map((each) => each.value?.name),
       'removed': change.body?.pulled?.map((each) => each.oldValue?.name),
+      if (change.body?.renames case final renamed? when renamed.isNotEmpty)
+        'renamed': {for (final each in renamed) each.from: each.to},
     }, c.then);
   });
 

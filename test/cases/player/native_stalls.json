@@ -195,7 +195,7 @@
     }
   },
   {
-    "name": "an error during those 10 seconds still lets them count",
+    "name": "an error during those 10 seconds means they don't count",
     "given": { "playing": true },
     "when": [
       { "at": 2, "player": "error", "statusCode": 404 },
@@ -212,13 +212,10 @@
         { "at": 3, "ask": "permission", "as": "guest" },
         { "at": 3, "ask": "load" },
         { "at": 4, "ask": "permission", "as": "guest" },
-        { "at": 4, "ask": "load" },
-        { "at": 16, "ask": "permission", "as": "guest" },
-        { "at": 16, "ask": "load" }
+        { "at": 4, "ask": "load" }
       ],
-      "shows": [{ "at": 15.9, "error": "Broken" }, { "at": 16, "error": null, "loading": true }]
-    },
-    "bug": "The player stopped after 1 second, so the earlier tries should still count and the message should stay. Only the error forgets to end the 10 seconds; a stall, a pause and the end of the stream all do."
+      "shows": [{ "at": 16, "error": "Not found", "loading": false }]
+    }
   },
   {
     "name": "a pause during those 10 seconds means they don't count",
@@ -405,39 +402,74 @@
     }
   },
   {
-    "name": "a player that starts out stopped is waited for without end",
+    "name": "a player that starts out stopped is handled like a stall",
     "given": {},
     "when": [{ "at": 1, "player": "pause" }],
     "then": {
-      "asks": [{ "at": 0, "ask": "permission", "as": "guest" }, { "at": 0, "ask": "load" }],
-      "until": 120,
-      "shows": [{ "at": 120, "loading": true, "error": null }]
-    },
-    "bug": "Nothing ends the loading state: there is no wait, no message and no new try until the viewer refreshes."
+      "asks": [
+        { "at": 0, "ask": "permission", "as": "guest" },
+        { "at": 0, "ask": "load" },
+        { "at": 9, "ask": "jump to live" },
+        { "at": 9, "ask": "play" },
+        { "at": 17, "ask": "permission", "as": "guest" },
+        { "at": 17, "ask": "load" }
+      ],
+      "until": 60,
+      "shows": [{ "at": 17, "loading": true, "error": null }]
+    }
   },
   {
-    "name": "a player that stops while the stream loads afresh is waited for without end",
+    "name": "a player that stops while the stream loads afresh is handled like a stall",
     "given": { "playing": true },
     "when": [{ "at": 5, "tap": "refresh" }, { "at": 5.5, "player": "pause" }],
     "then": {
-      "asks": [{ "at": 5, "ask": "permission", "as": "guest" }, { "at": 5, "ask": "load" }],
-      "until": 120,
-      "shows": [{ "at": 120, "loading": true, "error": null }]
-    },
-    "bug": "Nothing ends the loading state: there is no wait, no message and no new try until the viewer refreshes."
+      "asks": [
+        { "at": 5, "ask": "permission", "as": "guest" },
+        { "at": 5, "ask": "load" },
+        { "at": 13.5, "ask": "jump to live" },
+        { "at": 13.5, "ask": "play" },
+        { "at": 21.5, "ask": "permission", "as": "guest" },
+        { "at": 21.5, "ask": "load" }
+      ],
+      "until": 60,
+      "shows": [{ "at": 21.5, "loading": true, "error": null }]
+    }
   },
   {
-    "name": "a player that says it is loading and then nothing else is waited for without end",
+    "name": "a player that says it is loading and then nothing else is handled like a stall",
     "given": {},
     "when": [{ "at": 1, "player": "loading" }],
     "then": {
       "asks": [
         { "at": 0, "ask": "permission", "as": "guest" },
-        { "at": 0, "ask": "load" }
+        { "at": 0, "ask": "load" },
+        { "at": 9, "ask": "jump to live" },
+        { "at": 9, "ask": "play" },
+        { "at": 17, "ask": "permission", "as": "guest" },
+        { "at": 17, "ask": "load" }
       ],
-      "shows": [{ "at": 120, "loading": true, "error": null }]
+      "shows": [{ "at": 17, "loading": true, "error": null }],
+      "until": 60
+    }
+  },
+  {
+    "name": "a player that stops while Twitch is slow to give permission is left alone",
+    "given": { "permissionTakes": 20 },
+    "when": [
+      { "at": 22, "player": "play" },
+      { "at": 25, "tap": "refresh" },
+      { "at": 26, "player": "pause" }
+    ],
+    "then": {
+      "asks": [
+        { "at": 0, "ask": "permission", "as": "guest" },
+        { "at": 20, "ask": "load" },
+        { "at": 25, "ask": "permission", "as": "guest" },
+        { "at": 45, "ask": "load" }
+      ],
+      "until": 60
     },
-    "bug": "The viewer is left with a spinner until they refresh. The 8-second wait should cover loading too."
+    "note": "That is the old stream stopping."
   },
   {
     "name": "a player that stops by itself after the first picture is left alone",
@@ -469,25 +501,17 @@
     "then": { "asks": [{ "at": 6, "ask": "pause" }], "until": 40 }
   },
   {
-    "name": "pausing while a stall is being looked into doesn't stop the player from being started",
+    "name": "pausing while a stall is being looked into leaves the player paused",
     "given": { "playing": true },
     "when": [
       { "at": 5, "player": "buffering" },
       { "at": 12, "channel": "unreachable" },
       { "at": 14, "tap": "play or pause" }
     ],
-    "then": {
-      "asks": [
-        { "at": 14, "ask": "pause" },
-        { "at": 15, "ask": "jump to live" },
-        { "at": 15, "ask": "play" }
-      ],
-      "until": 22
-    },
-    "bug": "The viewer paused, so the player should stay paused. The app checks for a pause before it asks Twitch about the channel, but not again after the answer."
+    "then": { "asks": [{ "at": 14, "ask": "pause" }], "until": 22 }
   },
   {
-    "name": "pausing just before a stalled stream is loaded afresh puts that off, and then play does nothing",
+    "name": "pausing just before a stalled stream is loaded afresh puts that off until play",
     "given": { "playing": true },
     "when": [
       { "at": 5, "player": "buffering" },
@@ -500,11 +524,35 @@
       "asks": [
         { "at": 13, "ask": "jump to live" },
         { "at": 13, "ask": "play" },
-        { "at": 22, "ask": "pause" }
+        { "at": 22, "ask": "pause" },
+        { "at": 40, "ask": "permission", "as": "guest" },
+        { "at": 40, "ask": "load" }
       ],
       "until": 60
-    },
-    "bug": "Play should load the stream afresh. It is the same mistake as when a paused stream is turned away by the server."
+    }
+  },
+  {
+    "name": "a stall that ends while it is being looked into is left alone",
+    "given": { "playing": true },
+    "when": [
+      { "at": 5, "player": "buffering" },
+      { "at": 12, "channel": "unreachable" },
+      { "at": 14, "player": "play" }
+    ],
+    "then": { "asks": [], "until": 40 }
+  },
+  {
+    "name": "refreshing while a stall is being looked into only loads the stream once",
+    "given": { "playing": true },
+    "when": [
+      { "at": 5, "player": "buffering" },
+      { "at": 12, "channel": "unreachable" },
+      { "at": 14, "tap": "refresh" }
+    ],
+    "then": {
+      "asks": [{ "at": 14, "ask": "permission", "as": "guest" }, { "at": 14, "ask": "load" }],
+      "until": 40
+    }
   },
   {
     "name": "a stall is still handled when Twitch can't say whether the channel is live",
@@ -522,7 +570,20 @@
     }
   },
   {
-    "name": "a message about a stall stays up when the video starts again by itself",
+    "name": "a stall is handled even when Twitch was never able to say whether the channel is live",
+    "given": { "channel": "unreachable" },
+    "when": [{ "at": 3, "player": "play" }, { "at": 5, "player": "buffering" }],
+    "then": {
+      "asks": [
+        { "at": 0, "ask": "permission", "as": "guest" },
+        { "at": 0, "ask": "load" },
+        { "at": 15, "ask": "jump to live" },
+        { "at": 15, "ask": "play" }
+      ]
+    }
+  },
+  {
+    "name": "a message about a stall goes away when the video starts again by itself",
     "given": { "playing": true },
     "when": [
       { "at": 2, "player": "error", "statusCode": 404 },
@@ -534,12 +595,43 @@
     "then": {
       "shows": [
         {
-          "at": 40,
-          "paused": false,
-          "error": "Stream stalled. Try refreshing or switch to the legacy WebView player in Settings."
-        }
+          "at": 24.9,
+          "error": "Stream stalled. Try refreshing or switch to the legacy WebView player in Settings.",
+          "controls": true
+        },
+        { "at": 25, "paused": false, "error": null, "controls": true },
+        { "at": 30, "controls": false }
       ]
-    },
-    "bug": "The message covers a stream that is playing. It should go away when the picture is back."
+    }
+  },
+  {
+    "name": "giving up on a stall without a connection blames the connection, until the video starts again by itself",
+    "given": { "playing": true },
+    "when": [
+      { "at": 2, "player": "error", "statusCode": 404 },
+      { "at": 3, "player": "error", "statusCode": 404 },
+      { "at": 4, "player": "error", "statusCode": 404 },
+      { "at": 5, "player": "buffering" },
+      { "at": 14, "channel": "unreachable" },
+      { "at": 40, "channel": "live" },
+      { "at": 41, "player": "play" }
+    ],
+    "then": {
+      "asks": [
+        { "at": 2, "ask": "permission", "as": "guest" },
+        { "at": 2, "ask": "load" },
+        { "at": 3, "ask": "permission", "as": "guest" },
+        { "at": 3, "ask": "load" },
+        { "at": 4, "ask": "permission", "as": "guest" },
+        { "at": 4, "ask": "load" },
+        { "at": 13, "ask": "jump to live" },
+        { "at": 13, "ask": "play" }
+      ],
+      "shows": [
+        { "at": 23, "error": "Can't reach Twitch. Check your connection.", "controls": true },
+        { "at": 41, "error": null }
+      ],
+      "until": 120
+    }
   }
 ]

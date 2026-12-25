@@ -232,7 +232,7 @@
         },
         {
           "value": 1.0,
-          "shown": "1 seconds"
+          "shown": "1 second"
         },
         {
           "value": 30.0,
@@ -243,8 +243,7 @@
           "shown": "29 seconds"
         }
       ]
-    },
-    "bug": "One second reads \"1 seconds\". It should be \"1 second\"."
+    }
   },
   {
     "name": "\"Overlay chat opacity\" goes from 0% to 100% in steps of 10%",

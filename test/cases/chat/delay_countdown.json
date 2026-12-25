@@ -290,7 +290,7 @@
     ],
     "then": {
       "shown": [
-        "Chat disconnected. Please check your connection."
+        "Reconnecting... (attempt 1 of 5)"
       ]
     }
   },
@@ -470,7 +470,7 @@
     }
   },
   {
-    "name": "a delay under a second counts down from nothing",
+    "name": "a delay under a second needs no countdown",
     "given": {
       "settings": {
         "chatDelay": 0.5
@@ -482,17 +482,9 @@
       }
     ],
     "then": {
-      "timeline": [
-        [
-          0,
-          "Chat will sync in 0s..."
-        ]
-      ],
-      "shown": [
-        "Chat will sync in 0s..."
-      ]
-    },
-    "bug": "It says 0s for a whole second. It should say nothing, or 1s."
+      "timeline": [],
+      "shown": []
+    }
   },
   {
     "name": "turning the video on without a delay counts nothing",
@@ -703,6 +695,47 @@
       "shown": [
         "Chat will sync in 5s..."
       ]
+    }
+  },
+  {
+    "name": "the countdown doesn't move someone reading back",
+    "given": {
+      "settings": {
+        "chatDelay": 2.0
+      }
+    },
+    "when": [
+      {
+        "after": 3
+      },
+      {
+        "server": "@display-name=Rowan;id=m1;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Good morning"
+      },
+      {
+        "after": 3
+      },
+      {
+        "userScrolls": "up"
+      },
+      {
+        "serverRepeats": {
+          "line": "@display-name=Rowan;id=m{n} :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Number {n}",
+          "times": 500
+        }
+      },
+      {
+        "after": 3
+      },
+      {
+        "userReconnects": true
+      },
+      {
+        "after": 0.2
+      }
+    ],
+    "then": {
+      "missed": 500,
+      "first": "Rowan: Good morning"
     }
   }
 ]

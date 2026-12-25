@@ -84,6 +84,7 @@ final calls = <String, Future<Object?> Function(Apis on, Json a)>{
   // People
   'signed-in user': (on, a) => on.twitch.getUserInfo(),
   'user': (on, a) => on.twitch.getUser(userLogin: a['login'], id: a['userId']),
+  'users': (on, a) => on.twitch.getUsers(userLogins: [...a['logins'] as List]),
   'channel': (on, a) => on.twitch.getChannel(userId: a['userId']),
   'subscriber count': (on, a) =>
       on.twitch.getSubscriberCount(userId: a['userId']),
@@ -542,8 +543,8 @@ Object? describe(Object? value) => switch (value) {
     'moderatorBadge': ?_images(room.modUrls),
     'emotes': describe(emotes),
   },
-  (final String setId, final List<Emote> emotes) => {
-    'setId': setId,
+  (final String? setId, final List<Emote> emotes) => {
+    'setId': ?setId,
     'emotes': describe(emotes),
   },
   final PlaybackAccessToken t => {

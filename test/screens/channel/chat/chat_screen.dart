@@ -273,7 +273,7 @@ List<String> _linesUnder(Element element) {
       if (line.isNotEmpty) lines.add(line);
       return;
     }
-    element.visitChildren(visit);
+    element.debugVisitOnstageChildren(visit);
   }
 
   visit(element);

@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
+import 'package:flutter/foundation.dart';
 
 /// Common type aliases to reduce repetition
 typedef JsonMap = Map<String, dynamic>;
@@ -44,6 +45,21 @@ class UnauthorizedException extends ApiException {
     : super(message, 401, DioExceptionType.badResponse);
 }
 
+/// The server answered, but not with what the app expects.
+class UnreadableReplyException extends ApiException {
+  const UnreadableReplyException()
+    : super('Unexpected reply from the server. Please try again later');
+}
+
+/// The part of an address that is safe to put in a report. What comes after it
+/// can hold the client secret, a token or who someone is.
+Uri withoutQuery(Uri uri) => Uri(
+  scheme: uri.scheme,
+  host: uri.host,
+  port: uri.hasPort ? uri.port : null,
+  path: uri.path,
+);
+
 /// Base API client to eliminate code duplication across API services
 abstract class BaseApiClient {
   final Dio _dio;
@@ -76,7 +92,7 @@ abstract class BaseApiClient {
         options: Options(headers: headers),
         cancelToken: cancelToken,
       );
-      return response.data as T;
+      return readReply<T>(() => response.data as T);
     } on DioException catch (e) {
       throw _handleError(e);
     }
@@ -99,7 +115,7 @@ abstract class BaseApiClient {
         options: Options(headers: headers),
         cancelToken: cancelToken,
       );
-      return response.data as T;
+      return readReply<T>(() => response.data as T);
     } on DioException catch (e) {
       throw _handleError(e);
     }
@@ -122,7 +138,7 @@ abstract class BaseApiClient {
         options: Options(headers: headers),
         cancelToken: cancelToken,
       );
-      return response.data as T;
+      return readReply<T>(() => response.data as T);
     } on DioException catch (e) {
       throw _handleError(e);
     }
@@ -143,9 +159,23 @@ abstract class BaseApiClient {
         options: Options(headers: headers),
         cancelToken: cancelToken,
       );
-      return response.data as T;
+      return readReply<T>(() => response.data as T);
     } on DioException catch (e) {
       throw _handleError(e);
+    }
+  }
+
+  /// Runs [read] on a reply. One that isn't what [read] expects, like the
+  /// sign-in page of a hotel network, becomes an [ApiException] that callers
+  /// can handle like any other failure.
+  R readReply<R>(R Function() read) {
+    try {
+      return read();
+    } on ApiException {
+      rethrow;
+    } catch (e, stack) {
+      if (kDebugMode) debugPrint('Unreadable reply: $e');
+      Error.throwWithStackTrace(const UnreadableReplyException(), stack);
     }
   }
 
@@ -162,17 +192,20 @@ abstract class BaseApiClient {
       DioExceptionType.connectionTimeout ||
       DioExceptionType.sendTimeout ||
       DioExceptionType.receiveTimeout ||
-      DioExceptionType.transformTimeout =>
-        TimeoutException(_getTimeoutMessage(error.type)),
+      DioExceptionType.transformTimeout => TimeoutException(
+        _getTimeoutMessage(error.type),
+      ),
       DioExceptionType.connectionError => NetworkException(
         'No internet connection. Please check your network.',
       ),
       DioExceptionType.badResponse => _handleHttpError(error),
       DioExceptionType.cancel => ApiException('Request was cancelled'),
-      DioExceptionType.badCertificate =>
-        ApiException('Security certificate error'),
-      DioExceptionType.unknown =>
-        ApiException(error.message ?? 'An unexpected error occurred'),
+      DioExceptionType.badCertificate => ApiException(
+        'Security certificate error',
+      ),
+      DioExceptionType.unknown => ApiException(
+        error.message ?? 'An unexpected error occurred',
+      ),
     };
 
     // Record server errors and unexpected failures to Crashlytics.
@@ -184,7 +217,9 @@ abstract class BaseApiClient {
         FirebaseCrashlytics.instance.recordError(
           exception,
           error.stackTrace,
-          reason: '${error.requestOptions.method} ${error.requestOptions.uri}',
+          reason:
+              '${error.requestOptions.method} '
+              '${withoutQuery(error.requestOptions.uri)}',
         );
       } catch (_) {
         // Firebase may not be initialized (e.g., in tests).
@@ -218,10 +253,11 @@ abstract class BaseApiClient {
     // Extract error message from server response
     String? serverMessage;
     if (responseData is JsonMap) {
-      serverMessage =
-          responseData['message'] as String? ??
-          responseData['error'] as String? ??
-          responseData['error_description'] as String?;
+      serverMessage = [
+        responseData['message'],
+        responseData['error'],
+        responseData['error_description'],
+      ].whereType<String>().firstOrNull;
     }
 
     switch (statusCode) {
@@ -252,6 +288,12 @@ abstract class BaseApiClient {
         );
       case 504:
         return ServerException('Server timeout. Please try again', 504);
+      // The rest of the 4xx are about the request too, not a broken server.
+      case final int status when status >= 400 && status < 500:
+        return ApiException(
+          serverMessage ?? 'HTTP Error $status occurred',
+          status,
+        );
       default:
         return ServerException(
           serverMessage ?? 'HTTP Error $statusCode occurred',

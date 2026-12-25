@@ -21,8 +21,11 @@ Future<T?> showModalBottomSheetWithProperFocus<T>({
   AnimationController? transitionAnimationController,
   Offset? anchorPoint,
 }) {
-  // Clear focus and its history so it can't be auto-restored
-  FocusScope.of(context).unfocus();
+  // Clear focus and its history so it can't be auto-restored. Only the field
+  // itself can clear it, the scope would keep it.
+  FocusScope.of(context)
+    ..focusedChild?.unfocus()
+    ..unfocus();
 
   return showModalBottomSheet<T>(
     context: context,

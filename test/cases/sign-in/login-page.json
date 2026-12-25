@@ -314,11 +314,12 @@
       "pageOpen": true,
       "saved": {
         "default_token": "FAKE-GUEST"
-      }
+      },
+      "shows": "Twitch login canceled. Frosty wasn't given access."
     }
   },
   {
-    "name": "refusing still closes the page and saves Twitch's web session for a guest",
+    "name": "refusing says so, closes the page and saves nothing",
     "given": {
       "saved": {
         "default_token": "FAKE-GUEST"
@@ -340,13 +341,42 @@
     "then": {
       "signedIn": false,
       "pageOpen": false,
-      "webSession": "FAKE-WEB",
+      "webSession": null,
       "saved": {
-        "default_token": "FAKE-GUEST",
-        "gql_token": "FAKE-WEB"
-      }
+        "default_token": "FAKE-GUEST"
+      },
+      "shows": "Twitch login canceled. Frosty wasn't given access."
+    }
+  },
+  {
+    "name": "a login Twitch doesn't accept saves no web session",
+    "given": {
+      "saved": {
+        "default_token": "FAKE-GUEST"
+      },
+      "tokens": {
+        "FAKE-GUEST": {}
+      },
+      "from": "settings",
+      "webCookie": "FAKE-WEB"
     },
-    "bug": "The page closes as if it had worked, without a word, and a guest's video plays as whoever is signed in to Twitch on the web. It should say access was refused and save nothing."
+    "when": [
+      {
+        "page": "https://twitch.tv/login#access_token=FAKE-UNKNOWN&token_type=bearer"
+      },
+      {
+        "page": "https://www.twitch.tv/?no-reload=true"
+      }
+    ],
+    "then": {
+      "signedIn": false,
+      "pageOpen": false,
+      "webSession": null,
+      "saved": {
+        "default_token": "FAKE-GUEST"
+      },
+      "shows": "Twitch didn't accept that login. Please try again."
+    }
   },
   {
     "name": "on the first run, Twitch's home page leads to the setup step",
@@ -433,6 +463,38 @@
       "pageOpen": true
     },
     "note": "It is meant to close itself once the new permissions are checked and saved."
+  },
+  {
+    "name": "refusing moderator tools says they weren't granted",
+    "given": {
+      "saved": {
+        "user_token": "FAKE-WILLOW"
+      },
+      "tokens": {
+        "FAKE-WILLOW": {
+          "id": "9001",
+          "name": "Willow",
+          "permissions": [
+            "chat:read"
+          ]
+        }
+      },
+      "from": "moderator tools"
+    },
+    "when": [
+      {
+        "page": "https://twitch.tv/login?error=access_denied&error_description=The+user+denied+you+access"
+      }
+    ],
+    "then": {
+      "signedIn": true,
+      "pageOpen": true,
+      "saved": {
+        "user_token": "FAKE-WILLOW",
+        "last_user_id": "9001"
+      },
+      "shows": "Moderator permissions were not granted. Your current session was kept."
+    }
   },
   {
     "name": "allowing moderator tools again closes the page once the new permissions are saved",

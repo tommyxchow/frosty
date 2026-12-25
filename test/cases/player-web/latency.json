@@ -30,11 +30,10 @@
     "then": { "latency": "N/A", "chat delay": 5 }
   },
   {
-    "name": "a reading in another language with a full stop at the end is shown but chat can't follow it",
+    "name": "a reading in another language with a full stop at the end moves chat too",
     "given": { "settings": { "autoSyncChatDelay": true } },
     "when": [{ "page says": { "latency": "4.69 Sek." } }],
-    "then": { "latency": "4.69 Sek.", "chat delay": 0 },
-    "bug": "Chat should wait 4.69 seconds. The full stop is kept as part of the number, which then can't be read."
+    "then": { "latency": "4.69 Sek.", "chat delay": 4.69 }
   },
   {
     "name": "29 seconds behind is still normal",
@@ -126,7 +125,7 @@
     }
   },
   {
-    "name": "a stream that never catches up is reloaded over and over",
+    "name": "a stream that never catches up is left alone after three tries",
     "given": {},
     "when": [
       { "page says": { "latency": "40s" } },
@@ -142,17 +141,13 @@
       { "page says": { "latency": "40s" } }
     ],
     "then": {
-      "pages loaded": [
-        "https://player.twitch.tv/?channel=mapletree&muted=false&parent=frosty",
-        "https://player.twitch.tv/?channel=mapletree&muted=false&parent=frosty",
-        "https://player.twitch.tv/?channel=mapletree&muted=false&parent=frosty",
-        "https://player.twitch.tv/?channel=mapletree&muted=false&parent=frosty"
-      ]
+      "asked of the page": ["jump to live", "stop measuring latency", "jump to live"],
+      "pages loaded": ["https://player.twitch.tv/?channel=mapletree&muted=false&parent=frosty"]
     },
-    "bug": "It should give up after three tries, as the native player does. A slow phone or a wrong clock never gets better, and every reload stops the video."
+    "note": "Two jumps to live, with a reload between them."
   },
   {
-    "name": "when the stream ends its latency and chat delay stay",
+    "name": "when the stream ends its latency and chat delay are cleared",
     "given": { "settings": { "autoSyncChatDelay": true, "showLatency": true } },
     "when": [
       { "page says": { "latency": "9s" } },
@@ -161,8 +156,7 @@
       { "person": "taps the video" },
       { "after": 2 }
     ],
-    "then": { "offline title": "Planting a tree", "latency": "9s", "chat delay": 9 },
-    "bug": "There is no video left to match, so both should be cleared, as the native player does. Chat keeps arriving nine seconds late."
+    "then": { "offline title": "Planting a tree", "chat delay": 0 }
   },
   {
     "name": "while only shown, latency rests with the controls hidden and goes on when they are back",
@@ -198,7 +192,7 @@
     "then": { "asked of the page": ["rest from measuring latency"] }
   },
   {
-    "name": "chat falls further and further behind while the video is paused",
+    "name": "chat stays where it was while the video is paused",
     "given": { "settings": { "autoSyncChatDelay": true } },
     "when": [
       { "page says": { "latency": "5s" } },
@@ -206,14 +200,12 @@
       { "page says": { "latency": "45s" } },
       { "page says": { "latency": "90s" } }
     ],
-    "then": { "chat delay": 90 },
-    "bug": "It should stay at 5 seconds. A paused video falls behind for as long as it is paused, so its readings should be ignored, as in the native player."
+    "then": { "chat delay": 5 }
   },
   {
-    "name": "a reading with a decimal comma is taken for a hundred times as much",
+    "name": "a reading with a decimal comma moves chat by its real number",
     "given": { "settings": { "autoSyncChatDelay": true } },
     "when": [{ "page says": { "latency": "4,69 Sek." } }],
-    "then": { "chat delay": 0, "asked of the page": ["jump to live"] },
-    "bug": "Chat should wait 4.69 seconds and the video should be left alone. The comma is dropped, so it reads as 469 seconds, and the next reading would reload the page."
+    "then": { "chat delay": 4.69, "asked of the page": [] }
   }
 ]

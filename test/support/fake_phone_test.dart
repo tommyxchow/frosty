@@ -48,15 +48,16 @@ void main() {
         app.phone.secureStorage.failing = true;
         await tester.pumpThrough(app.auth.init());
         expect(app.auth.isLoggedIn, isFalse);
-        expect(app.auth.error, contains('FAKE-STORAGE-FAILURE'));
+        expect(app.auth.token, 'FAKE-GUEST-TOKEN');
+        // The app looks for the sign-in again until someone signs out.
+        await tester.pumpThrough(app.auth.logout());
       },
     );
   });
 
-  testWidgets('the sign-in page saves the token and the web cookie', (
-    tester,
-  ) async {
+  testWidgets('the sign-in page saves the web cookie', (tester) async {
     await withApp(tester, (app) async {
+      await app.signIn();
       app.phone.cookies.twitchToken = 'FAKE-COOKIE';
       await app.show(const LoginWebView());
       expect(findWebView(), findsOneWidget);

@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frosty/models/playback_access_token.dart';
 
@@ -20,5 +21,22 @@ void main() {
       'hidesAds': token.hideAds,
       'subscriberOnlyQualities': token.restrictedQualities,
     }, c.then);
+  });
+
+  test('a token that can\'t be read leaves nothing of itself in the log', () {
+    final lines = <String?>[];
+    final print = debugPrint;
+    debugPrint = (line, {wrapWidth}) => lines.add(line);
+    addTearDown(() => debugPrint = print);
+
+    PlaybackAccessToken.fromGqlResponse({
+      'data': {
+        'streamPlaybackAccessToken': {
+          'value': '{"viewer": "FAKE-VIEWER", ',
+          'signature': 'FAKE-SIGNATURE',
+        },
+      },
+    });
+    expect(lines.single, isNot(contains('FAKE')));
   });
 }

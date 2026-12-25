@@ -1,3 +1,4 @@
+import 'package:collection/collection.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:frosty/apis/base_api_client.dart';
@@ -18,18 +19,25 @@ class TwitchApi extends BaseApiClient {
   static const String _recentMessagesUrl =
       'https://recent-messages.robotty.de/api/v2';
 
+  /// Twitch refuses a request about more.
+  static const _maxIdsPerRequest = 100;
+
   TwitchApi(Dio dio) : super(dio, _helixBaseUrl);
 
   /// Returns a list of all Twitch global emotes.
   Future<List<Emote>> getEmotesGlobal() async {
     final data = await get<JsonMap>('/chat/emotes/global');
 
-    final decoded = data['data'] as JsonList;
-    final emotes = decoded.map((emote) => EmoteTwitch.fromJson(emote)).toList();
+    return readReply(() {
+      final decoded = data['data'] as JsonList;
+      final emotes = decoded
+          .map((emote) => EmoteTwitch.fromJson(emote))
+          .toList();
 
-    return emotes
-        .map((emote) => Emote.fromTwitch(emote, EmoteType.twitchGlobal))
-        .toList();
+      return emotes
+          .map((emote) => Emote.fromTwitch(emote, EmoteType.twitchGlobal))
+          .toList();
+    });
   }
 
   /// Returns a list of a channel's Twitch emotes given their [id].
@@ -39,21 +47,25 @@ class TwitchApi extends BaseApiClient {
       queryParameters: {'broadcaster_id': id},
     );
 
-    final decoded = data['data'] as JsonList;
-    final emotes = decoded.map((emote) => EmoteTwitch.fromJson(emote)).toList();
+    return readReply(() {
+      final decoded = data['data'] as JsonList;
+      final emotes = decoded
+          .map((emote) => EmoteTwitch.fromJson(emote))
+          .toList();
 
-    return emotes.map((emote) {
-      switch (emote.emoteType) {
-        case 'bitstier':
-          return Emote.fromTwitch(emote, EmoteType.twitchBits);
-        case 'follower':
-          return Emote.fromTwitch(emote, EmoteType.twitchFollower);
-        case 'subscriptions':
-          return Emote.fromTwitch(emote, EmoteType.twitchChannel);
-        default:
-          return Emote.fromTwitch(emote, EmoteType.twitchChannel);
-      }
-    }).toList();
+      return emotes.map((emote) {
+        switch (emote.emoteType) {
+          case 'bitstier':
+            return Emote.fromTwitch(emote, EmoteType.twitchBits);
+          case 'follower':
+            return Emote.fromTwitch(emote, EmoteType.twitchFollower);
+          case 'subscriptions':
+            return Emote.fromTwitch(emote, EmoteType.twitchChannel);
+          default:
+            return Emote.fromTwitch(emote, EmoteType.twitchChannel);
+        }
+      }).toList();
+    });
   }
 
   /// Returns a list of Twitch emotes under the provided [setId].
@@ -63,40 +75,46 @@ class TwitchApi extends BaseApiClient {
       queryParameters: {'emote_set_id': setId},
     );
 
-    final decoded = data['data'] as JsonList;
-    final emotes = decoded.map((emote) => EmoteTwitch.fromJson(emote)).toList();
+    return readReply(() {
+      final decoded = data['data'] as JsonList;
+      final emotes = decoded
+          .map((emote) => EmoteTwitch.fromJson(emote))
+          .toList();
 
-    return emotes.map((emote) {
-      switch (emote.emoteType) {
-        case 'globals':
-        case 'smilies':
-          return Emote.fromTwitch(emote, EmoteType.twitchGlobal);
-        case 'subscriptions':
-          return Emote.fromTwitch(emote, EmoteType.twitchSub);
-        default:
-          return Emote.fromTwitch(emote, EmoteType.twitchUnlocked);
-      }
-    }).toList();
+      return emotes.map((emote) {
+        switch (emote.emoteType) {
+          case 'globals':
+          case 'smilies':
+            return Emote.fromTwitch(emote, EmoteType.twitchGlobal);
+          case 'subscriptions':
+            return Emote.fromTwitch(emote, EmoteType.twitchSub);
+          default:
+            return Emote.fromTwitch(emote, EmoteType.twitchUnlocked);
+        }
+      }).toList();
+    });
   }
 
   /// Returns a map of global Twitch badges to their [Emote] object.
   Future<Map<String, ChatBadge>> getBadgesGlobal() async {
     final data = await get<JsonMap>('/chat/badges/global');
 
-    final result = <String, ChatBadge>{};
-    final decoded = data['data'] as JsonList;
+    return readReply(() {
+      final result = <String, ChatBadge>{};
+      final decoded = data['data'] as JsonList;
 
-    for (final badge in decoded) {
-      final id = badge['set_id'] as String;
-      final versions = badge['versions'] as JsonList;
+      for (final badge in decoded) {
+        final id = badge['set_id'] as String;
+        final versions = badge['versions'] as JsonList;
 
-      for (final version in versions) {
-        final badgeInfo = BadgeInfoTwitch.fromJson(version);
-        result['$id/${badgeInfo.id}'] = ChatBadge.fromTwitch(badgeInfo);
+        for (final version in versions) {
+          final badgeInfo = BadgeInfoTwitch.fromJson(version);
+          result['$id/${badgeInfo.id}'] = ChatBadge.fromTwitch(badgeInfo);
+        }
       }
-    }
 
-    return result;
+      return result;
+    });
   }
 
   /// Returns a map of a channel's Twitch badges to their [Emote] object.
@@ -106,28 +124,35 @@ class TwitchApi extends BaseApiClient {
       queryParameters: {'broadcaster_id': id},
     );
 
-    final result = <String, ChatBadge>{};
-    final decoded = data['data'] as JsonList;
+    return readReply(() {
+      final result = <String, ChatBadge>{};
+      final decoded = data['data'] as JsonList;
 
-    for (final badge in decoded) {
-      final id = badge['set_id'] as String;
-      final versions = badge['versions'] as JsonList;
+      for (final badge in decoded) {
+        final id = badge['set_id'] as String;
+        final versions = badge['versions'] as JsonList;
 
-      for (final version in versions) {
-        final badgeInfo = BadgeInfoTwitch.fromJson(version);
-        result['$id/${badgeInfo.id}'] = ChatBadge.fromTwitch(badgeInfo);
+        for (final version in versions) {
+          final badgeInfo = BadgeInfoTwitch.fromJson(version);
+          result['$id/${badgeInfo.id}'] = ChatBadge.fromTwitch(badgeInfo);
+        }
       }
-    }
 
-    return result;
+      return result;
+    });
   }
+
+  UserTwitch _readUser(JsonMap data) => readReply(() {
+    final userData = data['data'] as JsonList;
+    if (userData.isEmpty) throw const NotFoundException('User does not exist');
+    return UserTwitch.fromJson(userData.first);
+  });
 
   /// Returns the user's info given their token.
   Future<UserTwitch> getUserInfo() async {
     final data = await get<JsonMap>('/users');
 
-    final userData = data['data'] as JsonList;
-    return UserTwitch.fromJson(userData.first);
+    return _readUser(data);
   }
 
   /// Returns a token for an anonymous user.
@@ -142,7 +167,7 @@ class TwitchApi extends BaseApiClient {
       },
     );
 
-    return data['access_token'] as String;
+    return readReply(() => data['access_token'] as String);
   }
 
   /// Validates [token] with Twitch.
@@ -168,6 +193,10 @@ class TwitchApi extends BaseApiClient {
     } on UnauthorizedException {
       // 401 -> token is invalid/expired (propagated from interceptor for validate requests)
       return null;
+    } on UnreadableReplyException catch (e) {
+      // Not an ApiException, since the app signs people out after a few of those
+      // at the start. The page of a hotel network says nothing about the token.
+      throw FormatException(e.message);
     } on ApiException catch (e) {
       // Network/timeout/server errors -> treat as indeterminate, not invalid
       debugPrint('Token validation indeterminate: $e');
@@ -182,7 +211,7 @@ class TwitchApi extends BaseApiClient {
       queryParameters: cursor != null ? {'after': cursor} : null,
     );
 
-    return StreamsTwitch.fromJson(data);
+    return readReply(() => StreamsTwitch.fromJson(data));
   }
 
   /// Returns a [StreamsTwitch] object that contains the given user ID's top 20 followed streams and a cursor for further requests.
@@ -198,7 +227,7 @@ class TwitchApi extends BaseApiClient {
       queryParameters: queryParams,
     );
 
-    return StreamsTwitch.fromJson(data);
+    return readReply(() => StreamsTwitch.fromJson(data));
   }
 
   /// Returns a [FollowedChannels] object containing all followed channels (including offline ones) for the given user ID.
@@ -214,7 +243,7 @@ class TwitchApi extends BaseApiClient {
       queryParameters: queryParams,
     );
 
-    return FollowedChannels.fromJson(data);
+    return readReply(() => FollowedChannels.fromJson(data));
   }
 
   /// Returns a [StreamsTwitch] object that contains the list of streams under the given game/category ID.
@@ -227,7 +256,7 @@ class TwitchApi extends BaseApiClient {
 
     final data = await get<JsonMap>('/streams', queryParameters: queryParams);
 
-    return StreamsTwitch.fromJson(data);
+    return readReply(() => StreamsTwitch.fromJson(data));
   }
 
   /// Returns a [StreamTwitch] object containing the stream info associated with the given [userLogin].
@@ -237,22 +266,36 @@ class TwitchApi extends BaseApiClient {
       queryParameters: {'user_login': userLogin},
     );
 
-    final streamData = data['data'] as JsonList;
-    if (streamData.isNotEmpty) {
-      return StreamTwitch.fromJson(streamData.first);
-    } else {
-      throw ApiException('$userLogin is offline', 404);
-    }
+    return readReply(() {
+      final streamData = data['data'] as JsonList;
+      if (streamData.isNotEmpty) {
+        return StreamTwitch.fromJson(streamData.first);
+      } else {
+        throw ApiException('$userLogin is offline', 404);
+      }
+    });
   }
 
+  /// Returns the live streams of the channels with these [userIds], most watched
+  /// first.
   Future<StreamsTwitch> getStreamsByIds({required List<String> userIds}) async {
-    // Create query string manually for multiple user_id parameters
-    final userIdParams = userIds.map((id) => 'user_id=$id').join('&');
-    final url = '/streams?$userIdParams&first=100';
+    // Without ids Twitch would answer with the most watched streams instead.
+    if (userIds.isEmpty) return const StreamsTwitch([], {});
 
-    final data = await get<JsonMap>(url);
+    final pages = await Future.wait([
+      for (final ids in userIds.slices(_maxIdsPerRequest))
+        // Create query string manually for multiple user_id parameters
+        get<JsonMap>(
+          '/streams?${ids.map((id) => 'user_id=$id').join('&')}&first=100',
+        ).then((data) => readReply(() => StreamsTwitch.fromJson(data))),
+    ]);
+    if (pages.length == 1) return pages.single;
 
-    return StreamsTwitch.fromJson(data);
+    return StreamsTwitch(
+      [for (final page in pages) ...page.data]
+        ..sort((a, b) => b.viewerCount.compareTo(a.viewerCount)),
+      const {},
+    );
   }
 
   /// Returns a [UserTwitch] object containing the user info associated with the given [userLogin].
@@ -266,12 +309,24 @@ class TwitchApi extends BaseApiClient {
 
     final data = await get<JsonMap>('/users', queryParameters: queryParams);
 
-    final userData = data['data'] as JsonList;
-    if (userData.isNotEmpty) {
-      return UserTwitch.fromJson(userData.first);
-    } else {
-      throw NotFoundException('User does not exist');
-    }
+    return _readUser(data);
+  }
+
+  /// Returns the people with these [userLogins], up to 100. Someone who doesn't
+  /// exist is left out.
+  Future<List<UserTwitch>> getUsers({required List<String> userLogins}) async {
+    final data = await get<JsonMap>(
+      '/users',
+      queryParameters: {
+        'login': userLogins.length == 1 ? userLogins.single : userLogins,
+      },
+    );
+
+    return readReply(
+      () => [
+        for (final user in data['data'] as JsonList) UserTwitch.fromJson(user),
+      ],
+    );
   }
 
   /// Returns a [Channel] object containing a channels's info associated with the given [userId].
@@ -281,12 +336,14 @@ class TwitchApi extends BaseApiClient {
       queryParameters: {'broadcaster_id': userId},
     );
 
-    final channelData = data['data'] as JsonList;
-    if (channelData.isNotEmpty) {
-      return Channel.fromJson(channelData.first);
-    } else {
-      throw ApiException('Channel does not exist', 404);
-    }
+    return readReply(() {
+      final channelData = data['data'] as JsonList;
+      if (channelData.isNotEmpty) {
+        return Channel.fromJson(channelData.first);
+      } else {
+        throw ApiException('Channel does not exist', 404);
+      }
+    });
   }
 
   /// Returns a list of [ChannelQuery] objects closest matching the given [query].
@@ -296,8 +353,10 @@ class TwitchApi extends BaseApiClient {
       queryParameters: {'first': '8', 'query': query},
     );
 
-    final channelData = data['data'] as JsonList;
-    return channelData.map((e) => ChannelQuery.fromJson(e)).toList();
+    return readReply(() {
+      final channelData = data['data'] as JsonList;
+      return channelData.map((e) => ChannelQuery.fromJson(e)).toList();
+    });
   }
 
   /// Returns a [CategoriesTwitch] object containing the next top 20 categories/games and a cursor for further requests.
@@ -307,14 +366,14 @@ class TwitchApi extends BaseApiClient {
       queryParameters: cursor != null ? {'after': cursor} : null,
     );
 
-    return CategoriesTwitch.fromJson(data);
+    return readReply(() => CategoriesTwitch.fromJson(data));
   }
 
   /// Returns a [CategoriesTwitch] object containing the category info corresponding to the provided [gameId].
   Future<CategoriesTwitch> getCategory({required String gameId}) async {
     final data = await get<JsonMap>('/games', queryParameters: {'id': gameId});
 
-    return CategoriesTwitch.fromJson(data);
+    return readReply(() => CategoriesTwitch.fromJson(data));
   }
 
   /// Returns a [CategoriesTwitch] containing up to 20 categories/games closest matching the [query] and a cursor for further requests.
@@ -330,7 +389,7 @@ class TwitchApi extends BaseApiClient {
       queryParameters: queryParams,
     );
 
-    return CategoriesTwitch.fromJson(data);
+    return readReply(() => CategoriesTwitch.fromJson(data));
   }
 
   /// Returns the sub count associated with the given [userId].
@@ -340,46 +399,64 @@ class TwitchApi extends BaseApiClient {
       queryParameters: {'broadcaster_id': userId},
     );
 
-    return data['total'] as int;
+    return readReply(() => data['total'] as int);
   }
 
   /// Returns a user's list of blocked users given their id.
   Future<List<UserBlockedTwitch>> getUserBlockedList({
     required String id,
-    String? cursor,
   }) async {
-    final queryParams = {'first': '100', 'broadcaster_id': id};
-    if (cursor != null) queryParams['after'] = cursor;
+    final blocked = <UserBlockedTwitch>[];
+    String? cursor;
+    while (true) {
+      final (page, next) = await _getBlockedPage(id: id, cursor: cursor);
+      blocked.addAll(page);
+      if (page.isEmpty || next == null) return blocked;
 
-    final data = await get<JsonMap>(
-      '/users/blocks',
-      queryParameters: queryParams,
-    );
+      cursor = next;
+      // Wait a bit (150 milliseconds) before asking for the next page.
+      // This will prevent going over the rate limit to due a massive blocked users list.
+      //
+      // With the Twitch API, we can make up to 800 requests per minute.
+      // Waiting 150 milliseconds between requests will cap the rate here at 400 requests per minute.
+      await Future.delayed(const Duration(milliseconds: 150));
+    }
+  }
 
-    final paginationCursor = data['pagination']['cursor'];
-    final blockedList = data['data'] as JsonList;
-
-    if (blockedList.isNotEmpty) {
-      final result = blockedList
-          .map((e) => UserBlockedTwitch.fromJson(e))
-          .toList();
-
-      if (paginationCursor != null) {
-        // Wait a bit (150 milliseconds) before recursively calling.
-        // This will prevent going over the rate limit to due a massive blocked users list.
-        //
-        // With the Twitch API, we can make up to 800 requests per minute.
-        // Waiting 150 milliseconds between requests will cap the rate here at 400 requests per minute.
-        await Future.delayed(const Duration(milliseconds: 150));
-        result.addAll(
-          await getUserBlockedList(id: id, cursor: paginationCursor),
+  /// One page of the block list and the cursor of the next one. A page after the
+  /// first is asked for again when it fails, so one hiccup doesn't lose a long
+  /// list. If it keeps failing the whole list fails, since part of it would look
+  /// as if the others were unblocked.
+  Future<(List<UserBlockedTwitch>, String?)> _getBlockedPage({
+    required String id,
+    required String? cursor,
+  }) async {
+    for (var attempt = 0; ; attempt++) {
+      try {
+        final data = await get<JsonMap>(
+          '/users/blocks',
+          queryParameters: {
+            'first': '100',
+            'broadcaster_id': id,
+            'after': ?cursor,
+          },
         );
+        final page = readReply(
+          () => (
+            (data['data'] as JsonList)
+                .map((e) => UserBlockedTwitch.fromJson(e))
+                .toList(),
+            data['pagination']['cursor'] as String?,
+          ),
+        );
+        return page;
+      } on UnauthorizedException {
+        rethrow;
+      } on ApiException {
+        if (cursor == null || attempt == 3) rethrow;
+        // 1, 2 and 4 seconds.
+        await Future.delayed(Duration(seconds: 1 << attempt));
       }
-
-      return result;
-    } else {
-      debugPrint('User does not have anyone blocked');
-      return [];
     }
   }
 
@@ -417,12 +494,14 @@ class TwitchApi extends BaseApiClient {
       queryParameters: {'broadcaster_id': broadcasterId},
     );
 
-    final sessionData = data['data'] as JsonList;
-    if (sessionData.isEmpty) {
-      return null;
-    }
+    return readReply(() {
+      final sessionData = data['data'] as JsonList;
+      if (sessionData.isEmpty) {
+        return null;
+      }
 
-    return SharedChatSession.fromJson(sessionData.first);
+      return SharedChatSession.fromJson(sessionData.first);
+    });
   }
 
   /// Gets the color used for the user's name in chat.
@@ -435,13 +514,12 @@ class TwitchApi extends BaseApiClient {
         queryParameters: {'user_id': userId},
       );
 
-      final users = data['data'] as JsonList;
-      if (users.isNotEmpty) {
+      return readReply<String>(() {
+        final users = data['data'] as JsonList;
+        if (users.isEmpty) return '';
         final user = users.first as JsonMap;
         return user['color'] as String? ?? '';
-      }
-
-      return '';
+      });
     } on ApiException {
       return '';
     }
@@ -475,7 +553,7 @@ class TwitchApi extends BaseApiClient {
       '$_recentMessagesUrl/recent-messages/$userLogin',
     );
 
-    return data['messages'] as JsonList;
+    return readReply(() => data['messages'] as JsonList);
   }
 
   /// Returns a list of broadcaster IDs for channels the authenticated user
@@ -495,14 +573,17 @@ class TwitchApi extends BaseApiClient {
         queryParameters: queryParams,
       );
 
-      final channels = data['data'] as JsonList;
-      final result = channels
-          .map((channel) => (channel as JsonMap)['broadcaster_id'] as String?)
-          .whereType<String>()
-          .toList();
+      final (result, paginationCursor) = readReply(
+        () => (
+          (data['data'] as JsonList)
+              .map((channel) => (channel as JsonMap)['broadcaster_id'])
+              .whereType<String>()
+              .toList(),
+          data['pagination']['cursor'] as String?,
+        ),
+      );
 
-      final paginationCursor = data['pagination']['cursor'];
-      if (paginationCursor != null && channels.isNotEmpty) {
+      if (paginationCursor != null && result.isNotEmpty) {
         // Throttle between pages to stay under Twitch's rate limit, matching
         // getUserBlockedList above.
         await Future.delayed(const Duration(milliseconds: 150));
@@ -570,8 +651,7 @@ class TwitchApi extends BaseApiClient {
         'moderator_id': moderatorId,
       },
     );
-    final data = response['data'] as JsonList;
-    return data.isNotEmpty;
+    return readReply(() => (response['data'] as JsonList).isNotEmpty);
   }
 
   /// Removes a ban or timeout for a user in a channel.

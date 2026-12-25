@@ -1,6 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frosty/screens/home/home.dart';
+import 'package:frosty/screens/home/home_store.dart';
+import 'package:frosty/screens/home/top/top.dart';
 import 'package:frosty/widgets/frosty_cached_network_image.dart';
+import 'package:frosty/widgets/live_indicator.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -82,22 +85,46 @@ void main() {
       });
     });
 
-    runWidgetCase(
-      'home/known-bugs',
-      'signing in empties the search field and loads the top streams again',
-      (tester, c) async {
-        await _withHome(tester, (app) async {
-          await tester.tapAndWait(_tab('Search'));
-          await tester.enterText(find.byType(TextField), 'row');
-          await tester.settle();
-          await app.signIn();
-          await tester.settle();
-          await tester.tapAndWait(_tab('Search'));
-          expect(find.text('row'), findsNothing);
-          expect(app.asked.where((asked) => asked == '/streams'), hasLength(2));
-        });
-      },
-    );
+    testWidgets('keeps the words in the search field and the Top list', (
+      tester,
+    ) async {
+      await _withHome(tester, (app) async {
+        await tester.tapAndWait(_tab('Search'));
+        await tester.enterText(find.byType(TextField), 'row');
+        await tester.settle();
+        await app.signIn();
+        await tester.settle();
+        await tester.tapAndWait(_tab('Search'));
+        expect(find.text('row'), findsOneWidget);
+
+        await _signOut(tester, app);
+        await tester.settle();
+        await tester.tapAndWait(_tab('Search'));
+        expect(find.text('row'), findsOneWidget);
+        expect(app.asked.where((asked) => asked == '/streams'), hasLength(1));
+      });
+    });
+
+    testWidgets('as someone else shows the channels that person follows', (
+      tester,
+    ) async {
+      await _withHome(tester, signedIn: true, (app) async {
+        app.twitchAnswers([
+          {
+            'asked': '/streams/followed?user_id=9002',
+            'gives': {
+              'streams': ['Hazel'],
+            },
+          },
+        ]);
+        await app.signIn(
+          user: userJson(id: '9002', name: 'Birch'),
+        );
+        await tester.settle();
+        expect(find.text('Hazel'), findsOneWidget);
+        expect(find.text('Followed01'), findsNothing);
+      });
+    });
 
     testWidgets("puts the person's own picture on the settings button", (
       tester,
@@ -143,6 +170,80 @@ void main() {
         expect(find.text('Category01'), findsOneWidget);
         expect(app.asked, ['/streams', '/games/top']);
       });
+    });
+  });
+
+  testWidgets('the list next to the open one in Top reloads once it is open', (
+    tester,
+  ) async {
+    await withApp(tester, (app) async {
+      app.twitchAnswers([
+        {
+          'asked': '/streams',
+          'gives': {
+            'streams': ['Rowan'],
+          },
+        },
+        {
+          'asked': '/games/top',
+          'gives': {
+            'categories': ['Gardening'],
+          },
+        },
+      ]);
+      var now = DateTime.parse(recordTime);
+      await _showTopSection(tester, app, now: () => now);
+      await tester.tapAndWait(find.text('Categories'));
+      expect(app.asked, ['/streams', '/games/top']);
+
+      now = now.add(const Duration(minutes: 5));
+      _leaveAndComeBack(tester);
+      await tester.settle();
+      expect(app.asked, ['/streams', '/games/top', '/games/top']);
+
+      await tester.tapAndWait(find.text('Streams'));
+      expect(app.asked, ['/streams', '/games/top', '/games/top', '/streams']);
+    });
+  });
+
+  testWidgets('lists that all fail to reload show one message at a time', (
+    tester,
+  ) async {
+    await withApp(tester, (app) async {
+      List<Json> answers({required bool down}) => [
+        for (final (asked, kind, name) in [
+          ('/streams', 'streams', 'Rowan'),
+          ('/games/top', 'categories', 'Gardening'),
+        ])
+          {
+            'asked': asked,
+            if (down)
+              'status': 500
+            else
+              'gives': {
+                kind: [name],
+              },
+          },
+      ];
+      app.twitchAnswers(answers(down: false));
+      var now = DateTime.parse(recordTime);
+      await _showTopSection(tester, app, now: () => now);
+      await tester.tapAndWait(find.text('Categories'));
+      await tester.tapAndWait(find.text('Streams'));
+
+      now = now.add(const Duration(minutes: 5));
+      app.twitchAnswers(answers(down: true));
+      _leaveAndComeBack(tester);
+      await tester.settle();
+      await tester.tapAndWait(find.text('Categories'));
+      expect(app.asked, hasLength(4), reason: 'both failed');
+      expect(find.byType(SnackBar), findsOneWidget);
+
+      // One stays for four seconds, and none is waiting behind it.
+      for (var i = 0; i < 30; i++) {
+        await tester.after(0.2);
+      }
+      expect(find.byType(SnackBar), findsNothing);
     });
   });
 
@@ -237,40 +338,33 @@ void main() {
       });
     });
 
-    runWidgetCase(
-      'home/known-bugs',
-      'with nobody live, a tap on the open tab scrolls the hidden search page',
-      (tester, c) async {
-        for (final (tab, signedIn) in [
-          ('Top', false),
-          ('Top', true),
-          ('Following', true),
-        ]) {
-          await _withHome(
-            tester,
-            signedIn: signedIn,
-            nobodyLive: true,
-            size: phoneLandscape,
-            (app) async {
-              await tester.tapAndWait(_tab('Search'));
-              await tester.scrollUntilVisible(
-                find.text('search 8').hitTestable(),
-                200,
-                scrollable: _openList,
-              );
-              await tester.tapAndWait(_tab(tab));
-              await tester.tapAndWait(_tab(tab));
-              await tester.tapAndWait(_tab('Search'));
-              expect(
-                find.text('search 1').hitTestable(),
-                findsOneWidget,
-                reason: '$tab, ${signedIn ? 'signed in' : 'signed out'}',
-              );
-            },
-          );
-        }
-      },
-    );
+    for (final (tab, signedIn) in [
+      ('Top', false),
+      ('Top', true),
+      ('Following', true),
+    ]) {
+      testWidgets('and leaves the hidden search page alone when $tab is empty, '
+          '${signedIn ? 'signed in' : 'signed out'}', (tester) async {
+        await _withHome(
+          tester,
+          signedIn: signedIn,
+          nobodyLive: true,
+          size: phoneLandscape,
+          (app) async {
+            await tester.tapAndWait(_tab('Search'));
+            await tester.scrollUntilVisible(
+              find.text('search 8').hitTestable(),
+              200,
+              scrollable: _openList,
+            );
+            await tester.tapAndWait(_tab(tab));
+            await tester.tapAndWait(_tab(tab));
+            await tester.tapAndWait(_tab('Search'));
+            expect(find.text('search 8').hitTestable(), findsOneWidget);
+          },
+        );
+      });
+    }
   });
 
   testWidgets('words typed in search are still there after a look at Top', (
@@ -285,6 +379,41 @@ void main() {
       expect(find.text('row'), findsOneWidget);
       expect(find.text('Go to channel "row"'), findsNothing);
       expect(find.text('Unable to load channels'), findsOneWidget);
+    });
+  });
+
+  testWidgets('a live dot in search stands still while another tab is open', (
+    tester,
+  ) async {
+    await _withHome(tester, (app) async {
+      app.twitchAnswers([
+        {
+          'asked': '/search/channels?first=8&query=row',
+          'gives': {
+            'channels': [
+              {'name': 'Rowan', 'live': true},
+            ],
+          },
+        },
+        {
+          'asked': '/search/categories?first=8&query=row',
+          'gives': <String, Object>{},
+        },
+      ]);
+      await tester.tapAndWait(_tab('Search'));
+      await tester.enterText(find.byType(TextField), 'row');
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.settle();
+      expect(find.byType(LiveIndicator), findsOneWidget);
+      bool moves() => TickerMode.valuesOf(
+        tester.element(find.byType(LiveIndicator, skipOffstage: false)),
+      ).enabled;
+      expect(moves(), isTrue);
+
+      await tester.tapAndWait(_tab('Top'));
+      expect(moves(), isFalse);
+      await tester.tapAndWait(_tab('Search'));
+      expect(moves(), isTrue);
     });
   });
 
@@ -383,6 +512,26 @@ Future<void> _withHome(
       await body(app);
     },
   );
+}
+
+Future<void> _showTopSection(
+  WidgetTester tester,
+  TestApp app, {
+  required DateTime Function() now,
+}) async {
+  final store = HomeStore(authStore: app.auth);
+  app.onClose(store.dispose);
+  await app.show(
+    Scaffold(
+      body: TopSection(homeStore: store, now: now),
+    ),
+  );
+  await tester.settle();
+}
+
+void _leaveAndComeBack(WidgetTester tester) {
+  tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+  tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
 }
 
 /// Signs out through the app, which then needs a token of its own.

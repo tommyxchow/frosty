@@ -124,10 +124,22 @@
     },
     "then": {
       "shown": [
-        "Follower only 2160h"
+        "Follower only 90d"
+      ]
+    }
+  },
+  {
+    "name": "followers-only mode for a day, two hours and five minutes",
+    "given": {
+      "rooms": [
+        "emote-only=0;followers-only=1565;r9k=0;slow=0;subs-only=0"
       ]
     },
-    "bug": "Nobody counts in thousands of hours. It should say \"90d\" or \"3mo\", as Twitch does."
+    "then": {
+      "shown": [
+        "Follower only 1d 2h 5m"
+      ]
+    }
   },
   {
     "name": "slow mode of 1 second",

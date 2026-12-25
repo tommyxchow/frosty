@@ -52,7 +52,8 @@ class PlaybackAccessToken {
       }
     } catch (e) {
       // Token payload format is Twitch-internal — never fail playback over it.
-      debugPrint('PlaybackAccessToken: failed to parse token payload: $e');
+      // Say only what went wrong, since the error can quote the payload.
+      debugPrint('PlaybackAccessToken: unreadable payload: ${e.runtimeType}');
     }
 
     return PlaybackAccessToken(

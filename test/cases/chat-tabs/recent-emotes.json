@@ -301,17 +301,19 @@
     "then": { "recent": {"Maple": []}, "saved": [] }
   },
   {
-    "name": "an emote picked in one open chat is not recent in the other",
+    "name": "an emote picked in one open chat is recent in the other too",
     "given": { "saved": [], "open": ["Maple", "Birch"] },
     "when": [{"do": "pick", "chat": "Maple", "emote": "7tv global: treeWave"}],
     "then": {
-      "recent": { "Maple": ["7tv global: treeWave"], "Birch": [] },
+      "recent": {
+        "Maple": ["7tv global: treeWave"],
+        "Birch": ["7tv global: treeWave"]
+      },
       "saved": ["7tv global: treeWave"]
-    },
-    "bug": "Recent emotes are one list for the app, so both chats should show it."
+    }
   },
   {
-    "name": "picking an emote in a second open chat forgets the ones picked in the first",
+    "name": "picking an emote in a second open chat keeps the ones picked in the first",
     "given": { "saved": ["7tv global: leafSpin"], "open": ["Maple", "Birch"] },
     "when": [
       { "do": "pick", "chat": "Maple", "emote": "7tv global: treeWave" },
@@ -319,11 +321,18 @@
     ],
     "then": {
       "recent": {
-        "Maple": ["7tv global: treeWave", "7tv global: leafSpin"],
-        "Birch": ["7tv global: rootDance", "7tv global: leafSpin"]
+        "Maple": [
+          "7tv global: rootDance", "7tv global: treeWave",
+          "7tv global: leafSpin"
+        ],
+        "Birch": [
+          "7tv global: rootDance", "7tv global: treeWave",
+          "7tv global: leafSpin"
+        ]
       },
-      "saved": ["7tv global: rootDance", "7tv global: leafSpin"]
-    },
-    "bug": "Each open chat saves its own copy over the other's. treeWave should still be saved, and it is gone the next time a chat opens."
+      "saved": [
+        "7tv global: rootDance", "7tv global: treeWave", "7tv global: leafSpin"
+      ]
+    }
   }
 ]

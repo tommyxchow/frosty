@@ -98,4 +98,23 @@ void main() {
       });
     },
   );
+
+  testWidgets('a page whose rows all fit can be pulled to refresh too', (
+    tester,
+  ) async {
+    await withApp(tester, (app) async {
+      var refreshes = 0;
+      await app.show(
+        Scaffold(
+          body: SettingsPageLayout(
+            onRefresh: () async => refreshes++,
+            children: const [ListTile(title: Text('Rowan'))],
+          ),
+        ),
+      );
+      await tester.fling(find.text('Rowan'), const Offset(0, 400), 1000);
+      await tester.pumpAndSettle();
+      expect(refreshes, 1);
+    });
+  });
 }

@@ -74,8 +74,10 @@ class SearchResultsCategories extends StatelessWidget {
 
             return SliverList.builder(
               itemCount: categories.data.length,
-              itemBuilder: (context, index) =>
-                  CategoryCard(category: categories.data[index]),
+              itemBuilder: (context, index) => CategoryCard(
+                category: categories.data[index],
+                onOpen: searchStore.finishSearch,
+              ),
             );
         }
       },

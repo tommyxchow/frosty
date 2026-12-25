@@ -61,10 +61,9 @@
     "then": { "video": "whole screen", "chat": "over the left of the video", "chatShare": 0.3, "divider": true, "systemBars": "hidden" }
   },
   {
-    "name": "full screen with the app's own controls off has no chat over the video",
+    "name": "full screen with the app's own controls off keeps the chat over the video",
     "given": { "screen": "phone sideways", "settings": { "fullScreen": true, "fullScreenChatOverlay": true, "showOverlay": false } },
-    "then": { "video": "whole screen", "chat": "hidden", "divider": false, "systemBars": "hidden" },
-    "bug": "The chat was turned on, so it should show. There is also no button left to leave full screen; the phone has to be turned upright."
+    "then": { "video": "whole screen", "chat": "over the right of the video", "chatShare": 0.2, "divider": true, "systemBars": "hidden" }
   },
   {
     "name": "an upright phone ignores full screen and chat on the left",

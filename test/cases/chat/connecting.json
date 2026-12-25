@@ -90,7 +90,7 @@
     }
   },
   {
-    "name": "messages sent together with a ping are lost",
+    "name": "messages sent together with a ping still show",
     "given": {
       "signedInAs": "willow"
     },
@@ -119,10 +119,10 @@
       "connected": true,
       "shown": [
         "Connecting to chat...",
-        "Welcome to MapleTree's chat!"
+        "Welcome to MapleTree's chat!",
+        "Rowan: Good morning"
       ]
-    },
-    "bug": "The message after the ping should show too. Reading stops at the ping."
+    }
   },
   {
     "name": "recent messages show above the new ones when that is on",
@@ -260,7 +260,7 @@
       },
       "history": [
         "@display-name=Rowan;id=old-1;user-id=1001;historical=1 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Earlier today",
-        "@display-name=Aspen;id=old-3;user-id=1003;emotes=broken :aspen!aspen@aspen.tmi.twitch.tv PRIVMSG #mapletree :hi",
+        "@display-name=Aspen;id=old-3;user-id=1003 :aspen!aspen@aspen.tmi.twitch.tv PRIVMSG #mapletree :\u0001ACTION\u0001",
         "@broken",
         "@display-name=Hazel;id=old-2;user-id=1002;historical=1 :hazel!hazel@hazel.tmi.twitch.tv PRIVMSG #mapletree :And a bit later"
       ]
@@ -322,8 +322,8 @@
       "connected": true,
       "shown": [
         "Connecting to chat...",
-        "Reconnected (1 attempt, 0s)",
         "Welcome to MapleTree's chat!",
+        "Reconnected (1 attempt, 0s)",
         "Welcome to MapleTree's chat!"
       ]
     }
@@ -361,14 +361,14 @@
       "connected": true,
       "shown": [
         "Connecting to chat...",
-        "Reconnected (1 attempt, 0s)",
         "Welcome to MapleTree's chat!",
+        "Reconnected (1 attempt, 0s)",
         "Welcome to MapleTree's chat!"
       ]
     }
   },
   {
-    "name": "a refused sign-in looks like a lost connection",
+    "name": "a refused sign-in is said once and not tried again",
     "given": {
       "signedInAs": "willow"
     },
@@ -377,15 +377,11 @@
         "server": ":tmi.twitch.tv NOTICE * :Login authentication failed"
       },
       {
-        "connection": "closes"
+        "after": 60
       }
     ],
     "then": {
       "sent": [
-        "CAP REQ :twitch.tv/tags twitch.tv/commands",
-        "PASS oauth:FAKE-TOKEN",
-        "NICK willow",
-        "JOIN #mapletree",
         "CAP REQ :twitch.tv/tags twitch.tv/commands",
         "PASS oauth:FAKE-TOKEN",
         "NICK willow",
@@ -394,10 +390,9 @@
       "connected": false,
       "shown": [
         "Connecting to chat...",
-        "Reconnecting... (attempt 1 of 5)"
+        "Twitch refused your login. Please log in again."
       ]
-    },
-    "bug": "It should say that signing in failed. The notice is ignored, and the same token is tried five more times."
+    }
   },
   {
     "name": "recent messages show once, also after coming back",

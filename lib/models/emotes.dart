@@ -108,7 +108,11 @@ class Emote7TV {
   final String name;
   final Emote7TVData data;
 
-  const Emote7TV(this.id, this.name, this.data);
+  /// How this channel uses the emote, next to what its maker set in [data].
+  @JsonKey(defaultValue: 0)
+  final int flags;
+
+  const Emote7TV(this.id, this.name, this.data, [this.flags = 0]);
 
   factory Emote7TV.fromJson(Map<String, dynamic> json) =>
       _$Emote7TVFromJson(json);
@@ -228,13 +232,19 @@ class Emote {
 
     final url = emoteData.host.url;
 
-    // TODO: Remove if/when Flutter natively supports AVIF.
-    final file = emoteData.host.files.lastWhereOrNull(
-      (file) => file.format != 'AVIF',
-    );
+    // Moving emotes also come as a GIF, which is about 2.5 times as large.
+    // TODO: Use AVIF too if/when Flutter natively supports it.
+    final files = emoteData.host.files;
+    final file =
+        maxBy(
+          files.where((file) => file.format == 'WEBP'),
+          (file) => file.width,
+        ) ??
+        files.lastWhereOrNull((file) => file.format != 'AVIF');
 
-    // Check if the flag has 1 at the 8th bit.
-    final isZeroWidth = (emoteData.flags & 256) == 256;
+    // Its maker marks it with a 1 at the 8th bit, a channel at the first.
+    final isZeroWidth =
+        (emoteData.flags & 256) == 256 || (emote.flags & 1) == 1;
 
     return Emote(
       name: emote.name,

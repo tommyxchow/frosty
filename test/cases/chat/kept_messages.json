@@ -73,7 +73,7 @@
     }
   },
   {
-    "name": "the 1000th missed message lets them all in while scrolled up",
+    "name": "any number of missed messages wait while scrolled up",
     "given": {},
     "when": [
       {
@@ -93,12 +93,13 @@
       }
     ],
     "then": {
-      "kept": 1003,
-      "howMany": 1001,
+      "kept": 3,
+      "howMany": 1,
       "first": "Rowan: Good morning",
-      "last": "Rowan: Number 1000"
+      "last": "Rowan: Good morning",
+      "missed": 1000
     },
-    "note": "Without this, a chat left scrolled up would pile up missed messages forever."
+    "note": "Letting them in would push the message being read far up the screen."
   },
   {
     "name": "5000 lines are kept",
@@ -163,7 +164,7 @@
     "note": "The two lines from joining count among the oldest 1000."
   },
   {
-    "name": "the limit also holds while scrolled up",
+    "name": "missed messages do not push out what is being read",
     "given": {},
     "when": [
       {
@@ -187,10 +188,111 @@
     ],
     "then": {
       "kept": 4002,
-      "oldestKept": "Hazel: Number 999",
-      "howMany": 4002,
-      "first": "Hazel: Number 999",
-      "last": "Hazel: Number 1000"
+      "oldestKept": "Connecting to chat...",
+      "howMany": 4000,
+      "first": "Hazel: Number 1",
+      "last": "Hazel: Number 4000",
+      "missed": 1000
+    }
+  },
+  {
+    "name": "at most 5000 missed messages wait while scrolled up",
+    "given": {},
+    "when": [
+      {
+        "server": "@display-name=Rowan;id=m1;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Good morning"
+      },
+      {
+        "after": 0.2
+      },
+      {
+        "userScrolls": "up"
+      },
+      {
+        "serverRepeats": {
+          "line": "@display-name=Rowan;id=m{n} :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Number {n}",
+          "times": 5001
+        }
+      }
+    ],
+    "then": {
+      "kept": 3,
+      "missed": 4001
+    },
+    "note": "Without this, a chat left scrolled up would pile up missed messages forever."
+  },
+  {
+    "name": "a paused chat inside the merged view lets missed messages in",
+    "given": {},
+    "when": [
+      {
+        "server": "@display-name=Rowan;id=m1;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Good morning"
+      },
+      {
+        "after": 0.2
+      },
+      {
+        "userScrolls": "up"
+      },
+      {
+        "userMergesChats": true
+      },
+      {
+        "serverRepeats": {
+          "line": "@display-name=Rowan;id=m{n} :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Number {n}",
+          "times": 1000
+        }
+      }
+    ],
+    "then": {
+      "kept": 1003,
+      "missed": 0
+    },
+    "note": "Its own list isn't on the screen, so nobody is moved. The merged view keeps its place by itself."
+  },
+  {
+    "name": "coming back to a pile of missed messages shows the newest",
+    "given": {},
+    "when": [
+      {
+        "server": "@display-name=Rowan;id=m1;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Good morning"
+      },
+      {
+        "after": 0.2
+      },
+      {
+        "userScrolls": "up"
+      },
+      {
+        "serverRepeats": {
+          "line": "@display-name=Rowan;id=m{n} :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Number {n}",
+          "times": 5001
+        }
+      },
+      {
+        "serverRepeats": {
+          "line": "@display-name=Rowan;id=m{n} :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Number {n}",
+          "times": 998
+        }
+      },
+      {
+        "userScrolls": "down"
+      },
+      {
+        "after": 0.2
+      },
+      {
+        "server": "@display-name=Hazel;user-id=1002 :hazel!hazel@hazel.tmi.twitch.tv PRIVMSG #mapletree :One more"
+      },
+      {
+        "after": 0.2
+      }
+    ],
+    "then": {
+      "kept": 4001,
+      "missed": 0,
+      "first": "Rowan: Number 900",
+      "last": "Hazel: One more"
     }
   }
 ]

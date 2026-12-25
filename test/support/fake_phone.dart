@@ -41,12 +41,15 @@ Future<FakePhone> fakePhone({
   _quiet('floating');
   _quiet('advanced_in_app_review');
   _quiet('dev.britannio.in_app_review', reply: false);
+  final webViews = fakeWebViews();
+  final cookies = fakeCookies();
+  webViews.onCookiesCleared = () => cookies.twitchToken = null;
   return FakePhone._(
     secureStorage: fakeSecureStorage(secureStorage),
     firebase: await fakeFirebase(),
-    webViews: fakeWebViews(),
+    webViews: webViews,
     player: fakePlayer(),
-    cookies: fakeCookies(),
+    cookies: cookies,
     wakelock: fakeWakelock(),
     links: fakeLinks(),
     pip: fakePip(),
@@ -427,7 +430,8 @@ FakePip fakePip() {
   answerChannel(FakePip._channel, (call) {
     pip.calls.add(call);
     return switch (call.method) {
-      'isPipAvailable' || 'isAutoPipAvailable' => pip.isAvailable,
+      'isPipAvailable' => pip.isAvailable,
+      'isAutoPipAvailable' => pip.isAvailable && pip.startsByItself,
       _ => true,
     };
   });
@@ -441,6 +445,9 @@ class FakePip {
   static const _channel = MethodChannel('puntito.simple_pip_mode');
 
   bool isAvailable = true;
+
+  /// Whether it can open when the viewer goes home, which came later.
+  bool startsByItself = true;
   final calls = <MethodCall>[];
 
   Future<void> enter() => callFromPhone(_channel, 'onPipEntered');
@@ -460,6 +467,7 @@ FakeLinks fakeLinks() {
     (_) => links.startedFrom,
   );
   answerChannel(const MethodChannel('plugins.flutter.io/url_launcher'), (call) {
+    if (links.noBrowser) return false;
     if (call.method == 'launch') {
       final arguments = call.arguments as Map;
       links.opened.add((
@@ -491,6 +499,9 @@ class FakeLinks {
   /// The link that started the app, if one did. Like the real plugin, it goes
   /// to whoever asks for it and also to the first listener.
   String? startedFrom;
+
+  /// While true, nothing on the phone can open a web page.
+  bool noBrowser = false;
 
   /// Links the app opened, and whether inside the app or in the browser.
   final opened = <({String url, bool inApp})>[];

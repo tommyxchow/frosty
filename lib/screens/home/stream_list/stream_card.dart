@@ -59,9 +59,8 @@ class StreamCard extends StatelessWidget {
           '-${thumbnailWidth}x$thumbnailHeight',
         ),
         cacheKey: cacheKey,
-        placeholder: (context, url) => const SkeletonLoader(
-          borderRadius: kCardBorderRadius,
-        ),
+        placeholder: (context, url) =>
+            const SkeletonLoader(borderRadius: kCardBorderRadius),
         useOldImageOnUrlChange: true,
       ),
     );
@@ -168,7 +167,9 @@ class StreamCard extends StatelessWidget {
                   ? () => Navigator.push(
                       context,
                       MaterialPageRoute(
-                        settings: const RouteSettings(name: CategoryStreams.routeName),
+                        settings: const RouteSettings(
+                          name: CategoryStreams.routeName,
+                        ),
                         builder: (context) =>
                             CategoryStreams(categoryId: streamInfo.gameId),
                       ),
@@ -189,7 +190,8 @@ class StreamCard extends StatelessWidget {
             ),
           ],
           Text(
-            '${NumberFormat().format(streamInfo.viewerCount)} viewers',
+            '${NumberFormat().format(streamInfo.viewerCount)} '
+            '${streamInfo.viewerCount == 1 ? 'viewer' : 'viewers'}',
             style: TextStyle(
               fontSize: subFontSize,
               color: fontColor?.withValues(alpha: 0.8),

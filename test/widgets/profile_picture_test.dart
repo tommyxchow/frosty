@@ -2,7 +2,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:frosty/widgets/profile_picture.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../support/cases.dart';
 import '../support/records.dart';
 import '../support/test_app.dart';
 import 'fake_images.dart';
@@ -80,28 +79,51 @@ void main() {
     });
   });
 
-  runWidgetCase(
-    'settings/known-bugs',
-    'a profile picture keeps showing the last person until the next one is found',
-    (tester, c) async {
-      await withImages(tester, (app, images) async {
-        _hasUser(app, 'hazel');
-        _hasUser(app, 'linden', after: const Duration(seconds: 3));
-        await app.show(_pictures(['hazel']));
-        await images.waitFor(1);
+  testWidgets('when the person changes, there is no picture until the new '
+      'person is found', (tester) async {
+    await withImages(tester, (app, images) async {
+      _hasUser(app, 'hazel');
+      _hasUser(app, 'linden', after: const Duration(seconds: 3));
+      await app.show(_pictures(['hazel']));
+      await images.waitFor(1);
 
-        await app.show(_pictures(['linden']));
-        await tester.pump(const Duration(seconds: 2));
-        expect(FakeImages.shown, findsOneWidget);
-        expect(images.downloads, ['https://example.com/picture-of-hazel.png']);
+      await app.show(_pictures(['linden']));
+      await tester.pump(const Duration(seconds: 2));
+      expect(FakeImages.shown, findsNothing);
+      expect(images.downloads, ['https://example.com/picture-of-hazel.png']);
 
-        await tester.pump(const Duration(seconds: 2));
-        await tester.pumpUntil(
-          () => images.downloads.length == 2,
-          waitingFor: 'the new picture',
-        );
-        expect(images.downloads.last, contains('picture-of-linden'));
-      });
-    },
-  );
+      await tester.pump(const Duration(seconds: 2));
+      await tester.pumpUntil(
+        () => images.downloads.length == 2,
+        waitingFor: 'the new picture',
+      );
+      expect(images.downloads.last, contains('picture-of-linden'));
+    });
+  });
+
+  testWidgets('people shown together are looked up in one request, and one who '
+      'is gone has no picture', (tester) async {
+    await withImages(tester, (app, images) async {
+      app.http.mock.onGet(
+        _users,
+        queryParameters: {
+          'login': ['maple', 'nobody', 'willow'],
+        },
+        (server) => server.reply(
+          200,
+          reply([
+            userJson(id: 'picture-of-willow', name: 'willow'),
+            userJson(id: 'picture-of-maple', name: 'maple'),
+          ]),
+        ),
+      );
+      await app.show(_pictures(['maple', 'nobody', 'willow']));
+      await images.waitFor(2);
+      expect(app.http.requestsTo(_users), hasLength(1));
+      expect(images.downloads, [
+        'https://example.com/picture-of-maple.png',
+        'https://example.com/picture-of-willow.png',
+      ]);
+    });
+  });
 }

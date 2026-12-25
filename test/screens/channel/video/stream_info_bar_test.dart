@@ -23,8 +23,9 @@ void main() {
       await app.show(
         Scaffold(
           body: StreamInfoBar(
-            isOffline: live == null,
+            isOffline: offline != null,
             displayName: c.given['openedAs'],
+            userLogin: c.given['login'],
             showUptime: !leaveOut.contains('time'),
             showViewerCount: !leaveOut.contains('viewers'),
             showCategory: !leaveOut.contains('game'),
@@ -174,6 +175,25 @@ void main() {
     });
   });
 
+  testWidgets('a channel in a shared chat has a ring around its picture', (
+    tester,
+  ) async {
+    await withApp(tester, (app) async {
+      final ring = paints..circle(style: PaintingStyle.stroke);
+      const quiet = StreamInfoBar(isOffline: true, displayName: 'Rowan');
+      await app.show(const Scaffold(body: quiet));
+      expect(find.byType(StreamInfoBar), isNot(ring));
+
+      const shared = StreamInfoBar(
+        isOffline: true,
+        displayName: 'Rowan',
+        isInSharedChatMode: true,
+      );
+      await app.show(const Scaffold(body: shared));
+      expect(find.byType(StreamInfoBar), ring);
+    });
+  });
+
   testWidgets('a long title fits a narrow screen with large text', (
     tester,
   ) async {
@@ -197,31 +217,35 @@ void main() {
     });
   });
 
-  runWidgetCase(
-    'channel/known-bugs',
-    'with larger text, a name as long as Twitch allows does not fit beside the video buttons',
-    (tester, c) async {
-      await withApp(tester, (app) async {
-        await app.show(
-          Scaffold(
-            body: SizedBox(
-              // An upright phone, less the back and settings buttons.
-              width: phonePortrait.width - 2 * kMinInteractiveDimension,
-              child: StreamInfoBar(
-                streamInfo: StreamTwitch.fromJson(
-                  streamJson(name: 'MapleTreeGardenWatcher_42'),
-                ),
-                showUptime: false,
-                showViewerCount: false,
+  // Twitch allows 25 letters.
+  testWidgets('with larger text, a name as long as Twitch allows is cut short '
+      'beside the video buttons', (tester) async {
+    await withApp(tester, (app) async {
+      await app.show(
+        Scaffold(
+          body: SizedBox(
+            // An upright phone, less the back and settings buttons.
+            width: phonePortrait.width - 2 * kMinInteractiveDimension,
+            child: StreamInfoBar(
+              streamInfo: StreamTwitch.fromJson(
+                streamJson(name: 'MapleTreeGardenWatcher_42'),
               ),
+              showUptime: false,
+              showViewerCount: false,
             ),
           ),
-          textScale: 1.3,
-        );
-        expect('${tester.takeException()}', contains('overflowed'));
-      });
-    },
-  );
+        ),
+        textScale: 1.3,
+      );
+      expect(tester.takeException(), isNull);
+      final name = find.text('MapleTreeGardenWatcher_42');
+      expect(tester.getSize(name).width, greaterThan(200));
+      expect(
+        tester.getRect(name).right,
+        lessThanOrEqualTo(tester.getRect(find.byType(StreamInfoBar)).right),
+      );
+    });
+  });
 }
 
 /// What the app put in [parameter] each time it asked Twitch for [what].

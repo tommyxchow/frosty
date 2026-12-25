@@ -59,6 +59,7 @@ Emote7TV _$Emote7TVFromJson(Map<String, dynamic> json) => Emote7TV(
   json['id'] as String,
   json['name'] as String,
   Emote7TVData.fromJson(json['data'] as Map<String, dynamic>),
+  (json['flags'] as num?)?.toInt() ?? 0,
 );
 
 Owner7TV _$Owner7TVFromJson(Map<String, dynamic> json) => Owner7TV(

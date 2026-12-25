@@ -103,21 +103,9 @@ void main() {
       screen.server = await screen.joined('mapletree');
       await screen.receive([chatLine('hello')]);
       expect(screen.messages.last, ['Rowan: hello']);
+      expect(screen.app.uncaught, isEmpty);
     });
   });
-
-  runWidgetCase(
-    'chat-screen/known-bugs',
-    'a refused try to reconnect is reported as a crash',
-    (tester, c) async {
-      await withChat(tester, (screen) async {
-        expect(screen.app.uncaught, isEmpty);
-        screen.app.sockets.chat.refusing = true;
-        screen.server.drop();
-        await _retryUntil(tester, () => screen.app.uncaught.length > 1);
-      });
-    },
-  );
 
   for (final merged in [false, true]) {
     group(merged ? 'chats shown as one' : 'one chat', () {

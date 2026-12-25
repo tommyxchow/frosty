@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 // extended_text_field, flutter_colorpicker and flutter_markdown_plus still
@@ -8,6 +9,18 @@ Widget buildWithLegacyMaterial(BuildContext context, Widget? child) {
   // ignore: deprecated_member_use
   return MaterialUiCompatibilityBridge(child: child!);
 }
+
+/// The phone's clock and battery over a page in [brightness], readable on both
+/// systems. Android asks how bright the icons are, the iPhone how bright the
+/// page behind them is.
+SystemUiOverlayStyle statusBarOver(Brightness brightness) =>
+    SystemUiOverlayStyle(
+      statusBarColor: Colors.transparent,
+      statusBarIconBrightness: brightness == Brightness.dark
+          ? Brightness.light
+          : Brightness.dark,
+      statusBarBrightness: brightness,
+    );
 
 /// Shared shadow for overlay controls and text on top of video content.
 const kOverlayShadow = [
@@ -91,13 +104,21 @@ class FrostyColors extends ThemeExtension<FrostyColors> {
   FrostyColors lerp(FrostyColors? other, double t) {
     if (other is! FrostyColors) return this;
     return FrostyColors(
-      highlightedMessage: Color.lerp(highlightedMessage, other.highlightedMessage, t)!,
+      highlightedMessage: Color.lerp(
+        highlightedMessage,
+        other.highlightedMessage,
+        t,
+      )!,
       emoteOnly: Color.lerp(emoteOnly, other.emoteOnly, t)!,
       followersOnly: Color.lerp(followersOnly, other.followersOnly, t)!,
       slowMode: Color.lerp(slowMode, other.slowMode, t)!,
       subOnly: Color.lerp(subOnly, other.subOnly, t)!,
       uniqueMode: Color.lerp(uniqueMode, other.uniqueMode, t)!,
-      overlayOnSurface: Color.lerp(overlayOnSurface, other.overlayOnSurface, t)!,
+      overlayOnSurface: Color.lerp(
+        overlayOnSurface,
+        other.overlayOnSurface,
+        t,
+      )!,
     );
   }
 }

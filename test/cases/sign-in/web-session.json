@@ -175,7 +175,7 @@
     }
   },
   {
-    "name": "the next person to sign in can get the last one's web session",
+    "name": "signing out also signs out of Twitch's own pages, so the next person can't get the last one's web session",
     "given": {
       "saved": {
         "user_token": "FAKE-WILLOW",
@@ -218,8 +218,281 @@
     ],
     "then": {
       "user": "9002",
+      "webSession": null
+    }
+  },
+  {
+    "name": "a sign-in that ran out keeps Twitch's own pages signed in",
+    "given": {
+      "saved": {
+        "user_token": "FAKE-WILLOW",
+        "gql_token": "FAKE-WILLOW-WEB",
+        "default_token": "FAKE-GUEST"
+      },
+      "tokens": {
+        "FAKE-HAZEL": {
+          "id": "9002",
+          "name": "Hazel",
+          "permissions": [
+            "chat:read"
+          ]
+        },
+        "FAKE-GUEST": {},
+        "FAKE-WILLOW-AGAIN": {
+          "id": "9001",
+          "name": "Willow",
+          "permissions": [
+            "chat:read"
+          ]
+        }
+      },
+      "webCookie": "FAKE-WILLOW-WEB"
+    },
+    "when": [
+      {
+        "app": "starts"
+      },
+      {
+        "person": "signs in",
+        "token": "FAKE-WILLOW-AGAIN"
+      },
+      {
+        "app": "starts"
+      }
+    ],
+    "then": {
+      "user": "9001",
       "webSession": "FAKE-WILLOW-WEB"
     },
-    "bug": "Signing out leaves Twitch's own cookies on the phone. Hazel signed in with a pasted token, so their video plays as Willow. Signing out should clear the cookies too."
+    "note": "Sign-ins run out after about two months. The person didn't sign out, so they don't have to type their password again."
+  },
+  {
+    "name": "signing in as someone else drops the first person's web session",
+    "given": {
+      "saved": {
+        "user_token": "FAKE-WILLOW",
+        "gql_token": "FAKE-WILLOW-WEB",
+        "default_token": "FAKE-GUEST"
+      },
+      "tokens": {
+        "FAKE-WILLOW": {
+          "id": "9001",
+          "name": "Willow",
+          "permissions": [
+            "chat:read"
+          ]
+        },
+        "FAKE-HAZEL": {
+          "id": "9002",
+          "name": "Hazel",
+          "permissions": [
+            "chat:read"
+          ]
+        },
+        "FAKE-GUEST": {}
+      }
+    },
+    "when": [
+      {
+        "app": "starts"
+      },
+      {
+        "person": "signs in",
+        "token": "FAKE-HAZEL"
+      }
+    ],
+    "then": {
+      "user": "9002",
+      "webSession": null,
+      "saved": {
+        "user_token": "FAKE-HAZEL",
+        "default_token": "FAKE-GUEST",
+        "last_user_id": "9002"
+      }
+    }
+  },
+  {
+    "name": "signing in again as the same person keeps the web session",
+    "given": {
+      "saved": {
+        "user_token": "FAKE-WILLOW",
+        "gql_token": "FAKE-WILLOW-WEB",
+        "default_token": "FAKE-GUEST"
+      },
+      "tokens": {
+        "FAKE-WILLOW": {
+          "id": "9001",
+          "name": "Willow",
+          "permissions": [
+            "chat:read"
+          ]
+        },
+        "FAKE-HAZEL": {
+          "id": "9002",
+          "name": "Hazel",
+          "permissions": [
+            "chat:read"
+          ]
+        },
+        "FAKE-GUEST": {},
+        "FAKE-WILLOW-AGAIN": {
+          "id": "9001",
+          "name": "Willow",
+          "permissions": [
+            "chat:read"
+          ]
+        }
+      }
+    },
+    "when": [
+      {
+        "app": "starts"
+      },
+      {
+        "person": "signs in",
+        "token": "FAKE-WILLOW-AGAIN"
+      }
+    ],
+    "then": {
+      "user": "9001",
+      "webSession": "FAKE-WILLOW-WEB"
+    }
+  },
+  {
+    "name": "someone else's pasted token doesn't get the web session a sign-in that ran out left behind",
+    "given": {
+      "saved": {
+        "user_token": "FAKE-WILLOW",
+        "default_token": "FAKE-GUEST",
+        "gql_token": "FAKE-WILLOW-WEB",
+        "last_user_id": "9001"
+      },
+      "tokens": {
+        "FAKE-HAZEL": {
+          "id": "9002",
+          "name": "Hazel",
+          "permissions": [
+            "chat:read"
+          ]
+        },
+        "FAKE-GUEST": {}
+      },
+      "webCookie": "FAKE-WILLOW-WEB"
+    },
+    "when": [
+      {
+        "app": "starts"
+      },
+      {
+        "person": "pastes a token",
+        "token": "FAKE-HAZEL"
+      },
+      {
+        "app": "starts"
+      }
+    ],
+    "then": {
+      "user": "9002",
+      "webSession": null
+    },
+    "note": "A pasted token never went through Twitch's login page, so whoever that page still knows is someone else."
+  },
+  {
+    "name": "someone who signs in after the phone couldn't read its storage doesn't get the last one's web session",
+    "given": {
+      "saved": {
+        "user_token": "FAKE-WILLOW",
+        "default_token": "FAKE-GUEST",
+        "gql_token": "FAKE-WILLOW-WEB",
+        "last_user_id": "9001"
+      },
+      "tokens": {
+        "FAKE-WILLOW": {
+          "id": "9001",
+          "name": "Willow",
+          "permissions": [
+            "chat:read"
+          ]
+        },
+        "FAKE-HAZEL": {
+          "id": "9002",
+          "name": "Hazel",
+          "permissions": [
+            "chat:read"
+          ]
+        },
+        "FAKE-GUEST": {}
+      }
+    },
+    "when": [
+      {
+        "phone": "locks its storage"
+      },
+      {
+        "app": "starts"
+      },
+      {
+        "phone": "unlocks its storage"
+      },
+      {
+        "person": "signs in",
+        "token": "FAKE-HAZEL"
+      },
+      {
+        "app": "starts"
+      }
+    ],
+    "then": {
+      "user": "9002",
+      "webSession": null
+    }
+  },
+  {
+    "name": "allowing moderator tools as another account doesn't leave that account's web session behind",
+    "given": {
+      "saved": {
+        "user_token": "FAKE-WILLOW",
+        "default_token": "FAKE-GUEST",
+        "gql_token": "FAKE-WILLOW-WEB"
+      },
+      "tokens": {
+        "FAKE-WILLOW": {
+          "id": "9001",
+          "name": "Willow",
+          "permissions": [
+            "chat:read"
+          ]
+        },
+        "FAKE-HAZEL": {
+          "id": "9002",
+          "name": "Hazel",
+          "permissions": [
+            "chat:read"
+          ]
+        },
+        "FAKE-GUEST": {}
+      },
+      "webCookie": "FAKE-HAZEL-WEB"
+    },
+    "when": [
+      {
+        "app": "starts"
+      },
+      {
+        "person": "allows moderator tools",
+        "token": "FAKE-HAZEL"
+      },
+      {
+        "twitch": "rejects the web session"
+      },
+      {
+        "app": "starts"
+      }
+    ],
+    "then": {
+      "user": "9001",
+      "webSession": null
+    },
+    "note": "The login page still knew the other account, and the next start looks there for a missing web session."
   }
 ]

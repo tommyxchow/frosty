@@ -1,17 +1,15 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_mobx/flutter_mobx.dart';
-import 'package:frosty/apis/twitch_api.dart';
 import 'package:frosty/screens/channel/chat/details/chat_details_store.dart';
 import 'package:frosty/screens/channel/chat/stores/chat_store.dart';
 import 'package:frosty/screens/channel/chat/widgets/chat_user_modal.dart';
-import 'package:frosty/utils/modal_bottom_sheet.dart';
 import 'package:frosty/widgets/alert_message.dart';
 import 'package:frosty/widgets/animated_scroll_border.dart';
 import 'package:frosty/widgets/frosty_scrollbar.dart';
 import 'package:frosty/widgets/scroll_to_top_button.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:provider/provider.dart';
+import 'package:mobx/mobx.dart';
 
 class ChattersList extends StatefulWidget {
   final ChatDetailsStore chatDetailsStore;
@@ -30,6 +28,68 @@ class ChattersList extends StatefulWidget {
 }
 
 class _ChattersListState extends State<ChattersList> {
+  /// A copy, so that a name stays in its row when someone new writes. Taken
+  /// again when the filter changes or the list is pulled down.
+  late List<String> _names;
+  late int _chatterCount;
+  late final ReactionDisposer _disposeFilter;
+
+  /// The name that takes the most room, so its row is tall enough for all.
+  /// Kept, since the list is built on every frame while the keyboard opens.
+  String? _widestName;
+
+  void _updateNames() {
+    _names = widget.chatDetailsStore.filteredUsers.toList();
+    _widestName = null;
+    _chatterCount = widget.chatDetailsStore.chatUsers.length;
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _updateNames();
+    _disposeFilter = reaction(
+      (_) => widget.chatDetailsStore.filterText,
+      (_) => setState(_updateNames),
+    );
+  }
+
+  String _findWidestName(BuildContext context) {
+    final style = DefaultTextStyle.of(context).style;
+    final widths = <int, double>{};
+    double widthOf(int letter) => widths[letter] ??= TextPainter.computeWidth(
+      text: TextSpan(text: String.fromCharCode(letter), style: style),
+      textDirection: Directionality.of(context),
+    );
+
+    var widest = '';
+    var most = 0.0;
+    for (final name in _names) {
+      final width = name.codeUnits.fold(0.0, (sum, c) => sum + widthOf(c));
+      if (width > most) (widest, most) = (name, width);
+    }
+    return widest;
+  }
+
+  Widget _buildName(String login) => InkWell(
+    child: Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+      child: Text(login),
+    ),
+    onTap: () => ChatUserModal.lookUp(
+      context,
+      login: login,
+      chatStore: widget.chatStore,
+      onFailed: (reason) {
+        // The list covers the notification, but leave a sheet opened since then.
+        if (ModalRoute.isCurrentOf(context) ?? false) {
+          Navigator.of(context).popUntil((route) => route is! PopupRoute);
+        }
+        widget.chatStore.updateNotification(reason);
+      },
+    ),
+  );
+
   @override
   Widget build(BuildContext context) {
     return SizedBox(
@@ -77,7 +137,7 @@ class _ChattersListState extends State<ChattersList> {
               onRefresh: () async {
                 HapticFeedback.lightImpact();
 
-                setState(() {});
+                setState(_updateNames);
               },
               child: Stack(
                 alignment: AlignmentDirectional.bottomCenter,
@@ -98,7 +158,12 @@ class _ChattersListState extends State<ChattersList> {
                                 ),
                                 sliver: SliverToBoxAdapter(
                                   child: Text(
-                                    '${NumberFormat().format(widget.chatDetailsStore.chatUsers.length)} chatters found',
+                                    Intl.plural(
+                                      _chatterCount,
+                                      one: '1 chatter found',
+                                      other:
+                                          '${NumberFormat().format(_chatterCount)} chatters found',
+                                    ),
                                     style: const TextStyle(
                                       fontWeight: FontWeight.bold,
                                       fontSize: 18.0,
@@ -106,17 +171,14 @@ class _ChattersListState extends State<ChattersList> {
                                   ),
                                 ),
                               ),
-                            if (widget.chatDetailsStore.chatUsers.isEmpty)
+                            if (_chatterCount == 0)
                               const SliverFillRemaining(
                                 hasScrollBody: false,
                                 child: AlertMessage(
                                   message: 'No chatters found',
                                 ),
                               )
-                            else if (widget
-                                .chatDetailsStore
-                                .filteredUsers
-                                .isEmpty)
+                            else if (_names.isEmpty)
                               const SliverFillRemaining(
                                 hasScrollBody: false,
                                 child: AlertMessage(
@@ -124,46 +186,15 @@ class _ChattersListState extends State<ChattersList> {
                                 ),
                               )
                             else
-                              SliverList.builder(
-                                itemBuilder: (context, index) => InkWell(
-                                  child: Padding(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 12,
-                                      vertical: 4,
-                                    ),
-                                    child: Text(
-                                      widget.chatDetailsStore.filteredUsers
-                                          .elementAt(index),
-                                    ),
-                                  ),
-                                  onTap: () async {
-                                    final userInfo = await context
-                                        .read<TwitchApi>()
-                                        .getUser(
-                                          userLogin: widget
-                                              .chatDetailsStore
-                                              .filteredUsers
-                                              .elementAt(index),
-                                        );
-
-                                    if (!context.mounted) return;
-
-                                    showModalBottomSheetWithProperFocus(
-                                      isScrollControlled: true,
-                                      context: context,
-                                      builder: (context) => ChatUserModal(
-                                        chatStore: widget.chatStore,
-                                        username: userInfo.login,
-                                        userId: userInfo.id,
-                                        displayName: userInfo.displayName,
-                                      ),
-                                    );
-                                  },
+                              // One height for every row, so going far down
+                              // doesn't lay out all the names in between.
+                              SliverPrototypeExtentList.builder(
+                                prototypeItem: _buildName(
+                                  _widestName ??= _findWidestName(context),
                                 ),
-                                itemCount: widget
-                                    .chatDetailsStore
-                                    .filteredUsers
-                                    .length,
+                                itemBuilder: (context, index) =>
+                                    _buildName(_names[index]),
+                                itemCount: _names.length,
                               ),
                           ],
                         );
@@ -194,6 +225,7 @@ class _ChattersListState extends State<ChattersList> {
 
   @override
   void dispose() {
+    _disposeFilter();
     widget.chatDetailsStore.showJumpButton = false;
     super.dispose();
   }

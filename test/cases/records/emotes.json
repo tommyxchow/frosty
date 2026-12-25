@@ -329,7 +329,7 @@
     }
   },
   {
-    "name": "a full 7TV emote has its last picture that is not AVIF, and the size of its first",
+    "name": "a full 7TV emote has its largest WebP picture, and the size of its first",
     "given": {
       "service": "7TV",
       "kind": "sevenTVChannel",
@@ -416,6 +416,164 @@
       "name": "treeWave",
       "firstName": null,
       "image": "https://cdn.7tv.app/emote/FAKE7TV/4x.webp",
+      "width": 30,
+      "height": 32,
+      "zeroWidth": false,
+      "makerName": "Birch",
+      "makerLogin": "birch",
+      "ownerId": null
+    },
+    "note": "The app cannot draw AVIF."
+  },
+  {
+    "name": "a 7TV emote that also comes as a GIF still has its WebP picture",
+    "given": {
+      "service": "7TV",
+      "kind": "sevenTVChannel",
+      "reply": {
+        "id": "FAKE7TV",
+        "name": "treeWave",
+        "flags": 0,
+        "timestamp": 1767268800000,
+        "data": {
+          "id": "FAKE7TV",
+          "name": "treeWave",
+          "flags": 0,
+          "lifecycle": 3,
+          "animated": true,
+          "host": {
+            "url": "//cdn.7tv.app/emote/FAKE7TV",
+            "files": [
+              {
+                "name": "1x.webp",
+                "static_name": "1x_static.webp",
+                "width": 30,
+                "height": 32,
+                "frame_count": 8,
+                "size": 900,
+                "format": "WEBP"
+              },
+              {
+                "name": "4x.webp",
+                "static_name": "4x_static.webp",
+                "width": 120,
+                "height": 122,
+                "frame_count": 8,
+                "size": 900,
+                "format": "WEBP"
+              },
+              {
+                "name": "2x.webp",
+                "static_name": "2x_static.webp",
+                "width": 60,
+                "height": 62,
+                "frame_count": 8,
+                "size": 900,
+                "format": "WEBP"
+              },
+              {
+                "name": "4x.avif",
+                "static_name": "4x_static.avif",
+                "width": 120,
+                "height": 122,
+                "frame_count": 8,
+                "size": 900,
+                "format": "AVIF"
+              },
+              {
+                "name": "4x.gif",
+                "static_name": "4x_static.gif",
+                "width": 120,
+                "height": 122,
+                "frame_count": 8,
+                "size": 900,
+                "format": "GIF"
+              }
+            ]
+          },
+          "owner": {
+            "id": "FAKEOWNER",
+            "username": "birch",
+            "display_name": "Birch",
+            "avatar_url": ""
+          }
+        }
+      }
+    },
+    "then": {
+      "name": "treeWave",
+      "firstName": null,
+      "image": "https://cdn.7tv.app/emote/FAKE7TV/4x.webp",
+      "width": 30,
+      "height": 32,
+      "zeroWidth": false,
+      "makerName": "Birch",
+      "makerLogin": "birch",
+      "ownerId": null
+    },
+    "note": "The GIF is about 2.5 times as much to download."
+  },
+  {
+    "name": "a 7TV emote with no WebP picture has its last one that is not AVIF",
+    "given": {
+      "service": "7TV",
+      "kind": "sevenTVChannel",
+      "reply": {
+        "id": "FAKE7TV",
+        "name": "treeWave",
+        "flags": 0,
+        "timestamp": 1767268800000,
+        "data": {
+          "id": "FAKE7TV",
+          "name": "treeWave",
+          "flags": 0,
+          "lifecycle": 3,
+          "animated": true,
+          "host": {
+            "url": "//cdn.7tv.app/emote/FAKE7TV",
+            "files": [
+              {
+                "name": "1x.gif",
+                "static_name": "1x_static.gif",
+                "width": 30,
+                "height": 32,
+                "frame_count": 8,
+                "size": 900,
+                "format": "GIF"
+              },
+              {
+                "name": "4x.gif",
+                "static_name": "4x_static.gif",
+                "width": 120,
+                "height": 122,
+                "frame_count": 8,
+                "size": 900,
+                "format": "GIF"
+              },
+              {
+                "name": "4x.avif",
+                "static_name": "4x_static.avif",
+                "width": 120,
+                "height": 122,
+                "frame_count": 8,
+                "size": 900,
+                "format": "AVIF"
+              }
+            ]
+          },
+          "owner": {
+            "id": "FAKEOWNER",
+            "username": "birch",
+            "display_name": "Birch",
+            "avatar_url": ""
+          }
+        }
+      }
+    },
+    "then": {
+      "name": "treeWave",
+      "firstName": null,
+      "image": "https://cdn.7tv.app/emote/FAKE7TV/4x.gif",
       "width": 30,
       "height": 32,
       "zeroWidth": false,
@@ -900,7 +1058,7 @@
     }
   },
   {
-    "name": "a 7TV emote that only this channel puts on top is not zero width",
+    "name": "a 7TV emote that only this channel puts on top is zero width",
     "given": {
       "service": "7TV",
       "kind": "sevenTVChannel",
@@ -989,12 +1147,11 @@
       "image": "https://cdn.7tv.app/emote/FAKE7TV/4x.webp",
       "width": 30,
       "height": 32,
-      "zeroWidth": false,
+      "zeroWidth": true,
       "makerName": "Birch",
       "makerLogin": "birch",
       "ownerId": null
-    },
-    "bug": "7TV lets a channel switch this on with a 1 on its own entry. The app reads only the mark of the emote itself."
+    }
   },
   {
     "name": "a 7TV emote with only AVIF pictures has a size and no picture",

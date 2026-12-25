@@ -240,7 +240,7 @@
           "method": "GET",
           "url": "https://id.twitch.tv/oauth2/validate",
           "headers": {
-            "authorization": "Bearer FAKE-APP-TOKEN",
+            "authorization": "Bearer FAKE-NEW-TOKEN",
             "client-id": "{client id}"
           }
         }
@@ -251,8 +251,7 @@
         ],
         "userId": "9001"
       }
-    },
-    "bug": "Twitch is asked about the token already in use, not the new one. The request should carry FAKE-NEW-TOKEN. So after signing in the app knows the anonymous token's permissions until it is restarted, and turning on moderator tools always fails."
+    }
   },
   {
     "name": "someone without an account gets an anonymous token",
@@ -325,10 +324,10 @@
       "crashReports": [
         {
           "error": "Server error. Please try again later",
-          "request": "POST https://id.twitch.tv/oauth2/token?client_id={client id}&client_secret={client secret}&grant_type=client_credentials"
+          "request": "POST https://id.twitch.tv/oauth2/token"
         }
       ]
     },
-    "bug": "The crash report holds the app's client secret, since it names the full address. It should leave out everything after the question mark."
+    "note": "Only the start of the address goes in the report. The rest can hold a secret."
   }
 ]

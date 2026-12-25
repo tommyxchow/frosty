@@ -461,7 +461,7 @@
     }
   },
   {
-    "name": "a pasted line break splits the message into a second chat command",
+    "name": "a pasted line break becomes a space",
     "given": {
       "signedInAs": "willow"
     },
@@ -471,22 +471,30 @@
       },
       {
         "userSends": "Hello\r\nJOIN #hazel"
+      },
+      {
+        "server": "@color=#1E90FF;display-name=Willow;id=sent-1;mod=0 :tmi.twitch.tv USERSTATE #mapletree"
+      },
+      {
+        "after": 0.2
       }
     ],
     "then": {
       "sent": [
-        "PRIVMSG #mapletree :Hello\r\nJOIN #hazel"
+        "PRIVMSG #mapletree :Hello JOIN #hazel"
       ],
-      "shown": [],
-      "sending": true,
-      "typed": "Hello\r\nJOIN #hazel",
+      "shown": [
+        "Willow: Hello JOIN #hazel"
+      ],
+      "sending": false,
+      "typed": "",
       "notification": null,
       "vibrations": []
     },
-    "bug": "A line break ends a chat command, so the rest is read as a command of its own. It should be turned into a space first."
+    "note": "A line break ends a chat command, so the rest would be read as a command of its own."
   },
   {
-    "name": "a message of only spaces is sent and shows as nothing",
+    "name": "a message of only spaces is not sent",
     "given": {
       "signedInAs": "willow"
     },
@@ -505,18 +513,13 @@
       }
     ],
     "then": {
-      "sent": [
-        "PRIVMSG #mapletree :   "
-      ],
-      "shown": [
-        "Willow: "
-      ],
+      "sent": [],
+      "shown": [],
       "sending": false,
-      "typed": "",
+      "typed": "   ",
       "notification": null,
       "vibrations": []
-    },
-    "bug": "It should be treated like an empty message."
+    }
   },
   {
     "name": "a message while the line is down is not sent and chat says so",
@@ -559,7 +562,7 @@
     "note": "The text field is off while the line is down, so this is for a tap in the same moment."
   },
   {
-    "name": "a message after chat gave up shows as sent",
+    "name": "a message while chat is disconnected stays in the text field",
     "given": {
       "signedInAs": "willow"
     },
@@ -585,14 +588,13 @@
       "sent": [],
       "shown": [
         "Chat disconnected. Please check your connection.",
-        "Willow: Hello"
+        "Cannot send message - chat is disconnected. Reconnecting..."
       ],
       "sending": false,
-      "typed": "",
+      "typed": "Hello",
       "notification": null,
       "vibrations": []
-    },
-    "bug": "It never left the phone, so it should say that it was not sent. The text field is off while the line is down, which hides this for now."
+    }
   },
   {
     "name": "an action without words shows only the name",
@@ -620,6 +622,76 @@
       "shown": [
         "Willow "
       ]
+    }
+  },
+  {
+    "name": "an emote picked while a message is sending stays in the text field",
+    "given": {
+      "signedInAs": "willow"
+    },
+    "when": [
+      {
+        "server": "@color=#1E90FF;display-name=Willow;mod=0 :tmi.twitch.tv USERSTATE #mapletree"
+      },
+      {
+        "userSends": "Hello"
+      },
+      {
+        "userPicksEmote": "treeWave"
+      },
+      {
+        "server": "@color=#1E90FF;display-name=Willow;id=sent-1;mod=0 :tmi.twitch.tv USERSTATE #mapletree"
+      },
+      {
+        "after": 0.2
+      }
+    ],
+    "then": {
+      "sent": [
+        "PRIVMSG #mapletree :Hello"
+      ],
+      "shown": [
+        "Willow: Hello"
+      ],
+      "sending": false,
+      "notification": null,
+      "vibrations": [],
+      "typed": "treeWave "
+    }
+  },
+  {
+    "name": "a message already replaced in the text field leaves the new one alone",
+    "given": {
+      "signedInAs": "willow"
+    },
+    "when": [
+      {
+        "server": "@color=#1E90FF;display-name=Willow;mod=0 :tmi.twitch.tv USERSTATE #mapletree"
+      },
+      {
+        "userSends": "Hello"
+      },
+      {
+        "userReplacesText": "Bye"
+      },
+      {
+        "server": "@color=#1E90FF;display-name=Willow;id=sent-1;mod=0 :tmi.twitch.tv USERSTATE #mapletree"
+      },
+      {
+        "after": 0.2
+      }
+    ],
+    "then": {
+      "sent": [
+        "PRIVMSG #mapletree :Hello"
+      ],
+      "shown": [
+        "Willow: Hello"
+      ],
+      "sending": false,
+      "notification": null,
+      "vibrations": [],
+      "typed": "Bye"
     }
   }
 ]

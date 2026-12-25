@@ -1136,17 +1136,17 @@
     }
   },
   {
-    "name": "a space at the end is searched for, too",
+    "name": "spaces around the words are left out",
     "given": {
       "server": [
         {
-          "asked": "/search/channels?first=8&query=row ",
+          "asked": "/search/channels?first=8&query=row",
           "gives": {
             "channels": []
           }
         },
         {
-          "asked": "/search/categories?first=8&query=row ",
+          "asked": "/search/categories?first=8&query=row",
           "gives": {
             "categories": []
           }
@@ -1164,35 +1164,22 @@
     "then": {
       "shows": [
         "CHANNELS",
-        "Go to channel \"row \"",
+        "Go to channel \"row\"",
         "CATEGORIES",
         "No matching categories"
       ],
       "loading": [],
       "asked": [
-        "/search/channels?first=8&query=row ",
-        "/search/categories?first=8&query=row "
+        "/search/channels?first=8&query=row",
+        "/search/categories?first=8&query=row"
       ]
     },
-    "bug": "Keyboards add a space after a word they complete, and no login has one, so going to the channel by name fails. The words should be trimmed."
+    "note": "Keyboards add a space after a word they complete, and no login has one."
   },
   {
-    "name": "spaces alone are searched for",
+    "name": "spaces alone count as nothing typed",
     "given": {
-      "server": [
-        {
-          "asked": "/search/channels?first=8&query=  ",
-          "gives": {
-            "channels": []
-          }
-        },
-        {
-          "asked": "/search/categories?first=8&query=  ",
-          "gives": {
-            "categories": []
-          }
-        }
-      ]
+      "server": []
     },
     "when": [
       {
@@ -1204,17 +1191,10 @@
     ],
     "then": {
       "shows": [
-        "CHANNELS",
-        "Go to channel \"  \"",
-        "CATEGORIES",
-        "No matching categories"
+        "No recent searches"
       ],
       "loading": [],
-      "asked": [
-        "/search/channels?first=8&query=  ",
-        "/search/categories?first=8&query=  "
-      ]
-    },
-    "bug": "Spaces alone should count as nothing typed."
+      "asked": []
+    }
   }
 ]

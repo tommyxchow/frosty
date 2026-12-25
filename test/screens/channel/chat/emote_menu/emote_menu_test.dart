@@ -332,37 +332,33 @@ void main() {
       });
     });
 
-    runWidgetCase(
-      'chat-screen/known-bugs',
-      'emotes of a channel with "Channel" in its name are locked',
-      (tester, c) async {
-        await withChat(tester, (screen) async {
-          screen.knows(userJson(id: '1003', name: 'TreeChannel'));
-          await openTwitch(
-            screen,
-            sets: {
-              'tree': [
-                {'name': 'treeHi', 'type': 'subscriptions', 'owner': '1003'},
-              ],
-            },
-          );
-          await _openTab(screen, 'TreeChannel');
-          await screen.tapPicture('treeHi');
-          expect(screen.typed, isEmpty);
-        });
-      },
-    );
+    testWidgets('emotes of a channel with "Channel" in its name can be used', (
+      tester,
+    ) async {
+      await withChat(tester, (screen) async {
+        screen.knows(userJson(id: '1003', name: 'TreeChannel'));
+        await openTwitch(
+          screen,
+          sets: {
+            'tree': [
+              {'name': 'treeHi', 'type': 'subscriptions', 'owner': '1003'},
+            ],
+          },
+        );
+        await _openTab(screen, 'TreeChannel');
+        await screen.tapPicture('treeHi');
+        expect(screen.typed, 'treeHi ');
+      });
+    });
 
-    testWidgets("refreshing shows the channel's emotes twice", (tester) async {
+    testWidgets("refreshing shows the channel's emotes once", (tester) async {
       await withChat(tester, answers: channelEmote, (screen) async {
         await screen.tap(find.byTooltip('More'));
         await screen.tap(find.text('Refresh emotes and badges'));
         await tester.pump(const Duration(seconds: 3));
         await screen.tapAway();
         await openTwitch(screen);
-        // A bug: chat-tabs/emote-menu.json has it, as "loading the channel
-        // again lists its Twitch emotes twice".
-        expect(_emotes(), ['mapleHi', 'mapleHi']);
+        expect(_emotes(), ['mapleHi']);
       });
     });
   });

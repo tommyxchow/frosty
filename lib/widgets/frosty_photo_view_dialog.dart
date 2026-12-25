@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:frosty/cache_manager.dart';
 import 'package:frosty/utils/context_extensions.dart';
@@ -69,22 +71,36 @@ class _FrostyPhotoViewDialogState extends State<FrostyPhotoViewDialog>
         _isFullResolution = false;
         _currentCacheKey = widget.cacheKey;
       } else {
-        // Load full resolution and clear cache key to force fresh fetch
+        // The address is the same for as long as the stream runs, so without a
+        // key of its own the picture from hours ago would come up again.
         _isFullResolution = true;
-        _currentCacheKey = null;
+        _currentCacheKey = switch (widget.cacheKey) {
+          final key? => '$key-original',
+          null => null,
+        };
       }
     });
   }
 
   @override
   Widget build(BuildContext context) {
+    final canDrag = photoViewScaleState == PhotoViewScaleState.initial;
+
     // Create full resolution URL
     final fullResUrl = widget.imageUrl.replaceFirst('-{width}x{height}', '');
     // Only stream card thumbnails include the placeholder; emotes do not.
     // If replacement yields the same URL, there is no full-res variant.
     final supportsFullRes = fullResUrl != widget.imageUrl;
 
-    final screenHeight = MediaQuery.of(context).size.height;
+    // The size the stream card asks for, in case it never got to load it.
+    final MediaQueryData(:size, :devicePixelRatio) = MediaQuery.of(context);
+    final thumbnailWidth = min((size.width * devicePixelRatio) ~/ 3, 1920);
+    final thumbnailUrl = widget.imageUrl.replaceFirst(
+      '{width}x{height}',
+      '${thumbnailWidth}x${thumbnailWidth * 9 ~/ 16}',
+    );
+
+    final screenHeight = size.height;
     final fadeDistance = screenHeight * 0.20; // 20% of screen height
     final buttonsOpacity = (1.0 - (_dragOffset.abs() / fadeDistance)).clamp(
       0.0,
@@ -103,36 +119,38 @@ class _FrostyPhotoViewDialogState extends State<FrostyPhotoViewDialog>
           child: const SizedBox.expand(),
         ),
         // Use a GestureDetector so we can track vertical drags and translate the
-        // PhotoView accordingly. When the photo is zoomed (not initial) we disable dragging.
+        // PhotoView accordingly. A zoomed photo gets every drag itself, so there can
+        // be no handler at all then.
         GestureDetector(
           behavior: HitTestBehavior.opaque,
-          onVerticalDragStart: (_) {
-            if (_resetController.isAnimating) _resetController.stop();
-            // Reset swipe direction for new drag
-            _swipeDirection = 1.0;
-          },
-          onVerticalDragUpdate:
-              photoViewScaleState == PhotoViewScaleState.initial
+          onVerticalDragStart: canDrag
+              ? (_) {
+                  if (_resetController.isAnimating) _resetController.stop();
+                  // Reset swipe direction for new drag
+                  _swipeDirection = 1.0;
+                }
+              : null,
+          onVerticalDragUpdate: canDrag
               ? (details) => setState(() => _dragOffset += details.delta.dy)
               : null,
-          onVerticalDragEnd: photoViewScaleState == PhotoViewScaleState.initial
+          onVerticalDragEnd: canDrag
               ? (details) {
                   final velocity = details.velocity.pixelsPerSecond.dy;
-                  final shouldDismiss =
-                      (_dragOffset.abs() > fadeDistance) ||
-                      velocity.abs() > 700;
-                  if (shouldDismiss) {
-                    // Determine swipe direction based on drag offset and velocity
-                    _swipeDirection = _dragOffset > 0 ? 1.0 : -1.0;
-                    if (_dragOffset.abs() < 10 && velocity != 0) {
-                      _swipeDirection = velocity > 0 ? 1.0 : -1.0;
-                    }
+                  final isFlick = velocity.abs() > 700;
+                  if (isFlick || _dragOffset.abs() > fadeDistance) {
+                    // A flick leaves the way it went, a drag the way it got to.
+                    _swipeDirection = (isFlick ? velocity : _dragOffset) > 0
+                        ? 1.0
+                        : -1.0;
                     // run exit animation: translate in swipe direction by 30% of screen and fade out
                     _exitController
                       ..value = 0.0
-                      ..forward().whenComplete(
-                        () => Navigator.of(context).pop(),
-                      );
+                      ..forward().whenComplete(() {
+                        // The X may have closed it meanwhile.
+                        if (ModalRoute.of(context)?.isCurrent ?? false) {
+                          Navigator.of(context).pop();
+                        }
+                      });
                     return;
                   }
 
@@ -159,7 +177,7 @@ class _FrostyPhotoViewDialogState extends State<FrostyPhotoViewDialog>
               opacity: _imageOpacity,
               child: PhotoView(
                 imageProvider: CachedNetworkImageProvider(
-                  _isFullResolution ? fullResUrl : widget.imageUrl,
+                  _isFullResolution ? fullResUrl : thumbnailUrl,
                   cacheKey: _currentCacheKey,
                   cacheManager: CustomCacheManager.instance,
                 ),

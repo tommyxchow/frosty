@@ -8,7 +8,16 @@ import '../support/cases.dart';
 void main() {
   final clock = SharedTimerService.instance;
 
+  /// The clock is set right when the first time shows, so a start is worked out
+  /// from a clock that already runs.
+  void keepRunning() {
+    void onTick() {}
+    clock.addListener(onTick);
+    addTearDown(() => clock.removeListener(onTick));
+  }
+
   runWidgetCases('channel/uptime', (tester, c) async {
+    keepRunning();
     // The app reads the real clock, so the case is moved to the present.
     final age = DateTime.parse(
       c.given['now'],
@@ -24,6 +33,7 @@ void main() {
   testWidgets('the time moves on every second, for every stream at once', (
     tester,
   ) async {
+    keepRunning();
     await tester.pumpWidget(
       _app([
         _startedAgo(clock, almostAnHour),
@@ -42,6 +52,7 @@ void main() {
   testWidgets('one stream leaving does not stop the clock of another', (
     tester,
   ) async {
+    keepRunning();
     final staying = _startedAgo(clock, almostAnHour);
     await tester.pumpWidget(_app([staying, _startedAgo(clock, almostAnHour)]));
     await tester.pumpWidget(_app([staying]));
@@ -51,22 +62,17 @@ void main() {
     expect(_shown('1:00'), findsOneWidget);
   });
 
-  runWidgetCase(
-    'channel/known-bugs',
-    'after a while with no time on screen, the first second shows the old time',
-    (tester, c) async {
-      await tester.pumpWidget(_app([_startedAgo(clock, Duration.zero)]));
-      await tester.pump(const Duration(seconds: 1));
-      await tester.pumpWidget(_app([]));
+  testWidgets('after a while with no time on screen, the right time shows '
+      'straight away', (tester) async {
+    await tester.pumpWidget(_app([_startedAgo(clock, Duration.zero)]));
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpWidget(_app([]));
 
-      // By the phone's clock a whole hour has passed, however short the while.
-      await tester.pumpWidget(_app([_startedAgo(clock, almostAnHour)]));
-      expect(find.text('0:59:59'), findsOneWidget);
-
-      await tester.pump(const Duration(seconds: 1));
-      expect(_shown('1:00'), findsOneWidget);
-    },
-  );
+    final started = clock.currentTime.subtract(almostAnHour);
+    expect(DateTime.now().difference(started).inHours, 1);
+    await tester.pumpWidget(_app([_startedAgo(clock, almostAnHour)]));
+    expect(_shown('1:00'), findsOneWidget);
+  });
 }
 
 Uptime _startedAgo(SharedTimerService clock, Duration age) => Uptime(

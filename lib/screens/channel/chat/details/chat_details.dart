@@ -102,7 +102,7 @@ class _ChatDetailsState extends State<ChatDetails> {
             child: ListView(
               controller: _scrollController,
               children: [
-                if (widget.chatStore.sleepTimer?.isActive == true)
+                if (widget.chatStore.sleepTimer.isRunning)
                   Observer(
                     builder: (context) {
                       return ListTile(
@@ -113,7 +113,7 @@ class _ChatDetailsState extends State<ChatDetails> {
                             children: [
                               TextSpan(
                                 text: formatTimeLeft(
-                                  widget.chatStore.timeRemaining,
+                                  widget.chatStore.sleepTimer.timeLeft,
                                 ),
                                 style: TextStyle(
                                   color: Theme.of(context)
@@ -128,7 +128,7 @@ class _ChatDetailsState extends State<ChatDetails> {
                           ),
                         ),
                         onTap: () {
-                          widget.chatStore.cancelSleepTimer();
+                          widget.chatStore.sleepTimer.cancel();
 
                           Navigator.of(context).pop();
                         },
@@ -140,10 +140,11 @@ class _ChatDetailsState extends State<ChatDetails> {
                     leading: const Icon(Icons.hourglass_top_rounded),
                     title: Text(formatDuration(duration)),
                     onTap: () {
-                      widget.chatStore.updateSleepTimer(
-                        duration: duration,
-                        onTimerFinished: () => navigatorKey.currentState
-                            ?.popUntil((route) => route.isFirst),
+                      widget.chatStore.sleepTimer.start(
+                        duration,
+                        onFinished: () => navigatorKey.currentState?.popUntil(
+                          (route) => route.isFirst,
+                        ),
                       );
 
                       Navigator.of(context).pop();
@@ -224,18 +225,15 @@ class _ChatDetailsState extends State<ChatDetails> {
     );
 
     if (!context.mounted) return;
-    Navigator.of(context).pop();
+    final messenger = ScaffoldMessenger.of(context);
+
+    // Close the menu under the colors too, or it covers the message.
+    Navigator.of(context).popUntil((route) => route is! PopupRoute);
 
     final message = success
         ? 'Chat color updated successfully!'
         : 'Failed to update chat color. Please try again.';
-    _showMessage(context, message);
-  }
-
-  void _showMessage(BuildContext context, String message) {
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text(message)));
+    messenger.showSnackBar(SnackBar(content: Text(message)));
   }
 
   bool _hasActiveModes() {
@@ -379,9 +377,9 @@ class _ChatDetailsState extends State<ChatDetails> {
           ),
           Observer(
             builder: (context) {
-              final hasTimer = widget.chatStore.timeRemaining.inSeconds > 0;
+              final hasTimer = widget.chatStore.sleepTimer.isRunning;
               final label = hasTimer
-                  ? formatTimeLeft(widget.chatStore.timeRemaining)
+                  ? formatTimeLeft(widget.chatStore.sleepTimer.timeLeft)
                   : 'Sleep timer';
               return ListTile(
                 leading: Icon(

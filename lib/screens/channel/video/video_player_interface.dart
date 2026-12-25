@@ -40,9 +40,17 @@ abstract class VideoPlayerInterface {
   Future<void> updateStreamInfo({bool forceUpdate});
   void handleAppResume();
 
+  /// Another channel opened on top of this one, or went away again. The viewer
+  /// can't see or control a covered video, so it waits until they come back.
+  void setCovered(bool isCovered);
+
   /// Called from the platform PiP callbacks on Android so the store can sync
   /// its overlay state, and its playback, with the OS PiP window.
   void handleAndroidPipChanged(bool isInPip);
+
+  /// The viewer closed that window, so nothing may play until they say so. That
+  /// goes for a video that is still loading too.
+  void handleAndroidPipClosed();
 
   void dispose();
 }
