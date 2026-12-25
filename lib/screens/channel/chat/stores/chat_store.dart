@@ -659,15 +659,15 @@ abstract class ChatStoreBase with Store {
     textController.addListener(() {
       _inputText = textController.text;
 
+      _showMentionAutocomplete =
+          textFieldFocusNode.hasFocus &&
+          textController.text.split(' ').last.startsWith('@');
       _showEmoteAutocomplete =
           !_showMentionAutocomplete &&
           textFieldFocusNode.hasFocus &&
           textController.text.split(' ').last.isNotEmpty;
 
       _showSendButton = textController.text.isNotEmpty;
-      _showMentionAutocomplete =
-          textFieldFocusNode.hasFocus &&
-          textController.text.split(' ').last.startsWith('@');
     });
   }
 

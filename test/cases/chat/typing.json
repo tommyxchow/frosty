@@ -198,7 +198,7 @@
     }
   },
   {
-    "name": "an emote right after a name is offered one letter late",
+    "name": "an emote right after a name is offered at once",
     "given": {
       "signedInAs": "willow",
       "emotes": [
@@ -219,10 +219,12 @@
       }
     ],
     "then": {
-      "emoteChoices": [],
+      "emoteChoices": [
+        "treeWave"
+      ],
       "chatterChoices": []
     },
-    "bug": "The emote should be offered at once. Picking a name and then replacing it all in one go hits this."
+    "note": "Picking a name and then replacing it all in one go gets here."
   },
   {
     "name": "your own emotes come first, then BTTV, FFZ and 7TV",
