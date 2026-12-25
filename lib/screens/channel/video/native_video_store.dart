@@ -1425,6 +1425,8 @@ abstract class NativeVideoStoreBase
   @override
   @action
   void handleAndroidPipClosed() {
+    // One that ended or failed still comes back by itself.
+    if (_paused && !_loading) return;
     _userPaused = true;
     _controller?.pause();
     if (!_loading) return;

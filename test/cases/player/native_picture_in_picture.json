@@ -294,5 +294,21 @@
       "until": 6
     },
     "note": "An iPhone's player doesn't say that it paused while in picture in picture."
+  },
+  {
+    "name": "a channel that ended in Android's small window still loads by itself when it is live again",
+    "given": { "phone": "android", "autoPictureInPicture": false, "playing": true },
+    "when": [
+      { "at": 2, "android": "picture in picture starts" },
+      { "at": 3, "channel": "offline" },
+      { "at": 35, "android": "picture in picture is closed" },
+      { "at": 40, "app": "comes back" },
+      { "at": 50, "channel": "live" }
+    ],
+    "then": {
+      "asks": [{ "at": 60, "ask": "permission", "as": "guest" }, { "at": 60, "ask": "load" }],
+      "shows": [{ "at": 60, "loading": true, "offline": false }],
+      "until": 61
+    }
   }
 ]

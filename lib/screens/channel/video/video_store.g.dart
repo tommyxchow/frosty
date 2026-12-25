@@ -281,6 +281,18 @@ mixin _$VideoStore on VideoStoreBase, Store {
   }
 
   @override
+  void handleAndroidPipClosed() {
+    final _$actionInfo = _$VideoStoreBaseActionController.startAction(
+      name: 'VideoStoreBase.handleAndroidPipClosed',
+    );
+    try {
+      return super.handleAndroidPipClosed();
+    } finally {
+      _$VideoStoreBaseActionController.endAction(_$actionInfo);
+    }
+  }
+
+  @override
   void _setPipActive(bool isInPip) {
     final _$actionInfo = _$VideoStoreBaseActionController.startAction(
       name: 'VideoStoreBase._setPipActive',

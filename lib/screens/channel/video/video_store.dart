@@ -85,6 +85,10 @@ abstract class VideoStoreBase with Store implements VideoPlayerInterface {
   /// Whether another channel lies on top of this one.
   var _isCovered = false;
 
+  /// Whether the viewer closed Android's small window before the first picture.
+  /// The page plays by itself once it is ready, and has to be stopped then.
+  var _wasClosedWhileLoading = false;
+
   /// The video web view params used for enabling auto play.
   late final PlatformWebViewControllerCreationParams _videoWebViewParams;
 
@@ -180,7 +184,8 @@ abstract class VideoStoreBase with Store implements VideoPlayerInterface {
           onMessageReceived: (message) {
             // It was still loading when another channel opened on top, or when
             // the viewer closed the small window.
-            final mustStop = _isCovered || (_userPaused && _loading);
+            final mustStop = _isCovered || _wasClosedWhileLoading;
+            _wasClosedWhileLoading = false;
             // It had stopped and plays again, so an earlier pause is over. A
             // video that hadn't stopped yet is about to do as the viewer asked.
             if (_paused && !mustStop) _userPaused = false;
@@ -701,11 +706,16 @@ abstract class VideoStoreBase with Store implements VideoPlayerInterface {
   void handleAndroidPipChanged(bool isInPip) => _setPipActive(isInPip);
 
   @override
+  @action
   void handleAndroidPipClosed() {
     // One the page stopped by itself plays when the viewer comes back.
     if (_paused && !_loading) return;
     _userPaused = true;
     _tellVideoTo('pause');
+    // The page won't start in a window that small, so the first picture may
+    // never come. Without the loading sign the viewer can press play.
+    _wasClosedWhileLoading = _loading;
+    _loading = false;
   }
 
   /// Shared PiP enter/exit state machine.
@@ -789,6 +799,8 @@ abstract class VideoStoreBase with Store implements VideoPlayerInterface {
   @action
   void handleAppResume() {
     if (_isCovered) return;
+    // What plays from here on, the viewer started with a button on the page.
+    if (!settingsStore.showOverlay) _wasClosedWhileLoading = false;
     if (!settingsStore.showVideo) {
       updateStreamInfo(forceUpdate: true);
       return;
@@ -882,6 +894,7 @@ abstract class VideoStoreBase with Store implements VideoPlayerInterface {
     _loading = true;
     _paused = true;
     _userPaused = false;
+    _wasClosedWhileLoading = false;
     _firstTimeSettingQuality = true;
     // Android's small window belongs to the app, so it outlives the page.
     if (!_isAndroid) _isInPipMode = false;
@@ -914,6 +927,7 @@ abstract class VideoStoreBase with Store implements VideoPlayerInterface {
     // Remember the user's intent so handleAppResume knows whether a pause is
     // theirs or something the page did to itself.
     _userPaused = !_paused;
+    _wasClosedWhileLoading = false;
     _tellVideoTo(_paused ? 'play' : 'pause');
   }
 
