@@ -1,0 +1,149 @@
+[
+  {
+    "name": "a message in a chat that isn't shown marks it unread",
+    "given": { "chats": ["Maple", "Birch"] },
+    "when": [
+      { "do": "message", "chat": "Birch", "text": "hi", "at": 1 },
+      { "do": "wait", "seconds": 0.2 }
+    ],
+    "then": { "unread": ["Birch"] },
+    "note": "All the chats are connected and the first is shown. A message counts once its chat takes it in, which is every fifth of a second."
+  },
+  {
+    "name": "a message in the chat that is shown marks nothing",
+    "given": { "chats": ["Maple", "Birch"] },
+    "when": [
+      { "do": "message", "chat": "Maple", "text": "hi", "at": 1 },
+      { "do": "wait", "seconds": 0.2 }
+    ],
+    "then": { "unread": [] }
+  },
+  {
+    "name": "going to a chat marks it read, and it stays read after leaving",
+    "given": { "chats": ["Maple", "Birch"] },
+    "when": [
+      { "do": "message", "chat": "Birch", "text": "hi", "at": 1 },
+      { "do": "wait", "seconds": 0.2 },
+      { "do": "choose", "chat": "Birch" },
+      { "do": "choose", "chat": "Maple" }
+    ],
+    "then": { "unread": [] }
+  },
+  {
+    "name": "messages seen while a chat was shown aren't unread after leaving it",
+    "given": { "chats": ["Maple", "Birch"] },
+    "when": [
+      { "do": "choose", "chat": "Birch" },
+      { "do": "message", "chat": "Birch", "text": "hi", "at": 1 },
+      { "do": "wait", "seconds": 0.2 },
+      { "do": "choose", "chat": "Maple" }
+    ],
+    "then": { "unread": [] }
+  },
+  {
+    "name": "a message after leaving a chat marks it unread again",
+    "given": { "chats": ["Maple", "Birch"] },
+    "when": [
+      { "do": "message", "chat": "Birch", "text": "hi", "at": 1 },
+      { "do": "wait", "seconds": 0.2 },
+      { "do": "choose", "chat": "Birch" },
+      { "do": "choose", "chat": "Maple" },
+      { "do": "message", "chat": "Birch", "text": "hello", "at": 2 },
+      { "do": "wait", "seconds": 0.2 }
+    ],
+    "then": { "unread": ["Birch"] }
+  },
+  {
+    "name": "each chat is marked on its own",
+    "given": { "chats": ["Maple", "Birch", "Cedar"] },
+    "when": [
+      { "do": "message", "chat": "Birch", "text": "hi", "at": 1 },
+      { "do": "message", "chat": "Cedar", "text": "hi", "at": 1 },
+      { "do": "wait", "seconds": 0.2 },
+      { "do": "choose", "chat": "Cedar" }
+    ],
+    "then": { "unread": ["Birch"] }
+  },
+  {
+    "name": "a line about the room doesn't mark a chat unread",
+    "given": { "chats": ["Maple", "Birch"] },
+    "when": [
+      {
+        "do": "room notice",
+        "chat": "Birch",
+        "text": "This room is now in emote-only mode."
+      },
+      { "do": "wait", "seconds": 0.2 }
+    ],
+    "then": { "unread": [] }
+  },
+  {
+    "name": "a line about the room doesn't hide that a message is unread",
+    "given": { "chats": ["Maple", "Birch"] },
+    "when": [
+      { "do": "message", "chat": "Birch", "text": "hi", "at": 1 },
+      {
+        "do": "room notice",
+        "chat": "Birch",
+        "text": "This room is now in emote-only mode."
+      },
+      { "do": "wait", "seconds": 0.2 }
+    ],
+    "then": { "unread": ["Birch"] }
+  },
+  {
+    "name": "moving a chat keeps it unread",
+    "given": { "chats": ["Maple", "Birch", "Cedar"] },
+    "when": [
+      { "do": "message", "chat": "Birch", "text": "hi", "at": 1 },
+      { "do": "wait", "seconds": 0.2 },
+      { "do": "move", "chat": "Birch", "to": 2 }
+    ],
+    "then": { "unread": ["Birch"] }
+  },
+  {
+    "name": "a disconnected chat isn't unread",
+    "given": { "chats": ["Maple", "Birch"] },
+    "when": [
+      { "do": "message", "chat": "Birch", "text": "hi", "at": 1 },
+      { "do": "wait", "seconds": 0.2 },
+      { "do": "disconnect", "chat": "Birch" }
+    ],
+    "then": { "unread": [] }
+  },
+  {
+    "name": "nothing is unread while chats are merged",
+    "given": { "chats": ["Maple", "Birch"] },
+    "when": [
+      { "do": "merge" },
+      { "do": "message", "chat": "Birch", "text": "hi", "at": 1 },
+      { "do": "wait", "seconds": 0.2 }
+    ],
+    "then": { "unread": [] }
+  },
+  {
+    "name": "messages read in merged chat are unread after it is turned off",
+    "given": { "chats": ["Maple", "Birch"] },
+    "when": [
+      { "do": "merge" },
+      { "do": "message", "chat": "Birch", "text": "hi", "at": 1 },
+      { "do": "wait", "seconds": 0.4 },
+      { "do": "unmerge" }
+    ],
+    "then": { "unread": ["Birch"] },
+    "bug": "The message was on screen in the merged list, so it should count as read."
+  },
+  {
+    "name": "a chat left while scrolled up doesn't become unread",
+    "given": { "chats": ["Maple", "Birch"] },
+    "when": [
+      { "do": "choose", "chat": "Birch" },
+      { "do": "scroll up", "chat": "Birch" },
+      { "do": "choose", "chat": "Maple" },
+      { "do": "message", "chat": "Birch", "text": "hi", "at": 1 },
+      { "do": "wait", "seconds": 1 }
+    ],
+    "then": { "unread": [] },
+    "bug": "New messages wait outside the list while a chat is scrolled up, and only the list is checked. Birch should be unread, not only once 1000 are waiting."
+  }
+]
