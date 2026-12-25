@@ -626,6 +626,59 @@
     "note": "Most people moderate nothing and never gave that permission."
   },
   {
+    "name": "a moderator whose sign-in expired isn't bothered by it either",
+    "given": {
+      "permissions": [
+        "chat:read",
+        "chat:edit",
+        "user:read:follows",
+        "user:read:blocked_users",
+        "user:manage:blocked_users",
+        "user:manage:chat_color",
+        "user:read:moderated_channels",
+        "moderator:manage:chat_messages",
+        "moderator:manage:banned_users"
+      ],
+      "everyServerAnswers": 401
+    },
+    "when": [
+      {
+        "theAppAsksFor": [
+          "moderated channels"
+        ]
+      }
+    ],
+    "then": {
+      "dialog": null,
+      "page": null
+    }
+  },
+  {
+    "name": "being refused an anonymous token asks the user to sign in",
+    "given": {
+      "permissions": null,
+      "everyServerAnswers": 401
+    },
+    "when": [
+      {
+        "theAppAsksFor": [
+          "anonymous token"
+        ]
+      }
+    ],
+    "then": {
+      "dialog": {
+        "title": "Session expired",
+        "message": "Your session has expired. Please log in again to continue.",
+        "buttons": [
+          "Cancel",
+          "Log in"
+        ]
+      },
+      "page": null
+    }
+  },
+  {
     "name": "a token that turns out dead doesn't ask by itself",
     "given": {
       "permissions": [

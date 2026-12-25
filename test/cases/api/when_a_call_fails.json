@@ -196,10 +196,13 @@
           "error": {
             "kind": "unreadable reply"
           }
+        },
+        "the reply is JSON of another shape": {
+          "result": true
         }
       }
     },
-    "note": "Any 2xx status means it worked, whatever the reply says.",
+    "note": "A 2xx status means it worked, unless the reply claims to be JSON and is broken.",
     "bug": "When the server's reason is not text, this fails in a way the caller doesn't expect. It should just say it didn't work."
   },
   {
@@ -225,10 +228,13 @@
           "error": {
             "kind": "unreadable reply"
           }
+        },
+        "the reply is JSON of another shape": {
+          "result": true
         }
       }
     },
-    "note": "Any 2xx status means it worked, whatever the reply says.",
+    "note": "A 2xx status means it worked, unless the reply claims to be JSON and is broken.",
     "bug": "When the server's reason is not text, this fails in a way the caller doesn't expect. It should just say it didn't work."
   },
   {
@@ -253,10 +259,15 @@
       "except": {
         "401 asks the user to sign in, whatever the server says": {
           "result": null
+        },
+        "the reply is JSON of another shape": {
+          "result": {
+            "scopes": []
+          }
         }
       }
     },
-    "note": "Being offline must not sign anyone out."
+    "note": "Being offline must not sign anyone out. A 2xx answer always counts as a good token, even one that says nothing about it."
   },
   {
     "name": "global emotes: the failure is passed on",
@@ -392,10 +403,13 @@
           "error": {
             "kind": "unreadable reply"
           }
+        },
+        "the reply is JSON of another shape": {
+          "result": true
         }
       }
     },
-    "note": "Any 2xx status means it worked, whatever the reply says.",
+    "note": "A 2xx status means it worked, unless the reply claims to be JSON and is broken.",
     "bug": "When the server's reason is not text, this fails in a way the caller doesn't expect. It should just say it didn't work."
   },
   {
@@ -425,6 +439,11 @@
           "error": {
             "kind": "unreadable reply"
           }
+        },
+        "the reply is JSON of another shape": {
+          "error": {
+            "kind": "unreadable reply"
+          }
         }
       }
     },
@@ -448,10 +467,13 @@
         },
         "the reply is empty": {
           "result": true
+        },
+        "the reply is JSON of another shape": {
+          "result": true
         }
       }
     },
-    "note": "Any 2xx status means it worked, whatever the reply says."
+    "note": "A 2xx status means it worked, unless the reply claims to be JSON and is broken."
   },
   {
     "name": "ban a user: the failure is passed on",
@@ -464,7 +486,12 @@
       }
     },
     "then": {
-      "everyFailure": "is passed on"
+      "everyFailure": "is passed on",
+      "except": {
+        "the reply is JSON of another shape": {
+          "result": true
+        }
+      }
     }
   },
   {
@@ -485,10 +512,13 @@
         },
         "the reply is empty": {
           "result": true
+        },
+        "the reply is JSON of another shape": {
+          "result": true
         }
       }
     },
-    "note": "Any 2xx status means it worked, whatever the reply says."
+    "note": "A 2xx status means it worked, unless the reply claims to be JSON and is broken."
   },
   {
     "name": "BetterTTV global emotes: the failure is passed on",

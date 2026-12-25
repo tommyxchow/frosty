@@ -214,6 +214,96 @@
     "note": "The app asks once more with the whole query written out, still as the same person."
   },
   {
+    "name": "Twitch refuses the saved query in other words",
+    "given": {
+      "call": "playback token",
+      "with": {
+        "login": "mapletree"
+      },
+      "servers": [
+        {
+          "status": 200,
+          "body": {
+            "errors": [
+              {
+                "message": "service error"
+              }
+            ],
+            "data": null
+          }
+        },
+        {
+          "status": 200,
+          "body": {
+            "data": {
+              "streamPlaybackAccessToken": {
+                "value": "{\"channel\":\"mapletree\",\"hide_ads\":false}",
+                "signature": "FAKE-SIGNATURE",
+                "__typename": "PlaybackAccessToken"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "then": {
+      "requests": [
+        {
+          "method": "POST",
+          "url": "https://gql.twitch.tv/gql",
+          "headers": {
+            "client-id": "kimne78kx3ncx6brgo4mv6wki5h1ko",
+            "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36"
+          },
+          "body": {
+            "operationName": "PlaybackAccessToken",
+            "extensions": {
+              "persistedQuery": {
+                "version": 1,
+                "sha256Hash": "ed230aa1e33e07eebb8928504583da78a5173989fadfb1ac94be06a04f3cdbe9"
+              }
+            },
+            "variables": {
+              "isLive": true,
+              "login": "mapletree",
+              "isVod": false,
+              "vodID": "",
+              "playerType": "site",
+              "platform": "web"
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "url": "https://gql.twitch.tv/gql",
+          "headers": {
+            "client-id": "kimne78kx3ncx6brgo4mv6wki5h1ko",
+            "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36"
+          },
+          "body": {
+            "operationName": "PlaybackAccessToken_Template",
+            "query": "query PlaybackAccessToken_Template($login: String!, $isLive: Boolean!, $vodID: ID!, $isVod: Boolean!, $playerType: String!) { streamPlaybackAccessToken(channelName: $login, params: {platform: \"web\", playerBackend: \"mediaplayer\", playerType: $playerType}) @include(if: $isLive) { value signature __typename } videoPlaybackAccessToken(id: $vodID, params: {platform: \"web\", playerBackend: \"mediaplayer\", playerType: $playerType}) @include(if: $isVod) { value signature __typename } }",
+            "variables": {
+              "isLive": true,
+              "login": "mapletree",
+              "isVod": false,
+              "vodID": "",
+              "playerType": "site",
+              "platform": "web"
+            }
+          }
+        }
+      ],
+      "result": {
+        "token": "{\"channel\":\"mapletree\",\"hide_ads\":false}",
+        "signature": "FAKE-SIGNATURE",
+        "hidesAds": false,
+        "restrictedQualities": []
+      }
+    },
+    "note": "What the error says doesn't matter, only that there is no data."
+  },
+  {
     "name": "Twitch refuses the written-out query too",
     "given": {
       "call": "playback token",
@@ -513,6 +603,6 @@
         "message": "No internet connection. Please check your network."
       }
     },
-    "note": "Only a forgotten query is tried again."
+    "note": "Only a 200 that has errors and no data is tried again."
   }
 ]

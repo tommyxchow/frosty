@@ -95,8 +95,6 @@ void main() {
       for (final failure in failures) {
         final Json given = failure.given;
         final [Json answer] = given['servers'] as List;
-        // What counts as another shape is different for every call.
-        if (answer['status'] == 200 && answer.containsKey('body')) continue;
         final expected = exceptions[failure.name] ?? then['everyFailure'];
 
         final outcome = await play({

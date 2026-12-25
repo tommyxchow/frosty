@@ -49,8 +49,22 @@
     "note": "Twitch only takes the app's token on its official API, and the web cookie only here."
   },
   {
-    "name": "asking to watch without a web cookie gets no token, signed in or not",
+    "name": "asking to watch without a web cookie gets no token",
     "given": {
+      "call": "playback token",
+      "with": {
+        "login": "mapletree"
+      }
+    },
+    "then": {
+      "url": "https://gql.twitch.tv/gql",
+      "token": null
+    }
+  },
+  {
+    "name": "asking to watch gets no token when nobody is signed in",
+    "given": {
+      "session": "signed out",
       "call": "playback token",
       "with": {
         "login": "mapletree"
