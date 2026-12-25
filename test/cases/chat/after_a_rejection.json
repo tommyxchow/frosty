@@ -245,7 +245,7 @@
     }
   },
   {
-    "name": "a rejection with a muted word in it is still a rejection",
+    "name": "a rejection with a muted word in it still says why",
     "given": {
       "settings": {
         "mutedWords": [
@@ -273,7 +273,9 @@
       "sent": [
         "PRIVMSG #mapletree :Hello"
       ],
-      "shown": [],
+      "shown": [
+        "You are sending messages too quickly."
+      ],
       "sending": false,
       "typed": "Hello",
       "notification": null,

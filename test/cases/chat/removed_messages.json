@@ -323,7 +323,7 @@
     "bug": "They should be marked like anyone else's. The app forgets who wrote the messages it shows for you."
   },
   {
-    "name": "a ban is missed when the name contains a muted word",
+    "name": "a ban still marks messages when the name contains a muted word",
     "given": {
       "settings": {
         "mutedWords": [
@@ -347,9 +347,11 @@
       "shown": [
         "Rowan: Good morning"
       ],
-      "removed": {}
+      "removed": {
+        "m1": "banned"
+      }
     },
-    "bug": "Muted words should only hide messages. Here \"row\" hides the news that rowan was banned."
+    "note": "Muted words hide what people write, not what the server says about them."
   },
   {
     "name": "a ban after a timeout still says timed out",

@@ -734,10 +734,15 @@ abstract class ChatStoreBase with Store {
           continue;
         }
 
-        // Filter messages containing any muted words. Must use `continue`
+        // Filter messages containing any muted words, but only what people
+        // write: a notice or a ban is news from the server. Must use `continue`
         // (not `return`) — a single IRC frame can batch many messages, and
         // returning would drop the rest of the frame with the matched one.
-        if (parsedIRCMessage.message != null &&
+        final isFromPerson =
+            parsedIRCMessage.command == Command.privateMessage ||
+            parsedIRCMessage.command == Command.userNotice;
+        if (isFromPerson &&
+            parsedIRCMessage.message != null &&
             _normalizedMutedWords.isNotEmpty) {
           final msg = parsedIRCMessage.message!.toLowerCase();
           final words = settings.matchWholeWord ? msg.split(' ') : null;
