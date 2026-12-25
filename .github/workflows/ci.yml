@@ -56,12 +56,14 @@ jobs:
           flutter-version-file: pubspec.yaml
           cache: true
       # Swift packages, and native code compiled from the same sources before.
+      # Another Xcode can't use what this one compiled, so the key names it.
+      - run: echo "XCODE=$(xcodebuild -version | tail -1 | cut -d' ' -f3)" >> "$GITHUB_ENV"
       - uses: actions/cache@v6
         with:
           path: |
             build/ios/SourcePackages
             ${{ runner.temp }}/xcode-cache
-          key: ios-release-${{ hashFiles('pubspec.lock', 'ios/**/Package.resolved') }}
+          key: ios-release-${{ env.XCODE }}-${{ hashFiles('pubspec.lock', 'ios/**/Package.resolved') }}
       - run: flutter pub get
       - run: flutter build ios --release --no-codesign
         env:

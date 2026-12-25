@@ -3,10 +3,10 @@
 # video of it. How to start it is in AGENTS.md.
 name: iOS simulator
 on:
-  # TEMPORARY, to try it before this file is on main.
+  # Keeps a native build in main's cache, the only one every branch can use.
   push:
-    branches: [tommyxchow/ios-from-pc]
-    paths: ['.maestro/**']
+    branches: [main, tommyxchow/ios-from-pc]
+    paths: ['pubspec.*', 'ios/**', '.github/workflows/ios-simulator.yml', '.maestro/**']
   workflow_dispatch:
     inputs:
       flow:
@@ -44,6 +44,7 @@ jobs:
       # flow step waits for them. They start after Flutter is unpacked, since the
       # simulator's start slows that down more than it saves.
       - name: Start the simulator and download Maestro, in the background
+        if: github.event_name != 'push' || github.ref != 'refs/heads/main'
         run: |
           # iOS 27.0, since Maestro reads the screen several times slower on 27.2.
           device=$(xcrun simctl list devices available -j | jq -er '
@@ -70,14 +71,6 @@ jobs:
         with:
           path: native-app
           key: ${{ env.NATIVE_KEY }}
-      # Swift packages, and native code compiled from the same sources before.
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        if: steps.native.outputs.cache-hit != 'true'
-        with:
-          path: |
-            build/ios/SourcePackages
-            ${{ runner.temp }}/xcode-cache
-          key: ios-simulator-packages-${{ hashFiles('pubspec.lock', 'ios/**/Package.resolved') }}
       - run: flutter pub get
       - name: Build the native app
         if: steps.native.outputs.cache-hit != 'true'
@@ -87,10 +80,8 @@ jobs:
           mv build/ios/iphonesimulator/Runner.app native-app/
           rm -r native-app/Runner.app/Frameworks/App.framework
         env:
-          # Flutter passes FLUTTER_XCODE_ variables to Xcode as build settings.
+          # Flutter passes this to Xcode as its ARCHS build setting.
           FLUTTER_XCODE_ARCHS: arm64
-          FLUTTER_XCODE_COMPILATION_CACHE_ENABLE_CACHING: 'YES'
-          FLUTTER_XCODE_COMPILATION_CACHE_CAS_PATH: ${{ runner.temp }}/xcode-cache
       # Saved before the flow runs, so a flow that fails doesn't lose the build.
       - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         if: steps.native.outputs.cache-hit != 'true'
@@ -99,6 +90,7 @@ jobs:
           key: ${{ env.NATIVE_KEY }}
       # What Xcode runs to build App.framework, without the rest of Xcode's build.
       - name: Build the Dart code and add it to the app
+        if: github.event_name != 'push' || github.ref != 'refs/heads/main'
         run: |
           # Flutter takes its defines in base64, which GitHub doesn't hide by itself.
           secret=$(printf 'SECRET=%s' "$SECRET" | base64)
@@ -114,8 +106,10 @@ jobs:
           CLIENT_ID: ${{ secrets.CLIENT_ID }}
           SECRET: ${{ secrets.SECRET }}
       - name: Run the flow
+        if: github.event_name != 'push' || github.ref != 'refs/heads/main'
         run: |
           for _ in {1..90}; do [ -f "$RUNNER_TEMP/maestro.zip" ] && break; sleep 2; done
+          [ -f "$RUNNER_TEMP/maestro.zip" ] || { cat "$RUNNER_TEMP/curl.log"; exit 1; }
           echo "$MAESTRO_SHA256  $RUNNER_TEMP/maestro.zip" | shasum -a 256 -c
           unzip -q "$RUNNER_TEMP/maestro.zip" -d "$RUNNER_TEMP"
           xcrun simctl bootstatus "$DEVICE" -b
@@ -129,7 +123,7 @@ jobs:
           video=$!
           "$RUNNER_TEMP/maestro/bin/maestro" --device "$DEVICE" test \
             --test-output-dir "$RUNNER_TEMP/output" ".maestro/$FLOW.yaml" || failed=1
-          kill -INT $video
+          kill -INT $video || true
           wait $video || true
           mkdir pictures
           find "$RUNNER_TEMP/output" -name '*.png' -exec cp {} pictures/ \;
