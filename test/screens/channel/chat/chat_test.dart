@@ -2,6 +2,9 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'chat_screen.dart';
 
+const _recentUrl =
+    'https://recent-messages.robotty.de/api/v2/recent-messages/mapletree';
+
 /// Each a millisecond after the one before, and in 2100, since the app's own
 /// lines, like its welcome, are from today.
 String _numbered(int i) => chatLine(
@@ -21,6 +24,88 @@ Future<void> _scroll(ChatScreen screen, double pixels) async {
 }
 
 void main() {
+  testWidgets('messages from before can be loaded first', (tester) async {
+    await withChat(
+      tester,
+      settings: {'showRecentMessages': true},
+      answers: (app) => app.http.mock.onGet(
+        _recentUrl,
+        (server) => server.reply(200, {
+          'messages': [chatLine('from before')],
+        }),
+      ),
+      (screen) async {
+        expect(screen.messages, [
+          ['Connecting to chat...'],
+          ['Rowan: from before'],
+          ["Welcome to MapleTree's chat!"],
+        ]);
+      },
+    );
+  });
+
+  testWidgets('chat connects even when messages from before cannot load', (
+    tester,
+  ) async {
+    await withChat(
+      tester,
+      settings: {'showRecentMessages': true},
+      answers: (app) =>
+          app.http.mock.onGet(_recentUrl, (server) => server.reply(500, null)),
+      (screen) async {
+        expect(screen.app.http.requestsTo(_recentUrl), hasLength(1));
+        await screen.receive([chatLine('hello')]);
+        expect(screen.messages.last, ['Rowan: hello']);
+      },
+    );
+  });
+
+  testWidgets('a chat delay holds messages back until it is turned off', (
+    tester,
+  ) async {
+    await withChat(tester, (screen) async {
+      screen.app.settings.chatDelay = 30;
+      await screen.receive([chatLine('hello')]);
+      expect(find.textContaining('hello', findRichText: true), findsNothing);
+      screen.app.settings.chatDelay = 0;
+      await screen.settle();
+      expect(screen.messages.last, ['Rowan: hello']);
+    });
+  });
+
+  testWidgets('after the last try to reconnect, a link in chat tries again', (
+    tester,
+  ) async {
+    final crashes = await crashesFrom(
+      tester,
+      () => withChat(tester, (screen) async {
+        final chat = screen.app.sockets.chat..refusing = true;
+        final link = find.textContaining(
+          'Chat disconnected. Please check your connection. Reconnect',
+          findRichText: true,
+        );
+        screen.server.drop();
+        // Each try needs the sockets to talk, and the app waits in between.
+        final patience = Stopwatch()..start();
+        while (link.evaluate().isEmpty) {
+          expect(patience.elapsed, lessThan(const Duration(seconds: 20)));
+          await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 1)),
+          );
+          await tester.pump(const Duration(milliseconds: 100));
+        }
+
+        chat.refusing = false;
+        await screen.tapText('Reconnect');
+        screen.server = await screen.joined('mapletree');
+        await screen.receive([chatLine('hello')]);
+        expect(screen.messages.last, ['Rowan: hello']);
+      }),
+    );
+    // Known bug, pinned as is: each refused try is reported as a crash too.
+    expect(crashes, isNotEmpty);
+  });
+
   for (final merged in [false, true]) {
     group(merged ? 'chats shown as one' : 'one chat', () {
       Future<void> withMessages(
