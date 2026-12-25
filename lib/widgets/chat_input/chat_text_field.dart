@@ -46,7 +46,7 @@ class ChatTextField extends StatelessWidget {
         minLines: 1,
         maxLines: 3,
         specialTextSpanBuilder: emotes,
-        inputFormatters: [LengthLimitingTextInputFormatter(maxLength)],
+        inputFormatters: [_LengthLimit(maxLength)],
         decoration: legacy.InputDecoration(
           contentPadding: theme.contentPadding,
           filled: theme.filled,
@@ -73,5 +73,23 @@ class ChatTextField extends StatelessWidget {
       borderRadius: border.borderRadius,
       borderSide: border.borderSide,
     );
+  }
+}
+
+/// Keeps typing within the limit. A text that is over it already, since emotes
+/// from the menu don't count here, can only get shorter and keeps its end.
+class _LengthLimit extends LengthLimitingTextInputFormatter {
+  _LengthLimit(super.maxLength);
+
+  @override
+  TextEditingValue formatEditUpdate(
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) {
+    final length = oldValue.text.characters.length;
+    if (length <= (maxLength ?? length)) {
+      return super.formatEditUpdate(oldValue, newValue);
+    }
+    return newValue.text.characters.length <= length ? newValue : oldValue;
   }
 }

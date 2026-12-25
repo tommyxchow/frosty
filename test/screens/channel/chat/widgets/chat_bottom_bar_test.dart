@@ -447,5 +447,20 @@ void main() {
         expect(screen.notification, 'Messages can have up to 500 characters');
       });
     });
+
+    testWidgets('that is over 500 keeps its end while it is shortened', (
+      tester,
+    ) async {
+      await withChat(tester, (screen) async {
+        final text = '${'a' * 498} not the end';
+        screen.chat.textController.text = text;
+        await screen.settle();
+
+        await screen.type(text.substring(1));
+        expect(screen.typed, text.substring(1));
+        await screen.type('${text.substring(1)}b');
+        expect(screen.typed, text.substring(1));
+      });
+    });
   });
 }
