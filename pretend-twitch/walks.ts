@@ -3,6 +3,7 @@
 //
 //   bun pretend-twitch/walks.ts                       every walk, once
 //   bun pretend-twitch/walks.ts --times 10 sign-in    one walk, ten times in a row
+//   bun pretend-twitch/walks.ts --part 1/2            every second walk
 //
 // MAESTRO names the program when it isn't on the PATH, and DEVICE the phone when
 // there are more. Pictures, and what was on screen when a walk failed, land in
@@ -18,7 +19,7 @@ const folder = join(root, '.maestro/walks');
 
 const { values, positionals } = parseArgs({
   args: Bun.argv.slice(2),
-  options: { times: { type: 'string', default: '1' } },
+  options: { times: { type: 'string', default: '1' }, part: { type: 'string', default: '1/1' } },
   allowPositionals: true,
 });
 const times = Number(values.times);
@@ -26,10 +27,12 @@ if (!Number.isInteger(times) || times < 1) throw new Error(`--times is not a num
 
 const all = [...new Glob('*.yaml').scanSync(folder)].map((file) => file.replace('.yaml', '')).sort();
 const asked = positionals.flatMap((names) => names.split(/[\s,]+/)).filter(Boolean);
-const walks = asked.length ? asked : all;
-for (const walk of walks) {
+for (const walk of asked) {
   if (!all.includes(walk)) throw new Error(`There is no walk ${walk}. There are: ${all.join(', ')}`);
 }
+const [part, parts] = values.part.split('/').map(Number);
+const walks = (asked.length ? asked : all).filter((_, index) => index % parts === part - 1);
+if (!walks.length) throw new Error(`Part ${values.part} has no walks`);
 
 /** Prints the words that were on screen when a walk failed, for the log. */
 async function tellWhatWasOnScreen(output: string) {

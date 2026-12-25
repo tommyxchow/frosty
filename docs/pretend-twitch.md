@@ -34,8 +34,8 @@ Each walk is a file in `.maestro/walks/`, starts with a fresh app, and signs in 
 
 On GitHub:
 
-- **Android** runs for each pull request that touches the app.
-- **iPhone** runs when asked, for a branch that's pushed. `walks` takes one or more names, or `all`:
+- **Android** runs for each pull request that touches the app. Two emulators share the walks, which takes about 10 minutes.
+- **iPhone** runs when asked, for a branch that's pushed, and takes about 20 minutes. `walks` takes one or more names, or `all`:
 
   ```bash
   gh workflow run ios-simulator.yml --ref "$(git branch --show-current)" -f walks=all
@@ -85,4 +85,4 @@ Every address the app talks to is in `lib/addresses.dart`. A debug build with `T
 
 ## What a rewrite keeps
 
-Everything but `lib/addresses.dart`. The walks find things by the words on screen, and the pretend Twitch only knows the network, so neither can tell Dart from Swift or Kotlin. A new app needs one thing: a test build that takes its addresses from the build, with the real host first in the path. `https://api.twitch.tv/helix/users` becomes `http://<server>/api.twitch.tv/helix/users`.
+Everything but `lib/addresses.dart`, as long as the words on screen stay the same. The walks find things by those words, and the pretend Twitch only knows the network, so neither can tell Dart from Swift or Kotlin. A new app needs one thing: a test build that takes its addresses from the build, with the real host first in the path. `https://api.twitch.tv/helix/users` becomes `http://<server>/api.twitch.tv/helix/users`.
