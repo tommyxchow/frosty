@@ -1,0 +1,138 @@
+[
+  {
+    "name": "a new subscriber is announced",
+    "given": {
+      "line": "@display-name=Rowan;id=message-1;room-id=2002;user-id=1001;login=rowan;msg-id=sub;system-msg=Rowan\\ssubscribed\\sat\\sTier\\s1. :tmi.twitch.tv USERNOTICE #mapletree"
+    },
+    "then": {
+      "shown": [
+        "Rowan subscribed at Tier 1."
+      ],
+      "icon": "star",
+      "highlighted": true
+    }
+  },
+  {
+    "name": "a subscriber who stays shows their message too",
+    "given": {
+      "line": "@display-name=Rowan;id=message-1;room-id=2002;user-id=1001;login=rowan;msg-id=resub;system-msg=Rowan\\ssubscribed\\sfor\\s24\\smonths. :tmi.twitch.tv USERNOTICE #mapletree :Two years!"
+    },
+    "then": {
+      "shown": [
+        "Rowan subscribed for 24 months.",
+        "Rowan: Two years!"
+      ],
+      "icon": "star",
+      "highlighted": true
+    }
+  },
+  {
+    "name": "a gifted sub has a gift",
+    "given": {
+      "line": "@display-name=Rowan;id=message-1;room-id=2002;user-id=1001;login=rowan;msg-id=subgift;system-msg=Rowan\\sgifted\\sa\\sTier\\s1\\ssub\\sto\\sFern! :tmi.twitch.tv USERNOTICE #mapletree"
+    },
+    "then": {
+      "shown": [
+        "Rowan gifted a Tier 1 sub to Fern!"
+      ],
+      "icon": "gift",
+      "highlighted": true
+    }
+  },
+  {
+    "name": "a raid has a crowd",
+    "given": {
+      "line": "@display-name=Rowan;id=message-1;room-id=2002;user-id=1001;login=rowan;msg-id=raid;system-msg=12\\sraiders\\sfrom\\sRowan\\shave\\sjoined! :tmi.twitch.tv USERNOTICE #mapletree"
+    },
+    "then": {
+      "shown": [
+        "12 raiders from Rowan have joined!"
+      ],
+      "icon": "people",
+      "highlighted": true
+    }
+  },
+  {
+    "name": "a Prime sub has the same star as a paid one",
+    "given": {
+      "line": "@display-name=Rowan;id=message-1;room-id=2002;user-id=1001;login=rowan;msg-id=sub;system-msg=Rowan\\ssubscribed\\swith\\sPrime.;msg-param-sub-plan=Prime :tmi.twitch.tv USERNOTICE #mapletree"
+    },
+    "then": {
+      "shown": [
+        "Rowan subscribed with Prime."
+      ],
+      "icon": "star",
+      "highlighted": true
+    },
+    "bug": "The app has a Prime icon, but a Prime sub is always taken for a normal sub first. It should show the Prime icon."
+  },
+  {
+    "name": "an event the app does not know shows only its words",
+    "given": {
+      "line": "@display-name=Rowan;id=message-1;room-id=2002;user-id=1001;login=rowan;msg-id=new-event;system-msg=Rowan\\sdid\\ssomething\\snew! :tmi.twitch.tv USERNOTICE #mapletree"
+    },
+    "then": {
+      "shown": [
+        "Rowan did something new!"
+      ],
+      "icon": null,
+      "highlighted": true
+    }
+  },
+  {
+    "name": "an announcement from a moderator says what it is",
+    "given": {
+      "line": "@display-name=Rowan;id=message-1;room-id=2002;user-id=1001;login=rowan;msg-id=announcement :tmi.twitch.tv USERNOTICE #mapletree :Tree sale today"
+    },
+    "then": {
+      "shown": [
+        "Announcement",
+        "Rowan: Tree sale today"
+      ],
+      "icon": "megaphone",
+      "highlighted": true
+    }
+  },
+  {
+    "name": "with alerts off, a new subscriber is not shown",
+    "given": {
+      "settings": {
+        "showUserNotices": false
+      },
+      "line": "@display-name=Rowan;id=message-1;room-id=2002;user-id=1001;login=rowan;msg-id=sub;system-msg=Rowan\\ssubscribed\\sat\\sTier\\s1. :tmi.twitch.tv USERNOTICE #mapletree"
+    },
+    "then": {
+      "shown": [],
+      "icon": null,
+      "highlighted": false
+    }
+  },
+  {
+    "name": "with alerts off, a message that came with a sub is not shown either",
+    "given": {
+      "settings": {
+        "showUserNotices": false
+      },
+      "line": "@display-name=Rowan;id=message-1;room-id=2002;user-id=1001;login=rowan;msg-id=resub;system-msg=Rowan\\ssubscribed\\sat\\sTier\\s1. :tmi.twitch.tv USERNOTICE #mapletree :Two years!"
+    },
+    "then": {
+      "shown": [],
+      "icon": null,
+      "highlighted": false
+    }
+  },
+  {
+    "name": "with alerts off, an announcement is not shown",
+    "given": {
+      "settings": {
+        "showUserNotices": false
+      },
+      "line": "@display-name=Rowan;id=message-1;room-id=2002;user-id=1001;login=rowan;msg-id=announcement :tmi.twitch.tv USERNOTICE #mapletree :Tree sale today"
+    },
+    "then": {
+      "shown": [],
+      "icon": null,
+      "highlighted": false
+    }
+  }
+]

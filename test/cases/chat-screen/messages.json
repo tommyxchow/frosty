@@ -1,0 +1,1055 @@
+[
+  {
+    "name": "a message shows the name and the text",
+    "given": {
+      "lines": [
+        "@display-name=Rowan;id=message-1;room-id=2002;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Good morning"
+      ]
+    },
+    "then": {
+      "shown": [
+        "Rowan: Good morning"
+      ],
+      "highlighted": false
+    },
+    "note": "A picture is written as its name in brackets, and pictures drawn on top of each other as [tree+hat]. \"highlighted\" is the colored edge that makes a message stand out."
+  },
+  {
+    "name": "a name in other letters is shown with the login",
+    "given": {
+      "lines": [
+        "@display-name=テスト;id=message-1;room-id=2002;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Good morning"
+      ]
+    },
+    "then": {
+      "shown": [
+        "テスト (rowan): Good morning"
+      ],
+      "highlighted": false
+    }
+  },
+  {
+    "name": "a /me message has no colon after the name",
+    "given": {
+      "lines": [
+        "@display-name=Rowan;id=message-1;room-id=2002;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :\u0001ACTION waves\u0001"
+      ]
+    },
+    "then": {
+      "shown": [
+        "Rowan waves"
+      ],
+      "highlighted": false
+    }
+  },
+  {
+    "name": "an emoji is shown as text, with an extra space before it",
+    "given": {
+      "lines": [
+        "@display-name=Rowan;id=message-1;room-id=2002;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Good 🎄 morning"
+      ]
+    },
+    "then": {
+      "shown": [
+        "Rowan: Good  🎄 morning"
+      ],
+      "highlighted": false
+    },
+    "bug": "The space before an emoji is doubled. It should read \"Good 🎄 morning\"."
+  },
+  {
+    "name": "Twitch badges come before the name, in the order Twitch sends them",
+    "given": {
+      "badges": {
+        "Twitch": {
+          "moderator/1": "Moderator",
+          "subscriber/12": "Subscriber"
+        }
+      },
+      "lines": [
+        "@display-name=Rowan;id=message-1;room-id=2002;user-id=1001;badges=moderator/1,subscriber/12 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Good morning"
+      ]
+    },
+    "then": {
+      "shown": [
+        "[Moderator] [Subscriber] Rowan: Good morning"
+      ],
+      "highlighted": false
+    }
+  },
+  {
+    "name": "a badge that Twitch never described is left out",
+    "given": {
+      "badges": {
+        "Twitch": {
+          "moderator/1": "Moderator",
+          "subscriber/12": "Subscriber"
+        }
+      },
+      "lines": [
+        "@display-name=Rowan;id=message-1;room-id=2002;user-id=1001;badges=moderator/1,mystery/1 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Good morning"
+      ]
+    },
+    "then": {
+      "shown": [
+        "[Moderator] Rowan: Good morning"
+      ],
+      "highlighted": false
+    }
+  },
+  {
+    "name": "Twitch badges can be turned off",
+    "given": {
+      "badges": {
+        "Twitch": {
+          "moderator/1": "Moderator",
+          "subscriber/12": "Subscriber"
+        }
+      },
+      "settings": {
+        "showTwitchBadges": false
+      },
+      "lines": [
+        "@display-name=Rowan;id=message-1;room-id=2002;user-id=1001;badges=moderator/1 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Good morning"
+      ]
+    },
+    "then": {
+      "shown": [
+        "Rowan: Good morning"
+      ],
+      "highlighted": false
+    }
+  },
+  {
+    "name": "FrankerFaceZ and BetterTTV badges follow the Twitch ones",
+    "given": {
+      "badges": {
+        "Twitch": {
+          "moderator/1": "Moderator",
+          "subscriber/12": "Subscriber"
+        },
+        "FFZ": {
+          "Supporter": [
+            "1001"
+          ]
+        },
+        "BTTV": {
+          "Developer": [
+            "1001"
+          ]
+        }
+      },
+      "lines": [
+        "@display-name=Rowan;id=message-1;room-id=2002;user-id=1001;badges=moderator/1 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Good morning"
+      ]
+    },
+    "then": {
+      "shown": [
+        "[Moderator] [Supporter] [Developer] Rowan: Good morning"
+      ],
+      "highlighted": false
+    }
+  },
+  {
+    "name": "a badge from another service is only shown on its owner",
+    "given": {
+      "badges": {
+        "FFZ": {
+          "Supporter": [
+            "1002"
+          ]
+        },
+        "BTTV": {
+          "Developer": [
+            "1002"
+          ]
+        }
+      },
+      "lines": [
+        "@display-name=Rowan;id=message-1;room-id=2002;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Good morning"
+      ]
+    },
+    "then": {
+      "shown": [
+        "Rowan: Good morning"
+      ],
+      "highlighted": false
+    }
+  },
+  {
+    "name": "FrankerFaceZ badges can be turned off",
+    "given": {
+      "badges": {
+        "FFZ": {
+          "Supporter": [
+            "1001"
+          ]
+        },
+        "BTTV": {
+          "Developer": [
+            "1001"
+          ]
+        }
+      },
+      "settings": {
+        "showFFZBadges": false
+      },
+      "lines": [
+        "@display-name=Rowan;id=message-1;room-id=2002;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Good morning"
+      ]
+    },
+    "then": {
+      "shown": [
+        "[Developer] Rowan: Good morning"
+      ],
+      "highlighted": false
+    }
+  },
+  {
+    "name": "BetterTTV badges can be turned off",
+    "given": {
+      "badges": {
+        "FFZ": {
+          "Supporter": [
+            "1001"
+          ]
+        },
+        "BTTV": {
+          "Developer": [
+            "1001"
+          ]
+        }
+      },
+      "settings": {
+        "showBTTVBadges": false
+      },
+      "lines": [
+        "@display-name=Rowan;id=message-1;room-id=2002;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Good morning"
+      ]
+    },
+    "then": {
+      "shown": [
+        "[Supporter] Rowan: Good morning"
+      ],
+      "highlighted": false
+    }
+  },
+  {
+    "name": "a bot badge is shown before the time",
+    "given": {
+      "sentAt": "2026-01-01T15:05:00",
+      "badges": {
+        "FFZ": {
+          "Bot": [
+            "1001"
+          ]
+        }
+      },
+      "settings": {
+        "timestampType": "twentyFour"
+      },
+      "lines": [
+        "@display-name=Rowan;id=message-1;room-id=2002;user-id=1001;tmi-sent-ts={sentAt} :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Good morning"
+      ]
+    },
+    "then": {
+      "shown": [
+        "[Bot] 15:05 Rowan: Good morning"
+      ],
+      "highlighted": false
+    },
+    "bug": "Every other badge comes after the time, so this one should too: \"15:05 [Bot] Rowan: Good morning\"."
+  },
+  {
+    "name": "emotes from every service are shown as pictures",
+    "given": {
+      "emotes": {
+        "Twitch global": [
+          "treeWave"
+        ],
+        "BTTV global": [
+          "oakDance"
+        ],
+        "FFZ channel": [
+          "pineNod"
+        ],
+        "7TV channel": [
+          "fernSpin"
+        ]
+      },
+      "lines": [
+        "@display-name=Rowan;id=message-1;room-id=2002;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :treeWave oakDance pineNod fernSpin"
+      ]
+    },
+    "then": {
+      "shown": [
+        "Rowan: [treeWave] [oakDance] [pineNod] [fernSpin]"
+      ],
+      "highlighted": false
+    }
+  },
+  {
+    "name": "with Twitch emotes turned off, their names are shown as text",
+    "given": {
+      "emotes": {
+        "Twitch global": [
+          "treeWave"
+        ],
+        "BTTV global": [
+          "oakDance"
+        ],
+        "FFZ channel": [
+          "pineNod"
+        ],
+        "7TV channel": [
+          "fernSpin"
+        ]
+      },
+      "settings": {
+        "showTwitchEmotes": false
+      },
+      "lines": [
+        "@display-name=Rowan;id=message-1;room-id=2002;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :treeWave oakDance pineNod fernSpin"
+      ]
+    },
+    "then": {
+      "shown": [
+        "Rowan: treeWave [oakDance] [pineNod] [fernSpin]"
+      ],
+      "highlighted": false
+    }
+  },
+  {
+    "name": "with BetterTTV emotes turned off, their names are shown as text",
+    "given": {
+      "emotes": {
+        "Twitch global": [
+          "treeWave"
+        ],
+        "BTTV global": [
+          "oakDance"
+        ],
+        "FFZ channel": [
+          "pineNod"
+        ],
+        "7TV channel": [
+          "fernSpin"
+        ]
+      },
+      "settings": {
+        "showBTTVEmotes": false
+      },
+      "lines": [
+        "@display-name=Rowan;id=message-1;room-id=2002;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :treeWave oakDance pineNod fernSpin"
+      ]
+    },
+    "then": {
+      "shown": [
+        "Rowan: [treeWave] oakDance [pineNod] [fernSpin]"
+      ],
+      "highlighted": false
+    }
+  },
+  {
+    "name": "with FrankerFaceZ emotes turned off, their names are shown as text",
+    "given": {
+      "emotes": {
+        "Twitch global": [
+          "treeWave"
+        ],
+        "BTTV global": [
+          "oakDance"
+        ],
+        "FFZ channel": [
+          "pineNod"
+        ],
+        "7TV channel": [
+          "fernSpin"
+        ]
+      },
+      "settings": {
+        "showFFZEmotes": false
+      },
+      "lines": [
+        "@display-name=Rowan;id=message-1;room-id=2002;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :treeWave oakDance pineNod fernSpin"
+      ]
+    },
+    "then": {
+      "shown": [
+        "Rowan: [treeWave] [oakDance] pineNod [fernSpin]"
+      ],
+      "highlighted": false
+    }
+  },
+  {
+    "name": "with 7TV emotes turned off, their names are shown as text",
+    "given": {
+      "emotes": {
+        "Twitch global": [
+          "treeWave"
+        ],
+        "BTTV global": [
+          "oakDance"
+        ],
+        "FFZ channel": [
+          "pineNod"
+        ],
+        "7TV channel": [
+          "fernSpin"
+        ]
+      },
+      "settings": {
+        "show7TVEmotes": false
+      },
+      "lines": [
+        "@display-name=Rowan;id=message-1;room-id=2002;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :treeWave oakDance pineNod fernSpin"
+      ]
+    },
+    "then": {
+      "shown": [
+        "Rowan: [treeWave] [oakDance] [pineNod] fernSpin"
+      ],
+      "highlighted": false
+    }
+  },
+  {
+    "name": "an emote only its sender has is shown from the message itself",
+    "given": {
+      "lines": [
+        "@display-name=Rowan;id=message-1;room-id=2002;user-id=1001;emotes=leafHug:6-12 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :hello leafHug hello"
+      ]
+    },
+    "then": {
+      "shown": [
+        "Rowan: hello [leafHug] hello"
+      ],
+      "highlighted": false
+    },
+    "note": "Twitch marks where its emotes are, so they work without knowing the emote."
+  },
+  {
+    "name": "a Twitch emote marked in the message is shown even with Twitch emotes turned off",
+    "given": {
+      "settings": {
+        "showTwitchEmotes": false
+      },
+      "lines": [
+        "@display-name=Rowan;id=message-1;room-id=2002;user-id=1001;emotes=leafHug:0-6 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :leafHug"
+      ]
+    },
+    "then": {
+      "shown": [
+        "Rowan: [leafHug]"
+      ],
+      "highlighted": false
+    },
+    "bug": "The setting only covers emotes the app looked up. It should show the text \"leafHug\"."
+  },
+  {
+    "name": "an emote name in other capitals is text",
+    "given": {
+      "emotes": {
+        "Twitch global": [
+          "treeWave"
+        ],
+        "BTTV global": [
+          "oakDance"
+        ],
+        "FFZ channel": [
+          "pineNod"
+        ],
+        "7TV channel": [
+          "fernSpin"
+        ]
+      },
+      "lines": [
+        "@display-name=Rowan;id=message-1;room-id=2002;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :treewave"
+      ]
+    },
+    "then": {
+      "shown": [
+        "Rowan: treewave"
+      ],
+      "highlighted": false
+    }
+  },
+  {
+    "name": "an overlay emote is drawn on the emote before it",
+    "given": {
+      "emotes": {
+        "BTTV global": [
+          "oakDance"
+        ],
+        "7TV channel": [
+          {
+            "name": "SnowHat",
+            "overlay": true
+          },
+          {
+            "name": "Scarf",
+            "overlay": true
+          }
+        ]
+      },
+      "lines": [
+        "@display-name=Rowan;id=message-1;room-id=2002;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :oakDance SnowHat hi"
+      ]
+    },
+    "then": {
+      "shown": [
+        "Rowan: [oakDance+SnowHat] hi"
+      ],
+      "highlighted": false
+    }
+  },
+  {
+    "name": "several overlay emotes pile up on one emote",
+    "given": {
+      "emotes": {
+        "BTTV global": [
+          "oakDance"
+        ],
+        "7TV channel": [
+          {
+            "name": "SnowHat",
+            "overlay": true
+          },
+          {
+            "name": "Scarf",
+            "overlay": true
+          }
+        ]
+      },
+      "lines": [
+        "@display-name=Rowan;id=message-1;room-id=2002;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :oakDance SnowHat Scarf"
+      ]
+    },
+    "then": {
+      "shown": [
+        "Rowan: [oakDance+SnowHat+Scarf]"
+      ],
+      "highlighted": false
+    }
+  },
+  {
+    "name": "an overlay emote is drawn on an emoji",
+    "given": {
+      "emotes": {
+        "BTTV global": [
+          "oakDance"
+        ],
+        "7TV channel": [
+          {
+            "name": "SnowHat",
+            "overlay": true
+          },
+          {
+            "name": "Scarf",
+            "overlay": true
+          }
+        ]
+      },
+      "lines": [
+        "@display-name=Rowan;id=message-1;room-id=2002;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :🎄 SnowHat"
+      ]
+    },
+    "then": {
+      "shown": [
+        "Rowan: [🎄+SnowHat]"
+      ],
+      "highlighted": false
+    }
+  },
+  {
+    "name": "an overlay emote after a word stands on its own",
+    "given": {
+      "emotes": {
+        "BTTV global": [
+          "oakDance"
+        ],
+        "7TV channel": [
+          {
+            "name": "SnowHat",
+            "overlay": true
+          },
+          {
+            "name": "Scarf",
+            "overlay": true
+          }
+        ]
+      },
+      "lines": [
+        "@display-name=Rowan;id=message-1;room-id=2002;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :hi SnowHat"
+      ]
+    },
+    "then": {
+      "shown": [
+        "Rowan: hi [SnowHat]"
+      ],
+      "highlighted": false
+    }
+  },
+  {
+    "name": "an overlay emote that starts a message stands on its own",
+    "given": {
+      "emotes": {
+        "BTTV global": [
+          "oakDance"
+        ],
+        "7TV channel": [
+          {
+            "name": "SnowHat",
+            "overlay": true
+          },
+          {
+            "name": "Scarf",
+            "overlay": true
+          }
+        ]
+      },
+      "lines": [
+        "@display-name=Rowan;id=message-1;room-id=2002;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :SnowHat hi"
+      ]
+    },
+    "then": {
+      "shown": [
+        "Rowan: [SnowHat] hi"
+      ],
+      "highlighted": false
+    }
+  },
+  {
+    "name": "the time is hidden by default",
+    "given": {
+      "sentAt": "2026-01-01T15:05:00",
+      "lines": [
+        "@display-name=Rowan;id=message-1;room-id=2002;user-id=1001;tmi-sent-ts={sentAt} :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Good morning"
+      ]
+    },
+    "then": {
+      "shown": [
+        "Rowan: Good morning"
+      ],
+      "highlighted": false
+    }
+  },
+  {
+    "name": "the time can be shown with 12 hours",
+    "given": {
+      "sentAt": "2026-01-01T15:05:00",
+      "settings": {
+        "timestampType": "twelve"
+      },
+      "lines": [
+        "@display-name=Rowan;id=message-1;room-id=2002;user-id=1001;tmi-sent-ts={sentAt} :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Good morning"
+      ]
+    },
+    "then": {
+      "shown": [
+        "3:05 Rowan: Good morning"
+      ],
+      "highlighted": false
+    },
+    "note": "\"sentAt\" is local time. \"{sentAt}\" in a line is that moment in milliseconds since 1970."
+  },
+  {
+    "name": "the time can be shown with 24 hours",
+    "given": {
+      "sentAt": "2026-01-01T15:05:00",
+      "settings": {
+        "timestampType": "twentyFour"
+      },
+      "lines": [
+        "@display-name=Rowan;id=message-1;room-id=2002;user-id=1001;tmi-sent-ts={sentAt} :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Good morning"
+      ]
+    },
+    "then": {
+      "shown": [
+        "15:05 Rowan: Good morning"
+      ],
+      "highlighted": false
+    }
+  },
+  {
+    "name": "a message from before the chat was opened is marked",
+    "given": {
+      "sentAt": "2026-01-01T15:05:00",
+      "lines": [
+        "@display-name=Rowan;id=message-1;room-id=2002;user-id=1001;tmi-sent-ts={sentAt};historical=1 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Good morning"
+      ]
+    },
+    "then": {
+      "shown": [
+        "[Historical message] Rowan: Good morning"
+      ],
+      "highlighted": false
+    }
+  },
+  {
+    "name": "an older message can show its time while others do not",
+    "given": {
+      "sentAt": "2026-01-01T15:05:00",
+      "settings": {
+        "showHistoricalTimestamps": true
+      },
+      "lines": [
+        "@display-name=Rowan;id=message-1;room-id=2002;user-id=1001;tmi-sent-ts={sentAt};historical=1 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Good morning",
+        "@display-name=Rowan;id=message-2;room-id=2002;user-id=1001;tmi-sent-ts={sentAt} :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Hello again"
+      ]
+    },
+    "then": {
+      "shown": [
+        "3:05 [Historical message] Rowan: Good morning",
+        "Rowan: Hello again"
+      ],
+      "highlighted": false
+    }
+  },
+  {
+    "name": "the time on an older message follows a 24-hour phone",
+    "given": {
+      "sentAt": "2026-01-01T15:05:00",
+      "settings": {
+        "showHistoricalTimestamps": true
+      },
+      "phoneUses24Hours": true,
+      "lines": [
+        "@display-name=Rowan;id=message-1;room-id=2002;user-id=1001;tmi-sent-ts={sentAt};historical=1 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Good morning"
+      ]
+    },
+    "then": {
+      "shown": [
+        "15:05 [Historical message] Rowan: Good morning"
+      ],
+      "highlighted": false
+    }
+  },
+  {
+    "name": "the chosen time format wins over the phone for older messages",
+    "given": {
+      "sentAt": "2026-01-01T15:05:00",
+      "settings": {
+        "showHistoricalTimestamps": true,
+        "timestampType": "twelve"
+      },
+      "phoneUses24Hours": true,
+      "lines": [
+        "@display-name=Rowan;id=message-1;room-id=2002;user-id=1001;tmi-sent-ts={sentAt};historical=1 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Good morning"
+      ]
+    },
+    "then": {
+      "shown": [
+        "3:05 [Historical message] Rowan: Good morning"
+      ],
+      "highlighted": false
+    }
+  },
+  {
+    "name": "someone's first message here stands out",
+    "given": {
+      "lines": [
+        "@display-name=Rowan;id=message-1;room-id=2002;user-id=1001;first-msg=1 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Good morning"
+      ]
+    },
+    "then": {
+      "shown": [
+        "First message",
+        "Rowan: Good morning"
+      ],
+      "highlighted": true
+    }
+  },
+  {
+    "name": "first messages can look like any other",
+    "given": {
+      "settings": {
+        "highlightFirstTimeChatter": false
+      },
+      "lines": [
+        "@display-name=Rowan;id=message-1;room-id=2002;user-id=1001;first-msg=1 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Good morning"
+      ]
+    },
+    "then": {
+      "shown": [
+        "Rowan: Good morning"
+      ],
+      "highlighted": false
+    }
+  },
+  {
+    "name": "a message highlighted with channel points stands out",
+    "given": {
+      "lines": [
+        "@display-name=Rowan;id=message-1;room-id=2002;user-id=1001;msg-id=highlighted-message :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Good morning"
+      ]
+    },
+    "then": {
+      "shown": [
+        "Highlighted message",
+        "Rowan: Good morning"
+      ],
+      "highlighted": true
+    }
+  },
+  {
+    "name": "highlighted messages look like any other when alerts are off",
+    "given": {
+      "settings": {
+        "showUserNotices": false
+      },
+      "lines": [
+        "@display-name=Rowan;id=message-1;room-id=2002;user-id=1001;msg-id=highlighted-message :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Good morning"
+      ]
+    },
+    "then": {
+      "shown": [
+        "Rowan: Good morning"
+      ],
+      "highlighted": false
+    }
+  },
+  {
+    "name": "a first message that is also highlighted is called a first message",
+    "given": {
+      "lines": [
+        "@display-name=Rowan;id=message-1;room-id=2002;user-id=1001;first-msg=1;msg-id=highlighted-message :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Good morning"
+      ]
+    },
+    "then": {
+      "shown": [
+        "First message",
+        "Rowan: Good morning"
+      ],
+      "highlighted": true
+    }
+  },
+  {
+    "name": "a reply shows what it answers and leaves out the name it starts with",
+    "given": {
+      "lines": [
+        "@display-name=Rowan;id=message-1;room-id=2002;user-id=1001;reply-parent-display-name=Fern;reply-parent-user-login=fern;reply-parent-msg-id=message-0;reply-parent-msg-body=How\\sare\\syou? :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :@Fern fine, thanks"
+      ]
+    },
+    "then": {
+      "shown": [
+        "Fern: How are you?",
+        "Rowan: fine, thanks"
+      ],
+      "highlighted": false
+    }
+  },
+  {
+    "name": "a first message that is a reply does not stand out",
+    "given": {
+      "lines": [
+        "@display-name=Rowan;id=message-1;room-id=2002;user-id=1001;first-msg=1;reply-parent-display-name=Fern;reply-parent-user-login=fern;reply-parent-msg-id=message-0;reply-parent-msg-body=How\\sare\\syou? :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :@Fern fine, thanks"
+      ]
+    },
+    "then": {
+      "shown": [
+        "Fern: How are you?",
+        "Rowan: fine, thanks"
+      ],
+      "highlighted": false
+    }
+  },
+  {
+    "name": "a message that names the signed-in person stands out",
+    "given": {
+      "lines": [
+        "@display-name=Rowan;id=message-1;room-id=2002;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :hello Willow"
+      ]
+    },
+    "then": {
+      "shown": [
+        "Rowan: hello Willow"
+      ],
+      "highlighted": true
+    }
+  },
+  {
+    "name": "a message that names them inside a longer word stands out too",
+    "given": {
+      "lines": [
+        "@display-name=Rowan;id=message-1;room-id=2002;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :hello willowtree"
+      ]
+    },
+    "then": {
+      "shown": [
+        "Rowan: hello willowtree"
+      ],
+      "highlighted": true
+    },
+    "bug": "It is about someone else, so it should not stand out."
+  },
+  {
+    "name": "no message stands out by name when signed out",
+    "given": {
+      "signedIn": false,
+      "lines": [
+        "@display-name=Rowan;id=message-1;room-id=2002;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :hello Willow"
+      ]
+    },
+    "then": {
+      "shown": [
+        "Rowan: hello Willow"
+      ],
+      "highlighted": false
+    }
+  },
+  {
+    "name": "a deleted message hides its text",
+    "given": {
+      "lines": [
+        "@display-name=Rowan;id=message-1;room-id=2002;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Good morning",
+        "@login=rowan;target-msg-id=message-1 :tmi.twitch.tv CLEARMSG #mapletree :Good morning"
+      ]
+    },
+    "then": {
+      "shown": [
+        "Message deleted",
+        "Rowan: <message deleted>"
+      ],
+      "highlighted": false
+    }
+  },
+  {
+    "name": "deleted messages can stay readable",
+    "given": {
+      "settings": {
+        "showDeletedMessages": true
+      },
+      "lines": [
+        "@display-name=Rowan;id=message-1;room-id=2002;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Good morning",
+        "@login=rowan;target-msg-id=message-1 :tmi.twitch.tv CLEARMSG #mapletree :Good morning"
+      ]
+    },
+    "then": {
+      "shown": [
+        "Message deleted",
+        "Rowan: Good morning"
+      ],
+      "highlighted": false
+    }
+  },
+  {
+    "name": "only the deleted message is marked",
+    "given": {
+      "lines": [
+        "@display-name=Rowan;id=message-1;room-id=2002;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Good morning",
+        "@display-name=Rowan;id=message-2;room-id=2002;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Hello again",
+        "@login=rowan;target-msg-id=message-1 :tmi.twitch.tv CLEARMSG #mapletree :Good morning"
+      ]
+    },
+    "then": {
+      "shown": [
+        "Message deleted",
+        "Rowan: <message deleted>",
+        "Rowan: Hello again"
+      ],
+      "highlighted": false
+    }
+  },
+  {
+    "name": "a timeout marks every message of that person, with its length",
+    "given": {
+      "lines": [
+        "@display-name=Rowan;id=message-1;room-id=2002;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Good morning",
+        "@display-name=Rowan;id=message-2;room-id=2002;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Hello again",
+        "@display-name=Fern;id=message-3;room-id=2002;user-id=1002 :fern!fern@fern.tmi.twitch.tv PRIVMSG #mapletree :Hi Rowan",
+        "@ban-duration=600;room-id=2002;target-user-id=1001 :tmi.twitch.tv CLEARCHAT #mapletree :rowan"
+      ]
+    },
+    "then": {
+      "shown": [
+        "Timed out for 600 seconds",
+        "Rowan: <message deleted>",
+        "Timed out for 600 seconds",
+        "Rowan: <message deleted>",
+        "Fern: Hi Rowan"
+      ],
+      "highlighted": false
+    }
+  },
+  {
+    "name": "a timeout of one second says second",
+    "given": {
+      "lines": [
+        "@display-name=Rowan;id=message-1;room-id=2002;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Good morning",
+        "@ban-duration=1;room-id=2002;target-user-id=1001 :tmi.twitch.tv CLEARCHAT #mapletree :rowan"
+      ]
+    },
+    "then": {
+      "shown": [
+        "Timed out for 1 second",
+        "Rowan: <message deleted>"
+      ],
+      "highlighted": false
+    }
+  },
+  {
+    "name": "a ban says it is permanent",
+    "given": {
+      "lines": [
+        "@display-name=Rowan;id=message-1;room-id=2002;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Good morning",
+        "@room-id=2002;target-user-id=1001 :tmi.twitch.tv CLEARCHAT #mapletree :rowan"
+      ]
+    },
+    "then": {
+      "shown": [
+        "Permanently banned",
+        "Rowan: <message deleted>"
+      ],
+      "highlighted": false
+    }
+  },
+  {
+    "name": "messages from someone timed out and then banned still show the timeout",
+    "given": {
+      "lines": [
+        "@display-name=Rowan;id=message-1;room-id=2002;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Good morning",
+        "@ban-duration=600;room-id=2002;target-user-id=1001 :tmi.twitch.tv CLEARCHAT #mapletree :rowan",
+        "@room-id=2002;target-user-id=1001 :tmi.twitch.tv CLEARCHAT #mapletree :rowan"
+      ]
+    },
+    "then": {
+      "shown": [
+        "Timed out for 600 seconds",
+        "Rowan: <message deleted>"
+      ],
+      "highlighted": false
+    },
+    "bug": "The old length is never forgotten. It should say \"Permanently banned\"."
+  },
+  {
+    "name": "clearing the chat removes every message",
+    "given": {
+      "replaces": true,
+      "lines": [
+        "@display-name=Rowan;id=message-1;room-id=2002;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Good morning",
+        "@room-id=2002 :tmi.twitch.tv CLEARCHAT #mapletree"
+      ]
+    },
+    "then": {
+      "shown": [
+        "Chat was cleared by a moderator"
+      ],
+      "highlighted": false
+    },
+    "note": "With \"replaces\", nothing from before the lines is left on screen either."
+  },
+  {
+    "name": "a notice from Twitch has no name",
+    "given": {
+      "lines": [
+        "@room-id=2002;msg-id=slow_on :tmi.twitch.tv NOTICE #mapletree :This room is now in slow mode."
+      ]
+    },
+    "then": {
+      "shown": [
+        "This room is now in slow mode."
+      ],
+      "highlighted": false
+    }
+  }
+]
