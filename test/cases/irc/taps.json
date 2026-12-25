@@ -1,0 +1,248 @@
+[
+  {
+    "name": "tapping the sender opens the sender",
+    "given": {
+      "line": "@display-name=Rowan;id=m1 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Hi",
+      "emotes": [],
+      "openLinksIn": "app"
+    },
+    "when": [
+      {
+        "tap": "Rowan"
+      }
+    ],
+    "then": {
+      "opens": {
+        "sender": true
+      }
+    }
+  },
+  {
+    "name": "tapping a mention opens that person",
+    "given": {
+      "line": "@display-name=Rowan;id=m1 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :hi @willow",
+      "emotes": [],
+      "openLinksIn": "app"
+    },
+    "when": [
+      {
+        "tap": "@willow"
+      }
+    ],
+    "then": {
+      "opens": {
+        "person": "willow"
+      }
+    }
+  },
+  {
+    "name": "a comma after a mention is not part of the name",
+    "given": {
+      "line": "@display-name=Rowan;id=m1 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :@willow, hi",
+      "emotes": [],
+      "openLinksIn": "app"
+    },
+    "when": [
+      {
+        "tap": "@willow,"
+      }
+    ],
+    "then": {
+      "opens": {
+        "person": "willow"
+      }
+    }
+  },
+  {
+    "name": "other punctuation after a mention stays in the name",
+    "given": {
+      "line": "@display-name=Rowan;id=m1 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :@willow! hi",
+      "emotes": [],
+      "openLinksIn": "app"
+    },
+    "when": [
+      {
+        "tap": "@willow!"
+      }
+    ],
+    "then": {
+      "opens": {
+        "person": "willow!"
+      }
+    },
+    "bug": "Nobody is called \"willow!\", so nothing opens. It should be \"willow\"."
+  },
+  {
+    "name": "tapping a mention does nothing when a zero width emote follows",
+    "given": {
+      "line": "@display-name=Rowan;id=m1 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :@willow mask",
+      "emotes": [
+        {
+          "name": "mask",
+          "image": "https://example.com/mask.webp",
+          "zeroWidth": true
+        }
+      ],
+      "openLinksIn": "app"
+    },
+    "when": [
+      {
+        "tap": "@willow"
+      }
+    ],
+    "then": {
+      "opens": null
+    },
+    "bug": "It should open willow, as it does without the emote."
+  },
+  {
+    "name": "tapping a link opens it inside the app",
+    "given": {
+      "line": "@display-name=Rowan;id=m1 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :see https://example.com/map",
+      "emotes": [],
+      "openLinksIn": "app"
+    },
+    "when": [
+      {
+        "tap": "https://example.com/map"
+      }
+    ],
+    "then": {
+      "opens": {
+        "link": "https://example.com/map",
+        "in": "app"
+      }
+    }
+  },
+  {
+    "name": "tapping a link opens the browser when the setting says so",
+    "given": {
+      "line": "@display-name=Rowan;id=m1 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :see https://example.com/map",
+      "emotes": [],
+      "openLinksIn": "browser"
+    },
+    "when": [
+      {
+        "tap": "https://example.com/map"
+      }
+    ],
+    "then": {
+      "opens": {
+        "link": "https://example.com/map",
+        "in": "browser"
+      }
+    }
+  },
+  {
+    "name": "tapping a link in a /me message opens it",
+    "given": {
+      "line": "@display-name=Rowan;id=m1 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :\u0001ACTION likes https://example.com/map\u0001",
+      "emotes": [],
+      "openLinksIn": "app"
+    },
+    "when": [
+      {
+        "tap": "https://example.com/map"
+      }
+    ],
+    "then": {
+      "opens": {
+        "link": "https://example.com/map",
+        "in": "app"
+      }
+    }
+  },
+  {
+    "name": "tapping an address without https does nothing",
+    "given": {
+      "line": "@display-name=Rowan;id=m1 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :see example.com",
+      "emotes": [],
+      "openLinksIn": "app"
+    },
+    "when": [
+      {
+        "tap": "example.com"
+      }
+    ],
+    "then": {
+      "opens": null
+    },
+    "bug": "It is underlined like a link and should open https://example.com."
+  },
+  {
+    "name": "tapping an address without https sends the browser half an address",
+    "given": {
+      "line": "@display-name=Rowan;id=m1 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :see example.com",
+      "emotes": [],
+      "openLinksIn": "browser"
+    },
+    "when": [
+      {
+        "tap": "example.com"
+      }
+    ],
+    "then": {
+      "opens": {
+        "link": "example.com",
+        "in": "browser"
+      }
+    },
+    "bug": "The browser needs https://example.com."
+  },
+  {
+    "name": "tapping an address in brackets does nothing",
+    "given": {
+      "line": "@display-name=Rowan;id=m1 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :see (https://example.com)",
+      "emotes": [],
+      "openLinksIn": "app"
+    },
+    "when": [
+      {
+        "tap": "(https://example.com)"
+      }
+    ],
+    "then": {
+      "opens": null
+    },
+    "bug": "It is underlined like a link and should open the address without the brackets."
+  },
+  {
+    "name": "a comma after an address is opened with it",
+    "given": {
+      "line": "@display-name=Rowan;id=m1 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :see https://example.com/map, please",
+      "emotes": [],
+      "openLinksIn": "app"
+    },
+    "when": [
+      {
+        "tap": "https://example.com/map,"
+      }
+    ],
+    "then": {
+      "opens": {
+        "link": "https://example.com/map,",
+        "in": "app"
+      }
+    },
+    "bug": "It opens the wrong page. The comma should be left out."
+  },
+  {
+    "name": "tapping the placeholder of a deleted message brings the message back",
+    "given": {
+      "line": "@display-name=Rowan;id=m1 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Buy my seeds",
+      "emotes": [],
+      "openLinksIn": "app",
+      "deleted": true
+    },
+    "when": [
+      {
+        "tap": " <message deleted>"
+      }
+    ],
+    "then": {
+      "opens": {
+        "message": true
+      }
+    }
+  }
+]

@@ -1,0 +1,418 @@
+[
+  {
+    "name": "a ban marks every message of that person",
+    "given": {
+      "shown": [
+        "@id=m1 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Hi",
+        "@id=m2 :willow!willow@willow.tmi.twitch.tv PRIVMSG #mapletree :Hi",
+        "@id=m3 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Hi"
+      ],
+      "waiting": []
+    },
+    "when": [
+      "@room-id=2002 :tmi.twitch.tv CLEARCHAT #mapletree :rowan"
+    ],
+    "then": {
+      "shown": [
+        {
+          "id": "m1",
+          "state": "banned"
+        },
+        {
+          "id": "m2",
+          "state": "normal"
+        },
+        {
+          "id": "m3",
+          "state": "banned"
+        }
+      ],
+      "waiting": []
+    }
+  },
+  {
+    "name": "a timeout marks every message of that person with its length",
+    "given": {
+      "shown": [
+        "@id=m1 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Hi",
+        "@id=m2 :willow!willow@willow.tmi.twitch.tv PRIVMSG #mapletree :Hi",
+        "@id=m3 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Hi"
+      ],
+      "waiting": []
+    },
+    "when": [
+      "@room-id=2002;ban-duration=600 :tmi.twitch.tv CLEARCHAT #mapletree :rowan"
+    ],
+    "then": {
+      "shown": [
+        {
+          "id": "m1",
+          "state": "timed out",
+          "seconds": 600
+        },
+        {
+          "id": "m2",
+          "state": "normal"
+        },
+        {
+          "id": "m3",
+          "state": "timed out",
+          "seconds": 600
+        }
+      ],
+      "waiting": []
+    }
+  },
+  {
+    "name": "a ban also marks messages that are not on screen yet",
+    "given": {
+      "shown": [],
+      "waiting": [
+        "@id=m1 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Hi",
+        "@id=m2 :willow!willow@willow.tmi.twitch.tv PRIVMSG #mapletree :Hi",
+        "@id=m3 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Hi"
+      ]
+    },
+    "when": [
+      "@room-id=2002 :tmi.twitch.tv CLEARCHAT #mapletree :rowan"
+    ],
+    "then": {
+      "shown": [],
+      "waiting": [
+        {
+          "id": "m1",
+          "state": "banned"
+        },
+        {
+          "id": "m2",
+          "state": "normal"
+        },
+        {
+          "id": "m3",
+          "state": "banned"
+        }
+      ]
+    }
+  },
+  {
+    "name": "a timeout also marks messages that are not on screen yet",
+    "given": {
+      "shown": [],
+      "waiting": [
+        "@id=m1 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Hi",
+        "@id=m2 :willow!willow@willow.tmi.twitch.tv PRIVMSG #mapletree :Hi",
+        "@id=m3 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Hi"
+      ]
+    },
+    "when": [
+      "@room-id=2002;ban-duration=1 :tmi.twitch.tv CLEARCHAT #mapletree :rowan"
+    ],
+    "then": {
+      "shown": [],
+      "waiting": [
+        {
+          "id": "m1",
+          "state": "timed out",
+          "seconds": 1
+        },
+        {
+          "id": "m2",
+          "state": "normal"
+        },
+        {
+          "id": "m3",
+          "state": "timed out",
+          "seconds": 1
+        }
+      ]
+    }
+  },
+  {
+    "name": "a ban of someone who said nothing changes nothing",
+    "given": {
+      "shown": [
+        "@id=m1 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Hi",
+        "@id=m2 :willow!willow@willow.tmi.twitch.tv PRIVMSG #mapletree :Hi",
+        "@id=m3 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Hi"
+      ],
+      "waiting": []
+    },
+    "when": [
+      "@room-id=2002 :tmi.twitch.tv CLEARCHAT #mapletree :birch"
+    ],
+    "then": {
+      "shown": [
+        {
+          "id": "m1",
+          "state": "normal"
+        },
+        {
+          "id": "m2",
+          "state": "normal"
+        },
+        {
+          "id": "m3",
+          "state": "normal"
+        }
+      ],
+      "waiting": []
+    }
+  },
+  {
+    "name": "a second timeout replaces the length of the first",
+    "given": {
+      "shown": [
+        "@id=m1 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Hi"
+      ],
+      "waiting": []
+    },
+    "when": [
+      "@room-id=2002;ban-duration=10 :tmi.twitch.tv CLEARCHAT #mapletree :rowan",
+      "@room-id=2002;ban-duration=600 :tmi.twitch.tv CLEARCHAT #mapletree :rowan"
+    ],
+    "then": {
+      "shown": [
+        {
+          "id": "m1",
+          "state": "timed out",
+          "seconds": 600
+        }
+      ],
+      "waiting": []
+    }
+  },
+  {
+    "name": "a ban after a timeout still reads as the timeout",
+    "given": {
+      "shown": [
+        "@id=m1 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Hi"
+      ],
+      "waiting": []
+    },
+    "when": [
+      "@room-id=2002;ban-duration=600 :tmi.twitch.tv CLEARCHAT #mapletree :rowan",
+      "@room-id=2002 :tmi.twitch.tv CLEARCHAT #mapletree :rowan"
+    ],
+    "then": {
+      "shown": [
+        {
+          "id": "m1",
+          "state": "timed out",
+          "seconds": 600
+        }
+      ],
+      "waiting": []
+    },
+    "bug": "The old length stays on the message, so it says \"Timed out for 600 seconds\". It should say the person is banned."
+  },
+  {
+    "name": "clearing the chat leaves one notice",
+    "given": {
+      "shown": [
+        "@id=m1 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Hi",
+        "@id=m2 :willow!willow@willow.tmi.twitch.tv PRIVMSG #mapletree :Hi"
+      ],
+      "waiting": [
+        "@id=m3 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Hi"
+      ]
+    },
+    "when": [
+      "@room-id=2002 :tmi.twitch.tv CLEARCHAT #mapletree"
+    ],
+    "then": {
+      "shown": [
+        {
+          "state": "notice",
+          "text": "Chat was cleared by a moderator"
+        }
+      ],
+      "waiting": []
+    }
+  },
+  {
+    "name": "deleting a message marks only that one",
+    "given": {
+      "shown": [
+        "@id=m1 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Hi",
+        "@id=m2 :willow!willow@willow.tmi.twitch.tv PRIVMSG #mapletree :Hi",
+        "@id=m3 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Hi"
+      ],
+      "waiting": []
+    },
+    "when": [
+      "@login=rowan;target-msg-id=m3 :tmi.twitch.tv CLEARMSG #mapletree :Hi"
+    ],
+    "then": {
+      "shown": [
+        {
+          "id": "m1",
+          "state": "normal"
+        },
+        {
+          "id": "m2",
+          "state": "normal"
+        },
+        {
+          "id": "m3",
+          "state": "deleted"
+        }
+      ],
+      "waiting": []
+    }
+  },
+  {
+    "name": "deleting a message that is not on screen yet marks it",
+    "given": {
+      "shown": [
+        "@id=m1 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Hi"
+      ],
+      "waiting": [
+        "@id=m2 :willow!willow@willow.tmi.twitch.tv PRIVMSG #mapletree :Hi",
+        "@id=m3 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Hi"
+      ]
+    },
+    "when": [
+      "@login=rowan;target-msg-id=m2 :tmi.twitch.tv CLEARMSG #mapletree :Hi"
+    ],
+    "then": {
+      "shown": [
+        {
+          "id": "m1",
+          "state": "normal"
+        }
+      ],
+      "waiting": [
+        {
+          "id": "m2",
+          "state": "deleted"
+        },
+        {
+          "id": "m3",
+          "state": "normal"
+        }
+      ]
+    }
+  },
+  {
+    "name": "deleting a message nobody has changes nothing",
+    "given": {
+      "shown": [
+        "@id=m1 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Hi"
+      ],
+      "waiting": [
+        "@id=m2 :willow!willow@willow.tmi.twitch.tv PRIVMSG #mapletree :Hi"
+      ]
+    },
+    "when": [
+      "@login=rowan;target-msg-id=m9 :tmi.twitch.tv CLEARMSG #mapletree :Hi"
+    ],
+    "then": {
+      "shown": [
+        {
+          "id": "m1",
+          "state": "normal"
+        }
+      ],
+      "waiting": [
+        {
+          "id": "m2",
+          "state": "normal"
+        }
+      ]
+    }
+  },
+  {
+    "name": "deleting without saying which message marks the first one that has no id",
+    "given": {
+      "shown": [
+        "@mod=0 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Hi",
+        "@id=m2 :willow!willow@willow.tmi.twitch.tv PRIVMSG #mapletree :Hi"
+      ],
+      "waiting": []
+    },
+    "when": [
+      "@login=rowan :tmi.twitch.tv CLEARMSG #mapletree :Hi"
+    ],
+    "then": {
+      "shown": [
+        {
+          "id": null,
+          "state": "deleted"
+        },
+        {
+          "id": "m2",
+          "state": "normal"
+        }
+      ],
+      "waiting": []
+    },
+    "bug": "A deletion without a target should change nothing."
+  },
+  {
+    "name": "a ban after a deletion marks the deleted message as banned",
+    "given": {
+      "shown": [
+        "@id=m1 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Hi"
+      ],
+      "waiting": []
+    },
+    "when": [
+      "@login=rowan;target-msg-id=m1 :tmi.twitch.tv CLEARMSG #mapletree :Hi",
+      "@room-id=2002 :tmi.twitch.tv CLEARCHAT #mapletree :rowan"
+    ],
+    "then": {
+      "shown": [
+        {
+          "id": "m1",
+          "state": "banned"
+        }
+      ],
+      "waiting": []
+    }
+  },
+  {
+    "name": "a timed out message that is then deleted still has the length of the timeout",
+    "given": {
+      "shown": [
+        "@id=m1 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Hi"
+      ],
+      "waiting": []
+    },
+    "when": [
+      "@room-id=2002;ban-duration=600 :tmi.twitch.tv CLEARCHAT #mapletree :rowan",
+      "@login=rowan;target-msg-id=m1 :tmi.twitch.tv CLEARMSG #mapletree :Hi"
+    ],
+    "then": {
+      "shown": [
+        {
+          "id": "m1",
+          "state": "deleted",
+          "seconds": 600
+        }
+      ],
+      "waiting": []
+    },
+    "note": "The screen goes by the length first, so it still says \"Timed out\"."
+  },
+  {
+    "name": "a ban also marks the subscription notice of that person",
+    "given": {
+      "shown": [
+        "@id=n1;login=rowan;msg-id=sub :tmi.twitch.tv USERNOTICE #mapletree"
+      ],
+      "waiting": []
+    },
+    "when": [
+      "@room-id=2002 :tmi.twitch.tv CLEARCHAT #mapletree :rowan"
+    ],
+    "then": {
+      "shown": [
+        {
+          "id": "n1",
+          "state": "banned"
+        }
+      ],
+      "waiting": []
+    }
+  }
+]

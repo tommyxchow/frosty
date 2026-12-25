@@ -1,0 +1,181 @@
+[
+  {
+    "name": "a message without emotes has none",
+    "given": {
+      "line": "@id=m1 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Hello"
+    },
+    "then": {
+      "emotes": {}
+    }
+  },
+  {
+    "name": "an emote at the start is found",
+    "given": {
+      "line": "@id=m1;emotes=501:0-7 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :treeWave hello"
+    },
+    "then": {
+      "emotes": {
+        "treeWave": "https://static-cdn.jtvnw.net/emoticons/v2/501/default/dark/3.0"
+      }
+    }
+  },
+  {
+    "name": "an emote at the end is found",
+    "given": {
+      "line": "@id=m1;emotes=501:6-13 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :hello treeWave"
+    },
+    "then": {
+      "emotes": {
+        "treeWave": "https://static-cdn.jtvnw.net/emoticons/v2/501/default/dark/3.0"
+      }
+    }
+  },
+  {
+    "name": "an emote that is the whole message is found",
+    "given": {
+      "line": "@id=m1;emotes=501:0-7 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :treeWave"
+    },
+    "then": {
+      "emotes": {
+        "treeWave": "https://static-cdn.jtvnw.net/emoticons/v2/501/default/dark/3.0"
+      }
+    }
+  },
+  {
+    "name": "an emote of one character is found",
+    "given": {
+      "line": "@id=m1;emotes=7:2-2 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :a b c"
+    },
+    "then": {
+      "emotes": {
+        "b": "https://static-cdn.jtvnw.net/emoticons/v2/7/default/dark/3.0"
+      }
+    }
+  },
+  {
+    "name": "a repeated emote is one emote",
+    "given": {
+      "line": "@id=m1;emotes=501:0-7,9-16 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :treeWave treeWave"
+    },
+    "then": {
+      "emotes": {
+        "treeWave": "https://static-cdn.jtvnw.net/emoticons/v2/501/default/dark/3.0"
+      }
+    }
+  },
+  {
+    "name": "two emotes are each found",
+    "given": {
+      "line": "@id=m1;emotes=501:0-7/502:9-17 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :treeWave leafDance"
+    },
+    "then": {
+      "emotes": {
+        "treeWave": "https://static-cdn.jtvnw.net/emoticons/v2/501/default/dark/3.0",
+        "leafDance": "https://static-cdn.jtvnw.net/emoticons/v2/502/default/dark/3.0"
+      }
+    }
+  },
+  {
+    "name": "emotes listed out of order are each found",
+    "given": {
+      "line": "@id=m1;emotes=502:9-17/501:0-7 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :treeWave leafDance"
+    },
+    "then": {
+      "emotes": {
+        "treeWave": "https://static-cdn.jtvnw.net/emoticons/v2/501/default/dark/3.0",
+        "leafDance": "https://static-cdn.jtvnw.net/emoticons/v2/502/default/dark/3.0"
+      }
+    }
+  },
+  {
+    "name": "newer emote numbers with letters work",
+    "given": {
+      "line": "@id=m1;emotes=emotesv2_abc123:0-7 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :treeWave"
+    },
+    "then": {
+      "emotes": {
+        "treeWave": "https://static-cdn.jtvnw.net/emoticons/v2/emotesv2_abc123/default/dark/3.0"
+      }
+    }
+  },
+  {
+    "name": "an emote made of symbols is found",
+    "given": {
+      "line": "@id=m1;emotes=1:3-4 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :hi :)"
+    },
+    "then": {
+      "emotes": {
+        ":)": "https://static-cdn.jtvnw.net/emoticons/v2/1/default/dark/3.0"
+      }
+    }
+  },
+  {
+    "name": "two emotes that overlap are each cut out of the message",
+    "given": {
+      "line": "@id=m1;emotes=501:0-7/502:4-7 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :treeWave"
+    },
+    "then": {
+      "emotes": {
+        "treeWave": "https://static-cdn.jtvnw.net/emoticons/v2/501/default/dark/3.0",
+        "Wave": "https://static-cdn.jtvnw.net/emoticons/v2/502/default/dark/3.0"
+      }
+    }
+  },
+  {
+    "name": "an emote after an accented letter is found",
+    "given": {
+      "line": "@id=m1;emotes=501:2-9 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :é treeWave"
+    },
+    "then": {
+      "emotes": {
+        "treeWave": "https://static-cdn.jtvnw.net/emoticons/v2/501/default/dark/3.0"
+      }
+    }
+  },
+  {
+    "name": "an emote after an emoji is cut one place too early",
+    "given": {
+      "line": "@id=m1;emotes=501:2-9 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :😀 treeWave"
+    },
+    "then": {
+      "emotes": {
+        " treeWav": "https://static-cdn.jtvnw.net/emoticons/v2/501/default/dark/3.0"
+      }
+    },
+    "bug": "Twitch counts an emoji as one character and the app counts two. The emote should be \"treeWave\". It shows as plain text instead."
+  },
+  {
+    "name": "an emote before an emoji is found",
+    "given": {
+      "line": "@id=m1;emotes=501:0-7 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :treeWave 😀"
+    },
+    "then": {
+      "emotes": {
+        "treeWave": "https://static-cdn.jtvnw.net/emoticons/v2/501/default/dark/3.0"
+      }
+    }
+  },
+  {
+    "name": "an emote in a /me message is cut out of the marker",
+    "given": {
+      "line": "@id=m1;emotes=501:0-7 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :\u0001ACTION treeWave hello\u0001"
+    },
+    "then": {
+      "emotes": {
+        "\u0001ACTION ": "https://static-cdn.jtvnw.net/emoticons/v2/501/default/dark/3.0"
+      }
+    },
+    "bug": "Twitch counts from the first word after the /me marker and the app counts the marker too. The emote should be \"treeWave\". It shows as plain text instead."
+  },
+  {
+    "name": "an emote in a reply is counted from the name it answers",
+    "given": {
+      "line": "@id=m1;emotes=501:8-15 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :@Willow treeWave"
+    },
+    "then": {
+      "emotes": {
+        "treeWave": "https://static-cdn.jtvnw.net/emoticons/v2/501/default/dark/3.0"
+      }
+    }
+  }
+]

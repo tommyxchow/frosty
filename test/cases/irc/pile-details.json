@@ -1,0 +1,81 @@
+[
+  {
+    "name": "tapping a pile names the bottom emote and the ones on top",
+    "given": {
+      "message": "treeWave mask snow",
+      "emotes": [
+        {
+          "name": "treeWave",
+          "zeroWidth": false
+        },
+        {
+          "name": "mask",
+          "zeroWidth": true
+        },
+        {
+          "name": "snow",
+          "zeroWidth": true
+        }
+      ],
+      "kind": "Twitch global emote"
+    },
+    "then": {
+      "title": "treeWave (Twitch global emote)",
+      "about": "with mask + snow",
+      "copiedName": "treeWave"
+    }
+  },
+  {
+    "name": "tapping a pile on an emoji names the emoji and the ones on top",
+    "given": {
+      "message": "😀 mask snow",
+      "emotes": [
+        {
+          "name": "treeWave",
+          "zeroWidth": false
+        },
+        {
+          "name": "mask",
+          "zeroWidth": true
+        },
+        {
+          "name": "snow",
+          "zeroWidth": true
+        }
+      ],
+      "kind": "Twitch global emote"
+    },
+    "then": {
+      "title": "😀",
+      "about": "with mask + snow",
+      "copiedName": "😀"
+    }
+  },
+  {
+    "name": "tapping a zero width emote beside a word names it and ends in a bare \"with\"",
+    "given": {
+      "message": "hi mask",
+      "emotes": [
+        {
+          "name": "treeWave",
+          "zeroWidth": false
+        },
+        {
+          "name": "mask",
+          "zeroWidth": true
+        },
+        {
+          "name": "snow",
+          "zeroWidth": true
+        }
+      ],
+      "kind": "Twitch global emote"
+    },
+    "then": {
+      "title": "mask (Twitch global emote)",
+      "about": "with ",
+      "copiedName": "mask"
+    },
+    "bug": "Nothing is on top of it, so the second line should not be there."
+  }
+]

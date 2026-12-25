@@ -1,0 +1,266 @@
+[
+  {
+    "name": "a chat message says who wrote what in which channel",
+    "given": {
+      "line": "@id=m1;room-id=2002 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Good morning"
+    },
+    "then": {
+      "command": "PRIVMSG",
+      "user": "rowan",
+      "text": "Good morning",
+      "channelId": "2002"
+    }
+  },
+  {
+    "name": "a colon inside a message stays in it",
+    "given": {
+      "line": "@id=m1 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :note: water the tree :)"
+    },
+    "then": {
+      "command": "PRIVMSG",
+      "user": "rowan",
+      "text": "note: water the tree :)",
+      "channelId": null
+    }
+  },
+  {
+    "name": "a one-word message without its colon still has its text",
+    "given": {
+      "line": "@id=m1 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree Hello"
+    },
+    "then": {
+      "command": "PRIVMSG",
+      "user": "rowan",
+      "text": "Hello",
+      "channelId": null
+    }
+  },
+  {
+    "name": "a message relayed from a shared chat belongs to the channel it was written in",
+    "given": {
+      "line": "@id=m1;room-id=2002;source-room-id=3003 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Hi from next door"
+    },
+    "then": {
+      "command": "PRIVMSG",
+      "user": "rowan",
+      "text": "Hi from next door",
+      "channelId": "3003"
+    }
+  },
+  {
+    "name": "a sender without the usual address is known by the login tag",
+    "given": {
+      "line": "@login=rowan;id=m1 :relay.example PRIVMSG #mapletree :Hello"
+    },
+    "then": {
+      "command": "PRIVMSG",
+      "user": "rowan",
+      "text": "Hello",
+      "channelId": null
+    }
+  },
+  {
+    "name": "a sender without the usual address or a login tag is unknown",
+    "given": {
+      "line": "@id=m1 :relay.example PRIVMSG #mapletree :Hello"
+    },
+    "then": {
+      "command": "PRIVMSG",
+      "user": null,
+      "text": "Hello",
+      "channelId": null
+    }
+  },
+  {
+    "name": "a ban or timeout names the person it removes",
+    "given": {
+      "line": "@ban-duration=600;room-id=2002;target-user-id=1001 :tmi.twitch.tv CLEARCHAT #mapletree :rowan"
+    },
+    "then": {
+      "command": "CLEARCHAT",
+      "user": null,
+      "text": "rowan",
+      "channelId": "2002"
+    }
+  },
+  {
+    "name": "clearing the whole chat names nobody",
+    "given": {
+      "line": "@room-id=2002 :tmi.twitch.tv CLEARCHAT #mapletree"
+    },
+    "then": {
+      "command": "CLEARCHAT",
+      "user": null,
+      "text": null,
+      "channelId": "2002"
+    }
+  },
+  {
+    "name": "deleting one message says whose it was and what it said",
+    "given": {
+      "line": "@login=rowan;target-msg-id=m1 :tmi.twitch.tv CLEARMSG #mapletree :Buy my seeds"
+    },
+    "then": {
+      "command": "CLEARMSG",
+      "user": "rowan",
+      "text": "Buy my seeds",
+      "channelId": null
+    }
+  },
+  {
+    "name": "a server notice has text and no sender",
+    "given": {
+      "line": "@msg-id=slow_on :tmi.twitch.tv NOTICE #mapletree :This room is now in slow mode."
+    },
+    "then": {
+      "command": "NOTICE",
+      "user": null,
+      "text": "This room is now in slow mode.",
+      "channelId": null
+    }
+  },
+  {
+    "name": "a new subscription without a message has no text",
+    "given": {
+      "line": "@login=rowan;msg-id=sub;room-id=2002;system-msg=Rowan\\ssubscribed. :tmi.twitch.tv USERNOTICE #mapletree"
+    },
+    "then": {
+      "command": "USERNOTICE",
+      "user": "rowan",
+      "text": null,
+      "channelId": "2002"
+    }
+  },
+  {
+    "name": "a resubscription carries what the person wrote",
+    "given": {
+      "line": "@login=rowan;msg-id=resub :tmi.twitch.tv USERNOTICE #mapletree :Two years of trees"
+    },
+    "then": {
+      "command": "USERNOTICE",
+      "user": "rowan",
+      "text": "Two years of trees",
+      "channelId": null
+    }
+  },
+  {
+    "name": "a raid names the raider",
+    "given": {
+      "line": "@login=willow;msg-id=raid;msg-param-viewerCount=25 :tmi.twitch.tv USERNOTICE #mapletree"
+    },
+    "then": {
+      "command": "USERNOTICE",
+      "user": "willow",
+      "text": null,
+      "channelId": null
+    }
+  },
+  {
+    "name": "an announcement carries its text",
+    "given": {
+      "line": "@login=willow;msg-id=announcement;msg-param-color=PURPLE :tmi.twitch.tv USERNOTICE #mapletree :Planting starts at noon"
+    },
+    "then": {
+      "command": "USERNOTICE",
+      "user": "willow",
+      "text": "Planting starts at noon",
+      "channelId": null
+    }
+  },
+  {
+    "name": "the chat modes of a room arrive on their own line",
+    "given": {
+      "line": "@emote-only=0;room-id=2002;slow=30 :tmi.twitch.tv ROOMSTATE #mapletree"
+    },
+    "then": {
+      "command": "ROOMSTATE",
+      "user": null,
+      "text": null,
+      "channelId": "2002"
+    }
+  },
+  {
+    "name": "what a person may do in a channel arrives on its own line",
+    "given": {
+      "line": "@display-name=Rowan;mod=1 :tmi.twitch.tv USERSTATE #mapletree"
+    },
+    "then": {
+      "command": "USERSTATE",
+      "user": null,
+      "text": null,
+      "channelId": null
+    }
+  },
+  {
+    "name": "what a person has everywhere arrives without a channel",
+    "given": {
+      "line": "@emote-sets=0,33;user-id=1001 :tmi.twitch.tv GLOBALUSERSTATE"
+    },
+    "then": {
+      "command": "GLOBALUSERSTATE",
+      "user": null,
+      "text": null,
+      "channelId": null
+    }
+  },
+  {
+    "name": "a command the app does not know is marked unknown",
+    "given": {
+      "line": "@room-id=2002 :tmi.twitch.tv HOSTTARGET #mapletree :willow 25"
+    },
+    "then": {
+      "command": "unknown",
+      "user": null,
+      "text": "willow 25",
+      "channelId": "2002"
+    }
+  },
+  {
+    "name": "a command in lowercase is unknown",
+    "given": {
+      "line": "@id=m1 :rowan!rowan@rowan.tmi.twitch.tv privmsg #mapletree :Hello"
+    },
+    "then": {
+      "command": "unknown",
+      "user": "rowan",
+      "text": "Hello",
+      "channelId": null
+    }
+  },
+  {
+    "name": "a line cut off after its tags is unknown",
+    "given": {
+      "line": "@historical=1;room-id=2002 :rowan!rowan@rowan.tmi"
+    },
+    "then": {
+      "command": "unknown",
+      "user": null,
+      "text": null,
+      "channelId": "2002"
+    }
+  },
+  {
+    "name": "a line of only tags is unknown",
+    "given": {
+      "line": "@historical=1"
+    },
+    "then": {
+      "command": "unknown",
+      "user": null,
+      "text": null,
+      "channelId": null
+    }
+  },
+  {
+    "name": "an empty line is unknown",
+    "given": {
+      "line": ""
+    },
+    "then": {
+      "command": "unknown",
+      "user": null,
+      "text": null,
+      "channelId": null
+    }
+  }
+]
