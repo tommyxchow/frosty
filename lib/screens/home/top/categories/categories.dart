@@ -14,7 +14,14 @@ import 'package:provider/provider.dart';
 class Categories extends StatefulWidget {
   final ScrollController scrollController;
 
-  const Categories({super.key, required this.scrollController});
+  /// The clock, which a test can set.
+  final DateTime Function() now;
+
+  const Categories({
+    super.key,
+    required this.scrollController,
+    this.now = DateTime.now,
+  });
 
   @override
   State<Categories> createState() => _CategoriesState();
@@ -25,6 +32,7 @@ class _CategoriesState extends State<Categories>
   late final _categoriesStore = CategoriesStore(
     authStore: context.read<AuthStore>(),
     twitchApi: context.read<TwitchApi>(),
+    now: widget.now,
   );
 
   @override
