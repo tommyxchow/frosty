@@ -93,7 +93,7 @@
     }
   },
   {
-    "name": "someone blocked while watching still shows",
+    "name": "someone blocked while watching is hidden at once",
     "given": {
       "signedInAs": "willow",
       "blocked": []
@@ -110,10 +110,7 @@
       }
     ],
     "then": {
-      "shown": [
-        "Rowan: Good morning"
-      ]
-    },
-    "bug": "They should be hidden at once. The block is stored under \"Rowan\", but messages come from \"rowan\". It works after the next start."
+      "shown": []
+    }
   }
 ]
