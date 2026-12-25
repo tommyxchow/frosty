@@ -40,23 +40,6 @@ jobs:
         with:
           flutter-version-file: pubspec.yaml
           cache: true
-      # Both take a while and don't need the build, so they run beside it. The
-      # flow step waits for them. They start after Flutter is unpacked, since the
-      # simulator's start slows that down more than it saves.
-      - name: Start the simulator and download Maestro, in the background
-        run: |
-          # iOS 27.0, since Maestro reads the screen several times slower on 27.2.
-          device=$(xcrun simctl list devices available -j | jq -er '
-            .devices["com.apple.CoreSimulator.SimRuntime.iOS-27-0"][] | select(.name == "iPhone 17").udid')
-          echo "DEVICE=$device" >> "$GITHUB_ENV"
-          # The simulator reads this file only as it starts.
-          services="/private/var/tmp/com.apple.CoreSimulator.SimDevice.$device"
-          mkdir -p -m 700 "$services"
-          jq -Rn '[inputs | select(startswith("com.")) | {(.): true}] | add' .github/ios-simulator-services-off.txt |
-            plutil -convert xml1 -o "$services/disabled.plist" -
-          xcrun simctl bootstatus "$device" -b > "$RUNNER_TEMP/boot.log" 2>&1 &
-          (curl -fsSL --retry 3 -o "$RUNNER_TEMP/maestro.part" "https://github.com/mobile-dev-inc/Maestro/releases/download/cli-$MAESTRO_VERSION/maestro.zip" &&
-            mv "$RUNNER_TEMP/maestro.part" "$RUNNER_TEMP/maestro.zip") > "$RUNNER_TEMP/curl.log" 2>&1 &
       # The app without its Dart code, which all sits in App.framework. It only
       # changes with the packages, the ios folder, this workflow, or Xcode.
       # Never cache App.framework or the finished app: they hold the Twitch
@@ -83,6 +66,23 @@ jobs:
             ${{ runner.temp }}/xcode-cache
           key: ${{ env.PACKAGES_KEY }}
       - run: flutter pub get
+      # Both take a while and don't need the build, so they run beside it. The
+      # flow step waits for them. They start after the downloads, which
+      # the simulator's start slows from seconds to minutes.
+      - name: Start the simulator and download Maestro, in the background
+        run: |
+          # iOS 27.0, since Maestro reads the screen several times slower on 27.2.
+          device=$(xcrun simctl list devices available -j | jq -er '
+            .devices["com.apple.CoreSimulator.SimRuntime.iOS-27-0"][] | select(.name == "iPhone 17").udid')
+          echo "DEVICE=$device" >> "$GITHUB_ENV"
+          # The simulator reads this file only as it starts.
+          services="/private/var/tmp/com.apple.CoreSimulator.SimDevice.$device"
+          mkdir -p -m 700 "$services"
+          jq -Rn '[inputs | select(startswith("com.")) | {(.): true}] | add' .github/ios-simulator-services-off.txt |
+            plutil -convert xml1 -o "$services/disabled.plist" -
+          xcrun simctl bootstatus "$device" -b > "$RUNNER_TEMP/boot.log" 2>&1 &
+          (curl -fsSL --retry 3 -o "$RUNNER_TEMP/maestro.part" "https://github.com/mobile-dev-inc/Maestro/releases/download/cli-$MAESTRO_VERSION/maestro.zip" &&
+            mv "$RUNNER_TEMP/maestro.part" "$RUNNER_TEMP/maestro.zip") > "$RUNNER_TEMP/curl.log" 2>&1 &
       - name: Build the native app
         if: steps.native.outputs.cache-hit != 'true'
         run: |
