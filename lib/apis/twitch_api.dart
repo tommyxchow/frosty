@@ -388,47 +388,58 @@ class TwitchApi extends BaseApiClient {
   /// Returns a user's list of blocked users given their id.
   Future<List<UserBlockedTwitch>> getUserBlockedList({
     required String id,
-    String? cursor,
   }) async {
-    final queryParams = {'first': '100', 'broadcaster_id': id};
-    if (cursor != null) queryParams['after'] = cursor;
+    final blocked = <UserBlockedTwitch>[];
+    String? cursor;
+    while (true) {
+      final (page, next) = await _getBlockedPage(id: id, cursor: cursor);
+      blocked.addAll(page);
+      if (page.isEmpty || next == null) return blocked;
 
-    final data = await get<JsonMap>(
-      '/users/blocks',
-      queryParameters: queryParams,
-    );
+      cursor = next;
+      // Wait a bit (150 milliseconds) before asking for the next page.
+      // This will prevent going over the rate limit to due a massive blocked users list.
+      //
+      // With the Twitch API, we can make up to 800 requests per minute.
+      // Waiting 150 milliseconds between requests will cap the rate here at 400 requests per minute.
+      await Future.delayed(const Duration(milliseconds: 150));
+    }
+  }
 
-    final (result, paginationCursor) = readReply(
-      () => (
-        (data['data'] as JsonList)
-            .map((e) => UserBlockedTwitch.fromJson(e))
-            .toList(),
-        data['pagination']['cursor'] as String?,
-      ),
-    );
-
-    if (result.isNotEmpty) {
-      if (paginationCursor != null) {
-        // Wait a bit (150 milliseconds) before recursively calling.
-        // This will prevent going over the rate limit to due a massive blocked users list.
-        //
-        // With the Twitch API, we can make up to 800 requests per minute.
-        // Waiting 150 milliseconds between requests will cap the rate here at 400 requests per minute.
-        await Future.delayed(const Duration(milliseconds: 150));
-        try {
-          result.addAll(
-            await getUserBlockedList(id: id, cursor: paginationCursor),
-          );
-        } on ApiException catch (e) {
-          // Blocking most of them beats blocking nobody.
-          debugPrint('Failed to get the rest of the block list: $e');
-        }
+  /// One page of the block list and the cursor of the next one. A page after the
+  /// first is asked for again when it fails, so one hiccup doesn't lose a long
+  /// list. If it keeps failing the whole list fails, since part of it would look
+  /// as if the others were unblocked.
+  Future<(List<UserBlockedTwitch>, String?)> _getBlockedPage({
+    required String id,
+    required String? cursor,
+  }) async {
+    for (var attempt = 0; ; attempt++) {
+      try {
+        final data = await get<JsonMap>(
+          '/users/blocks',
+          queryParameters: {
+            'first': '100',
+            'broadcaster_id': id,
+            'after': ?cursor,
+          },
+        );
+        final page = readReply(
+          () => (
+            (data['data'] as JsonList)
+                .map((e) => UserBlockedTwitch.fromJson(e))
+                .toList(),
+            data['pagination']['cursor'] as String?,
+          ),
+        );
+        return page;
+      } on UnauthorizedException {
+        rethrow;
+      } on ApiException {
+        if (cursor == null || attempt == 3) rethrow;
+        // 1, 2 and 4 seconds.
+        await Future.delayed(Duration(seconds: 1 << attempt));
       }
-
-      return result;
-    } else {
-      debugPrint('User does not have anyone blocked');
-      return [];
     }
   }
 
