@@ -28,6 +28,9 @@ const String _twitchIrcServer = 'tmi.twitch.tv';
 const String _emoteModeSuffix = '/default/dark/3.0';
 const double _emojiSizeOffset = 5.0;
 
+/// The name in a word that starts with it, like `willow` in `@willow!`.
+final _regexMention = RegExp(r'^@([\p{L}\p{N}_]+)', unicode: true);
+
 /// The start of an address that says how to open it, like `https://`.
 final _regexScheme = RegExp('[A-Za-z][A-Za-z0-9+.-]*://');
 
@@ -586,6 +589,7 @@ class IRCMessage {
               textStyle,
               launchExternal,
               linkColor: linkColor,
+              onTapPingedUser: onTapPingedUser,
               onLinkFailed: onLinkFailed,
             );
           } else {
@@ -648,6 +652,7 @@ class IRCMessage {
     TextStyle? textStyle,
     bool launchExternal, {
     Color? linkColor,
+    void Function(String)? onTapPingedUser,
     void Function(String)? onLinkFailed,
   }) {
     final emoteStack = <Emote>[];
@@ -731,6 +736,7 @@ class IRCMessage {
           style: textStyle,
           linkColor: linkColor,
           launchExternal: launchExternal,
+          onTapPingedUser: onTapPingedUser,
           onLinkFailed: onLinkFailed,
         ),
       );
@@ -937,9 +943,8 @@ class IRCMessage {
         style: style?.copyWith(fontWeight: FontWeight.bold),
         recognizer: TapGestureRecognizer()
           ..onTap = () {
-            if (onTapPingedUser != null) {
-              onTapPingedUser(text.substring(1).split(',')[0]);
-            }
+            final name = _regexMention.firstMatch(text)?.group(1);
+            if (name != null) onTapPingedUser?.call(name);
           },
       );
     } else if (regexLink.hasMatch(text)) {

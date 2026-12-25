@@ -1,4 +1,7 @@
 import 'package:flutter_mobx/flutter_mobx.dart';
+import 'package:frosty/apis/base_api_client.dart';
+import 'package:frosty/apis/twitch_api.dart';
+import 'package:frosty/models/user.dart';
 import 'package:frosty/screens/channel/chat/stores/chat_store.dart';
 import 'package:frosty/screens/channel/chat/widgets/chat_message.dart';
 import 'package:frosty/screens/channel/chat/widgets/moderation_actions.dart';
@@ -9,6 +12,7 @@ import 'package:frosty/widgets/frosty_scrollbar.dart';
 import 'package:frosty/widgets/profile_picture.dart';
 import 'package:frosty/widgets/user_actions_modal.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
 
 class ChatUserModal extends StatefulWidget {
   final ChatStore chatStore;
@@ -25,6 +29,42 @@ class ChatUserModal extends StatefulWidget {
     required this.userId,
     this.onActivateSourceTab,
   });
+
+  /// Looks up the person called [login] and opens the sheet about them, or
+  /// tells [onFailed] why it can't.
+  static Future<void> lookUp(
+    BuildContext context, {
+    required String login,
+    required ChatStore chatStore,
+    required void Function(String reason) onFailed,
+    VoidCallback? onActivateSourceTab,
+  }) async {
+    final UserTwitch user;
+    try {
+      user = await context.read<TwitchApi>().getUser(userLogin: login);
+    } on ApiException catch (e) {
+      if (!context.mounted) return;
+      onFailed(
+        e is NotFoundException
+            ? 'There\'s no one named "$login"'
+            : 'Couldn\'t look up "$login"',
+      );
+      return;
+    }
+    if (!context.mounted) return;
+
+    showModalBottomSheetWithProperFocus(
+      isScrollControlled: true,
+      context: context,
+      builder: (context) => ChatUserModal(
+        chatStore: chatStore,
+        username: user.login,
+        userId: user.id,
+        displayName: user.displayName,
+        onActivateSourceTab: onActivateSourceTab,
+      ),
+    );
+  }
 
   @override
   State<ChatUserModal> createState() => _ChatUserModalState();

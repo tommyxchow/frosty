@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:frosty/screens/channel/chat/widgets/chat_user_modal.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../chat_screen.dart';
@@ -24,20 +25,43 @@ void main() {
     });
   });
 
-  testWidgets('tapping a name with @ that nobody has does nothing', (
-    tester,
-  ) async {
+  testWidgets('tapping a name with @ that nobody has says so', (tester) async {
     await withChat(tester, (screen) async {
       screen.doesNotKnow('nobody');
       await screen.receive([chatLine('hi @nobody')]);
-      // Known bug, pinned as is: the lookup's failure is not handled, so it is
-      // reported as a crash. It should say that there is no such person.
-      expect(
-        await crashesFrom(tester, () => screen.tapText('@nobody')),
-        hasLength(1),
-      );
+      await screen.tapText('@nobody');
       expect(find.byTooltip('More'), findsOneWidget);
-      expect(screen.notification, isNull);
+      expect(screen.notification, 'There\'s no one named "nobody"');
+    });
+  });
+
+  testWidgets('a name with @ that cannot be looked up says so', (tester) async {
+    await withChat(tester, (screen) async {
+      screen.app.http.mock.onGet(
+        usersUrl,
+        queryParameters: {'login': 'fern'},
+        (server) => server.reply(500, null),
+      );
+      await screen.receive([chatLine('hi @fern')]);
+      await screen.tapText('@fern');
+      expect(screen.notification, 'Couldn\'t look up "fern"');
+    });
+  });
+
+  testWidgets('a name with @ in an announcement or a sub message can be '
+      'tapped', (tester) async {
+    await withChat(tester, (screen) async {
+      screen.knows(userJson(id: '1002', name: 'Fern'));
+      for (final kind in ['announcement', 'resub']) {
+        await screen.receive([
+          '@display-name=Rowan;id=$kind;login=rowan;msg-id=$kind;'
+              'user-id=1001 :tmi.twitch.tv USERNOTICE #mapletree '
+              ':hi @fern from the $kind',
+        ]);
+        await screen.tapText('@fern', within: screen.message('from the $kind'));
+        expect(find.byType(ChatUserModal), findsOneWidget, reason: kind);
+        await screen.tapAway();
+      }
     });
   });
 

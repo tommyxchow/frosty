@@ -1,7 +1,6 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_mobx/flutter_mobx.dart';
-import 'package:frosty/apis/twitch_api.dart';
 import 'package:frosty/constants.dart';
 import 'package:frosty/models/irc.dart';
 import 'package:frosty/models/user.dart';
@@ -12,7 +11,6 @@ import 'package:frosty/screens/channel/chat/widgets/reply_thread.dart';
 import 'package:frosty/utils/context_extensions.dart';
 import 'package:frosty/utils/modal_bottom_sheet.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:provider/provider.dart';
 
 class ChatMessage extends StatelessWidget {
   final IRCMessage ircMessage;
@@ -77,22 +75,13 @@ class ChatMessage extends StatelessWidget {
     // Ignore if the message is a recent message in the modal bottom sheet.
     if (isModal) return;
 
-    final twitchApi = context.read<TwitchApi>();
-    twitchApi.getUser(userLogin: nickname).then((user) {
-      if (context.mounted) {
-        showModalBottomSheetWithProperFocus(
-          isScrollControlled: true,
-          context: context,
-          builder: (context) => ChatUserModal(
-            chatStore: chatStore,
-            username: user.login,
-            userId: user.id,
-            displayName: user.displayName,
-            onActivateSourceTab: onActivateSourceTab,
-          ),
-        );
-      }
-    });
+    ChatUserModal.lookUp(
+      context,
+      login: nickname,
+      chatStore: chatStore,
+      onActivateSourceTab: onActivateSourceTab,
+      onFailed: _effectiveInputStore.updateNotification,
+    );
   }
 
   /// The message as it is drawn, with this chat's emotes, badges and settings.
@@ -100,14 +89,13 @@ class ChatMessage extends StatelessWidget {
     BuildContext context, {
     TextStyle? style,
     VoidCallback? onTapName,
-    void Function(String nickname)? onTapPingedUser,
     VoidCallback? onTapDeletedMessage,
     bool showMessage = true,
   }) => ircMessage.generateSpan(
     context,
     style: style,
     onTapName: onTapName,
-    onTapPingedUser: onTapPingedUser,
+    onTapPingedUser: (nickname) => onTapPingedUser(context, nickname: nickname),
     onTapDeletedMessage: onTapDeletedMessage,
     onLinkFailed: (link) =>
         _effectiveInputStore.updateNotification('Can\'t open "$link"'),
@@ -262,8 +250,6 @@ class ChatMessage extends StatelessWidget {
                   context,
                   style: defaultTextStyle,
                   onTapName: () => onTapName(context),
-                  onTapPingedUser: (nickname) =>
-                      onTapPingedUser(context, nickname: nickname),
                 ),
               ),
             );

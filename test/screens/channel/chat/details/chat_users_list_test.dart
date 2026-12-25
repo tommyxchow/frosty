@@ -117,20 +117,14 @@ void main() {
     });
   });
 
-  testWidgets('tapping someone who no longer exists does nothing', (
-    tester,
-  ) async {
+  testWidgets('tapping someone who no longer exists says so', (tester) async {
     await withChat(tester, (screen) async {
       screen.doesNotKnow('rowan');
       await _openList(screen, ['Rowan']);
-      // Known bug, pinned as is: the lookup's failure is not handled, so it is
-      // reported as a crash. It should say that the lookup failed.
-      expect(
-        await crashesFrom(tester, () => screen.tap(find.text('rowan'))),
-        hasLength(1),
-      );
+      await screen.tap(find.text('rowan'));
+      expect(screen.notification, 'There\'s no one named "rowan"');
       expect(find.byType(ChatUserModal), findsNothing);
-      expect(_list, findsOneWidget);
+      expect(_list, findsNothing, reason: 'it would cover what chat says');
     });
   });
 }

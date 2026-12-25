@@ -54,7 +54,7 @@
     }
   },
   {
-    "name": "other punctuation after a mention stays in the name",
+    "name": "other punctuation after a mention is not part of the name",
     "given": {
       "line": "@display-name=Rowan;id=m1 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :@willow! hi",
       "emotes": [],
@@ -67,13 +67,46 @@
     ],
     "then": {
       "opens": {
-        "person": "willow!"
+        "person": "willow"
       }
-    },
-    "bug": "Nobody is called \"willow!\", so nothing opens. It should be \"willow\"."
+    }
   },
   {
-    "name": "tapping a mention does nothing when a zero width emote follows",
+    "name": "an ending after a mention is not part of the name",
+    "given": {
+      "line": "@display-name=Rowan;id=m1 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :@willow_9's tree",
+      "emotes": [],
+      "openLinksIn": "app"
+    },
+    "when": [
+      {
+        "tap": "@willow_9's"
+      }
+    ],
+    "then": {
+      "opens": {
+        "person": "willow_9"
+      }
+    }
+  },
+  {
+    "name": "an @ without a name opens nobody",
+    "given": {
+      "line": "@display-name=Rowan;id=m1 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :@! hi",
+      "emotes": [],
+      "openLinksIn": "app"
+    },
+    "when": [
+      {
+        "tap": "@!"
+      }
+    ],
+    "then": {
+      "opens": null
+    }
+  },
+  {
+    "name": "tapping a mention opens that person when a zero width emote follows",
     "given": {
       "line": "@display-name=Rowan;id=m1 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :@willow mask",
       "emotes": [
@@ -91,9 +124,10 @@
       }
     ],
     "then": {
-      "opens": null
-    },
-    "bug": "It should open willow, as it does without the emote."
+      "opens": {
+        "person": "willow"
+      }
+    }
   },
   {
     "name": "tapping a link opens it inside the app",

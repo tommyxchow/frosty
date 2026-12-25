@@ -117,40 +117,37 @@
     }
   },
   {
-    "name": "an exclamation mark after a name with @ is looked up with it",
+    "name": "an exclamation mark after a name with @ is left out",
     "given": {
       "text": "hi @fern!",
       "tapped": "@fern!"
     },
     "then": {
       "opens": null,
-      "looksUp": "fern!"
-    },
-    "bug": "Nobody has that name, so nothing opens. It should look up \"fern\"."
+      "looksUp": "fern"
+    }
   },
   {
-    "name": "a period after a name with @ is looked up with it",
+    "name": "a period after a name with @ is left out",
     "given": {
       "text": "hi @fern.",
       "tapped": "@fern."
     },
     "then": {
       "opens": null,
-      "looksUp": "fern."
-    },
-    "bug": "Nobody has that name, so nothing opens. It should look up \"fern\"."
+      "looksUp": "fern"
+    }
   },
   {
-    "name": "a colon after a name with @ is looked up with it",
+    "name": "a colon after a name with @ is left out",
     "given": {
       "text": "hi @fern:",
       "tapped": "@fern:"
     },
     "then": {
       "opens": null,
-      "looksUp": "fern:"
-    },
-    "bug": "Nobody has that name, so nothing opens. It should look up \"fern\"."
+      "looksUp": "fern"
+    }
   },
   {
     "name": "tapping plain text does nothing",
