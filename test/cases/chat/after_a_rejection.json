@@ -1,0 +1,367 @@
+[
+  {
+    "name": "a rejected message says why and stays in the text field",
+    "given": {
+      "signedInAs": "willow"
+    },
+    "when": [
+      {
+        "server": "@color=#1E90FF;display-name=Willow;mod=0 :tmi.twitch.tv USERSTATE #mapletree"
+      },
+      {
+        "userSends": "Hello"
+      },
+      {
+        "server": "@msg-id=msg_slowmode :tmi.twitch.tv NOTICE #mapletree :You are sending messages too quickly."
+      },
+      {
+        "after": 0.2
+      }
+    ],
+    "then": {
+      "sent": [
+        "PRIVMSG #mapletree :Hello"
+      ],
+      "shown": [
+        "You are sending messages too quickly."
+      ],
+      "sending": false,
+      "typed": "Hello",
+      "notification": "You are sending messages too quickly.",
+      "vibrations": [
+        "heavyImpact"
+      ]
+    }
+  },
+  {
+    "name": "a rejected message never shows as sent",
+    "given": {
+      "signedInAs": "willow"
+    },
+    "when": [
+      {
+        "server": "@color=#1E90FF;display-name=Willow;mod=0 :tmi.twitch.tv USERSTATE #mapletree"
+      },
+      {
+        "userSends": "Hello"
+      },
+      {
+        "server": "@msg-id=msg_slowmode :tmi.twitch.tv NOTICE #mapletree :You are sending messages too quickly."
+      },
+      {
+        "after": 20
+      },
+      {
+        "server": "@color=#1E90FF;display-name=Willow;id=sent-1;mod=0 :tmi.twitch.tv USERSTATE #mapletree"
+      },
+      {
+        "after": 0.2
+      }
+    ],
+    "then": {
+      "sent": [
+        "PRIVMSG #mapletree :Hello"
+      ],
+      "shown": [
+        "You are sending messages too quickly."
+      ],
+      "sending": false,
+      "typed": "Hello",
+      "notification": null,
+      "vibrations": [
+        "heavyImpact"
+      ]
+    }
+  },
+  {
+    "name": "a message rejected before the server said who you are never shows as sent",
+    "given": {
+      "signedInAs": "willow"
+    },
+    "when": [
+      {
+        "userSends": "Hello"
+      },
+      {
+        "server": "@msg-id=msg_slowmode :tmi.twitch.tv NOTICE #mapletree :You are sending messages too quickly."
+      },
+      {
+        "server": "@color=#1E90FF;display-name=Willow;id=sent-1;mod=0 :tmi.twitch.tv USERSTATE #mapletree"
+      },
+      {
+        "after": 0.2
+      }
+    ],
+    "then": {
+      "sent": [
+        "PRIVMSG #mapletree :Hello"
+      ],
+      "shown": [
+        "You are sending messages too quickly."
+      ],
+      "sending": false,
+      "typed": "Hello",
+      "notification": "You are sending messages too quickly.",
+      "vibrations": [
+        "heavyImpact"
+      ]
+    }
+  },
+  {
+    "name": "a rejected message can be sent again",
+    "given": {
+      "signedInAs": "willow"
+    },
+    "when": [
+      {
+        "server": "@color=#1E90FF;display-name=Willow;mod=0 :tmi.twitch.tv USERSTATE #mapletree"
+      },
+      {
+        "userSends": "Hello"
+      },
+      {
+        "server": "@msg-id=msg_slowmode :tmi.twitch.tv NOTICE #mapletree :You are sending messages too quickly."
+      },
+      {
+        "userSends": "Hello"
+      },
+      {
+        "server": "@color=#1E90FF;display-name=Willow;id=sent-1;mod=0 :tmi.twitch.tv USERSTATE #mapletree"
+      },
+      {
+        "after": 0.2
+      }
+    ],
+    "then": {
+      "sent": [
+        "PRIVMSG #mapletree :Hello",
+        "PRIVMSG #mapletree :Hello"
+      ],
+      "shown": [
+        "You are sending messages too quickly.",
+        "Willow: Hello"
+      ],
+      "sending": false,
+      "typed": "",
+      "notification": "You are sending messages too quickly.",
+      "vibrations": [
+        "heavyImpact"
+      ]
+    }
+  },
+  {
+    "name": "the reason goes away after 5 seconds",
+    "given": {
+      "signedInAs": "willow"
+    },
+    "when": [
+      {
+        "server": "@color=#1E90FF;display-name=Willow;mod=0 :tmi.twitch.tv USERSTATE #mapletree"
+      },
+      {
+        "userSends": "Hello"
+      },
+      {
+        "server": "@msg-id=msg_slowmode :tmi.twitch.tv NOTICE #mapletree :You are sending messages too quickly."
+      },
+      {
+        "after": 5
+      }
+    ],
+    "then": {
+      "sent": [
+        "PRIVMSG #mapletree :Hello"
+      ],
+      "shown": [
+        "You are sending messages too quickly."
+      ],
+      "sending": false,
+      "typed": "Hello",
+      "notification": null,
+      "vibrations": [
+        "heavyImpact"
+      ]
+    }
+  },
+  {
+    "name": "the reason is still there just before 5 seconds",
+    "given": {
+      "signedInAs": "willow"
+    },
+    "when": [
+      {
+        "server": "@color=#1E90FF;display-name=Willow;mod=0 :tmi.twitch.tv USERSTATE #mapletree"
+      },
+      {
+        "userSends": "Hello"
+      },
+      {
+        "server": "@msg-id=msg_slowmode :tmi.twitch.tv NOTICE #mapletree :You are sending messages too quickly."
+      },
+      {
+        "after": 4.9
+      }
+    ],
+    "then": {
+      "sent": [
+        "PRIVMSG #mapletree :Hello"
+      ],
+      "shown": [
+        "You are sending messages too quickly."
+      ],
+      "sending": false,
+      "typed": "Hello",
+      "notification": "You are sending messages too quickly.",
+      "vibrations": [
+        "heavyImpact"
+      ]
+    }
+  },
+  {
+    "name": "the same notice without a message on its way only shows in chat",
+    "given": {
+      "signedInAs": "willow"
+    },
+    "when": [
+      {
+        "server": [
+          "@color=#1E90FF;display-name=Willow;mod=0 :tmi.twitch.tv USERSTATE #mapletree",
+          "@msg-id=msg_slowmode :tmi.twitch.tv NOTICE #mapletree :You are sending messages too quickly."
+        ]
+      },
+      {
+        "after": 0.2
+      }
+    ],
+    "then": {
+      "sent": [],
+      "shown": [
+        "You are sending messages too quickly."
+      ],
+      "sending": false,
+      "typed": "",
+      "notification": null,
+      "vibrations": []
+    }
+  },
+  {
+    "name": "a rejection with a muted word in it goes unseen",
+    "given": {
+      "settings": {
+        "mutedWords": [
+          "quickly"
+        ],
+        "matchWholeWord": false
+      },
+      "signedInAs": "willow"
+    },
+    "when": [
+      {
+        "server": "@color=#1E90FF;display-name=Willow;mod=0 :tmi.twitch.tv USERSTATE #mapletree"
+      },
+      {
+        "userSends": "Hello"
+      },
+      {
+        "server": "@msg-id=msg_slowmode :tmi.twitch.tv NOTICE #mapletree :You are sending messages too quickly."
+      },
+      {
+        "after": 10.2
+      }
+    ],
+    "then": {
+      "sent": [
+        "PRIVMSG #mapletree :Hello"
+      ],
+      "shown": [
+        "Willow: Hello"
+      ],
+      "sending": false,
+      "typed": "",
+      "notification": null,
+      "vibrations": []
+    },
+    "bug": "Muted words should not hide what the server says to you. The rejected message shows as sent."
+  },
+  {
+    "name": "a newer reason stays for its own 5 seconds",
+    "given": {
+      "signedInAs": "willow"
+    },
+    "when": [
+      {
+        "server": "@color=#1E90FF;display-name=Willow;mod=0 :tmi.twitch.tv USERSTATE #mapletree"
+      },
+      {
+        "userSends": "Hello"
+      },
+      {
+        "server": "@msg-id=msg_slowmode :tmi.twitch.tv NOTICE #mapletree :One."
+      },
+      {
+        "after": 3,
+        "userSends": "Hello"
+      },
+      {
+        "server": "@msg-id=msg_slowmode :tmi.twitch.tv NOTICE #mapletree :Two."
+      },
+      {
+        "after": 4.9
+      }
+    ],
+    "then": {
+      "sent": [
+        "PRIVMSG #mapletree :Hello",
+        "PRIVMSG #mapletree :Hello"
+      ],
+      "shown": [
+        "One.",
+        "Two."
+      ],
+      "sending": false,
+      "typed": "Hello",
+      "notification": "Two.",
+      "vibrations": [
+        "heavyImpact",
+        "heavyImpact"
+      ]
+    }
+  },
+  {
+    "name": "the reason can be dismissed",
+    "given": {
+      "signedInAs": "willow"
+    },
+    "when": [
+      {
+        "server": "@color=#1E90FF;display-name=Willow;mod=0 :tmi.twitch.tv USERSTATE #mapletree"
+      },
+      {
+        "userSends": "Hello"
+      },
+      {
+        "server": "@msg-id=msg_slowmode :tmi.twitch.tv NOTICE #mapletree :One."
+      },
+      {
+        "after": 0.2
+      },
+      {
+        "userDismissesNotification": true
+      }
+    ],
+    "then": {
+      "sent": [
+        "PRIVMSG #mapletree :Hello"
+      ],
+      "shown": [
+        "One."
+      ],
+      "sending": false,
+      "typed": "Hello",
+      "notification": null,
+      "vibrations": [
+        "heavyImpact"
+      ]
+    }
+  }
+]
