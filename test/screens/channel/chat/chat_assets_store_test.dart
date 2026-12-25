@@ -8,9 +8,9 @@ import 'package:mobx/mobx.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../support/cases.dart';
+import '../../../support/fake_emotes.dart';
 import '../../../support/records.dart';
 import '../../../support/test_app.dart';
-import 'fake_emotes.dart';
 
 const _channelIds = {'Maple': '2002', 'Birch': '3003', 'Cedar': '4004'};
 
@@ -496,23 +496,12 @@ void _answerEmoteSets(
   Map<String, dynamic> sets,
   Map<String, dynamic> owners,
 ) {
-  sets.forEach((id, set) {
-    app.http.mock.onGet(
-      'https://api.twitch.tv/helix/chat/emotes/set',
-      queryParameters: {'emote_set_id': id},
-      (server) => server.reply(
-        200,
-        reply([
-          for (final name in set['emotes'])
-            {
-              'id': name,
-              'name': name,
-              'emote_type': set['type'],
-              'owner_id': set['owner'],
-            },
-        ]),
-      ),
-    );
+  answerEmoteSets(app.http, {
+    for (final MapEntry(key: id, value: set) in sets.entries)
+      id: [
+        for (final name in set['emotes'])
+          {'name': name, 'type': set['type'], 'owner': set['owner']},
+      ],
   });
   app.http.mock.onGet(
     'https://api.twitch.tv/helix/users',

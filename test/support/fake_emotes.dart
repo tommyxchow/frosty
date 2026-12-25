@@ -8,8 +8,8 @@ import 'package:dio/dio.dart';
 import 'package:frosty/models/badges.dart';
 import 'package:frosty/models/emotes.dart';
 
-import '../../../support/fake_http.dart';
-import '../../../support/records.dart';
+import 'fake_http.dart';
+import 'records.dart';
 
 const _helix = 'https://api.twitch.tv/helix/chat';
 const _bttv = 'https://api.betterttv.net/3/cached';
@@ -70,6 +70,10 @@ Map<String, String> badgeSources(Map<String, ChatBadge> badges) =>
 /// Makes the servers offer [offered] to the channel [channelId], and nothing
 /// else. Lists in [down] answer with an error, and those in [slow] after that
 /// many seconds. A Twitch badge is titled after its list, or [badgeTitle].
+///
+/// An emote is its name, or `{"name": "SnowHat", "overlay": true}` for one that
+/// is drawn on top of the emote before it. Twitch's can have a `type` and an
+/// `owner`, and 7TV's a `realName` that the channel changed.
 void offer(
   FakeHttp http,
   Map<String, dynamic> offered, {
@@ -86,32 +90,34 @@ void offer(
   if (unknown.isNotEmpty) throw ArgumentError('No server has $unknown');
 
   List<String> names(String list) => [...?offered[list] as List?];
+  List<Json> emotes(String list, Json Function(Json) asSent) => [
+    for (final it in offered[list] as List? ?? const [])
+      asSent(it is String ? {'name': it} : it as Json),
+  ];
   Object answer(String list) => switch (list) {
-    'twitch global' || 'twitch channel' => reply([
-      for (final name in names(list)) {'id': name, 'name': name},
-    ]),
-    '7tv global' => {'emotes': names(list).map(_sevenTVEmote).toList()},
+    'twitch global' || 'twitch channel' => reply(emotes(list, twitchEmote)),
+    '7tv global' => {'emotes': emotes(list, sevenTVEmote)},
     '7tv channel' => {
       'emote_set': {
         'id': 'set-of-$channelId',
-        'emotes': names(list).map(_sevenTVEmote).toList(),
+        'emotes': emotes(list, sevenTVEmote),
       },
     },
-    'bttv global' => names(list).map(_bttvEmote).toList(),
+    'bttv global' => emotes(list, bttvEmote),
     'bttv channel' => {
-      'channelEmotes': names(list).map(_bttvEmote).toList(),
-      'sharedEmotes': names('bttv shared').map(_bttvEmote).toList(),
+      'channelEmotes': emotes(list, bttvEmote),
+      'sharedEmotes': emotes('bttv shared', bttvEmote),
     },
     'ffz global' => {
       'default_sets': [3],
       'sets': {
-        '3': {'emoticons': names(list).map(_ffzEmote).toList()},
+        '3': {'emoticons': emotes(list, ffzEmote)},
       },
     },
     'ffz channel' => {
       'room': {'set': 1},
       'sets': {
-        '1': {'emoticons': names(list).map(_ffzEmote).toList()},
+        '1': {'emoticons': emotes(list, ffzEmote)},
       },
     },
     'twitch global badges' || 'twitch channel badges' => reply([
@@ -159,11 +165,19 @@ void offer(
   });
 }
 
+const sharedChatUrl = 'https://api.twitch.tv/helix/shared_chat/session';
+
 /// Makes Twitch say that the channels with [channelIds] share one chat, or that
-/// nobody does when it is empty.
-void answerSharedChat(FakeHttp http, List<String> channelIds) {
+/// nobody does when it is empty. With [askedFor], only that channel's question
+/// gets this answer.
+void answerSharedChat(
+  FakeHttp http,
+  List<String> channelIds, {
+  String? askedFor,
+}) {
   http.mock.onGet(
-    'https://api.twitch.tv/helix/shared_chat/session',
+    sharedChatUrl,
+    queryParameters: askedFor == null ? null : {'broadcaster_id': askedFor},
     (server) => server.reply(
       200,
       reply([
@@ -182,6 +196,17 @@ void answerSharedChat(FakeHttp http, List<String> channelIds) {
   );
 }
 
+/// Makes Twitch answer for each of the person's own emote sets, by set id.
+void answerEmoteSets(FakeHttp http, Map<String, List<Json>> sets) {
+  sets.forEach((id, emotes) {
+    http.mock.onGet(
+      'https://api.twitch.tv/helix/chat/emotes/set',
+      queryParameters: {'emote_set_id': id},
+      (server) => server.reply(200, reply(emotes.map(twitchEmote).toList())),
+    );
+  });
+}
+
 /// The lists the app asked for, in name order, once per request.
 List<String> asked(Iterable<RequestOptions> requests) => [
   for (final request in requests)
@@ -192,27 +217,42 @@ List<String> asked(Iterable<RequestOptions> requests) => [
         list,
 ]..sort();
 
-Json _bttvEmote(String name) => {'id': name, 'code': name};
+// ── One emote, as each server sends it ──
+//
+// Its id is its name unless it has an `id` of its own.
 
-Json _ffzEmote(String name) => {
-  'name': name,
-  'width': 32,
-  'height': 32,
-  'owner': {'display_name': 'Rowan', 'name': 'rowan'},
-  'urls': {'1': 'https://example.com/$name.png'},
+Json twitchEmote(Json it) => {
+  'id': it['id'] ?? it['name'],
+  'name': it['name'],
+  'emote_type': it['type'],
+  'owner_id': it['owner'],
 };
 
-Json _sevenTVEmote(String name) => {
-  'id': name,
-  'name': name,
+Json bttvEmote(Json it) => {'id': it['id'] ?? it['name'], 'code': it['name']};
+
+Json ffzEmote(Json it) => {
+  'name': it['name'],
+  'width': 28,
+  'height': 28,
+  'owner': {'display_name': 'Juniper', 'name': 'juniper'},
+  'urls': {
+    for (final size in ['1', '4'])
+      size: 'https://cdn.frankerfacez.com/emote/${it['name']}/$size',
+  },
+};
+
+Json sevenTVEmote(Json it) => {
+  'id': it['id'] ?? it['name'],
+  'name': it['name'],
   'data': {
-    'id': name,
-    'name': name,
-    'flags': 0,
+    'id': it['id'] ?? it['name'],
+    'name': it['realName'] ?? it['name'],
+    'flags': it['overlay'] == true ? 256 : 0,
+    'owner': {'username': 'juniper', 'display_name': 'Juniper'},
     'host': {
-      'url': '//example.com/$name',
+      'url': '//cdn.7tv.app/emote/${it['name']}',
       'files': [
-        {'name': '4x.webp', 'width': 32, 'height': 32, 'format': 'WEBP'},
+        {'name': '1x.webp', 'width': 28, 'height': 28, 'format': 'WEBP'},
       ],
     },
   },

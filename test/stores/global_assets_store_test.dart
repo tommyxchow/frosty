@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mobx/mobx.dart';
 
-import '../screens/channel/chat/fake_emotes.dart';
 import '../support/cases.dart';
+import '../support/fake_emotes.dart';
 import '../support/test_app.dart';
 
 void main() {

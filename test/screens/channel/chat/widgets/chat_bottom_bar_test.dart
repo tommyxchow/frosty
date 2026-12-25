@@ -238,7 +238,7 @@ void main() {
         '7TV channel': ['mapleSpin'],
       }),
       (screen) async {
-        answerEmoteSets(screen.app, {
+        answerEmoteSets(screen.app.http, {
           'own': [
             {'name': 'mapleHi', 'type': 'globals', 'owner': '0'},
           ],

@@ -9,10 +9,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mobx/mobx.dart';
 
 import '../../../support/cases.dart';
+import '../../../support/fake_emotes.dart';
 import '../../../support/fake_sockets.dart';
 import '../../../support/records.dart';
 import '../../../support/test_app.dart';
-import 'fake_emotes.dart';
 
 /// Made-up channels. A login is the name in lowercase, and an id its place in
 /// this list after 2000.

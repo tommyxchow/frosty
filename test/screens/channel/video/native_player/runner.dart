@@ -18,8 +18,7 @@ import '../../../../support/cases.dart';
 import '../../../../support/fake_player.dart';
 import '../../../../support/records.dart';
 import '../../../../support/test_app.dart';
-
-typedef _Json = Map<String, dynamic>;
+import '../../../../support/uncaught.dart';
 
 const _streams = 'https://api.twitch.tv/helix/streams';
 const _channels = 'https://api.twitch.tv/helix/channels';
@@ -29,8 +28,8 @@ const _permission = 'https://gql.twitch.tv/gql';
 /// Opens Rowan's channel as [c] says, acts out its events, and checks what the
 /// app asked for and showed.
 Future<void> actOut(WidgetTester tester, Case c) async {
-  final given = c.given as _Json;
-  final then = c.then as _Json;
+  final given = c.given as Json;
+  final then = c.then as Json;
   _refuseUnknown(given, const {
     'phone',
     'channel',
@@ -65,10 +64,10 @@ Future<void> actOut(WidgetTester tester, Case c) async {
     (app) async {
       final play = NativePlayerRun._(tester, app, given);
       final escaped = <Object>[];
-      await _catchingEscapes(
-        escaped,
-        play._timers,
+      await catchingUncaught(
         () => play._live(c.when, then),
+        (error, _) => escaped.add(error),
+        zone: _noting(play._timers),
       );
 
       if (then['uncaughtError'] == true) {
@@ -99,50 +98,30 @@ Future<void> actOut(WidgetTester tester, Case c) async {
         );
       }
     },
-    settings: given['settings'] as _Json? ?? const {},
+    settings: given['settings'] as Json? ?? const {},
     preferences: {
       for (final MapEntry(:key, :value)
-          in (given['saved'] as _Json? ?? const {}).entries)
+          in (given['saved'] as Json? ?? const {}).entries)
         'last_stream_quality_$key': value as Object,
     },
   );
 }
 
-/// Runs [body] and puts errors that nobody caught in [escaped], where a test
-/// would otherwise end at once. Every timer it starts goes in [timers].
-Future<void> _catchingEscapes(
-  List<Object> escaped,
-  Map<Timer, Duration> timers,
-  Future<void> Function() body,
-) {
-  final done = Completer<void>();
-  runZonedGuarded(
-    () async {
-      try {
-        await body();
-        done.complete();
-      } catch (error, stack) {
-        done.completeError(error, stack);
-      }
-    },
-    (error, _) => escaped.add(error),
-    zoneSpecification: ZoneSpecification(
-      createTimer: (_, parent, zone, duration, callback) {
-        final timer = parent.createTimer(zone, duration, callback);
-        timers[timer] = duration;
-        return timer;
-      },
-      createPeriodicTimer: (_, parent, zone, period, callback) {
-        final timer = parent.createPeriodicTimer(zone, period, callback);
-        timers[timer] = period;
-        return timer;
-      },
-    ),
-  );
-  return done.future;
-}
+/// Notes every timer started in [timers], with the time it was set for.
+ZoneSpecification _noting(Map<Timer, Duration> timers) => ZoneSpecification(
+  createTimer: (_, parent, zone, duration, callback) {
+    final timer = parent.createTimer(zone, duration, callback);
+    timers[timer] = duration;
+    return timer;
+  },
+  createPeriodicTimer: (_, parent, zone, period, callback) {
+    final timer = parent.createPeriodicTimer(zone, period, callback);
+    timers[timer] = period;
+    return timer;
+  },
+);
 
-void _refuseUnknown(_Json json, Set<String> known) {
+void _refuseUnknown(Json json, Set<String> known) {
   final unknown = {...json.keys}..removeAll(known);
   if (unknown.isNotEmpty) throw StateError('Unknown words: $unknown');
 }
@@ -153,7 +132,7 @@ class NativePlayerRun {
 
   final WidgetTester _tester;
   final TestApp _app;
-  final _Json _given;
+  final Json _given;
 
   late final NativeVideoStore video;
   FakePlayer get _player => _app.phone.player;
@@ -172,7 +151,7 @@ class NativePlayerRun {
   /// Ends when a player that went quiet answers again.
   Completer<void>? _quiet;
 
-  final asks = <_Json>[];
+  final asks = <Json>[];
   final checks = <num>[];
   var _seenCalls = 0;
   var _seenPipCalls = 0;
@@ -182,7 +161,7 @@ class NativePlayerRun {
 
   /// Opens the channel and acts out [events], checking what [then] says is
   /// shown along the way.
-  Future<void> _live(List<dynamic> events, _Json then) async {
+  Future<void> _live(List<dynamic> events, Json then) async {
     await _open();
     if (_given['playing'] == true) {
       await _runTo(10);
@@ -190,7 +169,7 @@ class NativePlayerRun {
       await _settle();
       _forget();
     }
-    await _follow(events.cast<_Json>(), then);
+    await _follow(events.cast<Json>(), then);
   }
 
   Future<void> _open() async {
@@ -357,7 +336,7 @@ class NativePlayerRun {
 
   // ── Events ──
 
-  Future<void> _act(_Json event) async {
+  Future<void> _act(Json event) async {
     _busyUntil = _tenths + 10;
     // Everything else says one thing at a time.
     if (event['player'] != 'error' && event['player'] != 'qualities') {
@@ -453,8 +432,8 @@ class NativePlayerRun {
 
   // ── Time ──
 
-  Future<void> _follow(List<_Json> events, _Json then) async {
-    final shows = (then['shows'] as List<dynamic>? ?? []).cast<_Json>();
+  Future<void> _follow(List<Json> events, Json then) async {
+    final shows = (then['shows'] as List<dynamic>? ?? []).cast<Json>();
     int tenths(Object? at) {
       final value = ((at! as num) * 10).round();
       if (value < _tenths) throw StateError('$at is in the past');
@@ -473,7 +452,7 @@ class NativePlayerRun {
       for (final each in [
         ...events,
         ...shows,
-        ...(then['asks'] as List<dynamic>? ?? []).cast<_Json>(),
+        ...(then['asks'] as List<dynamic>? ?? []).cast<Json>(),
       ])
         tenths(each['at']),
       for (final each in then['checks'] as List<dynamic>? ?? []) tenths(each),
@@ -568,7 +547,7 @@ class NativePlayerRun {
   /// Returns whether the app did anything.
   bool _writeDown() {
     final before = asks.length + checks.length;
-    void ask(String what, [_Json details = const {}]) =>
+    void ask(String what, [Json details = const {}]) =>
         asks.add({'at': _now, 'ask': what, ...details});
 
     for (final request in _app.http.requests.skip(_seenRequests)) {
@@ -653,7 +632,7 @@ class NativePlayerRun {
 
   // ── What a person sees ──
 
-  void _check(_Json expected) {
+  void _check(Json expected) {
     final source = _player.callsTo('load').lastOrNull?.arguments as Map?;
     final address = Uri.parse(source?['url'] as String? ?? '');
     final media = _player.callsTo('setMediaInfo').lastOrNull?.arguments as Map?;

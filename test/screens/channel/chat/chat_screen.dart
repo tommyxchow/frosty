@@ -1,8 +1,6 @@
 /// The real chat screen with a made-up server, read back as text.
 library;
 
-import 'dart:async';
-
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -13,15 +11,19 @@ import 'package:frosty/screens/channel/chat/widgets/chat_tabs.dart';
 import 'package:frosty/widgets/chat_input/chat_text_field.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../support/fake_emotes.dart';
 import '../../../support/fake_sockets.dart';
 import '../../../support/records.dart';
 import '../../../support/test_app.dart';
 
 export '../../../support/cases.dart';
+export '../../../support/fake_emotes.dart'
+    show answerEmoteSets, answerSharedChat;
 export '../../../support/fake_sockets.dart';
 export '../../../support/fake_web_view.dart' show findWebView;
 export '../../../support/records.dart';
 export '../../../support/test_app.dart';
+export '../../../support/uncaught.dart';
 
 const usersUrl = 'https://api.twitch.tv/helix/users';
 
@@ -46,57 +48,19 @@ Future<void> withChat(
   bool join = true,
   Size size = phonePortrait,
   void Function(TestApp app)? answers,
-}) => ignoringPictures(
-  () => withApp(tester, settings: settings, preferences: preferences, (
-    app,
-  ) async {
-    answers?.call(app);
-    if (signedIn) {
-      await app.signIn(
-        user: signedInAs,
-        moderator: moderator,
-        moderates: moderates,
-        blocked: blocked,
-      );
-    }
-    await body(await ChatScreen.open(app, join: join, size: size));
-  }),
-);
-
-/// Runs a test without failing it for its pictures. Every one fails to
-/// download, whenever the disk gets to it.
-Future<void> ignoringPictures(Future<void> Function() test) async {
-  final report = FlutterError.onError;
-  FlutterError.onError = (details) {
-    if (details.library != 'image resource service') report!(details);
-  };
-  try {
-    await test();
-  } finally {
-    FlutterError.onError = report;
-  }
-}
-
-/// Runs [body] and returns the errors nobody handled, which the app would
-/// report as crashes. A plain test stops at the first one.
-Future<List<Object>> crashesFrom(
-  WidgetTester tester,
-  Future<void> Function() body,
-) async {
-  final crashes = <Object>[];
-  final done = Completer<void>();
-  runZonedGuarded(() async {
-    try {
-      await body();
-      done.complete();
-    } catch (e, stack) {
-      done.completeError(e, stack);
-    }
-  }, (error, _) => crashes.add(error));
-  await done.future;
-  if (tester.takeException() case final Object crash) crashes.add(crash);
-  return crashes;
-}
+}) =>
+    withApp(tester, settings: settings, preferences: preferences, (app) async {
+      answers?.call(app);
+      if (signedIn) {
+        await app.signIn(
+          user: signedInAs,
+          moderator: moderator,
+          moderates: moderates,
+          blocked: blocked,
+        );
+      }
+      await body(await ChatScreen.open(app, join: join, size: size));
+    });
 
 /// The chat screen, opened by [withChat].
 class ChatScreen {
@@ -376,102 +340,12 @@ List<String> picturesIn(Finder finder) => [
 
 // ── Emotes and badges, as their servers send them ──
 
-/// Where an emote comes from, in the words the cases use.
-///
-/// Each emote is its name, or `{"name": "SnowHat", "overlay": true}` for one
-/// that is drawn on top of the emote before it.
-void answerEmotes(TestApp app, Map<String, dynamic> bySource) {
-  List<Json> of(String source) => [
-    for (final entry in bySource[source] as List? ?? const [])
-      if (entry is String) {'name': entry} else entry as Json,
-  ];
-
-  void answer(String url, Object body) =>
-      app.http.mock.onGet(url, (server) => server.reply(200, body));
-
-  Json bttv(Json e) => {'id': e['name'], 'code': e['name']};
-  Json ffz(Json e) => {
-    'name': e['name'],
-    'height': 28,
-    'width': 28,
-    'owner': {'display_name': 'Juniper', 'name': 'juniper'},
-    'urls': {
-      '1': 'https://cdn.frankerfacez.com/emote/${e['name']}/1',
-      '4': 'https://cdn.frankerfacez.com/emote/${e['name']}/4',
-    },
-  };
-  Json sevenTV(Json e) => {
-    'id': e['name'],
-    'name': e['name'],
-    'data': {
-      'id': e['name'],
-      'name': e['realName'] ?? e['name'],
-      'flags': e['overlay'] == true ? 256 : 0,
-      'owner': {'username': 'juniper', 'display_name': 'Juniper'},
-      'host': {
-        'url': '//cdn.7tv.app/emote/${e['name']}',
-        'files': [
-          {'name': '1x.webp', 'width': 28, 'height': 28, 'format': 'WEBP'},
-        ],
-      },
-    },
-  };
-
-  const twitch = 'https://api.twitch.tv/helix/chat/emotes';
-  answer(
-    '$twitch/global',
-    reply(of('Twitch global').map(twitchEmote).toList()),
-  );
-  answer(twitch, reply(of('Twitch channel').map(twitchEmote).toList()));
-  answer(
-    'https://api.betterttv.net/3/cached/emotes/global',
-    of('BTTV global').map(bttv).toList(),
-  );
-  answer('https://api.betterttv.net/3/cached/users/twitch/2002', {
-    'channelEmotes': of('BTTV channel').map(bttv).toList(),
-    'sharedEmotes': of('BTTV shared').map(bttv).toList(),
-  });
-  answer('https://api.frankerfacez.com/v1/set/global', {
-    'default_sets': [3],
-    'sets': {
-      '3': {'emoticons': of('FFZ global').map(ffz).toList()},
-    },
-  });
-  answer('https://api.frankerfacez.com/v1/room/id/2002', {
-    'room': {'set': 1},
-    'sets': {
-      '1': {'emoticons': of('FFZ channel').map(ffz).toList()},
-    },
-  });
-  answer('https://7tv.io/v3/emote-sets/global', {
-    'emotes': of('7TV global').map(sevenTV).toList(),
-  });
-  answer('https://7tv.io/v3/users/twitch/2002', {
-    'emote_set': {
-      'id': 'emote-set-1',
-      'emotes': of('7TV channel').map(sevenTV).toList(),
-    },
-  });
-}
-
-Json twitchEmote(Json emote) => {
-  'id': emote['name'],
-  'name': emote['name'],
-  'emote_type': emote['type'],
-  'owner_id': emote['owner'],
-};
-
-/// The person's own emotes, by emote set id. Send [globalUserState] with the
-/// ids afterwards, as Twitch does after signing in.
-void answerEmoteSets(TestApp app, Map<String, List<Json>> sets) {
-  sets.forEach((id, emotes) {
-    app.http.mock.onGet(
-      'https://api.twitch.tv/helix/chat/emotes/set',
-      queryParameters: {'emote_set_id': id},
-      (server) => server.reply(200, reply(emotes.map(twitchEmote).toList())),
-    );
-  });
-}
+/// Gives the channel its emotes. The lists are named the way the emote menu
+/// names them, like `7TV channel`.
+void answerEmotes(TestApp app, Map<String, dynamic> bySource) => offer(
+  app.http,
+  bySource.map((source, emotes) => MapEntry(source.toLowerCase(), emotes)),
+);
 
 String globalUserState(Iterable<String> emoteSets) =>
     '@display-name=Willow;emote-sets=${emoteSets.join(',')};user-id=9001 '

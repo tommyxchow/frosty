@@ -101,6 +101,7 @@ abstract class NativeVideoStoreBase
     twitchApi: twitchApi,
     userLogin: userLogin,
     userId: userId,
+    now: _now,
   );
   ReactionDisposer? _disposeAndroidAutoPipReaction;
   ReactionDisposer? _disposeVideoModeReaction;

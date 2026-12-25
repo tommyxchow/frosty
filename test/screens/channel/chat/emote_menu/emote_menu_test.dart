@@ -240,7 +240,7 @@ void main() {
       Map<String, List<Json>> sets = const {},
       bool subscriber = false,
     }) async {
-      answerEmoteSets(screen.app, sets);
+      answerEmoteSets(screen.app.http, sets);
       await screen.receive([
         if (sets.isNotEmpty) globalUserState(sets.keys),
         userState(subscriber: subscriber),
@@ -404,7 +404,7 @@ void main() {
 
     testWidgets("one's own Twitch emotes are drawn too", (tester) async {
       await withChat(tester, (screen) async {
-        answerEmoteSets(screen.app, {
+        answerEmoteSets(screen.app.http, {
           'global': [
             {'name': 'smile', 'type': 'globals', 'owner': '0'},
           ],
