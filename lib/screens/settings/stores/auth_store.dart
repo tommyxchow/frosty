@@ -291,7 +291,7 @@ abstract class AuthBase with Store {
         runInAction(() {
           _gqlToken = token;
         });
-        await _storage.write(key: _gqlTokenKey, value: token);
+        await _save(_gqlTokenKey, token);
       }
     } catch (e) {
       debugPrint('GQL token extraction failed: $e');
@@ -304,7 +304,19 @@ abstract class AuthBase with Store {
   @action
   Future<void> invalidateGqlToken() async {
     _gqlToken = null;
-    await _storage.delete(key: _gqlTokenKey);
+    await _save(_gqlTokenKey, null);
+  }
+
+  /// Saves [value], or deletes what was saved when it is null. False when the
+  /// phone can't, which must not get in the way of signing in or out.
+  Future<bool> _save(String key, String? value) async {
+    try {
+      await _storage.write(key: key, value: value);
+      return true;
+    } catch (e) {
+      debugPrint('Saving $key failed: $e');
+      return false;
+    }
   }
 
   void _setGrantedScopes(List<String> scopes) {
@@ -314,16 +326,42 @@ abstract class AuthBase with Store {
   Future<void> _persistModeratorOptIn(String userId) async {
     if (_moderatorOptInUserId == userId) return;
     _moderatorOptInUserId = userId;
-    await _storage.write(key: _moderatorOptInUserIdKey, value: userId);
+    await _save(_moderatorOptInUserIdKey, userId);
   }
 
   Future<void> _persistLastUserId(String? userId) async {
     if (_lastUserId == userId) return;
     _lastUserId = userId;
-    if (userId == null) {
-      await _storage.delete(key: _lastUserIdKey);
-    } else {
-      await _storage.write(key: _lastUserIdKey, value: userId);
+    await _save(_lastUserIdKey, userId);
+  }
+
+  /// Reads what was saved about the last sign-in and returns its token.
+  Future<String?> _readSavedSignIn() async {
+    final stored = await Future.wait([
+      _storage.read(key: _moderatorOptInUserIdKey),
+      _storage.read(key: _lastUserIdKey),
+      _storage.read(key: _userTokenKey),
+      _storage.read(key: _gqlTokenKey),
+    ]);
+    _moderatorOptInUserId = stored[0];
+    _lastUserId = stored[1];
+    _gqlToken = stored[3];
+    return stored[2];
+  }
+
+  /// Switches to the saved guest token, or to a new one when it is missing or no
+  /// longer valid.
+  Future<void> _useGuestToken() async {
+    try {
+      _token = await _storage.read(key: _defaultTokenKey);
+    } catch (e) {
+      debugPrint('Reading the guest token failed: $e');
+      _token = null;
+    }
+    if (_token == null ||
+        await twitchApi.validateToken(token: _token!) == null) {
+      _token = await twitchApi.getDefaultToken();
+      await _save(_defaultTokenKey, _token);
     }
   }
 
@@ -331,35 +369,30 @@ abstract class AuthBase with Store {
   @action
   Future<void> init() async {
     try {
-      final stored = await Future.wait([
-        _storage.read(key: _moderatorOptInUserIdKey),
-        _storage.read(key: _lastUserIdKey),
-        _storage.read(key: _userTokenKey),
-        _storage.read(key: _gqlTokenKey),
-      ]);
-      _moderatorOptInUserId = stored[0];
-      _lastUserId = stored[1];
-      _token = stored[2];
-      _gqlToken = stored[3];
+      try {
+        _token = await _readSavedSignIn();
+      } catch (e) {
+        // Some phones can read it again later, so nothing is deleted. The app
+        // opens as a guest until then.
+        debugPrint('Reading the saved sign-in failed: $e');
+        _token = null;
+        _startReconnectLoop();
+      }
 
       // If the token does not exist, get the default token.
       // Otherwise, log in.
       if (_token == null) {
-        // Retrieve the currently stored default token if it exists.
-        _token = await _storage.read(key: _defaultTokenKey);
-        // If the token does not exist or is invalid, get a new token and store it.
-        if (_token == null ||
-            await twitchApi.validateToken(token: _token!) == null) {
-          _token = await twitchApi.getDefaultToken();
-          await _storage.write(key: _defaultTokenKey, value: _token);
-        }
+        await _useGuestToken();
         _setGrantedScopes(const []);
       } else {
         // Validate the existing token. If it fails, start reconnect loop.
         final TwitchTokenInfo info;
         try {
           final validated = await twitchApi.validateToken(token: _token!);
-          if (validated == null) return await logout();
+          if (validated == null) {
+            await _signOut();
+            return;
+          }
           info = validated;
         } on ApiException catch (e) {
           debugPrint('Token validation failed: $e');
@@ -420,7 +453,7 @@ abstract class AuthBase with Store {
       _token = token;
 
       // Store the user token.
-      await _storage.write(key: _userTokenKey, value: token);
+      await _save(_userTokenKey, token);
 
       // Initialize the user with the new token.
       try {
@@ -458,16 +491,14 @@ abstract class AuthBase with Store {
 
   /// A snack bar and not a dialog, because the login page closes itself around
   /// the same time and would close a dialog instead.
-  void _showLoginRefused() {
+  void _showLoginRefused() =>
+      _showMessage("Twitch didn't accept that login. Please try again.");
+
+  void _showMessage(String message) {
     final context = navigatorKey.currentContext;
     if (context == null) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: AlertMessage(
-          message: "Twitch didn't accept that login. Please try again.",
-          centered: false,
-        ),
-      ),
+      SnackBar(content: AlertMessage(message: message, centered: false)),
     );
   }
 
@@ -520,7 +551,7 @@ abstract class AuthBase with Store {
       _token = token;
       _setGrantedScopes(info.scopes);
       await Future.wait([
-        _storage.write(key: _userTokenKey, value: token),
+        _save(_userTokenKey, token),
         _persistModeratorOptIn(currentUserId),
       ]);
       await user.refreshModeratedChannels();
@@ -558,40 +589,46 @@ abstract class AuthBase with Store {
   /// Logs out the current user and updates fields accordingly.
   @action
   Future<void> logout() async {
+    if (!await _signOut()) {
+      _showMessage(
+        "You're logged out, but this phone couldn't delete your saved login. "
+        'Frosty may log you back in the next time it opens.',
+      );
+    }
+  }
+
+  /// Forgets the current user and goes on as a guest. False when the phone
+  /// couldn't delete the saved sign-in.
+  @action
+  Future<bool> _signOut() async {
+    _stopReconnectLoop();
+    await _persistLastUserId(user.details?.id ?? _lastUserId);
+
+    // Delete the existing user token and GQL token.
+    final deleted = await Future.wait([
+      _save(_userTokenKey, null),
+      _save(_gqlTokenKey, null),
+    ]);
+    _token = null;
+    _gqlToken = null;
+    _setGrantedScopes(const []);
+
+    // Clear the user info.
+    user.dispose();
+
     try {
-      _stopReconnectLoop();
-      final previousUserId = user.details?.id ?? _lastUserId;
-      await _persistLastUserId(previousUserId);
-
-      // Delete the existing user token and GQL token.
-      await _storage.delete(key: _userTokenKey);
-      await _storage.delete(key: _gqlTokenKey);
-      _token = null;
-      _gqlToken = null;
-      _setGrantedScopes(const []);
-
-      // Clear the user info.
-      user.dispose();
-
-      // If the default token already exists, set it.
-      _token = await _storage.read(key: _defaultTokenKey);
-
-      // If the default token does not already exist or it's invalid, get the new default token and store it.
-      if (_token == null ||
-          await twitchApi.validateToken(token: _token!) == null) {
-        _token = await twitchApi.getDefaultToken();
-        await _storage.write(key: _defaultTokenKey, value: _token);
-      }
-
-      // Set the login status to logged out.
-      _isLoggedIn = false;
-      FirebaseCrashlytics.instance.setCustomKey('is_logged_in', false);
-      FirebaseCrashlytics.instance.setUserIdentifier('');
-
-      debugPrint('Successfully logged out');
+      await _useGuestToken();
+      _error = null;
     } catch (e) {
       debugPrint(e.toString());
+      _error = e.toString();
     }
+
+    // Set the login status to logged out.
+    _isLoggedIn = false;
+    FirebaseCrashlytics.instance.setCustomKey('is_logged_in', false);
+    FirebaseCrashlytics.instance.setUserIdentifier('');
+    return !deleted.contains(false);
   }
 
   /// Checks the saved sign-in again until Twitch answers. Not getting through
@@ -621,7 +658,7 @@ abstract class AuthBase with Store {
 
   Future<void> _tryReconnect() async {
     try {
-      final stored = await _storage.read(key: _userTokenKey);
+      final stored = await _readSavedSignIn();
       if (stored == null) {
         _stopReconnectLoop();
         return;
@@ -629,7 +666,7 @@ abstract class AuthBase with Store {
 
       final info = await twitchApi.validateToken(token: stored);
       if (info == null) {
-        await logout();
+        await _signOut();
         return;
       }
 

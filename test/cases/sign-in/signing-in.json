@@ -456,6 +456,41 @@
     }
   },
   {
+    "name": "signing in on a phone that can't change its storage works until the app closes",
+    "given": {
+      "saved": {
+        "user_token": "FAKE-WILLOW"
+      },
+      "tokens": {
+        "FAKE-WILLOW": {
+          "id": "9001",
+          "name": "Willow",
+          "permissions": [
+            "chat:read"
+          ]
+        }
+      }
+    },
+    "when": [
+      {
+        "phone": "locks its storage"
+      },
+      {
+        "app": "starts"
+      },
+      {
+        "person": "signs in",
+        "token": "FAKE-WILLOW"
+      }
+    ],
+    "then": {
+      "signedIn": true,
+      "user": "9001",
+      "token": "FAKE-WILLOW",
+      "connectionProblem": false
+    }
+  },
+  {
     "name": "someone with moderator tools who signs in again is asked for them next time too",
     "given": {
       "saved": {

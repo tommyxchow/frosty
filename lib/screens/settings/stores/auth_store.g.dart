@@ -171,6 +171,16 @@ mixin _$AuthStore on AuthBase, Store {
     return _$logoutAsyncAction.run(() => super.logout());
   }
 
+  late final _$_signOutAsyncAction = AsyncAction(
+    'AuthBase._signOut',
+    context: context,
+  );
+
+  @override
+  Future<bool> _signOut() {
+    return _$_signOutAsyncAction.run(() => super._signOut());
+  }
+
   @override
   String toString() {
     return '''
