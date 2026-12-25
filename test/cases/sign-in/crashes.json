@@ -1,0 +1,104 @@
+[
+  {
+    "name": "no connection is not a crash",
+    "given": {
+      "error": "no connection"
+    },
+    "then": {
+      "whileDrawing": "logged",
+      "inTheBackground": "logged"
+    }
+  },
+  {
+    "name": "a broken reply from a server is not a crash",
+    "given": {
+      "error": "broken reply"
+    },
+    "then": {
+      "whileDrawing": "logged",
+      "inTheBackground": "logged"
+    }
+  },
+  {
+    "name": "a chat connection that drops is not a crash",
+    "given": {
+      "error": "dropped chat connection"
+    },
+    "then": {
+      "whileDrawing": "logged",
+      "inTheBackground": "logged"
+    }
+  },
+  {
+    "name": "a request Twitch refused is not a crash",
+    "given": {
+      "error": "refused request"
+    },
+    "then": {
+      "whileDrawing": "logged",
+      "inTheBackground": "logged"
+    }
+  },
+  {
+    "name": "a phone feature that is missing is not a crash",
+    "given": {
+      "error": "missing phone feature"
+    },
+    "then": {
+      "whileDrawing": "logged",
+      "inTheBackground": "logged"
+    }
+  },
+  {
+    "name": "a picture that doesn't load is not a crash",
+    "given": {
+      "error": "missing picture"
+    },
+    "then": {
+      "whileDrawing": "logged",
+      "inTheBackground": "logged"
+    }
+  },
+  {
+    "name": "a request that took too long is not a crash",
+    "given": {
+      "error": "request that took too long"
+    },
+    "then": {
+      "whileDrawing": "logged",
+      "inTheBackground": "logged"
+    }
+  },
+  {
+    "name": "an error answer nobody turned into a message is a crash",
+    "given": {
+      "error": "unhandled error answer"
+    },
+    "then": {
+      "whileDrawing": "crash",
+      "inTheBackground": "crash"
+    },
+    "note": "Requests to Twitch and the emote services turn it into a message first, so one that gets here is a mistake in the app."
+  },
+  {
+    "name": "a mistake in the app is a crash",
+    "given": {
+      "error": "mistake in the app"
+    },
+    "then": {
+      "whileDrawing": "crash",
+      "inTheBackground": "crash"
+    }
+  },
+  {
+    "name": "something too big for the screen is not a crash",
+    "given": {
+      "error": "too big for the screen"
+    },
+    "then": {
+      "whileDrawing": "logged",
+      "inTheBackground": "crash"
+    },
+    "note": "It is told apart by the word overflowed, and only while drawing."
+  }
+]

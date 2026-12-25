@@ -1,194 +1,112 @@
 import 'dart:async';
 
+import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frosty/apis/twitch_api.dart';
-import 'package:frosty/models/channel.dart';
-import 'package:frosty/models/stream.dart';
 import 'package:frosty/screens/channel/video/stream_info_poller.dart';
-import 'package:mocktail/mocktail.dart';
 
-import '../../../fixtures/api_responses.dart';
+import '../../../support/cases.dart';
+import '../../../support/fake_http.dart';
+import '../../../support/records.dart';
 
-class MockTwitchApi extends Mock implements TwitchApi {}
-
+/// `given` is what Twitch answers, one after another. `then` is what each
+/// question got back, and what was asked of Twitch.
 void main() {
-  const userLogin = 'testuser';
-  const userId = '12345';
-
-  late MockTwitchApi api;
-
-  // Fresh fixtures per test so nothing leaks between cases.
-  StreamTwitch buildStream() => StreamTwitch.fromJson(
-    (twitchStreamResponse['data']! as List).first as Map<String, dynamic>,
-  );
-
-  Channel buildChannel() => Channel.fromJson(
-    (twitchChannelResponse['data']! as List).first as Map<String, dynamic>,
-  );
-
-  // Fresh poller per test so _lastUpdate / _inFlight debounce state never
-  // carries over between tests.
-  StreamInfoPoller buildPoller() =>
-      StreamInfoPoller(twitchApi: api, userLogin: userLogin, userId: userId);
-
-  setUp(() {
-    api = MockTwitchApi();
-  });
-
-  group('live', () {
-    test('returns stream when getStream succeeds', () async {
-      when(
-        () => api.getStream(userLogin: any(named: 'userLogin')),
-      ).thenAnswer((_) async => buildStream());
-
-      final poller = buildPoller();
-      final result = await poller.fetch();
-
-      expect(result, isNotNull);
-      expect(result!.stream, isNotNull);
-      expect(result.stream!.userName, 'TestUser');
-      expect(result.offlineChannel, isNull);
-
-      verify(() => api.getStream(userLogin: userLogin)).called(1);
-      verifyNever(() => api.getChannel(userId: any(named: 'userId')));
-    });
-  });
-
-  group('debounce', () {
-    test(
-      'second fetch within debounce window returns null, forceUpdate bypasses',
-      () async {
-        when(
-          () => api.getStream(userLogin: any(named: 'userLogin')),
-        ).thenAnswer((_) async => buildStream());
-
-        final poller = buildPoller();
-
-        // First fetch resolves with a real result.
-        final first = await poller.fetch();
-        expect(first, isNotNull);
-        expect(first!.stream, isNotNull);
-
-        // Immediate second fetch (no forceUpdate) is inside the 5s debounce
-        // window -> debounced -> null.
-        final second = await poller.fetch();
-        expect(second, isNull);
-
-        // forceUpdate bypasses the debounce -> a fresh result.
-        final forced = await poller.fetch(forceUpdate: true);
-        expect(forced, isNotNull);
-        expect(forced!.stream, isNotNull);
-
-        // Two real fetches (first + forced); the debounced one issued no call.
-        verify(() => api.getStream(userLogin: userLogin)).called(2);
-      },
+  runWidgetCases('player-web/stream-info', (tester, c) async {
+    final http = await fakeHttp();
+    final answers = [...(c.given as List).cast<String>()];
+    final requests = <String>[];
+    // Answers in order, which the fake server can't, since it knows one answer
+    // per address.
+    http.dio.interceptors.add(
+      InterceptorsWrapper(
+        onRequest: (request, handler) {
+          final url = Uri.parse('${request.uri}');
+          final asksStream = switch ('$url') {
+            'https://api.twitch.tv/helix/streams?user_login=mapletree' => true,
+            'https://api.twitch.tv/helix/channels?broadcaster_id=2002' => false,
+            _ => throw ArgumentError('Nobody should ask $url'),
+          };
+          requests.add(asksStream ? 'stream' : 'channel');
+          final answer = answers.isEmpty ? 'live' : answers.removeAt(0);
+          if (answer == 'unreachable') {
+            return handler.reject(
+              DioException.connectionError(
+                requestOptions: request,
+                reason: 'FAKE-DEAD-NETWORK',
+              ),
+            );
+          }
+          handler.resolve(
+            Response(
+              requestOptions: request,
+              statusCode: 200,
+              data: reply([
+                if (!asksStream)
+                  channelJson(id: '2002', name: 'MapleTree')
+                else if (answer == 'live')
+                  streamJson(userId: '2002', name: 'MapleTree'),
+              ]),
+            ),
+          );
+        },
+      ),
     );
-  });
-
-  group('in-flight dedup', () {
-    test(
-      'concurrent fetches await the same request and call getStream once',
-      () async {
-        final completer = Completer<StreamTwitch>();
-        when(
-          () => api.getStream(userLogin: any(named: 'userLogin')),
-        ).thenAnswer((_) => completer.future);
-
-        final poller = buildPoller();
-
-        // Fire both without awaiting so the second sees the in-flight future.
-        final firstFuture = poller.fetch();
-        final secondFuture = poller.fetch();
-
-        // Now let the underlying request complete.
-        completer.complete(buildStream());
-
-        final first = await firstFuture;
-        final second = await secondFuture;
-
-        expect(first, isNotNull);
-        expect(second, isNotNull);
-        // Same deduplicated result instance.
-        expect(identical(first, second), isTrue);
-        expect(first!.stream, isNotNull);
-
-        verify(() => api.getStream(userLogin: userLogin)).called(1);
-      },
+    final poller = StreamInfoPoller(
+      twitchApi: TwitchApi(http.dio),
+      userLogin: 'mapletree',
+      userId: '2002',
+      now: tester.binding.clock.now,
     );
-  });
 
-  group('second-chance retry', () {
-    test(
-      'getStream fails once then succeeds on retry -> stream, no getChannel',
-      () async {
-        var calls = 0;
-        when(() => api.getStream(userLogin: any(named: 'userLogin'))).thenAnswer(
-          (_) async {
-            calls++;
-            if (calls == 1) throw Exception('transient drop');
-            return buildStream();
-          },
-        );
+    final results = <String, String>{};
+    void ask(String name, {bool atOnce = false}) {
+      results[name] = 'waiting';
+      unawaited(
+        poller.fetch(forceUpdate: atOnce).then((result) {
+          results[name] = switch (result) {
+            null => 'skipped',
+            StreamInfoResult(stream: final stream?) => _known(
+              'live',
+              stream.userName,
+            ),
+            StreamInfoResult(offlineChannel: final channel?) => _known(
+              'offline',
+              channel.broadcasterName,
+            ),
+            _ => 'unknown',
+          };
+        }),
+      );
+    }
 
-        final poller = buildPoller();
-        final result = await poller.fetch();
+    Future<void> settle() async {
+      for (var i = 0; i < 20; i++) {
+        await tester.pump(Duration.zero);
+      }
+    }
 
-        expect(result, isNotNull);
-        expect(result!.stream, isNotNull);
-        expect(result.offlineChannel, isNull);
+    for (final step in c.when) {
+      switch (step) {
+        case {'ask': final String name}:
+          ask(name);
+        case {'ask at once': final String name}:
+          ask(name, atOnce: true);
+        case {'after': final num seconds}:
+          await tester.pump(Duration(milliseconds: (seconds * 1000).round()));
+        case _:
+          throw ArgumentError('No step called "$step"');
+      }
+      await settle();
+    }
 
-        verify(() => api.getStream(userLogin: userLogin)).called(2);
-        verifyNever(() => api.getChannel(userId: any(named: 'userId')));
-      },
-    );
-  });
-
-  group('offline', () {
-    test(
-      'getStream fails twice, getChannel succeeds -> offlineChannel',
-      () async {
-        when(
-          () => api.getStream(userLogin: any(named: 'userLogin')),
-        ).thenThrow(Exception('offline'));
-        when(
-          () => api.getChannel(userId: any(named: 'userId')),
-        ).thenAnswer((_) async => buildChannel());
-
-        final poller = buildPoller();
-        final result = await poller.fetch();
-
-        expect(result, isNotNull);
-        expect(result!.stream, isNull);
-        expect(result.offlineChannel, isNotNull);
-        expect(result.offlineChannel!.broadcasterName, 'TestUser');
-
-        verify(() => api.getStream(userLogin: userLogin)).called(2);
-        verify(() => api.getChannel(userId: userId)).called(1);
-      },
-    );
-  });
-
-  group('total failure', () {
-    test(
-      'getStream fails twice and getChannel fails -> empty result',
-      () async {
-        when(
-          () => api.getStream(userLogin: any(named: 'userLogin')),
-        ).thenThrow(Exception('stream boom'));
-        when(
-          () => api.getChannel(userId: any(named: 'userId')),
-        ).thenThrow(Exception('channel boom'));
-
-        final poller = buildPoller();
-        final result = await poller.fetch();
-
-        expect(result, isNotNull);
-        expect(result!.stream, isNull);
-        expect(result.offlineChannel, isNull);
-
-        verify(() => api.getStream(userLogin: userLogin)).called(2);
-        verify(() => api.getChannel(userId: userId)).called(1);
-      },
-    );
+    expect({...results, 'requests': requests}, c.then);
+    // A case may end while a second look is still due.
+    await tester.pump(const Duration(seconds: 2));
+    await settle();
   });
 }
+
+/// [state], as long as it is about the right channel.
+String _known(String state, String channel) =>
+    channel == 'MapleTree' ? state : '$state, but it is $channel';

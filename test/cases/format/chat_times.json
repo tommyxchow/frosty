@@ -1,0 +1,135 @@
+[
+  {
+    "name": "midnight is 12:00 on a 12-hour clock",
+    "given": {
+      "sentAt": "2026-01-15T00:00:00",
+      "clock": "12-hour",
+      "phoneLanguage": "en"
+    },
+    "then": {
+      "shown": "12:00"
+    },
+    "note": "\"sentAt\" is the time on the phone's own clock. The 12-hour clock never says AM or PM."
+  },
+  {
+    "name": "midnight is 00:00 on a 24-hour clock",
+    "given": {
+      "sentAt": "2026-01-15T00:00:00",
+      "clock": "24-hour",
+      "phoneLanguage": "en"
+    },
+    "then": {
+      "shown": "00:00"
+    }
+  },
+  {
+    "name": "the last minute before noon is 11:59 on a 12-hour clock",
+    "given": {
+      "sentAt": "2026-01-15T11:59:59",
+      "clock": "12-hour",
+      "phoneLanguage": "en"
+    },
+    "then": {
+      "shown": "11:59"
+    }
+  },
+  {
+    "name": "noon is 12:00 on a 12-hour clock",
+    "given": {
+      "sentAt": "2026-01-15T12:00:00",
+      "clock": "12-hour",
+      "phoneLanguage": "en"
+    },
+    "then": {
+      "shown": "12:00"
+    }
+  },
+  {
+    "name": "one in the afternoon is 1:00 on a 12-hour clock",
+    "given": {
+      "sentAt": "2026-01-15T13:00:00",
+      "clock": "12-hour",
+      "phoneLanguage": "en"
+    },
+    "then": {
+      "shown": "1:00"
+    }
+  },
+  {
+    "name": "one in the afternoon is 13:00 on a 24-hour clock",
+    "given": {
+      "sentAt": "2026-01-15T13:00:00",
+      "clock": "24-hour",
+      "phoneLanguage": "en"
+    },
+    "then": {
+      "shown": "13:00"
+    }
+  },
+  {
+    "name": "a morning hour has no zero in front on a 12-hour clock",
+    "given": {
+      "sentAt": "2026-01-15T09:05:00",
+      "clock": "12-hour",
+      "phoneLanguage": "en"
+    },
+    "then": {
+      "shown": "9:05"
+    }
+  },
+  {
+    "name": "a morning hour has a zero in front on a 24-hour clock",
+    "given": {
+      "sentAt": "2026-01-15T09:05:00",
+      "clock": "24-hour",
+      "phoneLanguage": "en"
+    },
+    "then": {
+      "shown": "09:05"
+    }
+  },
+  {
+    "name": "the last minute of the day is 23:59 on a 24-hour clock",
+    "given": {
+      "sentAt": "2026-01-15T23:59:59",
+      "clock": "24-hour",
+      "phoneLanguage": "en"
+    },
+    "then": {
+      "shown": "23:59"
+    }
+  },
+  {
+    "name": "with timestamps off there is no time",
+    "given": {
+      "sentAt": "2026-01-15T13:00:00",
+      "clock": "off",
+      "phoneLanguage": "en"
+    },
+    "then": {
+      "shown": null
+    }
+  },
+  {
+    "name": "a German phone shows the same 12-hour time",
+    "given": {
+      "sentAt": "2026-01-15T13:05:00",
+      "clock": "12-hour",
+      "phoneLanguage": "de"
+    },
+    "then": {
+      "shown": "1:05"
+    }
+  },
+  {
+    "name": "an Arabic phone shows the time in the same digits",
+    "given": {
+      "sentAt": "2026-01-15T13:05:00",
+      "clock": "24-hour",
+      "phoneLanguage": "ar"
+    },
+    "then": {
+      "shown": "13:05"
+    }
+  }
+]

@@ -117,4 +117,22 @@ void main() {
     ];
     expect(forgotten, isEmpty);
   });
+
+  test('every known bug on a screen is acted out by some test', () {
+    final acted = [
+      for (final file in Directory('test').listSync(recursive: true))
+        if (file is File && file.path.endsWith('_test.dart'))
+          // A long name is written in pieces.
+          file.readAsStringSync().replaceAll(RegExp(r"'\s*\n\s*'"), ''),
+    ].join();
+
+    for (final file in Directory('test/cases').listSync(recursive: true)) {
+      if (!file.path.endsWith('known-bugs.json')) continue;
+      final area = file.parent.uri.pathSegments.reversed.skip(1).first;
+      for (final c in loadCases('$area/known-bugs')) {
+        expect(c.bug, isNotNull, reason: '${c.file}: "${c.name}"');
+        expect(acted, contains("'${c.name.replaceAll("'", r"\'")}'"));
+      }
+    }
+  });
 }

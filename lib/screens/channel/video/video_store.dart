@@ -40,6 +40,13 @@ abstract class VideoStoreBase with Store implements VideoPlayerInterface {
   @override
   final SettingsStore settingsStore;
 
+  /// The clock and the phone's system, as named by [Platform.operatingSystem].
+  /// Only tests pass their own.
+  final DateTime Function() _now;
+  final String _operatingSystem;
+  bool get _isAndroid => _operatingSystem == 'android';
+  bool get _isIOS => _operatingSystem == 'ios';
+
   /// The [SimplePip] instance used for initiating PiP on Android.
   final pip = SimplePip();
   late final ChatLatencySync _chatLatencySync =
@@ -48,6 +55,7 @@ abstract class VideoStoreBase with Store implements VideoPlayerInterface {
     twitchApi: twitchApi,
     userLogin: userLogin,
     userId: userId,
+    now: _now,
   );
 
   var _firstTimeSettingQuality = true;
@@ -159,7 +167,7 @@ abstract class VideoStoreBase with Store implements VideoPlayerInterface {
           'VideoPause',
           onMessageReceived: (message) {
             _paused = true;
-            if (Platform.isAndroid) pip.setIsPlaying(false);
+            if (_isAndroid) pip.setIsPlaying(false);
           },
         )
         ..addJavaScriptChannel(
@@ -167,7 +175,7 @@ abstract class VideoStoreBase with Store implements VideoPlayerInterface {
           onMessageReceived: (message) {
             _loading = false;
             _paused = false;
-            if (Platform.isAndroid) pip.setIsPlaying(true);
+            if (_isAndroid) pip.setIsPlaying(true);
           },
         )
         ..addJavaScriptChannel(
@@ -273,7 +281,10 @@ abstract class VideoStoreBase with Store implements VideoPlayerInterface {
     required this.twitchApi,
     required this.authStore,
     required this.settingsStore,
-  }) {
+    @visibleForTesting DateTime Function() now = DateTime.now,
+    @visibleForTesting String? operatingSystem,
+  }) : _now = now,
+       _operatingSystem = operatingSystem ?? Platform.operatingSystem {
     // Reset chat delay to 0 to prevent starting with a stale value from
     // a previous channel.
     _chatLatencySync.reset();
@@ -342,7 +353,7 @@ abstract class VideoStoreBase with Store implements VideoPlayerInterface {
     }
 
     // On Android, enable auto PiP mode (setAutoEnterEnabled) if the device supports it.
-    if (Platform.isAndroid) {
+    if (_isAndroid) {
       _disposeAndroidAutoPipReaction = autorun((_) async {
         // setAutoPipMode is only implemented on Android S+ — invoking it on
         // older versions throws a PlatformException, so skip when unavailable.
@@ -885,9 +896,9 @@ abstract class VideoStoreBase with Store implements VideoPlayerInterface {
   @override
   void requestPictureInPicture() {
     try {
-      if (Platform.isAndroid) {
+      if (_isAndroid) {
         pip.enterPipMode(autoEnter: true);
-      } else if (Platform.isIOS) {
+      } else if (_isIOS) {
         videoWebViewController.runJavaScript(
           '(window._videoEl || document.getElementsByTagName("video")[0])?.requestPictureInPicture();',
         );
@@ -906,7 +917,7 @@ abstract class VideoStoreBase with Store implements VideoPlayerInterface {
   @action
   void togglePictureInPicture() {
     try {
-      if (Platform.isIOS && _isInPipMode) {
+      if (_isIOS && _isInPipMode) {
         // Exit PiP mode on iOS
         videoWebViewController.runJavaScript('''
           (function() {
@@ -928,7 +939,7 @@ abstract class VideoStoreBase with Store implements VideoPlayerInterface {
   @action
   void dispose() {
     // Disable auto PiP when leaving so that we don't enter PiP on other screens.
-    if (Platform.isAndroid) {
+    if (_isAndroid) {
       SimplePip.isAutoPipAvailable.then((isAutoPipAvailable) {
         if (isAutoPipAvailable) pip.setAutoPipMode(autoEnter: false);
       });

@@ -1,0 +1,176 @@
+[
+  {
+    "name": "\"Theme\" shows the saved choice, and a tap picks another",
+    "given": {
+      "page": "General",
+      "options": [
+        "System",
+        "Light",
+        "Dark"
+      ],
+      "saved": {
+        "themeType": "dark"
+      }
+    },
+    "when": [
+      "System",
+      "Light",
+      "Dark"
+    ],
+    "then": {
+      "chosen": "Dark",
+      "saves": [
+        {
+          "themeType": "system"
+        },
+        {
+          "themeType": "light"
+        },
+        {
+          "themeType": "dark"
+        }
+      ]
+    }
+  },
+  {
+    "name": "tapping the \"Theme\" choice that is already picked changes nothing",
+    "given": {
+      "page": "General",
+      "options": [
+        "System",
+        "Light",
+        "Dark"
+      ],
+      "saved": {
+        "themeType": "light"
+      }
+    },
+    "when": [
+      "Light"
+    ],
+    "then": {
+      "chosen": "Light",
+      "saves": [
+        {}
+      ]
+    }
+  },
+  {
+    "name": "\"Timestamps\" shows the saved choice, and a tap picks another",
+    "given": {
+      "page": "Chat",
+      "options": [
+        "Disabled",
+        "12-hour",
+        "24-hour"
+      ],
+      "saved": {
+        "timestampType": "twentyFour"
+      }
+    },
+    "when": [
+      "Disabled",
+      "12-hour",
+      "24-hour"
+    ],
+    "then": {
+      "chosen": "24-hour",
+      "saves": [
+        {
+          "timestampType": "disabled"
+        },
+        {
+          "timestampType": "twelve"
+        },
+        {
+          "timestampType": "twentyFour"
+        }
+      ]
+    }
+  },
+  {
+    "name": "tapping the \"Timestamps\" choice that is already picked changes nothing",
+    "given": {
+      "page": "Chat",
+      "options": [
+        "Disabled",
+        "12-hour",
+        "24-hour"
+      ],
+      "saved": {
+        "timestampType": "twelve"
+      }
+    },
+    "when": [
+      "12-hour"
+    ],
+    "then": {
+      "chosen": "12-hour",
+      "saves": [
+        {}
+      ]
+    }
+  },
+  {
+    "name": "\"Notch fill\" shows the saved choice, and a tap picks another",
+    "given": {
+      "page": "Chat",
+      "options": [
+        "None",
+        "Left",
+        "Right",
+        "Both"
+      ],
+      "saved": {
+        "landscapeCutout": "both"
+      }
+    },
+    "when": [
+      "None",
+      "Left",
+      "Right",
+      "Both"
+    ],
+    "then": {
+      "chosen": "Both",
+      "saves": [
+        {
+          "landscapeCutout": "none"
+        },
+        {
+          "landscapeCutout": "left"
+        },
+        {
+          "landscapeCutout": "right"
+        },
+        {
+          "landscapeCutout": "both"
+        }
+      ]
+    }
+  },
+  {
+    "name": "tapping the \"Notch fill\" choice that is already picked changes nothing",
+    "given": {
+      "page": "Chat",
+      "options": [
+        "None",
+        "Left",
+        "Right",
+        "Both"
+      ],
+      "saved": {
+        "landscapeCutout": "left"
+      }
+    },
+    "when": [
+      "Left"
+    ],
+    "then": {
+      "chosen": "Left",
+      "saves": [
+        {}
+      ]
+    }
+  }
+]

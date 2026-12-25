@@ -1,0 +1,132 @@
+[
+  {
+    "name": "the qualities show in the page's order, starting on the first",
+    "given": {},
+    "when": [{ "page says": { "qualities": ["Auto", "1080p60 (Source)", "720p60"] } }],
+    "then": {
+      "qualities": ["Auto", "1080p60 (Source)", "720p60"],
+      "quality": "Auto",
+      "asked of the page": []
+    }
+  },
+  {
+    "name": "picking a quality chooses it on the page by its place in the list",
+    "given": {},
+    "when": [
+      { "page says": { "qualities": ["Auto", "1080p60 (Source)", "720p60"] } },
+      { "person picks quality": "720p60" }
+    ],
+    "then": { "quality": "720p60", "asked of the page": ["choose quality number 2"] }
+  },
+  {
+    "name": "picking a quality the stream does not have does nothing",
+    "given": {},
+    "when": [
+      { "page says": { "qualities": ["Auto", "720p60"] } },
+      { "person picks quality": "480p" }
+    ],
+    "then": { "quality": "Auto", "asked of the page": [] }
+  },
+  {
+    "name": "opening the quality menu asks the page for a fresh list",
+    "given": {},
+    "when": [{ "person": "opens the quality menu" }],
+    "then": { "asked of the page": ["list the qualities"] }
+  },
+  {
+    "name": "the quality picked last time on this channel is picked again",
+    "given": { "last quality": { "mapletree": "720p60" } },
+    "when": [{ "page says": { "qualities": ["Auto", "1080p60 (Source)", "720p60"] } }],
+    "then": { "quality": "720p60", "asked of the page": ["choose quality number 2"] }
+  },
+  {
+    "name": "a quality picked on another channel is not used here",
+    "given": { "last quality": { "oakleaf": "720p60" } },
+    "when": [{ "page says": { "qualities": ["Auto", "1080p60 (Source)", "720p60"] } }],
+    "then": { "quality": "Auto", "asked of the page": [] }
+  },
+  {
+    "name": "a last quality this stream does not have leaves it on auto",
+    "given": { "last quality": { "mapletree": "1440p60" } },
+    "when": [{ "page says": { "qualities": ["Auto", "1080p60 (Source)", "720p60"] } }],
+    "then": { "quality": "Auto", "asked of the page": [] }
+  },
+  {
+    "name": "always starting on the best quality wins over the one picked last time",
+    "given": {
+      "settings": { "defaultToHighestQuality": true },
+      "last quality": { "mapletree": "720p60" }
+    },
+    "when": [{ "page says": { "qualities": ["Auto", "1080p60 (Source)", "720p60"] } }],
+    "then": {
+      "quality": "1080p60 (Source)",
+      "asked of the page": ["choose quality number 1"]
+    },
+    "note": "The best is the second in the list, right after auto."
+  },
+  {
+    "name": "starting on the best quality with nothing but auto stays on auto",
+    "given": { "settings": { "defaultToHighestQuality": true } },
+    "when": [{ "page says": { "qualities": ["Auto"] } }],
+    "then": { "quality": "Auto", "asked of the page": ["choose quality number 1"] },
+    "note": "The page ignores a number it does not have."
+  },
+  {
+    "name": "a second list does not undo what the person picked",
+    "given": {
+      "settings": { "defaultToHighestQuality": true },
+      "last quality": { "mapletree": "1080p60 (Source)" }
+    },
+    "when": [
+      { "page says": { "qualities": ["Auto", "1080p60 (Source)", "720p60"] } },
+      { "person picks quality": "720p60" },
+      { "page says": { "qualities": ["Auto", "1080p60 (Source)", "720p60"] } }
+    ],
+    "then": {
+      "quality": "720p60",
+      "asked of the page": ["choose quality number 1", "choose quality number 2"]
+    }
+  },
+  {
+    "name": "a refresh starts on the last quality again",
+    "given": { "last quality": { "mapletree": "720p60" } },
+    "when": [
+      { "page says": { "qualities": ["Auto", "1080p60 (Source)", "720p60"] } },
+      { "person": "refreshes" },
+      { "page says": { "qualities": ["Auto", "1080p60 (Source)", "720p60"] } }
+    ],
+    "then": {
+      "quality": "720p60",
+      "asked of the page": [
+        "choose quality number 2",
+        "stop measuring latency",
+        "choose quality number 2"
+      ]
+    }
+  },
+  {
+    "name": "a choice the page refused is not shown as chosen",
+    "given": {},
+    "when": [
+      { "page says": { "qualities": ["Auto", "720p60"] } },
+      { "page breaks": true },
+      { "person picks quality": "720p60" }
+    ],
+    "then": { "quality": "Auto", "crashes": 0 }
+  },
+  {
+    "name": "after a refresh the old place in the list is shown, whatever quality is there now",
+    "given": {},
+    "when": [
+      { "page says": { "qualities": ["Auto", "1080p60 (Source)", "720p60"] } },
+      { "person picks quality": "720p60" },
+      { "person": "refreshes" },
+      { "page says": { "qualities": ["Auto", "720p", "480p"] } }
+    ],
+    "then": {
+      "quality": "480p",
+      "asked of the page": ["choose quality number 2", "stop measuring latency"]
+    },
+    "bug": "The new page plays on auto, so it should say Auto. A refresh forgets the list but not the place in it."
+  }
+]

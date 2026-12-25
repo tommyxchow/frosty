@@ -76,34 +76,31 @@ void main() {
   testWidgets('after the last try to reconnect, a link in chat tries again', (
     tester,
   ) async {
-    final crashes = await crashesFrom(
-      tester,
-      () => withChat(tester, (screen) async {
-        final chat = screen.app.sockets.chat..refusing = true;
-        final link = find.textContaining(
-          'Chat disconnected. Please check your connection. Reconnect',
-          findRichText: true,
+    await withChat(tester, (screen) async {
+      final chat = screen.app.sockets.chat..refusing = true;
+      final link = find.textContaining(
+        'Chat disconnected. Please check your connection. Reconnect',
+        findRichText: true,
+      );
+      screen.server.drop();
+      // Each try needs the sockets to talk, and the app waits in between.
+      final patience = Stopwatch()..start();
+      while (link.evaluate().isEmpty) {
+        expect(patience.elapsed, lessThan(const Duration(seconds: 20)));
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 1)),
         );
-        screen.server.drop();
-        // Each try needs the sockets to talk, and the app waits in between.
-        final patience = Stopwatch()..start();
-        while (link.evaluate().isEmpty) {
-          expect(patience.elapsed, lessThan(const Duration(seconds: 20)));
-          await tester.runAsync(
-            () => Future<void>.delayed(const Duration(milliseconds: 1)),
-          );
-          await tester.pump(const Duration(milliseconds: 100));
-        }
+        await tester.pump(const Duration(milliseconds: 100));
+      }
 
-        chat.refusing = false;
-        await screen.tapText('Reconnect');
-        screen.server = await screen.joined('mapletree');
-        await screen.receive([chatLine('hello')]);
-        expect(screen.messages.last, ['Rowan: hello']);
-      }),
-    );
-    // Known bug, pinned as is: each refused try is reported as a crash too.
-    expect(crashes, isNotEmpty);
+      chat.refusing = false;
+      await screen.tapText('Reconnect');
+      screen.server = await screen.joined('mapletree');
+      await screen.receive([chatLine('hello')]);
+      expect(screen.messages.last, ['Rowan: hello']);
+      // Known bug, pinned as is: each refused try is reported as a crash too.
+      expect(screen.app.uncaught, isNotEmpty);
+    });
   });
 
   for (final merged in [false, true]) {

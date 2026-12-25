@@ -9,8 +9,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../chat_screen.dart';
 
-const _sessionUrl = 'https://api.twitch.tv/helix/shared_chat/session';
-
 Finder _chip(String name) => find.widgetWithText(InputChip, name);
 
 /// The names in the bar above chat, left to right.
@@ -495,24 +493,7 @@ void main() {
       channels.forEach(
         (id, name) => screen.knows(userJson(id: id, name: name)),
       );
-      screen.app.http.mock.onGet(
-        _sessionUrl,
-        queryParameters: {'broadcaster_id': '2002'},
-        (server) => server.reply(
-          200,
-          reply([
-            {
-              'session_id': 'session-1',
-              'host_broadcaster_id': '2002',
-              'created_at': recordTime,
-              'updated_at': recordTime,
-              'participants': [
-                for (final id in channels.keys) {'broadcaster_id': id},
-              ],
-            },
-          ]),
-        ),
-      );
+      answerSharedChat(screen.app.http, [...channels.keys], askedFor: '2002');
       await screen.receive([
         from('2002', 'maple'),
         from('1002', 'fern'),

@@ -1,0 +1,117 @@
+[
+  {
+    "name": "merging asks who each connected channel is, for the picture beside its messages",
+    "given": {
+      "chats": ["Maple", "Birch"],
+      "known": ["Maple", "Birch", "Cedar"]
+    },
+    "when": [{"do": "merge"}],
+    "then": { "asked": ["Maple", "Birch"], "pictures": ["Maple", "Birch"] },
+    "note": "All the chats are connected and the first is shown. Known is the channels Twitch has a profile for, and asked is every request for one, in the order they were sent."
+  },
+  {
+    "name": "without merging nobody is asked for",
+    "given": {
+      "chats": ["Maple", "Birch"],
+      "known": ["Maple", "Birch", "Cedar"]
+    },
+    "then": { "asked": [], "pictures": [] }
+  },
+  {
+    "name": "merging again asks for nobody twice",
+    "given": {
+      "chats": ["Maple", "Birch"],
+      "known": ["Maple", "Birch", "Cedar"]
+    },
+    "when": [{"do": "merge"}, {"do": "unmerge"}, {"do": "merge"}],
+    "then": { "asked": ["Maple", "Birch"], "pictures": ["Maple", "Birch"] }
+  },
+  {
+    "name": "merging doesn't ask who a disconnected channel is",
+    "given": {
+      "chats": ["Maple", "Birch", "Cedar"],
+      "known": ["Maple", "Birch", "Cedar"]
+    },
+    "when": [{"do": "disconnect", "chat": "Cedar"}, {"do": "merge"}],
+    "then": { "asked": ["Maple", "Birch"], "pictures": ["Maple", "Birch"] }
+  },
+  {
+    "name": "choosing a disconnected chat while merged asks who its channel is",
+    "given": {
+      "chats": ["Maple", "Birch", "Cedar"],
+      "known": ["Maple", "Birch", "Cedar"]
+    },
+    "when": [
+      { "do": "disconnect", "chat": "Cedar" },
+      { "do": "merge" },
+      { "do": "choose", "chat": "Cedar" }
+    ],
+    "then": {
+      "asked": ["Maple", "Birch", "Cedar"],
+      "pictures": ["Maple", "Birch", "Cedar"]
+    }
+  },
+  {
+    "name": "a chat added while merged is asked for twice",
+    "given": {
+      "chats": ["Maple", "Birch"],
+      "known": ["Maple", "Birch", "Cedar"]
+    },
+    "when": [{"do": "merge"}, {"do": "open", "chat": "Cedar"}],
+    "then": {
+      "asked": ["Maple", "Birch", "Cedar", "Cedar"],
+      "pictures": ["Maple", "Birch", "Cedar"]
+    },
+    "bug": "Once is enough. The second request leaves before the first one is answered."
+  },
+  {
+    "name": "a channel Twitch didn't know is asked for again when its chat is chosen",
+    "given": { "chats": ["Maple", "Birch"], "known": ["Maple"] },
+    "when": [
+      { "do": "merge" },
+      { "do": "twitch knows", "channels": ["Maple", "Birch"] },
+      { "do": "choose", "chat": "Birch" }
+    ],
+    "then": {
+      "asked": ["Maple", "Birch", "Birch"],
+      "pictures": ["Maple", "Birch"]
+    }
+  },
+  {
+    "name": "closing or disconnecting a merged chat drops its picture",
+    "given": {
+      "chats": ["Maple", "Birch", "Cedar", "Aspen"],
+      "known": ["Maple", "Birch", "Cedar", "Aspen"]
+    },
+    "when": [
+      { "do": "merge" },
+      { "do": "close", "chat": "Birch" },
+      { "do": "disconnect", "chat": "Cedar" }
+    ],
+    "then": {
+      "asked": ["Maple", "Birch", "Cedar", "Aspen"],
+      "pictures": ["Maple", "Aspen"]
+    }
+  },
+  {
+    "name": "channels sharing a chat on Twitch have pictures too",
+    "given": {
+      "chats": ["Maple", "Birch"],
+      "known": ["Maple", "Birch", "Cedar"]
+    },
+    "when": [
+      {
+        "do": "shared message",
+        "chat": "Maple",
+        "text": "hi",
+        "at": 1,
+        "with": ["Maple", "Cedar"]
+      },
+      { "do": "merge" }
+    ],
+    "then": {
+      "asked": ["Maple", "Cedar", "Maple", "Birch"],
+      "pictures": ["Maple", "Birch", "Cedar"]
+    }
+  }
+]

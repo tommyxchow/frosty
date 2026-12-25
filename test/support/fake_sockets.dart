@@ -1,8 +1,10 @@
 /// A chat server and a 7TV event server on this machine, reached by the app's
-/// real addresses over real WebSockets.
+/// real addresses over real WebSockets. Also answers every picture the app
+/// loads.
 library;
 
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -30,10 +32,17 @@ class FakeSockets {
     );
     final sockets = FakeSockets._(HttpServer.listenOn(listener));
     final others = HttpOverrides.current;
-    HttpOverrides.global = _Redirect(sockets, others);
+    HttpOverrides.global = _Redirect(sockets);
 
     sockets._http.listen((request) {
-      final server = sockets._serverAt(request.uri.pathSegments.first)!;
+      final server = sockets._serverAt(request.uri.pathSegments.first);
+      if (server == null) {
+        // Everything else the app loads this way is a picture.
+        request.response.headers.contentType = ContentType('image', 'png');
+        request.response.add(_image);
+        unawaited(request.response.close());
+        return;
+      }
       unawaited(server._answer(request, listener));
     });
 
@@ -129,40 +138,35 @@ class FakeConnection {
   void drop() => _zone.run(_socket.destroy);
 }
 
-/// Sends requests for the two servers to this machine. Everything else goes
-/// where Flutter's tests send it, which is nowhere.
+/// Sends every connection the app makes outside its API client to this machine,
+/// so nothing can reach the real network.
 class _Redirect extends HttpOverrides {
-  _Redirect(this._sockets, this._others);
+  _Redirect(this._sockets);
 
   final FakeSockets _sockets;
-  final HttpOverrides? _others;
 
   @override
   HttpClient createHttpClient(SecurityContext? context) => _RedirectClient(
     _sockets,
     super.createHttpClient(context)..findProxy = (_) => 'DIRECT',
-    _others!.createHttpClient(context),
   );
 }
 
 class _RedirectClient implements HttpClient {
-  _RedirectClient(this._sockets, this._local, this._others);
+  _RedirectClient(this._sockets, this._local);
 
   final FakeSockets _sockets;
   final HttpClient _local;
-  final HttpClient _others;
 
   @override
   Future<HttpClientRequest> openUrl(String method, Uri url) =>
-      _sockets._serverAt(url.host) == null
-      ? _others.openUrl(method, url)
-      : _local.openUrl(method, _sockets._localize(url));
+      _local.openUrl(method, _sockets._localize(url));
 
   @override
   Future<HttpClientRequest> getUrl(Uri url) => openUrl('GET', url);
 
   @override
-  set autoUncompress(bool value) {}
+  set autoUncompress(bool value) => _local.autoUncompress = value;
 
   @override
   void close({bool force = false}) => _local.close(force: force);
@@ -170,6 +174,12 @@ class _RedirectClient implements HttpClient {
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
+
+/// One see-through pixel.
+final _image = base64Decode(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9'
+  'awAAAABJRU5ErkJggg==',
+);
 
 /// Remembers the raw sockets so a connection can be cut without a goodbye.
 class _SocketKeeper extends Stream<Socket> implements ServerSocket {

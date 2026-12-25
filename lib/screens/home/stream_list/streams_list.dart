@@ -30,12 +30,16 @@ class StreamsList extends StatefulWidget {
 
   final bool showJumpButton;
 
+  /// The clock, which a test can set.
+  final DateTime Function() now;
+
   const StreamsList({
     super.key,
     required this.listType,
     this.categoryId,
     this.scrollController,
     this.showJumpButton = false,
+    this.now = DateTime.now,
   });
 
   @override
@@ -66,6 +70,7 @@ class _StreamsListState extends State<StreamsList>
       listType: widget.listType,
       categoryId: widget.categoryId,
       scrollController: widget.scrollController ?? _scrollController,
+      now: widget.now,
     );
   }
 

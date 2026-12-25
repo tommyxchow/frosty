@@ -1,0 +1,44 @@
+[
+  {
+    "name": "sideways, both ends stay clear of the camera cutout at first",
+    "given": { "screen": "phone sideways" },
+    "then": { "clearOf": ["left", "right"] },
+    "note": "landscapeCutout names the side that may be filled anyway."
+  },
+  {
+    "name": "sideways, the left end is filled",
+    "given": { "screen": "phone sideways", "settings": { "landscapeCutout": "left" } },
+    "then": { "clearOf": ["right"] }
+  },
+  {
+    "name": "sideways, the right end is filled",
+    "given": { "screen": "phone sideways", "settings": { "landscapeCutout": "right" } },
+    "then": { "clearOf": ["left"] }
+  },
+  {
+    "name": "sideways, both ends are filled",
+    "given": { "screen": "phone sideways", "settings": { "landscapeCutout": "both" } },
+    "then": { "clearOf": [] }
+  },
+  {
+    "name": "full screen always fills both ends",
+    "given": { "screen": "phone sideways", "settings": { "fullScreen": true } },
+    "then": { "clearOf": [] }
+  },
+  {
+    "name": "sideways with the video off, chat stays clear at both ends",
+    "given": { "screen": "phone sideways", "settings": { "showVideo": false, "landscapeCutout": "both" } },
+    "then": { "clearOf": ["left", "right", "top"] },
+    "note": "The top is the bar that says who is live."
+  },
+  {
+    "name": "upright, the video stays below the status bar",
+    "given": { "screen": "phone upright" },
+    "then": { "clearOf": ["top"] }
+  },
+  {
+    "name": "upright with the video off, chat scrolls under the status bar",
+    "given": { "screen": "phone upright", "settings": { "showVideo": false } },
+    "then": { "clearOf": [] }
+  }
+]
