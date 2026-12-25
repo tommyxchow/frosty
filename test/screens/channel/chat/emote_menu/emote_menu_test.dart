@@ -388,6 +388,20 @@ void main() {
       });
     });
 
+    testWidgets('one backspace takes a whole emote away', (tester) async {
+      await withChat(tester, answers: _everyKind, (screen) async {
+        await screen.type('hi bttvGlobal');
+        tester.testTextInput.updateEditingValue(
+          const TextEditingValue(
+            text: 'hi bttvGloba',
+            selection: TextSelection.collapsed(offset: 12),
+          ),
+        );
+        await screen.settle();
+        expect(screen.typed, 'hi ');
+      });
+    });
+
     testWidgets("one's own Twitch emotes are drawn too", (tester) async {
       await withChat(tester, (screen) async {
         answerEmoteSets(screen.app, {

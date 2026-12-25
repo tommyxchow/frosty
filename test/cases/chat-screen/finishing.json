@@ -55,31 +55,19 @@
   {
     "name": "one's own Twitch emotes come first, then BTTV, FFZ and 7TV",
     "given": {
-      "typed": "i"
+      "typed": "e"
     },
     "then": {
       "emotes": [
         "mapleHi",
-        "pineNod",
-        "mapleSpin"
-      ],
-      "names": [],
-      "typed": "i"
-    }
-  },
-  {
-    "name": "BTTV emotes come before 7TV emotes",
-    "given": {
-      "typed": "n"
-    },
-    "then": {
-      "emotes": [
+        "treeWave",
+        "TreeHug",
         "oakDance",
         "pineNod",
         "mapleSpin"
       ],
       "names": [],
-      "typed": "n"
+      "typed": "e"
     }
   },
   {

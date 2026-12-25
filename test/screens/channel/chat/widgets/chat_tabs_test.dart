@@ -154,6 +154,7 @@ void main() {
       await screen.type('unsent');
       await screen.tap(_chip('Fern'));
       expect(screen.typed, 'unsent', reason: 'it was open already');
+      expect(screen.isTyping, isFalse, reason: 'the keyboard goes away');
       expect(
         screen.app.phone.system.haptics,
         isNot(contains('selectionClick')),
