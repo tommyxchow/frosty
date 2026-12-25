@@ -10,10 +10,7 @@ void main() {
     ) async {
       await screen.receive([chatLine(c.given['text'])]);
       final before = screen.app.http.requests.length;
-      final crashes = await crashesFrom(
-        tester,
-        () => screen.tapText(c.given['tapped']),
-      );
+      await screen.tapText(c.given['tapped']);
 
       final opened = screen.app.phone.links.opened.singleOrNull;
       final lookedUp = screen.app.http.requests.skip(before).firstOrNull?.uri;
@@ -22,7 +19,7 @@ void main() {
         if (opened != null) 'in': opened.inApp ? 'app' : 'browser',
         'looksUp': ?lookedUp?.queryParameters['login'],
         // Looking up somebody who is not there has its own test.
-        if (crashes.isNotEmpty && lookedUp == null) 'reportsCrash': true,
+        if (lookedUp == null) 'says': ?screen.notification,
       }, c.then);
     });
   });

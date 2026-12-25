@@ -1,8 +1,6 @@
 /// What a chat message becomes on screen, and what tapping its parts does.
 library;
 
-import 'dart:async';
-
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -360,19 +358,8 @@ void main() {
       final text = find.textRange.ofSubstring(c.when.single['tap']);
       expect(text, findsOne);
 
-      // An address the app can't open throws, and in the app nobody hears it.
-      // Any other error is a real failure, like a tap that hits nothing.
-      final errors = <Object?>[];
-      await runZonedGuarded(
-        () => tester.tapOnText(text),
-        (error, _) => errors.add(error),
-      );
+      await tester.tapOnText(text);
       await tester.pump(kDoubleTapTimeout);
-      errors.add(tester.takeException());
-      expect(
-        errors.nonNulls,
-        everyElement(anyOf(isArgumentError, isFormatException)),
-      );
       opened.addAll([
         for (final link in app.phone.links.opened)
           {'link': link.url, 'in': link.inApp ? 'app' : 'browser'},

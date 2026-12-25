@@ -28,6 +28,90 @@ const String _twitchIrcServer = 'tmi.twitch.tv';
 const String _emoteModeSuffix = '/default/dark/3.0';
 const double _emojiSizeOffset = 5.0;
 
+/// The start of an address that says how to open it, like `https://`.
+final _regexScheme = RegExp('[A-Za-z][A-Za-z0-9+.-]*://');
+
+/// The letters of an address right before the part [regexLink] matched, which
+/// has only English ones.
+final _regexAddressStart = RegExp(r'[\p{Script=Latin}0-9.-]*$', unicode: true);
+
+/// The file names [regexLink] matches. They look like links on purpose, but no
+/// page is behind them.
+final _regexFileName = RegExp(
+  r'^[A-Za-z0-9_-]+\.'
+  r'(?:exe|png|jpe?g|gif|bmp|webp|mp4|avi|zip|rar|pdf)$',
+  caseSensitive: false,
+);
+
+/// The address to open for [word], which chat shows as a link, or null when it
+/// holds none, like an email address or a file name.
+Uri? _addressIn(String word) {
+  final link = regexLink.firstMatch(word);
+  if (link == null) return null;
+
+  final before = word.substring(0, link.start);
+  final scheme = _regexScheme.firstMatch(before);
+  if (scheme != null) {
+    return Uri.tryParse(_withoutPunctuation(word.substring(scheme.start)));
+  }
+
+  if (before.endsWith('@')) return null;
+  // The match leaves out a query right after the name, like `example.com?a=1`.
+  final hasQuery = word.startsWith(RegExp('[?#]'), link.end);
+  final address = _withoutPunctuation(
+    word.substring(
+      _regexAddressStart.firstMatch(before)!.start,
+      hasQuery ? word.length : link.end,
+    ),
+  );
+  if (_regexFileName.hasMatch(address)) return null;
+  return Uri.tryParse('https://$address');
+}
+
+/// Leaves out the punctuation around an address, but keeps a bracket that
+/// closes one inside it, like `/Willow_(tree)`.
+String _withoutPunctuation(String address) {
+  const closing = {')': '(', ']': '[', '}': '{', '>': '<'};
+  var end = address.length;
+  while (end > 0) {
+    final last = address[end - 1];
+    if (closing[last] case final String opening) {
+      final rest = address.substring(0, end);
+      if (last.allMatches(rest).length <= opening.allMatches(rest).length) {
+        break;
+      }
+    } else if (!'.,!?;:\'"…”’»。、！？）」'.contains(last)) {
+      break;
+    }
+    end--;
+  }
+  return address.substring(0, end);
+}
+
+/// Opens [address], and calls [onFailed] when there is none or it can't be
+/// opened.
+Future<void> _openAddress(
+  Uri? address, {
+  required bool launchExternal,
+  VoidCallback? onFailed,
+}) async {
+  try {
+    if (address != null) {
+      final opened = await launchUrl(
+        address,
+        mode: launchExternal
+            ? LaunchMode.externalApplication
+            : LaunchMode.inAppBrowserView,
+      );
+      // Inside the app, false means that the person closed the page.
+      if (opened || !launchExternal) return;
+    }
+  } catch (e) {
+    debugPrint('Failed to open a link: $e');
+  }
+  onFailed?.call();
+}
+
 /// The object representation of a Twitch IRC message.
 class IRCMessage {
   final String raw;
@@ -450,6 +534,7 @@ class IRCMessage {
     void Function(String)? onTapPingedUser,
     void Function()? onTapDeletedMessage, {
     Color? linkColor,
+    void Function(String)? onLinkFailed,
   }) {
     if (!showMessage) {
       span.add(
@@ -501,6 +586,7 @@ class IRCMessage {
               textStyle,
               launchExternal,
               linkColor: linkColor,
+              onLinkFailed: onLinkFailed,
             );
           } else {
             localSpan.add(
@@ -535,6 +621,7 @@ class IRCMessage {
                 linkColor: linkColor,
                 launchExternal: launchExternal,
                 onTapPingedUser: onTapPingedUser,
+                onLinkFailed: onLinkFailed,
               ),
             );
           }
@@ -561,6 +648,7 @@ class IRCMessage {
     TextStyle? textStyle,
     bool launchExternal, {
     Color? linkColor,
+    void Function(String)? onLinkFailed,
   }) {
     final emoteStack = <Emote>[];
     var index = startIndex;
@@ -643,6 +731,7 @@ class IRCMessage {
           style: textStyle,
           linkColor: linkColor,
           launchExternal: launchExternal,
+          onLinkFailed: onLinkFailed,
         ),
       );
     }
@@ -664,6 +753,7 @@ class IRCMessage {
     void Function()? onTapName,
     void Function(String)? onTapPingedUser,
     void Function()? onTapDeletedMessage,
+    void Function(String)? onLinkFailed,
     bool showMessage = true,
     Map<String, UserTwitch>? channelIdToUserTwitch,
     TimestampType timestamp = TimestampType.disabled,
@@ -728,6 +818,7 @@ class IRCMessage {
       onTapPingedUser,
       onTapDeletedMessage,
       linkColor: linkColor,
+      onLinkFailed: onLinkFailed,
     );
 
     return span;
@@ -838,6 +929,7 @@ class IRCMessage {
     TextStyle? style,
     Color? linkColor,
     Function(String)? onTapPingedUser,
+    void Function(String)? onLinkFailed,
   }) {
     if (text.startsWith('@')) {
       return TextSpan(
@@ -859,11 +951,10 @@ class IRCMessage {
           decorationColor: linkColor,
         ),
         recognizer: TapGestureRecognizer()
-          ..onTap = () => launchUrl(
-            Uri.parse(text),
-            mode: launchExternal
-                ? LaunchMode.externalApplication
-                : LaunchMode.inAppBrowserView,
+          ..onTap = () => _openAddress(
+            _addressIn(text),
+            launchExternal: launchExternal,
+            onFailed: () => onLinkFailed?.call(text),
           ),
       );
     } else {
@@ -950,12 +1041,7 @@ class IRCMessage {
             leading: const Icon(Icons.launch_rounded),
             title: const Text('Open in browser'),
             onTap: () {
-              launchUrl(
-                Uri.parse(url),
-                mode: launchExternal
-                    ? LaunchMode.externalApplication
-                    : LaunchMode.inAppBrowserView,
-              );
+              _openAddress(Uri.tryParse(url), launchExternal: launchExternal);
 
               Navigator.pop(context);
             },

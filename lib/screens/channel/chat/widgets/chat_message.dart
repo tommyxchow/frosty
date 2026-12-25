@@ -95,6 +95,36 @@ class ChatMessage extends StatelessWidget {
     });
   }
 
+  /// The message as it is drawn, with this chat's emotes, badges and settings.
+  List<InlineSpan> _spans(
+    BuildContext context, {
+    TextStyle? style,
+    VoidCallback? onTapName,
+    void Function(String nickname)? onTapPingedUser,
+    VoidCallback? onTapDeletedMessage,
+    bool showMessage = true,
+  }) => ircMessage.generateSpan(
+    context,
+    style: style,
+    onTapName: onTapName,
+    onTapPingedUser: onTapPingedUser,
+    onTapDeletedMessage: onTapDeletedMessage,
+    onLinkFailed: (link) =>
+        _effectiveInputStore.updateNotification('Can\'t open "$link"'),
+    showMessage: showMessage,
+    assetsStore: chatStore.assetsStore,
+    emoteScale: chatStore.settings.emoteScale,
+    badgeScale: chatStore.settings.badgeScale,
+    launchExternal: chatStore.settings.launchUrlExternal,
+    timestamp: chatStore.settings.timestampType,
+    forceTimestamp: forceTimestamp,
+    showHistoricalTimestamps: chatStore.settings.showHistoricalTimestamps,
+    channelIdToUserTwitch:
+        overrideChannelIdToUserTwitch ??
+        chatStore.assetsStore.channelIdToUserTwitch,
+    currentChannelId: overrideCurrentChannelId ?? chatStore.channelId,
+  );
+
   /// The store to use for notifications and emote menu in merged mode.
   ChatStore get _effectiveInputStore => inputChatStore ?? chatStore;
 
@@ -129,25 +159,7 @@ class ChatMessage extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             child: Text.rich(
-              TextSpan(
-                children: ircMessage.generateSpan(
-                  context,
-                  assetsStore: chatStore.assetsStore,
-                  emoteScale: chatStore.settings.emoteScale,
-                  badgeScale: chatStore.settings.badgeScale,
-                  launchExternal: chatStore.settings.launchUrlExternal,
-                  timestamp: chatStore.settings.timestampType,
-                  forceTimestamp: forceTimestamp,
-                  showHistoricalTimestamps:
-                      chatStore.settings.showHistoricalTimestamps,
-                  channelIdToUserTwitch:
-                      overrideChannelIdToUserTwitch ??
-                      chatStore.assetsStore.channelIdToUserTwitch,
-                  currentChannelId:
-                      overrideCurrentChannelId ?? chatStore.channelId,
-                ),
-                style: defaultTextStyle,
-              ),
+              TextSpan(children: _spans(context), style: defaultTextStyle),
             ),
           ),
           const Divider(indent: 12, endIndent: 12),
@@ -246,25 +258,12 @@ class ChatMessage extends StatelessWidget {
 
             final messageSpan = Text.rich(
               TextSpan(
-                children: ircMessage.generateSpan(
+                children: _spans(
                   context,
+                  style: defaultTextStyle,
                   onTapName: () => onTapName(context),
                   onTapPingedUser: (nickname) =>
                       onTapPingedUser(context, nickname: nickname),
-                  style: defaultTextStyle,
-                  assetsStore: chatStore.assetsStore,
-                  emoteScale: chatStore.settings.emoteScale,
-                  badgeScale: chatStore.settings.badgeScale,
-                  launchExternal: chatStore.settings.launchUrlExternal,
-                  timestamp: chatStore.settings.timestampType,
-                  forceTimestamp: forceTimestamp,
-                  showHistoricalTimestamps:
-                      chatStore.settings.showHistoricalTimestamps,
-                  channelIdToUserTwitch:
-                      overrideChannelIdToUserTwitch ??
-                      chatStore.assetsStore.channelIdToUserTwitch,
-                  currentChannelId:
-                      overrideCurrentChannelId ?? chatStore.channelId,
                 ),
               ),
             );
@@ -397,13 +396,10 @@ class ChatMessage extends StatelessWidget {
                     ),
                   Text.rich(
                     TextSpan(
-                      children: ircMessage.generateSpan(
+                      children: _spans(
                         context,
-                        onTapName: () => onTapName(context),
                         style: defaultTextStyle,
-                        assetsStore: chatStore.assetsStore,
-                        emoteScale: chatStore.settings.emoteScale,
-                        badgeScale: chatStore.settings.badgeScale,
+                        onTapName: () => onTapName(context),
                         showMessage:
                             chatStore.settings.showDeletedMessages ||
                             chatStore.revealedMessageIds.contains(
@@ -414,16 +410,6 @@ class ChatMessage extends StatelessWidget {
                             chatStore.revealMessage(ircMessage.tags['id']!);
                           }
                         },
-                        launchExternal: chatStore.settings.launchUrlExternal,
-                        timestamp: chatStore.settings.timestampType,
-                        forceTimestamp: forceTimestamp,
-                        showHistoricalTimestamps:
-                            chatStore.settings.showHistoricalTimestamps,
-                        channelIdToUserTwitch:
-                            overrideChannelIdToUserTwitch ??
-                            chatStore.assetsStore.channelIdToUserTwitch,
-                        currentChannelId:
-                            overrideCurrentChannelId ?? chatStore.channelId,
                       ),
                     ),
                   ),
@@ -539,23 +525,10 @@ class ChatMessage extends StatelessWidget {
                   if (ircMessage.message != null) ...[
                     Text.rich(
                       TextSpan(
-                        children: ircMessage.generateSpan(
+                        children: _spans(
                           context,
-                          onTapName: () => onTapName(context),
                           style: defaultTextStyle,
-                          assetsStore: chatStore.assetsStore,
-                          emoteScale: chatStore.settings.emoteScale,
-                          badgeScale: chatStore.settings.badgeScale,
-                          launchExternal: chatStore.settings.launchUrlExternal,
-                          timestamp: chatStore.settings.timestampType,
-                          forceTimestamp: forceTimestamp,
-                          showHistoricalTimestamps:
-                              chatStore.settings.showHistoricalTimestamps,
-                          channelIdToUserTwitch:
-                              overrideChannelIdToUserTwitch ??
-                              chatStore.assetsStore.channelIdToUserTwitch,
-                          currentChannelId:
-                              overrideCurrentChannelId ?? chatStore.channelId,
+                          onTapName: () => onTapName(context),
                         ),
                       ),
                     ),
