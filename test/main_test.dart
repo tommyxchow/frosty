@@ -119,7 +119,9 @@ void main() {
           channels: given['channels'] as Map<String, dynamic>,
         );
         final startedFrom = given['startedFrom'] as String?;
-        app.phone.links.startedFrom = startedFrom;
+        app.phone.links
+          ..startedFrom = startedFrom
+          ..noBrowser = given['browser'] == 'missing';
         await startWholeApp(tester, app, twitch);
         twitch.offline = given['network'] == 'offline';
 
@@ -151,11 +153,16 @@ void main() {
         ], c.then['opens']);
         if (c.then['message'] case final String message) {
           expect(find.text(message), findsOneWidget);
+          app.phone.links.noBrowser = false;
           await tester.tap(find.byIcon(Icons.open_in_browser_rounded));
           await tester.pump();
           expect(app.phone.links.opened.single.url, c.when.single['link']);
         } else {
           expect(find.byType(SnackBar), findsNothing);
+          expect(
+            [for (final link in app.phone.links.opened) link.url],
+            [?c.then['browser']],
+          );
         }
       },
     );

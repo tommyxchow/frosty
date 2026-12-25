@@ -25,7 +25,7 @@
     }
   },
   {
-    "name": "a link tapped while nothing on the screen moves doesn't open yet",
+    "name": "a link tapped while nothing on the screen moves opens too",
     "given": {
       "channels": {
         "rowan": "Rowan",
@@ -41,9 +41,14 @@
       }
     ],
     "then": {
-      "opens": []
-    },
-    "bug": "The channel is ready, but opening it waits for the next time the screen is drawn, and nothing asks for that. It opens at the next touch or change. It should open by itself."
+      "opens": [
+        {
+          "login": "rowan",
+          "name": "Rowan",
+          "id": "id-of-rowan"
+        }
+      ]
+    }
   },
   {
     "name": "a link from the mobile site opens the channel",
@@ -157,7 +162,7 @@
     }
   },
   {
-    "name": "a link to a video opens whoever is called videos",
+    "name": "a link to a video opens in a browser",
     "given": {
       "channels": {
         "rowan": "Rowan",
@@ -172,15 +177,155 @@
       }
     ],
     "then": {
+      "opens": [],
+      "browser": "https://www.twitch.tv/videos/501"
+    }
+  },
+  {
+    "name": "a link to a clip opens in a browser",
+    "given": {
+      "channels": {
+        "rowan": "Rowan",
+        "mapletree": "MapleTree",
+        "videos": "Videos"
+      }
+    },
+    "when": [
+      {
+        "person": "taps a link",
+        "link": "https://www.twitch.tv/rowan/clip/FAKE-CLIP"
+      }
+    ],
+    "then": {
+      "opens": [],
+      "browser": "https://www.twitch.tv/rowan/clip/FAKE-CLIP"
+    }
+  },
+  {
+    "name": "a link to a clip from the mobile site opens in a browser",
+    "given": {
+      "channels": {
+        "rowan": "Rowan",
+        "mapletree": "MapleTree",
+        "videos": "Videos"
+      }
+    },
+    "when": [
+      {
+        "person": "taps a link",
+        "link": "https://m.twitch.tv/clip/FAKE-CLIP"
+      }
+    ],
+    "then": {
+      "opens": [],
+      "browser": "https://m.twitch.tv/clip/FAKE-CLIP"
+    }
+  },
+  {
+    "name": "a link to a category opens in a browser",
+    "given": {
+      "channels": {
+        "rowan": "Rowan",
+        "mapletree": "MapleTree",
+        "videos": "Videos"
+      }
+    },
+    "when": [
+      {
+        "person": "taps a link",
+        "link": "https://www.twitch.tv/directory/category/gardening"
+      }
+    ],
+    "then": {
+      "opens": [],
+      "browser": "https://www.twitch.tv/directory/category/gardening"
+    }
+  },
+  {
+    "name": "a link to a channel's old kind of video address opens in a browser",
+    "given": {
+      "channels": {
+        "rowan": "Rowan",
+        "mapletree": "MapleTree",
+        "videos": "Videos"
+      }
+    },
+    "when": [
+      {
+        "person": "taps a link",
+        "link": "https://www.twitch.tv/rowan/video/501"
+      }
+    ],
+    "then": {
+      "opens": [],
+      "browser": "https://www.twitch.tv/rowan/video/501"
+    }
+  },
+  {
+    "name": "a page name in capitals opens in a browser too",
+    "given": {
+      "channels": {
+        "rowan": "Rowan",
+        "mapletree": "MapleTree",
+        "videos": "Videos"
+      }
+    },
+    "when": [
+      {
+        "person": "taps a link",
+        "link": "https://www.twitch.tv/Directory"
+      }
+    ],
+    "then": {
+      "opens": [],
+      "browser": "https://www.twitch.tv/Directory"
+    }
+  },
+  {
+    "name": "a link to a channel's list of videos opens the channel",
+    "given": {
+      "channels": {
+        "rowan": "Rowan",
+        "mapletree": "MapleTree",
+        "videos": "Videos"
+      }
+    },
+    "when": [
+      {
+        "person": "taps a link",
+        "link": "https://www.twitch.tv/rowan/videos"
+      }
+    ],
+    "then": {
       "opens": [
         {
-          "login": "videos",
-          "name": "Videos",
-          "id": "id-of-videos"
+          "login": "rowan",
+          "name": "Rowan",
+          "id": "id-of-rowan"
         }
       ]
+    }
+  },
+  {
+    "name": "a link to a video on a phone without a browser says it can't be opened",
+    "given": {
+      "channels": {
+        "rowan": "Rowan",
+        "mapletree": "MapleTree",
+        "videos": "Videos"
+      },
+      "browser": "missing"
     },
-    "bug": "The first part of any address is taken for a channel. Videos, clips and categories should open in a browser."
+    "when": [
+      {
+        "person": "taps a link",
+        "link": "https://www.twitch.tv/videos/501"
+      }
+    ],
+    "then": {
+      "opens": [],
+      "message": "Unable to navigate to 'https://www.twitch.tv/videos/501'"
+    }
   },
   {
     "name": "two links open two channels, the last on top",
@@ -217,7 +362,7 @@
     }
   },
   {
-    "name": "a link that starts the app opens its channel twice",
+    "name": "a link that starts the app opens its channel once",
     "given": {
       "channels": {
         "rowan": "Rowan",
@@ -233,14 +378,8 @@
           "login": "rowan",
           "name": "Rowan",
           "id": "id-of-rowan"
-        },
-        {
-          "login": "rowan",
-          "name": "Rowan",
-          "id": "id-of-rowan"
         }
       ]
-    },
-    "bug": "The phone hands over the link that started the app twice, once when asked and once with the links that follow, and both are opened. Two videos and two chats run, and it takes two steps back to reach the home page. It should open once."
+    }
   }
 ]

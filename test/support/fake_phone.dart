@@ -461,6 +461,7 @@ FakeLinks fakeLinks() {
     (_) => links.startedFrom,
   );
   answerChannel(const MethodChannel('plugins.flutter.io/url_launcher'), (call) {
+    if (links.noBrowser) return false;
     if (call.method == 'launch') {
       final arguments = call.arguments as Map;
       links.opened.add((
@@ -492,6 +493,9 @@ class FakeLinks {
   /// The link that started the app, if one did. Like the real plugin, it goes
   /// to whoever asks for it and also to the first listener.
   String? startedFrom;
+
+  /// While true, nothing on the phone can open a web page.
+  bool noBrowser = false;
 
   /// Links the app opened, and whether inside the app or in the browser.
   final opened = <({String url, bool inApp})>[];

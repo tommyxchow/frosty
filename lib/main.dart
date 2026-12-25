@@ -229,6 +229,37 @@ class MyApp extends StatefulWidget {
 }
 
 class _MyAppState extends State<MyApp> {
+/// First parts of a Twitch address that are a page of its own and not a channel.
+const _twitchPages = {
+  'clip',
+  'collections',
+  'directory',
+  'downloads',
+  'drops',
+  'embed',
+  'inventory',
+  'jobs',
+  'login',
+  'moderator',
+  'p',
+  'popout',
+  'search',
+  'settings',
+  'subscriptions',
+  'team',
+  'turbo',
+  'videos',
+  'wallet',
+};
+
+/// Whether [uri] leads to a channel, or to Twitch's home page.
+bool _isChannelLink(Uri uri) => switch (uri.pathSegments) {
+  [final page, ...] when _twitchPages.contains(page.toLowerCase()) => false,
+  // A clip or a video under the name of its channel.
+  [_, 'clip' || 'video' || 'v', _, ...] => false,
+  _ => true,
+};
+
   final AppLinks _appLinks = AppLinks();
   StreamSubscription<Uri>? _linkSubscription;
 
@@ -278,25 +309,13 @@ class _MyAppState extends State<MyApp> {
     );
   }
 
-  Future<void> _initDeepLinks() async {
-    try {
-      // Handle links when app is already open
-      _linkSubscription = _appLinks.uriLinkStream.listen((uri) {
-        handleDeepLink(uri);
-      });
-
-      // Handle the initial link if app was opened from a link.
-      // Add timeout to prevent indefinite blocking on certain Android lifecycle states.
-      final initialLink = await _appLinks.getInitialLink().timeout(
-        const Duration(seconds: 3),
-        onTimeout: () => null,
-      );
-      if (initialLink != null) {
-        handleDeepLink(initialLink);
-      }
-    } catch (e) {
-      debugPrint('Failed to initialize deep links: $e');
-    }
+  void _initDeepLinks() {
+    // The link that started the app comes through here too, so asking for it as
+    // well would open it twice.
+    _linkSubscription = _appLinks.uriLinkStream.listen(
+      handleDeepLink,
+      onError: (Object e) => debugPrint('Failed to receive a deep link: $e'),
+    );
   }
 
   Future<void> handleDeepLink(Uri uri) async {
@@ -325,6 +344,24 @@ class _MyAppState extends State<MyApp> {
         final user = await twitchApi.getUser(userLogin: channelName);
 
         final route = MaterialPageRoute(
+    void showFailure() {
+      if (navigatorKey.currentContext == null) return;
+      ScaffoldMessenger.of(
+        navigatorKey.currentContext!,
+      ).showSnackBar(failureSnackbar);
+    }
+
+    // Videos, clips and Twitch's other pages have no screen in the app.
+    if (!_isChannelLink(uri)) {
+      try {
+        if (await launchUrl(uri, mode: LaunchMode.inAppWebView)) return;
+      } catch (e) {
+        debugPrint('Failed to open link $uri due to error: $e');
+      }
+      showFailure();
+      return;
+    }
+
           settings: const RouteSettings(name: VideoChat.routeName),
           builder: (context) => VideoChat(
             userId: user.id,
@@ -333,28 +370,17 @@ class _MyAppState extends State<MyApp> {
           ),
         );
 
-        if (navigatorKey.currentState == null) return;
-
-        WidgetsBinding.instance.addPostFrameCallback(
-          (_) => navigatorKey.currentState?.push(route),
-        );
+        navigatorKey.currentState?.push(route);
       } catch (e) {
         // If we get here, there was most likely an error with the Twitch API call and/or this isn't really a channel link
         debugPrint('Failed to open link $uri due to error: $e');
-
-        if (navigatorKey.currentContext == null) return;
-        ScaffoldMessenger.of(
-          navigatorKey.currentContext!,
-        ).showSnackBar(failureSnackbar);
+        showFailure();
       }
     }
     // TODO: Here we can implement handlers for other types of links
     else {
       // If we get here, it's a link format that we're unable to handle
-      if (navigatorKey.currentContext == null) return;
-      ScaffoldMessenger.of(
-        navigatorKey.currentContext!,
-      ).showSnackBar(failureSnackbar);
+      showFailure();
     }
   }
 
