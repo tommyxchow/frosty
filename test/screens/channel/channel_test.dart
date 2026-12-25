@@ -795,9 +795,7 @@ void main() {
       });
     });
 
-    // Known bug, pinned as is: it should say nothing until Twitch answers, and
-    // nothing when it can't. The channel may well be live.
-    testWidgets('a channel nobody could ask about says it is offline', (
+    testWidgets('a channel nobody could ask about is not called offline', (
       tester,
     ) async {
       await withApp(tester, settings: chatOnly, (app) async {
@@ -806,7 +804,7 @@ void main() {
         await screen.open();
         await screen.waitUntilOffline();
         expect(screen.seesText('Rowan'), isTrue);
-        expect(screen.seesText('Offline'), isTrue);
+        expect(screen.seesText('Offline'), isFalse);
       });
     });
 

@@ -510,7 +510,8 @@ class _VideoChatState extends State<VideoChat>
               offlineChannelInfo: _videoStore.offlineChannelInfo,
               displayName: _chatStore.displayName,
               isCompact: true,
-              isOffline: streamInfo == null,
+              // Until Twitch answers, the channel may well be live.
+              isOffline: _videoStore.offlineChannelInfo != null,
               isInSharedChatMode: _chatStore.isInSharedChatMode,
               showTextShadows: false,
             ),
@@ -521,6 +522,7 @@ class _VideoChatState extends State<VideoChat>
           );
         }
 
+              userLogin: _chatStore.channelName,
         return Scaffold(
           extendBody: true,
           extendBodyBehindAppBar: true,

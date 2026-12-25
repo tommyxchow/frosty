@@ -23,8 +23,9 @@ void main() {
       await app.show(
         Scaffold(
           body: StreamInfoBar(
-            isOffline: live == null,
+            isOffline: offline != null,
             displayName: c.given['openedAs'],
+            userLogin: c.given['login'],
             showUptime: !leaveOut.contains('time'),
             showViewerCount: !leaveOut.contains('viewers'),
             showCategory: !leaveOut.contains('game'),
@@ -216,10 +217,8 @@ void main() {
     });
   });
 
-  // Known bug, pinned as is: the name should be cut short with dots like the
-  // title. Twitch allows 25 letters, and with larger text they run off the edge
-  // instead.
-  testWidgets('with larger text, a name as long as Twitch allows does not fit '
+  // Twitch allows 25 letters.
+  testWidgets('with larger text, a name as long as Twitch allows is cut short '
       'beside the video buttons', (tester) async {
     await withApp(tester, (app) async {
       await app.show(
@@ -238,7 +237,13 @@ void main() {
         ),
         textScale: 1.3,
       );
-      expect('${tester.takeException()}', contains('overflowed'));
+      expect(tester.takeException(), isNull);
+      final name = find.text('MapleTreeGardenWatcher_42');
+      expect(tester.getSize(name).width, greaterThan(200));
+      expect(
+        tester.getRect(name).right,
+        lessThanOrEqualTo(tester.getRect(find.byType(StreamInfoBar)).right),
+      );
     });
   });
 }

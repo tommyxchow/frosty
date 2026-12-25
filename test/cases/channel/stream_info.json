@@ -67,20 +67,18 @@
     "then": { "shows": ["Rowan", "Offline"], "pictureOf": "rowan" }
   },
   {
-    "name": "an offline channel sent with no login asks for the picture by name",
-    "given": { "offline": { "name": "Rowan", "login": "", "title": "", "game": "" }, "openedAs": "Rowan" },
-    "then": { "shows": ["Rowan", "Offline"], "pictureOf": "Rowan" }
+    "name": "an offline channel sent with no login keeps the login it was opened with",
+    "given": { "offline": { "name": "テスト", "login": "", "title": "", "game": "" }, "openedAs": "テスト", "login": "rowan" },
+    "then": { "shows": ["テスト (rowan)", "Offline"], "pictureOf": "rowan" }
   },
   {
     "name": "before Twitch answers, the name it was opened with shows",
-    "given": { "offline": null, "openedAs": "Rowan" },
-    "then": { "shows": ["Rowan", "Offline"], "pictureOf": "Rowan" },
-    "bug": "It should show only the name. Nobody knows yet whether the channel is offline."
+    "given": { "openedAs": "Rowan", "login": "rowan" },
+    "then": { "shows": ["Rowan"], "pictureOf": "rowan" }
   },
   {
-    "name": "before Twitch answers, a name in other letters has empty brackets",
-    "given": { "offline": null, "openedAs": "テスト" },
-    "then": { "shows": ["テスト ()", "Offline"], "pictureOf": "テスト" },
-    "bug": "It should show only テスト (rowan), without saying Offline, and ask for the picture of rowan. The screen knows the login but passes on only the name, and Twitch finds no picture for a name in other letters."
+    "name": "before Twitch answers, a name in other letters shows its login too",
+    "given": { "openedAs": "テスト", "login": "rowan" },
+    "then": { "shows": ["テスト (rowan)"], "pictureOf": "rowan" }
   }
 ]
