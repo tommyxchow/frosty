@@ -34,6 +34,7 @@ import 'package:frosty/stores/global_assets_store.dart';
 import 'package:frosty/theme.dart';
 import 'package:frosty/utils.dart';
 import 'package:frosty/widgets/alert_message.dart';
+import 'package:frosty/widgets/still_pictures.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mobx/mobx.dart';
 import 'package:provider/provider.dart';
@@ -317,7 +318,10 @@ class _MyAppState extends State<MyApp> {
 
         return MaterialApp(
           title: 'Frosty',
-          builder: buildWithLegacyMaterial,
+          builder: (context, child) => buildWithLegacyMaterial(
+            context,
+            StillPictures(child: child!),
+          ),
           theme: themes.light,
           darkTheme: themes.dark,
           themeMode: settingsStore.themeType == ThemeType.system

@@ -56,7 +56,7 @@ Each case becomes a test with the same name, and a failure starts with the file 
 | a function | `runCases` in `cases.dart`, or `runWidgetCases` when a case needs time or the app |
 | a screen, a store or chat | `withApp` in `test_app.dart` |
 | an API client | `fakeHttp()` in `fake_http.dart` |
-| emotes, badges and shared chats | `offer`, `answerEmoteSets` and `answerSharedChat` in `fake_emotes.dart` |
+| emotes, badges and shared chats | `offer`, `answerEmoteSets`, `answerUserEmotes` and `answerSharedChat` in `fake_emotes.dart` |
 | an error nobody in the app handles | `crashesFrom` in `uncaught.dart` |
 | one plugin | its own function in `fake_phone.dart`, like `fakeSecureStorage()` |
 | a timer on its own | `fakeAsync` from `fake_async.dart` |

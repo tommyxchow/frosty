@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:frosty/widgets/chat_input/chat_text_field.dart';
 import 'package:frosty/widgets/user_actions_modal.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -160,7 +161,98 @@ void main() {
     });
   });
 
+  testWidgets('outside chat there is nobody to highlight', (tester) async {
+    await _withMenu(tester, (app) async {
+      expect(find.textContaining('Highlight'), findsNothing);
+    });
+  });
+
   group('in chat', () {
+    /// The edge that makes the message with [text] stand out, or null.
+    Color? edgeOf(ChatScreen screen, String text) {
+      for (final container in screen.tester.widgetList<Container>(
+        find.descendant(
+          of: screen.message(text),
+          matching: find.byType(Container),
+        ),
+      )) {
+        if (container.decoration case BoxDecoration(
+          border: Border(:final left),
+        )) {
+          return left.color;
+        }
+      }
+      return null;
+    }
+
+    testWidgets('highlighting someone marks what they wrote and write next, '
+        'and is saved', (tester) async {
+      await withChat(tester, (screen) async {
+        await screen.receive([
+          chatLine('Good morning', from: 'rowan'),
+          chatLine('Hello', from: 'juniper', tags: {'user-id': '1003'}),
+        ]);
+        expect(edgeOf(screen, 'Good morning'), isNull);
+
+        await screen.openPersonMenu('rowan');
+        await screen.tap(find.text('Highlight rowan'));
+        await screen.tapAway();
+        await screen.receive([chatLine('Still here', from: 'rowan')]);
+
+        final accent = Theme.of(
+          tester.element(find.byType(ChatTextField)),
+        ).colorScheme.primary;
+        expect(edgeOf(screen, 'Good morning'), accent);
+        expect(edgeOf(screen, 'Still here'), accent);
+        expect(edgeOf(screen, 'Hello'), isNull);
+        expect(screen.app.settings.toJson()['highlightedChatters'], ['1001']);
+      });
+    });
+
+    testWidgets('someone highlighted before stands out in another chat until '
+        'that is stopped', (tester) async {
+      await withChat(
+        tester,
+        settings: {
+          'highlightedChatters': ['1003', '1001'],
+        },
+        (screen) async {
+          final fern = await screen.addChat();
+          await screen.receive([
+            chatLine('Good morning', from: 'rowan', channel: 'fern'),
+          ], from: fern);
+          expect(edgeOf(screen, 'Good morning'), isNotNull);
+
+          await screen.openPersonMenu('rowan');
+          expect(find.text('Highlight rowan'), findsNothing);
+          await screen.tap(find.text('Stop highlighting rowan'));
+          await screen.tapAway();
+          expect(edgeOf(screen, 'Good morning'), isNull);
+          expect(screen.app.settings.highlightedChatters, ['1003']);
+        },
+      );
+    });
+
+    testWidgets('a mention by someone highlighted still looks like a mention', (
+      tester,
+    ) async {
+      await withChat(
+        tester,
+        settings: {
+          'highlightedChatters': ['1001'],
+        },
+        (screen) async {
+          await screen.receive([chatLine('hello willow', from: 'rowan')]);
+          expect(
+            edgeOf(screen, 'hello willow'),
+            Theme.of(
+              tester.element(find.byType(ChatTextField)),
+            ).colorScheme.error,
+          );
+        },
+      );
+    });
+
     /// Blocks Rowan from chat, and returns what they are seen writing next.
     Future<List<List<String>>> writesAfterBlocking(
       ChatScreen screen,

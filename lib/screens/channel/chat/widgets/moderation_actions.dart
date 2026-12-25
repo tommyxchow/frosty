@@ -3,6 +3,7 @@ import 'package:frosty/apis/base_api_client.dart';
 import 'package:frosty/screens/channel/chat/stores/chat_store.dart';
 import 'package:frosty/screens/onboarding/login_webview.dart';
 import 'package:frosty/screens/settings/stores/auth_store.dart';
+import 'package:frosty/utils/twitch_oauth_scopes.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Moderator actions (delete / timeout / ban, plus unban) for [targetUserId],
@@ -73,7 +74,7 @@ class ModerationActions extends StatelessWidget {
           onTap: () {
             Navigator.pop(context);
             // Use the root navigator after closing the sheet.
-            openEnableModeratorTools(auth);
+            openAllowFeature(auth, TwitchFeature.moderatorTools);
           },
           leading: const Icon(Icons.shield_outlined),
           title: const Text('Turn on moderator tools'),

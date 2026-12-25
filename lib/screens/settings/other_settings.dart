@@ -35,7 +35,7 @@ class _OtherSettingsState extends State<OtherSettings> {
       builder: (context) => FrostyDialog(
         title: 'Reset all settings?',
         message:
-            'This also clears your pinned channels, muted words, and added chats. You can\'t undo it.',
+            'This also clears your pinned channels, muted words, highlighted chatters, and added chats. You can\'t undo it.',
         actions: [
           TextButton(
             onPressed: Navigator.of(context).pop,

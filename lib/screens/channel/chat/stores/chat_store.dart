@@ -6,6 +6,7 @@ import 'dart:math' show min;
 
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter/services.dart';
+import 'package:frosty/addresses.dart';
 import 'package:frosty/apis/twitch_api.dart';
 import 'package:frosty/models/badges.dart';
 import 'package:frosty/models/emotes.dart';
@@ -21,6 +22,7 @@ import 'package:frosty/screens/channel/chat/stores/sleep_timer.dart';
 import 'package:frosty/screens/settings/stores/auth_store.dart';
 import 'package:frosty/screens/settings/stores/settings_store.dart';
 import 'package:frosty/utils.dart';
+import 'package:frosty/utils/twitch_oauth_scopes.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mobx/mobx.dart';
 import 'package:web_socket_channel/io.dart';
@@ -654,6 +656,12 @@ abstract class ChatStoreBase with Store {
       ),
     );
 
+    // Signing in, allowing Frosty to see every emote, and turning Twitch's
+    // emotes on all happen with chat open.
+    reactions.add(
+      reaction((_) => _whoseMoreEmotes, (_) => _loadMoreUserEmotes()),
+    );
+
     // Start chat delay countdown when toggling video on, cancel when off
     reactions.add(
       reaction((_) => settings.showVideo, (showVideo) {
@@ -987,6 +995,7 @@ abstract class ChatStoreBase with Store {
                 },
               );
             }
+            _loadMoreUserEmotes();
             continue;
           case Command.none:
             debugPrint('Unknown command: ${parsedIRCMessage.command}');
@@ -1066,6 +1075,32 @@ abstract class ChatStoreBase with Store {
         _hasConnected = true;
       }
     }
+  }
+
+  /// The signed-in user, when Frosty may see every emote they have and shows
+  /// Twitch's.
+  String? get _whoseMoreEmotes =>
+      settings.showTwitchEmotes && auth.isAllowed(TwitchFeature.everyEmote)
+      ? auth.user.details?.id
+      : null;
+
+  /// Loads the user's emotes that Twitch leaves out of the emote sets it lists
+  /// on every connection. Someone who didn't allow that keeps those sets.
+  void _loadMoreUserEmotes({bool force = false}) {
+    final userId = _whoseMoreEmotes;
+    if (userId == null) return;
+    assetsStore.loadMoreUserEmotes(
+      userId: userId,
+      channelId: channelId,
+      isStillWanted: () => auth.user.details?.id == userId,
+      force: force,
+    );
+  }
+
+  /// Fetches everything again because the user asked for it.
+  Future<void> refreshAssets() {
+    _loadMoreUserEmotes(force: true);
+    return getAssets();
   }
 
   // Fetch the assets used in chat including badges and emotes.
@@ -1191,7 +1226,7 @@ abstract class ChatStoreBase with Store {
     _sevenTVChannel?.sink.close(1000);
     _sevenTVGreetedAt = null;
     _sevenTVChannel = IOWebSocketChannel.connect(
-      Uri.parse('wss://events.7tv.io/v3'),
+      Uri.parse(sevenTVEventsUrl),
       pingInterval: _pingInterval,
       // Dart's default client, made here so tests can point it at a local server.
       customClient: HttpClient(),
@@ -1321,7 +1356,7 @@ abstract class ChatStoreBase with Store {
 
     _channel?.sink.close(1000);
     _channel = IOWebSocketChannel.connect(
-      Uri.parse('wss://irc-ws.chat.twitch.tv:443'),
+      Uri.parse(twitchChatUrl),
       pingInterval: _pingInterval,
       customClient: HttpClient(),
     );

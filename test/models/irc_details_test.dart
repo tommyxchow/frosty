@@ -141,6 +141,27 @@ void main() {
     });
   });
 
+  runWidgetCases('irc/emote-pages', (tester, c) async {
+    await withApp(tester, (app) async {
+      final picture = c.given['picture'] as String;
+      await openDetails(
+        app,
+        Emote(
+          name: 'treeWave',
+          url: picture,
+          type: EmoteType.values.byName(c.given['kind']),
+          zeroWidth: false,
+        ),
+      );
+      await _tapRow(tester, _copyUrl);
+      expect(app.phone.system.clipboard, picture);
+
+      await _tapRow(tester, 'Details');
+      await _tapRow(tester, _open);
+      expect(app.phone.links.opened, [(url: c.then['opens'], inApp: true)]);
+    });
+  });
+
   testWidgets('copying the picture address copies it and closes the sheet', (
     tester,
   ) async {

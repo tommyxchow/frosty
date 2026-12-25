@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:frosty/addresses.dart';
 import 'package:frosty/main.dart';
 import 'package:frosty/screens/onboarding/login_webview.dart';
 import 'package:frosty/screens/settings/stores/auth_store.dart';
@@ -54,7 +55,8 @@ class UnauthorizedInterceptor extends Interceptor {
           title: 'Turn on moderator tools',
           message: enableModeratorToolsDialogMessage(),
           primaryLabel: 'Turn on',
-          onPrimary: () => openEnableModeratorTools(_authStore),
+          onPrimary: () =>
+              openAllowFeature(_authStore, TwitchFeature.moderatorTools),
         );
         handler.reject(err);
         return;
@@ -151,8 +153,8 @@ class UnauthorizedInterceptor extends Interceptor {
 
   bool _isTwitchHelixOrOAuth(Uri uri) {
     final url = uri.toString();
-    return url.startsWith('https://api.twitch.tv/helix') ||
-        url.startsWith('https://id.twitch.tv/oauth2');
+    return url.startsWith(twitchHelixUrl) ||
+        url.startsWith(twitchOAuthUrl);
   }
 }
 

@@ -4,4 +4,8 @@
          to allow setting breakpoints, to provide hot reload, etc.
     -->
     <uses-permission android:name="android.permission.INTERNET"/>
+
+    <!-- The pretend Twitch of docs/pretend-twitch.md has no https. Only a debug
+         build may ask it. -->
+    <application android:usesCleartextTraffic="true"/>
 </manifest>

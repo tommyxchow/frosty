@@ -1,14 +1,17 @@
 import 'package:frosty/main.dart';
 import 'package:frosty/screens/settings/stores/auth_store.dart';
+import 'package:frosty/utils/twitch_oauth_scopes.dart';
 import 'package:frosty/widgets/frosty_app_bar.dart';
 import 'package:frosty/widgets/frosty_dialog.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
-/// Pushes the atomic moderator-scopes upgrade WebView. Ends when it is closed.
-Future<void> openEnableModeratorTools(
-  AuthStore authStore, {
+/// Opens the login page to add the permissions of [feature] to the sign-in in
+/// use. Ends when it is closed.
+Future<void> openAllowFeature(
+  AuthStore authStore,
+  TwitchFeature feature, {
   BuildContext? context,
 }) async {
   final navContext = context ?? navigatorKey.currentContext;
@@ -17,7 +20,7 @@ Future<void> openEnableModeratorTools(
     MaterialPageRoute<void>(
       builder: (context) => Provider<AuthStore>.value(
         value: authStore,
-        child: const LoginWebView(upgradeModeratorScopes: true),
+        child: LoginWebView(adds: feature),
       ),
     ),
   );
@@ -28,15 +31,11 @@ class LoginWebView extends StatefulWidget {
   /// Optional widget to navigate to after successful login
   final Widget? routeAfter;
 
-  /// When true, requests core + moderator scopes and runs the atomic upgrade
-  /// commit instead of a full [AuthStore.login].
-  final bool upgradeModeratorScopes;
+  /// What the sign-in in use is about to be allowed as well. It is kept unless
+  /// that works, while without this the page is a full [AuthStore.login].
+  final TwitchFeature? adds;
 
-  const LoginWebView({
-    super.key,
-    this.routeAfter,
-    this.upgradeModeratorScopes = false,
-  });
+  const LoginWebView({super.key, this.routeAfter, this.adds});
 
   @override
   State<LoginWebView> createState() => _LoginWebViewState();
@@ -49,18 +48,14 @@ class _LoginWebViewState extends State<LoginWebView> {
       .createAuthWebViewController(
         findLoginPage: () => mounted ? ModalRoute.of(context) : null,
         routeAfter: widget.routeAfter,
-        upgradeModeratorScopes: widget.upgradeModeratorScopes,
+        adds: widget.adds,
       );
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: FrostyAppBar(
-        title: Text(
-          widget.upgradeModeratorScopes
-              ? 'Turn on moderator tools'
-              : 'Log in with Twitch',
-        ),
+        title: Text(widget.adds?.pageTitle ?? 'Log in with Twitch'),
         actions: [
           IconButton(
             icon: const Icon(Icons.help_rounded),

@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter_mobx/flutter_mobx.dart';
+import 'package:frosty/addresses.dart';
 import 'package:frosty/constants.dart';
 import 'package:frosty/screens/settings/stores/settings_store.dart';
 import 'package:frosty/screens/settings/widgets/settings_list_select.dart';
@@ -92,7 +93,7 @@ class ChatSettings extends StatelessWidget {
                               alignment: PlaceholderAlignment.middle,
                               child: FrostyCachedNetworkImage(
                                 imageUrl:
-                                    'https://static-cdn.jtvnw.net/badges/v1/bbbe0db0-a598-423e-86d0-f9fb98ca1933/3',
+                                    '$twitchBadgePicturesUrl/bbbe0db0-a598-423e-86d0-f9fb98ca1933/3',
                                 height:
                                     defaultBadgeSize * settingsStore.badgeScale,
                                 width:
@@ -104,7 +105,7 @@ class ChatSettings extends StatelessWidget {
                               alignment: PlaceholderAlignment.middle,
                               child: FrostyCachedNetworkImage(
                                 imageUrl:
-                                    'https://static-cdn.jtvnw.net/emoticons/v2/425618/default/dark/3.0',
+                                    '$twitchEmotePicturesUrl/425618/default/dark/3.0',
                                 height:
                                     defaultEmoteSize * settingsStore.emoteScale,
                                 width:
@@ -354,6 +355,12 @@ class ChatSettings extends StatelessWidget {
             title: 'FFZ badges',
             value: settingsStore.showFFZBadges,
             onChanged: (newValue) => settingsStore.showFFZBadges = newValue,
+          ),
+          SettingsListSwitch(
+            title: 'Animated emotes',
+            subtitle: const Text('Plays emotes and badges that move.'),
+            value: settingsStore.animateEmotes,
+            onChanged: (newValue) => settingsStore.animateEmotes = newValue,
           ),
         ],
       ),

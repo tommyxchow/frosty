@@ -38,7 +38,7 @@
     }
   },
   {
-    "name": "resetting chat settings also clears muted words and the extra chat tabs",
+    "name": "resetting chat settings also clears muted words, highlighted chatters and the extra chat tabs",
     "given": "every setting changed, as in settings-reading",
     "when": [
       {
@@ -66,6 +66,7 @@
         "showBTTVBadges",
         "showFFZEmotes",
         "showFFZBadges",
+        "animateEmotes",
         "emoteMenuButtonOnLeft",
         "persistChatTabs",
         "secondaryTabs",
@@ -80,6 +81,7 @@
         "autoSyncChatDelay",
         "chatDelay",
         "mutedWords",
+        "highlightedChatters",
         "matchWholeWord"
       ]
     }
@@ -155,6 +157,7 @@
         "showBTTVBadges",
         "showFFZEmotes",
         "showFFZBadges",
+        "animateEmotes",
         "emoteMenuButtonOnLeft",
         "persistChatTabs",
         "secondaryTabs",
@@ -169,6 +172,7 @@
         "autoSyncChatDelay",
         "chatDelay",
         "mutedWords",
+        "highlightedChatters",
         "matchWholeWord",
         "shareCrashLogsAndAnalytics",
         "fullScreen",

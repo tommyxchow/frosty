@@ -33,6 +33,7 @@ class AccentColorSetting extends StatelessWidget {
               context: context,
               builder: (context) => AccentColorPickerDialog(
                 initialColor: Color(settingsStore.accentColor),
+                defaultColor: const Color(SettingsStore.defaultAccentColor),
                 onColorChanged: (newColor) =>
                     settingsStore.accentColor = newColor.toARGB32(),
               ),

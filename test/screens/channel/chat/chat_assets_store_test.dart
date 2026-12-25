@@ -157,6 +157,111 @@ void main() {
     });
   });
 
+  runWidgetCases('chat-tabs/every-emote', (tester, c) async {
+    await withApp(tester, (app) async {
+      final given = c.given;
+      final down = [...?given['down'] as List?];
+      final maple = _channelIds['Maple']!;
+      offer(
+        app.http,
+        {'twitch channel': given['channel']},
+        down: [if (down.remove('channel')) 'twitch channel'],
+      );
+      final sets = given['sets'] as Map<String, dynamic>;
+      answerOwnedEmoteSets(app.http, sets, given['owners']);
+      for (final MapEntry(key: id, value: set) in sets.entries) {
+        if (set['down'] != true) continue;
+        app.http.mock.onGet(
+          'https://api.twitch.tv/helix/chat/emotes/set',
+          queryParameters: {'emote_set_id': id},
+          (server) => server.reply(500, {'message': 'Down'}),
+        );
+      }
+      answerUserEmotes(
+        app.http,
+        pages: [
+          for (final page in given['mine']) [...page],
+        ],
+        following: {
+          maple: [...given['following']],
+          for (final MapEntry(key: id, value: emotes) in {
+            ...?given['followingElsewhere'] as Map?,
+          }.entries)
+            id: [...emotes],
+        },
+        down: [for (final it in down) it == 'following' ? maple : it],
+      );
+
+      final assets = await app.openAssets();
+      late List<Json> menu;
+      late Map<String, Emote> mine;
+      app.onClose(
+        autorun((_) {
+          mine = assets.userEmoteToObject;
+          menu = [
+            for (final MapEntry(key: title, value: emotes)
+                in assets.userEmoteSectionToEmotes.entries)
+              {
+                'title': title,
+                'emotes': [for (final emote in emotes) emote.name],
+              },
+          ];
+        }).call,
+      );
+      assets.load().ignore();
+      assets
+          .userEmotesFuture(
+            emoteSets: [...sets.keys],
+            headers: const {},
+            onError: _noEmotes,
+          )
+          .ignore();
+      assets
+          .loadMoreUserEmotes(
+            userId: '9001',
+            channelId: maple,
+            isStillWanted: () => true,
+          )
+          .ignore();
+      await tester.pumpSeconds(9);
+
+      expect({
+        'menu': menu,
+        'canWrite': [...mine.keys],
+        if (c.then['kindOfSmile'] != null)
+          'kindOfSmile': sourceOf(mine['smile']!),
+      }, c.then);
+    });
+  });
+
+  testWidgets("one account's emotes are gone while the next one's load", (
+    tester,
+  ) async {
+    await withApp(tester, (app) async {
+      answerUserEmotes(
+        app.http,
+        pages: [
+          [
+            {'name': 'hyped', 'type': 'hypetrain', 'owner': '1001'},
+          ],
+        ],
+      );
+      final assets = await app.openAssets();
+      Future<void> loadFor(String userId) => assets.loadMoreUserEmotes(
+        userId: userId,
+        channelId: _channelIds['Maple']!,
+        isStillWanted: () => true,
+      );
+      await tester.pumpThrough(loadFor('9001'));
+      expect(assets.userEmoteToObject.keys, ['hyped']);
+
+      loadFor('1002').ignore();
+      expect(assets.userEmoteToObject, isEmpty);
+      await tester.pumpSeconds(1);
+      expect(assets.userEmoteToObject, isEmpty);
+    });
+  });
+
   runWidgetCases('chat-tabs/recent-emotes', (tester, c) async {
     final saved = [
       for (final each in c.given['saved']) jsonEncode(emoteFrom(each)),

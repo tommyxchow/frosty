@@ -125,6 +125,7 @@ const twitchControls = {
   'preview background': {
     'data-a-target': 'player-overlay-preview-background',
   },
+  'play button': { 'data-a-target': 'player-overlay-play-button' },
 };
 
 class Page {
@@ -378,6 +379,12 @@ class Page {
         return this.video.pause();
       case 'video plays':
         return this.video.play();
+      case 'person taps the play button':
+        if (this.styled(this.playButton, /pointer-events:\s*none|display:\s*none/)) {
+          return;
+        }
+        this.blocked = false;
+        return this.video.play();
       case 'person mutes':
         return Object.assign(this.video, { muted: true, volume: 0 });
       case 'captions turn on':
@@ -398,12 +405,21 @@ class Page {
     }
   }
 
+  get playButton() {
+    return this.find('[data-a-target="player-overlay-play-button"]')[0];
+  }
+
   // Whether any style on the page hides [element].
   hides(element) {
+    return this.styled(element, /display:\s*none|opacity:\s*0/);
+  }
+
+  // Whether a style on the page gives [element] a rule like [wanted].
+  styled(element, wanted) {
     return this.find('style').some((style) =>
       [...style.textContent.matchAll(/([^{}]+)\{([^}]*)\}/g)].some(
         ([, selectors, rules]) =>
-          /display:\s*none/.test(rules) &&
+          wanted.test(rules) &&
           selectors
             .split(',')
             .some((one) => matches(element, parseSelector(one.trim()))),

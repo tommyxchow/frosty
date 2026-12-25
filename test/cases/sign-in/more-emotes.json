@@ -1,0 +1,442 @@
+[
+  {
+    "name": "a sign-in from before the app asked for it still works, and is offered the rest of the emotes",
+    "given": {
+      "saved": {
+        "user_token": "FAKE-WILLOW"
+      },
+      "tokens": {
+        "FAKE-WILLOW": {
+          "id": "9001",
+          "name": "Willow",
+          "permissions": [
+            "chat:read"
+          ]
+        }
+      }
+    },
+    "when": [
+      {
+        "app": "starts"
+      }
+    ],
+    "then": {
+      "signedIn": true,
+      "token": "FAKE-WILLOW",
+      "everyEmote": false,
+      "offersMoreEmotes": true,
+      "dialog": []
+    }
+  },
+  {
+    "name": "a new sign-in can see every emote, so nothing is offered",
+    "given": {
+      "tokens": {
+        "FAKE-WILLOW-NEW": {
+          "id": "9001",
+          "name": "Willow",
+          "permissions": [
+            "chat:read",
+            "user:read:emotes"
+          ]
+        }
+      }
+    },
+    "when": [
+      {
+        "app": "starts"
+      },
+      {
+        "person": "signs in",
+        "token": "FAKE-WILLOW-NEW"
+      }
+    ],
+    "then": {
+      "signedIn": true,
+      "everyEmote": true,
+      "offersMoreEmotes": false
+    }
+  },
+  {
+    "name": "a guest has no emotes of their own, so nothing is offered",
+    "given": {
+      "saved": {
+        "default_token": "FAKE-GUEST"
+      },
+      "tokens": {
+        "FAKE-GUEST": {}
+      }
+    },
+    "when": [
+      {
+        "app": "starts"
+      }
+    ],
+    "then": {
+      "signedIn": false,
+      "offersMoreEmotes": false
+    }
+  },
+  {
+    "name": "with no connection nobody knows what the sign-in may do, so nothing is offered",
+    "given": {
+      "saved": {
+        "user_token": "FAKE-WILLOW"
+      },
+      "tokens": {
+        "FAKE-WILLOW": {
+          "id": "9001",
+          "name": "Willow",
+          "permissions": [
+            "chat:read"
+          ]
+        }
+      }
+    },
+    "when": [
+      {
+        "phone": "goes offline"
+      },
+      {
+        "app": "starts"
+      }
+    ],
+    "then": {
+      "signedIn": false,
+      "offersMoreEmotes": false
+    }
+  },
+  {
+    "name": "someone who allows more emotes stays signed in, with the new sign-in saved",
+    "given": {
+      "saved": {
+        "user_token": "FAKE-WILLOW"
+      },
+      "tokens": {
+        "FAKE-WILLOW": {
+          "id": "9001",
+          "name": "Willow",
+          "permissions": [
+            "chat:read"
+          ]
+        },
+        "FAKE-WILLOW-NEW": {
+          "id": "9001",
+          "name": "Willow",
+          "permissions": [
+            "chat:read",
+            "user:read:emotes"
+          ]
+        }
+      }
+    },
+    "when": [
+      {
+        "app": "starts"
+      },
+      {
+        "person": "allows more emotes",
+        "token": "FAKE-WILLOW-NEW"
+      }
+    ],
+    "then": {
+      "signedIn": true,
+      "user": "9001",
+      "token": "FAKE-WILLOW-NEW",
+      "everyEmote": true,
+      "offersMoreEmotes": false,
+      "moderatorTools": false,
+      "saved": {
+        "user_token": "FAKE-WILLOW-NEW",
+        "last_user_id": "9001"
+      },
+      "asked": [
+        "GET /validate as FAKE-WILLOW",
+        "GET /users as FAKE-WILLOW",
+        "GET /users/blocks as FAKE-WILLOW",
+        "GET /validate as FAKE-WILLOW-NEW"
+      ],
+      "dialog": []
+    }
+  },
+  {
+    "name": "a moderator who allows more emotes keeps their tools",
+    "given": {
+      "saved": {
+        "user_token": "FAKE-WILLOW-MOD",
+        "moderator_scopes_opt_in_user_id": "9001"
+      },
+      "tokens": {
+        "FAKE-WILLOW-MOD": {
+          "id": "9001",
+          "name": "Willow",
+          "permissions": [
+            "chat:read",
+            "user:read:moderated_channels",
+            "moderator:manage:chat_messages",
+            "moderator:manage:banned_users"
+          ]
+        },
+        "FAKE-WILLOW-NEW": {
+          "id": "9001",
+          "name": "Willow",
+          "permissions": [
+            "chat:read",
+            "user:read:emotes",
+            "user:read:moderated_channels",
+            "moderator:manage:chat_messages",
+            "moderator:manage:banned_users"
+          ]
+        }
+      },
+      "moderates": [
+        "2002"
+      ]
+    },
+    "when": [
+      {
+        "app": "starts"
+      },
+      {
+        "person": "allows more emotes",
+        "token": "FAKE-WILLOW-NEW"
+      }
+    ],
+    "then": {
+      "token": "FAKE-WILLOW-NEW",
+      "everyEmote": true,
+      "moderatorTools": true,
+      "moderates": [
+        "2002"
+      ]
+    }
+  },
+  {
+    "name": "allowing more emotes as another account changes nothing",
+    "given": {
+      "saved": {
+        "user_token": "FAKE-WILLOW"
+      },
+      "tokens": {
+        "FAKE-WILLOW": {
+          "id": "9001",
+          "name": "Willow",
+          "permissions": [
+            "chat:read"
+          ]
+        },
+        "FAKE-HAZEL": {
+          "id": "9002",
+          "name": "Hazel",
+          "permissions": [
+            "chat:read",
+            "user:read:emotes"
+          ]
+        }
+      }
+    },
+    "when": [
+      {
+        "app": "starts"
+      },
+      {
+        "person": "allows more emotes",
+        "token": "FAKE-HAZEL"
+      }
+    ],
+    "then": {
+      "signedIn": true,
+      "user": "9001",
+      "token": "FAKE-WILLOW",
+      "offersMoreEmotes": true,
+      "saved": {
+        "user_token": "FAKE-WILLOW",
+        "last_user_id": "9001"
+      },
+      "dialog": [
+        "Emotes not added",
+        "That's another Twitch account. Try again with the one you're logged in with.",
+        "Close"
+      ]
+    }
+  },
+  {
+    "name": "a new sign-in without the permission changes nothing",
+    "given": {
+      "saved": {
+        "user_token": "FAKE-WILLOW"
+      },
+      "tokens": {
+        "FAKE-WILLOW": {
+          "id": "9001",
+          "name": "Willow",
+          "permissions": [
+            "chat:read"
+          ]
+        },
+        "FAKE-WILLOW-SAME": {
+          "id": "9001",
+          "name": "Willow",
+          "permissions": [
+            "chat:read"
+          ]
+        }
+      }
+    },
+    "when": [
+      {
+        "app": "starts"
+      },
+      {
+        "person": "allows more emotes",
+        "token": "FAKE-WILLOW-SAME"
+      }
+    ],
+    "then": {
+      "token": "FAKE-WILLOW",
+      "dialog": [
+        "Emotes not added",
+        "Frosty didn't get permission to see your emotes. You're still logged in.",
+        "Close"
+      ]
+    }
+  },
+  {
+    "name": "allowing more emotes with no connection keeps things as they are",
+    "given": {
+      "saved": {
+        "user_token": "FAKE-WILLOW"
+      },
+      "tokens": {
+        "FAKE-WILLOW": {
+          "id": "9001",
+          "name": "Willow",
+          "permissions": [
+            "chat:read"
+          ]
+        },
+        "FAKE-WILLOW-NEW": {
+          "id": "9001",
+          "name": "Willow",
+          "permissions": [
+            "chat:read",
+            "user:read:emotes"
+          ]
+        }
+      }
+    },
+    "when": [
+      {
+        "app": "starts"
+      },
+      {
+        "phone": "goes offline"
+      },
+      {
+        "person": "allows more emotes",
+        "token": "FAKE-WILLOW-NEW"
+      }
+    ],
+    "then": {
+      "signedIn": true,
+      "token": "FAKE-WILLOW",
+      "dialog": [
+        "Emotes not added",
+        "Something went wrong. You're still logged in, so you can try again.",
+        "Close"
+      ]
+    }
+  },
+  {
+    "name": "a guest who gets there is told to log in first",
+    "given": {
+      "saved": {
+        "default_token": "FAKE-GUEST"
+      },
+      "tokens": {
+        "FAKE-GUEST": {}
+      }
+    },
+    "when": [
+      {
+        "app": "starts"
+      },
+      {
+        "person": "allows more emotes",
+        "token": "FAKE-WILLOW-NEW"
+      }
+    ],
+    "then": {
+      "signedIn": false,
+      "token": "FAKE-GUEST",
+      "dialog": [
+        "Emotes not added",
+        "Log in first, then see all your emotes in the emote menu.",
+        "Close"
+      ]
+    }
+  },
+  {
+    "name": "someone who doesn't want more emotes isn't offered them again, and the phone remembers",
+    "given": {
+      "saved": {
+        "user_token": "FAKE-WILLOW"
+      },
+      "tokens": {
+        "FAKE-WILLOW": {
+          "id": "9001",
+          "name": "Willow",
+          "permissions": [
+            "chat:read"
+          ]
+        }
+      }
+    },
+    "when": [
+      {
+        "app": "starts"
+      },
+      {
+        "person": "doesn't want more emotes"
+      }
+    ],
+    "then": {
+      "signedIn": true,
+      "offersMoreEmotes": false,
+      "saved": {
+        "user_token": "FAKE-WILLOW",
+        "last_user_id": "9001",
+        "closed_permission_offers": "everyEmote"
+      },
+      "dialog": []
+    }
+  },
+  {
+    "name": "the next time the app opens it still doesn't offer them",
+    "given": {
+      "saved": {
+        "user_token": "FAKE-WILLOW",
+        "closed_permission_offers": "everyEmote"
+      },
+      "tokens": {
+        "FAKE-WILLOW": {
+          "id": "9001",
+          "name": "Willow",
+          "permissions": [
+            "chat:read"
+          ]
+        }
+      }
+    },
+    "when": [
+      {
+        "app": "starts"
+      }
+    ],
+    "then": {
+      "signedIn": true,
+      "everyEmote": false,
+      "offersMoreEmotes": false
+    }
+  }
+]

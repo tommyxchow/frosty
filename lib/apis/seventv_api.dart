@@ -1,10 +1,11 @@
 import 'package:dio/dio.dart';
+import 'package:frosty/addresses.dart';
 import 'package:frosty/apis/base_api_client.dart';
 import 'package:frosty/models/emotes.dart';
 
 /// The 7TV service for making API calls.
 class SevenTVApi extends BaseApiClient {
-  SevenTVApi(Dio dio) : super(dio, 'https://7tv.io/v3');
+  SevenTVApi(Dio dio) : super(dio, sevenTVUrl);
 
   @override
   String get service => '7TV';

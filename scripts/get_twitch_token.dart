@@ -4,7 +4,7 @@
 //
 // Opens Twitch in your browser. After you authorize, paste the address you land
 // on back here, and the token goes on your clipboard. Then long-press the
-// Anonymous account in Frosty's settings to sign in with it.
+// "Not logged in" in Frosty's settings to sign in with it.
 //
 // Reads CLIENT_ID from the environment or .env, or asks for it. It never prints
 // the token.
@@ -39,7 +39,7 @@ Future<void> main() async {
   stdout.writeln('Signed in as ${info.login}, until ${_day(info.expires)}.');
   stdout.writeln(
     'The token is on your clipboard. In Frosty, open Settings and long-press '
-    'the Anonymous account to sign in with it.',
+    '"Not logged in" to sign in with it.',
   );
 }
 
@@ -48,9 +48,9 @@ Uri authorizeUrl(String clientId) =>
       'client_id': clientId,
       'redirect_uri': redirectUri,
       'response_type': 'token',
-      // Core scopes only, like the app's own login. Use the in-app "Enable
+      // The same as the app's own login. Use the in-app "Turn on
       // moderator tools" flow when moderator scopes are needed.
-      'scope': twitchUserScopeQuery,
+      'scope': twitchSignInScopes().join(' '),
       // Always shows whose account this is, and lets you switch.
       'force_verify': 'true',
     });

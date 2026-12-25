@@ -306,6 +306,31 @@
     }
   },
   {
+    "name": "my emotes: the failure is passed on",
+    "given": {
+      "call": "my emotes",
+      "with": {
+        "userId": "9001"
+      }
+    },
+    "then": {
+      "everyFailure": "is passed on"
+    }
+  },
+  {
+    "name": "my follower emotes: the failure is passed on",
+    "given": {
+      "call": "my follower emotes",
+      "with": {
+        "userId": "9001",
+        "channelId": "2002"
+      }
+    },
+    "then": {
+      "everyFailure": "is passed on"
+    }
+  },
+  {
     "name": "global badges: the failure is passed on",
     "given": {
       "call": "global badges"

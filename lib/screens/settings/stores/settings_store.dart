@@ -8,6 +8,8 @@ part 'settings_store.g.dart';
 class SettingsStore extends _SettingsStoreBase with _$SettingsStore {
   SettingsStore();
 
+  static const defaultAccentColor = _SettingsStoreBase.defaultAccentColor;
+
   factory SettingsStore.fromJson(Map<String, dynamic> json) {
     SettingsStore store;
     try {
@@ -187,6 +189,7 @@ abstract class _SettingsStoreBase with Store {
   static const defaultShowBTTVBadges = true;
   static const defaultShowFFZEmotes = true;
   static const defaultShowFFZBadges = true;
+  static const defaultAnimateEmotes = true;
 
   // -- Layout --
   static const defaultEmoteMenuButtonOnLeft = false;
@@ -205,6 +208,7 @@ abstract class _SettingsStoreBase with Store {
   static const defaultAutoSyncChatDelay = false;
   static const defaultChatDelay = 0.0;
   static const defaultMutedWords = <String>[];
+  static const defaultHighlightedChatters = <String>[];
   static const defaultMatchWholeWord = true;
 
   // Messages options
@@ -288,6 +292,10 @@ abstract class _SettingsStoreBase with Store {
   @observable
   var showFFZBadges = defaultShowFFZBadges;
 
+  @JsonKey(defaultValue: defaultAnimateEmotes)
+  @observable
+  var animateEmotes = defaultAnimateEmotes;
+
   // Layout options
   @JsonKey(defaultValue: defaultEmoteMenuButtonOnLeft)
   @observable
@@ -354,9 +362,24 @@ abstract class _SettingsStoreBase with Store {
   @observable
   List<String> mutedWords = defaultMutedWords;
 
+  /// The Twitch ids of the people whose messages stand out in every chat. A
+  /// login can change.
+  @JsonKey(defaultValue: defaultHighlightedChatters)
+  @observable
+  List<String> highlightedChatters = defaultHighlightedChatters;
+
   @JsonKey(defaultValue: defaultMatchWholeWord)
   @observable
   bool matchWholeWord = defaultMatchWholeWord;
+
+  @action
+  void toggleHighlightedChatter(String userId) =>
+      highlightedChatters = highlightedChatters.contains(userId)
+      ? [
+          for (final other in highlightedChatters)
+            if (other != userId) other,
+        ]
+      : [...highlightedChatters, userId];
 
   @action
   void resetChatSettings() {
@@ -382,6 +405,7 @@ abstract class _SettingsStoreBase with Store {
     showBTTVBadges = defaultShowBTTVBadges;
     showFFZEmotes = defaultShowFFZEmotes;
     showFFZBadges = defaultShowFFZBadges;
+    animateEmotes = defaultAnimateEmotes;
 
     // Layout
     emoteMenuButtonOnLeft = defaultEmoteMenuButtonOnLeft;
@@ -401,6 +425,7 @@ abstract class _SettingsStoreBase with Store {
     chatDelay = defaultChatDelay;
     syncedChatDelay = defaultChatDelay;
     mutedWords = defaultMutedWords;
+    highlightedChatters = defaultHighlightedChatters;
     matchWholeWord = defaultMatchWholeWord;
   }
 

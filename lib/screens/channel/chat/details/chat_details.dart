@@ -268,7 +268,7 @@ class _ChatDetailsState extends State<ChatDetails> {
     setState(() => _isRefreshingAssets = true);
 
     try {
-      await widget.chatStore.getAssets();
+      await widget.chatStore.refreshAssets();
       if (mounted) {
         HapticFeedback.lightImpact();
         setState(() {

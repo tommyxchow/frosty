@@ -1,4 +1,5 @@
 import 'package:collection/collection.dart';
+import 'package:frosty/addresses.dart';
 import 'package:frosty/constants.dart';
 import 'package:json_annotation/json_annotation.dart';
 
@@ -206,8 +207,7 @@ class Emote {
   factory Emote.fromTwitch(EmoteTwitch emote, EmoteType type) => Emote(
     name: emote.name,
     zeroWidth: false,
-    url:
-        'https://static-cdn.jtvnw.net/emoticons/v2/${emote.id}/default/dark/3.0',
+    url: '$twitchEmotePicturesUrl/${emote.id}/default/dark/3.0',
     type: type,
     ownerId: emote.ownerId,
   );
@@ -215,7 +215,7 @@ class Emote {
   factory Emote.fromBTTV(EmoteBTTV emote, EmoteType type) => Emote(
     name: emote.code,
     zeroWidth: zeroWidthEmotes.contains(emote.code),
-    url: 'https://cdn.betterttv.net/emote/${emote.id}/3x',
+    url: '$bttvEmotePicturesUrl/${emote.id}/3x',
     type: type,
   );
 
@@ -261,11 +261,35 @@ class Emote {
       width: emoteData.host.files.firstOrNull?.width,
       height: emoteData.host.files.firstOrNull?.height,
       zeroWidth: isZeroWidth,
-      url: file != null ? 'https:$url/${file.name}' : '',
+      url: file != null ? '$sevenTVPictureScheme$url/${file.name}' : '',
       type: type,
       ownerDisplayName: emoteData.owner?.displayName,
       ownerUsername: emoteData.owner?.username,
     );
+  }
+
+  /// The page about this emote on the site it came from, or its picture when
+  /// there is none, like for Twitch's own.
+  ///
+  /// The id comes from [url], as emotes saved among the recent ones have no
+  /// other trace of it.
+  @JsonKey(includeToJson: false)
+  String get pageUrl {
+    final id = switch (Uri.tryParse(url)?.pathSegments) {
+      ['emote', final id, ...] when id.isNotEmpty => id,
+      _ => null,
+    };
+    if (id == null) return url;
+    return switch (type) {
+      EmoteType.sevenTVGlobal ||
+      EmoteType.sevenTVChannel => 'https://7tv.app/emotes/$id',
+      EmoteType.bttvGlobal ||
+      EmoteType.bttvChannel ||
+      EmoteType.bttvShared => 'https://betterttv.com/emotes/$id',
+      EmoteType.ffzGlobal ||
+      EmoteType.ffzChannel => 'https://www.frankerfacez.com/emoticon/$id',
+      _ => url,
+    };
   }
 
   factory Emote.fromJson(Map<String, dynamic> json) => _$EmoteFromJson(json);

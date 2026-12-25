@@ -2,6 +2,7 @@ import 'package:flutter_mobx/flutter_mobx.dart';
 import 'package:frosty/models/emotes.dart';
 import 'package:frosty/screens/channel/chat/emote_menu/emote_menu_panel.dart';
 import 'package:frosty/screens/channel/chat/emote_menu/recent_emotes_panel.dart';
+import 'package:frosty/screens/channel/chat/emote_menu/twitch_emotes_panel.dart';
 import 'package:frosty/screens/channel/chat/stores/chat_store.dart';
 import 'package:frosty/widgets/frosty_page_view.dart';
 import 'package:material_ui/material_ui.dart';
@@ -58,10 +59,7 @@ class _EmoteMenuState extends State<EmoteMenu> {
         children: [
           RecentEmotesPanel(chatStore: chatStore, emotes: _recentEmotesInPlace),
           if (chatStore.settings.showTwitchEmotes)
-            EmoteMenuPanel(
-              chatStore: chatStore,
-              twitchEmotes: chatStore.assetsStore.userEmoteSectionToEmotes,
-            ),
+            TwitchEmotesPanel(chatStore: chatStore),
           ...[
             if (chatStore.settings.show7TVEmotes)
               chatStore.assetsStore.sevenTVEmotes,

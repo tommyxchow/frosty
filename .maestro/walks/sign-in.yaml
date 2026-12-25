@@ -1,0 +1,15 @@
+# Signing in, and still being signed in after the app was closed.
+appId: com.tommychow.frosty
+name: sign-in
+---
+- runFlow: parts/signed-in.yaml
+- takeScreenshot: sign-in
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible: .*Raking leaves.*
+    timeout: 60000
+- tapOn: Settings
+- extendedWaitUntil:
+    visible: .*Willow.*
+    timeout: 20000

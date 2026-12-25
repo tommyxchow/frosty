@@ -237,6 +237,56 @@ void answerOwnedEmoteSets(
   });
 }
 
+const userEmotesUrl = 'https://api.twitch.tv/helix/chat/emotes/user';
+
+/// Makes Twitch list every emote Willow, id 9001, may use, one entry of [pages]
+/// at a time, and what she may use in each channel for following it. Pages in
+/// [down] answer with an error, and `'1002'` in it does that for the channel.
+void answerUserEmotes(
+  FakeHttp http, {
+  List<List<Json>> pages = const [[]],
+  Map<String, List<Json>> following = const {},
+  List<Object> down = const [],
+}) {
+  void answer(
+    Json query,
+    List<Json> emotes, {
+    required bool isDown,
+    int? next,
+  }) {
+    http.mock.onGet(
+      userEmotesUrl,
+      queryParameters: {'user_id': '9001', ...query},
+      (server) => server.reply(
+        isDown ? 500 : 200,
+        isDown
+            ? {'message': 'Down'}
+            : reply(
+                emotes.map(twitchEmote).toList(),
+                cursor: next == null ? null : 'page-$next',
+              ),
+      ),
+    );
+  }
+
+  for (final (index, page) in pages.indexed) {
+    answer(
+      {if (index > 0) 'after': 'page-$index'},
+      page,
+      isDown: down.contains(index + 1),
+      next: index + 1 < pages.length ? index + 1 : null,
+    );
+  }
+  following.forEach((channelId, emotes) {
+    answer(
+      {'broadcaster_id': channelId},
+      emotes,
+      isDown: down.contains(channelId),
+      next: 1,
+    );
+  });
+}
+
 /// The lists the app asked for, in name order, once per request.
 List<String> asked(Iterable<RequestOptions> requests) => [
   for (final request in requests)

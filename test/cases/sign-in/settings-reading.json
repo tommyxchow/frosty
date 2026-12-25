@@ -36,6 +36,7 @@
         "showBTTVBadges": true,
         "showFFZEmotes": true,
         "showFFZBadges": true,
+        "animateEmotes": true,
         "emoteMenuButtonOnLeft": false,
         "persistChatTabs": true,
         "secondaryTabs": [],
@@ -50,6 +51,7 @@
         "autoSyncChatDelay": false,
         "chatDelay": 0.0,
         "mutedWords": [],
+        "highlightedChatters": [],
         "matchWholeWord": true,
         "shareCrashLogsAndAnalytics": true,
         "fullScreen": false,
@@ -94,6 +96,7 @@
       "showBTTVBadges": false,
       "showFFZEmotes": false,
       "showFFZBadges": false,
+      "animateEmotes": false,
       "emoteMenuButtonOnLeft": true,
       "persistChatTabs": false,
       "secondaryTabs": [
@@ -116,6 +119,9 @@
       "mutedWords": [
         "mud",
         "weeds"
+      ],
+      "highlightedChatters": [
+        "1001"
       ],
       "matchWholeWord": false,
       "shareCrashLogsAndAnalytics": false,
@@ -160,6 +166,7 @@
         "showBTTVBadges": false,
         "showFFZEmotes": false,
         "showFFZBadges": false,
+        "animateEmotes": false,
         "emoteMenuButtonOnLeft": true,
         "persistChatTabs": false,
         "secondaryTabs": [
@@ -182,6 +189,9 @@
         "mutedWords": [
           "mud",
           "weeds"
+        ],
+        "highlightedChatters": [
+          "1001"
         ],
         "matchWholeWord": false,
         "shareCrashLogsAndAnalytics": false,
@@ -234,6 +244,7 @@
         "showBTTVBadges": true,
         "showFFZEmotes": true,
         "showFFZBadges": true,
+        "animateEmotes": true,
         "emoteMenuButtonOnLeft": false,
         "persistChatTabs": true,
         "secondaryTabs": [],
@@ -248,6 +259,7 @@
         "autoSyncChatDelay": false,
         "chatDelay": 0.0,
         "mutedWords": [],
+        "highlightedChatters": [],
         "matchWholeWord": true,
         "shareCrashLogsAndAnalytics": true,
         "fullScreen": false,
@@ -298,6 +310,7 @@
         "showBTTVBadges": true,
         "showFFZEmotes": true,
         "showFFZBadges": true,
+        "animateEmotes": true,
         "emoteMenuButtonOnLeft": false,
         "persistChatTabs": true,
         "secondaryTabs": [],
@@ -312,6 +325,7 @@
         "autoSyncChatDelay": false,
         "chatDelay": 0.0,
         "mutedWords": [],
+        "highlightedChatters": [],
         "matchWholeWord": true,
         "shareCrashLogsAndAnalytics": true,
         "fullScreen": false,
@@ -360,6 +374,7 @@
         "showBTTVBadges": true,
         "showFFZEmotes": true,
         "showFFZBadges": true,
+        "animateEmotes": true,
         "emoteMenuButtonOnLeft": false,
         "persistChatTabs": true,
         "secondaryTabs": [],
@@ -374,6 +389,7 @@
         "autoSyncChatDelay": false,
         "chatDelay": 0.0,
         "mutedWords": [],
+        "highlightedChatters": [],
         "matchWholeWord": true,
         "shareCrashLogsAndAnalytics": true,
         "fullScreen": false,
@@ -422,6 +438,7 @@
         "showBTTVBadges": true,
         "showFFZEmotes": true,
         "showFFZBadges": true,
+        "animateEmotes": true,
         "emoteMenuButtonOnLeft": false,
         "persistChatTabs": true,
         "secondaryTabs": [],
@@ -436,6 +453,7 @@
         "autoSyncChatDelay": true,
         "chatDelay": 0.0,
         "mutedWords": [],
+        "highlightedChatters": [],
         "matchWholeWord": true,
         "shareCrashLogsAndAnalytics": true,
         "fullScreen": false,
@@ -486,6 +504,7 @@
         "showBTTVBadges": true,
         "showFFZEmotes": true,
         "showFFZBadges": true,
+        "animateEmotes": true,
         "emoteMenuButtonOnLeft": false,
         "persistChatTabs": true,
         "secondaryTabs": [],
@@ -500,6 +519,7 @@
         "autoSyncChatDelay": false,
         "chatDelay": 5.0,
         "mutedWords": [],
+        "highlightedChatters": [],
         "matchWholeWord": true,
         "shareCrashLogsAndAnalytics": true,
         "fullScreen": false,
@@ -547,6 +567,7 @@
         "showBTTVBadges": true,
         "showFFZEmotes": true,
         "showFFZBadges": true,
+        "animateEmotes": true,
         "emoteMenuButtonOnLeft": false,
         "persistChatTabs": true,
         "secondaryTabs": [],
@@ -561,6 +582,7 @@
         "autoSyncChatDelay": false,
         "chatDelay": 0.0,
         "mutedWords": [],
+        "highlightedChatters": [],
         "matchWholeWord": true,
         "shareCrashLogsAndAnalytics": true,
         "fullScreen": false,
@@ -608,6 +630,7 @@
         "showBTTVBadges": true,
         "showFFZEmotes": true,
         "showFFZBadges": true,
+        "animateEmotes": true,
         "emoteMenuButtonOnLeft": false,
         "persistChatTabs": true,
         "secondaryTabs": [],
@@ -622,6 +645,7 @@
         "autoSyncChatDelay": false,
         "chatDelay": 0.0,
         "mutedWords": [],
+        "highlightedChatters": [],
         "matchWholeWord": true,
         "shareCrashLogsAndAnalytics": true,
         "fullScreen": false,
@@ -669,6 +693,7 @@
         "showBTTVBadges": true,
         "showFFZEmotes": true,
         "showFFZBadges": true,
+        "animateEmotes": true,
         "emoteMenuButtonOnLeft": false,
         "persistChatTabs": true,
         "secondaryTabs": [],
@@ -683,6 +708,7 @@
         "autoSyncChatDelay": false,
         "chatDelay": 0.0,
         "mutedWords": [],
+        "highlightedChatters": [],
         "matchWholeWord": true,
         "shareCrashLogsAndAnalytics": true,
         "fullScreen": false,
@@ -731,6 +757,7 @@
         "showBTTVBadges": true,
         "showFFZEmotes": true,
         "showFFZBadges": true,
+        "animateEmotes": true,
         "emoteMenuButtonOnLeft": false,
         "persistChatTabs": true,
         "secondaryTabs": [],
@@ -745,6 +772,7 @@
         "autoSyncChatDelay": false,
         "chatDelay": 0.0,
         "mutedWords": [],
+        "highlightedChatters": [],
         "matchWholeWord": true,
         "shareCrashLogsAndAnalytics": true,
         "fullScreen": false,
@@ -802,6 +830,7 @@
         "showBTTVBadges": true,
         "showFFZEmotes": true,
         "showFFZBadges": true,
+        "animateEmotes": true,
         "emoteMenuButtonOnLeft": false,
         "persistChatTabs": true,
         "secondaryTabs": [
@@ -822,6 +851,7 @@
         "autoSyncChatDelay": false,
         "chatDelay": 0.0,
         "mutedWords": [],
+        "highlightedChatters": [],
         "matchWholeWord": true,
         "shareCrashLogsAndAnalytics": true,
         "fullScreen": false,
@@ -831,12 +861,16 @@
     }
   },
   {
-    "name": "a muted word that isn't text is left out and the others are kept",
+    "name": "a muted word or highlighted chatter that isn't text is left out and the others are kept",
     "given": {
       "mutedWords": [
         "mud",
         7,
         "weeds"
+      ],
+      "highlightedChatters": [
+        7,
+        "1001"
       ]
     },
     "then": {
@@ -873,6 +907,7 @@
         "showBTTVBadges": true,
         "showFFZEmotes": true,
         "showFFZBadges": true,
+        "animateEmotes": true,
         "emoteMenuButtonOnLeft": false,
         "persistChatTabs": true,
         "secondaryTabs": [],
@@ -889,6 +924,9 @@
         "mutedWords": [
           "mud",
           "weeds"
+        ],
+        "highlightedChatters": [
+          "1001"
         ],
         "matchWholeWord": true,
         "shareCrashLogsAndAnalytics": true,
@@ -937,6 +975,7 @@
         "showBTTVBadges": true,
         "showFFZEmotes": true,
         "showFFZBadges": true,
+        "animateEmotes": true,
         "emoteMenuButtonOnLeft": false,
         "persistChatTabs": true,
         "secondaryTabs": [],
@@ -951,6 +990,7 @@
         "autoSyncChatDelay": false,
         "chatDelay": 0.0,
         "mutedWords": [],
+        "highlightedChatters": [],
         "matchWholeWord": true,
         "shareCrashLogsAndAnalytics": true,
         "fullScreen": false,
@@ -1000,6 +1040,7 @@
         "showBTTVBadges": true,
         "showFFZEmotes": true,
         "showFFZBadges": true,
+        "animateEmotes": true,
         "emoteMenuButtonOnLeft": false,
         "persistChatTabs": true,
         "secondaryTabs": [],
@@ -1014,6 +1055,7 @@
         "autoSyncChatDelay": false,
         "chatDelay": 0.0,
         "mutedWords": [],
+        "highlightedChatters": [],
         "matchWholeWord": true,
         "shareCrashLogsAndAnalytics": true,
         "fullScreen": false,
