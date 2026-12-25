@@ -82,9 +82,9 @@ void main() {
       });
     });
 
-    // Bug: the extra tab makes the app build the others again. The words and
-    // the list should stay.
-    testWidgets('empties the search field and loads Top again', (tester) async {
+    testWidgets('keeps the words in the search field and the Top list', (
+      tester,
+    ) async {
       await _withHome(tester, (app) async {
         await tester.tapAndWait(_tab('Search'));
         await tester.enterText(find.byType(TextField), 'row');
@@ -92,8 +92,34 @@ void main() {
         await app.signIn();
         await tester.settle();
         await tester.tapAndWait(_tab('Search'));
-        expect(find.text('row'), findsNothing);
-        expect(app.asked.where((asked) => asked == '/streams'), hasLength(2));
+        expect(find.text('row'), findsOneWidget);
+
+        await _signOut(tester, app);
+        await tester.settle();
+        await tester.tapAndWait(_tab('Search'));
+        expect(find.text('row'), findsOneWidget);
+        expect(app.asked.where((asked) => asked == '/streams'), hasLength(1));
+      });
+    });
+
+    testWidgets('as someone else shows the channels that person follows', (
+      tester,
+    ) async {
+      await _withHome(tester, signedIn: true, (app) async {
+        app.twitchAnswers([
+          {
+            'asked': '/streams/followed?user_id=9002',
+            'gives': {
+              'streams': ['Hazel'],
+            },
+          },
+        ]);
+        await app.signIn(
+          user: userJson(id: '9002', name: 'Birch'),
+        );
+        await tester.settle();
+        expect(find.text('Hazel'), findsOneWidget);
+        expect(find.text('Followed01'), findsNothing);
       });
     });
 
