@@ -86,7 +86,7 @@ export function writeReport({ plan, results: found, files, phone, expected = [] 
   const page = [
     `# Frosty's changes, tried on ${phone}`,
     verdict,
-    'A robot used the app the way a person does, signed in as the made-up Willow on a pretend Twitch. Nobody and nothing in these pictures is real.',
+    'A robot used the app the way a person does, signed in as the made-up Willow on a pretend Twitch. Nobody and nothing in these pictures is real. Only the walks about video have one, so the others say that the video stopped.',
     overview.join('\n'),
     ...sections,
     '## What only a person can check',
@@ -144,6 +144,12 @@ if (import.meta.main) {
     // A phone that broke down saved none, and --expect says what it should have walked.
     if (await saved.exists()) results.push(...((await saved.json()) as Result[]));
     for (const [name, path] of filesIn(folder)) files.set(name, path);
+  }
+  // A walk that stops while it records leaves half a file, which no player opens.
+  for (const [name, path] of files) {
+    if (path.endsWith('.mp4') && Bun.which('ffmpeg') && !Bun.spawnSync(['ffmpeg', '-v', 'error', '-i', path, '-f', 'null', '-']).success) {
+      files.delete(name);
+    }
   }
   const { page, shown } = writeReport({
     plan,

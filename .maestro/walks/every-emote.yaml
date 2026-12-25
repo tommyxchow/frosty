@@ -11,6 +11,7 @@ name: every-emote
       ORDER: '{"do": "leave out", "permission": "user:read:emotes"}'
 - runFlow: parts/sign-in-as-told.yaml
 - runFlow: parts/open-maple.yaml
+- runScript: parts/emote-places.js
 - tapOn:
     text: Emote menu
     waitToSettleTimeoutMs: 500
@@ -54,7 +55,7 @@ name: every-emote
 - assertVisible: '.*Who wants to help rake\?.*'
 # The first one under Channel is the follower's, mapleHi.
 - tapOn:
-    point: "6%,81%"
+    point: "6%,${output.emotes}"
     waitToSettleTimeoutMs: 500
 - extendedWaitUntil:
     visible: (mapleHi|￼) ?

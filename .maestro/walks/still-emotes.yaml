@@ -2,6 +2,7 @@
 # menu, without a gap where one was.
 appId: com.tommychow.frosty
 name: still-emotes
+tags: [motion]
 ---
 - runFlow: parts/signed-in.yaml
 - runFlow: parts/open-maple.yaml

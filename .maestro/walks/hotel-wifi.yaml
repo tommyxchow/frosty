@@ -10,6 +10,9 @@ name: hotel-wifi
       ORDER: '{"do": "be a hotel"}'
 - stopApp
 - launchApp
+- extendedWaitUntil:
+    visible: Following.*|Top.*
+    timeout: 60000
 - waitForAnimationToEnd:
     timeout: 10000
 - takeScreenshot: hotel-wifi-hotel

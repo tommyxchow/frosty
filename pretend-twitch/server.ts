@@ -440,7 +440,7 @@ export function start({ port = 4000, controlPort = port && port + 1 } = {}) {
       mood.losesNextMessage = true;
     },
     say({ channel, from, text }) {
-      say(channel, { from, text });
+      say(channel, { from, text, color: colorsOf[from] });
     },
     /** A crowd that writes `perSecond` lines, until it is quiet or `seconds` are over. */
     'talk a lot'({ channel, perSecond = 10, seconds = 60, people = crowd.length }) {
@@ -622,6 +622,9 @@ const emotePages: Record<string, string> = {
 
 /** Not a service of Twitch's, whose video comes from a different address each time. */
 const video = 'video.pretend';
+
+/** The same as in what they already said, in data/. */
+const colorsOf: Record<string, string> = { Rowan: '#B22222', Hazel: '#2E8B57', Aspen: '#8A2BE2' };
 
 const colors = ['#B22222', '#2E8B57', '#8A2BE2', '#1E90FF', '#FF7F50', '#5F9EA0'];
 const smallTalk = [

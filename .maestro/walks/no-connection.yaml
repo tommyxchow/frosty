@@ -18,6 +18,9 @@ name: no-connection
 - assertVisible: .*Raking leaves.*
 # A page that has nothing to show yet.
 - tapOn: Top.*
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn: Categories.*
 - extendedWaitUntil:
     visible: Try again
     timeout: 30000
@@ -34,16 +37,17 @@ name: no-connection
       ORDER: '{"do": "go online"}'
 - tapOn: Try again
 - extendedWaitUntil:
-    visible: .*Birch.*
+    visible: .*Gardening.*
     timeout: 30000
 - runScript:
     file: parts/tell.js
     env:
-      ORDER: '{"do": "fail", "call": "helix/games", "status": 503}'
-- tapOn: Categories.*
+      ORDER: '{"do": "fail", "call": "helix/streams", "status": 503}'
+- stopApp
+- launchApp
 - extendedWaitUntil:
     visible: Try again
-    timeout: 30000
+    timeout: 60000
 - waitForAnimationToEnd:
     timeout: 5000
 - takeScreenshot: no-connection-twitch-problem
@@ -54,5 +58,5 @@ name: no-connection
       ORDER: '{"do": "behave"}'
 - tapOn: Try again
 - extendedWaitUntil:
-    visible: .*Gardening.*
+    visible: .*Raking leaves.*
     timeout: 30000

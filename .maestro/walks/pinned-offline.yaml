@@ -12,7 +12,7 @@ name: pinned-offline
     timeout: 5000
 - longPressOn:
     text: .*Birch.*
-    point: "70%,50%"
+    point: "90%,85%"
 - extendedWaitUntil:
     visible: Pin Birch
     timeout: 10000

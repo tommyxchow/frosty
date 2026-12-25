@@ -1,6 +1,7 @@
 # Watching in Twitch's own player: there is one play button, Frosty's, and it works.
 appId: com.tommychow.frosty
 name: web-player
+tags: [motion]
 ---
 - runFlow: parts/fresh.yaml
 - runScript:

@@ -51,6 +51,12 @@ if (values.list || !walks.length) {
 }
 
 const output = join(root, 'build/walks');
+const isAndroid = values.app?.endsWith('.apk') ?? false;
+/** The walks that need things to move, which the others go without to be faster. */
+const moving = new Set<string>();
+for (const it of walks) {
+  if ((await Bun.file(pathOf(it)).text()).includes('\ntags: [motion]\n')) moving.add(it);
+}
 const results: Result[] = [];
 const server = start();
 
@@ -65,6 +71,8 @@ function install(path: string) {
     // settings. A real phone does that by itself for the app from the store.
     adb('shell', 'pm set-app-links-allowed --user 0 --package com.tommychow.frosty true');
     adb('shell', 'pm set-app-links-user-selection --user 0 --package com.tommychow.frosty true all');
+    // The phone's own hint about full screen lies on top of the first one.
+    adb('shell', 'settings put secure immersive_mode_confirmations confirmed');
   }
 }
 
@@ -84,7 +92,7 @@ async function tellWhatWasOnScreen(folder: string) {
   for (const file of new Glob('**/screen-hierarchy/*.json').scanSync(folder)) {
     const words = wordsIn(await Bun.file(join(folder, file)).json());
     console.log(`On screen at ${file}:\n${words.map((it) => `  ${JSON.stringify(it)}`).join('\n')}`);
-    if (!values.app?.endsWith('.apk')) continue;
+    if (!isAndroid) continue;
     // What the app and the phone said in the two minutes before that.
     const end = statSync(join(folder, file)).mtimeMs / 1000;
     const said = adb('logcat', '-d', '-v', 'epoch', '-T', `${end - 120}`, '-s', 'flutter:V', 'ActivityManager:I', 'AndroidRuntime:E', 'ActivityTaskManager:I')
@@ -152,7 +160,14 @@ if (values.app) {
 }
 for (let time = 1; time <= times; time++) {
   console.log(`\nTime ${time} of ${times}`);
-  await tellWhatWasOnScreen(await walk(`${time}`, Object.fromEntries(walks.map((it) => [it, pathOf(it)]))));
+  for (const isMoving of [false, true]) {
+    const some = walks.filter((it) => moving.has(it) === isMoving);
+    if (!some.length) continue;
+    // An Android phone without animations also holds emotes still.
+    if (isAndroid) adb('shell', `settings put global transition_animation_scale ${isMoving ? 1 : 0}`);
+    const run = `${time}${isMoving ? '-moving' : ''}`;
+    await tellWhatWasOnScreen(await walk(run, Object.fromEntries(some.map((it) => [it, pathOf(it)]))));
+  }
 }
 await server.stop();
 await Bun.write(join(output, 'results.json'), JSON.stringify(results, null, 1));

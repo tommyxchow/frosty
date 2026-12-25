@@ -1,11 +1,7 @@
 # Opens a fresh app and goes to its page about logging in.
 appId: com.tommychow.frosty
 ---
-- launchApp:
-    clearState: true
-- extendedWaitUntil:
-    visible: Next
-    timeout: 60000
+- runFlow: open-fresh.yaml
 - tapOn: Next
 # A tap does nothing while the next screen is still sliding in.
 - waitForAnimationToEnd:

@@ -2,6 +2,7 @@
 # that a moderator deletes changes at once, and one tap goes to the newest.
 appId: com.tommychow.frosty
 name: busy-chat
+tags: [motion]
 ---
 - runFlow: parts/fresh.yaml
 - runScript:
@@ -26,9 +27,9 @@ name: busy-chat
     visible: .*Something rude.*
     timeout: 10000
 - swipe:
-    start: 50%,60%
-    end: 50%,70%
-    duration: 800
+    start: 50%,45%
+    end: 50%,80%
+    duration: 400
 - extendedWaitUntil:
     visible: .*Go to newest.*|.*new message.*
     timeout: 10000

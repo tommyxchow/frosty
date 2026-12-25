@@ -1,0 +1,20 @@
+# Opens the app as if it was just installed. Android now and then loses the first
+# request to open it, so this asks once more. That leaves an app alone that is open
+# and hangs, so a walk still stops there.
+appId: com.tommychow.frosty
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: Next
+    timeout: 20000
+    optional: true
+- runFlow:
+    when:
+      notVisible: Next
+    commands:
+      - launchApp:
+          stopApp: false
+- extendedWaitUntil:
+    visible: Next
+    timeout: 60000

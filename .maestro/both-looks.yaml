@@ -2,10 +2,16 @@
 appId: com.tommychow.frosty
 ---
 - setDarkMode: enabled
-- waitForAnimationToEnd:
-    timeout: 1000
+# Always waits the whole time. Android tells the app late, and until then nothing on
+# the screen says that it's going to change.
+- extendedWaitUntil:
+    visible: Nothing is called this
+    timeout: 3000
+    optional: true
 - takeScreenshot: ${NAME}-dark
 - setDarkMode: disabled
-- waitForAnimationToEnd:
-    timeout: 1000
+- extendedWaitUntil:
+    visible: Nothing is called this
+    timeout: 3000
+    optional: true
 - takeScreenshot: ${NAME}-light

@@ -10,6 +10,7 @@ name: recent-emotes
       ORDER: '{"do": "have emotes", "count": 200}'
 - runFlow: parts/sign-in-as-told.yaml
 - runFlow: parts/open-maple.yaml
+- runScript: parts/emote-places.js
 - tapOn:
     text: Emote menu
     waitToSettleTimeoutMs: 500
@@ -21,13 +22,13 @@ name: recent-emotes
 - waitForAnimationToEnd:
     timeout: 3000
 - tapOn:
-    point: "6%,81%"
+    point: "6%,${output.emotes}"
     waitToSettleTimeoutMs: 500
 - tapOn:
-    point: "18%,81%"
+    point: "18%,${output.emotes}"
     waitToSettleTimeoutMs: 500
 - tapOn:
-    point: "31%,81%"
+    point: "31%,${output.emotes}"
     waitToSettleTimeoutMs: 500
 - extendedWaitUntil:
     visible: (fox1|￼) (fox2|￼) (fox3|￼) ?
@@ -45,13 +46,13 @@ name: recent-emotes
     timeout: 3000
 - takeScreenshot: recent-emotes-three
 - tapOn:
-    point: "31%,75%"
+    point: "31%,${output.recent}"
     waitToSettleTimeoutMs: 500
 - tapOn:
-    point: "31%,75%"
+    point: "31%,${output.recent}"
     waitToSettleTimeoutMs: 500
 - tapOn:
-    point: "31%,75%"
+    point: "31%,${output.recent}"
     waitToSettleTimeoutMs: 500
 - takeScreenshot: recent-emotes-same-spot
 - assertVisible: (fox1|￼) (fox2|￼) (fox3|￼) (fox1|￼) (fox1|￼) (fox1|￼) ?
@@ -66,7 +67,7 @@ name: recent-emotes
 - waitForAnimationToEnd:
     timeout: 3000
 - tapOn:
-    point: "6%,75%"
+    point: "6%,${output.recent}"
     waitToSettleTimeoutMs: 500
 - assertVisible: (fox1|￼) (fox2|￼) (fox3|￼) (fox1|￼) (fox1|￼) (fox1|￼) (fox1|￼) ?
 - tapOn:

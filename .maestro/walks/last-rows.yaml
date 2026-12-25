@@ -71,26 +71,11 @@ name: last-rows
     timeout: 10000
 - waitForAnimationToEnd:
     timeout: 3000
-- swipe:
-    start: 50%,90%
-    end: 50%,30%
-    duration: 100
-- swipe:
-    start: 50%,90%
-    end: 50%,30%
-    duration: 100
-- swipe:
-    start: 50%,90%
-    end: 50%,30%
-    duration: 100
-- swipe:
-    start: 50%,90%
-    end: 50%,30%
-    duration: 100
-- swipe:
-    start: 50%,90%
-    end: 50%,30%
-    duration: 100
+- scrollUntilVisible:
+    element: rowan
+    speed: 90
+    timeout: 60000
+    visibilityPercentage: 100
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: last-rows-chatters

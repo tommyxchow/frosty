@@ -5,11 +5,7 @@ name: first-start
 ---
 - runFlow: parts/fresh.yaml
 - setDarkMode: disabled
-- launchApp:
-    clearState: true
-- extendedWaitUntil:
-    visible: Next
-    timeout: 60000
+- runFlow: parts/open-fresh.yaml
 - waitForAnimationToEnd:
     timeout: 5000
 - runFlow:

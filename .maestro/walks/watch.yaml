@@ -3,6 +3,7 @@
 # counts the seconds.
 appId: com.tommychow.frosty
 name: watch
+tags: [motion]
 ---
 - runFlow: parts/fresh.yaml
 - runScript:

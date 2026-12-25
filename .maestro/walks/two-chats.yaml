@@ -42,6 +42,10 @@ name: two-chats
     timeout: 30000
 - takeScreenshot: two-chats-lost
 - assertVisible: .*Please stop, Aspen.*
+# The message lies on top of the tabs for five seconds.
+- extendedWaitUntil:
+    notVisible: 'MapleTree: Your message wasn''t sent.*'
+    timeout: 10000
 - tapOn:
     text: MapleTree
     waitToSettleTimeoutMs: 500
