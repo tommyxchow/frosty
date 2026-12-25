@@ -43,7 +43,7 @@
     }
   },
   {
-    "name": "an emoji is shown as text, with an extra space before it",
+    "name": "an emoji is shown between the words",
     "given": {
       "lines": [
         "@display-name=Rowan;id=message-1;room-id=2002;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Good 🎄 morning"
@@ -51,11 +51,10 @@
     },
     "then": {
       "shown": [
-        "Rowan: Good  🎄 morning"
+        "Rowan: Good 🎄 morning"
       ],
       "highlighted": false
-    },
-    "bug": "The space before an emoji is doubled. It should read \"Good 🎄 morning\"."
+    }
   },
   {
     "name": "Twitch badges come before the name, in the order Twitch sends them",

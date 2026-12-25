@@ -114,6 +114,49 @@ String _withoutPunctuation(String address) {
   return address.substring(0, end);
 }
 
+/// Cuts [word] around the emoji in it, so that each run of emoji is a word of
+/// its own. An address keeps the emoji inside it.
+List<String> _splitEmoji(String word) {
+  if (!regexEmoji.hasMatch(word)) return [word];
+
+  final link = regexLink.firstMatch(word);
+  final linkStart = link?.start ?? 0;
+  final linkEnd = linkStart + (link == null ? 0 : _lengthOfLink(link[0]!));
+
+  final parts = <String>[];
+  final part = StringBuffer();
+  var partIsEmoji = false;
+  var position = 0;
+  for (final character in word.characters) {
+    final isInLink = position >= linkStart && position < linkEnd;
+    final isEmoji = !isInLink && regexEmoji.hasMatch(character);
+    if (isEmoji != partIsEmoji && part.isNotEmpty) {
+      parts.add('$part');
+      part.clear();
+    }
+    partIsEmoji = isEmoji;
+    part.write(character);
+    position += character.length;
+  }
+  return parts..add('$part');
+}
+
+/// How much of [link] is the address. Emoji right after it are not, unless
+/// nothing else is there, like in `example.com/🌳`.
+int _lengthOfLink(String link) {
+  final characters = link.characters.toList();
+  var end = characters.length;
+  while (end > 0 && regexEmoji.hasMatch(characters[end - 1])) {
+    end--;
+  }
+  if (end > 0 && '/='.contains(characters[end - 1])) return link.length;
+  return characters.take(end).join().length;
+}
+
+/// Whether [word] is drawn as an emoji. An address with one in it is not.
+bool _isEmoji(String word) =>
+    regexEmoji.hasMatch(word) && !regexLink.hasMatch(word);
+
 /// Opens [address], and calls [onFailed] when there is none or it can't be
 /// opened.
 Future<void> _openAddress(
@@ -627,7 +670,7 @@ class IRCMessage {
             index--;
           }
         } else {
-          if (regexEmoji.hasMatch(word)) {
+          if (_isEmoji(word)) {
             localSpan.add(
               _createEmojiSpan(
                 emoji: word,
@@ -689,7 +732,7 @@ class IRCMessage {
     if (nextEmote != null) emoteStack.add(nextEmote);
 
     // Check if the next word is an emoji to be added to the stack.
-    final nextWordIsEmoji = regexEmoji.hasMatch(words[index]);
+    final nextWordIsEmoji = _isEmoji(words[index]);
 
     // Create the stack of emotes with the base emoji if there is one.
     final children = [
@@ -1228,41 +1271,16 @@ class IRCMessage {
       }
 
       // Escape the message
-      message = message
+      final words = message
           .split(' ')
           // Also remove any "INVALID/UNDEFINED" Unicode characters.
           // Rendering this character on iOS shows a question mark inside a square.
           // This character is used by some clients to bypass restrictions on repeating message.
           .map((word) => word.replaceAll(_invalidUnicodeChar, '').trim())
           .where((element) => element != '')
-          .join(' ');
-
-      final emojiBuffer = StringBuffer();
-      final wordBuffer = StringBuffer();
-      split = <String>[];
-
-      for (final character in message.characters) {
-        if (regexEmoji.hasMatch(character)) {
-          if (wordBuffer.isNotEmpty) {
-            split.addAll(wordBuffer.toString().split(' '));
-            wordBuffer.clear();
-          }
-          emojiBuffer.write(character);
-        } else {
-          if (emojiBuffer.isNotEmpty) {
-            split.add(emojiBuffer.toString());
-            emojiBuffer.clear();
-          }
-          wordBuffer.write(character);
-        }
-      }
-
-      if (wordBuffer.isNotEmpty) {
-        split.addAll(
-          wordBuffer.toString().split(' ').where((element) => element != ''),
-        );
-      }
-      if (emojiBuffer.isNotEmpty) split.add(emojiBuffer.toString());
+          .toList();
+      message = words.join(' ');
+      split = [for (final word in words) ..._splitEmoji(word)];
     }
 
     // Check and parse the command.
@@ -1443,6 +1461,11 @@ final regexEmoji = RegExp(
   r'\u{2934}-\u{2935}\u{2b05}-\u{2b07}\u{2b1b}'
   r'-\u{2b1c}\u{3297}\u{3299}\u{303d}\u{00a9}'
   r'\u{00ae}\u{2122}\u{23f3}\u{24c2}\u{23e9}'
-  r'-\u{23ef}\u{25b6}\u{23f8}-\u{23fa}\u{200d}]+',
+  r'-\u{23ef}\u{25b6}\u{23f8}-\u{23fa}'
+  // The ones that list was missing, like those from 2020 on, and the box around
+  // a number. `\p{Emoji}` would be shorter, but it throws where the data for it
+  // isn't built in, as in the Dart analyzer.
+  r'\u{231a}\u{231b}\u{23f0}\u{25fd}\u{25fe}'
+  r'\u{1f7e0}-\u{1f7eb}\u{1f7f0}\u{1fa70}-\u{1faff}\u{20e3}]+',
   unicode: true,
 );

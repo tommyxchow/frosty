@@ -320,7 +320,7 @@
     "note": "It is drawn a little larger than the text."
   },
   {
-    "name": "an emoji after a word has two spaces before it",
+    "name": "an emoji after a word has one space before it",
     "given": {
       "line": "@display-name=Rowan;id=m1 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :hi 😀",
       "emotes": []
@@ -331,14 +331,33 @@
           "tappable": "Rowan"
         },
         {
-          "text": ": hi  "
+          "text": ": hi "
         },
         {
           "emoji": "😀"
         }
       ]
+    }
+  },
+  {
+    "name": "a link with an emoji in it is one link",
+    "given": {
+      "line": "@display-name=Rowan;id=m1 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :see https://example.com/🌳/map",
+      "emotes": []
     },
-    "bug": "It should have one space."
+    "then": {
+      "pieces": [
+        {
+          "tappable": "Rowan"
+        },
+        {
+          "text": ": see "
+        },
+        {
+          "tappable": "https://example.com/🌳/map"
+        }
+      ]
+    }
   },
   {
     "name": "a zero width emote sits on top of the emote before it",
@@ -536,7 +555,7 @@
     }
   },
   {
-    "name": "a zero width emote does not sit on an emoji when another emoji follows",
+    "name": "a zero width emote sits on the emoji before it when another emoji follows",
     "given": {
       "line": "@display-name=Rowan;id=m1 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :😀 mask 😀",
       "emotes": [
@@ -565,23 +584,19 @@
           "text": ": "
         },
         {
-          "emoji": "😀"
+          "stack": [
+            "😀",
+            "https://example.com/mask.webp"
+          ]
         },
         {
-          "text": "  "
-        },
-        {
-          "image": "https://example.com/mask.webp"
-        },
-        {
-          "text": "  "
+          "text": " "
         },
         {
           "emoji": "😀"
         }
       ]
-    },
-    "bug": "It should sit on the first emoji, as it does without the second one."
+    }
   },
   {
     "name": "a zero width emote after a word stands beside it",

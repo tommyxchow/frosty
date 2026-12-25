@@ -467,6 +467,25 @@
     }
   },
   {
+    "name": "an address with an emoji in it opens whole",
+    "given": {
+      "line": "@display-name=Rowan;id=m1 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :see https://example.com/🌳/map",
+      "emotes": [],
+      "openLinksIn": "app"
+    },
+    "when": [
+      {
+        "tap": "https://example.com/🌳/map"
+      }
+    ],
+    "then": {
+      "opens": {
+        "link": "https://example.com/%F0%9F%8C%B3/map",
+        "in": "app"
+      }
+    }
+  },
+  {
     "name": "an address for another app is passed on to the phone",
     "given": {
       "line": "@display-name=Rowan;id=m1 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :see steam://example.com/run.",
