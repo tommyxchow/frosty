@@ -50,7 +50,7 @@
     }
   },
   {
-    "name": "holding a message while signed out offers to reply too",
+    "name": "holding a message while signed out only offers to copy it",
     "given": {
       "signedIn": false,
       "lines": [
@@ -59,13 +59,10 @@
     },
     "then": {
       "menu": [
-        "Copy message",
-        "Copy message and paste",
-        "Reply to message"
+        "Copy message"
       ],
       "copied": null
-    },
-    "bug": "Nobody can write while signed out, and the sheet about a person hides Reply then. It should offer only \"Copy message\"."
+    }
   },
   {
     "name": "holding a notice from Twitch copies it",
@@ -92,7 +89,7 @@
     }
   },
   {
-    "name": "holding a sub alert without a message copies nothing",
+    "name": "holding a sub alert without a message copies what it says",
     "given": {
       "lines": [
         "@display-name=Fern;id=message-2;login=fern;msg-id=sub;system-msg=Fern\\ssubscribed\\sat\\sTier\\s1.;user-id=1002 :tmi.twitch.tv USERNOTICE #mapletree"
@@ -100,8 +97,7 @@
     },
     "then": {
       "menu": [],
-      "copied": ""
-    },
-    "bug": "It says \"Message copied\" but empties the clipboard. It should copy \"Fern subscribed at Tier 1.\""
+      "copied": "Fern subscribed at Tier 1."
+    }
   }
 ]

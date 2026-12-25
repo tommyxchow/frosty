@@ -53,7 +53,7 @@
     }
   },
   {
-    "name": "a Prime sub has the same star as a paid one",
+    "name": "a Prime sub has the Prime icon",
     "given": {
       "line": "@display-name=Rowan;id=message-1;room-id=2002;user-id=1001;login=rowan;msg-id=sub;system-msg=Rowan\\ssubscribed\\swith\\sPrime.;msg-param-sub-plan=Prime :tmi.twitch.tv USERNOTICE #mapletree"
     },
@@ -61,10 +61,9 @@
       "shown": [
         "Rowan subscribed with Prime."
       ],
-      "icon": "star",
+      "icon": "prime",
       "highlighted": true
-    },
-    "bug": "The app has a Prime icon, but a Prime sub is always taken for a normal sub first. It should show the Prime icon."
+    }
   },
   {
     "name": "an event the app does not know shows only its words",

@@ -117,17 +117,14 @@ class ChatModes extends StatelessWidget {
     if (roomState.followersOnly == '0') {
       return null; // No duration for immediate followers
     }
-    final minutes = int.parse(roomState.followersOnly);
-    if (minutes >= 60) {
-      final hours = minutes ~/ 60;
-      final remainingMinutes = minutes % 60;
-      if (remainingMinutes == 0) {
-        return '${hours}h';
-      } else {
-        return '${hours}h ${remainingMinutes}m';
-      }
-    }
-    return '${minutes}m';
+    final time = Duration(minutes: int.parse(roomState.followersOnly));
+    final hours = time.inHours % 24;
+    final minutes = time.inMinutes % 60;
+    return [
+      if (time.inDays > 0) '${time.inDays}d',
+      if (hours > 0) '${hours}h',
+      if (minutes > 0) '${minutes}m',
+    ].join(' ');
   }
 
   String _getSlowModeDuration() {

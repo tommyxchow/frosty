@@ -1,7 +1,6 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_mobx/flutter_mobx.dart';
-import 'package:frosty/apis/twitch_api.dart';
 import 'package:frosty/constants.dart';
 import 'package:frosty/models/irc.dart';
 import 'package:frosty/models/user.dart';
@@ -12,7 +11,6 @@ import 'package:frosty/screens/channel/chat/widgets/reply_thread.dart';
 import 'package:frosty/utils/context_extensions.dart';
 import 'package:frosty/utils/modal_bottom_sheet.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:provider/provider.dart';
 
 class ChatMessage extends StatelessWidget {
   final IRCMessage ircMessage;
@@ -55,8 +53,11 @@ class ChatMessage extends StatelessWidget {
     if (isModal) return;
 
     // Ignore if long-pressing own username.
-    if (ircMessage.user == null ||
-        ircMessage.user == chatStore.auth.user.details?.login) {
+    final username = ircMessage.user;
+    final userId = ircMessage.tags['user-id'];
+    if (username == null ||
+        userId == null ||
+        username == chatStore.auth.user.details?.login) {
       return;
     }
 
@@ -65,9 +66,10 @@ class ChatMessage extends StatelessWidget {
       context: context,
       builder: (context) => ChatUserModal(
         chatStore: chatStore,
-        username: ircMessage.user!,
-        userId: ircMessage.tags['user-id']!,
-        displayName: ircMessage.tags['display-name']!,
+        username: username,
+        userId: userId,
+        displayName: ircMessage.tags['display-name'] ?? username,
+        inputChatStore: inputChatStore,
         onActivateSourceTab: onActivateSourceTab,
       ),
     );
@@ -77,29 +79,55 @@ class ChatMessage extends StatelessWidget {
     // Ignore if the message is a recent message in the modal bottom sheet.
     if (isModal) return;
 
-    final twitchApi = context.read<TwitchApi>();
-    twitchApi.getUser(userLogin: nickname).then((user) {
-      if (context.mounted) {
-        showModalBottomSheetWithProperFocus(
-          isScrollControlled: true,
-          context: context,
-          builder: (context) => ChatUserModal(
-            chatStore: chatStore,
-            username: user.login,
-            userId: user.id,
-            displayName: user.displayName,
-            onActivateSourceTab: onActivateSourceTab,
-          ),
-        );
-      }
-    });
+    ChatUserModal.lookUp(
+      context,
+      login: nickname,
+      chatStore: chatStore,
+      inputChatStore: inputChatStore,
+      onActivateSourceTab: onActivateSourceTab,
+      onFailed: _effectiveInputStore.updateNotification,
+    );
   }
+
+  /// The message as it is drawn, with this chat's emotes, badges and settings.
+  List<InlineSpan> _spans(
+    BuildContext context, {
+    TextStyle? style,
+    VoidCallback? onTapName,
+    VoidCallback? onTapDeletedMessage,
+    bool showMessage = true,
+  }) => ircMessage.generateSpan(
+    context,
+    style: style,
+    onTapName: onTapName,
+    onTapPingedUser: (nickname) => onTapPingedUser(context, nickname: nickname),
+    onTapDeletedMessage: onTapDeletedMessage,
+    onLinkFailed: (link) =>
+        _effectiveInputStore.updateNotification('Can\'t open "$link"'),
+    showTwitchEmotes: chatStore.settings.showTwitchEmotes,
+    showMessage: showMessage,
+    assetsStore: chatStore.assetsStore,
+    emoteScale: chatStore.settings.emoteScale,
+    badgeScale: chatStore.settings.badgeScale,
+    launchExternal: chatStore.settings.launchUrlExternal,
+    timestamp: chatStore.settings.timestampType,
+    forceTimestamp: forceTimestamp,
+    showHistoricalTimestamps: chatStore.settings.showHistoricalTimestamps,
+    channelIdToUserTwitch:
+        overrideChannelIdToUserTwitch ??
+        chatStore.assetsStore.channelIdToUserTwitch,
+    currentChannelId: overrideCurrentChannelId ?? chatStore.channelId,
+  );
 
   /// The store to use for notifications and emote menu in merged mode.
   ChatStore get _effectiveInputStore => inputChatStore ?? chatStore;
 
   Future<void> copyMessage() async {
-    await Clipboard.setData(ClipboardData(text: ircMessage.message ?? ''));
+    // A sub alert may come without a message, but it always says what it is.
+    final text = ircMessage.message ?? ircMessage.tags['system-msg'];
+    if (text == null) return;
+
+    await Clipboard.setData(ClipboardData(text: text));
 
     _effectiveInputStore.updateNotification('Message copied');
   }
@@ -129,25 +157,7 @@ class ChatMessage extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             child: Text.rich(
-              TextSpan(
-                children: ircMessage.generateSpan(
-                  context,
-                  assetsStore: chatStore.assetsStore,
-                  emoteScale: chatStore.settings.emoteScale,
-                  badgeScale: chatStore.settings.badgeScale,
-                  launchExternal: chatStore.settings.launchUrlExternal,
-                  timestamp: chatStore.settings.timestampType,
-                  forceTimestamp: forceTimestamp,
-                  showHistoricalTimestamps:
-                      chatStore.settings.showHistoricalTimestamps,
-                  channelIdToUserTwitch:
-                      overrideChannelIdToUserTwitch ??
-                      chatStore.assetsStore.channelIdToUserTwitch,
-                  currentChannelId:
-                      overrideCurrentChannelId ?? chatStore.channelId,
-                ),
-                style: defaultTextStyle,
-              ),
+              TextSpan(children: _spans(context), style: defaultTextStyle),
             ),
           ),
           const Divider(indent: 12, endIndent: 12),
@@ -159,53 +169,56 @@ class ChatMessage extends StatelessWidget {
             leading: const Icon(Icons.copy),
             title: const Text('Copy message'),
           ),
-          ListTile(
-            onTap: () async {
-              await copyMessage();
+          if (chatStore.auth.isLoggedIn) ...[
+            ListTile(
+              onTap: () async {
+                await copyMessage();
 
-              final effectiveChatDelay = chatStore.settings.effectiveChatDelay;
+                final effectiveChatDelay =
+                    chatStore.settings.effectiveChatDelay;
 
-              final hasChatDelay =
-                  chatStore.settings.showVideo && effectiveChatDelay > 0;
+                final hasChatDelay =
+                    chatStore.settings.showVideo && effectiveChatDelay > 0;
 
-              if (hasChatDelay) {
-                _effectiveInputStore.updateNotification(
-                  'Chatting is disabled due to message delay (${effectiveChatDelay.toInt()}s)',
-                );
+                if (hasChatDelay) {
+                  _effectiveInputStore.updateNotification(
+                    'Chatting is disabled due to message delay (${effectiveChatDelay.toInt()}s)',
+                  );
+                  if (context.mounted) {
+                    Navigator.pop(context);
+                  }
+                  return;
+                }
+
+                // In merged mode, switch to the source tab so the paste
+                // targets the correct channel's composer.
+                onActivateSourceTab?.call();
+
+                // Paste the copied message into the text controller
+                chatStore.textController.text = ircMessage.message ?? '';
+                chatStore.safeRequestFocus();
                 if (context.mounted) {
                   Navigator.pop(context);
                 }
-                return;
-              }
+              },
+              leading: const Icon(Icons.content_paste),
+              title: const Text('Copy message and paste'),
+            ),
+            ListTile(
+              onTap: () {
+                // In merged mode, switch to the source tab so the reply
+                // targets the correct channel (reply-parent-msg-id is
+                // channel-scoped).
+                onActivateSourceTab?.call();
 
-              // In merged mode, switch to the source tab so the paste
-              // targets the correct channel's composer.
-              onActivateSourceTab?.call();
-
-              // Paste the copied message into the text controller
-              chatStore.textController.text = ircMessage.message ?? '';
-              chatStore.safeRequestFocus();
-              if (context.mounted) {
+                chatStore.replyingToMessage = ircMessage;
+                chatStore.safeRequestFocus();
                 Navigator.pop(context);
-              }
-            },
-            leading: const Icon(Icons.content_paste),
-            title: const Text('Copy message and paste'),
-          ),
-          ListTile(
-            onTap: () {
-              // In merged mode, switch to the source tab so the reply
-              // targets the correct channel (reply-parent-msg-id is
-              // channel-scoped).
-              onActivateSourceTab?.call();
-
-              chatStore.replyingToMessage = ircMessage;
-              chatStore.safeRequestFocus();
-              Navigator.pop(context);
-            },
-            leading: const Icon(Icons.reply),
-            title: const Text('Reply to message'),
-          ),
+              },
+              leading: const Icon(Icons.reply),
+              title: const Text('Reply to message'),
+            ),
+          ],
           if (ircMessage.tags['user-id'] != null)
             ModerationActions(
               chatStore: chatStore,
@@ -246,25 +259,10 @@ class ChatMessage extends StatelessWidget {
 
             final messageSpan = Text.rich(
               TextSpan(
-                children: ircMessage.generateSpan(
+                children: _spans(
                   context,
-                  onTapName: () => onTapName(context),
-                  onTapPingedUser: (nickname) =>
-                      onTapPingedUser(context, nickname: nickname),
                   style: defaultTextStyle,
-                  assetsStore: chatStore.assetsStore,
-                  emoteScale: chatStore.settings.emoteScale,
-                  badgeScale: chatStore.settings.badgeScale,
-                  launchExternal: chatStore.settings.launchUrlExternal,
-                  timestamp: chatStore.settings.timestampType,
-                  forceTimestamp: forceTimestamp,
-                  showHistoricalTimestamps:
-                      chatStore.settings.showHistoricalTimestamps,
-                  channelIdToUserTwitch:
-                      overrideChannelIdToUserTwitch ??
-                      chatStore.assetsStore.channelIdToUserTwitch,
-                  currentChannelId:
-                      overrideCurrentChannelId ?? chatStore.channelId,
+                  onTapName: () => onTapName(context),
                 ),
               ),
             );
@@ -290,6 +288,8 @@ class ChatMessage extends StatelessWidget {
                           return ReplyThread(
                             selectedMessage: ircMessage,
                             chatStore: chatStore,
+                            inputChatStore: inputChatStore,
+                            onActivateSourceTab: onActivateSourceTab,
                           );
                         },
                       ),
@@ -397,13 +397,10 @@ class ChatMessage extends StatelessWidget {
                     ),
                   Text.rich(
                     TextSpan(
-                      children: ircMessage.generateSpan(
+                      children: _spans(
                         context,
-                        onTapName: () => onTapName(context),
                         style: defaultTextStyle,
-                        assetsStore: chatStore.assetsStore,
-                        emoteScale: chatStore.settings.emoteScale,
-                        badgeScale: chatStore.settings.badgeScale,
+                        onTapName: () => onTapName(context),
                         showMessage:
                             chatStore.settings.showDeletedMessages ||
                             chatStore.revealedMessageIds.contains(
@@ -414,16 +411,6 @@ class ChatMessage extends StatelessWidget {
                             chatStore.revealMessage(ircMessage.tags['id']!);
                           }
                         },
-                        launchExternal: chatStore.settings.launchUrlExternal,
-                        timestamp: chatStore.settings.timestampType,
-                        forceTimestamp: forceTimestamp,
-                        showHistoricalTimestamps:
-                            chatStore.settings.showHistoricalTimestamps,
-                        channelIdToUserTwitch:
-                            overrideChannelIdToUserTwitch ??
-                            chatStore.assetsStore.channelIdToUserTwitch,
-                        currentChannelId:
-                            overrideCurrentChannelId ?? chatStore.channelId,
                       ),
                     ),
                   ),
@@ -485,12 +472,12 @@ class ChatMessage extends StatelessWidget {
                 IconData? icon;
                 if (isGift) {
                   icon = Icons.card_giftcard_rounded;
+                } else if (isPrime) {
+                  icon = Icons.workspace_premium_rounded;
                 } else if (isSub) {
                   icon = Icons.star_rounded;
                 } else if (isRaid) {
                   icon = Icons.people_rounded;
-                } else if (isPrime) {
-                  icon = Icons.workspace_premium_rounded;
                 }
 
                 if (icon != null) {
@@ -539,23 +526,10 @@ class ChatMessage extends StatelessWidget {
                   if (ircMessage.message != null) ...[
                     Text.rich(
                       TextSpan(
-                        children: ircMessage.generateSpan(
+                        children: _spans(
                           context,
-                          onTapName: () => onTapName(context),
                           style: defaultTextStyle,
-                          assetsStore: chatStore.assetsStore,
-                          emoteScale: chatStore.settings.emoteScale,
-                          badgeScale: chatStore.settings.badgeScale,
-                          launchExternal: chatStore.settings.launchUrlExternal,
-                          timestamp: chatStore.settings.timestampType,
-                          forceTimestamp: forceTimestamp,
-                          showHistoricalTimestamps:
-                              chatStore.settings.showHistoricalTimestamps,
-                          channelIdToUserTwitch:
-                              overrideChannelIdToUserTwitch ??
-                              chatStore.assetsStore.channelIdToUserTwitch,
-                          currentChannelId:
-                              overrideCurrentChannelId ?? chatStore.channelId,
+                          onTapName: () => onTapName(context),
                         ),
                       ),
                     ),

@@ -82,24 +82,40 @@
     "note": "So are © and ®. Phones draw all three as text unless asked."
   },
   {
-    "name": "an emoji from 2020 or later is text",
+    "name": "an emoji from 2020 or later is an emoji",
     "given": {
       "character": "🪴"
     },
     "then": {
-      "isEmoji": false
-    },
-    "bug": "Drawn as ordinary text. It should be drawn as an emoji like the others."
+      "isEmoji": true
+    }
   },
   {
-    "name": "a number in a box is text",
+    "name": "an orange circle is an emoji",
+    "given": {
+      "character": "🟠"
+    },
+    "then": {
+      "isEmoji": true
+    }
+  },
+  {
+    "name": "an alarm clock is an emoji",
+    "given": {
+      "character": "⏰"
+    },
+    "then": {
+      "isEmoji": true
+    }
+  },
+  {
+    "name": "a number in a box is an emoji",
     "given": {
       "character": "1️⃣"
     },
     "then": {
-      "isEmoji": false
-    },
-    "bug": "Drawn as ordinary text. It should be drawn as an emoji like the others."
+      "isEmoji": true
+    }
   },
   {
     "name": "a letter is text",
@@ -132,6 +148,15 @@
     "name": "a Japanese letter is text",
     "given": {
       "character": "テ"
+    },
+    "then": {
+      "isEmoji": false
+    }
+  },
+  {
+    "name": "a Hindi letter with an invisible joiner is text",
+    "given": {
+      "character": "क्‍"
     },
     "then": {
       "isEmoji": false

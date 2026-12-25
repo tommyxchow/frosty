@@ -1,17 +1,14 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_mobx/flutter_mobx.dart';
-import 'package:frosty/apis/twitch_api.dart';
 import 'package:frosty/screens/channel/chat/details/chat_details_store.dart';
 import 'package:frosty/screens/channel/chat/stores/chat_store.dart';
 import 'package:frosty/screens/channel/chat/widgets/chat_user_modal.dart';
-import 'package:frosty/utils/modal_bottom_sheet.dart';
 import 'package:frosty/widgets/alert_message.dart';
 import 'package:frosty/widgets/animated_scroll_border.dart';
 import 'package:frosty/widgets/frosty_scrollbar.dart';
 import 'package:frosty/widgets/scroll_to_top_button.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:provider/provider.dart';
 
 class ChattersList extends StatefulWidget {
   final ChatDetailsStore chatDetailsStore;
@@ -98,7 +95,12 @@ class _ChattersListState extends State<ChattersList> {
                                 ),
                                 sliver: SliverToBoxAdapter(
                                   child: Text(
-                                    '${NumberFormat().format(widget.chatDetailsStore.chatUsers.length)} chatters found',
+                                    Intl.plural(
+                                      widget.chatDetailsStore.chatUsers.length,
+                                      one: '1 chatter found',
+                                      other:
+                                          '${NumberFormat().format(widget.chatDetailsStore.chatUsers.length)} chatters found',
+                                    ),
                                     style: const TextStyle(
                                       fontWeight: FontWeight.bold,
                                       fontSize: 18.0,
@@ -136,29 +138,25 @@ class _ChattersListState extends State<ChattersList> {
                                           .elementAt(index),
                                     ),
                                   ),
-                                  onTap: () async {
-                                    final userInfo = await context
-                                        .read<TwitchApi>()
-                                        .getUser(
-                                          userLogin: widget
-                                              .chatDetailsStore
-                                              .filteredUsers
-                                              .elementAt(index),
+                                  onTap: () => ChatUserModal.lookUp(
+                                    context,
+                                    login: widget.chatDetailsStore.filteredUsers
+                                        .elementAt(index),
+                                    chatStore: widget.chatStore,
+                                    onFailed: (reason) {
+                                      // The list covers the notification, but
+                                      // leave a sheet opened since then.
+                                      if (ModalRoute.isCurrentOf(context) ??
+                                          false) {
+                                        Navigator.of(context).popUntil(
+                                          (route) => route is! PopupRoute,
                                         );
-
-                                    if (!context.mounted) return;
-
-                                    showModalBottomSheetWithProperFocus(
-                                      isScrollControlled: true,
-                                      context: context,
-                                      builder: (context) => ChatUserModal(
-                                        chatStore: widget.chatStore,
-                                        username: userInfo.login,
-                                        userId: userInfo.id,
-                                        displayName: userInfo.displayName,
-                                      ),
-                                    );
-                                  },
+                                      }
+                                      widget.chatStore.updateNotification(
+                                        reason,
+                                      );
+                                    },
+                                  ),
                                 ),
                                 itemCount: widget
                                     .chatDetailsStore

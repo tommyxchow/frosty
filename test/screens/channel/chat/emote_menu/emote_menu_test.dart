@@ -332,7 +332,7 @@ void main() {
       });
     });
 
-    testWidgets('emotes of a channel with "Channel" in its name are locked', (
+    testWidgets('emotes of a channel with "Channel" in its name can be used', (
       tester,
     ) async {
       await withChat(tester, (screen) async {
@@ -347,9 +347,7 @@ void main() {
         );
         await _openTab(screen, 'TreeChannel');
         await screen.tapPicture('treeHi');
-        // Known bug, pinned as is: only the page of this chat's own channel
-        // should need a subscription here. It should write "treeHi ".
-        expect(screen.typed, isEmpty);
+        expect(screen.typed, 'treeHi ');
       });
     });
 

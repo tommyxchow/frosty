@@ -500,7 +500,7 @@
     }
   },
   {
-    "name": "a renamed emote reads as no change",
+    "name": "a renamed emote says its old and its new name",
     "given": {
       "message": {
         "op": 0,
@@ -687,9 +687,46 @@
       "kind": "emote_set.update",
       "by": "Willow",
       "added": null,
-      "removed": null
+      "removed": null,
+      "renamed": {
+        "treeWave": "leafDance"
+      }
+    }
+  },
+  {
+    "name": "a new name for the emote set is no change",
+    "given": {
+      "message": {
+        "op": 0,
+        "d": {
+          "type": "emote_set.update",
+          "body": {
+            "id": "FAKESET",
+            "kind": 3,
+            "actor": {
+              "id": "FAKEACTOR",
+              "username": "willow",
+              "display_name": "Willow"
+            },
+            "updated": [
+              {
+                "key": "name",
+                "index": null,
+                "type": "string",
+                "old_value": "Trees",
+                "value": "More trees"
+              }
+            ]
+          }
+        }
+      }
     },
-    "bug": "7TV sends renames under \"updated\", which the app does not read. Chat keeps the old name until it is opened again."
+    "then": {
+      "kind": "emote_set.update",
+      "by": "Willow",
+      "added": null,
+      "removed": null
+    }
   },
   {
     "name": "the hello of the server is no change",

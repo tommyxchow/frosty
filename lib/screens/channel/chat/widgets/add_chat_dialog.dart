@@ -54,6 +54,9 @@ class _AddChatSheetState extends State<AddChatSheet> {
   final _scrollController = ScrollController();
 
   Timer? _debounce;
+
+  /// Counts what was typed, so that an answer to an older search is left out.
+  int _latestSearch = 0;
   bool _isLoading = false;
   String? _errorMessage;
   List<ChannelQuery> _results = [];
@@ -77,6 +80,7 @@ class _AddChatSheetState extends State<AddChatSheet> {
   void _onSearchChanged(String query) {
     // Cancel any existing debounce
     _debounce?.cancel();
+    final search = ++_latestSearch;
 
     if (query.isEmpty) {
       setState(() {
@@ -96,7 +100,7 @@ class _AddChatSheetState extends State<AddChatSheet> {
     _debounce = Timer(const Duration(milliseconds: 300), () async {
       try {
         final channels = await widget.twitchApi.searchChannels(query: query);
-        if (mounted) {
+        if (mounted && search == _latestSearch) {
           setState(() {
             _results = channels;
             _isLoading = false;
@@ -104,7 +108,7 @@ class _AddChatSheetState extends State<AddChatSheet> {
           });
         }
       } catch (e) {
-        if (mounted) {
+        if (mounted && search == _latestSearch) {
           setState(() {
             _results = [];
             _isLoading = false;

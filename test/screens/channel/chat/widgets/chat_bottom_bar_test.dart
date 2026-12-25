@@ -191,7 +191,7 @@ void main() {
     });
   });
 
-  testWidgets('a /me reply is shown without its first word', (tester) async {
+  testWidgets('a /me reply is shown whole', (tester) async {
     await withChat(tester, (screen) async {
       await screen.receive([userState(), chatLine('How are you?')]);
       await screen.longPress(screen.message('How are you?'));
@@ -199,12 +199,39 @@ void main() {
       await screen.type('/me waves back');
       await screen.tap(find.byTooltip('Send'));
       await screen.receive([userState(id: 'message-9')]);
-      // Known bug, pinned as is: a reply starts with the name it answers, and
-      // that word is always hidden, but a /me reply is kept without the name.
-      // It should read "Willow waves back".
-      expect(screen.messages.last, ['Rowan: How are you?', 'Willow back']);
+      expect(screen.messages.last, [
+        'Rowan: How are you?',
+        'Willow waves back',
+      ]);
     });
   });
+
+  for (final shown in [true, false]) {
+    testWidgets(
+      'with Twitch emotes ${shown ? 'on, one is a picture' : 'off, one is text'} while replying and typing',
+      (tester) async {
+        await withChat(tester, settings: {'showTwitchEmotes': shown}, (
+          screen,
+        ) async {
+          answerEmoteSets(screen.app.http, {
+            'own': [
+              {'name': 'mapleHi', 'type': 'globals', 'owner': '0'},
+            ],
+          });
+          await screen.receive([
+            globalUserState(['own']),
+            chatLine('hi leafHug', tags: {'emotes': 'leafHug:3-9'}),
+          ]);
+          await screen.longPress(screen.message('hi'));
+          await screen.tap(find.text('Reply to message'));
+          await screen.type('mapleHi there');
+          expect(picturesIn(find.byType(ChatBottomBar)), [
+            if (shown) ...['leafHug', 'mapleHi'],
+          ]);
+        });
+      },
+    );
+  }
 
   testWidgets('a reply can be called off without losing the text', (
     tester,
@@ -335,11 +362,9 @@ void main() {
       });
     });
 
-    // Known bug, pinned as is: without the video there is no button to send,
-    // only the one on the keyboard.
-    for (final (why, settings, canSend) in [
-      ('in a wider chat', {'chatWidth': 0.3}, true),
-      ('without the video', {'showVideo': false}, false),
+    for (final (why, settings) in [
+      ('in a wider chat', {'chatWidth': 0.3}),
+      ('without the video', {'showVideo': false}),
     ]) {
       testWidgets('$why the text field is there at once', (tester) async {
         await withChat(tester, settings: settings, size: phoneLandscape, (
@@ -348,10 +373,7 @@ void main() {
           expect(find.byType(ChatTextField), findsOneWidget);
           expect(find.byTooltip('Enter a message'), findsNothing);
           await screen.type('hello');
-          expect(
-            find.byTooltip('Send'),
-            canSend ? findsOneWidget : findsNothing,
-          );
+          expect(find.byTooltip('Send'), findsOneWidget);
         });
       });
     }

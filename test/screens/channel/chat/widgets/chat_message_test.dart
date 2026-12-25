@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:frosty/screens/channel/chat/widgets/chat_user_modal.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../chat_screen.dart';
@@ -10,10 +11,7 @@ void main() {
     ) async {
       await screen.receive([chatLine(c.given['text'])]);
       final before = screen.app.http.requests.length;
-      final crashes = await crashesFrom(
-        tester,
-        () => screen.tapText(c.given['tapped']),
-      );
+      await screen.tapText(c.given['tapped']);
 
       final opened = screen.app.phone.links.opened.singleOrNull;
       final lookedUp = screen.app.http.requests.skip(before).firstOrNull?.uri;
@@ -22,25 +20,48 @@ void main() {
         if (opened != null) 'in': opened.inApp ? 'app' : 'browser',
         'looksUp': ?lookedUp?.queryParameters['login'],
         // Looking up somebody who is not there has its own test.
-        if (crashes.isNotEmpty && lookedUp == null) 'reportsCrash': true,
+        if (lookedUp == null) 'says': ?screen.notification,
       }, c.then);
     });
   });
 
-  testWidgets('tapping a name with @ that nobody has does nothing', (
-    tester,
-  ) async {
+  testWidgets('tapping a name with @ that nobody has says so', (tester) async {
     await withChat(tester, (screen) async {
       screen.doesNotKnow('nobody');
       await screen.receive([chatLine('hi @nobody')]);
-      // Known bug, pinned as is: the lookup's failure is not handled, so it is
-      // reported as a crash. It should say that there is no such person.
-      expect(
-        await crashesFrom(tester, () => screen.tapText('@nobody')),
-        hasLength(1),
-      );
+      await screen.tapText('@nobody');
       expect(find.byTooltip('More'), findsOneWidget);
-      expect(screen.notification, isNull);
+      expect(screen.notification, 'There\'s no one named "nobody"');
+    });
+  });
+
+  testWidgets('a name with @ that cannot be looked up says so', (tester) async {
+    await withChat(tester, (screen) async {
+      screen.app.http.mock.onGet(
+        usersUrl,
+        queryParameters: {'login': 'fern'},
+        (server) => server.reply(500, null),
+      );
+      await screen.receive([chatLine('hi @fern')]);
+      await screen.tapText('@fern');
+      expect(screen.notification, 'Couldn\'t look up "fern"');
+    });
+  });
+
+  testWidgets('a name with @ in an announcement or a sub message can be '
+      'tapped', (tester) async {
+    await withChat(tester, (screen) async {
+      screen.knows(userJson(id: '1002', name: 'Fern'));
+      for (final kind in ['announcement', 'resub']) {
+        await screen.receive([
+          '@display-name=Rowan;id=$kind;login=rowan;msg-id=$kind;'
+              'user-id=1001 :tmi.twitch.tv USERNOTICE #mapletree '
+              ':hi @fern from the $kind',
+        ]);
+        await screen.tapText('@fern', within: screen.message('from the $kind'));
+        expect(find.byType(ChatUserModal), findsOneWidget, reason: kind);
+        await screen.tapAway();
+      }
     });
   });
 
@@ -127,6 +148,17 @@ void main() {
 
       await screen.tapText('Rowan');
       expect(find.byTooltip('Reply'), findsOneWidget);
+    });
+  });
+
+  testWidgets('someone without a display name can be tapped', (tester) async {
+    await withChat(tester, (screen) async {
+      await screen.receive([
+        chatLine('Good morning', tags: {'display-name': ''}),
+      ]);
+      expect(screen.messages.last, ['rowan: Good morning']);
+      await screen.tapText('rowan');
+      expect(linesIn(find.byType(ChatUserModal)).first, 'rowan');
     });
   });
 

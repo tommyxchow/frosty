@@ -12,10 +12,18 @@ class ReplyThread extends StatelessWidget {
   final IRCMessage selectedMessage;
   final ChatStore chatStore;
 
+  /// See [ChatMessage.inputChatStore].
+  final ChatStore? inputChatStore;
+
+  /// See [ChatMessage.onActivateSourceTab].
+  final VoidCallback? onActivateSourceTab;
+
   const ReplyThread({
     super.key,
     required this.selectedMessage,
     required this.chatStore,
+    this.inputChatStore,
+    this.onActivateSourceTab,
   });
 
   @override
@@ -55,7 +63,12 @@ class ReplyThread extends StatelessWidget {
                     padding: EdgeInsets.fromLTRB(12, 0, 12, 8),
                   ),
                   if (replyParent != null)
-                    ChatMessage(ircMessage: replyParent, chatStore: chatStore)
+                    ChatMessage(
+                      ircMessage: replyParent,
+                      chatStore: chatStore,
+                      inputChatStore: inputChatStore,
+                      onActivateSourceTab: onActivateSourceTab,
+                    )
                   else
                     Padding(
                       padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
@@ -81,6 +94,8 @@ class ReplyThread extends StatelessWidget {
                                 isInReplyThread: true,
                                 ircMessage: message,
                                 chatStore: chatStore,
+                                inputChatStore: inputChatStore,
+                                onActivateSourceTab: onActivateSourceTab,
                               ),
                             )
                             .toList(),

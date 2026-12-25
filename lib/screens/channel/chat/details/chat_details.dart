@@ -224,18 +224,15 @@ class _ChatDetailsState extends State<ChatDetails> {
     );
 
     if (!context.mounted) return;
-    Navigator.of(context).pop();
+    final messenger = ScaffoldMessenger.of(context);
+
+    // Close the menu under the colors too, or it covers the message.
+    Navigator.of(context).popUntil((route) => route is! PopupRoute);
 
     final message = success
         ? 'Chat color updated successfully!'
         : 'Failed to update chat color. Please try again.';
-    _showMessage(context, message);
-  }
-
-  void _showMessage(BuildContext context, String message) {
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text(message)));
+    messenger.showSnackBar(SnackBar(content: Text(message)));
   }
 
   bool _hasActiveModes() {

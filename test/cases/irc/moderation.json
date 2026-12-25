@@ -182,12 +182,14 @@
     }
   },
   {
-    "name": "a ban after a timeout still reads as the timeout",
+    "name": "a ban after a timeout reads as a ban",
     "given": {
       "shown": [
         "@id=m1 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Hi"
       ],
-      "waiting": []
+      "waiting": [
+        "@id=m2 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Hi"
+      ]
     },
     "when": [
       "@room-id=2002;ban-duration=600 :tmi.twitch.tv CLEARCHAT #mapletree :rowan",
@@ -197,13 +199,16 @@
       "shown": [
         {
           "id": "m1",
-          "state": "timed out",
-          "seconds": 600
+          "state": "banned"
         }
       ],
-      "waiting": []
-    },
-    "bug": "The old length stays on the message, so it says \"Timed out for 600 seconds\". It should say the person is banned."
+      "waiting": [
+        {
+          "id": "m2",
+          "state": "banned"
+        }
+      ]
+    }
   },
   {
     "name": "clearing the chat leaves one notice",
@@ -322,7 +327,7 @@
     }
   },
   {
-    "name": "deleting without saying which message marks the first one that has no id",
+    "name": "deleting without saying which message changes nothing",
     "given": {
       "shown": [
         "@mod=0 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Hi",
@@ -337,7 +342,7 @@
       "shown": [
         {
           "id": null,
-          "state": "deleted"
+          "state": "normal"
         },
         {
           "id": "m2",
@@ -345,8 +350,7 @@
         }
       ],
       "waiting": []
-    },
-    "bug": "A deletion without a target should change nothing."
+    }
   },
   {
     "name": "deleting a message that is there twice marks only the first copy",
