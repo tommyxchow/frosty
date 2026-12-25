@@ -190,10 +190,7 @@
   {
     "name": "refreshing while Twitch is slow to refuse shows and retries nothing for the old request",
     "given": { "permissionTakes": 3, "permission": "refused" },
-    "when": [
-      { "at": 1, "tap": "refresh" },
-      { "at": 1.1, "permission": "granted" }
-    ],
+    "when": [{ "at": 1, "tap": "refresh" }, { "at": 1.1, "permission": "granted" }],
     "then": {
       "asks": [
         { "at": 0, "ask": "permission", "as": "guest" },
@@ -201,6 +198,7 @@
         { "at": 7, "ask": "permission", "as": "guest" },
         { "at": 10, "ask": "load" }
       ],
+      "checks": [0, 4],
       "until": 20
     }
   },

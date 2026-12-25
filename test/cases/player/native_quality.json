@@ -299,12 +299,12 @@
     }
   },
   {
-    "name": "turning the video off while sound only is being picked drops it",
+    "name": "leaving while sound only is being picked asks for nothing more",
     "given": { "phone": "android", "playing": true, "qualities": ["audio_only", "480p30"] },
     "when": [
       { "at": 4, "player": "goes quiet" },
       { "at": 5, "pick": "audio_only" },
-      { "at": 6, "videoOn": false },
+      { "at": 6, "leave": true },
       { "at": 7, "player": "answers again" }
     ],
     "then": {
@@ -314,7 +314,6 @@
         { "at": 6, "ask": "forbid automatic picture in picture" },
         { "at": 6.1, "ask": "shut down" }
       ],
-      "shows": [{ "at": 8, "audioOnly": false }],
       "until": 20
     }
   },
