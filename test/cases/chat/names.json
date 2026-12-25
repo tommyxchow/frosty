@@ -1,0 +1,93 @@
+[
+  {
+    "name": "a name that matches the login is shown alone",
+    "given": {
+      "displayName": "rowan",
+      "login": "rowan"
+    },
+    "then": {
+      "shown": "rowan"
+    }
+  },
+  {
+    "name": "a name with English letters is shown alone",
+    "given": {
+      "displayName": "Rowan",
+      "login": "rowan"
+    },
+    "then": {
+      "shown": "Rowan"
+    }
+  },
+  {
+    "name": "a name in capitals is shown alone",
+    "given": {
+      "displayName": "ROWAN",
+      "login": "rowan"
+    },
+    "then": {
+      "shown": "ROWAN"
+    }
+  },
+  {
+    "name": "a name that mixes English and other letters is shown alone",
+    "given": {
+      "displayName": "テストrowan",
+      "login": "rowan"
+    },
+    "then": {
+      "shown": "テストrowan"
+    }
+  },
+  {
+    "name": "a name of only digits is shown alone",
+    "given": {
+      "displayName": "12345",
+      "login": "rowan"
+    },
+    "then": {
+      "shown": "12345"
+    }
+  },
+  {
+    "name": "a name in other letters is shown with the login",
+    "given": {
+      "displayName": "テスト",
+      "login": "rowan"
+    },
+    "then": {
+      "shown": "テスト (rowan)"
+    },
+    "note": "Most people can't type or read it, so the login says who it is."
+  },
+  {
+    "name": "a name of other letters and digits is shown with the login",
+    "given": {
+      "displayName": "テスト123",
+      "login": "rowan"
+    },
+    "then": {
+      "shown": "テスト123 (rowan)"
+    }
+  },
+  {
+    "name": "a name of digits and symbols is shown with the login",
+    "given": {
+      "displayName": "12_34",
+      "login": "rowan"
+    },
+    "then": {
+      "shown": "12_34 (rowan)"
+    }
+  },
+  {
+    "name": "a name of full-width digits is shown with the login",
+    "given": {
+      "displayName": "１２３",
+      "login": "rowan"
+    },
+    "then": {
+      "shown": "１２３ (rowan)"
+    }
+  }
+]
