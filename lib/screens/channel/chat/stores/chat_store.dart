@@ -78,6 +78,10 @@ abstract class ChatStoreBase with Store {
   /// real bottom bar reports its measured height via [setBottomBarHeight].
   static const _baseBottomBarHeight = 68.0;
 
+  /// A line break ends an IRC command, so what follows one in a message would
+  /// be read as another command.
+  static final _lineBreaks = RegExp(r'[\r\n]+');
+
   /// Server-initiated graceful reconnect notice. Twitch sends this untagged
   /// before maintenance so clients can re-establish ahead of the close.
   static const _serverReconnectNotice = ':tmi.twitch.tv RECONNECT';
@@ -1503,12 +1507,14 @@ abstract class ChatStoreBase with Store {
       return;
     }
 
+    final text = message.replaceAll(_lineBreaks, ' ');
+
     // Set waiting state for UI feedback
     _isWaitingForAck = true;
 
     // Send the message to the IRC chat room.
     _channel?.sink.add(
-      '${replyingToMessage != null ? '@reply-parent-msg-id=${replyingToMessage!.tags['id']} ' : ''}PRIVMSG #$channelName :$message',
+      '${replyingToMessage != null ? '@reply-parent-msg-id=${replyingToMessage!.tags['id']} ' : ''}PRIVMSG #$channelName :$text',
     );
     _awaitedPong = 'sent-${++_pingCount}';
     _channel?.sink.add('PING :$_awaitedPong');
@@ -1544,8 +1550,8 @@ abstract class ChatStoreBase with Store {
     // _buildLocalEcho returns null and the echo is built later, when the
     // confirming USERSTATE lands (see the Command.userState handler). The raw
     // text is retained so that deferred build is possible.
-    _pendingSentMessageText = message;
-    toSend = _buildLocalEcho(message);
+    _pendingSentMessageText = text;
+    toSend = _buildLocalEcho(text);
   }
 
   /// Ends a send that Twitch neither confirmed nor rejected. It counts as sent
