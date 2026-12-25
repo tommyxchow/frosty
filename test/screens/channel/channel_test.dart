@@ -331,8 +331,10 @@ void main() {
         expect(frames, 0);
 
         await screen.tapVideo();
-        await screen.settle();
-        expect(tester.binding.hasScheduledFrame, isTrue);
+        // Long enough for the live dot to come to rest.
+        await screen.wait(const Duration(seconds: 4));
+        expect(screen.hasControls, isTrue);
+        expect(tester.binding.hasScheduledFrame, isFalse);
       });
     });
 
