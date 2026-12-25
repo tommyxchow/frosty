@@ -514,18 +514,17 @@
     "then": { "merged": false, "shown": [], "following": true, "new": 0 }
   },
   {
-    "name": "closing a chat when only one other is connected leaves merging on",
+    "name": "closing a chat when only one other is connected ends merging",
     "given": { "chats": ["Maple", "Birch", "Cedar"] },
     "when": [
       { "do": "disconnect", "chat": "Cedar" },
       { "do": "merge" },
       { "do": "close", "chat": "Birch" }
     ],
-    "then": { "merged": true, "shown": [], "following": true, "new": 0 },
-    "bug": "Disconnecting Birch would end merging here, and closing it should too. The menu that turns merging off needs two connected chats, so it is gone while merging stays on."
+    "then": { "merged": false, "shown": [], "following": true, "new": 0 }
   },
   {
-    "name": "closing a chat while scrolled up leaves its messages in a list that is stuck",
+    "name": "closing a chat while scrolled up takes its messages out and keeps counting",
     "given": { "chats": ["Maple", "Birch", "Cedar"] },
     "when": [
       { "do": "message", "chat": "Birch", "text": "hi", "at": 1 },
@@ -539,14 +538,13 @@
     ],
     "then": {
       "merged": true,
-      "shown": ["Birch: hi", "Cedar: hello"],
+      "shown": ["Cedar: hello"],
       "following": false,
-      "new": 0
-    },
-    "bug": "Birch's messages should go, and new should be 10. The list shows a closed chat and says nothing is new until the user goes back to the latest."
+      "new": 10
+    }
   },
   {
-    "name": "disconnecting a chat while scrolled up leaves its messages in a list that is stuck",
+    "name": "disconnecting a chat while scrolled up takes its messages out and keeps counting",
     "given": { "chats": ["Maple", "Birch", "Cedar"] },
     "when": [
       { "do": "message", "chat": "Birch", "text": "hi", "at": 1 },
@@ -560,11 +558,10 @@
     ],
     "then": {
       "merged": true,
-      "shown": ["Birch: hi", "Cedar: hello"],
+      "shown": ["Cedar: hello"],
       "following": false,
-      "new": 0
-    },
-    "bug": "The same as closing it: Birch's messages should go, and new should be 10."
+      "new": 10
+    }
   },
   {
     "name": "a line about the room goes last, where it is in its own chat",

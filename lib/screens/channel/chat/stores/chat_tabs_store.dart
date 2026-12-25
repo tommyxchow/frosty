@@ -120,6 +120,23 @@ class MergedMessage {
   const MergedMessage({required this.ircMessage, required this.chatStore});
 }
 
+/// The merged list as it was when the user scrolled up.
+class _MergedSnapshot {
+  final List<MergedMessage> messages;
+
+  /// How many messages each chat had, to tell how many are new since.
+  final Map<ChatStore, int> counts;
+
+  /// The latest message of each chat, which has been read.
+  final Map<ChatStore, String?> latestIds;
+
+  const _MergedSnapshot({
+    required this.messages,
+    required this.counts,
+    required this.latestIds,
+  });
+}
+
 /// Store that manages multiple chat tabs.
 class ChatTabsStore = ChatTabsStoreBase with _$ChatTabsStore;
 
@@ -204,10 +221,8 @@ abstract class ChatTabsStoreBase with Store {
 
   /// Frozen snapshot of merged messages when user scrolls up.
   /// Prevents new messages from causing scroll jumps while reading.
-  List<MergedMessage>? _mergedSnapshot;
-
-  /// Total message count across all tabs when the snapshot was taken.
-  int _mergedSnapshotTotalCount = 0;
+  @observable
+  _MergedSnapshot? _mergedSnapshot;
 
   /// Where a line without a time goes in the merged list, once that is settled.
   final _placedAt = Expando<int>();
@@ -294,7 +309,7 @@ abstract class ChatTabsStoreBase with Store {
   @computed
   List<MergedMessage> get mergedMessages {
     if (!_mergedAutoScroll && _mergedSnapshot != null) {
-      return _mergedSnapshot!;
+      return _mergedSnapshot!.messages;
     }
     return _mergedRenderedMessages;
   }
@@ -308,27 +323,77 @@ abstract class ChatTabsStoreBase with Store {
     _mergedRenderedMessages = _collectLatestMergedMessages();
   }
 
-  /// Count of new messages since the user scrolled up (for "N new messages").
-  /// Total messages (messages + messageBuffer) across all tabs.
-  int _totalMessageCount() {
-    var total = 0;
-    for (final tab in _tabs) {
-      if (tab.chatStore != null) {
-        total +=
-            tab.chatStore!.messages.length +
-            tab.chatStore!.messageBuffer.length;
-      }
-    }
-    return total;
-  }
+  /// Every message in [store], shown or waiting.
+  static int _messageCount(ChatStore store) =>
+      store.messages.length + store.messageBuffer.length;
 
+  /// Count of new messages since the user scrolled up (for "N new messages").
   @computed
   int get mergedBufferCount {
-    if (!_mergedAutoScroll && _mergedSnapshot != null) {
-      final diff = _totalMessageCount() - _mergedSnapshotTotalCount;
-      return diff > 0 ? diff : 0;
+    final snapshot = _mergedSnapshot;
+    if (_mergedAutoScroll || snapshot == null) return 0;
+
+    var count = 0;
+    for (final tab in _tabs) {
+      final store = tab.chatStore;
+      if (store == null) continue;
+      count += max(0, _messageCount(store) - (snapshot.counts[store] ?? 0));
     }
-    return 0;
+    return count;
+  }
+
+  /// Keeps the merged list still while the user reads back.
+  _MergedSnapshot _takeMergedSnapshot() {
+    final stores = [for (final tab in _tabs) ?tab.chatStore];
+    return _MergedSnapshot(
+      messages: _collectMergedMessages(),
+      counts: {for (final store in stores) store: _messageCount(store)},
+      latestIds: {for (final store in stores) store: latestMessageId(store)},
+    );
+  }
+
+  /// Takes the messages of a chat that is about to close out of the merged list.
+  void _removeFromMerged(ChatStore? store) {
+    if (store == null) return;
+    List<MergedMessage> without(List<MergedMessage> messages) => [
+      for (final message in messages)
+        if (message.chatStore != store) message,
+    ];
+
+    _mergedRenderedMessages = without(_mergedRenderedMessages);
+    final snapshot = _mergedSnapshot;
+    if (snapshot != null) {
+      _mergedSnapshot = _MergedSnapshot(
+        messages: without(snapshot.messages),
+        counts: snapshot.counts,
+        latestIds: snapshot.latestIds,
+      );
+    }
+  }
+
+  /// Turns merging off once there is nothing left to merge. The menu that does
+  /// it needs two connected chats too.
+  void _endMergedModeIfAlone() {
+    if (mergedMode && _tabs.where((tab) => tab.isActivated).length < 2) {
+      _endMergedMode();
+    }
+  }
+
+  void _endMergedMode() {
+    // What was on screen in the merged list has been read.
+    for (final tab in _tabs) {
+      final store = tab.chatStore;
+      if (store == null) continue;
+      tab.lastSeenMessageId = _mergedAutoScroll
+          ? latestMessageId(store)
+          : _mergedSnapshot?.latestIds[store] ?? tab.lastSeenMessageId;
+    }
+
+    mergedMode = false;
+    _mergedRenderTimer?.cancel();
+    _mergedRenderTimer = null;
+    _mergedRenderedMessages = [];
+    _mergedSnapshot = null;
   }
 
   /// Drops the user's emotes from every open chat when they sign out, since a
@@ -386,8 +451,7 @@ abstract class ChatTabsStoreBase with Store {
         } else if (mergedScrollController.position.pixels > 0) {
           if (_mergedAutoScroll) {
             // Capture snapshot so the list stays frozen while scrolling
-            _mergedSnapshot = _collectMergedMessages();
-            _mergedSnapshotTotalCount = _totalMessageCount();
+            _mergedSnapshot = _takeMergedSnapshot();
             _mergedAutoScroll = false;
           }
         }
@@ -426,8 +490,10 @@ abstract class ChatTabsStoreBase with Store {
   /// tapping a lazy tab in merged mode activates it and adds it to the merge.
   @action
   void toggleMergedMode() {
-    mergedMode = !mergedMode;
     if (mergedMode) {
+      _endMergedMode();
+    } else {
+      mergedMode = true;
       // Reset scroll state
       _mergedAutoScroll = true;
       _mergedSnapshot = null;
@@ -444,10 +510,6 @@ abstract class ChatTabsStoreBase with Store {
         const Duration(milliseconds: 200),
         (_) => _refreshMergedMessages(),
       );
-    } else {
-      _mergedRenderTimer?.cancel();
-      _mergedRenderTimer = null;
-      _mergedRenderedMessages = [];
     }
   }
 
@@ -618,20 +680,14 @@ abstract class ChatTabsStoreBase with Store {
     // Clean up merged mode state
     if (mergedMode) {
       _tabChannelProfiles.remove(tab.channelId);
-      _mergedSnapshot = null;
+      _removeFromMerged(tab.chatStore);
     }
 
     // Dispose the ChatStore (closes IRC connection)
     tab.chatStore!.dispose();
     tab.chatStore = null;
 
-    // Exit merged mode if fewer than 2 tabs remain activated
-    if (mergedMode && _tabs.where((t) => t.chatStore != null).length < 2) {
-      mergedMode = false;
-      _mergedRenderTimer?.cancel();
-      _mergedRenderTimer = null;
-      _mergedRenderedMessages = [];
-    }
+    _endMergedModeIfAlone();
   }
 
   /// Removes the tab at the given index.
@@ -650,22 +706,13 @@ abstract class ChatTabsStoreBase with Store {
 
     // Clean up merged mode state
     _tabChannelProfiles.remove(_tabs[index].channelId);
-    // Clear stale snapshot that may reference this tab's disposed ChatStore
-    _mergedSnapshot = null;
+    _removeFromMerged(_tabs[index].chatStore);
 
     // Dispose the ChatStore before removing (if activated)
     _tabs[index].chatStore?.dispose();
 
     // Remove the tab
     _tabs.removeAt(index);
-
-    // Disable merged mode if only 1 tab remains
-    if (_tabs.length <= 1 && mergedMode) {
-      mergedMode = false;
-      _mergedRenderTimer?.cancel();
-      _mergedRenderTimer = null;
-      _mergedRenderedMessages = [];
-    }
 
     // Adjust active index if necessary
     if (activeTabIndex >= _tabs.length) {
@@ -676,6 +723,7 @@ abstract class ChatTabsStoreBase with Store {
 
     // Ensure the new active tab is activated (in case it was lazy)
     activateTab(activeTabIndex);
+    _endMergedModeIfAlone();
 
     // Sync to settings for persistence
     _syncSecondaryTabsToSettings();
