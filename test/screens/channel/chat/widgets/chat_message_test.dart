@@ -99,13 +99,10 @@ void main() {
         '@ban-duration=600;target-user-id=1001 '
             ':tmi.twitch.tv CLEARCHAT #mapletree :rowan',
       ]);
-      await tester.tapOnText(
-        find.textRange.ofSubstring(
-          '<message deleted>',
-          descendentOf: screen.messageFinders.last,
-        ),
+      await screen.tapText(
+        '<message deleted>',
+        within: screen.messageFinders.last,
       );
-      await screen.settle();
 
       expect(screen.messages.skip(2), [
         ['Timed out for 600 seconds', 'Rowan: <message deleted>'],
