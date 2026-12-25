@@ -128,15 +128,12 @@ class _FrostyPhotoViewDialogState extends State<FrostyPhotoViewDialog>
           onVerticalDragEnd: photoViewScaleState == PhotoViewScaleState.initial
               ? (details) {
                   final velocity = details.velocity.pixelsPerSecond.dy;
-                  final shouldDismiss =
-                      (_dragOffset.abs() > fadeDistance) ||
-                      velocity.abs() > 700;
-                  if (shouldDismiss) {
-                    // Determine swipe direction based on drag offset and velocity
-                    _swipeDirection = _dragOffset > 0 ? 1.0 : -1.0;
-                    if (_dragOffset.abs() < 10 && velocity != 0) {
-                      _swipeDirection = velocity > 0 ? 1.0 : -1.0;
-                    }
+                  final isFlick = velocity.abs() > 700;
+                  if (isFlick || _dragOffset.abs() > fadeDistance) {
+                    // A flick leaves the way it went, a drag the way it got to.
+                    _swipeDirection = (isFlick ? velocity : _dragOffset) > 0
+                        ? 1.0
+                        : -1.0;
                     // run exit animation: translate in swipe direction by 30% of screen and fade out
                     _exitController
                       ..value = 0.0
