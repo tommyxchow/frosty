@@ -19,7 +19,12 @@ class ChatTabs extends StatelessWidget {
   const ChatTabs({super.key, required this.chatTabsStore, this.listPadding});
 
   Future<void> _handleAddChat(BuildContext context) async {
+    // Closes the menu this was opened from, which would cover what comes next.
+    void closeMenus() =>
+        Navigator.of(context).popUntil((route) => route is! PopupRoute);
+
     if (!chatTabsStore.canAddTab) {
+      closeMenus();
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Maximum 10 chats open'),
@@ -38,7 +43,10 @@ class ChatTabs extends StatelessWidget {
         displayName: result.displayName,
       );
 
-      if (!added && context.mounted) {
+      if (!context.mounted) return;
+      closeMenus();
+
+      if (!added) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text('Channel already open, switched to it'),
