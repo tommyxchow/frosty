@@ -1,0 +1,950 @@
+[
+  {
+    "name": "400, and the server says why",
+    "given": {
+      "call": "top streams",
+      "servers": [
+        {
+          "status": 400,
+          "body": {
+            "error": "Some error",
+            "status": 400,
+            "message": "The cursor is invalid"
+          }
+        }
+      ]
+    },
+    "then": {
+      "requests": [
+        {
+          "method": "GET",
+          "url": "https://api.twitch.tv/helix/streams",
+          "headers": {
+            "authorization": "Bearer FAKE-APP-TOKEN",
+            "client-id": "{client id}"
+          }
+        }
+      ],
+      "error": {
+        "kind": "other",
+        "message": "The cursor is invalid"
+      }
+    }
+  },
+  {
+    "name": "400 without a reason",
+    "given": {
+      "call": "top streams",
+      "servers": [
+        {
+          "status": 400
+        }
+      ]
+    },
+    "then": {
+      "requests": [
+        {
+          "method": "GET",
+          "url": "https://api.twitch.tv/helix/streams",
+          "headers": {
+            "authorization": "Bearer FAKE-APP-TOKEN",
+            "client-id": "{client id}"
+          }
+        }
+      ],
+      "error": {
+        "kind": "other",
+        "message": "Invalid request data"
+      }
+    }
+  },
+  {
+    "name": "a reason under error is used when there is no message",
+    "given": {
+      "call": "top streams",
+      "servers": [
+        {
+          "status": 400,
+          "body": {
+            "error": "The cursor is invalid"
+          }
+        }
+      ]
+    },
+    "then": {
+      "requests": [
+        {
+          "method": "GET",
+          "url": "https://api.twitch.tv/helix/streams",
+          "headers": {
+            "authorization": "Bearer FAKE-APP-TOKEN",
+            "client-id": "{client id}"
+          }
+        }
+      ],
+      "error": {
+        "kind": "other",
+        "message": "The cursor is invalid"
+      }
+    }
+  },
+  {
+    "name": "a reason under error_description is used when there is nothing else",
+    "given": {
+      "call": "top streams",
+      "servers": [
+        {
+          "status": 400,
+          "body": {
+            "error_description": "The cursor is invalid"
+          }
+        }
+      ]
+    },
+    "then": {
+      "requests": [
+        {
+          "method": "GET",
+          "url": "https://api.twitch.tv/helix/streams",
+          "headers": {
+            "authorization": "Bearer FAKE-APP-TOKEN",
+            "client-id": "{client id}"
+          }
+        }
+      ],
+      "error": {
+        "kind": "other",
+        "message": "The cursor is invalid"
+      }
+    }
+  },
+  {
+    "name": "a reason under error comes before error_description",
+    "given": {
+      "call": "top streams",
+      "servers": [
+        {
+          "status": 400,
+          "body": {
+            "error_description": "Long story",
+            "error": "invalid_request"
+          }
+        }
+      ]
+    },
+    "then": {
+      "requests": [
+        {
+          "method": "GET",
+          "url": "https://api.twitch.tv/helix/streams",
+          "headers": {
+            "authorization": "Bearer FAKE-APP-TOKEN",
+            "client-id": "{client id}"
+          }
+        }
+      ],
+      "error": {
+        "kind": "other",
+        "message": "invalid_request"
+      }
+    }
+  },
+  {
+    "name": "401 asks the user to sign in, whatever the server says",
+    "given": {
+      "call": "top streams",
+      "servers": [
+        {
+          "status": 401,
+          "body": {
+            "error": "Some error",
+            "status": 401,
+            "message": "Invalid OAuth token"
+          }
+        }
+      ]
+    },
+    "then": {
+      "requests": [
+        {
+          "method": "GET",
+          "url": "https://api.twitch.tv/helix/streams",
+          "headers": {
+            "authorization": "Bearer FAKE-APP-TOKEN",
+            "client-id": "{client id}"
+          }
+        }
+      ],
+      "error": {
+        "kind": "signed out",
+        "message": "Please log in to continue",
+        "status": 401
+      }
+    }
+  },
+  {
+    "name": "403 hides the server's reason",
+    "given": {
+      "call": "top streams",
+      "servers": [
+        {
+          "status": 403,
+          "body": {
+            "error": "Some error",
+            "status": 403,
+            "message": "Not your channel"
+          }
+        }
+      ]
+    },
+    "then": {
+      "requests": [
+        {
+          "method": "GET",
+          "url": "https://api.twitch.tv/helix/streams",
+          "headers": {
+            "authorization": "Bearer FAKE-APP-TOKEN",
+            "client-id": "{client id}"
+          }
+        }
+      ],
+      "error": {
+        "kind": "other",
+        "message": "Access denied. Insufficient permissions"
+      }
+    }
+  },
+  {
+    "name": "404, and the server says what is missing",
+    "given": {
+      "call": "top streams",
+      "servers": [
+        {
+          "status": 404,
+          "body": {
+            "error": "Some error",
+            "status": 404,
+            "message": "No such stream"
+          }
+        }
+      ]
+    },
+    "then": {
+      "requests": [
+        {
+          "method": "GET",
+          "url": "https://api.twitch.tv/helix/streams",
+          "headers": {
+            "authorization": "Bearer FAKE-APP-TOKEN",
+            "client-id": "{client id}"
+          }
+        }
+      ],
+      "error": {
+        "kind": "not found",
+        "message": "No such stream",
+        "status": 404
+      }
+    }
+  },
+  {
+    "name": "404 without a reason",
+    "given": {
+      "call": "top streams",
+      "servers": [
+        {
+          "status": 404
+        }
+      ]
+    },
+    "then": {
+      "requests": [
+        {
+          "method": "GET",
+          "url": "https://api.twitch.tv/helix/streams",
+          "headers": {
+            "authorization": "Bearer FAKE-APP-TOKEN",
+            "client-id": "{client id}"
+          }
+        }
+      ],
+      "error": {
+        "kind": "not found",
+        "message": "Resource not found",
+        "status": 404
+      }
+    }
+  },
+  {
+    "name": "409 hides the server's reason",
+    "given": {
+      "call": "top streams",
+      "servers": [
+        {
+          "status": 409,
+          "body": {
+            "error": "Some error",
+            "status": 409,
+            "message": "Already changing it"
+          }
+        }
+      ]
+    },
+    "then": {
+      "requests": [
+        {
+          "method": "GET",
+          "url": "https://api.twitch.tv/helix/streams",
+          "headers": {
+            "authorization": "Bearer FAKE-APP-TOKEN",
+            "client-id": "{client id}"
+          }
+        }
+      ],
+      "error": {
+        "kind": "other",
+        "message": "Conflict with current state. Please refresh"
+      }
+    }
+  },
+  {
+    "name": "422, and the server says why",
+    "given": {
+      "call": "top streams",
+      "servers": [
+        {
+          "status": 422,
+          "body": {
+            "error": "Some error",
+            "status": 422,
+            "message": "Too long"
+          }
+        }
+      ]
+    },
+    "then": {
+      "requests": [
+        {
+          "method": "GET",
+          "url": "https://api.twitch.tv/helix/streams",
+          "headers": {
+            "authorization": "Bearer FAKE-APP-TOKEN",
+            "client-id": "{client id}"
+          }
+        }
+      ],
+      "error": {
+        "kind": "other",
+        "message": "Too long"
+      }
+    }
+  },
+  {
+    "name": "422 without a reason",
+    "given": {
+      "call": "top streams",
+      "servers": [
+        {
+          "status": 422
+        }
+      ]
+    },
+    "then": {
+      "requests": [
+        {
+          "method": "GET",
+          "url": "https://api.twitch.tv/helix/streams",
+          "headers": {
+            "authorization": "Bearer FAKE-APP-TOKEN",
+            "client-id": "{client id}"
+          }
+        }
+      ],
+      "error": {
+        "kind": "other",
+        "message": "Invalid data provided"
+      }
+    }
+  },
+  {
+    "name": "429 is not tried again",
+    "given": {
+      "call": "top streams",
+      "servers": [
+        {
+          "status": 429,
+          "body": {
+            "error": "Some error",
+            "status": 429,
+            "message": "Too many requests"
+          }
+        }
+      ]
+    },
+    "then": {
+      "requests": [
+        {
+          "method": "GET",
+          "url": "https://api.twitch.tv/helix/streams",
+          "headers": {
+            "authorization": "Bearer FAKE-APP-TOKEN",
+            "client-id": "{client id}"
+          }
+        }
+      ],
+      "error": {
+        "kind": "other",
+        "message": "Rate limit exceeded. Please wait before trying again"
+      }
+    },
+    "note": "The app never retries a request by itself, and doesn't read when the server would allow the next one."
+  },
+  {
+    "name": "500 is reported and hides the server's reason",
+    "given": {
+      "call": "top streams",
+      "servers": [
+        {
+          "status": 500,
+          "body": {
+            "error": "Some error",
+            "status": 500,
+            "message": "Out of memory"
+          }
+        }
+      ]
+    },
+    "then": {
+      "requests": [
+        {
+          "method": "GET",
+          "url": "https://api.twitch.tv/helix/streams",
+          "headers": {
+            "authorization": "Bearer FAKE-APP-TOKEN",
+            "client-id": "{client id}"
+          }
+        }
+      ],
+      "error": {
+        "kind": "server error",
+        "message": "Server error. Please try again later",
+        "status": 500
+      },
+      "crashReports": [
+        {
+          "error": "Server error. Please try again later",
+          "request": "GET https://api.twitch.tv/helix/streams"
+        }
+      ]
+    }
+  },
+  {
+    "name": "502 is reported",
+    "given": {
+      "call": "top streams",
+      "servers": [
+        {
+          "status": 502
+        }
+      ]
+    },
+    "then": {
+      "requests": [
+        {
+          "method": "GET",
+          "url": "https://api.twitch.tv/helix/streams",
+          "headers": {
+            "authorization": "Bearer FAKE-APP-TOKEN",
+            "client-id": "{client id}"
+          }
+        }
+      ],
+      "error": {
+        "kind": "server error",
+        "message": "Service temporarily unavailable",
+        "status": 502
+      },
+      "crashReports": [
+        {
+          "error": "Service temporarily unavailable",
+          "request": "GET https://api.twitch.tv/helix/streams"
+        }
+      ]
+    }
+  },
+  {
+    "name": "503 is reported",
+    "given": {
+      "call": "top streams",
+      "servers": [
+        {
+          "status": 503
+        }
+      ]
+    },
+    "then": {
+      "requests": [
+        {
+          "method": "GET",
+          "url": "https://api.twitch.tv/helix/streams",
+          "headers": {
+            "authorization": "Bearer FAKE-APP-TOKEN",
+            "client-id": "{client id}"
+          }
+        }
+      ],
+      "error": {
+        "kind": "server error",
+        "message": "Service maintenance. Please try again later",
+        "status": 503
+      },
+      "crashReports": [
+        {
+          "error": "Service maintenance. Please try again later",
+          "request": "GET https://api.twitch.tv/helix/streams"
+        }
+      ]
+    }
+  },
+  {
+    "name": "504 is reported",
+    "given": {
+      "call": "top streams",
+      "servers": [
+        {
+          "status": 504
+        }
+      ]
+    },
+    "then": {
+      "requests": [
+        {
+          "method": "GET",
+          "url": "https://api.twitch.tv/helix/streams",
+          "headers": {
+            "authorization": "Bearer FAKE-APP-TOKEN",
+            "client-id": "{client id}"
+          }
+        }
+      ],
+      "error": {
+        "kind": "server error",
+        "message": "Server timeout. Please try again",
+        "status": 504
+      },
+      "crashReports": [
+        {
+          "error": "Server timeout. Please try again",
+          "request": "GET https://api.twitch.tv/helix/streams"
+        }
+      ]
+    }
+  },
+  {
+    "name": "500 with a web page instead of JSON",
+    "given": {
+      "call": "top streams",
+      "servers": [
+        {
+          "status": 500,
+          "type": "text/html",
+          "text": "<h1>Oops</h1>"
+        }
+      ]
+    },
+    "then": {
+      "requests": [
+        {
+          "method": "GET",
+          "url": "https://api.twitch.tv/helix/streams",
+          "headers": {
+            "authorization": "Bearer FAKE-APP-TOKEN",
+            "client-id": "{client id}"
+          }
+        }
+      ],
+      "error": {
+        "kind": "server error",
+        "message": "Server error. Please try again later",
+        "status": 500
+      },
+      "crashReports": [
+        {
+          "error": "Server error. Please try again later",
+          "request": "GET https://api.twitch.tv/helix/streams"
+        }
+      ]
+    }
+  },
+  {
+    "name": "a status the app has no words for, and the server says why",
+    "given": {
+      "call": "top streams",
+      "servers": [
+        {
+          "status": 410,
+          "body": {
+            "error": "Some error",
+            "status": 410,
+            "message": "This is gone for good"
+          }
+        }
+      ]
+    },
+    "then": {
+      "requests": [
+        {
+          "method": "GET",
+          "url": "https://api.twitch.tv/helix/streams",
+          "headers": {
+            "authorization": "Bearer FAKE-APP-TOKEN",
+            "client-id": "{client id}"
+          }
+        }
+      ],
+      "error": {
+        "kind": "server error",
+        "message": "This is gone for good",
+        "status": 410
+      },
+      "crashReports": [
+        {
+          "error": "This is gone for good",
+          "request": "GET https://api.twitch.tv/helix/streams"
+        }
+      ]
+    },
+    "bug": "A 4xx status is about the request, not a broken server. It should be neither called a server error nor sent to the crash reports."
+  },
+  {
+    "name": "a status the app has no words for",
+    "given": {
+      "call": "top streams",
+      "servers": [
+        {
+          "status": 507
+        }
+      ]
+    },
+    "then": {
+      "requests": [
+        {
+          "method": "GET",
+          "url": "https://api.twitch.tv/helix/streams",
+          "headers": {
+            "authorization": "Bearer FAKE-APP-TOKEN",
+            "client-id": "{client id}"
+          }
+        }
+      ],
+      "error": {
+        "kind": "server error",
+        "message": "HTTP Error 507 occurred",
+        "status": 507
+      },
+      "crashReports": [
+        {
+          "error": "HTTP Error 507 occurred",
+          "request": "GET https://api.twitch.tv/helix/streams"
+        }
+      ]
+    }
+  },
+  {
+    "name": "no network",
+    "given": {
+      "call": "top streams",
+      "servers": [
+        {
+          "fails": "no network"
+        }
+      ]
+    },
+    "then": {
+      "requests": [
+        {
+          "method": "GET",
+          "url": "https://api.twitch.tv/helix/streams",
+          "headers": {
+            "authorization": "Bearer FAKE-APP-TOKEN",
+            "client-id": "{client id}"
+          }
+        }
+      ],
+      "error": {
+        "kind": "no network",
+        "message": "No internet connection. Please check your network."
+      }
+    }
+  },
+  {
+    "name": "connecting takes too long",
+    "given": {
+      "call": "top streams",
+      "servers": [
+        {
+          "fails": "connecting takes too long"
+        }
+      ]
+    },
+    "then": {
+      "requests": [
+        {
+          "method": "GET",
+          "url": "https://api.twitch.tv/helix/streams",
+          "headers": {
+            "authorization": "Bearer FAKE-APP-TOKEN",
+            "client-id": "{client id}"
+          }
+        }
+      ],
+      "error": {
+        "kind": "timeout",
+        "message": "Connection timeout. Please try again."
+      }
+    }
+  },
+  {
+    "name": "sending takes too long",
+    "given": {
+      "call": "top streams",
+      "servers": [
+        {
+          "fails": "sending takes too long"
+        }
+      ]
+    },
+    "then": {
+      "requests": [
+        {
+          "method": "GET",
+          "url": "https://api.twitch.tv/helix/streams",
+          "headers": {
+            "authorization": "Bearer FAKE-APP-TOKEN",
+            "client-id": "{client id}"
+          }
+        }
+      ],
+      "error": {
+        "kind": "timeout",
+        "message": "Upload timeout. Please try again."
+      }
+    }
+  },
+  {
+    "name": "the reply takes too long",
+    "given": {
+      "call": "top streams",
+      "servers": [
+        {
+          "fails": "the reply takes too long"
+        }
+      ]
+    },
+    "then": {
+      "requests": [
+        {
+          "method": "GET",
+          "url": "https://api.twitch.tv/helix/streams",
+          "headers": {
+            "authorization": "Bearer FAKE-APP-TOKEN",
+            "client-id": "{client id}"
+          }
+        }
+      ],
+      "error": {
+        "kind": "timeout",
+        "message": "Server response timeout. Please try again."
+      }
+    }
+  },
+  {
+    "name": "the server's certificate is wrong",
+    "given": {
+      "call": "top streams",
+      "servers": [
+        {
+          "fails": "the server is not who it says"
+        }
+      ]
+    },
+    "then": {
+      "requests": [
+        {
+          "method": "GET",
+          "url": "https://api.twitch.tv/helix/streams",
+          "headers": {
+            "authorization": "Bearer FAKE-APP-TOKEN",
+            "client-id": "{client id}"
+          }
+        }
+      ],
+      "error": {
+        "kind": "other",
+        "message": "Security certificate error"
+      },
+      "crashReports": [
+        {
+          "error": "Security certificate error",
+          "request": "GET https://api.twitch.tv/helix/streams"
+        }
+      ]
+    }
+  },
+  {
+    "name": "the reply is broken off halfway",
+    "given": {
+      "call": "top streams",
+      "servers": [
+        {
+          "status": 200,
+          "text": "{\"data\": [{\"user_id\": \"10"
+        }
+      ]
+    },
+    "then": {
+      "requests": [
+        {
+          "method": "GET",
+          "url": "https://api.twitch.tv/helix/streams",
+          "headers": {
+            "authorization": "Bearer FAKE-APP-TOKEN",
+            "client-id": "{client id}"
+          }
+        }
+      ],
+      "error": {
+        "kind": "other",
+        "message": "An unexpected error occurred"
+      },
+      "crashReports": [
+        {
+          "error": "An unexpected error occurred",
+          "request": "GET https://api.twitch.tv/helix/streams"
+        }
+      ]
+    }
+  },
+  {
+    "name": "the reply is a web page",
+    "given": {
+      "call": "top streams",
+      "servers": [
+        {
+          "status": 200,
+          "type": "text/html",
+          "text": "<h1>Back in a minute</h1>"
+        }
+      ]
+    },
+    "then": {
+      "requests": [
+        {
+          "method": "GET",
+          "url": "https://api.twitch.tv/helix/streams",
+          "headers": {
+            "authorization": "Bearer FAKE-APP-TOKEN",
+            "client-id": "{client id}"
+          }
+        }
+      ],
+      "error": {
+        "kind": "unreadable reply"
+      }
+    },
+    "bug": "It should be an ordinary API error with a message for the user."
+  },
+  {
+    "name": "the reply is empty",
+    "given": {
+      "call": "top streams",
+      "servers": [
+        {
+          "status": 200
+        }
+      ]
+    },
+    "then": {
+      "requests": [
+        {
+          "method": "GET",
+          "url": "https://api.twitch.tv/helix/streams",
+          "headers": {
+            "authorization": "Bearer FAKE-APP-TOKEN",
+            "client-id": "{client id}"
+          }
+        }
+      ],
+      "error": {
+        "kind": "unreadable reply"
+      }
+    },
+    "bug": "It should be an ordinary API error with a message for the user."
+  },
+  {
+    "name": "the reply is JSON of another shape",
+    "given": {
+      "call": "top streams",
+      "servers": [
+        {
+          "status": 200,
+          "body": {
+            "data": [
+              {
+                "user_id": 5
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "then": {
+      "requests": [
+        {
+          "method": "GET",
+          "url": "https://api.twitch.tv/helix/streams",
+          "headers": {
+            "authorization": "Bearer FAKE-APP-TOKEN",
+            "client-id": "{client id}"
+          }
+        }
+      ],
+      "error": {
+        "kind": "unreadable reply"
+      }
+    },
+    "bug": "It should be an ordinary API error with a message for the user."
+  },
+  {
+    "name": "the server's reason is not text",
+    "given": {
+      "call": "top streams",
+      "servers": [
+        {
+          "status": 400,
+          "body": {
+            "message": {
+              "cursor": "is invalid"
+            }
+          }
+        }
+      ]
+    },
+    "then": {
+      "requests": [
+        {
+          "method": "GET",
+          "url": "https://api.twitch.tv/helix/streams",
+          "headers": {
+            "authorization": "Bearer FAKE-APP-TOKEN",
+            "client-id": "{client id}"
+          }
+        }
+      ],
+      "error": {
+        "kind": "unreadable reply"
+      }
+    },
+    "bug": "It should fall back to the usual words for a 400, like when there is no reason."
+  }
+]

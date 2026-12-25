@@ -1,0 +1,616 @@
+[
+  {
+    "name": "top streams: the failure is passed on",
+    "given": {
+      "call": "top streams"
+    },
+    "then": {
+      "everyFailure": "is passed on"
+    },
+    "note": "Passed on means the error is the one errors.json gives for that failure, after a single request."
+  },
+  {
+    "name": "followed streams: the failure is passed on",
+    "given": {
+      "call": "followed streams",
+      "with": {
+        "userId": "9001"
+      }
+    },
+    "then": {
+      "everyFailure": "is passed on"
+    }
+  },
+  {
+    "name": "followed channels: the failure is passed on",
+    "given": {
+      "call": "followed channels",
+      "with": {
+        "userId": "9001"
+      }
+    },
+    "then": {
+      "everyFailure": "is passed on"
+    }
+  },
+  {
+    "name": "streams in a category: the failure is passed on",
+    "given": {
+      "call": "streams in a category",
+      "with": {
+        "categoryId": "501"
+      }
+    },
+    "then": {
+      "everyFailure": "is passed on"
+    }
+  },
+  {
+    "name": "stream of a channel: the failure is passed on",
+    "given": {
+      "call": "stream of a channel",
+      "with": {
+        "login": "rowan"
+      }
+    },
+    "then": {
+      "everyFailure": "is passed on"
+    }
+  },
+  {
+    "name": "streams of some channels: the failure is passed on",
+    "given": {
+      "call": "streams of some channels",
+      "with": {
+        "userIds": [
+          "1001"
+        ]
+      }
+    },
+    "then": {
+      "everyFailure": "is passed on"
+    }
+  },
+  {
+    "name": "top categories: the failure is passed on",
+    "given": {
+      "call": "top categories"
+    },
+    "then": {
+      "everyFailure": "is passed on"
+    }
+  },
+  {
+    "name": "category: the failure is passed on",
+    "given": {
+      "call": "category",
+      "with": {
+        "categoryId": "501"
+      }
+    },
+    "then": {
+      "everyFailure": "is passed on"
+    }
+  },
+  {
+    "name": "search categories: the failure is passed on",
+    "given": {
+      "call": "search categories",
+      "with": {
+        "text": "garden"
+      }
+    },
+    "then": {
+      "everyFailure": "is passed on"
+    }
+  },
+  {
+    "name": "search channels: the failure is passed on",
+    "given": {
+      "call": "search channels",
+      "with": {
+        "text": "rowan"
+      }
+    },
+    "then": {
+      "everyFailure": "is passed on"
+    }
+  },
+  {
+    "name": "signed-in user: the failure is passed on",
+    "given": {
+      "call": "signed-in user"
+    },
+    "then": {
+      "everyFailure": "is passed on"
+    }
+  },
+  {
+    "name": "user: the failure is passed on",
+    "given": {
+      "call": "user",
+      "with": {
+        "login": "rowan"
+      }
+    },
+    "then": {
+      "everyFailure": "is passed on"
+    }
+  },
+  {
+    "name": "channel: the failure is passed on",
+    "given": {
+      "call": "channel",
+      "with": {
+        "userId": "1001"
+      }
+    },
+    "then": {
+      "everyFailure": "is passed on"
+    }
+  },
+  {
+    "name": "subscriber count: the failure is passed on",
+    "given": {
+      "call": "subscriber count",
+      "with": {
+        "userId": "9001"
+      }
+    },
+    "then": {
+      "everyFailure": "is passed on"
+    }
+  },
+  {
+    "name": "blocked users: the failure is passed on",
+    "given": {
+      "call": "blocked users",
+      "with": {
+        "userId": "9001"
+      }
+    },
+    "then": {
+      "everyFailure": "is passed on"
+    }
+  },
+  {
+    "name": "blocking a user just says it didn't work",
+    "given": {
+      "call": "block a user",
+      "with": {
+        "userId": "3001"
+      }
+    },
+    "then": {
+      "everyFailure": {
+        "result": false
+      },
+      "except": {
+        "the reply is a web page": {
+          "result": true
+        },
+        "the reply is empty": {
+          "result": true
+        },
+        "the server's reason is not text": {
+          "error": {
+            "kind": "unreadable reply"
+          }
+        },
+        "the reply is JSON of another shape": {
+          "result": true
+        }
+      }
+    },
+    "note": "A 2xx status means it worked, unless the reply claims to be JSON and is broken.",
+    "bug": "When the server's reason is not text, this fails in a way the caller doesn't expect. It should just say it didn't work."
+  },
+  {
+    "name": "unblocking a user just says it didn't work",
+    "given": {
+      "call": "unblock a user",
+      "with": {
+        "userId": "3001"
+      }
+    },
+    "then": {
+      "everyFailure": {
+        "result": false
+      },
+      "except": {
+        "the reply is a web page": {
+          "result": true
+        },
+        "the reply is empty": {
+          "result": true
+        },
+        "the server's reason is not text": {
+          "error": {
+            "kind": "unreadable reply"
+          }
+        },
+        "the reply is JSON of another shape": {
+          "result": true
+        }
+      }
+    },
+    "note": "A 2xx status means it worked, unless the reply claims to be JSON and is broken.",
+    "bug": "When the server's reason is not text, this fails in a way the caller doesn't expect. It should just say it didn't work."
+  },
+  {
+    "name": "anonymous token: the failure is passed on",
+    "given": {
+      "call": "anonymous token"
+    },
+    "then": {
+      "everyFailure": "is passed on"
+    }
+  },
+  {
+    "name": "checking a token says it is dead only on a 401",
+    "given": {
+      "call": "check a token",
+      "with": {
+        "token": "FAKE-APP-TOKEN"
+      }
+    },
+    "then": {
+      "everyFailure": "is passed on",
+      "except": {
+        "401 asks the user to sign in, whatever the server says": {
+          "result": null
+        },
+        "the reply is JSON of another shape": {
+          "result": {
+            "scopes": []
+          }
+        }
+      }
+    },
+    "note": "Being offline must not sign anyone out. A 2xx answer always counts as a good token, even one that says nothing about it."
+  },
+  {
+    "name": "global emotes: the failure is passed on",
+    "given": {
+      "call": "global emotes"
+    },
+    "then": {
+      "everyFailure": "is passed on"
+    }
+  },
+  {
+    "name": "channel emotes: the failure is passed on",
+    "given": {
+      "call": "channel emotes",
+      "with": {
+        "userId": "1001"
+      }
+    },
+    "then": {
+      "everyFailure": "is passed on"
+    }
+  },
+  {
+    "name": "emote set: the failure is passed on",
+    "given": {
+      "call": "emote set",
+      "with": {
+        "setId": "300"
+      }
+    },
+    "then": {
+      "everyFailure": "is passed on"
+    }
+  },
+  {
+    "name": "global badges: the failure is passed on",
+    "given": {
+      "call": "global badges"
+    },
+    "then": {
+      "everyFailure": "is passed on"
+    }
+  },
+  {
+    "name": "channel badges: the failure is passed on",
+    "given": {
+      "call": "channel badges",
+      "with": {
+        "userId": "1001"
+      }
+    },
+    "then": {
+      "everyFailure": "is passed on"
+    }
+  },
+  {
+    "name": "shared chat: the failure is passed on",
+    "given": {
+      "call": "shared chat",
+      "with": {
+        "userId": "1001"
+      }
+    },
+    "then": {
+      "everyFailure": "is passed on"
+    }
+  },
+  {
+    "name": "recent messages: the failure is passed on",
+    "given": {
+      "call": "recent messages",
+      "with": {
+        "login": "mapletree"
+      }
+    },
+    "then": {
+      "everyFailure": "is passed on"
+    }
+  },
+  {
+    "name": "an unknown name color counts as none",
+    "given": {
+      "call": "name color",
+      "with": {
+        "userId": "9001"
+      }
+    },
+    "then": {
+      "everyFailure": {
+        "result": ""
+      },
+      "except": {
+        "the reply is a web page": {
+          "error": {
+            "kind": "unreadable reply"
+          }
+        },
+        "the reply is empty": {
+          "error": {
+            "kind": "unreadable reply"
+          }
+        },
+        "the server's reason is not text": {
+          "error": {
+            "kind": "unreadable reply"
+          }
+        }
+      }
+    },
+    "bug": "A reply the app can't read should count as none too. Instead it fails in a way the caller doesn't expect."
+  },
+  {
+    "name": "changing the name color just says it didn't work",
+    "given": {
+      "call": "change name color",
+      "with": {
+        "userId": "9001",
+        "color": "red"
+      }
+    },
+    "then": {
+      "everyFailure": {
+        "result": false
+      },
+      "except": {
+        "the reply is a web page": {
+          "result": true
+        },
+        "the reply is empty": {
+          "result": true
+        },
+        "the server's reason is not text": {
+          "error": {
+            "kind": "unreadable reply"
+          }
+        },
+        "the reply is JSON of another shape": {
+          "result": true
+        }
+      }
+    },
+    "note": "A 2xx status means it worked, unless the reply claims to be JSON and is broken.",
+    "bug": "When the server's reason is not text, this fails in a way the caller doesn't expect. It should just say it didn't work."
+  },
+  {
+    "name": "unknown moderated channels count as none",
+    "given": {
+      "call": "moderated channels",
+      "with": {
+        "userId": "9001"
+      }
+    },
+    "then": {
+      "everyFailure": {
+        "result": []
+      },
+      "except": {
+        "the reply is a web page": {
+          "error": {
+            "kind": "unreadable reply"
+          }
+        },
+        "the reply is empty": {
+          "error": {
+            "kind": "unreadable reply"
+          }
+        },
+        "the server's reason is not text": {
+          "error": {
+            "kind": "unreadable reply"
+          }
+        },
+        "the reply is JSON of another shape": {
+          "error": {
+            "kind": "unreadable reply"
+          }
+        }
+      }
+    },
+    "bug": "A reply the app can't read should count as none too. Instead it fails in a way the caller doesn't expect."
+  },
+  {
+    "name": "delete a message: the failure is passed on",
+    "given": {
+      "call": "delete a message",
+      "with": {
+        "channelId": "1001",
+        "moderatorId": "9001",
+        "messageId": "FAKE-MESSAGE"
+      }
+    },
+    "then": {
+      "everyFailure": "is passed on",
+      "except": {
+        "the reply is a web page": {
+          "result": true
+        },
+        "the reply is empty": {
+          "result": true
+        },
+        "the reply is JSON of another shape": {
+          "result": true
+        }
+      }
+    },
+    "note": "A 2xx status means it worked, unless the reply claims to be JSON and is broken."
+  },
+  {
+    "name": "ban a user: the failure is passed on",
+    "given": {
+      "call": "ban a user",
+      "with": {
+        "channelId": "1001",
+        "moderatorId": "9001",
+        "userId": "3001"
+      }
+    },
+    "then": {
+      "everyFailure": "is passed on",
+      "except": {
+        "the reply is JSON of another shape": {
+          "result": true
+        }
+      }
+    }
+  },
+  {
+    "name": "unban a user: the failure is passed on",
+    "given": {
+      "call": "unban a user",
+      "with": {
+        "channelId": "1001",
+        "moderatorId": "9001",
+        "userId": "3001"
+      }
+    },
+    "then": {
+      "everyFailure": "is passed on",
+      "except": {
+        "the reply is a web page": {
+          "result": true
+        },
+        "the reply is empty": {
+          "result": true
+        },
+        "the reply is JSON of another shape": {
+          "result": true
+        }
+      }
+    },
+    "note": "A 2xx status means it worked, unless the reply claims to be JSON and is broken."
+  },
+  {
+    "name": "BetterTTV global emotes: the failure is passed on",
+    "given": {
+      "call": "BetterTTV global emotes"
+    },
+    "then": {
+      "everyFailure": "is passed on"
+    }
+  },
+  {
+    "name": "BetterTTV channel emotes: the failure is passed on",
+    "given": {
+      "call": "BetterTTV channel emotes",
+      "with": {
+        "userId": "1001"
+      }
+    },
+    "then": {
+      "everyFailure": "is passed on"
+    }
+  },
+  {
+    "name": "BetterTTV badges: the failure is passed on",
+    "given": {
+      "call": "BetterTTV badges"
+    },
+    "then": {
+      "everyFailure": "is passed on"
+    }
+  },
+  {
+    "name": "FrankerFaceZ global emotes: the failure is passed on",
+    "given": {
+      "call": "FrankerFaceZ global emotes"
+    },
+    "then": {
+      "everyFailure": "is passed on"
+    }
+  },
+  {
+    "name": "FrankerFaceZ channel: the failure is passed on",
+    "given": {
+      "call": "FrankerFaceZ channel",
+      "with": {
+        "userId": "1001"
+      }
+    },
+    "then": {
+      "everyFailure": "is passed on"
+    }
+  },
+  {
+    "name": "FrankerFaceZ badges: the failure is passed on",
+    "given": {
+      "call": "FrankerFaceZ badges"
+    },
+    "then": {
+      "everyFailure": "is passed on"
+    }
+  },
+  {
+    "name": "7TV global emotes: the failure is passed on",
+    "given": {
+      "call": "7TV global emotes"
+    },
+    "then": {
+      "everyFailure": "is passed on"
+    }
+  },
+  {
+    "name": "7TV channel emotes: the failure is passed on",
+    "given": {
+      "call": "7TV channel emotes",
+      "with": {
+        "userId": "1001"
+      }
+    },
+    "then": {
+      "everyFailure": "is passed on"
+    }
+  },
+  {
+    "name": "playback token: the failure is passed on",
+    "given": {
+      "call": "playback token",
+      "with": {
+        "login": "mapletree"
+      }
+    },
+    "then": {
+      "everyFailure": "is passed on"
+    }
+  }
+]

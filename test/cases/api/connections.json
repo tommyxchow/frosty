@@ -1,0 +1,114 @@
+[
+  {
+    "name": "a server that answers",
+    "given": {
+      "server": {
+        "replies": {
+          "tree": "🌳 ケヤキ"
+        }
+      }
+    },
+    "then": {
+      "result": {
+        "tree": "🌳 ケヤキ"
+      },
+      "reported": false
+    }
+  },
+  {
+    "name": "nothing is listening at the address",
+    "given": {
+      "server": {
+        "listens": false
+      }
+    },
+    "then": {
+      "error": {
+        "kind": "no network",
+        "message": "No internet connection. Please check your network."
+      },
+      "reported": false
+    }
+  },
+  {
+    "name": "the server hangs up without a word",
+    "given": {
+      "server": {
+        "hangsUp": "at once"
+      }
+    },
+    "then": {
+      "error": {
+        "kind": "no network",
+        "message": "No internet connection. Please check your network."
+      },
+      "reported": false
+    }
+  },
+  {
+    "name": "the server hangs up in the middle of the reply",
+    "given": {
+      "server": {
+        "hangsUp": "halfway"
+      }
+    },
+    "then": {
+      "error": {
+        "kind": "other",
+        "message": "An unexpected error occurred"
+      },
+      "reported": true
+    }
+  },
+  {
+    "name": "the server never answers",
+    "given": {
+      "server": {
+        "silent": true
+      }
+    },
+    "then": {
+      "error": {
+        "kind": "timeout",
+        "message": "Server response timeout. Please try again."
+      },
+      "reported": false
+    },
+    "note": "The test shortens the wait. The real limits are in every_request.json."
+  },
+  {
+    "name": "a request that is sent on three times still arrives",
+    "given": {
+      "server": {
+        "sendsOn": 3,
+        "replies": {
+          "tree": "oak"
+        }
+      }
+    },
+    "then": {
+      "result": {
+        "tree": "oak"
+      },
+      "reported": false
+    }
+  },
+  {
+    "name": "a request that is sent on four times is given up",
+    "given": {
+      "server": {
+        "sendsOn": 4,
+        "replies": {
+          "tree": "oak"
+        }
+      }
+    },
+    "then": {
+      "error": {
+        "kind": "other",
+        "message": "An unexpected error occurred"
+      },
+      "reported": true
+    }
+  }
+]

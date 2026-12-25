@@ -1,0 +1,780 @@
+[
+  {
+    "name": "the signed-in user is whoever the token belongs to",
+    "given": {
+      "call": "signed-in user",
+      "servers": [
+        {
+          "status": 200,
+          "body": {
+            "data": [
+              {
+                "id": "1001",
+                "login": "rowan",
+                "display_name": "Rowan",
+                "profile_image_url": "https://example.com/1001.png"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "then": {
+      "requests": [
+        {
+          "method": "GET",
+          "url": "https://api.twitch.tv/helix/users",
+          "headers": {
+            "authorization": "Bearer FAKE-APP-TOKEN",
+            "client-id": "{client id}"
+          }
+        }
+      ],
+      "result": {
+        "userId": "1001",
+        "login": "rowan",
+        "name": "Rowan",
+        "picture": "https://example.com/1001.png"
+      }
+    }
+  },
+  {
+    "name": "Twitch doesn't say who is signed in",
+    "given": {
+      "call": "signed-in user",
+      "servers": [
+        {
+          "status": 200,
+          "body": {
+            "data": []
+          }
+        }
+      ]
+    },
+    "then": {
+      "requests": [
+        {
+          "method": "GET",
+          "url": "https://api.twitch.tv/helix/users",
+          "headers": {
+            "authorization": "Bearer FAKE-APP-TOKEN",
+            "client-id": "{client id}"
+          }
+        }
+      ],
+      "error": {
+        "kind": "unreadable reply"
+      }
+    },
+    "bug": "It should be an ordinary API error, like an unknown user is."
+  },
+  {
+    "name": "a user looked up by login",
+    "given": {
+      "call": "user",
+      "with": {
+        "login": "rowan"
+      },
+      "servers": [
+        {
+          "status": 200,
+          "body": {
+            "data": [
+              {
+                "id": "1001",
+                "login": "rowan",
+                "display_name": "Rowan",
+                "profile_image_url": "https://example.com/1001.png"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "then": {
+      "requests": [
+        {
+          "method": "GET",
+          "url": "https://api.twitch.tv/helix/users",
+          "query": {
+            "login": "rowan"
+          },
+          "headers": {
+            "authorization": "Bearer FAKE-APP-TOKEN",
+            "client-id": "{client id}"
+          }
+        }
+      ],
+      "result": {
+        "userId": "1001",
+        "login": "rowan",
+        "name": "Rowan",
+        "picture": "https://example.com/1001.png"
+      }
+    }
+  },
+  {
+    "name": "a user looked up by id",
+    "given": {
+      "call": "user",
+      "with": {
+        "userId": "1001"
+      },
+      "servers": [
+        {
+          "status": 200,
+          "body": {
+            "data": [
+              {
+                "id": "1001",
+                "login": "rowan",
+                "display_name": "Rowan",
+                "profile_image_url": "https://example.com/1001.png"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "then": {
+      "requests": [
+        {
+          "method": "GET",
+          "url": "https://api.twitch.tv/helix/users",
+          "query": {
+            "id": "1001"
+          },
+          "headers": {
+            "authorization": "Bearer FAKE-APP-TOKEN",
+            "client-id": "{client id}"
+          }
+        }
+      ],
+      "result": {
+        "userId": "1001",
+        "login": "rowan",
+        "name": "Rowan",
+        "picture": "https://example.com/1001.png"
+      }
+    }
+  },
+  {
+    "name": "with both an id and a login, only the id is used",
+    "given": {
+      "call": "user",
+      "with": {
+        "userId": "1001",
+        "login": "oldname"
+      },
+      "servers": [
+        {
+          "status": 200,
+          "body": {
+            "data": [
+              {
+                "id": "1001",
+                "login": "rowan",
+                "display_name": "Rowan",
+                "profile_image_url": "https://example.com/1001.png"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "then": {
+      "requests": [
+        {
+          "method": "GET",
+          "url": "https://api.twitch.tv/helix/users",
+          "query": {
+            "id": "1001"
+          },
+          "headers": {
+            "authorization": "Bearer FAKE-APP-TOKEN",
+            "client-id": "{client id}"
+          }
+        }
+      ],
+      "result": {
+        "userId": "1001",
+        "login": "rowan",
+        "name": "Rowan",
+        "picture": "https://example.com/1001.png"
+      }
+    },
+    "note": "Logins can change and ids can't."
+  },
+  {
+    "name": "a user who doesn't exist",
+    "given": {
+      "call": "user",
+      "with": {
+        "login": "nobody"
+      },
+      "servers": [
+        {
+          "status": 200,
+          "body": {
+            "data": []
+          }
+        }
+      ]
+    },
+    "then": {
+      "requests": [
+        {
+          "method": "GET",
+          "url": "https://api.twitch.tv/helix/users",
+          "query": {
+            "login": "nobody"
+          },
+          "headers": {
+            "authorization": "Bearer FAKE-APP-TOKEN",
+            "client-id": "{client id}"
+          }
+        }
+      ],
+      "error": {
+        "kind": "not found",
+        "message": "User does not exist",
+        "status": 404
+      }
+    }
+  },
+  {
+    "name": "a channel's title and category, live or not",
+    "given": {
+      "call": "channel",
+      "with": {
+        "userId": "1001"
+      },
+      "servers": [
+        {
+          "status": 200,
+          "body": {
+            "data": [
+              {
+                "broadcaster_id": "1001",
+                "broadcaster_login": "rowan",
+                "broadcaster_name": "Rowan",
+                "broadcaster_language": "en",
+                "title": "Planting a tree",
+                "game_id": "501",
+                "game_name": "Gardening",
+                "delay": 0,
+                "tags": []
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "then": {
+      "requests": [
+        {
+          "method": "GET",
+          "url": "https://api.twitch.tv/helix/channels",
+          "query": {
+            "broadcaster_id": "1001"
+          },
+          "headers": {
+            "authorization": "Bearer FAKE-APP-TOKEN",
+            "client-id": "{client id}"
+          }
+        }
+      ],
+      "result": {
+        "userId": "1001",
+        "login": "rowan",
+        "name": "Rowan",
+        "language": "en",
+        "title": "Planting a tree",
+        "categoryId": "501",
+        "category": "Gardening"
+      }
+    }
+  },
+  {
+    "name": "a channel that doesn't exist",
+    "given": {
+      "call": "channel",
+      "with": {
+        "userId": "1999"
+      },
+      "servers": [
+        {
+          "status": 200,
+          "body": {
+            "data": []
+          }
+        }
+      ]
+    },
+    "then": {
+      "requests": [
+        {
+          "method": "GET",
+          "url": "https://api.twitch.tv/helix/channels",
+          "query": {
+            "broadcaster_id": "1999"
+          },
+          "headers": {
+            "authorization": "Bearer FAKE-APP-TOKEN",
+            "client-id": "{client id}"
+          }
+        }
+      ],
+      "error": {
+        "kind": "other",
+        "message": "Channel does not exist",
+        "status": 404
+      }
+    }
+  },
+  {
+    "name": "how many people subscribe",
+    "given": {
+      "call": "subscriber count",
+      "with": {
+        "userId": "9001"
+      },
+      "servers": [
+        {
+          "status": 200,
+          "body": {
+            "data": [
+              {
+                "user_id": "1002"
+              }
+            ],
+            "pagination": {},
+            "total": 42,
+            "points": 50
+          }
+        }
+      ]
+    },
+    "then": {
+      "requests": [
+        {
+          "method": "GET",
+          "url": "https://api.twitch.tv/helix/subscriptions",
+          "query": {
+            "broadcaster_id": "9001"
+          },
+          "headers": {
+            "authorization": "Bearer FAKE-APP-TOKEN",
+            "client-id": "{client id}"
+          }
+        }
+      ],
+      "result": 42
+    },
+    "note": "No screen asks for this today."
+  },
+  {
+    "name": "nobody is blocked",
+    "given": {
+      "call": "blocked users",
+      "with": {
+        "userId": "9001"
+      },
+      "servers": [
+        {
+          "status": 200,
+          "body": {
+            "data": [],
+            "pagination": {}
+          }
+        }
+      ]
+    },
+    "then": {
+      "requests": [
+        {
+          "method": "GET",
+          "url": "https://api.twitch.tv/helix/users/blocks",
+          "query": {
+            "first": "100",
+            "broadcaster_id": "9001"
+          },
+          "headers": {
+            "authorization": "Bearer FAKE-APP-TOKEN",
+            "client-id": "{client id}"
+          }
+        }
+      ],
+      "result": []
+    }
+  },
+  {
+    "name": "blocked users are loaded 100 at a time",
+    "given": {
+      "call": "blocked users",
+      "with": {
+        "userId": "9001"
+      },
+      "servers": [
+        {
+          "status": 200,
+          "body": {
+            "data": [
+              {
+                "user_id": "3001",
+                "user_login": "thorn",
+                "display_name": "Thorn"
+              },
+              {
+                "user_id": "3002",
+                "user_login": "nettle",
+                "display_name": "Nettle"
+              }
+            ],
+            "pagination": {}
+          }
+        }
+      ]
+    },
+    "then": {
+      "requests": [
+        {
+          "method": "GET",
+          "url": "https://api.twitch.tv/helix/users/blocks",
+          "query": {
+            "first": "100",
+            "broadcaster_id": "9001"
+          },
+          "headers": {
+            "authorization": "Bearer FAKE-APP-TOKEN",
+            "client-id": "{client id}"
+          }
+        }
+      ],
+      "result": [
+        {
+          "userId": "3001",
+          "login": "thorn",
+          "name": "Thorn"
+        },
+        {
+          "userId": "3002",
+          "login": "nettle",
+          "name": "Nettle"
+        }
+      ]
+    }
+  },
+  {
+    "name": "a long block list is followed to its end, slowly",
+    "given": {
+      "call": "blocked users",
+      "with": {
+        "userId": "9001"
+      },
+      "servers": [
+        {
+          "status": 200,
+          "body": {
+            "data": [
+              {
+                "user_id": "3001",
+                "user_login": "thorn",
+                "display_name": "Thorn"
+              }
+            ],
+            "pagination": {
+              "cursor": "FAKE-CURSOR-2"
+            }
+          }
+        },
+        {
+          "status": 200,
+          "body": {
+            "data": [
+              {
+                "user_id": "3002",
+                "user_login": "nettle",
+                "display_name": "Nettle"
+              }
+            ],
+            "pagination": {
+              "cursor": "FAKE-CURSOR-3"
+            }
+          }
+        },
+        {
+          "status": 200,
+          "body": {
+            "data": [
+              {
+                "user_id": "3003",
+                "user_login": "bramble",
+                "display_name": "Bramble"
+              }
+            ],
+            "pagination": {}
+          }
+        }
+      ]
+    },
+    "then": {
+      "requests": [
+        {
+          "method": "GET",
+          "url": "https://api.twitch.tv/helix/users/blocks",
+          "query": {
+            "first": "100",
+            "broadcaster_id": "9001"
+          },
+          "headers": {
+            "authorization": "Bearer FAKE-APP-TOKEN",
+            "client-id": "{client id}"
+          }
+        },
+        {
+          "method": "GET",
+          "url": "https://api.twitch.tv/helix/users/blocks",
+          "query": {
+            "first": "100",
+            "broadcaster_id": "9001",
+            "after": "FAKE-CURSOR-2"
+          },
+          "headers": {
+            "authorization": "Bearer FAKE-APP-TOKEN",
+            "client-id": "{client id}"
+          },
+          "at": 0.15
+        },
+        {
+          "method": "GET",
+          "url": "https://api.twitch.tv/helix/users/blocks",
+          "query": {
+            "first": "100",
+            "broadcaster_id": "9001",
+            "after": "FAKE-CURSOR-3"
+          },
+          "headers": {
+            "authorization": "Bearer FAKE-APP-TOKEN",
+            "client-id": "{client id}"
+          },
+          "at": 0.3
+        }
+      ],
+      "result": [
+        {
+          "userId": "3001",
+          "login": "thorn",
+          "name": "Thorn"
+        },
+        {
+          "userId": "3002",
+          "login": "nettle",
+          "name": "Nettle"
+        },
+        {
+          "userId": "3003",
+          "login": "bramble",
+          "name": "Bramble"
+        }
+      ]
+    },
+    "note": "Twitch allows 800 requests a minute. Waiting 0.15 seconds between pages leaves half for the rest of the app."
+  },
+  {
+    "name": "an empty page ends the block list even when it has a cursor",
+    "given": {
+      "call": "blocked users",
+      "with": {
+        "userId": "9001"
+      },
+      "servers": [
+        {
+          "status": 200,
+          "body": {
+            "data": [
+              {
+                "user_id": "3001",
+                "user_login": "thorn",
+                "display_name": "Thorn"
+              }
+            ],
+            "pagination": {
+              "cursor": "FAKE-CURSOR-2"
+            }
+          }
+        },
+        {
+          "status": 200,
+          "body": {
+            "data": [],
+            "pagination": {
+              "cursor": "FAKE-CURSOR-3"
+            }
+          }
+        }
+      ]
+    },
+    "then": {
+      "requests": [
+        {
+          "method": "GET",
+          "url": "https://api.twitch.tv/helix/users/blocks",
+          "query": {
+            "first": "100",
+            "broadcaster_id": "9001"
+          },
+          "headers": {
+            "authorization": "Bearer FAKE-APP-TOKEN",
+            "client-id": "{client id}"
+          }
+        },
+        {
+          "method": "GET",
+          "url": "https://api.twitch.tv/helix/users/blocks",
+          "query": {
+            "first": "100",
+            "broadcaster_id": "9001",
+            "after": "FAKE-CURSOR-2"
+          },
+          "headers": {
+            "authorization": "Bearer FAKE-APP-TOKEN",
+            "client-id": "{client id}"
+          },
+          "at": 0.15
+        }
+      ],
+      "result": [
+        {
+          "userId": "3001",
+          "login": "thorn",
+          "name": "Thorn"
+        }
+      ]
+    }
+  },
+  {
+    "name": "a later page of the block list fails",
+    "given": {
+      "call": "blocked users",
+      "with": {
+        "userId": "9001"
+      },
+      "servers": [
+        {
+          "status": 200,
+          "body": {
+            "data": [
+              {
+                "user_id": "3001",
+                "user_login": "thorn",
+                "display_name": "Thorn"
+              }
+            ],
+            "pagination": {
+              "cursor": "FAKE-CURSOR-2"
+            }
+          }
+        },
+        {
+          "fails": "no network"
+        }
+      ]
+    },
+    "then": {
+      "requests": [
+        {
+          "method": "GET",
+          "url": "https://api.twitch.tv/helix/users/blocks",
+          "query": {
+            "first": "100",
+            "broadcaster_id": "9001"
+          },
+          "headers": {
+            "authorization": "Bearer FAKE-APP-TOKEN",
+            "client-id": "{client id}"
+          }
+        },
+        {
+          "method": "GET",
+          "url": "https://api.twitch.tv/helix/users/blocks",
+          "query": {
+            "first": "100",
+            "broadcaster_id": "9001",
+            "after": "FAKE-CURSOR-2"
+          },
+          "headers": {
+            "authorization": "Bearer FAKE-APP-TOKEN",
+            "client-id": "{client id}"
+          },
+          "at": 0.15
+        }
+      ],
+      "error": {
+        "kind": "no network",
+        "message": "No internet connection. Please check your network."
+      }
+    },
+    "bug": "The users already loaded are thrown away, so nobody stays blocked. It should keep the pages it has, like the list of moderated channels does."
+  },
+  {
+    "name": "blocking a user",
+    "given": {
+      "call": "block a user",
+      "with": {
+        "userId": "3001"
+      },
+      "servers": [
+        {
+          "status": 204
+        }
+      ]
+    },
+    "then": {
+      "requests": [
+        {
+          "method": "PUT",
+          "url": "https://api.twitch.tv/helix/users/blocks",
+          "query": {
+            "target_user_id": "3001"
+          },
+          "headers": {
+            "authorization": "Bearer FAKE-APP-TOKEN",
+            "client-id": "{client id}"
+          }
+        }
+      ],
+      "result": true
+    }
+  },
+  {
+    "name": "unblocking a user",
+    "given": {
+      "call": "unblock a user",
+      "with": {
+        "userId": "3001"
+      },
+      "servers": [
+        {
+          "status": 204
+        }
+      ]
+    },
+    "then": {
+      "requests": [
+        {
+          "method": "DELETE",
+          "url": "https://api.twitch.tv/helix/users/blocks",
+          "query": {
+            "target_user_id": "3001"
+          },
+          "headers": {
+            "authorization": "Bearer FAKE-APP-TOKEN",
+            "client-id": "{client id}"
+          }
+        }
+      ],
+      "result": true
+    }
+  }
+]
