@@ -798,7 +798,9 @@ abstract class VideoStoreBase with Store implements VideoPlayerInterface {
   @action
   Future<void> updateStreamInfo({bool forceUpdate = false}) async {
     final result = await _streamInfoPoller.fetch(forceUpdate: forceUpdate);
-    if (result == null) return;
+    if (_disposed || result == null) return;
+    // Twitch couldn't be reached, which says nothing about the video.
+    if (result.stream == null && result.offlineChannel == null) return;
     runInAction(() {
       if (result.stream != null) {
         _streamInfo = result.stream;
@@ -933,6 +935,7 @@ abstract class VideoStoreBase with Store implements VideoPlayerInterface {
   void dispose() {
     // Disable auto PiP when leaving so that we don't enter PiP on other screens.
     _disposed = true;
+    _streamInfoPoller.stop();
     if (_isAndroid && _autoPipAvailable == true) {
       pip.setAutoPipMode(autoEnter: false);
     }

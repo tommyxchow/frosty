@@ -43,12 +43,8 @@
   {
     "name": "leaving while a stall is being looked into ends the recovery",
     "given": { "playing": true },
-    "when": [
-      { "at": 5, "player": "buffering" },
-      { "at": 12, "channel": "unreachable" },
-      { "at": 14, "leave": true }
-    ],
-    "then": { "asks": [{ "at": 14, "ask": "shut down" }], "checks": [13, 15], "stillWaiting": [2], "until": 40 }
+    "when": [{ "at": 5, "player": "buffering" }, { "at": 12, "channel": "unreachable" }, { "at": 14, "leave": true }],
+    "then": { "asks": [{ "at": 14, "ask": "shut down" }], "checks": [13], "stillWaiting": [2], "until": 40 }
   },
   {
     "name": "leaving just before Twitch says that a stalled channel is live ends the recovery",

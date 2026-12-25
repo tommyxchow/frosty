@@ -1420,6 +1420,7 @@ abstract class NativeVideoStoreBase
   @action
   void dispose() {
     _disposed = true;
+    _streamInfoPoller.stop();
 
     if (_isAndroid && _autoPipAvailable == true) {
       _pip.setAutoPipMode(autoEnter: false);

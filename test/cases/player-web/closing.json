@@ -30,7 +30,7 @@
     "then": { "asked of the page": ["stop measuring latency"], "stream checks": 0 }
   },
   {
-    "name": "leaving while an offline channel is being double-checked still asks Twitch two more things",
+    "name": "leaving while an offline channel is being double-checked asks Twitch nothing more",
     "given": {},
     "when": [
       { "twitch": "offline" },
@@ -39,11 +39,10 @@
       { "person": "leaves the channel" },
       { "after": 2 }
     ],
-    "then": { "stream checks": 2, "channel checks": 1 },
-    "bug": "Nobody is there to see the answer, so the later two should not be asked."
+    "then": { "stream checks": 1, "channel checks": 0 }
   },
   {
-    "name": "leaving in chat only just before the channel turns out to be offline leaves a timer behind",
+    "name": "after leaving in chat only just before the channel turns out to be offline the page hears nothing",
     "given": { "settings": { "showVideo": false, "showLatency": true } },
     "when": [
       { "twitch": "offline" },
@@ -52,16 +51,12 @@
       { "after": 2 },
       { "after": 5 }
     ],
-    "then": {
-      "asked of the page": ["stop measuring latency", "rest from measuring latency"]
-    },
-    "bug": "The page should hear nothing after the channel is left. The late answer starts the five seconds for the controls again, and their end talks to a page that is gone."
+    "then": { "asked of the page": ["stop measuring latency"] }
   },
   {
     "name": "leaving a page that is gone is not a crash",
     "given": {},
     "when": [{ "page breaks": true }, { "person": "leaves the channel" }],
-    "then": { "crashes": 1 },
-    "bug": "It should be ignored, which is what the code tries to do."
+    "then": { "crashes": 0 }
   }
 ]

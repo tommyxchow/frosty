@@ -148,7 +148,7 @@
     "then": { "title": "Back again", "offline title": null }
   },
   {
-    "name": "when Twitch can't be reached the playing video is shown as paused and its title goes",
+    "name": "when Twitch can't be reached the video plays on under its title",
     "given": {},
     "when": [
       { "person": "taps the video" },
@@ -157,17 +157,16 @@
       { "after": 60 }
     ],
     "then": {
-      "paused": true,
-      "title": null,
+      "paused": false,
+      "title": "Planting a tree",
       "offline title": null,
-      "controls shown": true,
+      "controls shown": false,
       "stream checks": 2,
       "channel checks": 1
-    },
-    "bug": "The video is still playing. A failed check should change nothing, as in the native player: the button should still pause, the title should stay, and the controls should hide after five seconds."
+    }
   },
   {
-    "name": "when Twitch can be reached again the title is back but the video still counts as paused",
+    "name": "after a check that failed the button still pauses the video",
     "given": {},
     "when": [
       { "person": "taps the video" },
@@ -179,7 +178,6 @@
       { "person": "taps the video" },
       { "person": "presses play or pause" }
     ],
-    "then": { "title": "Planting a tree", "paused": true, "asked of the page": ["play"] },
-    "bug": "The video never stopped, so the button should pause it. A video wrongly counted as paused is also not moved when it falls far behind."
+    "then": { "title": "Planting a tree", "paused": false, "asked of the page": ["pause"] }
   }
 ]
