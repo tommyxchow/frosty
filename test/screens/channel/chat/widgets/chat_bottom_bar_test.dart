@@ -167,9 +167,6 @@ void main() {
       await screen.receive([userState(), chatLine('How are you?')]);
       await screen.longPress(screen.message('How are you?'));
       await screen.tap(find.text('Reply to message'));
-      // Known bug, pinned as is: closing the menu takes the focus back from the
-      // text field, so the keyboard stays away. It should open.
-      expect(screen.isTyping, isFalse);
       expect(find.byTooltip('Cancel reply'), findsOneWidget);
       expect(find.byTooltip('How are you?'), findsOneWidget);
 
@@ -190,6 +187,20 @@ void main() {
       expect(find.byTooltip('Cancel reply'), findsNothing);
     });
   });
+
+  runWidgetCase(
+    'chat-screen/known-bugs',
+    'the keyboard stays away when replying to a message',
+    (tester, c) async {
+      await withChat(tester, (screen) async {
+        await screen.receive([chatLine('How are you?')]);
+        await screen.longPress(screen.message('How are you?'));
+        await screen.tap(find.text('Reply to message'));
+        expect(find.byTooltip('Cancel reply'), findsOneWidget);
+        expect(screen.isTyping, isFalse);
+      });
+    },
+  );
 
   testWidgets('a /me reply is shown whole', (tester) async {
     await withChat(tester, (screen) async {
@@ -380,5 +391,17 @@ void main() {
         });
       });
     }
+
+    testWidgets('a wider chat has a button to send', (tester) async {
+      await withChat(
+        tester,
+        settings: {'chatWidth': 0.3},
+        size: phoneLandscape,
+        (screen) async {
+          await screen.type('hello');
+          expect(find.byTooltip('Send'), findsOneWidget);
+        },
+      );
+    });
   });
 }

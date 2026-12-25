@@ -74,6 +74,7 @@ Between two steps, wait until the app and the server have read everything sent s
 | `found` | names in the chatter list, after searching |
 | `emotes` | emotes that turn into pictures in chat, by name |
 | `otherNames` | what those emotes are called elsewhere, when a channel gave them a name of its own |
+| `channelEmotes` | the 7TV emotes the emote menu lists under Channel, not under Global |
 | `asks...` | what the app requested: how often, or for which ids |
 | `emotesInLast` | emotes the app itself marked as pictures in the last line |
 | `opened` | deleted messages whose text shows |

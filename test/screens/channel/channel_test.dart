@@ -413,6 +413,14 @@ void main() {
       });
     });
 
+    testWidgets('sideways, tapping a playing video twice halfway down turns '
+        'on full screen', (tester) async {
+      await _watching(tester, size: phoneLandscape, (app, screen) async {
+        await screen.doubleTapVideo(spot: screen.middle);
+        expect(app.settings.fullScreen, isTrue);
+      });
+    });
+
     testWidgets('upright, tapping twice only hides and shows them', (
       tester,
     ) async {
@@ -517,6 +525,20 @@ void main() {
       });
     });
 
+    testWidgets('once the video plays, the hidden sign takes no battery', (
+      tester,
+    ) async {
+      // The app's own controls have a live dot that always moves.
+      await _watching(tester, settings: {'showOverlay': false}, (
+        app,
+        screen,
+      ) async {
+        await screen.connectChat();
+        await screen.settle();
+        expect(tester.hasRunningAnimations, isFalse);
+      });
+    });
+
     testWidgets('the sign shows in full screen too', (tester) async {
       await _opened(
         tester,
@@ -582,6 +604,14 @@ void main() {
             await screen.settle();
             expect(shown(), closeTo(0.2, 0.001));
             expect(app.settings.toJson()['chatWidth'], closeTo(0.2, 0.001));
+
+            // Any other change slides again, now that no finger leads it.
+            app.settings.chatWidth = 0.4;
+            await tester.pump();
+            await tester.pump(const Duration(milliseconds: 100));
+            expect(shown(), inExclusiveRange(0.21, 0.39));
+            await screen.settle();
+            expect(shown(), closeTo(0.4, 0.001));
           },
         );
       });
@@ -1047,9 +1077,11 @@ void main() {
           waitingFor: 'the player to go',
         );
         app.phone.player.calls.clear();
+        app.http.requests.clear();
         await _leaveAndReturn(tester);
         await screen.settle();
         expect(app.phone.player.calls, isEmpty);
+        expect(app.http.requests, isEmpty);
       });
     });
 

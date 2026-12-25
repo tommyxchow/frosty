@@ -8,6 +8,7 @@ import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:frosty/models/emotes.dart';
 import 'package:frosty/models/irc.dart';
 import 'package:frosty/screens/channel/chat/stores/chat_store.dart';
 import 'package:material_ui/material_ui.dart';
@@ -796,6 +797,10 @@ class ChatScript {
           in chat.assetsStore.emoteToObject.entries)
         key: ?value.realName,
     },
+    'channelEmotes' => [
+      for (final emote in chat.assetsStore.sevenTVEmotes)
+        if (emote.type == EmoteType.sevenTVChannel) emote.name,
+    ],
     'asksWhatYouModerate' =>
       app.http.requestsTo(_moderated).length - _askedWhatYouModerate,
     'asksForEmoteSets' => [

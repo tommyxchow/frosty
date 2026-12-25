@@ -197,4 +197,21 @@ void main() {
       expect(find.text('Failed to search channels'), findsNothing);
     });
   });
+
+  testWidgets('leaving before the search starts means no search', (
+    tester,
+  ) async {
+    await withChat(tester, (screen) async {
+      await _openSearch(screen);
+      await _search(tester, 'fern', wait: Duration.zero);
+      // The sheet is gone before the 300 milliseconds without typing are over.
+      Navigator.of(tester.element(_field)).pop();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 250));
+      await tester.pump();
+      expect(find.byType(AddChatSheet), findsNothing);
+      await tester.pump(const Duration(seconds: 1));
+      expect(_searched(screen), isEmpty);
+    });
+  });
 }

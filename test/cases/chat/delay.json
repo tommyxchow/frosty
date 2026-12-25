@@ -320,6 +320,39 @@
     }
   },
   {
+    "name": "changing which emotes show keeps what was held back",
+    "given": {
+      "settings": {
+        "chatDelay": 5.0
+      }
+    },
+    "when": [
+      {
+        "after": 6
+      },
+      {
+        "server": "@display-name=Rowan;id=m1;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Good morning"
+      },
+      {
+        "after": 1,
+        "userChanges": {
+          "showBTTVEmotes": false
+        }
+      },
+      {
+        "after": 5
+      }
+    ],
+    "then": {
+      "shown": [
+        "Rowan: Good morning"
+      ],
+      "removed": {},
+      "sent": []
+    },
+    "note": "Live changes from 7TV wait on their own, and only those start over."
+  },
+  {
     "name": "with automatic sync the delay is how far the video lags",
     "given": {
       "settings": {

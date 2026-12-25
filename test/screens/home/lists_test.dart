@@ -101,8 +101,10 @@ Future<void> _play(
         await tester.settle();
       }
 
-      expect(outcome(list, app), c.then);
-      if (c.bug == null) expect(unhandled, isEmpty);
+      expect({
+        ...outcome(list, app),
+        if (unhandled.isNotEmpty) 'uncaught': unhandled.length,
+      }, c.then);
     },
   );
 }

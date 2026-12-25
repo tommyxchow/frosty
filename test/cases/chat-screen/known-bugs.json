@@ -1,0 +1,23 @@
+[
+  {
+    "name": "the keyboard stays away when replying to a message",
+    "given": "Rowan wrote \"How are you?\" and the person is signed in.",
+    "when": ["Hold the message.", "Tap \"Reply to message\"."],
+    "then": "The reply is started, but the text field has to be tapped before typing.",
+    "bug": "The keyboard should open. The app asks for it, and closing the menu takes it away again."
+  },
+  {
+    "name": "the keyboard stays away when pasting a message",
+    "given": "Rowan wrote \"Good morning\" and the person is signed in.",
+    "when": ["Hold the message.", "Tap \"Copy message and paste\"."],
+    "then": "The text field holds \"Good morning\", but it has to be tapped before typing.",
+    "bug": "The keyboard should open. The app asks for it, and closing the menu takes it away again."
+  },
+  {
+    "name": "the keyboard stays away when replying from the sheet about a person",
+    "given": "Rowan wrote in chat and the person is signed in.",
+    "when": ["Tap Rowan's name.", "Tap the reply button."],
+    "then": "The text field holds \"@rowan \", but it has to be tapped before typing.",
+    "bug": "The keyboard should open. The app asks for it, and closing the sheet takes it away again."
+  }
+]

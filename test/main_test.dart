@@ -96,9 +96,11 @@ void main() {
               );
             case 'drops':
               expect(
-                prefs.getKeys().intersection({...expected as List}),
-                <String>{},
+                (c.given['preferences'] as Map).keys,
+                containsAll(expected as List),
+                reason: 'only what was there can go',
               );
+              expect(prefs.getKeys().intersection({...expected}), <String>{});
             default:
               fail('Unknown check "$check"');
           }

@@ -222,11 +222,22 @@ void main() {
       expect(screen.typed, 'Good morning');
       expect(screen.app.phone.system.clipboard, 'Good morning');
       expect(find.text('Copy message and paste'), findsNothing);
-      // Known bug, pinned as is: closing the menu takes the focus back, so the
-      // keyboard stays away. It should open.
-      expect(screen.isTyping, isFalse);
     });
   });
+
+  runWidgetCase(
+    'chat-screen/known-bugs',
+    'the keyboard stays away when pasting a message',
+    (tester, c) async {
+      await withChat(tester, (screen) async {
+        await screen.receive([chatLine('Good morning')]);
+        await screen.longPress(screen.message('Good morning'));
+        await screen.tap(find.text('Copy message and paste'));
+        expect(screen.typed, 'Good morning');
+        expect(screen.isTyping, isFalse);
+      });
+    },
+  );
 
   testWidgets('with a chat delay a message is copied but not pasted', (
     tester,

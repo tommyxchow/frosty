@@ -363,6 +363,35 @@ void main() {
     });
   });
 
+  for (final (where, size, settings, across) in [
+    ('upright', phonePortrait, <String, Object>{}, 8),
+    ('sideways beside the video', phoneLandscape, {'chatWidth': 0.4}, 6),
+    ('sideways without the video', phoneLandscape, {'showVideo': false}, 16),
+  ]) {
+    testWidgets('$where, $across emotes fit side by side', (tester) async {
+      await withChat(
+        tester,
+        size: size,
+        settings: settings,
+        answers: (app) => answerEmotes(app, {
+          '7TV channel': [for (var i = 10; i < 30; i++) 'emote$i'],
+        }),
+        (screen) async {
+          await _toggle(screen);
+          await _openTab(screen, '7TV');
+          final heights = [
+            for (final name in _emotes())
+              tester.getCenter(findPicture(name)).dy,
+          ];
+          expect(
+            heights.where((height) => height == heights.first).length,
+            across,
+          );
+        },
+      );
+    });
+  }
+
   group('in the text field', () {
     testWidgets('a whole emote name is drawn as its picture', (tester) async {
       await withChat(tester, answers: _everyKind, (screen) async {

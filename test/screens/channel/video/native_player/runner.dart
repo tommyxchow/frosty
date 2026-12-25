@@ -489,7 +489,10 @@ class NativePlayerRun {
         _check(waitingShows.removeAt(0));
       }
     }
-    if (_left) expect(_running, isEmpty, reason: 'timers left at the end');
+    if (_left) {
+      expect(_running, isEmpty, reason: 'timers left at the end');
+      expect(video.controller, isNull, reason: 'a player left at the end');
+    }
   }
 
   /// How long each timer that is still running was set for, in seconds. The
@@ -642,7 +645,16 @@ class NativePlayerRun {
   void _check(Json expected) {
     final source = _player.callsTo('load').lastOrNull?.arguments as Map?;
     final address = Uri.parse(source?['url'] as String? ?? '');
-    final media = _player.callsTo('setMediaInfo').lastOrNull?.arguments as Map?;
+    // Loading names the stream too, which is all a new player is told.
+    final media =
+        _player.calls
+                .where(
+                  (call) =>
+                      const {'load', 'setMediaInfo'}.contains(call.method),
+                )
+                .lastOrNull
+                ?.arguments
+            as Map?;
     final shown = <String, Object?>{
       'loading': video.loading,
       'paused': video.paused,

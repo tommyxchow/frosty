@@ -23,6 +23,19 @@ Future<void> _scroll(ChatScreen screen, double pixels) async {
   await screen.settle();
 }
 
+/// Lets the app try to connect again and again until [done]. Each try needs the
+/// sockets to talk, and the app waits in between.
+Future<void> _retryUntil(WidgetTester tester, bool Function() done) async {
+  final patience = Stopwatch()..start();
+  while (!done()) {
+    expect(patience.elapsed, lessThan(const Duration(seconds: 20)));
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 1)),
+    );
+    await tester.pump(const Duration(milliseconds: 100));
+  }
+}
+
 void main() {
   testWidgets('messages from before can be loaded first', (tester) async {
     await withChat(
@@ -83,15 +96,7 @@ void main() {
         findRichText: true,
       );
       screen.server.drop();
-      // Each try needs the sockets to talk, and the app waits in between.
-      final patience = Stopwatch()..start();
-      while (link.evaluate().isEmpty) {
-        expect(patience.elapsed, lessThan(const Duration(seconds: 20)));
-        await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 1)),
-        );
-        await tester.pump(const Duration(milliseconds: 100));
-      }
+      await _retryUntil(tester, () => link.evaluate().isNotEmpty);
 
       chat.refusing = false;
       await screen.tapText('Reconnect');

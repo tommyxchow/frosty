@@ -165,6 +165,31 @@
     }
   },
   {
+    "name": "chat joins only once recent messages have loaded",
+    "given": {
+      "signedInAs": "willow",
+      "settings": {
+        "showRecentMessages": true
+      },
+      "history": [
+        "@display-name=Rowan;id=old-1;user-id=1001;historical=1 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Earlier today"
+      ],
+      "historyAnswersAfter": 2
+    },
+    "when": [
+      {
+        "after": 1
+      }
+    ],
+    "then": {
+      "tries": 0,
+      "shown": [
+        "Connecting to chat..."
+      ]
+    },
+    "note": "Joining sooner could put the older messages below new ones."
+  },
+  {
     "name": "recent messages are not asked for by default",
     "given": {
       "signedInAs": "willow",

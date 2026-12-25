@@ -74,6 +74,9 @@
       "emotes": [
         "treeWave"
       ],
+      "channelEmotes": [
+        "treeWave"
+      ],
       "sentToSevenTv": [
         {
           "op": 35,
