@@ -664,6 +664,9 @@ abstract class AuthBase with Store {
       }
 
       if (info.userId != currentUserId) {
+        // Twitch's login page still knows the other account.
+        await _clearWebCookies();
+        if (_signOuts != signOuts) return false;
         _showModeratorUpgradeFailed(
           'Log in with the same Twitch account to enable moderator tools. Your current session was kept.',
         );
