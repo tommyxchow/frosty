@@ -12,9 +12,11 @@ class TwitchAuthInterceptor extends Interceptor {
   void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
     // Check if this is a Twitch API request that needs authentication
     if (_shouldAddTwitchHeaders(options.uri)) {
-      // Add Twitch auth headers automatically
-      final twitchHeaders = _authStore.headersTwitch;
-      options.headers.addAll(twitchHeaders);
+      // A request that brings its own token keeps it, like the check of a new
+      // sign-in, which isn't the current one yet.
+      _authStore.headersTwitch.forEach(
+        (name, value) => options.headers.putIfAbsent(name, () => value),
+      );
     }
 
     handler.next(options);
