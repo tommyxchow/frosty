@@ -7,7 +7,7 @@ import { defineConfig } from 'eslint/config'
 import tseslint from 'typescript-eslint'
 
 export default defineConfig(
-  { ignores: ['src/components/ui/'] },
+  { ignores: ['.open-next/', 'src/components/ui/'] },
   eslintJs.configs.recommended,
   nextVitals,
 
@@ -61,13 +61,22 @@ export default defineConfig(
         'error',
         { checksVoidReturn: { attributes: false } },
       ],
-      '@eslint-react/jsx-shorthand-boolean': 'error',
+      'react/jsx-boolean-value': 'error',
       '@eslint-react/no-array-index-key': 'warn',
+      '@eslint-react/no-implicit-key': 'error',
 
       // Redundant with react-you-might-not-need-an-effect
-      '@eslint-react/hooks-extra/no-direct-set-state-in-use-effect': 'off',
-      '@eslint-react/hooks-extra/no-direct-set-state-in-use-layout-effect':
-        'off',
+      '@eslint-react/set-state-in-effect': 'off',
+
+      // Redundant with eslint-plugin-react-hooks, which Next.js bundles
+      '@eslint-react/error-boundaries': 'off',
+      '@eslint-react/exhaustive-deps': 'off',
+      '@eslint-react/purity': 'off',
+      '@eslint-react/rules-of-hooks': 'off',
+      '@eslint-react/set-state-in-render': 'off',
+      '@eslint-react/static-components': 'off',
+      '@eslint-react/unsupported-syntax': 'off',
+      '@eslint-react/use-memo': 'off',
     },
   },
 

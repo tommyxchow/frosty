@@ -223,7 +223,10 @@ class _MyAppState extends State<MyApp> {
         .setMinDaysAfterInstall(1)
         .setMinLaunchTimes(5)
         .setMinSecondsBeforeShowDialog(3)
-        .monitor();
+        // 2.x waits 30 minutes between sessions and only asks when told to. Keep
+        // counting every return to the app, and asking, like 1.x did.
+        .setMinSessionGap(Duration.zero)
+        .monitor(automaticallyRequestReview: true);
 
     _initDeepLinks();
   }
