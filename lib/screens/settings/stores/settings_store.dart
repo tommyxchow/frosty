@@ -189,6 +189,7 @@ abstract class _SettingsStoreBase with Store {
   static const defaultShowBTTVBadges = true;
   static const defaultShowFFZEmotes = true;
   static const defaultShowFFZBadges = true;
+  static const defaultDisableEmoteAnimations = false;
 
   // -- Layout --
   static const defaultEmoteMenuButtonOnLeft = false;
@@ -290,6 +291,10 @@ abstract class _SettingsStoreBase with Store {
   @observable
   var showFFZBadges = defaultShowFFZBadges;
 
+  @JsonKey(defaultValue: defaultDisableEmoteAnimations)
+  @observable
+  var disableEmoteAnimations = defaultDisableEmoteAnimations;
+
   // Layout options
   @JsonKey(defaultValue: defaultEmoteMenuButtonOnLeft)
   @observable
@@ -384,6 +389,7 @@ abstract class _SettingsStoreBase with Store {
     showBTTVBadges = defaultShowBTTVBadges;
     showFFZEmotes = defaultShowFFZEmotes;
     showFFZBadges = defaultShowFFZBadges;
+    disableEmoteAnimations = defaultDisableEmoteAnimations;
 
     // Layout
     emoteMenuButtonOnLeft = defaultEmoteMenuButtonOnLeft;
