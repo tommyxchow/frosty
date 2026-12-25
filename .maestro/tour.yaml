@@ -39,12 +39,13 @@ appId: com.tommychow.frosty
     env:
       NAME: 04-top-categories
 
-# Lofi Girl streams music around the clock, so the channel is nearly always live.
+# A channel that's usually offline, since a playing stream slows GitHub's Mac so
+# much that the walk takes minutes longer.
 - tapOn: Search.*Tab.*
 - tapOn: Search channels or categories
-- inputText: lofigirl
+- inputText: monstercat
 - extendedWaitUntil:
-    visible: Go to channel "lofigirl"
+    visible: Go to channel "monstercat"
     timeout: 20000
 - runFlow:
     file: both-looks.yaml
@@ -52,7 +53,7 @@ appId: com.tommychow.frosty
       NAME: 05-search
 # Enter puts the keyboard away, which covers the row below it.
 - pressKey: Enter
-- tapOn: Go to channel "lofigirl"
+- tapOn: Go to channel "monstercat"
 - extendedWaitUntil:
     visible: Log in to chat
     timeout: 20000
