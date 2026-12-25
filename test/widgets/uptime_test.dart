@@ -1,0 +1,76 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:frosty/services/shared_timer_service.dart';
+import 'package:frosty/widgets/uptime.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../support/cases.dart';
+
+void main() {
+  final clock = SharedTimerService.instance;
+
+  runWidgetCases('channel/uptime', (tester, c) async {
+    // The app reads the real clock, so the case is moved to the present.
+    final age = DateTime.parse(
+      c.given['now'],
+    ).difference(DateTime.parse(c.given['started']));
+    await tester.pumpWidget(_app([_startedAgo(clock, age)]));
+    expect(find.text(c.then['shown']), findsOneWidget);
+  });
+
+  // Each start is a hair short of an hour ago, so any time passing at all
+  // turns 0:59:59 into 1:00:00.
+  const almostAnHour = Duration(hours: 1, microseconds: -1);
+
+  testWidgets('the time moves on every second, for every stream at once', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _app([
+        _startedAgo(clock, almostAnHour),
+        _startedAgo(clock, almostAnHour + const Duration(hours: 1)),
+      ]),
+    );
+    await tester.pump(const Duration(milliseconds: 999));
+    expect(find.text('0:59:59'), findsOneWidget);
+    expect(find.text('1:59:59'), findsOneWidget);
+
+    await tester.pump(const Duration(milliseconds: 1));
+    expect(find.text('1:00:00'), findsOneWidget);
+    expect(find.text('2:00:00'), findsOneWidget);
+  });
+
+  testWidgets('one stream leaving does not stop the clock of another', (
+    tester,
+  ) async {
+    final staying = _startedAgo(clock, almostAnHour);
+    await tester.pumpWidget(_app([staying, _startedAgo(clock, almostAnHour)]));
+    await tester.pumpWidget(_app([staying]));
+    expect(find.text('0:59:59'), findsOneWidget);
+
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('1:00:00'), findsOneWidget);
+  });
+
+  // Known bug, pinned as is: it should show the right time straight away. The
+  // clock only runs while a time is on screen, and starts from where it was.
+  testWidgets('after a while with no time on screen, the first second shows '
+      'the old time', (tester) async {
+    await tester.pumpWidget(_app([_startedAgo(clock, Duration.zero)]));
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpWidget(_app([]));
+
+    final started = clock.currentTime.subtract(almostAnHour);
+    expect(DateTime.now().difference(started).inHours, 1);
+    await tester.pumpWidget(_app([_startedAgo(clock, almostAnHour)]));
+    expect(find.text('0:59:59'), findsOneWidget);
+
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('1:00:00'), findsOneWidget);
+  });
+}
+
+Uptime _startedAgo(SharedTimerService clock, Duration age) => Uptime(
+  startTime: clock.currentTime.subtract(age).toUtc().toIso8601String(),
+);
+
+Widget _app(List<Uptime> times) => MaterialApp(home: Column(children: times));
