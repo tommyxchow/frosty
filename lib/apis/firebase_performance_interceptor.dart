@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:firebase_performance/firebase_performance.dart';
+import 'package:frosty/apis/base_api_client.dart';
 
 /// Dio interceptor that traces HTTP requests as Firebase Performance metrics.
 class FirebasePerformanceInterceptor extends Interceptor {
@@ -8,7 +9,7 @@ class FirebasePerformanceInterceptor extends Interceptor {
   @override
   void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
     final metric = FirebasePerformance.instance.newHttpMetric(
-      options.uri.toString(),
+      withoutQuery(options.uri).toString(),
       _getHttpMethod(options.method),
     );
     metric.start();
@@ -35,12 +36,13 @@ class FirebasePerformanceInterceptor extends Interceptor {
     metric.stop();
   }
 
-  static HttpMethod _getHttpMethod(String method) => switch (method.toUpperCase()) {
-    'GET' => HttpMethod.Get,
-    'POST' => HttpMethod.Post,
-    'PUT' => HttpMethod.Put,
-    'DELETE' => HttpMethod.Delete,
-    'PATCH' => HttpMethod.Patch,
-    _ => HttpMethod.Get,
-  };
+  static HttpMethod _getHttpMethod(String method) =>
+      switch (method.toUpperCase()) {
+        'GET' => HttpMethod.Get,
+        'POST' => HttpMethod.Post,
+        'PUT' => HttpMethod.Put,
+        'DELETE' => HttpMethod.Delete,
+        'PATCH' => HttpMethod.Patch,
+        _ => HttpMethod.Get,
+      };
 }

@@ -11,18 +11,20 @@ class BTTVApi extends BaseApiClient {
   Future<List<Emote>> getEmotesGlobal() async {
     final data = await get<JsonList>('/emotes/global');
 
-    final emotes = data.map((emote) => EmoteBTTV.fromJson(emote)).toList();
+    return readReply(() {
+      final emotes = data.map((emote) => EmoteBTTV.fromJson(emote)).toList();
 
-    return emotes
-        .map((emote) => Emote.fromBTTV(emote, EmoteType.bttvGlobal))
-        .toList();
+      return emotes
+          .map((emote) => Emote.fromBTTV(emote, EmoteType.bttvGlobal))
+          .toList();
+    });
   }
 
   /// Returns a map of a channel's BTTV emotes to their URL.
   Future<List<Emote>> getEmotesChannel({required String id}) async {
     final data = await get<JsonMap>('/users/twitch/$id');
 
-    final result = EmoteBTTVChannel.fromJson(data);
+    final result = readReply(() => EmoteBTTVChannel.fromJson(data));
 
     final emoteToUrl = <Emote>[];
     emoteToUrl.addAll(
@@ -43,9 +45,9 @@ class BTTVApi extends BaseApiClient {
   Future<Map<String, ChatBadge>> getBadges() async {
     final data = await get<JsonList>('/badges');
 
-    final badgeObjects = data
-        .map((badge) => BadgeInfoBTTV.fromJson(badge))
-        .toList();
+    final badgeObjects = readReply(
+      () => data.map((badge) => BadgeInfoBTTV.fromJson(badge)).toList(),
+    );
 
     return {
       for (final badge in badgeObjects)

@@ -353,16 +353,14 @@ void main() {
       },
     );
 
-    testWidgets("refreshing shows the channel's emotes twice", (tester) async {
+    testWidgets("refreshing shows the channel's emotes once", (tester) async {
       await withChat(tester, answers: channelEmote, (screen) async {
         await screen.tap(find.byTooltip('More'));
         await screen.tap(find.text('Refresh emotes and badges'));
         await tester.pump(const Duration(seconds: 3));
         await screen.tapAway();
         await openTwitch(screen);
-        // A bug: chat-tabs/emote-menu.json has it, as "loading the channel
-        // again lists its Twitch emotes twice".
-        expect(_emotes(), ['mapleHi', 'mapleHi']);
+        expect(_emotes(), ['mapleHi']);
       });
     });
   });

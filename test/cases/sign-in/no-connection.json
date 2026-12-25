@@ -597,7 +597,7 @@
       },
       "asked": [
         "GET /validate offline",
-        "GET /validate as FAKE-WILLOW",
+        "GET /validate as FAKE-HAZEL",
         "GET /users as FAKE-HAZEL",
         "GET /users/blocks as FAKE-HAZEL"
       ]

@@ -7,6 +7,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:frosty/models/badges.dart';
 import 'package:frosty/models/emotes.dart';
 import 'package:frosty/models/irc.dart';
 import 'package:frosty/models/user.dart';
@@ -107,6 +108,19 @@ class _Stage {
         }),
       )
       ..onGet(
+        'https://api.frankerfacez.com/v1/room/id/2002',
+        (server) => server.reply(200, {
+          'room': {
+            'set': 1,
+            'mod_urls': channel['moderator'],
+            'vip_badge': channel['vip'],
+          },
+          'sets': {
+            '1': {'emoticons': <Json>[]},
+          },
+        }),
+      )
+      ..onGet(
         'https://api.betterttv.net/3/cached/badges',
         (server) => server.reply(200, [
           if (bttv != null)
@@ -117,11 +131,14 @@ class _Stage {
         ]),
       );
     await tester.pumpThrough(app.globalAssets.ensureLoaded());
-    assets.ffzRoomInfo = RoomFFZ.fromJson({
-      'set': 1,
-      'mod_urls': channel['moderator'],
-      'vip_badge': channel['vip'],
-    });
+    await tester.pumpThrough(
+      assets.assetsFuture(
+        channelId: '2002',
+        headers: const {},
+        onEmoteError: (Object error) => <Emote>[],
+        onBadgeError: (Object error) => <String, ChatBadge>{},
+      ),
+    );
   }
 
   Future<void> draw(

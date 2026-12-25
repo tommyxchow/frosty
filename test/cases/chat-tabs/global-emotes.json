@@ -542,7 +542,7 @@
     }
   },
   {
-    "name": "a service that was down is not asked again by the next chat",
+    "name": "a service that was down is asked again by the next chat",
     "given": {
       "offered": {
         "twitch global": ["waveTwitch"],
@@ -560,8 +560,44 @@
     ],
     "then": {
       "asked": [
-        "7tv global", "bttv badges", "bttv global", "ffz badges", "ffz global",
-        "twitch global", "twitch global badges"
+        "7tv global", "bttv badges", "bttv global", "bttv global", "ffz badges",
+        "ffz global", "twitch global", "twitch global badges"
+      ],
+      "emotes": {
+        "waveTwitch": "twitch global",
+        "wave7TV": "7tv global",
+        "waveBTTV": "bttv global",
+        "waveFFZ": "ffz global"
+      },
+      "badges": { "moderator/1": "twitch global badges" },
+      "people": {
+        "1001": ["bttv badges", "ffz badges"],
+        "1002": ["ffz badges"]
+      },
+      "reports": 1
+    }
+  },
+  {
+    "name": "a service that stays down is reported once",
+    "given": {
+      "offered": {
+        "twitch global": ["waveTwitch"],
+        "7tv global": ["wave7TV"],
+        "bttv global": ["waveBTTV"],
+        "ffz global": ["waveFFZ"],
+        "twitch global badges": ["moderator/1"],
+        "bttv badges": ["1001"],
+        "ffz badges": ["1001", "1002"]
+      }
+    },
+    "when": [
+      { "do": "open chats", "down": ["bttv global"] },
+      { "do": "open chats", "down": ["bttv global"] }
+    ],
+    "then": {
+      "asked": [
+        "7tv global", "bttv badges", "bttv global", "bttv global", "ffz badges",
+        "ffz global", "twitch global", "twitch global badges"
       ],
       "emotes": {
         "waveTwitch": "twitch global",
@@ -574,11 +610,10 @@
         "1002": ["ffz badges"]
       },
       "reports": 1
-    },
-    "bug": "One failed answer counts as loaded, so its emotes stay plain text in every chat until the app restarts. The next chat should ask that service again."
+    }
   },
   {
-    "name": "emotes turned on after the first chat do not load",
+    "name": "emotes turned on after the first chat load",
     "given": {
       "offered": {
         "twitch global": ["waveTwitch"],
@@ -596,12 +631,13 @@
     ],
     "then": {
       "asked": [
-        "7tv global", "bttv badges", "ffz badges", "ffz global",
+        "7tv global", "bttv badges", "bttv global", "ffz badges", "ffz global",
         "twitch global", "twitch global badges"
       ],
       "emotes": {
         "waveTwitch": "twitch global",
         "wave7TV": "7tv global",
+        "waveBTTV": "bttv global",
         "waveFFZ": "ffz global"
       },
       "badges": { "moderator/1": "twitch global badges" },
@@ -610,11 +646,10 @@
         "1002": ["ffz badges"]
       },
       "reports": 0
-    },
-    "bug": "Turning a service on in settings should load its emotes. They stay plain text until the app restarts."
+    }
   },
   {
-    "name": "emotes turned off after the first chat keep showing",
+    "name": "emotes turned off after the first chat go",
     "given": {
       "offered": {
         "twitch global": ["waveTwitch"],
@@ -638,7 +673,6 @@
       "emotes": {
         "waveTwitch": "twitch global",
         "wave7TV": "7tv global",
-        "waveBTTV": "bttv global",
         "waveFFZ": "ffz global"
       },
       "badges": { "moderator/1": "twitch global badges" },
@@ -647,8 +681,7 @@
         "1002": ["ffz badges"]
       },
       "reports": 0
-    },
-    "bug": "Turning a service off in settings should hide its emotes. They show until the app restarts."
+    }
   },
   {
     "name": "a reload asks every service again",
@@ -684,10 +717,10 @@
       },
       "reports": 0
     },
-    "note": "Nothing in the app calls this yet. It would fix two of the bugs above: a service that was down, and one turned on later."
+    "note": "Nothing in the app calls this yet."
   },
   {
-    "name": "a reload with a service turned off keeps showing what it had",
+    "name": "a reload with a service turned off drops what it had",
     "given": {
       "offered": {
         "twitch global": ["waveTwitch"],
@@ -709,7 +742,6 @@
       "emotes": {
         "waveTwitch": "twitch global",
         "wave7TV": "7tv global",
-        "waveBTTV": "bttv global",
         "waveFFZ": "ffz global"
       },
       "badges": { "moderator/1": "twitch global badges" },
@@ -718,8 +750,7 @@
         "1002": ["ffz badges"]
       },
       "reports": 0
-    },
-    "bug": "A service that is off should show nothing. It isn't asked, but what it gave before is never cleared."
+    }
   },
   {
     "name": "a reload that fails drops what that service had loaded",

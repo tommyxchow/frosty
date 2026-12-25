@@ -202,6 +202,16 @@ mixin _$GlobalAssetsStore on GlobalAssetsStoreBase, Store {
     });
   }
 
+  late final _$loadRecentEmotesAsyncAction = AsyncAction(
+    'GlobalAssetsStoreBase.loadRecentEmotes',
+    context: context,
+  );
+
+  @override
+  Future<void> loadRecentEmotes() {
+    return _$loadRecentEmotesAsyncAction.run(() => super.loadRecentEmotes());
+  }
+
   late final _$ensureLoadedAsyncAction = AsyncAction(
     'GlobalAssetsStoreBase.ensureLoaded',
     context: context,
@@ -247,34 +257,6 @@ mixin _$GlobalAssetsStore on GlobalAssetsStoreBase, Store {
   }) {
     return _$refreshAsyncAction.run(
       () => super.refresh(
-        showTwitchEmotes: showTwitchEmotes,
-        showTwitchBadges: showTwitchBadges,
-        show7TVEmotes: show7TVEmotes,
-        showBTTVEmotes: showBTTVEmotes,
-        showBTTVBadges: showBTTVBadges,
-        showFFZEmotes: showFFZEmotes,
-        showFFZBadges: showFFZBadges,
-      ),
-    );
-  }
-
-  late final _$_fetchGlobalAssetsAsyncAction = AsyncAction(
-    'GlobalAssetsStoreBase._fetchGlobalAssets',
-    context: context,
-  );
-
-  @override
-  Future<void> _fetchGlobalAssets({
-    required bool showTwitchEmotes,
-    required bool showTwitchBadges,
-    required bool show7TVEmotes,
-    required bool showBTTVEmotes,
-    required bool showBTTVBadges,
-    required bool showFFZEmotes,
-    required bool showFFZBadges,
-  }) {
-    return _$_fetchGlobalAssetsAsyncAction.run(
-      () => super._fetchGlobalAssets(
         showTwitchEmotes: showTwitchEmotes,
         showTwitchBadges: showTwitchBadges,
         show7TVEmotes: show7TVEmotes,

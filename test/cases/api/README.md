@@ -14,7 +14,7 @@ Most files describe one call: `streams_and_categories`, `people`, `signing_in`, 
 
 - `requests`: every request that leaves the app, in order, and no others. `query` holds the values before they are escaped, and a list means the name is repeated. `at` is how many seconds after the call it is sent, and left out means at once.
 - `headers`: only what differs from `every_request.json`, with names in lowercase. **A request without `authorization` must not have one.**
-- `result` or `error`. The error's `message` is shown to the user. The kind `unreadable reply` is a failure that code expecting an API error doesn't catch.
+- `result` or `error`. The error's `message` is shown to the user.
 - `crashReports`: left out means nothing is reported.
 
 `{client id}` and `{client secret}` stand for the app's own. They are empty in a plain `flutter test`, so to see that they aren't swapped, run it with `--dart-define=CLIENT_ID=FAKE-ID --dart-define=SECRET=FAKE-SECRET`.

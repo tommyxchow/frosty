@@ -603,18 +603,12 @@
         }
       ],
       "error": {
-        "kind": "server error",
+        "kind": "other",
         "message": "This is gone for good",
         "status": 410
-      },
-      "crashReports": [
-        {
-          "error": "This is gone for good",
-          "request": "GET https://api.twitch.tv/helix/streams"
-        }
-      ]
+      }
     },
-    "bug": "A 4xx status is about the request, not a broken server. It should be neither called a server error nor sent to the crash reports."
+    "note": "A 4xx status is about the request, not a broken server."
   },
   {
     "name": "a status the app has no words for",
@@ -849,10 +843,11 @@
         }
       ],
       "error": {
-        "kind": "unreadable reply"
+        "kind": "other",
+        "message": "Unexpected reply from the server. Please try again later"
       }
     },
-    "bug": "It should be an ordinary API error with a message for the user."
+    "note": "Hotel and airport networks answer like this until someone signs in to them."
   },
   {
     "name": "the reply is empty",
@@ -876,10 +871,10 @@
         }
       ],
       "error": {
-        "kind": "unreadable reply"
+        "kind": "other",
+        "message": "Unexpected reply from the server. Please try again later"
       }
-    },
-    "bug": "It should be an ordinary API error with a message for the user."
+    }
   },
   {
     "name": "the reply is JSON of another shape",
@@ -910,10 +905,10 @@
         }
       ],
       "error": {
-        "kind": "unreadable reply"
+        "kind": "other",
+        "message": "Unexpected reply from the server. Please try again later"
       }
-    },
-    "bug": "It should be an ordinary API error with a message for the user."
+    }
   },
   {
     "name": "the server's reason is not text",
@@ -942,9 +937,9 @@
         }
       ],
       "error": {
-        "kind": "unreadable reply"
+        "kind": "other",
+        "message": "Invalid request data"
       }
-    },
-    "bug": "It should fall back to the usual words for a 400, like when there is no reason."
+    }
   }
 ]

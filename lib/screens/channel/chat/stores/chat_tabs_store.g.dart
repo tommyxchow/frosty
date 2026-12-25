@@ -182,6 +182,24 @@ mixin _$ChatTabsStore on ChatTabsStoreBase, Store {
     );
   }
 
+  late final _$_mergedSnapshotAtom = Atom(
+    name: 'ChatTabsStoreBase._mergedSnapshot',
+    context: context,
+  );
+
+  @override
+  _MergedSnapshot? get _mergedSnapshot {
+    _$_mergedSnapshotAtom.reportRead();
+    return super._mergedSnapshot;
+  }
+
+  @override
+  set _mergedSnapshot(_MergedSnapshot? value) {
+    _$_mergedSnapshotAtom.reportWrite(value, super._mergedSnapshot, () {
+      super._mergedSnapshot = value;
+    });
+  }
+
   late final _$ChatTabsStoreBaseActionController = ActionController(
     name: 'ChatTabsStoreBase',
     context: context,

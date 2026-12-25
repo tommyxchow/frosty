@@ -220,7 +220,7 @@ void main() {
       await fails(
         tester,
         answer: {'gives': 'nonsense'},
-        says: 'Unable to find channel',
+        says: 'Unexpected reply from the server. Please try again later',
       );
     });
 

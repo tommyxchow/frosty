@@ -357,7 +357,7 @@
     }
   },
   {
-    "name": "one slow service holds back every channel emote but not the badges",
+    "name": "one slow service doesn't hold back the others",
     "given": {
       "offered": {
         "twitch channel": ["treeTwitch"],
@@ -379,16 +379,20 @@
         "7tv channel", "bttv channel", "ffz channel", "twitch channel",
         "twitch channel badges"
       ],
-      "emotes": { "waveTwitch": "twitch global" },
+      "emotes": {
+        "treeTwitch": "twitch channel",
+        "tree7TV": "7tv channel",
+        "treeFFZ": "ffz channel",
+        "waveTwitch": "twitch global"
+      },
       "badges": {
         "moderator/1": "twitch global badges",
         "subscriber/0": "twitch channel badges"
       }
-    },
-    "bug": "Emotes that have arrived should show right away. They wait for the slowest service, up to its time limit."
+    }
   },
   {
-    "name": "the channel emotes show together once the slowest service answers",
+    "name": "the slow service's emotes show once it answers",
     "given": {
       "offered": {
         "twitch channel": ["treeTwitch"],
@@ -494,7 +498,7 @@
     }
   },
   {
-    "name": "loading again while a service is down loses the emotes it gave before",
+    "name": "loading again while a service is down keeps the emotes it gave before",
     "given": {
       "offered": {
         "twitch channel": ["treeTwitch"],
@@ -516,6 +520,7 @@
       ],
       "emotes": {
         "treeTwitch": "twitch channel",
+        "tree7TV": "7tv channel",
         "treeBTTV": "bttv channel",
         "treeShared": "bttv shared",
         "treeFFZ": "ffz channel",
@@ -525,11 +530,31 @@
         "moderator/1": "twitch global badges",
         "subscriber/0": "twitch channel badges"
       }
-    },
-    "bug": "A reconnect on a bad network should keep what is already there. Those emotes turn into plain text until a later load works."
+    }
   },
   {
-    "name": "turning Twitch badges off and loading again keeps showing them",
+    "name": "a slow answer still counts when loading again fails first",
+    "given": {
+      "offered": { "bttv channel": ["treeBTTV"] }
+    },
+    "when": [
+      { "do": "load", "slow": {"bttv channel": 5} },
+      { "do": "wait", "seconds": 1 },
+      { "do": "load", "down": ["bttv channel"] },
+      { "do": "wait", "seconds": 5 }
+    ],
+    "then": {
+      "asked": [
+        "7tv channel", "7tv channel", "bttv channel", "bttv channel",
+        "ffz channel", "ffz channel", "twitch channel", "twitch channel",
+        "twitch channel badges", "twitch channel badges"
+      ],
+      "emotes": { "treeBTTV": "bttv channel" },
+      "badges": {}
+    }
+  },
+  {
+    "name": "turning Twitch badges off and loading again removes them",
     "given": {
       "offered": {
         "twitch channel": ["treeTwitch"],
@@ -557,12 +582,8 @@
         "treeFFZ": "ffz channel",
         "waveTwitch": "twitch global"
       },
-      "badges": {
-        "moderator/1": "twitch global badges",
-        "subscriber/0": "twitch channel badges"
-      }
-    },
-    "bug": "Badges that are turned off should go, the way emotes do."
+      "badges": {}
+    }
   },
   {
     "name": "loading again while the channel's badges are down keeps the ones it had",

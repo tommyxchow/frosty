@@ -2,6 +2,7 @@
 @TestOn('!windows')
 library;
 
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/services.dart';
@@ -18,6 +19,28 @@ import 'support/records.dart';
 
 void main() {
   databaseFactory = databaseFactorySqflitePlugin;
+
+  // This one goes first, since the list stays open once it opened.
+  test('pictures load again after their list failed to open', () async {
+    var opens = false;
+    _fakeDatabase(opens: () => opens);
+    final phone = await getTemporaryDirectory();
+    final cache = Directory('${phone.path}/libCachedImageData')
+      ..createSync(recursive: true);
+
+    // The clean-up at the start and the first picture wait for the same list.
+    await Future.wait([
+      for (final waiting in [
+        CustomCacheManager.removeOrphanedCacheFiles(),
+        _savePicture(),
+      ])
+        expectLater(waiting, throwsA(isA<Exception>())),
+    ]);
+
+    opens = true;
+    await _savePicture();
+    cache.deleteSync(recursive: true);
+  }, timeout: const Timeout(Duration(seconds: 10)));
 
   runCases('api/image_cache', (c) async {
     final Json given = c.given;
@@ -64,21 +87,35 @@ void main() {
   });
 }
 
-/// The app's list of the pictures it saved.
+/// What showing a new picture ends with.
+Future<void> _savePicture() => CustomCacheManager.instance.putFile(
+  'https://example.com/a.webp',
+  utf8.encode('FAKE-PICTURE'),
+);
+
+/// The app's list of the pictures it saved. It fails to open while [opens] says
+/// so.
 void _fakeDatabase({
   List<String> remembered = const [],
   bool isBroken = false,
+  bool Function()? opens,
 }) {
   fakeImageCache();
-  answerChannel(const MethodChannel('com.tekartik.sqflite'), (call) {
+  answerChannel(const MethodChannel('com.tekartik.sqflite'), (call) async {
     switch (call.method) {
       case 'openDatabase':
+        if (opens?.call() == false) {
+          // Long enough for both to be waiting.
+          await Future<void>.delayed(const Duration(milliseconds: 50));
+          throw PlatformException(code: 'FAKE-DATABASE-FAILURE');
+        }
         return {'id': 1};
+      case 'insert':
+        return 1;
       case 'getDatabasesPath':
         return Directory.systemTemp.path;
       case 'query' when !'${call.arguments}'.contains('cacheObject'):
-        // The database asks for its own version while it opens. That has to
-        // work, since one failed open breaks the cache until a restart.
+        // The database asks for its own version while it opens.
         return {
           'columns': ['user_version'],
           'rows': [

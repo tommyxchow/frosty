@@ -1012,7 +1012,7 @@
     }
   },
   {
-    "name": "offline channels that make no sense say something went wrong",
+    "name": "offline channels that make no sense say so",
     "given": {
       "pinned": [],
       "blocked": [],
@@ -1042,7 +1042,7 @@
       ],
       "pinned": [],
       "offline": [],
-      "message": "Something went wrong loading offline channels",
+      "message": "Unexpected reply from the server. Please try again later",
       "loading": false,
       "asked": [
         "/streams/followed?user_id=9001",
@@ -1093,7 +1093,7 @@
     }
   },
   {
-    "name": "pinned channels that make no sense say something went wrong",
+    "name": "pinned channels that make no sense say so",
     "given": {
       "pinned": [
         "maple"
@@ -1126,7 +1126,7 @@
       ],
       "pinned": [],
       "offline": [],
-      "message": "Something went wrong loading pinned streams",
+      "message": "Unexpected reply from the server. Please try again later",
       "loading": false,
       "asked": [
         "/streams?user_id=maple&first=100",

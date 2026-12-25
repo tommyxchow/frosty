@@ -79,17 +79,16 @@ class TwitchGqlApi extends BaseApiClient {
         'TwitchGqlApi: persisted query failed (${response['errors']}), '
         'falling back to inline template',
       );
-      return PlaybackAccessToken.fromGqlResponse(
-        await query({
-          'operationName': 'PlaybackAccessToken_Template',
-          'query':
-              'query PlaybackAccessToken_Template(\$login: String!, \$isLive: Boolean!, \$vodID: ID!, \$isVod: Boolean!, \$playerType: String!) { streamPlaybackAccessToken(channelName: \$login, params: {platform: "web", playerBackend: "mediaplayer", playerType: \$playerType}) @include(if: \$isLive) { value signature __typename } videoPlaybackAccessToken(id: \$vodID, params: {platform: "web", playerBackend: "mediaplayer", playerType: \$playerType}) @include(if: \$isVod) { value signature __typename } }',
-          'variables': variables,
-        }),
-      );
+      final answer = await query({
+        'operationName': 'PlaybackAccessToken_Template',
+        'query':
+            'query PlaybackAccessToken_Template(\$login: String!, \$isLive: Boolean!, \$vodID: ID!, \$isVod: Boolean!, \$playerType: String!) { streamPlaybackAccessToken(channelName: \$login, params: {platform: "web", playerBackend: "mediaplayer", playerType: \$playerType}) @include(if: \$isLive) { value signature __typename } videoPlaybackAccessToken(id: \$vodID, params: {platform: "web", playerBackend: "mediaplayer", playerType: \$playerType}) @include(if: \$isVod) { value signature __typename } }',
+        'variables': variables,
+      });
+      return readReply(() => PlaybackAccessToken.fromGqlResponse(answer));
     }
 
-    return PlaybackAccessToken.fromGqlResponse(response);
+    return readReply(() => PlaybackAccessToken.fromGqlResponse(response));
   }
 
   /// Builds the HLS stream URL for the given channel [login] and [token].

@@ -192,18 +192,12 @@
         "the reply is empty": {
           "result": true
         },
-        "the server's reason is not text": {
-          "error": {
-            "kind": "unreadable reply"
-          }
-        },
         "the reply is JSON of another shape": {
           "result": true
         }
       }
     },
-    "note": "A 2xx status means it worked, unless the reply claims to be JSON and is broken.",
-    "bug": "When the server's reason is not text, this fails in a way the caller doesn't expect. It should just say it didn't work."
+    "note": "A 2xx status means it worked, unless the reply claims to be JSON and is broken."
   },
   {
     "name": "unblocking a user just says it didn't work",
@@ -224,18 +218,12 @@
         "the reply is empty": {
           "result": true
         },
-        "the server's reason is not text": {
-          "error": {
-            "kind": "unreadable reply"
-          }
-        },
         "the reply is JSON of another shape": {
           "result": true
         }
       }
     },
-    "note": "A 2xx status means it worked, unless the reply claims to be JSON and is broken.",
-    "bug": "When the server's reason is not text, this fails in a way the caller doesn't expect. It should just say it didn't work."
+    "note": "A 2xx status means it worked, unless the reply claims to be JSON and is broken."
   },
   {
     "name": "anonymous token: the failure is passed on",
@@ -260,6 +248,16 @@
         "401 asks the user to sign in, whatever the server says": {
           "result": null
         },
+        "the reply is a web page": {
+          "error": {
+            "kind": "unreadable reply"
+          }
+        },
+        "the reply is empty": {
+          "error": {
+            "kind": "unreadable reply"
+          }
+        },
         "the reply is JSON of another shape": {
           "result": {
             "scopes": []
@@ -267,7 +265,7 @@
         }
       }
     },
-    "note": "Being offline must not sign anyone out. A 2xx answer always counts as a good token, even one that says nothing about it."
+    "note": "Being offline must not sign anyone out. A 2xx answer always counts as a good token, even one that says nothing about it. One that can't be read stays an error of another kind, because the app signs people out after five of the usual ones at the start."
   },
   {
     "name": "global emotes: the failure is passed on",
@@ -358,26 +356,8 @@
     "then": {
       "everyFailure": {
         "result": ""
-      },
-      "except": {
-        "the reply is a web page": {
-          "error": {
-            "kind": "unreadable reply"
-          }
-        },
-        "the reply is empty": {
-          "error": {
-            "kind": "unreadable reply"
-          }
-        },
-        "the server's reason is not text": {
-          "error": {
-            "kind": "unreadable reply"
-          }
-        }
       }
-    },
-    "bug": "A reply the app can't read should count as none too. Instead it fails in a way the caller doesn't expect."
+    }
   },
   {
     "name": "changing the name color just says it didn't work",
@@ -399,18 +379,12 @@
         "the reply is empty": {
           "result": true
         },
-        "the server's reason is not text": {
-          "error": {
-            "kind": "unreadable reply"
-          }
-        },
         "the reply is JSON of another shape": {
           "result": true
         }
       }
     },
-    "note": "A 2xx status means it worked, unless the reply claims to be JSON and is broken.",
-    "bug": "When the server's reason is not text, this fails in a way the caller doesn't expect. It should just say it didn't work."
+    "note": "A 2xx status means it worked, unless the reply claims to be JSON and is broken."
   },
   {
     "name": "unknown moderated channels count as none",
@@ -423,31 +397,8 @@
     "then": {
       "everyFailure": {
         "result": []
-      },
-      "except": {
-        "the reply is a web page": {
-          "error": {
-            "kind": "unreadable reply"
-          }
-        },
-        "the reply is empty": {
-          "error": {
-            "kind": "unreadable reply"
-          }
-        },
-        "the server's reason is not text": {
-          "error": {
-            "kind": "unreadable reply"
-          }
-        },
-        "the reply is JSON of another shape": {
-          "error": {
-            "kind": "unreadable reply"
-          }
-        }
       }
-    },
-    "bug": "A reply the app can't read should count as none too. Instead it fails in a way the caller doesn't expect."
+    }
   },
   {
     "name": "delete a message: the failure is passed on",
@@ -598,8 +549,16 @@
       }
     },
     "then": {
-      "everyFailure": "is passed on"
-    }
+      "everyFailure": "is passed on",
+      "except": {
+        "the reply is JSON of another shape": {
+          "result": {
+            "emotes": []
+          }
+        }
+      }
+    },
+    "note": "A reply without a set is a channel that uses none."
   },
   {
     "name": "playback token: the failure is passed on",

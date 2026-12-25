@@ -122,7 +122,7 @@
     "then": { "unread": [] }
   },
   {
-    "name": "messages read in merged chat are unread after it is turned off",
+    "name": "messages read in merged chat stay read after it is turned off",
     "given": { "chats": ["Maple", "Birch"] },
     "when": [
       { "do": "merge" },
@@ -130,11 +130,25 @@
       { "do": "wait", "seconds": 0.4 },
       { "do": "unmerge" }
     ],
-    "then": { "unread": ["Birch"] },
-    "bug": "The message was on screen in the merged list, so it should count as read."
+    "then": { "unread": [] }
   },
   {
-    "name": "a chat left while scrolled up doesn't become unread",
+    "name": "messages that arrived while the merged list was scrolled up are unread after it is turned off",
+    "given": { "chats": ["Maple", "Birch", "Cedar"] },
+    "when": [
+      { "do": "merge" },
+      { "do": "message", "chat": "Birch", "text": "hi", "at": 1 },
+      { "do": "message", "chat": "Cedar", "text": "hi", "at": 1 },
+      { "do": "wait", "seconds": 0.4 },
+      { "do": "scroll up" },
+      { "do": "message", "chat": "Birch", "text": "hello", "at": 2 },
+      { "do": "wait", "seconds": 0.4 },
+      { "do": "unmerge" }
+    ],
+    "then": { "unread": ["Birch"] }
+  },
+  {
+    "name": "a chat left while scrolled up becomes unread",
     "given": { "chats": ["Maple", "Birch"] },
     "when": [
       { "do": "choose", "chat": "Birch" },
@@ -143,7 +157,6 @@
       { "do": "message", "chat": "Birch", "text": "hi", "at": 1 },
       { "do": "wait", "seconds": 1 }
     ],
-    "then": { "unread": [] },
-    "bug": "New messages wait outside the list while a chat is scrolled up, and only the list is checked. Birch should be unread, not only once 1000 are waiting."
+    "then": { "unread": ["Birch"] }
   }
 ]
