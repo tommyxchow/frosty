@@ -5,9 +5,11 @@
       "signedIn": false
     },
     "then": {
-      "says": "Log in to chat",
+      "placeholder": "Log in to chat",
+      "typed": "",
       "canWrite": false
-    }
+    },
+    "note": "\"placeholder\" is the gray text of the empty field, \"typed\" the text in it, and \"canWrite\" whether tapping it brings the keyboard. The person is signed in and connected unless \"given\" says otherwise; \"merged\" shows two chats as one, with MapleTree picked."
   },
   {
     "name": "signed out and still connecting, it asks to log in",
@@ -16,7 +18,8 @@
       "connection": "connecting"
     },
     "then": {
-      "says": "Log in to chat",
+      "placeholder": "Log in to chat",
+      "typed": "",
       "canWrite": false
     }
   },
@@ -26,7 +29,8 @@
       "connection": "connecting"
     },
     "then": {
-      "says": "Connecting...",
+      "placeholder": "Connecting...",
+      "typed": "",
       "canWrite": false
     }
   },
@@ -34,7 +38,8 @@
     "name": "connected, it is ready",
     "given": {},
     "then": {
-      "says": "Chat",
+      "placeholder": "Chat",
+      "typed": "",
       "canWrite": true
     }
   },
@@ -44,7 +49,8 @@
       "connection": "lost"
     },
     "then": {
-      "says": "Chat disconnected",
+      "placeholder": "Chat disconnected",
+      "typed": "",
       "canWrite": false
     }
   },
@@ -54,9 +60,11 @@
       "sending": true
     },
     "then": {
-      "says": "Sending...",
+      "placeholder": "Sending...",
+      "typed": "hello",
       "canWrite": false
-    }
+    },
+    "note": "The text stays in the field until Twitch has it, so the placeholder is behind it and nobody sees it."
   },
   {
     "name": "answering someone, it says so",
@@ -64,7 +72,8 @@
       "replying": true
     },
     "then": {
-      "says": "Reply",
+      "placeholder": "Reply",
+      "typed": "",
       "canWrite": true
     }
   },
@@ -76,7 +85,8 @@
       }
     },
     "then": {
-      "says": "Chat (8s delay)",
+      "placeholder": "Chat (8s delay)",
+      "typed": "",
       "canWrite": true
     }
   },
@@ -88,7 +98,8 @@
       }
     },
     "then": {
-      "says": "Chat (8s delay)",
+      "placeholder": "Chat (8s delay)",
+      "typed": "",
       "canWrite": true
     }
   },
@@ -101,7 +112,8 @@
       }
     },
     "then": {
-      "says": "Chat",
+      "placeholder": "Chat",
+      "typed": "",
       "canWrite": true
     }
   },
@@ -114,7 +126,8 @@
       "replying": true
     },
     "then": {
-      "says": "Reply",
+      "placeholder": "Reply",
+      "typed": "",
       "canWrite": true
     }
   },
@@ -124,7 +137,8 @@
       "merged": true
     },
     "then": {
-      "says": "Chat in MapleTree",
+      "placeholder": "Chat in MapleTree",
+      "typed": "",
       "canWrite": true
     }
   },
@@ -135,7 +149,8 @@
       "replying": true
     },
     "then": {
-      "says": "Reply in MapleTree",
+      "placeholder": "Reply in MapleTree",
+      "typed": "",
       "canWrite": true
     }
   },
@@ -148,7 +163,8 @@
       }
     },
     "then": {
-      "says": "Chat in MapleTree (8s delay)",
+      "placeholder": "Chat in MapleTree (8s delay)",
+      "typed": "",
       "canWrite": true
     }
   },
@@ -158,7 +174,8 @@
       "room": "@emote-only=1;room-id=2002 :tmi.twitch.tv ROOMSTATE #mapletree"
     },
     "then": {
-      "says": "Chat",
+      "placeholder": "Chat",
+      "typed": "",
       "canWrite": true
     },
     "note": "The app does not check the rules itself. Twitch refuses the message, and refusals.json has what happens then."
@@ -169,7 +186,8 @@
       "room": "@followers-only=10;room-id=2002 :tmi.twitch.tv ROOMSTATE #mapletree"
     },
     "then": {
-      "says": "Chat",
+      "placeholder": "Chat",
+      "typed": "",
       "canWrite": true
     }
   },
@@ -179,7 +197,8 @@
       "room": "@subs-only=1;room-id=2002 :tmi.twitch.tv ROOMSTATE #mapletree"
     },
     "then": {
-      "says": "Chat",
+      "placeholder": "Chat",
+      "typed": "",
       "canWrite": true
     }
   },
@@ -189,7 +208,8 @@
       "room": "@slow=30;room-id=2002 :tmi.twitch.tv ROOMSTATE #mapletree"
     },
     "then": {
-      "says": "Chat",
+      "placeholder": "Chat",
+      "typed": "",
       "canWrite": true
     }
   },
@@ -199,7 +219,8 @@
       "room": "@r9k=1;room-id=2002 :tmi.twitch.tv ROOMSTATE #mapletree"
     },
     "then": {
-      "says": "Chat",
+      "placeholder": "Chat",
+      "typed": "",
       "canWrite": true
     }
   }

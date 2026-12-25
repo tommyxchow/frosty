@@ -9,7 +9,7 @@
       "names": [],
       "typed": ""
     },
-    "note": "The channel has the emotes treeWave, TreeHug, oakDance and pineNod. rowan, rowena and fern have written."
+    "note": "The person has the Twitch emote mapleHi. The channel has treeWave, TreeHug and oakDance from BTTV, pineNod from FFZ and mapleSpin from 7TV. rowan, rowena and fern have written."
   },
   {
     "name": "part of an emote name offers every emote that has it",
@@ -53,6 +53,36 @@
     }
   },
   {
+    "name": "one's own Twitch emotes come first, then BTTV, FFZ and 7TV",
+    "given": {
+      "typed": "i"
+    },
+    "then": {
+      "emotes": [
+        "mapleHi",
+        "pineNod",
+        "mapleSpin"
+      ],
+      "names": [],
+      "typed": "i"
+    }
+  },
+  {
+    "name": "BTTV emotes come before 7TV emotes",
+    "given": {
+      "typed": "n"
+    },
+    "then": {
+      "emotes": [
+        "oakDance",
+        "pineNod",
+        "mapleSpin"
+      ],
+      "names": [],
+      "typed": "n"
+    }
+  },
+  {
     "name": "only the last word counts",
     "given": {
       "typed": "tree dance"
@@ -79,12 +109,12 @@
   {
     "name": "a word no emote has offers nothing",
     "given": {
-      "typed": "maple"
+      "typed": "birch"
     },
     "then": {
       "emotes": [],
       "names": [],
-      "typed": "maple"
+      "typed": "birch"
     }
   },
   {

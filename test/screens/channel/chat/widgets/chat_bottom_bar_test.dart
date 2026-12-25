@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:frosty/screens/channel/chat/widgets/chat_bottom_bar.dart';
 import 'package:frosty/widgets/chat_input/chat_text_field.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -58,9 +59,10 @@ void main() {
         if (delay != null) screen.app.settings.chatDelay = delay;
         await screen.settle();
 
-        expect(find.text(c.then['says']), findsWidgets);
+        expect(find.text(c.then['placeholder']), findsWidgets);
         expect({
-          'says': _hint(tester),
+          'placeholder': _hint(tester),
+          'typed': screen.typed,
           'canWrite': await _canWrite(screen),
         }, c.then);
       },
@@ -102,6 +104,10 @@ void main() {
         screen.server.received.where((line) => line.startsWith('PRIVMSG')),
         hasLength(1),
       );
+
+      await screen.longPress(screen.messageFinders.last);
+      await screen.tap(find.text('Copy message'));
+      expect(screen.app.phone.system.clipboard, 'Good morning');
     });
   });
 
@@ -200,9 +206,16 @@ void main() {
       answers: (app) => answerEmotes(app, {
         'BTTV channel': ['treeWave', 'TreeHug', 'oakDance'],
         'FFZ channel': ['pineNod'],
+        '7TV channel': ['mapleSpin'],
       }),
       (screen) async {
+        answerEmoteSets(screen.app, {
+          'own': [
+            {'name': 'mapleHi', 'type': 'globals', 'owner': '0'},
+          ],
+        });
         await screen.receive([
+          globalUserState(['own']),
           for (final name in ['Rowan', 'Rowena', 'Fern'])
             chatLine('hi', from: name, id: name),
         ]);
@@ -227,22 +240,15 @@ void main() {
           );
         }
 
+        final offered = find.descendant(
+          of: find.byType(ChatBottomBar),
+          matching: find.byType(ListView),
+        );
         expect({
-          'emotes': [
-            for (final name in ['treeWave', 'TreeHug', 'oakDance', 'pineNod'])
-              if (find
-                  .ancestor(
-                    of: findPicture(name),
-                    matching: find.byType(ListView),
-                  )
-                  .evaluate()
-                  .isNotEmpty)
-                name,
-          ],
+          'emotes': picturesIn(offered),
           'names': [
-            for (final name in ['fern', 'rowan', 'rowena'])
-              if (find.widgetWithText(TextButton, name).evaluate().isNotEmpty)
-                name,
+            for (final list in offered.evaluate())
+              ...linesIn(find.byWidget(list.widget)),
           ],
           'typed': screen.typed,
         }, c.then);
