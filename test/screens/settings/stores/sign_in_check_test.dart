@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frosty/main.dart';
+import 'package:frosty/widgets/frosty_dialog.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'sign_in_harness.dart';
@@ -55,7 +56,9 @@ void main() {
       '/streams as FAKE-WILLOW',
     ]);
     expect(app.auth.isLoggedIn, isTrue);
-    expect(question, findsNothing);
+    // This sign-in has fewer permissions than the app asks for. That only
+    // matters once Twitch refuses something.
+    expect(find.byType(FrostyDialog), findsNothing);
   });
 
   testWidgets('a check with no connection leaves the sign-in alone', (

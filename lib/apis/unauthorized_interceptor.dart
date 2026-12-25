@@ -21,7 +21,7 @@ class UnauthorizedInterceptor extends Interceptor {
   ) {
     if (_authStore.isSignInCheckDue &&
         _isTwitchHelixOrOAuth(response.requestOptions.uri)) {
-      _askAboutSignIn();
+      _askAboutSignIn(wasRefused: false);
     }
     handler.next(response);
   }
@@ -65,7 +65,7 @@ class UnauthorizedInterceptor extends Interceptor {
       final headers = err.requestOptions.headers;
       if (headers['Authorization'] ==
           _authStore.headersTwitch['Authorization']) {
-        _askAboutSignIn();
+        _askAboutSignIn(wasRefused: true);
       }
       handler.reject(err);
       return;
@@ -76,12 +76,14 @@ class UnauthorizedInterceptor extends Interceptor {
   }
 
   /// Finds out whether the sign-in ended, and only then says so. Signing them
-  /// out keeps the next refused request from asking again.
-  Future<void> _askAboutSignIn() async {
+  /// out keeps the next refused request from asking again. A sign-in that lacks
+  /// permissions still works, so that is only said when Twitch refused something.
+  Future<void> _askAboutSignIn({required bool wasRefused}) async {
     final check = await _authStore.checkSignIn();
     final missingCore = missingTwitchScopes(granted: _authStore.grantedScopes);
     final hasEnded = check == SignInCheck.ended;
     final isMissingPermissions =
+        wasRefused &&
         check == SignInCheck.good &&
         _authStore.isLoggedIn &&
         missingCore.isNotEmpty;
