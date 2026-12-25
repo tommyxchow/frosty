@@ -206,18 +206,6 @@ mixin _$ChatTabsStore on ChatTabsStoreBase, Store {
   );
 
   @override
-  void _refreshMergedMessages() {
-    final _$actionInfo = _$ChatTabsStoreBaseActionController.startAction(
-      name: 'ChatTabsStoreBase._refreshMergedMessages',
-    );
-    try {
-      return super._refreshMergedMessages();
-    } finally {
-      _$ChatTabsStoreBaseActionController.endAction(_$actionInfo);
-    }
-  }
-
-  @override
   void toggleMergedMode() {
     final _$actionInfo = _$ChatTabsStoreBaseActionController.startAction(
       name: 'ChatTabsStoreBase.toggleMergedMode',

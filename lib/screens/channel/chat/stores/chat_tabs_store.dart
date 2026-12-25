@@ -323,12 +323,30 @@ abstract class ChatTabsStoreBase with Store {
   }
 
   /// Refreshes the rendered merged messages. Called by the render timer.
-  @action
   void _refreshMergedMessages() {
     // Hold the rendered list still while the user is touching it so a
     // long-press target stays put for the duration of the press.
     if (!_mergedAutoScroll || _interactionPause.isPaused) return;
-    _mergedRenderedMessages = _collectLatestMergedMessages();
+    // While nobody talks, there is nothing to refresh.
+    if (_stopWatchingMerged != null) return;
+
+    var isCollected = false;
+    _stopWatchingMerged = autorun((_) {
+      // The second run is a change in one of the chats.
+      if (isCollected) return _forgetMerged();
+      isCollected = true;
+      final latest = _collectLatestMergedMessages();
+      runInAction(() => _mergedRenderedMessages = latest);
+    });
+  }
+
+  /// Set while the rendered merged messages are what the chats have.
+  ReactionDisposer? _stopWatchingMerged;
+
+  /// Has the next refresh put the merged messages together again.
+  void _forgetMerged() {
+    _stopWatchingMerged?.call();
+    _stopWatchingMerged = null;
   }
 
   /// Every message in [store], shown or waiting.
@@ -402,6 +420,7 @@ abstract class ChatTabsStoreBase with Store {
     _mergedRenderTimer = null;
     _mergedRenderedMessages = [];
     _mergedSnapshot = null;
+    _forgetMerged();
   }
 
   /// Drops the user's emotes from every open chat when they sign out, since a
@@ -830,6 +849,7 @@ abstract class ChatTabsStoreBase with Store {
     _mergedRenderTimer = null;
     _interactionPause.reset();
     _disposeSignOut();
+    _forgetMerged();
     _sleepTimer.dispose();
     for (final tab in _tabs) {
       tab.chatStore?.dispose();

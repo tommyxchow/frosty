@@ -71,6 +71,31 @@ void main() {
     });
   });
 
+  testWidgets('merged chats draw nothing while nobody talks', (tester) async {
+    await withChat(tester, (screen) async {
+      await screen.addChat();
+      await screen.toggleOption('Merge chats');
+      await screen.receive(_lines(_count));
+
+      final built = <Widget>[];
+      debugOnRebuildDirtyWidget = (element, _) => built.add(element.widget);
+      try {
+        for (var i = 0; i < 25; i++) {
+          await tester.pump(const Duration(milliseconds: 200));
+        }
+      } finally {
+        debugOnRebuildDirtyWidget = null;
+      }
+      expect(built, isEmpty);
+
+      // Off and on again starts from what every chat has by now.
+      await screen.toggleOption('Merge chats');
+      await screen.receive([_line('one more')]);
+      await screen.toggleOption('Merge chats');
+      expect(linesIn(screen.messageFinders.last).last, contains('one more'));
+    });
+  });
+
   testWidgets('a waiting message draws nothing while chat is followed', (
     tester,
   ) async {
