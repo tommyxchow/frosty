@@ -1,0 +1,468 @@
+[
+  {
+    "name": "joining counts down the delay",
+    "given": {
+      "settings": {
+        "chatDelay": 5.0
+      }
+    },
+    "when": [
+      {
+        "after": 4.9
+      }
+    ],
+    "then": {
+      "timeline": [
+        [
+          0,
+          "Chat will sync in 5s..."
+        ],
+        [
+          1,
+          "Chat will sync in 4s..."
+        ],
+        [
+          2,
+          "Chat will sync in 3s..."
+        ],
+        [
+          3,
+          "Chat will sync in 2s..."
+        ],
+        [
+          4,
+          "Chat will sync in 1s..."
+        ]
+      ],
+      "shown": [
+        "Chat will sync in 1s..."
+      ]
+    }
+  },
+  {
+    "name": "the countdown goes away when chat is in sync",
+    "given": {
+      "settings": {
+        "chatDelay": 5.0
+      }
+    },
+    "when": [
+      {
+        "after": 5
+      }
+    ],
+    "then": {
+      "timeline": [
+        [
+          0,
+          "Chat will sync in 5s..."
+        ],
+        [
+          1,
+          "Chat will sync in 4s..."
+        ],
+        [
+          2,
+          "Chat will sync in 3s..."
+        ],
+        [
+          3,
+          "Chat will sync in 2s..."
+        ],
+        [
+          4,
+          "Chat will sync in 1s..."
+        ]
+      ],
+      "shown": []
+    }
+  },
+  {
+    "name": "there is no countdown without a delay",
+    "given": {
+      "settings": {}
+    },
+    "when": [
+      {
+        "after": 5
+      }
+    ],
+    "then": {
+      "timeline": [],
+      "shown": []
+    }
+  },
+  {
+    "name": "there is no countdown without the video",
+    "given": {
+      "settings": {
+        "chatDelay": 5.0,
+        "showVideo": false
+      }
+    },
+    "when": [
+      {
+        "after": 5
+      }
+    ],
+    "then": {
+      "timeline": [],
+      "shown": []
+    }
+  },
+  {
+    "name": "a countdown comes after messages already there",
+    "given": {
+      "settings": {
+        "chatDelay": 5.0,
+        "showVideo": false
+      }
+    },
+    "when": [
+      {
+        "server": "@display-name=Rowan;id=m1;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Good morning"
+      },
+      {
+        "userChanges": {
+          "showVideo": true
+        }
+      }
+    ],
+    "then": {
+      "timeline": [
+        [
+          0,
+          "Chat will sync in 5s..."
+        ]
+      ],
+      "shown": [
+        "Rowan: Good morning",
+        "Chat will sync in 5s..."
+      ]
+    }
+  },
+  {
+    "name": "turning the video off ends the countdown",
+    "given": {
+      "settings": {
+        "chatDelay": 5.0
+      }
+    },
+    "when": [
+      {
+        "after": 2
+      },
+      {
+        "userChanges": {
+          "showVideo": false
+        }
+      },
+      {
+        "after": 2
+      }
+    ],
+    "then": {
+      "timeline": [
+        [
+          0,
+          "Chat will sync in 5s..."
+        ],
+        [
+          1,
+          "Chat will sync in 4s..."
+        ],
+        [
+          2,
+          "Chat will sync in 3s..."
+        ]
+      ],
+      "shown": []
+    }
+  },
+  {
+    "name": "setting the delay to nothing ends the countdown",
+    "given": {
+      "settings": {
+        "chatDelay": 5.0
+      }
+    },
+    "when": [
+      {
+        "after": 2
+      },
+      {
+        "userChanges": {
+          "chatDelay": 0
+        }
+      },
+      {
+        "after": 2
+      }
+    ],
+    "then": {
+      "timeline": [
+        [
+          0,
+          "Chat will sync in 5s..."
+        ],
+        [
+          1,
+          "Chat will sync in 4s..."
+        ],
+        [
+          2,
+          "Chat will sync in 3s..."
+        ]
+      ],
+      "shown": []
+    }
+  },
+  {
+    "name": "losing the line ends the countdown, and coming back starts no other",
+    "given": {
+      "settings": {
+        "chatDelay": 5.0
+      }
+    },
+    "when": [
+      {
+        "after": 2,
+        "connection": "drops"
+      },
+      {
+        "server": ":tmi.twitch.tv 001 willow :Welcome, GLHF!"
+      },
+      {
+        "after": 2
+      }
+    ],
+    "then": {
+      "timeline": [
+        [
+          0,
+          "Chat will sync in 5s..."
+        ],
+        [
+          1,
+          "Chat will sync in 4s..."
+        ],
+        [
+          2,
+          "Chat will sync in 3s..."
+        ],
+        [
+          2,
+          "Reconnecting... (attempt 1 of 5)"
+        ],
+        [
+          2,
+          "Reconnected (1 attempt, 0s)"
+        ]
+      ],
+      "shown": [
+        "Reconnected (1 attempt, 0s)",
+        "Welcome to MapleTree's chat!"
+      ]
+    }
+  },
+  {
+    "name": "choosing Reconnect in the menu counts down again",
+    "given": {
+      "settings": {
+        "chatDelay": 5.0
+      }
+    },
+    "when": [
+      {
+        "after": 6
+      },
+      {
+        "userReconnects": true
+      },
+      {
+        "after": 1
+      }
+    ],
+    "then": {
+      "timeline": [
+        [
+          0,
+          "Chat will sync in 5s..."
+        ],
+        [
+          1,
+          "Chat will sync in 4s..."
+        ],
+        [
+          2,
+          "Chat will sync in 3s..."
+        ],
+        [
+          3,
+          "Chat will sync in 2s..."
+        ],
+        [
+          4,
+          "Chat will sync in 1s..."
+        ],
+        [
+          6,
+          "Chat will sync in 5s..."
+        ],
+        [
+          7,
+          "Chat will sync in 4s..."
+        ]
+      ],
+      "shown": [
+        "Chat will sync in 4s..."
+      ]
+    }
+  },
+  {
+    "name": "the first measured lag starts the countdown",
+    "given": {
+      "settings": {
+        "autoSyncChatDelay": true
+      }
+    },
+    "when": [
+      {
+        "after": 1,
+        "videoLag": 3
+      },
+      {
+        "after": 1
+      }
+    ],
+    "then": {
+      "timeline": [
+        [
+          1,
+          "Chat will sync in 3s..."
+        ],
+        [
+          2,
+          "Chat will sync in 2s..."
+        ]
+      ],
+      "shown": [
+        "Chat will sync in 2s..."
+      ]
+    }
+  },
+  {
+    "name": "a new measurement restarts a running countdown",
+    "given": {
+      "settings": {
+        "autoSyncChatDelay": true
+      }
+    },
+    "when": [
+      {
+        "videoLag": 3
+      },
+      {
+        "after": 1,
+        "videoLag": 5
+      }
+    ],
+    "then": {
+      "timeline": [
+        [
+          0,
+          "Chat will sync in 3s..."
+        ],
+        [
+          1,
+          "Chat will sync in 2s..."
+        ],
+        [
+          1,
+          "Chat will sync in 5s..."
+        ]
+      ],
+      "shown": [
+        "Chat will sync in 5s..."
+      ]
+    }
+  },
+  {
+    "name": "a new measurement after the countdown starts no other",
+    "given": {
+      "settings": {
+        "autoSyncChatDelay": true
+      }
+    },
+    "when": [
+      {
+        "videoLag": 2
+      },
+      {
+        "after": 2,
+        "videoLag": 4
+      },
+      {
+        "after": 1
+      }
+    ],
+    "then": {
+      "timeline": [
+        [
+          0,
+          "Chat will sync in 2s..."
+        ],
+        [
+          1,
+          "Chat will sync in 1s..."
+        ]
+      ],
+      "shown": []
+    }
+  },
+  {
+    "name": "changing the delay by hand starts no countdown",
+    "given": {
+      "settings": {}
+    },
+    "when": [
+      {
+        "userChanges": {
+          "chatDelay": 4
+        }
+      },
+      {
+        "after": 1
+      }
+    ],
+    "then": {
+      "timeline": [],
+      "shown": []
+    }
+  },
+  {
+    "name": "a delay under a second counts down from nothing",
+    "given": {
+      "settings": {
+        "chatDelay": 0.5
+      }
+    },
+    "when": [
+      {
+        "after": 0.5
+      }
+    ],
+    "then": {
+      "timeline": [
+        [
+          0,
+          "Chat will sync in 0s..."
+        ]
+      ],
+      "shown": [
+        "Chat will sync in 0s..."
+      ]
+    },
+    "bug": "It says 0s for a whole second. It should say nothing, or 1s."
+  }
+]

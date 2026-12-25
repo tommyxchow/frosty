@@ -1,0 +1,117 @@
+[
+  {
+    "name": "the sleep timer counts down each second",
+    "given": {},
+    "when": [
+      {
+        "userSetsSleepTimer": 1800
+      },
+      {
+        "after": 61
+      }
+    ],
+    "then": {
+      "sleepLeft": 1739,
+      "sleepFinished": 0
+    }
+  },
+  {
+    "name": "the sleep timer has not ended when it reaches zero",
+    "given": {},
+    "when": [
+      {
+        "userSetsSleepTimer": 3
+      },
+      {
+        "after": 3.9
+      }
+    ],
+    "then": {
+      "sleepLeft": 0,
+      "sleepFinished": 0
+    }
+  },
+  {
+    "name": "the sleep timer ends one second after zero, once",
+    "given": {},
+    "when": [
+      {
+        "userSetsSleepTimer": 3
+      },
+      {
+        "after": 30
+      }
+    ],
+    "then": {
+      "sleepLeft": 0,
+      "sleepFinished": 1
+    },
+    "note": "A 3 second timer ends after 4 seconds."
+  },
+  {
+    "name": "cancelling the sleep timer stops it",
+    "given": {},
+    "when": [
+      {
+        "userSetsSleepTimer": 3
+      },
+      {
+        "after": 1
+      },
+      {
+        "userCancelsSleepTimer": true
+      },
+      {
+        "after": 30
+      }
+    ],
+    "then": {
+      "sleepLeft": 0,
+      "sleepFinished": 0
+    }
+  },
+  {
+    "name": "a new sleep timer replaces the old one",
+    "given": {},
+    "when": [
+      {
+        "userSetsSleepTimer": 3
+      },
+      {
+        "after": 1
+      },
+      {
+        "userSetsSleepTimer": 60
+      },
+      {
+        "after": 30
+      }
+    ],
+    "then": {
+      "sleepLeft": 30,
+      "sleepFinished": 0
+    }
+  },
+  {
+    "name": "leaving chat stops the sleep timer",
+    "given": {},
+    "when": [
+      {
+        "userSetsSleepTimer": 3
+      },
+      {
+        "after": 1
+      },
+      {
+        "userLeaves": true
+      },
+      {
+        "after": 30
+      }
+    ],
+    "then": {
+      "sleepLeft": 2,
+      "sleepFinished": 0
+    }
+  }
+]
