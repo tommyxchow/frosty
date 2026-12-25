@@ -480,12 +480,17 @@ abstract class AuthBase with Store {
   }
 
   /// Logs in the user with the provided [token] and updates fields accordingly upon successful login.
+  /// A token that [isPasted] didn't come from Twitch's login page.
   @action
-  Future<void> login({required String token}) =>
-      _loginAttempt = _login(token, after: _loginAttempt);
+  Future<void> login({required String token, bool isPasted = false}) =>
+      _loginAttempt = _login(token, isPasted: isPasted, after: _loginAttempt);
 
   @action
-  Future<void> _login(String token, {required Future<void>? after}) async {
+  Future<void> _login(
+    String token, {
+    required bool isPasted,
+    required Future<void>? after,
+  }) async {
     final signOuts = _signOuts;
     // Nothing that is still going on may finish on top of this sign-in.
     await after;
@@ -513,9 +518,11 @@ abstract class AuthBase with Store {
       await _save(_userTokenKey, token);
       if (_signOuts != signOuts) return;
 
-      // Someone else's web session must not play their videos.
-      if (_lastUserId != null && _lastUserId != info.userId) {
+      // Someone else's web session must not play their videos. Nobody is known
+      // here when the phone couldn't read its storage.
+      if (_lastUserId != info.userId) {
         await invalidateGqlToken();
+        if (isPasted) await _clearWebCookies();
         if (_signOuts != signOuts) return;
       }
 

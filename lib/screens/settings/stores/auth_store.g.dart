@@ -148,8 +148,14 @@ mixin _$AuthStore on AuthBase, Store {
   );
 
   @override
-  Future<void> _login(String token, {required Future<void>? after}) {
-    return _$_loginAsyncAction.run(() => super._login(token, after: after));
+  Future<void> _login(
+    String token, {
+    required bool isPasted,
+    required Future<void>? after,
+  }) {
+    return _$_loginAsyncAction.run(
+      () => super._login(token, isPasted: isPasted, after: after),
+    );
   }
 
   late final _$completeModeratorUpgradeAsyncAction = AsyncAction(
@@ -192,12 +198,12 @@ mixin _$AuthStore on AuthBase, Store {
   }
 
   @override
-  Future<void> login({required String token}) {
+  Future<void> login({required String token, bool isPasted = false}) {
     final _$actionInfo = _$AuthBaseActionController.startAction(
       name: 'AuthBase.login',
     );
     try {
-      return super.login(token: token);
+      return super.login(token: token, isPasted: isPasted);
     } finally {
       _$AuthBaseActionController.endAction(_$actionInfo);
     }

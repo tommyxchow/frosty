@@ -137,7 +137,7 @@ class ProfileCard extends StatelessWidget {
 
             if (clipboardText == null) return;
 
-            authStore.login(token: clipboardText);
+            authStore.login(token: clipboardText, isPasted: true);
           },
         );
       },
