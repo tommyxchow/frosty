@@ -6,7 +6,7 @@ on:
   # Keeps a native build in main's cache, the only one every branch can use.
   push:
     branches: [main, tommyxchow/ios-from-pc]
-    paths: ['pubspec.*', 'ios/**', '.github/workflows/ios-simulator.yml', '.maestro/**']
+    paths: ['pubspec.*', 'ios/**', '.github/workflows/ios-simulator.yml']
   workflow_dispatch:
     inputs:
       flow:
@@ -16,7 +16,7 @@ permissions:
   contents: read
 concurrency:
   # A newer run of the same flow on the same branch replaces the older one.
-  group: ios-simulator-${{ github.ref }}-${{ inputs.flow }}-${{ github.sha }}
+  group: ios-simulator-${{ github.ref }}-${{ inputs.flow }}
   cancel-in-progress: true
 env:
   FLOW: ${{ inputs.flow || 'tour' }}
@@ -27,7 +27,7 @@ env:
   MAESTRO_DRIVER_STARTUP_TIMEOUT: 300000
 jobs:
   simulator:
-    name: Run a flow in the simulator
+    name: Build and run a flow
     runs-on: xcode-27
     timeout-minutes: 45
     steps:
@@ -44,7 +44,7 @@ jobs:
       # flow step waits for them. They start after Flutter is unpacked, since the
       # simulator's start slows that down more than it saves.
       - name: Start the simulator and download Maestro, in the background
-        if: github.event_name != 'push' || github.ref != 'refs/heads/main'
+        if: github.event_name != 'push'
         run: |
           # iOS 27.0, since Maestro reads the screen several times slower on 27.2.
           device=$(xcrun simctl list devices available -j | jq -er '
@@ -63,14 +63,26 @@ jobs:
       # Never cache App.framework or the finished app: they hold the Twitch
       # secret, and a pull request from a fork can read main's caches.
       - name: Name the native build after what goes into it
-        run: echo "NATIVE_KEY=ios-simulator-app-$(xcodebuild -version | shasum | cut -c1-8)-$FILES" >> "$GITHUB_ENV"
+        run: |
+          xcode=$(xcodebuild -version | tail -1 | cut -d' ' -f3)
+          echo "NATIVE_KEY=ios-simulator-app-$xcode-$FILES" >> "$GITHUB_ENV"
+          echo "PACKAGES_KEY=ios-simulator-packages-$xcode-$PACKAGES" >> "$GITHUB_ENV"
         env:
           FILES: ${{ hashFiles('pubspec.*', 'ios/**', '.github/workflows/ios-simulator.yml') }}
+          PACKAGES: ${{ hashFiles('pubspec.lock', 'ios/**/Package.resolved') }}
       - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         id: native
         with:
           path: native-app
           key: ${{ env.NATIVE_KEY }}
+      # Swift packages, and native code compiled from the same sources before.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        if: steps.native.outputs.cache-hit != 'true'
+        with:
+          path: |
+            build/ios/SourcePackages
+            ${{ runner.temp }}/xcode-cache
+          key: ${{ env.PACKAGES_KEY }}
       - run: flutter pub get
       - name: Build the native app
         if: steps.native.outputs.cache-hit != 'true'
@@ -80,8 +92,10 @@ jobs:
           mv build/ios/iphonesimulator/Runner.app native-app/
           rm -r native-app/Runner.app/Frameworks/App.framework
         env:
-          # Flutter passes this to Xcode as its ARCHS build setting.
+          # Flutter passes FLUTTER_XCODE_ variables to Xcode as build settings.
           FLUTTER_XCODE_ARCHS: arm64
+          FLUTTER_XCODE_COMPILATION_CACHE_ENABLE_CACHING: 'YES'
+          FLUTTER_XCODE_COMPILATION_CACHE_CAS_PATH: ${{ runner.temp }}/xcode-cache
       # Saved before the flow runs, so a flow that fails doesn't lose the build.
       - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         if: steps.native.outputs.cache-hit != 'true'
@@ -90,7 +104,7 @@ jobs:
           key: ${{ env.NATIVE_KEY }}
       # What Xcode runs to build App.framework, without the rest of Xcode's build.
       - name: Build the Dart code and add it to the app
-        if: github.event_name != 'push' || github.ref != 'refs/heads/main'
+        if: github.event_name != 'push'
         run: |
           # Flutter takes its defines in base64, which GitHub doesn't hide by itself.
           secret=$(printf 'SECRET=%s' "$SECRET" | base64)
@@ -106,7 +120,7 @@ jobs:
           CLIENT_ID: ${{ secrets.CLIENT_ID }}
           SECRET: ${{ secrets.SECRET }}
       - name: Run the flow
-        if: github.event_name != 'push' || github.ref != 'refs/heads/main'
+        if: github.event_name != 'push'
         run: |
           for _ in {1..90}; do [ -f "$RUNNER_TEMP/maestro.zip" ] && break; sleep 2; done
           [ -f "$RUNNER_TEMP/maestro.zip" ] || { cat "$RUNNER_TEMP/curl.log"; exit 1; }
