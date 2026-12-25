@@ -1,0 +1,726 @@
+[
+  {
+    "name": "the first chat asks every service once for what works in every channel",
+    "given": {
+      "offered": {
+        "twitch global": ["waveTwitch"],
+        "7tv global": ["wave7TV"],
+        "bttv global": ["waveBTTV"],
+        "ffz global": ["waveFFZ"],
+        "twitch global badges": ["moderator/1"],
+        "bttv badges": ["1001"],
+        "ffz badges": ["1001", "1002"]
+      }
+    },
+    "when": [{"do": "open chats"}],
+    "then": {
+      "asked": [
+        "7tv global", "bttv badges", "bttv global", "ffz badges", "ffz global",
+        "twitch global", "twitch global badges"
+      ],
+      "emotes": {
+        "waveTwitch": "twitch global",
+        "wave7TV": "7tv global",
+        "waveBTTV": "bttv global",
+        "waveFFZ": "ffz global"
+      },
+      "badges": { "moderator/1": "twitch global badges" },
+      "people": {
+        "1001": ["bttv badges", "ffz badges"],
+        "1002": ["ffz badges"]
+      },
+      "reports": 0
+    },
+    "note": "Each emote and badge is named with the list it came from. People are Twitch user ids. Reports are the crash reports about these lists. The app's web client sends its own for a failed request."
+  },
+  {
+    "name": "a second chat uses what the first one loaded",
+    "given": {
+      "offered": {
+        "twitch global": ["waveTwitch"],
+        "7tv global": ["wave7TV"],
+        "bttv global": ["waveBTTV"],
+        "ffz global": ["waveFFZ"],
+        "twitch global badges": ["moderator/1"],
+        "bttv badges": ["1001"],
+        "ffz badges": ["1001", "1002"]
+      }
+    },
+    "when": [{"do": "open chats"}, {"do": "open chats"}],
+    "then": {
+      "asked": [
+        "7tv global", "bttv badges", "bttv global", "ffz badges", "ffz global",
+        "twitch global", "twitch global badges"
+      ],
+      "emotes": {
+        "waveTwitch": "twitch global",
+        "wave7TV": "7tv global",
+        "waveBTTV": "bttv global",
+        "waveFFZ": "ffz global"
+      },
+      "badges": { "moderator/1": "twitch global badges" },
+      "people": {
+        "1001": ["bttv badges", "ffz badges"],
+        "1002": ["ffz badges"]
+      },
+      "reports": 0
+    }
+  },
+  {
+    "name": "chats opened at the same moment share one load",
+    "given": {
+      "offered": {
+        "twitch global": ["waveTwitch"],
+        "7tv global": ["wave7TV"],
+        "bttv global": ["waveBTTV"],
+        "ffz global": ["waveFFZ"],
+        "twitch global badges": ["moderator/1"],
+        "bttv badges": ["1001"],
+        "ffz badges": ["1001", "1002"]
+      }
+    },
+    "when": [{"do": "open chats", "count": 3}],
+    "then": {
+      "asked": [
+        "7tv global", "bttv badges", "bttv global", "ffz badges", "ffz global",
+        "twitch global", "twitch global badges"
+      ],
+      "emotes": {
+        "waveTwitch": "twitch global",
+        "wave7TV": "7tv global",
+        "waveBTTV": "bttv global",
+        "waveFFZ": "ffz global"
+      },
+      "badges": { "moderator/1": "twitch global badges" },
+      "people": {
+        "1001": ["bttv badges", "ffz badges"],
+        "1002": ["ffz badges"]
+      },
+      "reports": 0
+    }
+  },
+  {
+    "name": "with Twitch emotes turned off, they are not asked for",
+    "given": {
+      "offered": {
+        "twitch global": ["waveTwitch"],
+        "7tv global": ["wave7TV"],
+        "bttv global": ["waveBTTV"],
+        "ffz global": ["waveFFZ"],
+        "twitch global badges": ["moderator/1"],
+        "bttv badges": ["1001"],
+        "ffz badges": ["1001", "1002"]
+      }
+    },
+    "when": [{"do": "open chats", "off": ["twitch emotes"]}],
+    "then": {
+      "asked": [
+        "7tv global", "bttv badges", "bttv global", "ffz badges", "ffz global",
+        "twitch global badges"
+      ],
+      "emotes": {
+        "wave7TV": "7tv global",
+        "waveBTTV": "bttv global",
+        "waveFFZ": "ffz global"
+      },
+      "badges": { "moderator/1": "twitch global badges" },
+      "people": {
+        "1001": ["bttv badges", "ffz badges"],
+        "1002": ["ffz badges"]
+      },
+      "reports": 0
+    }
+  },
+  {
+    "name": "with 7TV emotes turned off, they are not asked for",
+    "given": {
+      "offered": {
+        "twitch global": ["waveTwitch"],
+        "7tv global": ["wave7TV"],
+        "bttv global": ["waveBTTV"],
+        "ffz global": ["waveFFZ"],
+        "twitch global badges": ["moderator/1"],
+        "bttv badges": ["1001"],
+        "ffz badges": ["1001", "1002"]
+      }
+    },
+    "when": [{"do": "open chats", "off": ["7tv emotes"]}],
+    "then": {
+      "asked": [
+        "bttv badges", "bttv global", "ffz badges", "ffz global",
+        "twitch global", "twitch global badges"
+      ],
+      "emotes": {
+        "waveTwitch": "twitch global",
+        "waveBTTV": "bttv global",
+        "waveFFZ": "ffz global"
+      },
+      "badges": { "moderator/1": "twitch global badges" },
+      "people": {
+        "1001": ["bttv badges", "ffz badges"],
+        "1002": ["ffz badges"]
+      },
+      "reports": 0
+    }
+  },
+  {
+    "name": "with BetterTTV emotes turned off, they are not asked for",
+    "given": {
+      "offered": {
+        "twitch global": ["waveTwitch"],
+        "7tv global": ["wave7TV"],
+        "bttv global": ["waveBTTV"],
+        "ffz global": ["waveFFZ"],
+        "twitch global badges": ["moderator/1"],
+        "bttv badges": ["1001"],
+        "ffz badges": ["1001", "1002"]
+      }
+    },
+    "when": [{"do": "open chats", "off": ["bttv emotes"]}],
+    "then": {
+      "asked": [
+        "7tv global", "bttv badges", "ffz badges", "ffz global",
+        "twitch global", "twitch global badges"
+      ],
+      "emotes": {
+        "waveTwitch": "twitch global",
+        "wave7TV": "7tv global",
+        "waveFFZ": "ffz global"
+      },
+      "badges": { "moderator/1": "twitch global badges" },
+      "people": {
+        "1001": ["bttv badges", "ffz badges"],
+        "1002": ["ffz badges"]
+      },
+      "reports": 0
+    }
+  },
+  {
+    "name": "with FrankerFaceZ emotes turned off, they are not asked for",
+    "given": {
+      "offered": {
+        "twitch global": ["waveTwitch"],
+        "7tv global": ["wave7TV"],
+        "bttv global": ["waveBTTV"],
+        "ffz global": ["waveFFZ"],
+        "twitch global badges": ["moderator/1"],
+        "bttv badges": ["1001"],
+        "ffz badges": ["1001", "1002"]
+      }
+    },
+    "when": [{"do": "open chats", "off": ["ffz emotes"]}],
+    "then": {
+      "asked": [
+        "7tv global", "bttv badges", "bttv global", "ffz badges",
+        "twitch global", "twitch global badges"
+      ],
+      "emotes": {
+        "waveTwitch": "twitch global",
+        "wave7TV": "7tv global",
+        "waveBTTV": "bttv global"
+      },
+      "badges": { "moderator/1": "twitch global badges" },
+      "people": {
+        "1001": ["bttv badges", "ffz badges"],
+        "1002": ["ffz badges"]
+      },
+      "reports": 0
+    }
+  },
+  {
+    "name": "with Twitch badges turned off, they are not asked for",
+    "given": {
+      "offered": {
+        "twitch global": ["waveTwitch"],
+        "7tv global": ["wave7TV"],
+        "bttv global": ["waveBTTV"],
+        "ffz global": ["waveFFZ"],
+        "twitch global badges": ["moderator/1"],
+        "bttv badges": ["1001"],
+        "ffz badges": ["1001", "1002"]
+      }
+    },
+    "when": [{"do": "open chats", "off": ["twitch badges"]}],
+    "then": {
+      "asked": [
+        "7tv global", "bttv badges", "bttv global", "ffz badges", "ffz global",
+        "twitch global"
+      ],
+      "emotes": {
+        "waveTwitch": "twitch global",
+        "wave7TV": "7tv global",
+        "waveBTTV": "bttv global",
+        "waveFFZ": "ffz global"
+      },
+      "badges": {},
+      "people": {
+        "1001": ["bttv badges", "ffz badges"],
+        "1002": ["ffz badges"]
+      },
+      "reports": 0
+    }
+  },
+  {
+    "name": "with BetterTTV badges turned off, they are not asked for",
+    "given": {
+      "offered": {
+        "twitch global": ["waveTwitch"],
+        "7tv global": ["wave7TV"],
+        "bttv global": ["waveBTTV"],
+        "ffz global": ["waveFFZ"],
+        "twitch global badges": ["moderator/1"],
+        "bttv badges": ["1001"],
+        "ffz badges": ["1001", "1002"]
+      }
+    },
+    "when": [{"do": "open chats", "off": ["bttv badges"]}],
+    "then": {
+      "asked": [
+        "7tv global", "bttv global", "ffz badges", "ffz global",
+        "twitch global", "twitch global badges"
+      ],
+      "emotes": {
+        "waveTwitch": "twitch global",
+        "wave7TV": "7tv global",
+        "waveBTTV": "bttv global",
+        "waveFFZ": "ffz global"
+      },
+      "badges": { "moderator/1": "twitch global badges" },
+      "people": { "1001": ["ffz badges"], "1002": ["ffz badges"] },
+      "reports": 0
+    }
+  },
+  {
+    "name": "with FrankerFaceZ badges turned off, they are not asked for",
+    "given": {
+      "offered": {
+        "twitch global": ["waveTwitch"],
+        "7tv global": ["wave7TV"],
+        "bttv global": ["waveBTTV"],
+        "ffz global": ["waveFFZ"],
+        "twitch global badges": ["moderator/1"],
+        "bttv badges": ["1001"],
+        "ffz badges": ["1001", "1002"]
+      }
+    },
+    "when": [{"do": "open chats", "off": ["ffz badges"]}],
+    "then": {
+      "asked": [
+        "7tv global", "bttv badges", "bttv global", "ffz global",
+        "twitch global", "twitch global badges"
+      ],
+      "emotes": {
+        "waveTwitch": "twitch global",
+        "wave7TV": "7tv global",
+        "waveBTTV": "bttv global",
+        "waveFFZ": "ffz global"
+      },
+      "badges": { "moderator/1": "twitch global badges" },
+      "people": { "1001": ["bttv badges"] },
+      "reports": 0
+    }
+  },
+  {
+    "name": "when 7TV emotes fail to load, the rest still do and one crash report is sent",
+    "given": {
+      "offered": {
+        "twitch global": ["waveTwitch"],
+        "7tv global": ["wave7TV"],
+        "bttv global": ["waveBTTV"],
+        "ffz global": ["waveFFZ"],
+        "twitch global badges": ["moderator/1"],
+        "bttv badges": ["1001"],
+        "ffz badges": ["1001", "1002"]
+      }
+    },
+    "when": [{"do": "open chats", "down": ["7tv global"]}],
+    "then": {
+      "asked": [
+        "7tv global", "bttv badges", "bttv global", "ffz badges", "ffz global",
+        "twitch global", "twitch global badges"
+      ],
+      "emotes": {
+        "waveTwitch": "twitch global",
+        "waveBTTV": "bttv global",
+        "waveFFZ": "ffz global"
+      },
+      "badges": { "moderator/1": "twitch global badges" },
+      "people": {
+        "1001": ["bttv badges", "ffz badges"],
+        "1002": ["ffz badges"]
+      },
+      "reports": 1
+    }
+  },
+  {
+    "name": "when BetterTTV badges fail to load, the rest still do and one crash report is sent",
+    "given": {
+      "offered": {
+        "twitch global": ["waveTwitch"],
+        "7tv global": ["wave7TV"],
+        "bttv global": ["waveBTTV"],
+        "ffz global": ["waveFFZ"],
+        "twitch global badges": ["moderator/1"],
+        "bttv badges": ["1001"],
+        "ffz badges": ["1001", "1002"]
+      }
+    },
+    "when": [{"do": "open chats", "down": ["bttv badges"]}],
+    "then": {
+      "asked": [
+        "7tv global", "bttv badges", "bttv global", "ffz badges", "ffz global",
+        "twitch global", "twitch global badges"
+      ],
+      "emotes": {
+        "waveTwitch": "twitch global",
+        "wave7TV": "7tv global",
+        "waveBTTV": "bttv global",
+        "waveFFZ": "ffz global"
+      },
+      "badges": { "moderator/1": "twitch global badges" },
+      "people": { "1001": ["ffz badges"], "1002": ["ffz badges"] },
+      "reports": 1
+    }
+  },
+  {
+    "name": "when BetterTTV emotes fail to load, the rest still do and one crash report is sent",
+    "given": {
+      "offered": {
+        "twitch global": ["waveTwitch"],
+        "7tv global": ["wave7TV"],
+        "bttv global": ["waveBTTV"],
+        "ffz global": ["waveFFZ"],
+        "twitch global badges": ["moderator/1"],
+        "bttv badges": ["1001"],
+        "ffz badges": ["1001", "1002"]
+      }
+    },
+    "when": [{"do": "open chats", "down": ["bttv global"]}],
+    "then": {
+      "asked": [
+        "7tv global", "bttv badges", "bttv global", "ffz badges", "ffz global",
+        "twitch global", "twitch global badges"
+      ],
+      "emotes": {
+        "waveTwitch": "twitch global",
+        "wave7TV": "7tv global",
+        "waveFFZ": "ffz global"
+      },
+      "badges": { "moderator/1": "twitch global badges" },
+      "people": {
+        "1001": ["bttv badges", "ffz badges"],
+        "1002": ["ffz badges"]
+      },
+      "reports": 1
+    }
+  },
+  {
+    "name": "when FrankerFaceZ badges fail to load, the rest still do and one crash report is sent",
+    "given": {
+      "offered": {
+        "twitch global": ["waveTwitch"],
+        "7tv global": ["wave7TV"],
+        "bttv global": ["waveBTTV"],
+        "ffz global": ["waveFFZ"],
+        "twitch global badges": ["moderator/1"],
+        "bttv badges": ["1001"],
+        "ffz badges": ["1001", "1002"]
+      }
+    },
+    "when": [{"do": "open chats", "down": ["ffz badges"]}],
+    "then": {
+      "asked": [
+        "7tv global", "bttv badges", "bttv global", "ffz badges", "ffz global",
+        "twitch global", "twitch global badges"
+      ],
+      "emotes": {
+        "waveTwitch": "twitch global",
+        "wave7TV": "7tv global",
+        "waveBTTV": "bttv global",
+        "waveFFZ": "ffz global"
+      },
+      "badges": { "moderator/1": "twitch global badges" },
+      "people": { "1001": ["bttv badges"] },
+      "reports": 1
+    }
+  },
+  {
+    "name": "when FrankerFaceZ emotes fail to load, the rest still do and one crash report is sent",
+    "given": {
+      "offered": {
+        "twitch global": ["waveTwitch"],
+        "7tv global": ["wave7TV"],
+        "bttv global": ["waveBTTV"],
+        "ffz global": ["waveFFZ"],
+        "twitch global badges": ["moderator/1"],
+        "bttv badges": ["1001"],
+        "ffz badges": ["1001", "1002"]
+      }
+    },
+    "when": [{"do": "open chats", "down": ["ffz global"]}],
+    "then": {
+      "asked": [
+        "7tv global", "bttv badges", "bttv global", "ffz badges", "ffz global",
+        "twitch global", "twitch global badges"
+      ],
+      "emotes": {
+        "waveTwitch": "twitch global",
+        "wave7TV": "7tv global",
+        "waveBTTV": "bttv global"
+      },
+      "badges": { "moderator/1": "twitch global badges" },
+      "people": {
+        "1001": ["bttv badges", "ffz badges"],
+        "1002": ["ffz badges"]
+      },
+      "reports": 1
+    }
+  },
+  {
+    "name": "when Twitch emotes fail to load, the rest still do and one crash report is sent",
+    "given": {
+      "offered": {
+        "twitch global": ["waveTwitch"],
+        "7tv global": ["wave7TV"],
+        "bttv global": ["waveBTTV"],
+        "ffz global": ["waveFFZ"],
+        "twitch global badges": ["moderator/1"],
+        "bttv badges": ["1001"],
+        "ffz badges": ["1001", "1002"]
+      }
+    },
+    "when": [{"do": "open chats", "down": ["twitch global"]}],
+    "then": {
+      "asked": [
+        "7tv global", "bttv badges", "bttv global", "ffz badges", "ffz global",
+        "twitch global", "twitch global badges"
+      ],
+      "emotes": {
+        "wave7TV": "7tv global",
+        "waveBTTV": "bttv global",
+        "waveFFZ": "ffz global"
+      },
+      "badges": { "moderator/1": "twitch global badges" },
+      "people": {
+        "1001": ["bttv badges", "ffz badges"],
+        "1002": ["ffz badges"]
+      },
+      "reports": 1
+    }
+  },
+  {
+    "name": "when Twitch badges fail to load, the rest still do and one crash report is sent",
+    "given": {
+      "offered": {
+        "twitch global": ["waveTwitch"],
+        "7tv global": ["wave7TV"],
+        "bttv global": ["waveBTTV"],
+        "ffz global": ["waveFFZ"],
+        "twitch global badges": ["moderator/1"],
+        "bttv badges": ["1001"],
+        "ffz badges": ["1001", "1002"]
+      }
+    },
+    "when": [{"do": "open chats", "down": ["twitch global badges"]}],
+    "then": {
+      "asked": [
+        "7tv global", "bttv badges", "bttv global", "ffz badges", "ffz global",
+        "twitch global", "twitch global badges"
+      ],
+      "emotes": {
+        "waveTwitch": "twitch global",
+        "wave7TV": "7tv global",
+        "waveBTTV": "bttv global",
+        "waveFFZ": "ffz global"
+      },
+      "badges": {},
+      "people": {
+        "1001": ["bttv badges", "ffz badges"],
+        "1002": ["ffz badges"]
+      },
+      "reports": 1
+    }
+  },
+  {
+    "name": "a service that was down is not asked again by the next chat",
+    "given": {
+      "offered": {
+        "twitch global": ["waveTwitch"],
+        "7tv global": ["wave7TV"],
+        "bttv global": ["waveBTTV"],
+        "ffz global": ["waveFFZ"],
+        "twitch global badges": ["moderator/1"],
+        "bttv badges": ["1001"],
+        "ffz badges": ["1001", "1002"]
+      }
+    },
+    "when": [
+      { "do": "open chats", "down": ["bttv global"] },
+      { "do": "open chats" }
+    ],
+    "then": {
+      "asked": [
+        "7tv global", "bttv badges", "bttv global", "ffz badges", "ffz global",
+        "twitch global", "twitch global badges"
+      ],
+      "emotes": {
+        "waveTwitch": "twitch global",
+        "wave7TV": "7tv global",
+        "waveFFZ": "ffz global"
+      },
+      "badges": { "moderator/1": "twitch global badges" },
+      "people": {
+        "1001": ["bttv badges", "ffz badges"],
+        "1002": ["ffz badges"]
+      },
+      "reports": 1
+    },
+    "bug": "One failed answer counts as loaded, so its emotes stay plain text in every chat until the app restarts. The next chat should ask that service again."
+  },
+  {
+    "name": "emotes turned on after the first chat do not load",
+    "given": {
+      "offered": {
+        "twitch global": ["waveTwitch"],
+        "7tv global": ["wave7TV"],
+        "bttv global": ["waveBTTV"],
+        "ffz global": ["waveFFZ"],
+        "twitch global badges": ["moderator/1"],
+        "bttv badges": ["1001"],
+        "ffz badges": ["1001", "1002"]
+      }
+    },
+    "when": [
+      { "do": "open chats", "off": ["bttv emotes"] },
+      { "do": "open chats" }
+    ],
+    "then": {
+      "asked": [
+        "7tv global", "bttv badges", "ffz badges", "ffz global",
+        "twitch global", "twitch global badges"
+      ],
+      "emotes": {
+        "waveTwitch": "twitch global",
+        "wave7TV": "7tv global",
+        "waveFFZ": "ffz global"
+      },
+      "badges": { "moderator/1": "twitch global badges" },
+      "people": {
+        "1001": ["bttv badges", "ffz badges"],
+        "1002": ["ffz badges"]
+      },
+      "reports": 0
+    },
+    "bug": "Turning a service on in settings should load its emotes. They stay plain text until the app restarts."
+  },
+  {
+    "name": "emotes turned off after the first chat keep showing",
+    "given": {
+      "offered": {
+        "twitch global": ["waveTwitch"],
+        "7tv global": ["wave7TV"],
+        "bttv global": ["waveBTTV"],
+        "ffz global": ["waveFFZ"],
+        "twitch global badges": ["moderator/1"],
+        "bttv badges": ["1001"],
+        "ffz badges": ["1001", "1002"]
+      }
+    },
+    "when": [
+      { "do": "open chats" },
+      { "do": "open chats", "off": ["bttv emotes"] }
+    ],
+    "then": {
+      "asked": [
+        "7tv global", "bttv badges", "bttv global", "ffz badges", "ffz global",
+        "twitch global", "twitch global badges"
+      ],
+      "emotes": {
+        "waveTwitch": "twitch global",
+        "wave7TV": "7tv global",
+        "waveBTTV": "bttv global",
+        "waveFFZ": "ffz global"
+      },
+      "badges": { "moderator/1": "twitch global badges" },
+      "people": {
+        "1001": ["bttv badges", "ffz badges"],
+        "1002": ["ffz badges"]
+      },
+      "reports": 0
+    },
+    "bug": "Turning a service off in settings should hide its emotes. They show until the app restarts."
+  },
+  {
+    "name": "a reload asks every service again",
+    "given": {
+      "offered": {
+        "twitch global": ["waveTwitch"],
+        "7tv global": ["wave7TV"],
+        "bttv global": ["waveBTTV"],
+        "ffz global": ["waveFFZ"],
+        "twitch global badges": ["moderator/1"],
+        "bttv badges": ["1001"],
+        "ffz badges": ["1001", "1002"]
+      }
+    },
+    "when": [{"do": "open chats"}, {"do": "reload"}],
+    "then": {
+      "asked": [
+        "7tv global", "7tv global", "bttv badges", "bttv badges", "bttv global",
+        "bttv global", "ffz badges", "ffz badges", "ffz global", "ffz global",
+        "twitch global", "twitch global", "twitch global badges",
+        "twitch global badges"
+      ],
+      "emotes": {
+        "waveTwitch": "twitch global",
+        "wave7TV": "7tv global",
+        "waveBTTV": "bttv global",
+        "waveFFZ": "ffz global"
+      },
+      "badges": { "moderator/1": "twitch global badges" },
+      "people": {
+        "1001": ["bttv badges", "ffz badges"],
+        "1002": ["ffz badges"]
+      },
+      "reports": 0
+    },
+    "note": "Nothing in the app calls this yet. It is what the three bugs about settings and failures need."
+  },
+  {
+    "name": "a reload that fails drops what that service had loaded",
+    "given": {
+      "offered": {
+        "twitch global": ["waveTwitch"],
+        "7tv global": ["wave7TV"],
+        "bttv global": ["waveBTTV"],
+        "ffz global": ["waveFFZ"],
+        "twitch global badges": ["moderator/1"],
+        "bttv badges": ["1001"],
+        "ffz badges": ["1001", "1002"]
+      }
+    },
+    "when": [
+      { "do": "open chats" },
+      { "do": "reload", "down": ["7tv global", "twitch global badges"] }
+    ],
+    "then": {
+      "asked": [
+        "7tv global", "7tv global", "bttv badges", "bttv badges", "bttv global",
+        "bttv global", "ffz badges", "ffz badges", "ffz global", "ffz global",
+        "twitch global", "twitch global", "twitch global badges",
+        "twitch global badges"
+      ],
+      "emotes": {
+        "waveTwitch": "twitch global",
+        "waveBTTV": "bttv global",
+        "waveFFZ": "ffz global"
+      },
+      "badges": {},
+      "people": {
+        "1001": ["bttv badges", "ffz badges"],
+        "1002": ["ffz badges"]
+      },
+      "reports": 2
+    }
+  }
+]
