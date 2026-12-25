@@ -22,6 +22,7 @@ class FakeTwitch implements HttpClientAdapter {
     List<String> guestTokens = const ['FAKE-NEW-GUEST'],
     List<List<Json>> blockedPages = const [],
     this.moderates = const [],
+    this.channels = const {},
   }) : _next = http.dio.httpClientAdapter,
        _guestTokens = [...guestTokens],
        _blockedPages = [
@@ -42,6 +43,10 @@ class FakeTwitch implements HttpClientAdapter {
 
   /// Channels the signed-in person moderates.
   List<String> moderates;
+
+  /// Everyone else on Twitch: the shown name of each login. While this is empty,
+  /// `http.mock` answers for them.
+  final Map<String, dynamic> channels;
 
   /// While true nothing gets through, like in a tunnel.
   bool offline = false;
@@ -82,7 +87,9 @@ class FakeTwitch implements HttpClientAdapter {
       _ => null,
     };
     if (offline) {
-      if (path != null) asked.add('${options.method} $path offline');
+      if (path != null) {
+        asked.add('${options.method} $path offline');
+      }
       throw DioException.connectionError(
         requestOptions: options,
         reason: 'offline',
@@ -95,8 +102,9 @@ class FakeTwitch implements HttpClientAdapter {
     final answer = path == null
         ? null
         : _answer(options.method, path, uri, token);
-    if (answer == null)
+    if (answer == null) {
       return _next.fetch(options, requestStream, cancelFuture);
+    }
 
     asked.add(
       path == '/token' ? 'POST /token' : '${options.method} $path as $token',
@@ -149,6 +157,16 @@ class FakeTwitch implements HttpClientAdapter {
               id: account['id'] as String,
               name: account['name'] as String,
             ),
+          ]),
+        );
+      case 'GET /users' when channels.isNotEmpty:
+        if (account == null) return (401, _error(401));
+        final login = uri.queryParameters['login'];
+        return (
+          200,
+          reply([
+            if (channels[login] case final String name)
+              userJson(id: 'id-of-$login', name: name, login: login),
           ]),
         );
       case 'GET /users/blocks':

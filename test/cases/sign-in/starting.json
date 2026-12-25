@@ -1,0 +1,402 @@
+[
+  {
+    "name": "a brand new install starts the first run",
+    "given": {
+      "preferences": {},
+      "saved": {}
+    },
+    "then": {
+      "shows": "first run",
+      "signedIn": false,
+      "saved": {
+        "default_token": "FAKE-NEW-GUEST"
+      },
+      "crashLabels": {
+        "is_logged_in": "false",
+        "user": null
+      }
+    }
+  },
+  {
+    "name": "a reinstall forgets the sign-in the last install left behind",
+    "given": {
+      "preferences": {},
+      "saved": {
+        "user_token": "FAKE-WILLOW",
+        "default_token": "FAKE-GUEST",
+        "gql_token": "FAKE-WEB",
+        "last_user_id": "9001",
+        "moderator_scopes_opt_in_user_id": "9001"
+      },
+      "tokens": {
+        "FAKE-WILLOW": {
+          "id": "9001",
+          "name": "Willow",
+          "permissions": [
+            "chat:read"
+          ]
+        },
+        "FAKE-GUEST": {}
+      }
+    },
+    "then": {
+      "shows": "first run",
+      "signedIn": false,
+      "saved": {
+        "default_token": "FAKE-NEW-GUEST"
+      },
+      "asked": [
+        "POST /token"
+      ]
+    },
+    "note": "Uninstalling clears ordinary settings but not always secure storage, so a missing first_run means whatever is stored is from before."
+  },
+  {
+    "name": "a reinstall on a phone whose secure storage is damaged still opens",
+    "given": {
+      "preferences": {},
+      "saved": {
+        "user_token": "FAKE-WILLOW",
+        "default_token": "FAKE-GUEST"
+      },
+      "tokens": {
+        "FAKE-WILLOW": {
+          "id": "9001",
+          "name": "Willow",
+          "permissions": [
+            "chat:read"
+          ]
+        },
+        "FAKE-GUEST": {}
+      },
+      "storage": "locked"
+    },
+    "then": {
+      "shows": "first run",
+      "signedIn": false
+    }
+  },
+  {
+    "name": "someone who finished the first run opens the app signed in",
+    "given": {
+      "preferences": {
+        "first_run": false
+      },
+      "saved": {
+        "user_token": "FAKE-WILLOW",
+        "default_token": "FAKE-GUEST"
+      },
+      "tokens": {
+        "FAKE-WILLOW": {
+          "id": "9001",
+          "name": "Willow",
+          "permissions": [
+            "chat:read"
+          ]
+        },
+        "FAKE-GUEST": {}
+      }
+    },
+    "then": {
+      "shows": "home",
+      "signedIn": true,
+      "saved": {
+        "user_token": "FAKE-WILLOW",
+        "default_token": "FAKE-GUEST",
+        "last_user_id": "9001"
+      },
+      "crashLabels": {
+        "is_logged_in": "true",
+        "user": "9001"
+      }
+    }
+  },
+  {
+    "name": "a guest who finished the first run opens the home page",
+    "given": {
+      "preferences": {
+        "first_run": false
+      },
+      "saved": {
+        "default_token": "FAKE-GUEST"
+      },
+      "tokens": {
+        "FAKE-WILLOW": {
+          "id": "9001",
+          "name": "Willow",
+          "permissions": [
+            "chat:read"
+          ]
+        },
+        "FAKE-GUEST": {}
+      }
+    },
+    "then": {
+      "shows": "home",
+      "signedIn": false,
+      "crashLabels": {
+        "is_logged_in": "false",
+        "user": null
+      }
+    }
+  },
+  {
+    "name": "signing in and quitting before the last step signs the person out",
+    "given": {
+      "preferences": {
+        "settings": "{}"
+      },
+      "saved": {
+        "user_token": "FAKE-WILLOW",
+        "default_token": "FAKE-GUEST"
+      },
+      "tokens": {
+        "FAKE-WILLOW": {
+          "id": "9001",
+          "name": "Willow",
+          "permissions": [
+            "chat:read"
+          ]
+        },
+        "FAKE-GUEST": {}
+      }
+    },
+    "then": {
+      "shows": "first run",
+      "signedIn": false,
+      "saved": {
+        "default_token": "FAKE-NEW-GUEST"
+      }
+    },
+    "bug": "The first run counts as done only on its last step, and until then every open clears the sign-in as if the app were reinstalled. It should clear once per install."
+  },
+  {
+    "name": "the home page opens with no connection",
+    "given": {
+      "preferences": {
+        "first_run": false
+      },
+      "saved": {
+        "user_token": "FAKE-WILLOW",
+        "default_token": "FAKE-GUEST"
+      },
+      "tokens": {
+        "FAKE-WILLOW": {
+          "id": "9001",
+          "name": "Willow",
+          "permissions": [
+            "chat:read"
+          ]
+        },
+        "FAKE-GUEST": {}
+      },
+      "network": "offline"
+    },
+    "then": {
+      "shows": "home",
+      "signedIn": false,
+      "saved": {
+        "user_token": "FAKE-WILLOW",
+        "default_token": "FAKE-GUEST"
+      }
+    }
+  },
+  {
+    "name": "the first run opens with no connection",
+    "given": {
+      "preferences": {},
+      "saved": {},
+      "network": "offline"
+    },
+    "then": {
+      "shows": "first run",
+      "signedIn": false,
+      "saved": {}
+    }
+  },
+  {
+    "name": "nothing shows while Twitch takes its time",
+    "given": {
+      "preferences": {
+        "first_run": false
+      },
+      "saved": {
+        "user_token": "FAKE-WILLOW",
+        "default_token": "FAKE-GUEST"
+      },
+      "tokens": {
+        "FAKE-WILLOW": {
+          "id": "9001",
+          "name": "Willow",
+          "permissions": [
+            "chat:read"
+          ]
+        },
+        "FAKE-GUEST": {}
+      },
+      "slow": {
+        "/validate": 10
+      }
+    },
+    "when": [
+      {
+        "after": 9.9
+      }
+    ],
+    "then": {
+      "shows": "nothing"
+    },
+    "bug": "The person looks at the opening screen for as long as Twitch takes, up to 15 seconds for each answer. The home page should show at once and the sign-in follow."
+  },
+  {
+    "name": "a Twitch that never answers is given up on after 15 seconds, and the app opens",
+    "given": {
+      "preferences": {
+        "first_run": false
+      },
+      "saved": {
+        "user_token": "FAKE-WILLOW",
+        "default_token": "FAKE-GUEST"
+      },
+      "tokens": {
+        "FAKE-WILLOW": {
+          "id": "9001",
+          "name": "Willow",
+          "permissions": [
+            "chat:read"
+          ]
+        },
+        "FAKE-GUEST": {}
+      },
+      "slow": {
+        "/validate": 600
+      }
+    },
+    "when": [
+      {
+        "after": 15
+      }
+    ],
+    "then": {
+      "shows": "home",
+      "signedIn": false,
+      "saved": {
+        "user_token": "FAKE-WILLOW",
+        "default_token": "FAKE-GUEST"
+      }
+    }
+  },
+  {
+    "name": "saved settings are in place from the first screen",
+    "given": {
+      "preferences": {
+        "first_run": false,
+        "settings": "{\"themeType\":\"dark\"}"
+      },
+      "saved": {
+        "default_token": "FAKE-GUEST"
+      },
+      "tokens": {
+        "FAKE-WILLOW": {
+          "id": "9001",
+          "name": "Willow",
+          "permissions": [
+            "chat:read"
+          ]
+        },
+        "FAKE-GUEST": {}
+      }
+    },
+    "then": {
+      "shows": "home",
+      "dark": true
+    }
+  },
+  {
+    "name": "the one video quality older versions saved for every channel is dropped",
+    "given": {
+      "preferences": {
+        "first_run": false,
+        "last_stream_quality": "1080p60",
+        "last_stream_quality_mapletree": "720p"
+      },
+      "saved": {
+        "default_token": "FAKE-GUEST"
+      },
+      "tokens": {
+        "FAKE-WILLOW": {
+          "id": "9001",
+          "name": "Willow",
+          "permissions": [
+            "chat:read"
+          ]
+        },
+        "FAKE-GUEST": {}
+      }
+    },
+    "then": {
+      "shows": "home",
+      "keeps": {
+        "last_stream_quality_mapletree": "720p"
+      },
+      "drops": [
+        "last_stream_quality"
+      ]
+    },
+    "note": "Not every channel has every quality. Each channel now remembers its own."
+  },
+  {
+    "name": "settings cut off halfway stop the app from opening",
+    "given": {
+      "preferences": {
+        "first_run": false,
+        "settings": "{\"fontSize\":1"
+      },
+      "saved": {
+        "user_token": "FAKE-WILLOW",
+        "default_token": "FAKE-GUEST"
+      },
+      "tokens": {
+        "FAKE-WILLOW": {
+          "id": "9001",
+          "name": "Willow",
+          "permissions": [
+            "chat:read"
+          ]
+        },
+        "FAKE-GUEST": {}
+      }
+    },
+    "then": {
+      "shows": "nothing"
+    },
+    "bug": "Nothing ever shows, at this open or any later one, until the app is reinstalled. It should use the defaults."
+  },
+  {
+    "name": "settings that aren't a set of names and values stop the app from opening",
+    "given": {
+      "preferences": {
+        "first_run": false,
+        "settings": "[]"
+      },
+      "saved": {
+        "user_token": "FAKE-WILLOW",
+        "default_token": "FAKE-GUEST"
+      },
+      "tokens": {
+        "FAKE-WILLOW": {
+          "id": "9001",
+          "name": "Willow",
+          "permissions": [
+            "chat:read"
+          ]
+        },
+        "FAKE-GUEST": {}
+      }
+    },
+    "then": {
+      "shows": "nothing"
+    },
+    "bug": "Nothing ever shows, at this open or any later one, until the app is reinstalled. It should use the defaults."
+  }
+]
