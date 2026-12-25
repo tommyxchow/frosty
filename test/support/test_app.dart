@@ -38,6 +38,9 @@ import 'uncaught.dart';
 const phonePortrait = Size(390, 844);
 const phoneLandscape = Size(844, 390);
 
+/// How much of the bottom of the app Android's three buttons cover.
+const navigationBar = 48.0;
+
 /// Runs [body] inside a signed-out app, then closes everything it opened. Works
 /// in `testWidgets` and in `runWidgetCases`.
 ///
@@ -381,6 +384,24 @@ class TestApp {
     // Long enough for one-off timers to end, so what is left is a leak. The
     // longest is a socket's: a ping after a minute, then a minute for its pong.
     await tester.pump(const Duration(minutes: 3));
+  }
+}
+
+extension PhoneButtons on WidgetTester {
+  /// Puts Android's three buttons over the bottom of the app.
+  void showNavigationBar() =>
+      view.padding = const FakeViewPadding(bottom: navigationBar);
+
+  /// Scrolls [list] to its end, and checks that [last] is there in full and
+  /// not under the three buttons.
+  Future<void> expectLastClearOfNavigationBar(
+    Finder last, {
+    required Finder list,
+  }) async {
+    await drag(list, const Offset(0, -9000));
+    await pump(const Duration(seconds: 1));
+    final screen = view.physicalSize.height / view.devicePixelRatio;
+    expect(getRect(last).bottom, lessThanOrEqualTo(screen - navigationBar));
   }
 }
 

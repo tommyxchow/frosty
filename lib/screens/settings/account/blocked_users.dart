@@ -56,7 +56,6 @@ class BlockedUsers extends StatelessWidget {
         }
 
         return SettingsPageLayout(
-          hasBottomPadding: false,
           onRefresh: () => _refresh(context),
           children: authStore.user.blockedUsers.map((blockedUser) {
             final displayName = getReadableName(

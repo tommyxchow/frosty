@@ -74,7 +74,7 @@ class _ReleaseNotesState extends State<ReleaseNotes> {
                   16 + MediaQuery.of(context).padding.left,
                   MediaQuery.of(context).padding.top + kToolbarHeight,
                   16 + MediaQuery.of(context).padding.right,
-                  16,
+                  16 + MediaQuery.of(context).padding.bottom,
                 ),
                 controller: _scrollController,
                 data: releaseNotes,

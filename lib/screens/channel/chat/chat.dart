@@ -1,14 +1,12 @@
 import 'package:flutter_mobx/flutter_mobx.dart';
 import 'package:frosty/models/irc.dart';
-import 'package:frosty/screens/channel/chat/emote_menu/emote_menu_panel.dart';
-import 'package:frosty/screens/channel/chat/emote_menu/recent_emotes_panel.dart';
+import 'package:frosty/screens/channel/chat/emote_menu/emote_menu.dart';
 import 'package:frosty/screens/channel/chat/stores/chat_store.dart';
 import 'package:frosty/screens/channel/chat/stores/chat_tabs_store.dart';
 import 'package:frosty/screens/channel/chat/widgets/chat_bottom_bar.dart';
 import 'package:frosty/screens/channel/chat/widgets/chat_message.dart';
 import 'package:frosty/utils.dart';
 import 'package:frosty/utils/context_extensions.dart';
-import 'package:frosty/widgets/frosty_page_view.dart';
 import 'package:frosty/widgets/frosty_scrollbar.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -342,54 +340,7 @@ class Chat extends StatelessWidget {
                   child: Column(
                     children: [
                       const Divider(),
-                      Expanded(
-                        child: FrostyPageView(
-                          headers: [
-                            'Recent',
-                            if (chatStore.settings.showTwitchEmotes) 'Twitch',
-                            if (chatStore.settings.show7TVEmotes) '7TV',
-                            if (chatStore.settings.showBTTVEmotes) 'BTTV',
-                            if (chatStore.settings.showFFZEmotes) 'FFZ',
-                          ],
-                          tabActions: {
-                            if (chatStore.assetsStore.recentEmotes.isNotEmpty)
-                              0: IconButton(
-                                onPressed: () {
-                                  chatStore.assetsStore.recentEmotes.clear();
-                                  chatStore.updateNotification(
-                                    'Recent emotes cleared',
-                                  );
-                                },
-                                icon: const Icon(Icons.delete_outline_rounded),
-                                tooltip: 'Clear recent emotes',
-                                iconSize: 20,
-                              ),
-                          },
-                          children: [
-                            RecentEmotesPanel(chatStore: chatStore),
-                            if (chatStore.settings.showTwitchEmotes)
-                              EmoteMenuPanel(
-                                chatStore: chatStore,
-                                twitchEmotes: chatStore
-                                    .assetsStore
-                                    .userEmoteSectionToEmotes,
-                              ),
-                            ...[
-                              if (chatStore.settings.show7TVEmotes)
-                                chatStore.assetsStore.sevenTVEmotes,
-                              if (chatStore.settings.showBTTVEmotes)
-                                chatStore.assetsStore.bttvEmotes,
-                              if (chatStore.settings.showFFZEmotes)
-                                chatStore.assetsStore.ffzEmotes,
-                            ].map(
-                              (emotes) => EmoteMenuPanel(
-                                chatStore: chatStore,
-                                emotes: emotes,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
+                      Expanded(child: EmoteMenu(chatStore: chatStore)),
                     ],
                   ),
                 ),

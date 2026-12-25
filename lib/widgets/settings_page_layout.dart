@@ -8,14 +8,12 @@ import 'package:material_ui/material_ui.dart';
 /// - ScrollController management
 class SettingsPageLayout extends StatefulWidget {
   final List<Widget> children;
-  final bool hasBottomPadding;
   final EdgeInsetsGeometry? additionalPadding;
   final RefreshCallback? onRefresh;
 
   const SettingsPageLayout({
     super.key,
     required this.children,
-    this.hasBottomPadding = true,
     this.additionalPadding,
     this.onRefresh,
   });
@@ -40,7 +38,7 @@ class _SettingsPageLayoutState extends State<SettingsPageLayout> {
     // Responsive values based on orientation
     final listPadding = EdgeInsets.only(
       top: isPortrait ? 124 : 100,
-      bottom: widget.hasBottomPadding ? context.safePaddingBottom + 8 : 0,
+      bottom: context.safePaddingBottom + 8,
     );
 
     final borderTop = isPortrait ? 108 : 84;

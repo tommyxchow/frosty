@@ -42,6 +42,11 @@ List<String> _tabs() => [
 /// The emotes on the open page of the menu.
 List<String> _emotes() => picturesIn(find.byType(EmoteMenuSection));
 
+/// What someone taps to pick the emote called [name].
+Finder _tapArea(String name) => find
+    .ancestor(of: findPicture(name).last, matching: find.byType(InkWell))
+    .first;
+
 void main() {
   runWidgetCases('chat-screen/emote_menu', (tester, c) async {
     await withChat(
@@ -169,7 +174,106 @@ void main() {
     });
   });
 
+  for (final (where, size, settings) in [
+    ('upright', phonePortrait, <String, Object>{}),
+    ('sideways beside the video', phoneLandscape, {'chatWidth': 0.4}),
+  ]) {
+    testWidgets('$where, the last emotes are clear of the navigation bar', (
+      tester,
+    ) async {
+      final names = [for (var i = 100; i < 300; i++) 'emote$i'];
+      tester.showNavigationBar();
+      await withChat(
+        tester,
+        size: size,
+        settings: settings,
+        preferences: _recent([
+          for (final name in names.take(48)) emote(name: name),
+        ]),
+        answers: (app) => answerEmotes(app, {'7TV channel': names}),
+        (screen) async {
+          await _toggle(screen);
+          await tester.expectLastClearOfNavigationBar(
+            _tapArea(names[47]),
+            list: find.byType(RecentEmotesPanel),
+          );
+          await _openTab(screen, '7TV');
+          await tester.expectLastClearOfNavigationBar(
+            _tapArea(names.last),
+            list: find.byType(EmoteMenuSection),
+          );
+        },
+      );
+    });
+  }
+
   group('recent emotes', () {
+    testWidgets('stay where they are until the menu opens again', (
+      tester,
+    ) async {
+      List<String> recent() => picturesIn(find.byType(RecentEmotesPanel));
+      await withChat(
+        tester,
+        preferences: _recent([
+          emote(name: 'sevenGlobal', type: EmoteType.sevenTVGlobal),
+          emote(name: 'ffzGlobal', type: EmoteType.ffzGlobal),
+          emote(name: 'bttvGlobal', type: EmoteType.bttvGlobal),
+        ]),
+        answers: _everyKind,
+        (screen) async {
+          const before = ['sevenGlobal', 'ffzGlobal', 'bttvGlobal'];
+          await _toggle(screen);
+          expect(recent(), before);
+
+          // Two taps on one spot write the same emote twice.
+          final spot = tester.getCenter(findPicture('bttvGlobal').last);
+          for (var i = 0; i < 2; i++) {
+            await tester.tapAt(spot);
+            await screen.settle();
+          }
+          expect(screen.typed, 'bttvGlobal bttvGlobal ');
+          expect(recent(), before);
+
+          await _openTab(screen, 'BTTV');
+          await screen.tapPicture('bttvChannel');
+          await _openTab(screen, 'Recent');
+          expect(recent(), before, reason: 'the menu never closed');
+
+          await _toggle(screen);
+          await _toggle(screen);
+          expect(recent(), [
+            'bttvChannel',
+            'bttvGlobal',
+            'sevenGlobal',
+            'ffzGlobal',
+          ]);
+        },
+      );
+    });
+
+    testWidgets('clearing them empties the list at once, and it fills again', (
+      tester,
+    ) async {
+      await withChat(
+        tester,
+        preferences: _recent([
+          emote(name: 'sevenGlobal', type: EmoteType.sevenTVGlobal),
+          emote(name: 'ffzGlobal', type: EmoteType.ffzGlobal),
+        ]),
+        answers: _everyKind,
+        (screen) async {
+          await _toggle(screen);
+          await screen.tap(find.byTooltip('Clear recent emotes'));
+          expect(find.text('No recent emotes'), findsOneWidget);
+
+          await _openTab(screen, 'BTTV');
+          await screen.tapPicture('bttvChannel');
+          await _openTab(screen, 'Recent');
+          expect(picturesIn(find.byType(RecentEmotesPanel)), ['bttvChannel']);
+        },
+      );
+    });
+
     testWidgets('nothing was used yet', (tester) async {
       await withChat(tester, (screen) async {
         await _toggle(screen);

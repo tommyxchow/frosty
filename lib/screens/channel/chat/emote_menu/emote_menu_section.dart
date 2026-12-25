@@ -40,7 +40,6 @@ class _EmoteMenuSectionState extends State<EmoteMenuSection>
               ? 6
               : 16,
         ),
-        padding: EdgeInsets.zero,
         itemBuilder: (context, index) => InkWell(
           onTap: widget.disabled
               ? null

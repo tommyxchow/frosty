@@ -95,17 +95,18 @@ void main() {
     );
   });
 
-  testWidgets('the login page looks like a normal browser to Google', (
-    tester,
-  ) async {
+  runWidgetCases('sign-in/browser-name', (tester, c) async {
     await withApp(tester, (app) async {
       await app.show(const LoginWebView());
-      // Google refuses to sign anyone in from a page inside an app, which
-      // Android marks with "wv".
-      expect(
-        app.phone.webViews.latest.userAgent,
-        allOf(contains('Chrome/'), contains('Android'), isNot(contains('wv'))),
-      );
+      final page = app.phone.webViews.latest..phoneUserAgent = c.given['phone'];
+      expect(page.userAgent, isNull, reason: 'Twitch comes first');
+
+      final seen = <String?>[];
+      for (final step in c.when) {
+        expect(await page.navigate(step['opens']), isTrue);
+        seen.add(await page.getUserAgent());
+      }
+      expect({'seen': seen}, c.then);
     });
   });
 

@@ -3,6 +3,7 @@ import 'package:flutter_mobx/flutter_mobx.dart';
 import 'package:frosty/screens/channel/chat/details/chat_details_store.dart';
 import 'package:frosty/screens/channel/chat/stores/chat_store.dart';
 import 'package:frosty/screens/channel/chat/widgets/chat_user_modal.dart';
+import 'package:frosty/utils/context_extensions.dart';
 import 'package:frosty/widgets/alert_message.dart';
 import 'package:frosty/widgets/animated_scroll_border.dart';
 import 'package:frosty/widgets/frosty_scrollbar.dart';
@@ -186,15 +187,20 @@ class _ChattersListState extends State<ChattersList> {
                                 ),
                               )
                             else
-                              // One height for every row, so going far down
-                              // doesn't lay out all the names in between.
-                              SliverPrototypeExtentList.builder(
-                                prototypeItem: _buildName(
-                                  _widestName ??= _findWidestName(context),
+                              SliverPadding(
+                                padding: EdgeInsets.only(
+                                  bottom: context.safePaddingBottom,
                                 ),
-                                itemBuilder: (context, index) =>
-                                    _buildName(_names[index]),
-                                itemCount: _names.length,
+                                // One height for every row, so going far down
+                                // doesn't lay out all the names in between.
+                                sliver: SliverPrototypeExtentList.builder(
+                                  prototypeItem: _buildName(
+                                    _widestName ??= _findWidestName(context),
+                                  ),
+                                  itemBuilder: (context, index) =>
+                                      _buildName(_names[index]),
+                                  itemCount: _names.length,
+                                ),
                               ),
                           ],
                         );

@@ -81,6 +81,7 @@ testWidgets('chat shows a message', (tester) async {
 - **Sockets**: `app.sockets.chat` and `.events` (live 7TV changes) can `send`, turn away new connections with `refusing = true`, and end an open one with `latest.close()` or `latest.drop()`. They also serve every picture, as one see-through pixel.
 - **Phone**: `app.phone` has storage, cookies, web views, the native player, picture-in-picture, links, clipboard, vibration, crash reports and the rest.
 - **Screens**: `app.show(screen, size:, dark:, textScale:, rightToLeft:)`, or `app.showWholeApp()` for startup, onboarding and deep links.
+- **The phone's buttons**: `tester.showNavigationBar()` before the screen opens, then `tester.expectLastClearOfNavigationBar(row, list: list)` for a list that has to scroll clear of them.
 - **Records**: `userJson()`, `streamJson()`, `emote()`, `chatLine()` and others in `records.dart`.
 - **A store you make yourself**: pass its dispose to `app.onClose(...)`, or its timers fail the test.
 
