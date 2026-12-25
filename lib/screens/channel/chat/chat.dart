@@ -1,4 +1,5 @@
 import 'package:flutter_mobx/flutter_mobx.dart';
+import 'package:frosty/models/irc.dart';
 import 'package:frosty/screens/channel/chat/emote_menu/emote_menu_panel.dart';
 import 'package:frosty/screens/channel/chat/emote_menu/recent_emotes_panel.dart';
 import 'package:frosty/screens/channel/chat/stores/chat_store.dart';
@@ -175,6 +176,9 @@ class Chat extends StatelessWidget {
     ScrollController scrollController,
     double bottomPadding,
   ) {
+    final messages = chatStore.renderMessages.toList(growable: false);
+    final last = messages.length - 1;
+
     return ListView.builder(
       reverse: true,
       padding: (listPadding ?? EdgeInsets.zero).add(
@@ -183,10 +187,17 @@ class Chat extends StatelessWidget {
       addAutomaticKeepAlives: false,
       scrollCacheExtent: _chatCacheExtent,
       controller: scrollController,
-      itemCount: chatStore.renderMessages.length,
+      itemCount: messages.length,
+      // Without this, a new message throws away every message on screen and
+      // draws them all again.
+      findChildIndexCallback: (key) {
+        final index = messages.lastIndexOf(
+          (key as ObjectKey).value! as IRCMessage,
+        );
+        return index == -1 ? null : last - index;
+      },
       itemBuilder: (context, index) {
-        final ircMessage = chatStore
-            .renderMessages[chatStore.renderMessages.length - 1 - index];
+        final ircMessage = messages[last - index];
         // Key by message identity so the list reconciles by message rather
         // than by slot. This keeps each message's element (and its gesture
         // recognizers) bound to the same message when new messages arrive
@@ -207,6 +218,7 @@ class Chat extends StatelessWidget {
     final mergedMessages = chatTabsStore!.mergedMessages;
     final channelIdToUserTwitch = chatTabsStore!.mergedChannelIdToUserTwitch;
     final currentChannelId = chatTabsStore!.activeTab.channelId;
+    final last = mergedMessages.length - 1;
 
     return ListView.builder(
       reverse: true,
@@ -217,8 +229,15 @@ class Chat extends StatelessWidget {
       scrollCacheExtent: _chatCacheExtent,
       controller: scrollController,
       itemCount: mergedMessages.length,
+      findChildIndexCallback: (key) {
+        final message = (key as ObjectKey).value;
+        final index = mergedMessages.lastIndexWhere(
+          (merged) => identical(merged.ircMessage, message),
+        );
+        return index == -1 ? null : last - index;
+      },
       itemBuilder: (context, index) {
-        final merged = mergedMessages[mergedMessages.length - 1 - index];
+        final merged = mergedMessages[last - index];
         return ChatMessage(
           key: ObjectKey(merged.ircMessage),
           ircMessage: merged.ircMessage,
@@ -263,7 +282,11 @@ class Chat extends StatelessWidget {
               final isAutoScrolling = _isMerged
                   ? chatTabsStore!.mergedAutoScroll
                   : chatStore.autoScroll;
-              final bufferCount = _isMerged
+              // Only read while the button shows, or every message in a busy
+              // chat asks for another frame.
+              final bufferCount = isAutoScrolling
+                  ? 0
+                  : _isMerged
                   ? chatTabsStore!.mergedBufferCount
                   : chatStore.messageBuffer.length;
               final onResume = _isMerged
