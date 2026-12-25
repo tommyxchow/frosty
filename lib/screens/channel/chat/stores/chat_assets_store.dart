@@ -28,12 +28,9 @@ abstract class ChatAssetsStoreBase with Store {
   /// What the other channels of a shared chat add, by channel id.
   final _guests = ObservableMap<String, _ChannelAssets>();
 
-  /// Replaced when the chat stops being shared, so a late answer about who
-  /// shared it is ignored.
-  var _sharedChat = Object();
-
-  /// The shared chat that Twitch is being asked about, if it is.
-  Object? _sharedChatAskedFor;
+  /// The latest question to Twitch about who shares the chat, until it is
+  /// answered or the chat stops being shared. Answers to others are ignored.
+  Object? _guestsQuestion;
 
   /// Contains any custom FFZ mod and vip badges for the channel.
   RoomFFZ? get ffzRoomInfo => _own.ffz.value.$1;
@@ -88,6 +85,10 @@ abstract class ChatAssetsStoreBase with Store {
   /// The latest request for them. An answer to an older one is ignored, and so
   /// is one that arrives after signing out.
   var _userEmotesRequest = Object();
+
+  /// Every set that loaded since the user signed in, for when a later request
+  /// for it fails.
+  var _knownEmoteSets = <String, _UserEmoteSet>{};
 
   /// The names of the channels behind the user's emotes, by user id.
   final _emoteOwnerNames = <String, Future<String>>{};
@@ -211,17 +212,17 @@ abstract class ChatAssetsStoreBase with Store {
     bool showFFZBadges = true,
     bool force = false,
   }) async {
-    final sharedChat = _sharedChatAskedFor = _sharedChat;
+    final question = _guestsQuestion = Object();
     final SharedChatSession? session;
     try {
       session = await twitchApi.getSharedChatSession(broadcasterId: channelId);
     } catch (e) {
+      if (question == _guestsQuestion) _guestsQuestion = null;
       onBadgeError(e);
       return;
-    } finally {
-      if (_sharedChatAskedFor == sharedChat) _sharedChatAskedFor = null;
     }
-    if (sharedChat != _sharedChat) return;
+    if (question != _guestsQuestion) return;
+    _guestsQuestion = null;
 
     final ids = {
       for (final participant in session?.participants ?? const <Participant>[])
@@ -254,15 +255,16 @@ abstract class ChatAssetsStoreBase with Store {
     ]);
   }
 
-  /// Whether any shared chat participant assets have been merged in.
+  /// Whether any shared chat participant assets have been merged in, or may be
+  /// once Twitch says who shares the chat.
   bool get hasLoadedSharedChatAssets =>
-      _guests.isNotEmpty || _sharedChatAskedFor == _sharedChat;
+      _guests.isNotEmpty || _guestsQuestion != null;
 
   /// Drops the assets of the other channels, for when a chat stops being shared.
   /// Must run within a MobX action.
   void resetSharedChatAssets() {
     _guests.clear();
-    _sharedChat = Object();
+    _guestsQuestion = null;
   }
 
   Future<void> _fetchProfile(String id, {required Function onError}) async {
@@ -324,31 +326,36 @@ abstract class ChatAssetsStoreBase with Store {
     required Function onError,
   }) async {
     final request = _userEmotesRequest = Object();
-    final loaded = await Future.wait(
-      emoteSets.map((setId) async {
-        final List<Emote> emotes;
-        try {
-          emotes = await twitchApi.getEmotesSets(setId: setId);
-        } catch (error) {
-          onError(error);
-          return _userEmoteSets[setId];
-        }
-        if (emotes.isEmpty) return null;
-        return (title: await _sectionOf(emotes.first), emotes: emotes);
-      }),
-    );
+    final known = _knownEmoteSets;
+    await Future.wait([
+      for (final setId in emoteSets)
+        () async {
+          final List<Emote> emotes;
+          try {
+            emotes = await twitchApi.getEmotesSets(setId: setId);
+          } catch (error) {
+            onError(error);
+            return;
+          }
+          if (emotes.isEmpty) {
+            known.remove(setId);
+          } else {
+            final title = await _sectionOf(emotes.first);
+            known[setId] = (title: title, emotes: emotes);
+          }
+        }(),
+    ]);
 
     if (request != _userEmotesRequest) return;
 
-    _userEmoteSets = {
-      for (final (index, setId) in emoteSets.indexed) setId: ?loaded[index],
-    };
+    _userEmoteSets = {for (final setId in emoteSets) setId: ?known[setId]};
   }
 
   /// Drops the user's own emotes, for when they sign out.
   @action
   void clearUserEmotes() {
     _userEmotesRequest = Object();
+    _knownEmoteSets = {};
     _userEmoteSets = {};
   }
 
