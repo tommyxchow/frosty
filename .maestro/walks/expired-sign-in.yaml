@@ -1,0 +1,42 @@
+# A sign-in that ran out while the app was open: it says so, and signing in
+# again works.
+appId: com.tommychow.frosty
+name: expired-sign-in
+---
+- runFlow: parts/signed-in.yaml
+- runScript:
+    file: parts/tell.js
+    env:
+      ORDER: '{"do": "expire sign-ins"}'
+- swipe:
+    start: 50%,30%
+    end: 50%,80%
+- extendedWaitUntil:
+    visible: .*Your session has expired\. Please log in again to continue\..*
+    timeout: 20000
+- takeScreenshot: expired-sign-in
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn: Log in
+- extendedWaitUntil:
+    visible: Authorize
+    timeout: 60000
+- tapOn: Authorize
+- extendedWaitUntil:
+    notVisible: Authorize
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 5000
+- swipe:
+    start: 50%,30%
+    end: 50%,80%
+- assertNotVisible: .*Your session has expired.*
+# Signing in keeps the tab that is open, which is Top since the sign-in ran out.
+- tapOn: Following.*
+- waitForAnimationToEnd:
+    timeout: 5000
+# These weren't loaded before, and only somebody signed in gets them.
+- tapOn: Offline.*
+- extendedWaitUntil:
+    visible: .*Hazel.*
+    timeout: 30000

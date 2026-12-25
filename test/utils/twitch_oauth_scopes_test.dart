@@ -6,7 +6,13 @@ import '../support/cases.dart';
 void main() {
   runCases('sign-in/permissions', (c) {
     final permissions = [...c.given['permissions'] as List].cast<String>();
-    expect(hasModeratorScopes(permissions), c.then['moderatorTools']);
+    expect(
+      missingTwitchScopes(
+        granted: permissions,
+        required: TwitchFeature.moderatorTools.scopes,
+      ).isEmpty,
+      c.then['moderatorTools'],
+    );
     expect(
       unauthorizedDialogMessage(
         isLoggedIn: c.given['signedIn'] as bool,

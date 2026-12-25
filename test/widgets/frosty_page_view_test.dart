@@ -59,8 +59,38 @@ void main() {
     });
   });
 
-  testWidgets('a tab that arrives late can be opened, and starts over at the '
-      'first tab', (tester) async {
+  testWidgets(
+    'the open tab stays open when tabs arrive or go, and the first one '
+    'opens when it goes itself',
+    (tester) async {
+      await withApp(tester, (app) async {
+        await app.show(_pages(['Oak', 'Elm']));
+        await tester.tap(find.text('Elm'));
+        await tester.pumpAndSettle();
+        for (final (names, open) in [
+          (['Oak', 'Fir', 'Elm'], 'Elm'),
+          (['Fir', 'Elm'], 'Elm'),
+          (['Fir', 'Oak', 'Ash'], 'Fir'),
+        ]) {
+          await app.show(_pages(names));
+          await tester.pumpAndSettle();
+          expect(find.text('$open page'), findsOneWidget);
+        }
+      });
+    },
+  );
+
+  testWidgets('someone who picked no tab sees the first one, also when it '
+      'arrives late', (tester) async {
+    await withApp(tester, (app) async {
+      await app.show(_pages(['Elm']));
+      await app.show(_pages(['Oak', 'Elm']));
+      await tester.pumpAndSettle();
+      expect(find.text('Oak page'), findsOneWidget);
+    });
+  });
+
+  testWidgets('a tab that arrives late can be opened', (tester) async {
     await withApp(tester, (app) async {
       await app.show(_pages(['Oak', 'Elm']));
       await tester.tap(find.text('Elm'));
@@ -70,8 +100,6 @@ void main() {
         _pages(['Oak', 'Elm', 'Fir'], actions: {2: const Text('Water it')}),
       );
       await tester.pumpAndSettle();
-      expect(find.text('Oak page'), findsOneWidget);
-
       await tester.tap(find.text('Fir'));
       await tester.pumpAndSettle();
       expect(find.text('Fir page'), findsOneWidget);

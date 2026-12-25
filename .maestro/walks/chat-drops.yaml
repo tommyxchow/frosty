@@ -1,0 +1,20 @@
+# Chat goes away for a while and comes back by itself.
+appId: com.tommychow.frosty
+name: chat-drops
+---
+- runFlow: parts/in-chat.yaml
+- runScript:
+    file: parts/tell.js
+    env:
+      ORDER: '{"do": "drop chat", "seconds": 5}'
+- extendedWaitUntil:
+    visible: .*Reconnected \(\d attempts, \d+s\).*
+    timeout: 60000
+- runScript:
+    file: parts/tell.js
+    env:
+      ORDER: '{"do": "say", "channel": "mapletree", "from": "Hazel", "text": "That was odd"}'
+- extendedWaitUntil:
+    visible: .*That was odd.*
+    timeout: 10000
+- takeScreenshot: chat-drops

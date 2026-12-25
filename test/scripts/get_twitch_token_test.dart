@@ -15,7 +15,7 @@ void main() {
         'client_id': 'abc',
         'redirect_uri': redirectUri,
         'response_type': 'token',
-        'scope': twitchUserScopeQuery,
+        'scope': twitchSignInScopes().join(' '),
         'force_verify': 'true',
       });
     });

@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/services.dart';
+import 'package:frosty/addresses.dart';
 import 'package:frosty/apis/twitch_api.dart';
 import 'package:frosty/constants.dart';
 import 'package:frosty/models/channel.dart';
@@ -307,7 +308,7 @@ abstract class VideoStoreBase with Store implements VideoPlayerInterface {
 
   /// The video URL to use for the webview.
   String get videoUrl =>
-      'https://player.twitch.tv/?channel=$userLogin&muted=false&parent=frosty';
+      '$twitchWebPlayerUrl?channel=$userLogin&muted=false&parent=frosty';
 
   VideoStoreBase({
     required this.userLogin,

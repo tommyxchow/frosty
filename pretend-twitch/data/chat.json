@@ -1,0 +1,72 @@
+{
+  "welcome": {
+    "source": "https://dev.twitch.tv/docs/chat/irc.md#authenticating-with-the-twitch-irc-server",
+    "lines": [
+      ":tmi.twitch.tv 001 {login} :Welcome, GLHF!",
+      ":tmi.twitch.tv 002 {login} :Your host is tmi.twitch.tv",
+      ":tmi.twitch.tv 003 {login} :This server is rather new",
+      ":tmi.twitch.tv 004 {login} :-",
+      ":tmi.twitch.tv 375 {login} :-",
+      ":tmi.twitch.tv 372 {login} :You are in a maze of twisty passages, all alike.",
+      ":tmi.twitch.tv 376 {login} :>"
+    ]
+  },
+  "whoYouAre": {
+    "source": "https://dev.twitch.tv/docs/chat/irc.md#globaluserstate-tags",
+    "lines": [
+      "@badge-info=;badges=;color=#1E90FF;display-name={name};emote-sets=0,602;user-id={id};user-type= :tmi.twitch.tv GLOBALUSERSTATE"
+    ]
+  },
+  "capabilities": {
+    "source": "https://dev.twitch.tv/docs/chat/irc.md#requesting-twitch-capabilities",
+    "lines": [":tmi.twitch.tv CAP * ACK :{capabilities}"]
+  },
+  "refused": {
+    "source": "https://dev.twitch.tv/docs/chat/irc.md#authenticating-with-the-twitch-irc-server",
+    "lines": [":tmi.twitch.tv NOTICE * :Login authentication failed"]
+  },
+  "joined": {
+    "source": "https://dev.twitch.tv/docs/chat/irc.md#joining-and-leaving-chatrooms",
+    "lines": [
+      ":{login}!{login}@{login}.tmi.twitch.tv JOIN #{channel}",
+      ":{login}.tmi.twitch.tv 353 {login} = #{channel} :{login}",
+      ":{login}.tmi.twitch.tv 366 {login} #{channel} :End of /NAMES list"
+    ]
+  },
+  "youInTheChannel": {
+    "source": "https://dev.twitch.tv/docs/chat/irc.md#userstate-tags",
+    "lines": [
+      "@badge-info=;badges=;color=#1E90FF;display-name={name};emote-sets=0,602;mod=0;subscriber=0;user-type= :tmi.twitch.tv USERSTATE #{channel}"
+    ]
+  },
+  "theChannel": {
+    "source": "https://dev.twitch.tv/docs/chat/irc.md#roomstate-tags",
+    "lines": [
+      "@emote-only=0;followers-only=-1;r9k=0;room-id={channelId};slow=0;subs-only=0 :tmi.twitch.tv ROOMSTATE #{channel}"
+    ]
+  },
+  "message": {
+    "source": "https://dev.twitch.tv/docs/chat/irc.md#privmsg-tags",
+    "lines": [
+      "@badge-info=;badges={badges};color={color};display-name={name};emotes={emotes};id={messageId};mod=0;room-id={channelId};subscriber=0;tmi-sent-ts={now};turbo=0;user-id={id};user-type= :{login}!{login}@{login}.tmi.twitch.tv PRIVMSG #{channel} :{text}"
+    ]
+  },
+  "messageArrived": {
+    "source": "https://dev.twitch.tv/docs/chat/irc.md#userstate-tags",
+    "lines": [
+      "@badge-info=;badges=;color=#1E90FF;display-name={name};emote-sets=0,602;id={messageId};mod=0;subscriber=0;user-type= :tmi.twitch.tv USERSTATE #{channel}"
+    ]
+  },
+  "pong": {
+    "source": "No page of Twitch's has this. A real answer from irc-ws.chat.twitch.tv on 12/25/2026.",
+    "lines": [":tmi.twitch.tv PONG tmi.twitch.tv :{text}"]
+  },
+  "talk": {
+    "mapletree": [
+      {"from": "Rowan", "color": "#B22222", "text": "Good morning everyone"},
+      {"from": "Hazel", "color": "#2E8B57", "badges": "vip/1", "text": "The leaves look great today"},
+      {"from": "Aspen", "color": "#8A2BE2", "emotes": "11:14-21", "text": "Hello from me treeWave"},
+      {"from": "Rowan", "color": "#B22222", "text": "Who wants to help rake?", "messageId": "who-wants-to-help"}
+    ]
+  }
+}

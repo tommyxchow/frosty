@@ -48,9 +48,9 @@ Uri authorizeUrl(String clientId) =>
       'client_id': clientId,
       'redirect_uri': redirectUri,
       'response_type': 'token',
-      // Core scopes only, like the app's own login. Use the in-app "Enable
+      // The same as the app's own login. Use the in-app "Enable
       // moderator tools" flow when moderator scopes are needed.
-      'scope': twitchUserScopeQuery,
+      'scope': twitchSignInScopes().join(' '),
       // Always shows whose account this is, and lets you switch.
       'force_verify': 'true',
     });

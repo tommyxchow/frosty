@@ -1,0 +1,823 @@
+[
+  {
+    "name": "emotes from hype trains and channel points are under unlocked emotes",
+    "given": {
+      "channel": [],
+      "sets": {
+        "0": {
+          "type": "globals",
+          "owner": "0",
+          "emotes": [
+            "smile"
+          ]
+        }
+      },
+      "owners": {
+        "1001": "Rowan",
+        "1002": "Hazel",
+        "2002": "Maple"
+      },
+      "mine": [
+        [
+          {
+            "name": "smile",
+            "type": "globals",
+            "owner": "0"
+          },
+          {
+            "name": "hyped",
+            "type": "hypetrain",
+            "owner": "1001"
+          }
+        ],
+        [],
+        [
+          {
+            "name": "pointy",
+            "type": "channelpoints",
+            "owner": "1002"
+          }
+        ]
+      ],
+      "following": []
+    },
+    "then": {
+      "menu": [
+        {
+          "title": "Channel Emotes",
+          "emotes": []
+        },
+        {
+          "title": "Global Emotes",
+          "emotes": [
+            "smile"
+          ]
+        },
+        {
+          "title": "Unlocked Emotes",
+          "emotes": [
+            "hyped",
+            "pointy"
+          ]
+        }
+      ],
+      "canWrite": [
+        "smile",
+        "hyped",
+        "pointy"
+      ]
+    },
+    "note": "Twitch leaves them out of the emote sets it lists when chat connects. A page can be empty with more after it."
+  },
+  {
+    "name": "emotes for following the open channel are in its section, and can be written",
+    "given": {
+      "channel": [
+        {
+          "name": "mapleSub",
+          "type": "subscriptions",
+          "owner": "2002"
+        },
+        {
+          "name": "mapleFollow",
+          "type": "follower",
+          "owner": "2002"
+        }
+      ],
+      "sets": {
+        "0": {
+          "type": "globals",
+          "owner": "0",
+          "emotes": [
+            "smile"
+          ]
+        }
+      },
+      "owners": {
+        "1001": "Rowan",
+        "1002": "Hazel",
+        "2002": "Maple"
+      },
+      "mine": [
+        []
+      ],
+      "following": [
+        {
+          "name": "mapleFollow",
+          "type": "follower",
+          "owner": "2002"
+        },
+        {
+          "name": "hyped",
+          "type": "hypetrain",
+          "owner": "1001"
+        }
+      ]
+    },
+    "then": {
+      "menu": [
+        {
+          "title": "Channel Emotes",
+          "emotes": [
+            "mapleSub",
+            "mapleFollow"
+          ]
+        },
+        {
+          "title": "Global Emotes",
+          "emotes": [
+            "smile"
+          ]
+        }
+      ],
+      "canWrite": [
+        "smile",
+        "mapleFollow"
+      ]
+    }
+  },
+  {
+    "name": "they show too when the channel's own list doesn't load",
+    "given": {
+      "channel": [],
+      "sets": {
+        "0": {
+          "type": "globals",
+          "owner": "0",
+          "emotes": [
+            "smile"
+          ]
+        }
+      },
+      "owners": {
+        "1001": "Rowan",
+        "1002": "Hazel",
+        "2002": "Maple"
+      },
+      "mine": [
+        []
+      ],
+      "following": [
+        {
+          "name": "mapleFollow",
+          "type": "follower",
+          "owner": "2002"
+        }
+      ],
+      "down": [
+        "channel"
+      ]
+    },
+    "then": {
+      "menu": [
+        {
+          "title": "Channel Emotes",
+          "emotes": [
+            "mapleFollow"
+          ]
+        },
+        {
+          "title": "Global Emotes",
+          "emotes": [
+            "smile"
+          ]
+        }
+      ],
+      "canWrite": [
+        "smile",
+        "mapleFollow"
+      ]
+    }
+  },
+  {
+    "name": "when the list of all emotes fails, those from the sets stay",
+    "given": {
+      "channel": [],
+      "sets": {
+        "0": {
+          "type": "globals",
+          "owner": "0",
+          "emotes": [
+            "smile"
+          ]
+        }
+      },
+      "owners": {
+        "1001": "Rowan",
+        "1002": "Hazel",
+        "2002": "Maple"
+      },
+      "mine": [
+        []
+      ],
+      "following": [],
+      "down": [
+        1
+      ]
+    },
+    "then": {
+      "menu": [
+        {
+          "title": "Channel Emotes",
+          "emotes": []
+        },
+        {
+          "title": "Global Emotes",
+          "emotes": [
+            "smile"
+          ]
+        }
+      ],
+      "canWrite": [
+        "smile"
+      ]
+    }
+  },
+  {
+    "name": "when a later page keeps failing, the pages before it show",
+    "given": {
+      "channel": [],
+      "sets": {
+        "0": {
+          "type": "globals",
+          "owner": "0",
+          "emotes": [
+            "smile"
+          ]
+        }
+      },
+      "owners": {
+        "1001": "Rowan",
+        "1002": "Hazel",
+        "2002": "Maple"
+      },
+      "mine": [
+        [
+          {
+            "name": "hyped",
+            "type": "hypetrain",
+            "owner": "1001"
+          }
+        ],
+        [
+          {
+            "name": "pointy",
+            "type": "channelpoints",
+            "owner": "1002"
+          }
+        ]
+      ],
+      "following": [],
+      "down": [
+        2
+      ]
+    },
+    "then": {
+      "menu": [
+        {
+          "title": "Channel Emotes",
+          "emotes": []
+        },
+        {
+          "title": "Global Emotes",
+          "emotes": [
+            "smile"
+          ]
+        },
+        {
+          "title": "Unlocked Emotes",
+          "emotes": [
+            "hyped"
+          ]
+        }
+      ],
+      "canWrite": [
+        "smile",
+        "hyped"
+      ]
+    }
+  },
+  {
+    "name": "when the emotes for following fail, all the others show",
+    "given": {
+      "channel": [],
+      "sets": {
+        "0": {
+          "type": "globals",
+          "owner": "0",
+          "emotes": [
+            "smile"
+          ]
+        }
+      },
+      "owners": {
+        "1001": "Rowan",
+        "1002": "Hazel",
+        "2002": "Maple"
+      },
+      "mine": [
+        [
+          {
+            "name": "hyped",
+            "type": "hypetrain",
+            "owner": "1001"
+          }
+        ]
+      ],
+      "following": [],
+      "down": [
+        "following"
+      ]
+    },
+    "then": {
+      "menu": [
+        {
+          "title": "Channel Emotes",
+          "emotes": []
+        },
+        {
+          "title": "Global Emotes",
+          "emotes": [
+            "smile"
+          ]
+        },
+        {
+          "title": "Unlocked Emotes",
+          "emotes": [
+            "hyped"
+          ]
+        }
+      ],
+      "canWrite": [
+        "smile",
+        "hyped"
+      ]
+    }
+  },
+  {
+    "name": "an emote set that fails is filled in from the list, under the channel's name",
+    "given": {
+      "channel": [],
+      "sets": {
+        "0": {
+          "type": "globals",
+          "owner": "0",
+          "emotes": [
+            "smile"
+          ]
+        },
+        "11": {
+          "type": "subscriptions",
+          "owner": "1001",
+          "emotes": [
+            "rowanHi"
+          ],
+          "down": true
+        }
+      },
+      "owners": {
+        "1001": "Rowan",
+        "1002": "Hazel",
+        "2002": "Maple"
+      },
+      "mine": [
+        [
+          {
+            "name": "smile",
+            "type": "globals",
+            "owner": "0"
+          },
+          {
+            "name": "rowanHi",
+            "type": "subscriptions",
+            "owner": "1001"
+          }
+        ]
+      ],
+      "following": []
+    },
+    "then": {
+      "menu": [
+        {
+          "title": "Channel Emotes",
+          "emotes": []
+        },
+        {
+          "title": "Global Emotes",
+          "emotes": [
+            "smile"
+          ]
+        },
+        {
+          "title": "Rowan",
+          "emotes": [
+            "rowanHi"
+          ]
+        }
+      ],
+      "canWrite": [
+        "smile",
+        "rowanHi"
+      ]
+    },
+    "note": "Twitch takes many sets in one request, so one that fails takes the others with it."
+  },
+  {
+    "name": "an emote from a set and from the list is there once",
+    "given": {
+      "channel": [],
+      "sets": {
+        "0": {
+          "type": "globals",
+          "owner": "0",
+          "emotes": [
+            "smile"
+          ]
+        },
+        "11": {
+          "type": "subscriptions",
+          "owner": "1001",
+          "emotes": [
+            "rowanHi"
+          ]
+        }
+      },
+      "owners": {
+        "1001": "Rowan",
+        "1002": "Hazel",
+        "2002": "Maple"
+      },
+      "mine": [
+        [
+          {
+            "name": "smile",
+            "type": "globals",
+            "owner": "0"
+          },
+          {
+            "name": "rowanHi",
+            "type": "subscriptions",
+            "owner": "1001"
+          }
+        ]
+      ],
+      "following": []
+    },
+    "then": {
+      "menu": [
+        {
+          "title": "Channel Emotes",
+          "emotes": []
+        },
+        {
+          "title": "Global Emotes",
+          "emotes": [
+            "smile"
+          ]
+        },
+        {
+          "title": "Rowan",
+          "emotes": [
+            "rowanHi"
+          ]
+        }
+      ],
+      "canWrite": [
+        "smile",
+        "rowanHi"
+      ]
+    }
+  },
+  {
+    "name": "when two emotes have one name, writing it still gives the one from a set",
+    "given": {
+      "channel": [],
+      "sets": {
+        "0": {
+          "type": "globals",
+          "owner": "0",
+          "emotes": [
+            "smile"
+          ]
+        }
+      },
+      "owners": {
+        "1001": "Rowan",
+        "1002": "Hazel",
+        "2002": "Maple"
+      },
+      "mine": [
+        [
+          {
+            "id": "other-smile",
+            "name": "smile",
+            "type": "hypetrain",
+            "owner": "1001"
+          }
+        ]
+      ],
+      "following": []
+    },
+    "then": {
+      "menu": [
+        {
+          "title": "Channel Emotes",
+          "emotes": []
+        },
+        {
+          "title": "Global Emotes",
+          "emotes": [
+            "smile"
+          ]
+        },
+        {
+          "title": "Unlocked Emotes",
+          "emotes": [
+            "smile"
+          ]
+        }
+      ],
+      "canWrite": [
+        "smile"
+      ],
+      "kindOfSmile": "twitch global"
+    }
+  },
+  {
+    "name": "a subscriber can write the channel's emotes for followers in every chat",
+    "given": {
+      "channel": [],
+      "sets": {
+        "0": {
+          "type": "globals",
+          "owner": "0",
+          "emotes": [
+            "smile"
+          ]
+        }
+      },
+      "owners": {
+        "1001": "Rowan",
+        "1002": "Hazel",
+        "2002": "Maple"
+      },
+      "mine": [
+        [
+          {
+            "name": "rowanHi",
+            "type": "subscriptions",
+            "owner": "1001"
+          }
+        ]
+      ],
+      "following": [],
+      "followingElsewhere": {
+        "1001": [
+          {
+            "name": "rowanFollow",
+            "type": "follower",
+            "owner": "1001"
+          },
+          {
+            "name": "smile",
+            "type": "globals",
+            "owner": "0"
+          }
+        ]
+      }
+    },
+    "then": {
+      "menu": [
+        {
+          "title": "Channel Emotes",
+          "emotes": []
+        },
+        {
+          "title": "Global Emotes",
+          "emotes": [
+            "smile"
+          ]
+        },
+        {
+          "title": "Rowan",
+          "emotes": [
+            "rowanHi",
+            "rowanFollow"
+          ]
+        }
+      ],
+      "canWrite": [
+        "smile",
+        "rowanHi",
+        "rowanFollow"
+      ]
+    },
+    "note": "Twitch only lists them when asked about that one channel."
+  },
+  {
+    "name": "when that fails for one channel, the others still show",
+    "given": {
+      "channel": [],
+      "sets": {
+        "0": {
+          "type": "globals",
+          "owner": "0",
+          "emotes": [
+            "smile"
+          ]
+        }
+      },
+      "owners": {
+        "1001": "Rowan",
+        "1002": "Hazel",
+        "2002": "Maple"
+      },
+      "mine": [
+        [
+          {
+            "name": "rowanHi",
+            "type": "subscriptions",
+            "owner": "1001"
+          },
+          {
+            "name": "hazelHi",
+            "type": "subscriptions",
+            "owner": "1002"
+          }
+        ]
+      ],
+      "following": [],
+      "followingElsewhere": {
+        "1001": [
+          {
+            "name": "rowanFollow",
+            "type": "follower",
+            "owner": "1001"
+          }
+        ],
+        "1002": [
+          {
+            "name": "hazelFollow",
+            "type": "follower",
+            "owner": "1002"
+          }
+        ]
+      },
+      "down": [
+        "1001"
+      ]
+    },
+    "then": {
+      "menu": [
+        {
+          "title": "Channel Emotes",
+          "emotes": []
+        },
+        {
+          "title": "Global Emotes",
+          "emotes": [
+            "smile"
+          ]
+        },
+        {
+          "title": "Rowan",
+          "emotes": [
+            "rowanHi"
+          ]
+        },
+        {
+          "title": "Hazel",
+          "emotes": [
+            "hazelHi",
+            "hazelFollow"
+          ]
+        }
+      ],
+      "canWrite": [
+        "smile",
+        "rowanHi",
+        "hazelHi",
+        "hazelFollow"
+      ]
+    }
+  },
+  {
+    "name": "an emote without an owner is with the others",
+    "given": {
+      "channel": [],
+      "sets": {
+        "0": {
+          "type": "globals",
+          "owner": "0",
+          "emotes": [
+            "smile"
+          ]
+        }
+      },
+      "owners": {
+        "1001": "Rowan",
+        "1002": "Hazel",
+        "2002": "Maple"
+      },
+      "mine": [
+        [
+          {
+            "name": "lost",
+            "type": "subscriptions",
+            "owner": ""
+          }
+        ]
+      ],
+      "following": []
+    },
+    "then": {
+      "menu": [
+        {
+          "title": "Channel Emotes",
+          "emotes": []
+        },
+        {
+          "title": "Global Emotes",
+          "emotes": [
+            "smile"
+          ]
+        },
+        {
+          "title": "Other Emotes",
+          "emotes": [
+            "lost"
+          ]
+        }
+      ],
+      "canWrite": [
+        "smile",
+        "lost"
+      ]
+    }
+  },
+  {
+    "name": "subscriber emotes of the open channel have no second section",
+    "given": {
+      "channel": [
+        {
+          "name": "mapleSub",
+          "type": "subscriptions",
+          "owner": "2002"
+        }
+      ],
+      "sets": {
+        "0": {
+          "type": "globals",
+          "owner": "0",
+          "emotes": [
+            "smile"
+          ]
+        },
+        "21": {
+          "type": "subscriptions",
+          "owner": "2002",
+          "emotes": [
+            "mapleSub"
+          ]
+        }
+      },
+      "owners": {
+        "1001": "Rowan",
+        "1002": "Hazel",
+        "2002": "Maple"
+      },
+      "mine": [
+        [
+          {
+            "name": "mapleOld",
+            "type": "subscriptions",
+            "owner": "2002"
+          }
+        ]
+      ],
+      "following": []
+    },
+    "then": {
+      "menu": [
+        {
+          "title": "Channel Emotes",
+          "emotes": [
+            "mapleSub",
+            "mapleOld"
+          ]
+        },
+        {
+          "title": "Global Emotes",
+          "emotes": [
+            "smile"
+          ]
+        }
+      ],
+      "canWrite": [
+        "smile",
+        "mapleSub",
+        "mapleOld"
+      ]
+    }
+  }
+]

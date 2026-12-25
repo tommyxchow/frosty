@@ -3,6 +3,7 @@ import 'package:collection/collection.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:frosty/addresses.dart';
 import 'package:frosty/cache_manager.dart';
 import 'package:frosty/constants.dart';
 import 'package:frosty/models/badges.dart';
@@ -23,7 +24,6 @@ const String _ircActionPrefix = '\x01';
 const String _ircActionSuffix = '\x01';
 const int _ircActionPrefixLength = 8;
 const String _invalidUnicodeChar = '\u{E0000}';
-const String _twitchEmoteBaseUrl = 'https://static-cdn.jtvnw.net/emoticons/v2';
 const String _twitchIrcServer = 'tmi.twitch.tv';
 const String _emoteModeSuffix = '/default/dark/3.0';
 const double _emojiSizeOffset = 5.0;
@@ -1253,7 +1253,7 @@ class IRCMessage {
         localEmotes[emoteWord] = Emote(
           name: emoteWord,
           zeroWidth: false,
-          url: '$_twitchEmoteBaseUrl/$emoteId$_emoteModeSuffix',
+          url: '$twitchEmotePicturesUrl/$emoteId$_emoteModeSuffix',
           type: EmoteType.twitchSub,
         );
       }

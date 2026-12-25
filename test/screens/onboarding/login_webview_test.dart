@@ -3,6 +3,7 @@ import 'package:frosty/constants.dart';
 import 'package:frosty/screens/onboarding/login_webview.dart';
 import 'package:frosty/screens/onboarding/onboarding_login.dart';
 import 'package:frosty/screens/settings/account/widgets/profile_card.dart';
+import 'package:frosty/utils/twitch_oauth_scopes.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../support/cases.dart';
@@ -53,7 +54,10 @@ void main() {
             await tester.tap(find.text('Connect with Twitch'));
           case 'moderator tools':
             await app.show(const SizedBox());
-            openEnableModeratorTools(app.auth);
+            openAllowFeature(app.auth, TwitchFeature.moderatorTools);
+          case 'emotes':
+            await app.show(const Text('Chat'));
+            openAllowFeature(app.auth, TwitchFeature.everyEmote);
         }
         await tester.pumpAndSettle();
         expect(findWebView(), findsOneWidget);
