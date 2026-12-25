@@ -69,6 +69,7 @@ class ChatMessage extends StatelessWidget {
         username: username,
         userId: userId,
         displayName: ircMessage.tags['display-name'] ?? username,
+        inputChatStore: inputChatStore,
         onActivateSourceTab: onActivateSourceTab,
       ),
     );
@@ -82,6 +83,7 @@ class ChatMessage extends StatelessWidget {
       context,
       login: nickname,
       chatStore: chatStore,
+      inputChatStore: inputChatStore,
       onActivateSourceTab: onActivateSourceTab,
       onFailed: _effectiveInputStore.updateNotification,
     );
@@ -286,6 +288,8 @@ class ChatMessage extends StatelessWidget {
                           return ReplyThread(
                             selectedMessage: ircMessage,
                             chatStore: chatStore,
+                            inputChatStore: inputChatStore,
+                            onActivateSourceTab: onActivateSourceTab,
                           );
                         },
                       ),

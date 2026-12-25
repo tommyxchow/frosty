@@ -1,6 +1,8 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frosty/screens/channel/chat/widgets/chat_tabs.dart';
+import 'package:frosty/screens/channel/chat/widgets/chat_user_modal.dart';
+import 'package:frosty/screens/channel/chat/widgets/reply_thread.dart';
 import 'package:frosty/widgets/chat_input/chat_text_field.dart';
 import 'package:http_mock_adapter/http_mock_adapter.dart';
 import 'package:material_ui/material_ui.dart';
@@ -402,6 +404,49 @@ void main() {
           ],
           ['2002', '2002', '1002'],
         );
+      });
+    });
+
+    testWidgets("a sheet about the other chat's messages works for this one", (
+      tester,
+    ) async {
+      await withMerged(tester, (screen, fern) async {
+        await screen.receive([
+          chatLine('see tree.pdf', from: 'Oak', id: 'maple-3'),
+          chatLine(
+            '@Oak thanks',
+            from: 'Ivy',
+            id: 'maple-4',
+            tags: {
+              'reply-parent-msg-id': 'maple-3',
+              'reply-parent-display-name': 'Oak',
+              'reply-parent-user-login': 'oak',
+              'reply-parent-msg-body': 'question',
+            },
+          ),
+        ]);
+
+        Future<void> tapTheLinkIn(Type sheet) async {
+          screen.chat.updateNotification('');
+          await screen.tapText('tree.pdf', within: find.byType(sheet));
+          expect(screen.chat.notification, 'Can\'t open "tree.pdf"');
+          await screen.tapAway();
+        }
+
+        await screen.tapText('Oak', within: screen.message('see tree.pdf'));
+        await tapTheLinkIn(ChatUserModal);
+        await screen.tapText('question', within: screen.message('thanks'));
+        await tapTheLinkIn(ReplyThread);
+
+        await screen.tapText('question', within: screen.message('thanks'));
+        await screen.longPress(
+          find.descendant(
+            of: find.byType(ReplyThread),
+            matching: find.textContaining('thanks', findRichText: true),
+          ),
+        );
+        await screen.tap(find.text('Reply to message'));
+        expect(_selected(tester), 'MapleTree');
       });
     });
 

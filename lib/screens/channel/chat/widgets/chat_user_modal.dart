@@ -19,6 +19,9 @@ class ChatUserModal extends StatefulWidget {
   final String username;
   final String displayName;
   final String userId;
+
+  /// See [ChatMessage.inputChatStore].
+  final ChatStore? inputChatStore;
   final VoidCallback? onActivateSourceTab;
 
   const ChatUserModal({
@@ -27,6 +30,7 @@ class ChatUserModal extends StatefulWidget {
     required this.username,
     required this.displayName,
     required this.userId,
+    this.inputChatStore,
     this.onActivateSourceTab,
   });
 
@@ -37,6 +41,7 @@ class ChatUserModal extends StatefulWidget {
     required String login,
     required ChatStore chatStore,
     required void Function(String reason) onFailed,
+    ChatStore? inputChatStore,
     VoidCallback? onActivateSourceTab,
   }) async {
     final UserTwitch user;
@@ -61,6 +66,7 @@ class ChatUserModal extends StatefulWidget {
         username: user.login,
         userId: user.id,
         displayName: user.displayName,
+        inputChatStore: inputChatStore,
         onActivateSourceTab: onActivateSourceTab,
       ),
     );
@@ -165,6 +171,8 @@ class _ChatUserModalState extends State<ChatUserModal> {
                         itemBuilder: (context, index) => ChatMessage(
                           ircMessage: userMessages[index],
                           chatStore: widget.chatStore,
+                          inputChatStore: widget.inputChatStore,
+                          onActivateSourceTab: widget.onActivateSourceTab,
                           isModal: true,
                           forceTimestamp: true,
                         ),
