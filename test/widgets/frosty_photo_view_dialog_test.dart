@@ -200,9 +200,7 @@ void main() {
     });
   });
 
-  // Bug: a zoomed photo should move up and down too. It can only be moved
-  // sideways, since the drag that closes a photo still catches the finger.
-  testWidgets('a zoomed photo cannot be moved up and down', (tester) async {
+  testWidgets('a zoomed photo can be moved up and down', (tester) async {
     await withImages(tester, (app, images) async {
       await _open(tester, app, images);
       await _doubleTap(tester);
@@ -214,7 +212,7 @@ void main() {
         const Duration(milliseconds: 300),
       );
       await tester.pumpAndSettle();
-      expect(_center(tester), before);
+      expect(_center(tester).dy, greaterThan(before.dy));
     }, size: const Size(100, 1000));
   });
 

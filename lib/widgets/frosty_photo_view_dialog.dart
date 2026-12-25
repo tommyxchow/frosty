@@ -80,6 +80,8 @@ class _FrostyPhotoViewDialogState extends State<FrostyPhotoViewDialog>
 
   @override
   Widget build(BuildContext context) {
+    final canDrag = photoViewScaleState == PhotoViewScaleState.initial;
+
     // Create full resolution URL
     final fullResUrl = widget.imageUrl.replaceFirst('-{width}x{height}', '');
     // Only stream card thumbnails include the placeholder; emotes do not.
@@ -113,19 +115,21 @@ class _FrostyPhotoViewDialogState extends State<FrostyPhotoViewDialog>
           child: const SizedBox.expand(),
         ),
         // Use a GestureDetector so we can track vertical drags and translate the
-        // PhotoView accordingly. When the photo is zoomed (not initial) we disable dragging.
+        // PhotoView accordingly. A zoomed photo gets every drag itself, so there can
+        // be no handler at all then.
         GestureDetector(
           behavior: HitTestBehavior.opaque,
-          onVerticalDragStart: (_) {
-            if (_resetController.isAnimating) _resetController.stop();
-            // Reset swipe direction for new drag
-            _swipeDirection = 1.0;
-          },
-          onVerticalDragUpdate:
-              photoViewScaleState == PhotoViewScaleState.initial
+          onVerticalDragStart: canDrag
+              ? (_) {
+                  if (_resetController.isAnimating) _resetController.stop();
+                  // Reset swipe direction for new drag
+                  _swipeDirection = 1.0;
+                }
+              : null,
+          onVerticalDragUpdate: canDrag
               ? (details) => setState(() => _dragOffset += details.delta.dy)
               : null,
-          onVerticalDragEnd: photoViewScaleState == PhotoViewScaleState.initial
+          onVerticalDragEnd: canDrag
               ? (details) {
                   final velocity = details.velocity.pixelsPerSecond.dy;
                   final isFlick = velocity.abs() > 700;
