@@ -404,19 +404,31 @@ abstract class AuthBase with Store {
   }
 
   /// Reads what was saved about the last sign-in and returns its token.
+  ///
+  /// Android can fail to read a single entry for good. Only the token is worth
+  /// failing for: without one of the others the person is still signed in.
   Future<String?> _readSavedSignIn() async {
+    Future<String?> readIfPossible(String key) async {
+      try {
+        return await _storage.read(key: key);
+      } catch (e) {
+        debugPrint('Reading $key failed: $e');
+        return null;
+      }
+    }
+
     final signOuts = _signOuts;
-    final stored = await Future.wait([
-      _storage.read(key: _moderatorOptInUserIdKey),
-      _storage.read(key: _lastUserIdKey),
+    final (token, moderatorOptInUserId, lastUserId, gqlToken) = await (
       _storage.read(key: _userTokenKey),
-      _storage.read(key: _gqlTokenKey),
-    ]);
+      readIfPossible(_moderatorOptInUserIdKey),
+      readIfPossible(_lastUserIdKey),
+      readIfPossible(_gqlTokenKey),
+    ).wait;
     if (_signOuts != signOuts) return null;
-    _moderatorOptInUserId = stored[0];
-    _lastUserId = stored[1];
-    _gqlToken = stored[3];
-    return stored[2];
+    _moderatorOptInUserId = moderatorOptInUserId;
+    _lastUserId = lastUserId;
+    _gqlToken = gqlToken;
+    return token;
   }
 
   /// Switches to the saved guest token, or to a new one when it is missing or no

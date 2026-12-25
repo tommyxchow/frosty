@@ -383,5 +383,96 @@
       "user": "9001",
       "connectionProblem": false
     }
+  },
+  {
+    "name": "entries the phone can't read anymore don't keep anyone signed out",
+    "given": {
+      "saved": {
+        "user_token": "FAKE-WILLOW",
+        "gql_token": "FAKE-WEB",
+        "last_user_id": "9001",
+        "moderator_scopes_opt_in_user_id": "9001"
+      },
+      "tokens": {
+        "FAKE-WILLOW": {
+          "id": "9001",
+          "name": "Willow",
+          "permissions": [
+            "chat:read"
+          ]
+        }
+      }
+    },
+    "when": [
+      {
+        "phone": "can't read",
+        "entries": [
+          "gql_token",
+          "last_user_id",
+          "moderator_scopes_opt_in_user_id"
+        ]
+      },
+      {
+        "app": "starts"
+      }
+    ],
+    "then": {
+      "signedIn": true,
+      "user": "9001",
+      "token": "FAKE-WILLOW",
+      "webSession": null,
+      "connectionProblem": false,
+      "saved": {
+        "user_token": "FAKE-WILLOW",
+        "gql_token": "FAKE-WEB",
+        "last_user_id": "9001",
+        "moderator_scopes_opt_in_user_id": "9001"
+      }
+    }
+  },
+  {
+    "name": "a token the phone can't read opens the app as a guest and deletes nothing",
+    "given": {
+      "saved": {
+        "user_token": "FAKE-WILLOW",
+        "gql_token": "FAKE-WEB",
+        "last_user_id": "9001",
+        "moderator_scopes_opt_in_user_id": "9001"
+      },
+      "tokens": {
+        "FAKE-WILLOW": {
+          "id": "9001",
+          "name": "Willow",
+          "permissions": [
+            "chat:read"
+          ]
+        }
+      }
+    },
+    "when": [
+      {
+        "phone": "can't read",
+        "entries": [
+          "user_token"
+        ]
+      },
+      {
+        "app": "starts"
+      },
+      {
+        "after": 10
+      }
+    ],
+    "then": {
+      "signedIn": false,
+      "connectionProblem": false,
+      "saved": {
+        "user_token": "FAKE-WILLOW",
+        "gql_token": "FAKE-WEB",
+        "last_user_id": "9001",
+        "moderator_scopes_opt_in_user_id": "9001",
+        "default_token": "FAKE-NEW-GUEST"
+      }
+    }
   }
 ]

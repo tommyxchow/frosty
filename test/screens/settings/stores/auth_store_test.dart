@@ -172,6 +172,8 @@ Future<void> _play(
       twitch.offline = false;
     case {'phone': 'locks its storage'}:
       app.phone.secureStorage.failing = true;
+    case {'phone': "can't read", 'entries': final List<dynamic> keys}:
+      app.phone.secureStorage.unreadable.addAll(keys.cast());
     case {'phone': 'unlocks its storage'}:
       app.phone.secureStorage.failing = false;
     case {'after': final num seconds}:
