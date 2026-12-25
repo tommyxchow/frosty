@@ -1,6 +1,8 @@
 # Builds a branch on a GitHub Mac, opens it in the iPhone simulator, and runs a
 # Maestro flow from .maestro/. The run's artifact holds the flow's pictures and a
-# video of it. How to start it is in AGENTS.md.
+# video of it. How to start it is in AGENTS.md. With `walks`, it runs those of
+# .maestro/walks/ against the pretend Twitch instead, which docs/pretend-twitch.md
+# is about.
 name: iOS simulator
 on:
   # These two keep a native build and a simulator that has started before in main's
@@ -16,11 +18,17 @@ on:
       flow:
         description: The flow to run, a file name in .maestro without .yaml
         default: home
+      walks:
+        description: The walks to run in place of a flow, with spaces between them, or all
+        default: ''
+      times:
+        description: How many times in a row to run the walks
+        default: '1'
 permissions:
   contents: read
 concurrency:
   # A newer run of the same flow on the same branch replaces the older one.
-  group: ios-simulator-${{ github.ref }}-${{ inputs.flow }}
+  group: ios-simulator-${{ github.ref }}-${{ inputs.flow }}-${{ inputs.walks }}-${{ inputs.times }}
   cancel-in-progress: true
 env:
   FLOW: ${{ inputs.flow || 'home' }}
@@ -32,15 +40,18 @@ env:
 jobs:
   simulator:
     name: Build and run a flow
+    if: inputs.walks == ''
     runs-on: xcode-27
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - &checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - name: Check the flow exists
         run: test -f ".maestro/$FLOW.yaml"
-      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
+      - &flutter
+        uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
         id: flutter
         with:
           flutter-version-file: pubspec.yaml
@@ -48,7 +59,8 @@ jobs:
           cache-key: 'flutter-ios-debug-:version:-:hash:'
       # Nearly halves the download on later runs. Flutter only checks that these
       # folders exist, and a debug build for the simulator uses none of them.
-      - name: Drop the parts of Flutter this never uses, before they're cached
+      - &trim
+        name: Drop the parts of Flutter this never uses, before they're cached
         if: steps.flutter.outputs.CACHE-HIT != 'true'
         run: |
           cd "$FLUTTER_ROOT/bin/cache"
@@ -58,7 +70,8 @@ jobs:
       # changes with the packages, the ios folder, this workflow, or Xcode.
       # Never cache App.framework or the finished app: they hold the Twitch
       # secret, and a pull request from a fork can read main's caches.
-      - name: Name the native build after what goes into it
+      - &keys
+        name: Name the native build after what goes into it
         run: |
           xcode=$(xcodebuild -version | tail -1 | cut -d' ' -f3)
           echo "NATIVE_KEY=ios-simulator-app-$xcode-$FILES" >> "$GITHUB_ENV"
@@ -68,29 +81,34 @@ jobs:
           FILES: ${{ hashFiles('pubspec.*', 'ios/**', '.github/workflows/ios-simulator.yml') }}
           PACKAGES: ${{ hashFiles('pubspec.lock', 'ios/**/Package.resolved') }}
           DEVICE_FILES: ${{ hashFiles('.github/ios-simulator-*', '.github/workflows/ios-simulator.yml') }}
-      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      - &native-cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         id: native
         with:
           path: native-app
           key: ${{ env.NATIVE_KEY }}
       # Swift packages, and native code compiled from the same sources before.
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      - &packages-cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         if: steps.native.outputs.cache-hit != 'true'
         with:
           path: |
             build/ios/SourcePackages
             ${{ runner.temp }}/xcode-cache
           key: ${{ env.PACKAGES_KEY }}
-      - run: flutter pub get
+      - &packages
+        run: flutter pub get
       # The first start of a new simulator keeps the Mac busy for over a minute, so
       # one that has started before is kept. It's saved before Frosty goes on it,
       # since the app holds the Twitch secret.
-      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      - &device-cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         id: device
         with:
           path: simulator
           key: ${{ env.DEVICE_KEY }}
-      - name: Start a new simulator once and set it up
+      - &new-device
+        name: Start a new simulator once and set it up
         if: steps.device.outputs.cache-hit != 'true'
         run: |
           # iOS 27.0, since Maestro reads the screen several times slower on 27.2.
@@ -113,14 +131,16 @@ jobs:
           xcrun simctl shutdown "$device"
           cp -Rc "$HOME/Library/Developer/CoreSimulator/Devices/$device" simulator/device
           echo "$device" > simulator/id
-      - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      - &save-device
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         if: steps.device.outputs.cache-hit != 'true'
         with:
           path: simulator
           key: ${{ env.DEVICE_KEY }}
       # Both take a while and don't need the build, so they run beside it, and the
       # flow step waits for them.
-      - name: Start the simulator and download Maestro, in the background
+      - &start
+        name: Start the simulator and download Maestro, in the background
         if: github.event_name == 'workflow_dispatch'
         run: |
           device=$(cat simulator/id)
@@ -133,7 +153,8 @@ jobs:
           xcrun simctl bootstatus "$device" -b > "$RUNNER_TEMP/boot.log" 2>&1 &
           (curl -fsSL --retry 3 -o "$RUNNER_TEMP/maestro.part" "https://github.com/mobile-dev-inc/Maestro/releases/download/cli-$MAESTRO_VERSION/maestro.zip" &&
             mv "$RUNNER_TEMP/maestro.part" "$RUNNER_TEMP/maestro.zip") > "$RUNNER_TEMP/curl.log" 2>&1 &
-      - name: Build the native app
+      - &native
+        name: Build the native app
         if: steps.native.outputs.cache-hit != 'true'
         run: |
           flutter build ios --simulator --debug
@@ -146,7 +167,8 @@ jobs:
           FLUTTER_XCODE_COMPILATION_CACHE_ENABLE_CACHING: 'YES'
           FLUTTER_XCODE_COMPILATION_CACHE_CAS_PATH: ${{ runner.temp }}/xcode-cache
       # Saved before the flow runs, so a flow that fails doesn't lose the build.
-      - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      - &save-native
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         if: steps.native.outputs.cache-hit != 'true'
         with:
           path: native-app
@@ -196,5 +218,60 @@ jobs:
         with:
           name: pictures
           path: pictures
+          if-no-files-found: ignore
+          retention-days: 14
+  walks:
+    name: Build and walk
+    if: inputs.walks != ''
+    runs-on: xcode-27
+    timeout-minutes: 90
+    # No step here may use a secret, and the build needs none.
+    steps:
+      - *checkout
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: 1.5.0
+      - *flutter
+      - *trim
+      - *keys
+      - *native-cache
+      - *packages-cache
+      - *packages
+      - *device-cache
+      - *new-device
+      - *save-device
+      - *start
+      - *native
+      - *save-native
+      - name: Build the Dart code for the pretend Twitch and add it to the app
+        run: |
+          define() { printf '%s' "$1" | base64; }
+          flutter assemble --no-version-check --output="$RUNNER_TEMP/dart" \
+            -dTargetPlatform=ios -dTargetFile=lib/main.dart -dBuildMode=debug -dIosArchs=arm64 \
+            -dSdkRoot="$(xcrun --sdk iphonesimulator --show-sdk-path)" -dTrackWidgetCreation=true \
+            --DartDefines="$(define CLIENT_ID=pretend),$(define TEST_SERVER=localhost:4000)" debug_ios_bundle_flutter_assets
+          mv native-app/Runner.app "$RUNNER_TEMP/"
+          cp -R "$RUNNER_TEMP/dart/App.framework" "$RUNNER_TEMP/Runner.app/Frameworks/"
+          # The pretend Twitch has no https. Only this copy of the app may do without.
+          plutil -insert NSAppTransportSecurity -json '{"NSAllowsArbitraryLoads": true}' "$RUNNER_TEMP/Runner.app/Info.plist"
+          codesign --force --sign - --preserve-metadata=entitlements "$RUNNER_TEMP/Runner.app"
+      - name: Walk
+        run: |
+          for _ in {1..90}; do [ -f "$RUNNER_TEMP/maestro.zip" ] && break; sleep 2; done
+          [ -f "$RUNNER_TEMP/maestro.zip" ] || { cat "$RUNNER_TEMP/curl.log"; exit 1; }
+          echo "$MAESTRO_SHA256  $RUNNER_TEMP/maestro.zip" | shasum -a 256 -c
+          unzip -q "$RUNNER_TEMP/maestro.zip" -d "$RUNNER_TEMP"
+          xcrun simctl bootstatus "$DEVICE" -b
+          xcrun simctl install "$DEVICE" "$RUNNER_TEMP/Runner.app"
+          [ "$WALKS" = all ] && WALKS=
+          MAESTRO="$RUNNER_TEMP/maestro/bin/maestro" bun pretend-twitch/walks.ts --times "$TIMES" "$WALKS"
+        env:
+          WALKS: ${{ inputs.walks }}
+          TIMES: ${{ inputs.times }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: walks
+          path: build/walks
           if-no-files-found: ignore
           retention-days: 14
