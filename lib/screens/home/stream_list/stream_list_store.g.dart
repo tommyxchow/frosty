@@ -39,6 +39,14 @@ mixin _$ListStore on ListStoreBase, Store {
         () => super.streams,
         name: 'ListStoreBase.streams',
       )).value;
+  Computed<List<StreamTwitch>>? _$unpinnedStreamsComputed;
+
+  @override
+  List<StreamTwitch> get unpinnedStreams =>
+      (_$unpinnedStreamsComputed ??= Computed<List<StreamTwitch>>(
+        () => super.unpinnedStreams,
+        name: 'ListStoreBase.unpinnedStreams',
+      )).value;
   Computed<List<dynamic>>? _$allPinnedChannelsComputed;
 
   @override
@@ -105,6 +113,26 @@ mixin _$ListStore on ListStoreBase, Store {
         super._isAllStreamsLoading = value;
       },
     );
+  }
+
+  late final _$_hasLoadedStreamsAtom = Atom(
+    name: 'ListStoreBase._hasLoadedStreams',
+    context: context,
+  );
+
+  bool get hasLoadedStreams {
+    _$_hasLoadedStreamsAtom.reportRead();
+    return super._hasLoadedStreams;
+  }
+
+  @override
+  bool get _hasLoadedStreams => hasLoadedStreams;
+
+  @override
+  set _hasLoadedStreams(bool value) {
+    _$_hasLoadedStreamsAtom.reportWrite(value, super._hasLoadedStreams, () {
+      super._hasLoadedStreams = value;
+    });
   }
 
   late final _$_pinnedStreamsAtom = Atom(
@@ -428,6 +456,7 @@ hasMore: ${hasMore},
 isLoading: ${isLoading},
 hasMoreOfflineChannels: ${hasMoreOfflineChannels},
 streams: ${streams},
+unpinnedStreams: ${unpinnedStreams},
 allPinnedChannels: ${allPinnedChannels},
 offlineChannels: ${offlineChannels},
 error: ${error}

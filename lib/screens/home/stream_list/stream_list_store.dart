@@ -68,6 +68,10 @@ abstract class ListStoreBase with Store {
   @readonly
   bool _isAllStreamsLoading = false;
 
+  /// Whether the streams have loaded before, even if nobody was live.
+  @readonly
+  var _hasLoadedStreams = false;
+
   @readonly
   var _pinnedStreams = ObservableList<StreamTwitch>();
 
@@ -110,6 +114,18 @@ abstract class ListStoreBase with Store {
       )
       .toList()
       .asObservable();
+
+  /// The [streams] without the pinned ones, which the followed list has in a
+  /// section of their own.
+  @computed
+  List<StreamTwitch> get unpinnedStreams {
+    if (listType != ListType.followed) return streams;
+
+    final pinnedChannelIds = settingsStore.pinnedChannelIds.toSet();
+    return streams
+        .where((stream) => !pinnedChannelIds.contains(stream.userId))
+        .toList();
+  }
 
   /// All pinned channels (only live streams).
   @computed
@@ -253,6 +269,7 @@ abstract class ListStoreBase with Store {
       ].asObservable();
       _streamsCursor = newStreams.pagination['cursor'];
 
+      _hasLoadedStreams = true;
       _streamsError = null;
       _nextPageFailed = false;
     } catch (e) {

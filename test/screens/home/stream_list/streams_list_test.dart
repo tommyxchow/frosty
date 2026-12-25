@@ -166,12 +166,35 @@ void main() {
       await shows(tester, 'top', nobody, ['No top streams']);
     });
 
-    // Bug: the offline section is missing, so when nobody is live there is no
-    // way to reach the channels someone follows. It should still be there.
-    testWidgets('the followed list says so, without the offline section', (
+    testWidgets('the followed list says so, above the offline section', (
       tester,
     ) async {
-      await shows(tester, 'followed', nobody, ['No followed streams']);
+      await shows(tester, 'followed', nobody, [
+        'No followed streams',
+        'OFFLINE',
+      ]);
+    });
+
+    testWidgets('offline channels can still be opened', (tester) async {
+      await withApp(tester, (app) async {
+        await app.signIn();
+        app.twitchAnswers([
+          {'asked': _followed, ...nobody},
+          {
+            'asked': _offline,
+            'gives': {
+              'followed': ['Hazel'],
+            },
+            'takes': 3,
+          },
+        ]);
+        await _show(app, 'followed');
+        await tester.settle();
+        await tester.tapAndWait(find.text('OFFLINE'));
+        expect(tester.shownText, ['No followed streams', 'OFFLINE']);
+        await tester.after(2);
+        expect(find.text('Hazel'), findsOneWidget);
+      });
     });
 
     testWidgets('a category says so', (tester) async {
@@ -189,13 +212,12 @@ void main() {
         tester,
         'followed',
         {'status': 500},
-        ['Server error. Please try again later'],
+        ['Server error. Please try again later', 'OFFLINE'],
       );
     });
 
-    // Bug: a live pin is hidden because the followed list is empty, as after
-    // unfollowing a pinned channel. It should be under Pinned.
-    testWidgets('a pinned channel that is live is not shown', (tester) async {
+    // As after unfollowing a pinned channel.
+    testWidgets('a pinned channel that is live is still shown', (tester) async {
       await withApp(
         tester,
         settings: {
@@ -214,7 +236,12 @@ void main() {
           ]);
           await _show(app, 'followed');
           await tester.settle();
-          expect(tester.shownText, ['No followed streams']);
+          expect(tester.shownText.where(_isNameOrHeader), [
+            'PINNED',
+            'Maple',
+            'ALL',
+            'OFFLINE',
+          ]);
         },
       );
     });

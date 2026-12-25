@@ -141,71 +141,36 @@ class _StreamsListState extends State<StreamsList>
       child: Observer(
         builder: (_) {
           final extraTopPadding = _extraTopPadding;
-          Widget? statusWidget;
+          if (!_listStore.hasLoadedStreams && _listStore.streamsError == null) {
+            // Show skeleton loaders while loading
+            final settingsStore = context.watch<SettingsStore>();
+            final isLargeCard = settingsStore.largeStreamCard;
+            final isFollowingTab = widget.listType == ListType.followed;
+            final pinnedChannelCount = settingsStore.pinnedChannelIds.length;
 
-          if (_listStore.streams.isEmpty) {
-            if (_listStore.isLoading && _listStore.streamsError == null) {
-              // Show skeleton loaders while loading
-              final settingsStore = context.watch<SettingsStore>();
-              final isLargeCard = settingsStore.largeStreamCard;
-              final isFollowingTab = widget.listType == ListType.followed;
-              final pinnedChannelCount = settingsStore.pinnedChannelIds.length;
+            return CustomScrollView(
+              slivers: [
+                // Add padding for app bar
+                SliverTopPadding(extraTopPadding: extraTopPadding),
 
-              return CustomScrollView(
-                slivers: [
-                  // Add padding for app bar
-                  SliverTopPadding(extraTopPadding: extraTopPadding),
-
-                  // Show pinned section if following tab and has pinned channels
-                  if (isFollowingTab && pinnedChannelCount > 0) ...[
-                    SliverToBoxAdapter(
-                      child: Builder(
-                        builder: (context) => SectionHeader(
-                          'Pinned',
-                          isFirst: true,
-                          padding: EdgeInsets.fromLTRB(
-                            16 + MediaQuery.of(context).padding.left,
-                            8,
-                            16 + MediaQuery.of(context).padding.right,
-                            8,
-                          ),
+                // Show pinned section if following tab and has pinned channels
+                if (isFollowingTab && pinnedChannelCount > 0) ...[
+                  SliverToBoxAdapter(
+                    child: Builder(
+                      builder: (context) => SectionHeader(
+                        'Pinned',
+                        isFirst: true,
+                        padding: EdgeInsets.fromLTRB(
+                          16 + MediaQuery.of(context).padding.left,
+                          8,
+                          16 + MediaQuery.of(context).padding.right,
+                          8,
                         ),
                       ),
                     ),
-                    SliverList.builder(
-                      itemCount: pinnedChannelCount,
-                      itemBuilder: (context, index) {
-                        if (isLargeCard) {
-                          return LargeStreamCardSkeletonLoader(
-                            showThumbnail: settingsStore.showThumbnails,
-                            showCategory: widget.listType != ListType.category,
-                          );
-                        } else {
-                          return StreamCardSkeletonLoader(
-                            showThumbnail: settingsStore.showThumbnails,
-                            showCategory: widget.listType != ListType.category,
-                          );
-                        }
-                      },
-                    ),
-                    SliverToBoxAdapter(
-                      child: Builder(
-                        builder: (context) => SectionHeader(
-                          'All',
-                          isFirst: true,
-                          padding: EdgeInsets.fromLTRB(
-                            16 + MediaQuery.of(context).padding.left,
-                            8,
-                            16 + MediaQuery.of(context).padding.right,
-                            8,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-
+                  ),
                   SliverList.builder(
-                    itemCount: isFollowingTab && pinnedChannelCount > 0 ? 5 : 8,
+                    itemCount: pinnedChannelCount,
                     itemBuilder: (context, index) {
                       if (isLargeCard) {
                         return LargeStreamCardSkeletonLoader(
@@ -220,44 +185,75 @@ class _StreamsListState extends State<StreamsList>
                       }
                     },
                   ),
-                  SliverBottomPadding(),
+                  SliverToBoxAdapter(
+                    child: Builder(
+                      builder: (context) => SectionHeader(
+                        'All',
+                        isFirst: true,
+                        padding: EdgeInsets.fromLTRB(
+                          16 + MediaQuery.of(context).padding.left,
+                          8,
+                          16 + MediaQuery.of(context).padding.right,
+                          8,
+                        ),
+                      ),
+                    ),
+                  ),
                 ],
-              );
-            } else {
-              statusWidget = AlertMessage(
-                message:
-                    _listStore.streamsError ??
-                    switch (widget.listType) {
-                      ListType.followed => 'No followed streams',
-                      ListType.top => 'No top streams',
-                      ListType.category => 'No live streams',
-                    },
-                vertical: true,
-              );
-            }
-          }
 
-          if (statusWidget != null) {
-            return CustomScrollView(
-              slivers: [
-                SliverFillRemaining(child: Center(child: statusWidget)),
+                SliverList.builder(
+                  itemCount: isFollowingTab && pinnedChannelCount > 0 ? 5 : 8,
+                  itemBuilder: (context, index) {
+                    if (isLargeCard) {
+                      return LargeStreamCardSkeletonLoader(
+                        showThumbnail: settingsStore.showThumbnails,
+                        showCategory: widget.listType != ListType.category,
+                      );
+                    } else {
+                      return StreamCardSkeletonLoader(
+                        showThumbnail: settingsStore.showThumbnails,
+                        showCategory: widget.listType != ListType.category,
+                      );
+                    }
+                  },
+                ),
+                SliverBottomPadding(),
               ],
             );
           }
 
           final settingsStore = context.watch<SettingsStore>();
 
-          final unpinnedStreams = widget.listType == ListType.followed
-              ? _listStore.streams
-                    .where(
-                      (stream) => !settingsStore.pinnedChannelIds.contains(
-                        stream.userId,
-                      ),
-                    )
-                    .toList()
-              : _listStore.streams;
+          final unpinnedStreams = _listStore.unpinnedStreams;
 
           final isFollowingTab = widget.listType == ListType.followed;
+
+          // What to say in place of the streams when there are none.
+          Widget? statusWidget;
+          if (unpinnedStreams.isEmpty &&
+              (_listStore.streamsError != null ||
+                  !isFollowingTab ||
+                  _listStore.allPinnedChannels.isEmpty)) {
+            statusWidget = AlertMessage(
+              message:
+                  _listStore.streamsError ??
+                  switch (widget.listType) {
+                    ListType.followed => 'No followed streams',
+                    ListType.top => 'No top streams',
+                    ListType.category => 'No live streams',
+                  },
+              vertical: true,
+            );
+
+            // The followed list still has its other sections.
+            if (!isFollowingTab) {
+              return CustomScrollView(
+                slivers: [
+                  SliverFillRemaining(child: Center(child: statusWidget)),
+                ],
+              );
+            }
+          }
 
           return Stack(
             alignment: AlignmentDirectional.bottomCenter,
@@ -390,7 +386,16 @@ class _StreamsListState extends State<StreamsList>
                               );
                             },
                           ),
-                          if (_listStore.nextPageFailed)
+                          if (statusWidget != null)
+                            SliverToBoxAdapter(
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 48,
+                                ),
+                                child: statusWidget,
+                              ),
+                            )
+                          else if (_listStore.nextPageFailed)
                             SliverMessage(_listStore.streamsError),
                           // Add offline followed channels section for following tab
                           if (isFollowingTab) ...[
