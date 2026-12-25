@@ -17,6 +17,7 @@ import 'package:frosty/screens/channel/chat/stores/sleep_timer.dart';
 import 'package:frosty/screens/settings/stores/auth_store.dart';
 import 'package:frosty/screens/settings/stores/settings_store.dart';
 import 'package:frosty/stores/global_assets_store.dart';
+import 'package:frosty/utils.dart';
 import 'package:json_annotation/json_annotation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mobx/mobx.dart';
@@ -517,7 +518,8 @@ abstract class ChatTabsStoreBase with Store {
     required String channelLogin,
     required String displayName,
   }) {
-    return ChatStore(
+    late final ChatStore chatStore;
+    return chatStore = ChatStore(
       twitchApi: twitchApi,
       channelName: channelLogin,
       channelId: channelId,
@@ -525,6 +527,7 @@ abstract class ChatTabsStoreBase with Store {
       auth: authStore,
       settings: settingsStore,
       sleepTimer: _sleepTimer,
+      onSendFailed: (reason) => _showSendFailure(chatStore, reason),
       chatDetailsStore: ChatDetailsStore(
         twitchApi: twitchApi,
         channelName: channelLogin,
@@ -537,6 +540,14 @@ abstract class ChatTabsStoreBase with Store {
         globalAssetsStore: globalAssetsStore,
       ),
     );
+  }
+
+  /// Says why a message to [chat] wasn't sent, in the chat that is shown.
+  void _showSendFailure(ChatStore chat, String reason) {
+    final shown = activeChatStore;
+    if (shown == chat) return chat.updateNotification(reason);
+    final name = getReadableName(chat.displayName, chat.channelName);
+    shown.updateNotification('$name: $reason');
   }
 
   /// Toggles merged chat mode. Only already-activated tabs are included;
@@ -867,10 +878,14 @@ abstract class ChatTabsStoreBase with Store {
           outgoingStore.assetsStore.showEmoteMenu = false;
           // Unfocus input
           outgoingStore.unfocusInput();
-          // Clear text input
-          outgoingStore.textController.clear();
-          // Clear reply state
-          outgoingStore.replyingToMessage = null;
+          // A message on its way takes itself out once Twitch has it. If it
+          // fails, this is the only copy.
+          if (!outgoingStore.isWaitingForAck) {
+            // Clear text input
+            outgoingStore.textController.clear();
+            // Clear reply state
+            outgoingStore.replyingToMessage = null;
+          }
         }
       }
 

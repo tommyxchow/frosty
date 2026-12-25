@@ -111,8 +111,7 @@ class _ChatUserModalState extends State<ChatUserModal> {
                     tooltip: 'Reply',
                     onPressed: () {
                       widget.onActivateSourceTab?.call();
-                      widget.chatStore.textController.text =
-                          '@${widget.username} ';
+                      widget.chatStore.replaceInput('@${widget.username} ');
                       Navigator.pop(context);
                       widget.chatStore.safeRequestFocus();
                     },

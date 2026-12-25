@@ -195,7 +195,7 @@ class ChatMessage extends StatelessWidget {
                 onActivateSourceTab?.call();
 
                 // Paste the copied message into the text controller
-                chatStore.textController.text = ircMessage.message ?? '';
+                chatStore.replaceInput(ircMessage.message ?? '');
                 chatStore.safeRequestFocus();
                 if (context.mounted) {
                   Navigator.pop(context);

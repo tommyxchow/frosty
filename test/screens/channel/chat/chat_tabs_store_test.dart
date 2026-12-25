@@ -195,6 +195,7 @@ void main() {
           for (final line in app.sockets.chat.received)
             if (line.contains('PRIVMSG')) line,
         ],
+        'notice': ?tabs.store.activeChatStore.notification,
       }, c.then);
     });
   });
@@ -693,6 +694,18 @@ class _Tabs {
         await tester.pumpUntilCaughtUp(
           _connectionOf(store.activeTab.displayName),
         );
+      case 'stop answering':
+        _connectionOf(chat!).answersPings = false;
+      case 'refuse':
+        await _receive(chat!, [
+          '@msg-id=msg_slowmode :tmi.twitch.tv NOTICE '
+              '#${chat.toLowerCase()} :$text',
+        ]);
+      case 'confirm':
+        await _receive(chat!, [
+          '@display-name=Willow;id=sent-1 :tmi.twitch.tv USERSTATE '
+              '#${chat.toLowerCase()}',
+        ]);
       case 'twitch knows':
         answerUsers(step['channels']);
       case final other:

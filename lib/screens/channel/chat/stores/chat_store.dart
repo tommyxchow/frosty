@@ -184,6 +184,10 @@ abstract class ChatStoreBase with Store {
   /// What time it is. Only a test passes its own.
   final DateTime Function() now;
 
+  /// Told why a message wasn't sent, for when another chat is shown by then.
+  /// Without it this chat says so itself.
+  final void Function(String reason)? onSendFailed;
+
   var _shouldDisconnect = false;
 
   /// The Twitch IRC WebSocket channel.
@@ -573,6 +577,7 @@ abstract class ChatStoreBase with Store {
     required this.channelId,
     required this.displayName,
     this.now = DateTime.now,
+    this.onSendFailed,
     SleepTimer? sleepTimer,
   }) : sleepTimer = sleepTimer ?? SleepTimer(),
        _ownsSleepTimer = sleepTimer == null {
@@ -1722,7 +1727,7 @@ abstract class ChatStoreBase with Store {
 
     if (reason != null) {
       HapticFeedback.heavyImpact();
-      updateNotification(reason);
+      (onSendFailed ?? updateNotification)(reason);
     }
   }
 
@@ -1758,6 +1763,18 @@ abstract class ChatStoreBase with Store {
     if (textController.text == '$_sentInput$_addedWhileSending') {
       textController.text = _addedWhileSending.trimLeft();
     }
+  }
+
+  /// Puts [text] in the text field in place of what is typed there. It goes
+  /// behind a message on its way, which Twitch may still refuse.
+  void replaceInput(String text) {
+    if (!_isWaitingForAck) {
+      textController.text = text;
+      return;
+    }
+    final added = ' $text';
+    _addedWhileSending += added;
+    textController.text += added;
   }
 
   /// Builds the optimistic local echo of an outgoing [message] from the current
