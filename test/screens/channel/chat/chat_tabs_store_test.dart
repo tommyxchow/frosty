@@ -421,6 +421,25 @@ void main() {
     });
   });
 
+  testWidgets('the screen stays awake when a second channel closes', (
+    tester,
+  ) async {
+    await withApp(tester, (app) async {
+      // One opened from a link is on top of the one before it.
+      final below = _Tabs(app, 'Maple', close: false);
+      final above = _Tabs(app, 'Birch', close: false);
+      final wakelock = app.phone.wakelock;
+
+      above.store.dispose();
+      await tester.pump();
+      expect(wakelock.isOn, isTrue);
+
+      below.store.dispose();
+      await tester.pump();
+      expect(wakelock.isOn, isFalse);
+    });
+  });
+
   testWidgets('the screen may sleep when that setting is off', (tester) async {
     await withApp(tester, settings: {'keepScreenAwake': false}, (app) async {
       await _Tabs.open(app, ['Maple']);

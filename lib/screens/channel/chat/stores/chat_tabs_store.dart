@@ -193,6 +193,11 @@ abstract class ChatTabsStoreBase with Store {
 
   final _sleepTimer = SleepTimer();
 
+  /// How many open channels keep the screen on. One that was opened from a link
+  /// is on top of the one before it, which goes on when it closes.
+  static var _keepingAwake = 0;
+  late final bool _keepsAwake;
+
   /// Scroll controller for the merged chat view.
   final mergedScrollController = ScrollController();
 
@@ -418,10 +423,8 @@ abstract class ChatTabsStoreBase with Store {
     required String primaryChannelLogin,
     required String primaryDisplayName,
   }) {
-    // Enable wakelock once for all chat tabs
-    if (settingsStore.keepScreenAwake) {
-      WakelockPlus.enable();
-    }
+    _keepsAwake = settingsStore.keepScreenAwake;
+    if (_keepsAwake && _keepingAwake++ == 0) WakelockPlus.enable();
 
     // Initialize with the primary channel tab
     _addPrimaryTab(
@@ -834,7 +837,6 @@ abstract class ChatTabsStoreBase with Store {
     _tabs.clear();
     mergedScrollController.dispose();
 
-    // Disable wakelock once after all tabs disposed
-    WakelockPlus.disable();
+    if (_keepsAwake && --_keepingAwake == 0) WakelockPlus.disable();
   }
 }
