@@ -116,6 +116,46 @@ void main() {
     });
   });
 
+  testWidgets('tapping someone opens them after someone new wrote', (
+    tester,
+  ) async {
+    await withChat(tester, (screen) async {
+      screen.knows(userJson());
+      screen.knows(userJson(id: '1004', name: 'Mia'));
+      await _openList(screen, ['Fern', 'Rowan']);
+      await screen.receive([chatLine('hi', from: 'Mia', id: 'message-9')]);
+      await screen.tap(find.text('rowan'));
+      expect(linesIn(find.byType(ChatUserModal)).first, 'Rowan');
+    });
+  });
+
+  testWidgets('going far down a long list only draws the names that show', (
+    tester,
+  ) async {
+    await withChat(tester, (screen) async {
+      screen.chat.chatDetailsStore.chatUsers.addAll([
+        for (var i = 10000; i < 15000; i++) 'guest$i',
+      ]);
+      await _openList(screen, []);
+
+      var drawn = 0;
+      debugOnRebuildDirtyWidget = (element, _) {
+        if (element.widget case Text(
+          :final data?,
+        ) when data.startsWith('guest')) {
+          drawn++;
+        }
+      };
+      final position = screen.chat.chatDetailsStore.scrollController.position;
+      position.jumpTo(position.maxScrollExtent);
+      await tester.pump();
+      debugOnRebuildDirtyWidget = null;
+
+      expect(find.text('guest14999'), findsOneWidget);
+      expect(drawn, lessThan(60));
+    });
+  });
+
   testWidgets('tapping someone who no longer exists says so', (tester) async {
     await withChat(tester, (screen) async {
       screen.doesNotKnow('rowan');

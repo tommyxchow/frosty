@@ -9,6 +9,7 @@ import 'package:frosty/widgets/frosty_scrollbar.dart';
 import 'package:frosty/widgets/scroll_to_top_button.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mobx/mobx.dart';
 
 class ChattersList extends StatefulWidget {
   final ChatDetailsStore chatDetailsStore;
@@ -27,6 +28,44 @@ class ChattersList extends StatefulWidget {
 }
 
 class _ChattersListState extends State<ChattersList> {
+  /// A copy, so that a name stays in its row when someone new writes. Taken
+  /// again when the filter changes or the list is pulled down.
+  late List<String> _names;
+  late int _chatterCount;
+  late final ReactionDisposer _disposeFilter;
+
+  void _updateNames() {
+    _names = widget.chatDetailsStore.filteredUsers.toList();
+    _chatterCount = widget.chatDetailsStore.chatUsers.length;
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _updateNames();
+    _disposeFilter = reaction(
+      (_) => widget.chatDetailsStore.filterText,
+      (_) => setState(_updateNames),
+    );
+  }
+
+  Widget _buildName(String login) => InkWell(
+    child: Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+      child: Text(login),
+    ),
+    onTap: () => ChatUserModal.lookUp(
+      context,
+      login: login,
+      chatStore: widget.chatStore,
+      onFailed: (reason) {
+        // The list covers the notification.
+        Navigator.of(context).popUntil((route) => route is! PopupRoute);
+        widget.chatStore.updateNotification(reason);
+      },
+    ),
+  );
+
   @override
   Widget build(BuildContext context) {
     return SizedBox(
@@ -74,7 +113,7 @@ class _ChattersListState extends State<ChattersList> {
               onRefresh: () async {
                 HapticFeedback.lightImpact();
 
-                setState(() {});
+                setState(_updateNames);
               },
               child: Stack(
                 alignment: AlignmentDirectional.bottomCenter,
@@ -96,10 +135,10 @@ class _ChattersListState extends State<ChattersList> {
                                 sliver: SliverToBoxAdapter(
                                   child: Text(
                                     Intl.plural(
-                                      widget.chatDetailsStore.chatUsers.length,
+                                      _chatterCount,
                                       one: '1 chatter found',
                                       other:
-                                          '${NumberFormat().format(widget.chatDetailsStore.chatUsers.length)} chatters found',
+                                          '${NumberFormat().format(_chatterCount)} chatters found',
                                     ),
                                     style: const TextStyle(
                                       fontWeight: FontWeight.bold,
@@ -108,17 +147,14 @@ class _ChattersListState extends State<ChattersList> {
                                   ),
                                 ),
                               ),
-                            if (widget.chatDetailsStore.chatUsers.isEmpty)
+                            if (_chatterCount == 0)
                               const SliverFillRemaining(
                                 hasScrollBody: false,
                                 child: AlertMessage(
                                   message: 'No chatters found',
                                 ),
                               )
-                            else if (widget
-                                .chatDetailsStore
-                                .filteredUsers
-                                .isEmpty)
+                            else if (_names.isEmpty)
                               const SliverFillRemaining(
                                 hasScrollBody: false,
                                 child: AlertMessage(
@@ -126,38 +162,13 @@ class _ChattersListState extends State<ChattersList> {
                                 ),
                               )
                             else
-                              SliverList.builder(
-                                itemBuilder: (context, index) => InkWell(
-                                  child: Padding(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 12,
-                                      vertical: 4,
-                                    ),
-                                    child: Text(
-                                      widget.chatDetailsStore.filteredUsers
-                                          .elementAt(index),
-                                    ),
-                                  ),
-                                  onTap: () => ChatUserModal.lookUp(
-                                    context,
-                                    login: widget.chatDetailsStore.filteredUsers
-                                        .elementAt(index),
-                                    chatStore: widget.chatStore,
-                                    onFailed: (reason) {
-                                      // The list covers the notification.
-                                      Navigator.of(context).popUntil(
-                                        (route) => route is! PopupRoute,
-                                      );
-                                      widget.chatStore.updateNotification(
-                                        reason,
-                                      );
-                                    },
-                                  ),
-                                ),
-                                itemCount: widget
-                                    .chatDetailsStore
-                                    .filteredUsers
-                                    .length,
+                              // One height for every row, so going far down
+                              // doesn't lay out all the names in between.
+                              SliverPrototypeExtentList.builder(
+                                prototypeItem: _buildName(''),
+                                itemBuilder: (context, index) =>
+                                    _buildName(_names[index]),
+                                itemCount: _names.length,
                               ),
                           ],
                         );
@@ -188,6 +199,7 @@ class _ChattersListState extends State<ChattersList> {
 
   @override
   void dispose() {
+    _disposeFilter();
     widget.chatDetailsStore.showJumpButton = false;
     super.dispose();
   }
