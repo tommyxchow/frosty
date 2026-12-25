@@ -96,9 +96,33 @@ abstract class ChatStoreBase with Store {
     ':tmi.twitch.tv NOTICE * :Improperly formatted auth',
   };
 
-  /// Muted words pre-normalized (trimmed, lowercased, empties dropped) by a
-  /// reaction on the setting — avoids re-normalizing on every message.
-  var _normalizedMutedWords = <String>[];
+  /// Finds any muted word in a lowercased message, or null when nothing is
+  /// muted. Built once per settings change by a reaction, not per message.
+  RegExp? _mutedWords;
+
+  /// Letters, digits and what joins them. A word ends where these do, so a
+  /// comma or an emoji can stand right next to it. An apostrophe between two
+  /// letters doesn't end one: muting "can" leaves "can't" alone.
+  static const _inWord = r'[\p{L}\p{M}\p{N}_]';
+
+  static RegExp? _buildMutedWords(
+    List<String> words, {
+    required bool matchWholeWord,
+  }) {
+    final muted = [
+      for (final word in words)
+        if (word.trim().toLowerCase() case final word when word.isNotEmpty)
+          RegExp.escape(word),
+    ].join('|');
+    if (muted.isEmpty) return null;
+    return RegExp(
+      matchWholeWord ? "(?<!$_inWord['’]?)(?:$muted)(?!['’]?$_inWord)" : muted,
+      unicode: true,
+    );
+  }
+
+  bool _isMuted(String? text) =>
+      text != null && (_mutedWords?.hasMatch(text.toLowerCase()) ?? false);
 
   /// Whether a single IRC [line] should bypass the chat delay and be handled
   /// immediately. Displayable chat content (PRIVMSG/USERNOTICE and the
@@ -517,15 +541,15 @@ abstract class ChatStoreBase with Store {
       },
     );
 
-    // Normalize muted words once per settings change instead of per message
+    // Prepare muted words once per settings change instead of per message
     // — the filter runs in the IRC hot path (50+ msgs/s in busy channels).
     reactions.add(
-      reaction((_) => settings.mutedWords.toList(), (List<String> words) {
-        _normalizedMutedWords = words
-            .map((word) => word.trim().toLowerCase())
-            .where((word) => word.isNotEmpty)
-            .toList();
-      }, fireImmediately: true),
+      autorun((_) {
+        _mutedWords = _buildMutedWords(
+          settings.mutedWords,
+          matchWholeWord: settings.matchWholeWord,
+        );
+      }),
     );
 
     reactions.add(
@@ -741,16 +765,7 @@ abstract class ChatStoreBase with Store {
         final isFromPerson =
             parsedIRCMessage.command == Command.privateMessage ||
             parsedIRCMessage.command == Command.userNotice;
-        if (isFromPerson &&
-            parsedIRCMessage.message != null &&
-            _normalizedMutedWords.isNotEmpty) {
-          final msg = parsedIRCMessage.message!.toLowerCase();
-          final words = settings.matchWholeWord ? msg.split(' ') : null;
-          final muted = _normalizedMutedWords.any(
-            (word) => words != null ? words.contains(word) : msg.contains(word),
-          );
-          if (muted) continue;
-        }
+        if (isFromPerson && _isMuted(parsedIRCMessage.message)) continue;
 
         switch (parsedIRCMessage.command) {
           case Command.privateMessage:
