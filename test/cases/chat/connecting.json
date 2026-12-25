@@ -373,5 +373,54 @@
       ]
     },
     "bug": "It should say that signing in failed. The notice is ignored, and the same token is tried five more times."
+  },
+  {
+    "name": "recent messages show once, also after coming back",
+    "given": {
+      "signedInAs": "willow",
+      "settings": {
+        "showRecentMessages": true
+      },
+      "history": [
+        "@display-name=Rowan;id=old-1;user-id=1001;historical=1 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Earlier today"
+      ]
+    },
+    "when": [
+      {
+        "server": ":tmi.twitch.tv 001 willow :Welcome, GLHF!"
+      },
+      {
+        "after": 0.2
+      },
+      {
+        "connection": "drops"
+      },
+      {
+        "server": ":tmi.twitch.tv 001 willow :Welcome, GLHF!"
+      },
+      {
+        "after": 0.2
+      }
+    ],
+    "then": {
+      "sent": [
+        "CAP REQ :twitch.tv/tags twitch.tv/commands",
+        "PASS oauth:FAKE-TOKEN",
+        "NICK willow",
+        "JOIN #mapletree",
+        "CAP REQ :twitch.tv/tags twitch.tv/commands",
+        "PASS oauth:FAKE-TOKEN",
+        "NICK willow",
+        "JOIN #mapletree"
+      ],
+      "connected": true,
+      "shown": [
+        "Connecting to chat...",
+        "Rowan: Earlier today",
+        "Welcome to MapleTree's chat!",
+        "Reconnected (1 attempt, 0s)",
+        "Welcome to MapleTree's chat!"
+      ]
+    }
   }
 ]

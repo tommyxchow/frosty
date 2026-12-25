@@ -10,6 +10,7 @@ void main() {
   runChatCases('chat/text_field');
   runChatCases('chat/typing');
   runChatCases('chat/emotes_in_text');
+  runChatCases('chat/own_emotes');
 
   runWidgetCases('chat/rejections', (tester, c) async {
     for (final id in c.given['notices'] as List) {

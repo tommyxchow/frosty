@@ -50,7 +50,8 @@
         "Rowan: Last words"
       ],
       "typed": ""
-    }
+    },
+    "bug": "The message came before the loss, so it should stand above the line about it."
   },
   {
     "name": "chat flows again after coming back",

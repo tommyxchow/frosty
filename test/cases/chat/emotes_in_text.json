@@ -71,11 +71,67 @@
         "userTypes": "hi tre"
       },
       {
+        "userPicksSuggestion": "treeWave"
+      }
+    ],
+    "then": {
+      "typed": "hi treeWave ",
+      "recentEmotes": [
+        "treeWave"
+      ]
+    }
+  },
+  {
+    "name": "an emote from the menu goes after what is typed, with a space",
+    "given": {
+      "signedInAs": "willow",
+      "emotes": [
+        "treeWave",
+        "leafDance"
+      ],
+      "chatters": [
+        "Rowan",
+        "Hazel"
+      ]
+    },
+    "when": [
+      {
+        "userTypes": "hi"
+      },
+      {
         "userPicksEmote": "treeWave"
       }
     ],
     "then": {
       "typed": "hi treeWave ",
+      "recentEmotes": [
+        "treeWave"
+      ]
+    }
+  },
+  {
+    "name": "an emote from the menu leaves a half typed word alone",
+    "given": {
+      "signedInAs": "willow",
+      "emotes": [
+        "treeWave",
+        "leafDance"
+      ],
+      "chatters": [
+        "Rowan",
+        "Hazel"
+      ]
+    },
+    "when": [
+      {
+        "userTypes": "hi tre"
+      },
+      {
+        "userPicksEmote": "treeWave"
+      }
+    ],
+    "then": {
+      "typed": "hi tre treeWave ",
       "recentEmotes": [
         "treeWave"
       ]

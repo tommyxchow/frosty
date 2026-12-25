@@ -517,5 +517,117 @@
         "301"
       ]
     }
+  },
+  {
+    "name": "a ban is held back as long as the message",
+    "given": {
+      "settings": {
+        "chatDelay": 5.0
+      }
+    },
+    "when": [
+      {
+        "after": 6
+      },
+      {
+        "server": "@display-name=Rowan;id=m1;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Good morning"
+      },
+      {
+        "after": 1,
+        "server": "@target-user-id=1001 :tmi.twitch.tv CLEARCHAT #mapletree :rowan"
+      },
+      {
+        "after": 4.8
+      }
+    ],
+    "then": {
+      "shown": [
+        "Rowan: Good morning"
+      ],
+      "removed": {},
+      "sent": []
+    }
+  },
+  {
+    "name": "a held back ban marks the messages when its time comes",
+    "given": {
+      "settings": {
+        "chatDelay": 5.0
+      }
+    },
+    "when": [
+      {
+        "after": 6
+      },
+      {
+        "server": "@display-name=Rowan;id=m1;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Good morning"
+      },
+      {
+        "after": 1,
+        "server": "@target-user-id=1001 :tmi.twitch.tv CLEARCHAT #mapletree :rowan"
+      },
+      {
+        "after": 5
+      }
+    ],
+    "then": {
+      "shown": [
+        "Rowan: Good morning"
+      ],
+      "removed": {
+        "m1": "banned"
+      },
+      "sent": []
+    }
+  },
+  {
+    "name": "a subscription is held back too",
+    "given": {
+      "settings": {
+        "chatDelay": 5.0
+      }
+    },
+    "when": [
+      {
+        "after": 6
+      },
+      {
+        "server": "@display-name=Hazel;login=hazel;msg-id=sub;system-msg=Hazel\\ssubscribed. :tmi.twitch.tv USERNOTICE #mapletree"
+      },
+      {
+        "after": 4.8
+      }
+    ],
+    "then": {
+      "shown": [],
+      "removed": {},
+      "sent": []
+    }
+  },
+  {
+    "name": "a held back subscription shows when its time comes",
+    "given": {
+      "settings": {
+        "chatDelay": 5.0
+      }
+    },
+    "when": [
+      {
+        "after": 6
+      },
+      {
+        "server": "@display-name=Hazel;login=hazel;msg-id=sub;system-msg=Hazel\\ssubscribed. :tmi.twitch.tv USERNOTICE #mapletree"
+      },
+      {
+        "after": 5
+      }
+    ],
+    "then": {
+      "shown": [
+        "Hazel subscribed."
+      ],
+      "removed": {},
+      "sent": []
+    }
   }
 ]

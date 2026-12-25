@@ -4,6 +4,7 @@ library;
 
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -50,10 +51,23 @@ void runChatCases(String path, {bool joined = true}) {
           await script._play(step as Json);
         }
         final then = c.then as Json;
+        // These count what the app did to the servers. One thing too many
+        // would otherwise still be on its way when they are read.
+        if (then.keys.any(
+          const {'sentToSevenTv', 'openLines', 'tries', 'reports'}.contains,
+        )) {
+          await script._letLinesTalk();
+        }
         if (then['sentToSevenTv'] case final List<dynamic> sent) {
           await tester.pumpUntil(
             () => app.sockets.events.received.length >= sent.length,
             waitingFor: 'the app to ask 7TV for changes',
+          );
+        }
+        if (then['reports'] case final List<dynamic> reports) {
+          await tester.pumpUntil(
+            () => app.phone.firebase.errors.length >= reports.length,
+            waitingFor: 'the app to report an error',
           );
         }
         if (then['openLines'] case final int open) {
@@ -271,7 +285,46 @@ class ChatScript {
           _sevenTvAnswer('emote-set-2', given['guestEmotes'] as List?),
         ),
       )
-      ..onGet(_emoteSet, (server) => server.reply(200, reply([])));
+      ..onGet(
+        _emoteSet,
+        (server) => server.reply(
+          200,
+          reply([
+            for (final name in given['ownEmotes'] as List? ?? const [])
+              {'id': 'id-of-$name', 'name': name, 'emote_type': 'globals'},
+          ]),
+        ),
+      )
+      ..onGet(
+        'https://api.betterttv.net/3/cached/users/twitch/2002',
+        (server) => server.reply(200, {
+          'channelEmotes': <Json>[],
+          'sharedEmotes': [
+            for (final name in given['bttvEmotes'] as List? ?? const [])
+              {'id': 'id-of-$name', 'code': name},
+          ],
+        }),
+      )
+      ..onGet(
+        'https://api.frankerfacez.com/v1/room/id/2002',
+        (server) => server.reply(200, {
+          'room': {'set': 1},
+          'sets': {
+            '1': {
+              'emoticons': [
+                for (final name in given['ffzEmotes'] as List? ?? const [])
+                  {
+                    'name': name,
+                    'width': 32,
+                    'height': 32,
+                    'owner': {'display_name': 'Hazel', 'name': 'hazel'},
+                    'urls': {'1': 'https://cdn.example.com/$name'},
+                  },
+              ],
+            },
+          },
+        }),
+      );
     app.http.mock.onGet(
       _sharedChat,
       (server) => server.reply(
@@ -376,6 +429,8 @@ class ChatScript {
             app.sockets.events.send(jsonEncode(event));
           }
           await _catchUpSevenTv();
+        case 'sevenTvConnection' when value == 'is refused':
+          app.sockets.events.refusing = true;
         case 'sevenTvConnection':
           final connection = app.sockets.events.latest;
           value == 'closes' ? connection.close() : connection.drop();
@@ -406,9 +461,11 @@ class ChatScript {
       case 'userTypes':
         await tester.enterText(find.byType(TextField), '$value');
       case 'userPicksEmote':
+        chat.addEmote(emote(name: '$value'));
+      case 'userPicksSuggestion':
         chat.addEmote(
-          emote(name: '$value'),
-          autocompleteMode: chat.showEmoteAutocomplete,
+          chat.matchingEmotes.singleWhere((emote) => emote.name == value),
+          autocompleteMode: true,
         );
       case 'userRepliesTo':
         chat.replyingToMessage = chat.messages.firstWhere(
@@ -434,7 +491,9 @@ class ChatScript {
       case 'userSearches':
         chat.chatDetailsStore.textController.text = '$value';
       case 'userChanges':
-        runInAction(() => (value as Json).forEach(_changeSetting));
+        _guarded(() {
+          runInAction(() => (value as Json).forEach(_changeSetting));
+        });
       case 'userSignsIn':
         await _causingANewTry(() => _signIn('$value'));
       case 'userSignsOut':
@@ -469,6 +528,8 @@ class ChatScript {
             displayName: _named('$value'),
           ),
         );
+      case 'userOpensDeleted':
+        chat.revealMessage('$value');
       case 'userUnbans':
         chat.clearUserBanState('$value');
       case 'userSpotlights':
@@ -508,6 +569,16 @@ class ChatScript {
         settings.show7TVEmotes = value as bool;
       case 'showBTTVEmotes':
         settings.showBTTVEmotes = value as bool;
+      case 'showBTTVBadges':
+        settings.showBTTVBadges = value as bool;
+      case 'showFFZEmotes':
+        settings.showFFZEmotes = value as bool;
+      case 'showFFZBadges':
+        settings.showFFZBadges = value as bool;
+      case 'showTwitchEmotes':
+        settings.showTwitchEmotes = value as bool;
+      case 'showTwitchBadges':
+        settings.showTwitchBadges = value as bool;
       default:
         throw ArgumentError('No step changes "$name"');
     }
@@ -531,6 +602,26 @@ class ChatScript {
   }
 
   // ── Keeping up with the real sockets ──
+
+  /// Gives a line the app may have just opened the time to reach its server
+  /// and say something. Another line on this machine goes back and forth
+  /// meanwhile, so this takes as long as that does and no guessed wait.
+  Future<void> _letLinesTalk() async {
+    for (var i = 0; i < 8; i++) {
+      await tester.runAsync(() async {
+        final server = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
+        final answered = server.first.then((other) async {
+          await other.first;
+          other.destroy();
+        });
+        final line = await Socket.connect(server.address, server.port);
+        line.add([1]);
+        await answered;
+        line.destroy();
+      });
+      await tester.pump(Duration.zero);
+    }
+  }
 
   Future<void> _serverSends(List<String> lines) async {
     final connection = _server.latest;
@@ -736,6 +827,13 @@ class ChatScript {
     'asksForEmoteSets' => [
       for (final request in app.http.requestsTo(_emoteSet))
         request.uri.queryParameters['emote_set_id'],
+    ],
+    'asksForEmotes' => app.http.requestsTo('$_sevenTvUser/2002').length,
+    'emotesInLast' => _shown.last.localEmotes?.keys.toList(),
+    'opened' => chat.revealedMessageIds.toList(),
+    'joinedBefore' => chat.hasConnected,
+    'reports' => [
+      for (final report in app.phone.firebase.errors) ?report.reason,
     ],
     'emoteMenuIsOpen' => chat.assetsStore.showEmoteMenu,
     'isExpanded' => chat.expandChat,

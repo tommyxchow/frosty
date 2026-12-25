@@ -29,7 +29,8 @@
     "then": {
       "sleepLeft": 0,
       "sleepFinished": 0
-    }
+    },
+    "bug": "It should end now."
   },
   {
     "name": "the sleep timer ends one second after zero, once",
@@ -46,7 +47,7 @@
       "sleepLeft": 0,
       "sleepFinished": 1
     },
-    "note": "A 3 second timer ends after 4 seconds."
+    "bug": "A 3 second timer should end after 3 seconds, not 4."
   },
   {
     "name": "cancelling the sleep timer stops it",

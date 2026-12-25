@@ -161,5 +161,36 @@
       "last": "Hazel: And another"
     },
     "note": "The two lines from joining count among the oldest 1000."
+  },
+  {
+    "name": "the limit also holds while scrolled up",
+    "given": {},
+    "when": [
+      {
+        "serverRepeats": {
+          "line": "@display-name=Hazel;id=h{n} :hazel!hazel@hazel.tmi.twitch.tv PRIVMSG #mapletree :Number {n}",
+          "times": 4000
+        }
+      },
+      {
+        "after": 0.2
+      },
+      {
+        "userScrolls": "up"
+      },
+      {
+        "serverRepeats": {
+          "line": "@display-name=Hazel;id=h{n} :hazel!hazel@hazel.tmi.twitch.tv PRIVMSG #mapletree :Number {n}",
+          "times": 1000
+        }
+      }
+    ],
+    "then": {
+      "kept": 4002,
+      "oldestKept": "Hazel: Number 999",
+      "howMany": 4002,
+      "first": "Hazel: Number 999",
+      "last": "Hazel: Number 1000"
+    }
   }
 ]

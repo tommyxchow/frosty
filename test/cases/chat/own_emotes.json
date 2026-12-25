@@ -1,0 +1,44 @@
+[
+  {
+    "name": "your own Twitch emotes turn into pictures in what you send",
+    "given": {
+      "signedInAs": "willow",
+      "ownEmotes": [
+        "treeOwn"
+      ],
+      "bttvEmotes": [
+        "treeBttv"
+      ],
+      "ffzEmotes": [
+        "treeFfz"
+      ],
+      "emotes": [
+        "treeSeven"
+      ]
+    },
+    "when": [
+      {
+        "server": [
+          "@display-name=Willow;emote-sets=0 :tmi.twitch.tv GLOBALUSERSTATE",
+          "@color=#1E90FF;display-name=Willow;mod=0 :tmi.twitch.tv USERSTATE #mapletree"
+        ]
+      },
+      {
+        "userSends": "treeOwn"
+      },
+      {
+        "server": "@color=#1E90FF;display-name=Willow;id=sent-1;mod=0 :tmi.twitch.tv USERSTATE #mapletree"
+      },
+      {
+        "after": 0.2
+      }
+    ],
+    "then": {
+      "last": "Willow: treeOwn",
+      "emotesInLast": [
+        "treeOwn"
+      ]
+    },
+    "note": "The server only names the emotes in messages from others."
+  }
+]

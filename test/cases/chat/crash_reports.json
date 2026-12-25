@@ -1,0 +1,50 @@
+[
+  {
+    "name": "a quiet loss is not reported",
+    "given": {},
+    "when": [
+      {
+        "connection": "drops"
+      }
+    ],
+    "then": {
+      "reports": []
+    }
+  },
+  {
+    "name": "a refused try is reported with the channel",
+    "given": {},
+    "when": [
+      {
+        "connection": "is refused"
+      },
+      {
+        "connection": "drops"
+      }
+    ],
+    "then": {
+      "reports": [
+        "IRC WebSocket error, channel=mapletree"
+      ]
+    }
+  },
+  {
+    "name": "a refused 7TV line is reported with the channel",
+    "given": {},
+    "when": [
+      {
+        "sevenTvConnection": "is refused"
+      },
+      {
+        "userChanges": {
+          "showBTTVEmotes": false
+        }
+      }
+    ],
+    "then": {
+      "reports": [
+        "7TV WebSocket error, channel=mapletree"
+      ]
+    }
+  }
+]

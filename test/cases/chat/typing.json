@@ -223,5 +223,40 @@
       "chatterChoices": []
     },
     "bug": "The emote should be offered at once. Picking a name and then replacing it all in one go hits this."
+  },
+  {
+    "name": "your own emotes come first, then BTTV, FFZ and 7TV",
+    "given": {
+      "signedInAs": "willow",
+      "ownEmotes": [
+        "treeOwn"
+      ],
+      "bttvEmotes": [
+        "treeBttv"
+      ],
+      "ffzEmotes": [
+        "treeFfz"
+      ],
+      "emotes": [
+        "treeSeven"
+      ]
+    },
+    "when": [
+      {
+        "server": "@display-name=Willow;emote-sets=0 :tmi.twitch.tv GLOBALUSERSTATE"
+      },
+      {
+        "userTypes": "tree"
+      }
+    ],
+    "then": {
+      "emoteChoices": [
+        "treeOwn",
+        "treeBttv",
+        "treeFfz",
+        "treeSeven"
+      ],
+      "chatterChoices": []
+    }
   }
 ]

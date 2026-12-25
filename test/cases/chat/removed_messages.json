@@ -350,5 +350,32 @@
       "removed": {}
     },
     "bug": "Muted words should only hide messages. Here \"row\" hides the news that rowan was banned."
+  },
+  {
+    "name": "a ban after a timeout still says timed out",
+    "given": {},
+    "when": [
+      {
+        "server": "@display-name=Rowan;id=m1;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Good morning"
+      },
+      {
+        "after": 0.2
+      },
+      {
+        "server": "@ban-duration=10;target-user-id=1001 :tmi.twitch.tv CLEARCHAT #mapletree :rowan"
+      },
+      {
+        "server": "@target-user-id=1001 :tmi.twitch.tv CLEARCHAT #mapletree :rowan"
+      }
+    ],
+    "then": {
+      "shown": [
+        "Rowan: Good morning"
+      ],
+      "removed": {
+        "m1": "timed out for 10 seconds"
+      }
+    },
+    "bug": "It should say banned. The old length is never taken away."
   }
 ]

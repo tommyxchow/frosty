@@ -6,9 +6,11 @@ The channel is `mapletree` ("MapleTree", id 2002). The person watching is `willo
 
 ## Where a case starts
 
-Chat has joined: the server said welcome, the emotes have loaded, and no time has passed since. The lines from joining (`Connecting to chat...` and the welcome) are left out of `shown`, and what the app sent to join is left out of `sent`.
+The clock says 2015-01-01T00:00:00Z when chat opens, and only `after` moves it.
 
-`connecting.json` and `leaving_early.json` start sooner, right after chat opens, and leave nothing out.
+Chat has joined: the server said welcome, the emotes have loaded, and no time has passed since. Every line from before that is left out of `shown`: `Connecting to chat...`, the welcome, recent messages, and one line from each of the `chatters`. What the app sent to join is left out of `sent`.
+
+`connecting.json`, `joined_before.json` and `leaving_early.json` start sooner, right after chat opens, and leave nothing out.
 
 ## given
 
@@ -18,7 +20,9 @@ All optional.
 | --- | --- |
 | `signedInAs` | a login, or null for signed out |
 | `settings` | saved settings that differ from the defaults |
-| `blocked`, `chatters`, `emotes` | logins blocked, names that already wrote, 7TV emotes of the channel |
+| `blocked`, `chatters` | logins blocked, names that already wrote |
+| `emotes`, `bttvEmotes`, `ffzEmotes` | the channel's 7TV, BTTV and FFZ emotes. Its 7TV set is called `emote-set-1` |
+| `ownEmotes` | what Twitch answers for each emote set the server names |
 | `history` | what the recent messages service answers. `"fails"` means it doesn't |
 | `historyAnswersAfter`, `sevenTvAnswersAfter` | seconds until that answer comes |
 | `sharedWith`, `guestEmotes` | channel ids that share this chat, and the 7TV emotes of guest 3003 |
@@ -35,6 +39,9 @@ All optional.
 | `serverRepeats` | one frame with `line` repeated `times`, `{n}` counting from 1 |
 | `connection` | `drops` (no goodbye), `closes` (with one), `goes silent` (open, but answers nothing), `is refused` and `is accepted` (what later tries meet) |
 | `sevenTv`, `sevenTvConnection` | the same for the 7TV line. A list is several frames |
+| `userSends` | types the text and sends it, so a message that isn't confirmed stays in the text field |
+| `userPicksEmote`, `userPicksSuggestion` | taps an emote in the emote menu, or in the row of suggestions above the text field |
+| `userOpensDeleted` | taps a deleted message to read it |
 | `videoLag` | the player measured that the video is this many seconds behind |
 | `user...` | what the person does. Touches are in points from the top left |
 
@@ -54,10 +61,14 @@ Between two steps, wait until the app and the server have read everything sent s
 | `sending` | whether a message still waits for its confirmation |
 | `typed`, `notification`, `vibrations` | the text field, the notice above it, and how the phone buzzed |
 | `emoteChoices`, `chatterChoices` | what the app suggests while typing |
-| `canUnban` | ids of people whose ban or timeout can be lifted |
+| `canUnban` | which of 1001 (Rowan), 1002 (Hazel) and 1003 (Aspen) can have their ban or timeout lifted |
 | `found` | names in the chatter list, after searching |
 | `emotes` | emotes that turn into pictures in chat, by name |
 | `asks...` | what the app requested: how often, or for which ids |
+| `emotesInLast` | emotes the app itself marked as pictures in the last line |
+| `opened` | deleted messages whose text shows |
+| `joinedBefore` | whether this chat ever got a welcome |
+| `reports` | errors sent to the crash service |
 | `sleepLeft`, `sleepFinished` | seconds left, and how often the timer ended |
 
 Other fields say what they mean. `rejections.json` is a plain table: send a message, let each notice arrive, and see whether the app takes the message back.

@@ -636,5 +636,44 @@
         "Chat will sync in 3s..."
       ]
     }
+  },
+  {
+    "name": "choosing Reconnect during a countdown starts it over",
+    "given": {
+      "settings": {
+        "chatDelay": 5.0
+      }
+    },
+    "when": [
+      {
+        "after": 2
+      },
+      {
+        "userReconnects": true
+      }
+    ],
+    "then": {
+      "timeline": [
+        [
+          0,
+          "Chat will sync in 5s..."
+        ],
+        [
+          1,
+          "Chat will sync in 4s..."
+        ],
+        [
+          2,
+          "Chat will sync in 3s..."
+        ],
+        [
+          2,
+          "Chat will sync in 5s..."
+        ]
+      ],
+      "shown": [
+        "Chat will sync in 5s..."
+      ]
+    }
   }
 ]

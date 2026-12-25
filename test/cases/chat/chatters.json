@@ -33,14 +33,13 @@
         ]
       },
       {
-        "userSearches": "a"
+        "userSearches": "e"
       }
     ],
     "then": {
       "found": [
         "aspen",
-        "hazel",
-        "rowan"
+        "hazel"
       ]
     }
   },

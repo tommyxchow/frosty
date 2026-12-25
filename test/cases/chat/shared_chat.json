@@ -146,5 +146,32 @@
       "isShared": true,
       "asksWhoShares": 2
     }
+  },
+  {
+    "name": "a subscription in between does not end it",
+    "given": {
+      "sharedWith": [
+        "3003"
+      ]
+    },
+    "when": [
+      {
+        "server": "@display-name=Rowan;id=a;user-id=1001;room-id=2002;source-room-id=3003 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :Hi"
+      },
+      {
+        "after": 0.2
+      },
+      {
+        "server": "@display-name=Hazel;login=hazel;msg-id=sub;system-msg=Hazel\\ssubscribed. :tmi.twitch.tv USERNOTICE #mapletree"
+      },
+      {
+        "after": 0.2
+      }
+    ],
+    "then": {
+      "isShared": true,
+      "asksWhoShares": 1
+    },
+    "note": "Only normal messages always say which channel they come from."
   }
 ]

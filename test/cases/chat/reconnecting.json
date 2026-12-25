@@ -467,7 +467,7 @@
         "userTaps": "Reconnect"
       },
       {
-        "after": 1
+        "after": 20
       }
     ],
     "then": {
@@ -571,9 +571,77 @@
         [
           21,
           "Reconnecting in 2s... (attempt 3 of 5)"
+        ],
+        [
+          22,
+          "Reconnecting in 1s... (attempt 3 of 5)"
+        ],
+        [
+          23,
+          "Reconnecting... (attempt 3 of 5)"
+        ],
+        [
+          23,
+          "Reconnecting in 4s... (attempt 4 of 5)"
+        ],
+        [
+          24,
+          "Reconnecting in 3s... (attempt 4 of 5)"
+        ],
+        [
+          25,
+          "Reconnecting in 2s... (attempt 4 of 5)"
+        ],
+        [
+          26,
+          "Reconnecting in 1s... (attempt 4 of 5)"
+        ],
+        [
+          27,
+          "Reconnecting... (attempt 4 of 5)"
+        ],
+        [
+          27,
+          "Reconnecting in 8s... (attempt 5 of 5)"
+        ],
+        [
+          28,
+          "Reconnecting in 7s... (attempt 5 of 5)"
+        ],
+        [
+          29,
+          "Reconnecting in 6s... (attempt 5 of 5)"
+        ],
+        [
+          30,
+          "Reconnecting in 5s... (attempt 5 of 5)"
+        ],
+        [
+          31,
+          "Reconnecting in 4s... (attempt 5 of 5)"
+        ],
+        [
+          32,
+          "Reconnecting in 3s... (attempt 5 of 5)"
+        ],
+        [
+          33,
+          "Reconnecting in 2s... (attempt 5 of 5)"
+        ],
+        [
+          34,
+          "Reconnecting in 1s... (attempt 5 of 5)"
+        ],
+        [
+          35,
+          "Reconnecting... (attempt 5 of 5)"
+        ],
+        [
+          35,
+          "Chat disconnected. Please check your connection."
         ]
       ],
-      "tries": 9,
+      "tries": 12,
       "connected": false
     }
   },
@@ -673,7 +741,7 @@
     }
   },
   {
-    "name": "choosing Reconnect in the menu opens a new line without a word",
+    "name": "choosing Reconnect in the menu opens a new line without counting a try",
     "given": {
       "signedInAs": "willow"
     },
@@ -839,6 +907,53 @@
       ],
       "tries": 3,
       "connected": true
+    }
+  },
+  {
+    "name": "a server about to restart is left at once even with a chat delay",
+    "given": {
+      "signedInAs": "willow",
+      "settings": {
+        "chatDelay": 5.0
+      }
+    },
+    "when": [
+      {
+        "after": 6
+      },
+      {
+        "server": ":tmi.twitch.tv RECONNECT"
+      }
+    ],
+    "then": {
+      "timeline": [
+        [
+          0,
+          "Chat will sync in 5s..."
+        ],
+        [
+          1,
+          "Chat will sync in 4s..."
+        ],
+        [
+          2,
+          "Chat will sync in 3s..."
+        ],
+        [
+          3,
+          "Chat will sync in 2s..."
+        ],
+        [
+          4,
+          "Chat will sync in 1s..."
+        ],
+        [
+          6,
+          "Reconnecting... (attempt 1 of 5)"
+        ]
+      ],
+      "tries": 2,
+      "connected": false
     }
   }
 ]
