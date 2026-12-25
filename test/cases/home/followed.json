@@ -1135,7 +1135,7 @@
     }
   },
   {
-    "name": "a pinned failure is forgotten when the streams arrive after it",
+    "name": "a pinned failure is still told when the streams arrive after it",
     "given": {
       "pinned": [
         "maple"
@@ -1168,14 +1168,13 @@
       ],
       "pinned": [],
       "offline": [],
-      "message": null,
+      "message": "Server error. Please try again later",
       "loading": false,
       "asked": [
         "/streams?user_id=maple&first=100",
         "/streams/followed?user_id=9001"
       ]
-    },
-    "bug": "All parts of the page share one error, so the last answer decides. The person should be told that the pins didn't load, whichever comes first."
+    }
   },
   {
     "name": "a pinned channel that is offline is nowhere to be found",

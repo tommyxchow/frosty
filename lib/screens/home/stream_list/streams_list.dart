@@ -96,6 +96,16 @@ class _StreamsListState extends State<StreamsList>
 
     _listStore.checkLastTimeRefreshedAndUpdate();
 
+    return NotificationListener<ScrollEndNotification>(
+      onNotification: (_) {
+        _listStore.retryFailedPages();
+        return false;
+      },
+      child: _buildList(context),
+    );
+  }
+
+  Widget _buildList(BuildContext context) {
     final extraTopPadding = widget.listType == ListType.top
         ? kToolbarHeight
         : widget.listType == ListType.category
@@ -125,15 +135,8 @@ class _StreamsListState extends State<StreamsList>
         builder: (_) {
           Widget? statusWidget;
 
-          if (_listStore.error != null) {
-            statusWidget = AlertMessage(
-              message: _listStore.error!,
-              vertical: true,
-            );
-          }
-
           if (_listStore.streams.isEmpty) {
-            if (_listStore.isLoading && _listStore.error == null) {
+            if (_listStore.isLoading && _listStore.streamsError == null) {
               // Show skeleton loaders while loading
               final settingsStore = context.watch<SettingsStore>();
               final isLargeCard = settingsStore.largeStreamCard;
@@ -214,9 +217,11 @@ class _StreamsListState extends State<StreamsList>
               );
             } else {
               statusWidget = AlertMessage(
-                message: widget.listType == ListType.followed
-                    ? 'No followed streams'
-                    : 'No top streams',
+                message:
+                    _listStore.streamsError ??
+                    (widget.listType == ListType.followed
+                        ? 'No followed streams'
+                        : 'No top streams'),
                 vertical: true,
               );
             }
@@ -264,7 +269,8 @@ class _StreamsListState extends State<StreamsList>
                         slivers: [
                           SliverTopPadding(extraTopPadding: extraTopPadding),
                           if (isFollowingTab &&
-                              _listStore.allPinnedChannels.isNotEmpty) ...[
+                              (_listStore.allPinnedChannels.isNotEmpty ||
+                                  _listStore.pinnedStreamsError != null)) ...[
                             SliverToBoxAdapter(
                               child: Builder(
                                 builder: (context) => SectionHeader(
@@ -321,6 +327,8 @@ class _StreamsListState extends State<StreamsList>
                                 );
                               },
                             ),
+                            if (_listStore.pinnedStreamsError != null)
+                              SliverMessage(_listStore.pinnedStreamsError),
                             SliverToBoxAdapter(
                               child: Builder(
                                 builder: (context) => SectionHeader(
@@ -340,7 +348,8 @@ class _StreamsListState extends State<StreamsList>
                             itemCount: unpinnedStreams.length,
                             itemBuilder: (context, index) {
                               if (index > unpinnedStreams.length - 10 &&
-                                  _listStore.hasMore) {
+                                  _listStore.hasMore &&
+                                  !_listStore.nextPageFailed) {
                                 _listStore.getStreams();
                               }
                               return Observer(
@@ -371,6 +380,8 @@ class _StreamsListState extends State<StreamsList>
                               );
                             },
                           ),
+                          if (_listStore.nextPageFailed)
+                            SliverMessage(_listStore.streamsError),
                           // Add offline followed channels section for following tab
                           if (isFollowingTab) ...[
                             SliverToBoxAdapter(
@@ -392,7 +403,7 @@ class _StreamsListState extends State<StreamsList>
                                 ),
                               ),
                             ),
-                            if (_listStore.isOfflineChannelsExpanded)
+                            if (_listStore.isOfflineChannelsExpanded) ...[
                               SliverList.builder(
                                 itemCount: _listStore.offlineChannels.length,
                                 itemBuilder: (context, index) {
@@ -400,7 +411,8 @@ class _StreamsListState extends State<StreamsList>
                                   if (index >
                                           _listStore.offlineChannels.length -
                                               5 &&
-                                      _listStore.hasMoreOfflineChannels) {
+                                      _listStore.hasMoreOfflineChannels &&
+                                      _listStore.offlineChannelsError == null) {
                                     _listStore.getOfflineChannels();
                                   }
 
@@ -419,6 +431,9 @@ class _StreamsListState extends State<StreamsList>
                                   );
                                 },
                               ),
+                              if (_listStore.offlineChannelsError != null)
+                                SliverMessage(_listStore.offlineChannelsError),
+                            ],
                           ],
                           // Add padding for bottom navigation bar
                           const SliverBottomPadding(),
@@ -460,6 +475,28 @@ class SliverTopPadding extends StatelessWidget {
     return SliverToBoxAdapter(
       child: SizedBox(
         height: MediaQuery.of(context).padding.top + extraTopPadding,
+      ),
+    );
+  }
+}
+
+/// Says what went wrong with one part of a list, next to the rows it does have.
+class SliverMessage extends StatelessWidget {
+  final String? message;
+
+  const SliverMessage(this.message, {super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return SliverToBoxAdapter(
+      child: AlertMessage(
+        message: message ?? '',
+        padding: EdgeInsets.fromLTRB(
+          16 + MediaQuery.of(context).padding.left,
+          16,
+          16 + MediaQuery.of(context).padding.right,
+          16,
+        ),
       ),
     );
   }

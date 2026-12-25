@@ -30,14 +30,15 @@ void main() {
       });
     });
 
-    // Bug: it should say what went wrong, like "No internet connection."
-    testWidgets('looks empty when it fails to load', (tester) async {
+    testWidgets('says what went wrong when it fails to load', (tester) async {
       await withApp(tester, (app) async {
         app.twitchAnswers([
           {'asked': '/games/top', 'offline': true},
         ]);
         await _openList(tester, app);
-        expect(tester.shownText, ['No top categories']);
+        expect(tester.shownText, [
+          'No internet connection. Please check your network.',
+        ]);
       });
     });
 
@@ -67,9 +68,7 @@ void main() {
       });
     });
 
-    // Bug: the names from before are still good. They should stay, with the
-    // message at the bottom.
-    testWidgets('is replaced by the message when a reload fails', (
+    testWidgets('stays when a reload fails, which is said once', (
       tester,
     ) async {
       await withApp(tester, (app) async {
@@ -79,9 +78,39 @@ void main() {
         ]);
         await tester.pullDown();
         expect(tester.shownText, [
-          'Server error. Please try again later',
+          'Gardening',
           'Server error. Please try again later',
         ]);
+        expect(find.byType(SnackBar), findsOneWidget);
+      });
+    });
+
+    testWidgets('stays when the next page fails, and scrolling again tries '
+        'again', (tester) async {
+      await withApp(tester, (app) async {
+        app.twitchAnswers([
+          {'asked': '/games/top?after=page-2', 'status': 500},
+        ]);
+        await _showList(tester, app, ['Gardening'], next: 'page-2');
+        await tester.after(60);
+        expect(tester.shownText, [
+          'Gardening',
+          'Server error. Please try again later',
+        ]);
+        expect(app.asked, hasLength(2), reason: 'it waits for a scroll');
+
+        app.twitchAnswers([
+          {
+            'asked': '/games/top?after=page-2',
+            'gives': {
+              'categories': ['Baking'],
+            },
+          },
+        ]);
+        await tester.drag(find.text('Gardening'), const Offset(0, -100));
+        await tester.settle();
+        expect(tester.shownText, ['Gardening', 'Baking']);
+        await tester.slideIn();
       });
     });
 

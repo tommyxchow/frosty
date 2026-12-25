@@ -180,11 +180,19 @@ void main() {
       await shows(tester, 'category', nobody, ['No top streams']);
     });
 
-    // Bug: someone without a connection is told that nobody is live. It should
-    // say what went wrong, like "No internet connection."
-    testWidgets('a failure looks like an empty list', (tester) async {
-      await shows(tester, 'top', {'offline': true}, ['No top streams']);
-      await shows(tester, 'followed', {'status': 500}, ['No followed streams']);
+    testWidgets('a failure says what went wrong', (tester) async {
+      await shows(
+        tester,
+        'top',
+        {'offline': true},
+        ['No internet connection. Please check your network.'],
+      );
+      await shows(
+        tester,
+        'followed',
+        {'status': 500},
+        ['Server error. Please try again later'],
+      );
     });
 
     // Bug: a live pin is hidden because the followed list is empty, as after
@@ -234,11 +242,7 @@ void main() {
       });
     });
 
-    // Bug: the streams from before are still good, but the message takes
-    // their place. They should stay, with the message at the bottom.
-    testWidgets('a failure replaces the streams and is said twice', (
-      tester,
-    ) async {
+    testWidgets('a failure keeps the streams and is said once', (tester) async {
       await withApp(tester, (app) async {
         await _showTop(tester, app, ['Rowan']);
         app.twitchAnswers([
@@ -246,9 +250,13 @@ void main() {
         ]);
         await tester.pullDown();
         expect(tester.shownText, [
-          'Server error. Please try again later',
+          'Rowan',
+          'Planting a tree',
+          'Gardening',
+          '1,234 viewers',
           'Server error. Please try again later',
         ]);
+        expect(find.byType(SnackBar), findsOneWidget);
       });
     });
 
@@ -305,19 +313,35 @@ void main() {
       });
     });
 
-    // Bug: the streams above are still good, but the message takes their
-    // place. They should stay, with a way to try again at the end.
-    testWidgets('a next page that fails hides the streams already there', (
-      tester,
-    ) async {
+    testWidgets('a next page that fails keeps the streams and says so below '
+        'them, and scrolling again tries again', (tester) async {
+      const message = 'No internet connection. Please check your network.';
       await withApp(tester, (app) async {
         app.twitchAnswers([
           {'asked': '/streams?after=page-2', 'offline': true},
         ]);
         await _showTop(tester, app, _names(5), next: 'page-2');
-        expect(tester.shownText, [
-          'No internet connection. Please check your network.',
+        expect(tester.shownText.where(_isNameOrHeader), _names(5));
+        expect(tester.shownText.last, message);
+        await tester.after(60);
+        expect(app.asked, hasLength(2), reason: 'it waits for a scroll');
+
+        app.twitchAnswers([
+          {
+            'asked': '/streams?after=page-2',
+            'gives': {
+              'streams': ['Last'],
+            },
+            'takes': 1,
+          },
         ]);
+        await tester.drag(find.text('Name05'), const Offset(0, -100));
+        await tester.settle();
+        expect(app.asked, hasLength(3));
+        await tester.after(1);
+        expect(find.text('Last'), findsOneWidget);
+        expect(find.text(message), findsNothing);
+        await tester.slideIn();
       });
     });
 
@@ -530,9 +554,7 @@ void main() {
       });
     });
 
-    // Bug: the streams are still good, but the message takes their place. It
-    // should be in the offline section.
-    testWidgets('offline channels that fail to load hide the live ones', (
+    testWidgets('offline channels that fail to load say so in their section', (
       tester,
     ) async {
       await withApp(tester, (app) async {
@@ -541,8 +563,65 @@ void main() {
           {'asked': _offline, 'status': 500},
         ]);
         await tester.tapAndWait(find.text('OFFLINE'));
-        expect(tester.shownText, ['Server error. Please try again later']);
+        expect(tester.shownText, [
+          'Rowan',
+          'Planting a tree',
+          'Gardening',
+          '1,234 viewers',
+          'OFFLINE',
+          'Server error. Please try again later',
+        ]);
+
+        // Scrolling on an empty section asks once more, not for good.
+        await tester.after(60);
+        expect(app.asked.where((it) => it.startsWith(_offline)), hasLength(1));
+        app.twitchAnswers([
+          {
+            'asked': _offline,
+            'gives': {
+              'followed': ['Hazel'],
+            },
+          },
+        ]);
+        await tester.drag(find.text('OFFLINE'), const Offset(0, -100));
+        await tester.settle();
+        expect(find.text('Hazel'), findsOneWidget);
       });
+    });
+
+    testWidgets('pinned channels that fail to load say so in their section', (
+      tester,
+    ) async {
+      await withApp(
+        tester,
+        settings: {
+          'pinnedChannelIds': ['maple'],
+        },
+        (app) async {
+          await app.signIn();
+          app.twitchAnswers([
+            {
+              'asked': _followed,
+              'gives': {
+                'streams': ['Rowan'],
+              },
+            },
+            {'asked': '/streams?user_id=maple&first=100', 'status': 500},
+          ]);
+          await _show(app, 'followed');
+          await tester.settle();
+          expect(tester.shownText, [
+            'PINNED',
+            'Server error. Please try again later',
+            'ALL',
+            'Rowan',
+            'Planting a tree',
+            'Gardening',
+            '1,234 viewers',
+            'OFFLINE',
+          ]);
+        },
+      );
     });
 
     // Bug: a list that is gone keeps listening. Only the one on screen should

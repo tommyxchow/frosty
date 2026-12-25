@@ -39,6 +39,11 @@ abstract class CategoriesStoreBase with Store {
   @readonly
   String? _error;
 
+  /// Whether the page after the loaded categories failed to load. Rows then stop
+  /// asking for it, since a list without a connection would ask forever.
+  @readonly
+  var _nextPageFailed = false;
+
   /// Returns whether or not there are more streams and loading status for pagination.
   @computed
   bool get hasMore => _isLoading == false && _categoriesCursor != null;
@@ -51,17 +56,16 @@ abstract class CategoriesStoreBase with Store {
     getCategories();
   }
 
-  // Fetches the top categories based on the current cursor.
+  /// Fetches the next page of top categories, or the first one [fromStart].
   @action
-  Future<void> getCategories() async {
+  Future<void> getCategories({bool fromStart = false}) async {
+    final cursor = fromStart ? null : _categoriesCursor;
     _isLoading = true;
 
     try {
-      final result = await twitchApi.getTopCategories(
-        cursor: _categoriesCursor,
-      );
+      final result = await twitchApi.getTopCategories(cursor: cursor);
 
-      if (_categoriesCursor == null) {
+      if (cursor == null) {
         _categories = result.data.asObservable();
       } else {
         _categories.addAll(result.data);
@@ -69,6 +73,7 @@ abstract class CategoriesStoreBase with Store {
       _categoriesCursor = result.pagination?['cursor'];
 
       _error = null;
+      _nextPageFailed = false;
     } on SocketException {
       _error = 'Unable to connect to Twitch';
       debugPrint('Categories SocketException: No internet connection');
@@ -80,16 +85,17 @@ abstract class CategoriesStoreBase with Store {
       debugPrint('Categories error: $e');
     }
 
+    if (_error != null && cursor != null) _nextPageFailed = true;
     _isLoading = false;
   }
 
-  /// Resets the cursor and then fetches the categories.
-  @action
-  Future<void> refreshCategories() {
-    _categoriesCursor = null;
-
-    return getCategories();
+  /// Tries again to load the next page if it failed, after a person scrolled.
+  void retryFailedPage() {
+    if (_nextPageFailed && hasMore) getCategories();
   }
+
+  /// Fetches the categories again from the start.
+  Future<void> refreshCategories() => getCategories(fromStart: true);
 
   /// Checks the last time the categories were refreshed and updates them if it has been more than 5 minutes.
   void checkLastTimeRefreshedAndUpdate() {

@@ -142,9 +142,27 @@ abstract class ListStoreBase with Store {
         .asObservable();
   }
 
-  /// The error message to show if any. Will be non-null if there is an error.
+  /// What went wrong the last time each part of the page was loaded, if
+  /// anything. They are apart so that one part can't hide or forget what
+  /// happened to another.
   @readonly
-  String? _error;
+  String? _streamsError;
+
+  @readonly
+  String? _pinnedStreamsError;
+
+  @readonly
+  String? _offlineChannelsError;
+
+  /// Whether the page after the loaded streams failed to load. Rows then stop
+  /// asking for it, since a list without a connection would ask forever.
+  @readonly
+  var _nextPageFailed = false;
+
+  /// The error message to show if any. Will be non-null if there is an error.
+  @computed
+  String? get error =>
+      _streamsError ?? _pinnedStreamsError ?? _offlineChannelsError;
 
   ReactionDisposer? _pinnedStreamsReactionDisposer;
   ReactionDisposer? _offlineChannelsExpansionDisposer;
@@ -190,6 +208,7 @@ abstract class ListStoreBase with Store {
             // Clear offline channels when collapsed to save memory
             _allOfflineChannels.clear();
             _offlineChannelsCursor = null;
+            _offlineChannelsError = null;
           }
         },
       );
@@ -202,9 +221,10 @@ abstract class ListStoreBase with Store {
     getStreams();
   }
 
-  /// Fetches the streams based on the type and current cursor.
+  /// Fetches the next page of streams, or the first one [fromStart].
   @action
-  Future<void> getStreams() async {
+  Future<void> getStreams({bool fromStart = false}) async {
+    final cursor = fromStart ? null : _streamsCursor;
     _isAllStreamsLoading = true;
 
     try {
@@ -213,39 +233,41 @@ abstract class ListStoreBase with Store {
         case ListType.followed:
           newStreams = await twitchApi.getFollowedStreams(
             id: authStore.user.details!.id,
-            cursor: _streamsCursor,
+            cursor: cursor,
           );
           break;
         case ListType.top:
-          newStreams = await twitchApi.getTopStreams(cursor: _streamsCursor);
+          newStreams = await twitchApi.getTopStreams(cursor: cursor);
           break;
         case ListType.category:
           newStreams = await twitchApi.getStreamsUnderCategory(
             gameId: categoryId!,
-            cursor: _streamsCursor,
+            cursor: cursor,
           );
           break;
       }
 
-      if (_streamsCursor == null) {
+      if (cursor == null) {
         _allStreams = newStreams.data.asObservable();
       } else {
         _allStreams.addAll(newStreams.data);
       }
       _streamsCursor = newStreams.pagination['cursor'];
 
-      _error = null;
+      _streamsError = null;
+      _nextPageFailed = false;
     } on SocketException {
-      _error = 'Unable to connect to Twitch';
+      _streamsError = 'Unable to connect to Twitch';
       debugPrint('Streams SocketException: No internet connection');
     } on ApiException catch (e) {
-      _error = e.message;
+      _streamsError = e.message;
       debugPrint('Streams ApiException: $e');
     } catch (e) {
-      _error = 'Something went wrong loading streams';
+      _streamsError = 'Something went wrong loading streams';
       debugPrint('Streams error: $e');
     }
 
+    if (_streamsError != null && cursor != null) _nextPageFailed = true;
     _isAllStreamsLoading = false;
   }
 
@@ -253,6 +275,7 @@ abstract class ListStoreBase with Store {
   Future<void> getPinnedStreams() async {
     if (settingsStore.pinnedChannelIds.isEmpty) {
       _pinnedStreams.clear();
+      _pinnedStreamsError = null;
       return;
     }
 
@@ -263,15 +286,15 @@ abstract class ListStoreBase with Store {
         userIds: settingsStore.pinnedChannelIds,
       )).data.asObservable();
 
-      _error = null;
+      _pinnedStreamsError = null;
     } on SocketException {
-      _error = 'Unable to connect to Twitch';
+      _pinnedStreamsError = 'Unable to connect to Twitch';
       debugPrint('Pinned streams SocketException: No internet connection');
     } on ApiException catch (e) {
-      _error = e.message;
+      _pinnedStreamsError = e.message;
       debugPrint('Pinned streams ApiException: $e');
     } catch (e) {
-      _error = 'Something went wrong loading pinned streams';
+      _pinnedStreamsError = 'Something went wrong loading pinned streams';
       debugPrint('Pinned streams error: $e');
     }
 
@@ -279,38 +302,49 @@ abstract class ListStoreBase with Store {
   }
 
   @action
-  Future<void> getOfflineChannels() async {
+  Future<void> getOfflineChannels({bool fromStart = false}) async {
+    final cursor = fromStart ? null : _offlineChannelsCursor;
     _isOfflineChannelsLoading = true;
 
     try {
       final followedChannels = await twitchApi.getFollowedChannels(
         userId: authStore.user.details!.id,
-        cursor: _offlineChannelsCursor,
+        cursor: cursor,
       );
 
-      if (_offlineChannelsCursor == null) {
+      if (cursor == null) {
         _allOfflineChannels = followedChannels.data.asObservable();
       } else {
         _allOfflineChannels.addAll(followedChannels.data);
       }
       _offlineChannelsCursor = followedChannels.pagination['cursor'];
 
-      _error = null;
+      _offlineChannelsError = null;
     } on SocketException {
-      _error = 'Unable to connect to Twitch';
+      _offlineChannelsError = 'Unable to connect to Twitch';
       debugPrint('Offline channels SocketException: No internet connection');
     } on ApiException catch (e) {
-      _error = e.message;
+      _offlineChannelsError = e.message;
       debugPrint('Offline channels ApiException: $e');
     } catch (e) {
-      _error = 'Something went wrong loading offline channels';
+      _offlineChannelsError = 'Something went wrong loading offline channels';
       debugPrint('Offline channels error: $e');
     }
 
     _isOfflineChannelsLoading = false;
   }
 
-  /// Resets the cursor and then fetches the streams.
+  /// Tries again to load what failed below the rows, after a person scrolled.
+  void retryFailedPages() {
+    if (_nextPageFailed && hasMore) getStreams();
+    if (isOfflineChannelsExpanded &&
+        _offlineChannelsError != null &&
+        !_isOfflineChannelsLoading) {
+      getOfflineChannels();
+    }
+  }
+
+  /// Fetches everything on the page again from the start.
   @action
   Future<void> refreshStreams() async {
     if (listType == ListType.followed) {
@@ -318,13 +352,11 @@ abstract class ListStoreBase with Store {
 
       // Only refresh offline channels if they are currently expanded
       if (isOfflineChannelsExpanded) {
-        _offlineChannelsCursor = null;
-        await getOfflineChannels();
+        await getOfflineChannels(fromStart: true);
       }
     }
 
-    _streamsCursor = null;
-    await getStreams();
+    await getStreams(fromStart: true);
   }
 
   @action

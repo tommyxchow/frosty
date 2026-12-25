@@ -59,6 +59,16 @@ class _CategoriesState extends State<Categories>
 
     _categoriesStore.checkLastTimeRefreshedAndUpdate();
 
+    return NotificationListener<ScrollEndNotification>(
+      onNotification: (_) {
+        _categoriesStore.retryFailedPage();
+        return false;
+      },
+      child: _buildList(context),
+    );
+  }
+
+  Widget _buildList(BuildContext context) {
     final topPadding = MediaQuery.of(context).padding.top + kToolbarHeight;
 
     return RefreshIndicator.adaptive(
@@ -84,13 +94,6 @@ class _CategoriesState extends State<Categories>
         builder: (_) {
           Widget? statusWidget;
 
-          if (_categoriesStore.error != null) {
-            statusWidget = AlertMessage(
-              message: _categoriesStore.error!,
-              vertical: true,
-            );
-          }
-
           if (_categoriesStore.categories.isEmpty) {
             if (_categoriesStore.isLoading && _categoriesStore.error == null) {
               // Show skeleton loaders while loading
@@ -107,8 +110,8 @@ class _CategoriesState extends State<Categories>
                 ],
               );
             } else {
-              statusWidget = const AlertMessage(
-                message: 'No top categories',
+              statusWidget = AlertMessage(
+                message: _categoriesStore.error ?? 'No top categories',
                 vertical: true,
               );
             }
@@ -137,7 +140,8 @@ class _CategoriesState extends State<Categories>
                   itemCount: _categoriesStore.categories.length,
                   itemBuilder: (context, index) {
                     if (index > _categoriesStore.categories.length - 10 &&
-                        _categoriesStore.hasMore) {
+                        _categoriesStore.hasMore &&
+                        !_categoriesStore.nextPageFailed) {
                       _categoriesStore.getCategories();
                     }
                     return CategoryCard(
@@ -146,6 +150,8 @@ class _CategoriesState extends State<Categories>
                     );
                   },
                 ),
+                if (_categoriesStore.nextPageFailed)
+                  SliverMessage(_categoriesStore.error),
                 const SliverBottomPadding(),
               ],
             ),

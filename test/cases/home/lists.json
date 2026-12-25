@@ -967,7 +967,7 @@
     }
   },
   {
-    "name": "a refresh that fails keeps the old streams",
+    "name": "a refresh that fails keeps the old streams, and their next page",
     "given": {
       "list": "top",
       "server": [
@@ -1003,10 +1003,52 @@
       ],
       "message": "Server error. Please try again later",
       "loading": false,
-      "more": false,
+      "more": true,
       "asked": [
         "/streams",
         "/streams"
+      ]
+    }
+  },
+  {
+    "name": "a refresh of categories that fails keeps the old ones, and their next page",
+    "given": {
+      "list": "categories",
+      "server": [
+        {
+          "asked": "/games/top",
+          "gives": {
+            "categories": [
+              "Gardening"
+            ],
+            "next": "page-2"
+          }
+        }
+      ]
+    },
+    "when": [
+      {
+        "server": [
+          {
+            "asked": "/games/top",
+            "status": 500
+          }
+        ]
+      },
+      {
+        "do": "refresh"
+      }
+    ],
+    "then": {
+      "shown": [
+        "Gardening"
+      ],
+      "message": "Server error. Please try again later",
+      "loading": false,
+      "more": true,
+      "asked": [
+        "/games/top",
+        "/games/top"
       ]
     }
   },
@@ -1188,7 +1230,7 @@
     }
   },
   {
-    "name": "a next page that arrives before the refresh takes its place",
+    "name": "a next page that arrives before the refresh is replaced by it",
     "given": {
       "list": "top",
       "server": [
@@ -1243,7 +1285,6 @@
     ],
     "then": {
       "shown": [
-        "Aspen",
         "Cedar",
         "Rowan"
       ],
@@ -1255,11 +1296,10 @@
         "/streams?after=page-2",
         "/streams"
       ]
-    },
-    "bug": "The second page ends up above the first. The refresh should win: Cedar, Rowan, and no trace of the old page."
+    }
   },
   {
-    "name": "a next page of categories that arrives before the refresh takes its place",
+    "name": "a next page of categories that arrives before the refresh is replaced by it",
     "given": {
       "list": "categories",
       "server": [
@@ -1311,7 +1351,6 @@
     ],
     "then": {
       "shown": [
-        "Baking",
         "Knitting"
       ],
       "message": null,
@@ -1322,8 +1361,7 @@
         "/games/top?after=page-2",
         "/games/top"
       ]
-    },
-    "bug": "The second page ends up above the first. The refresh should win: Knitting alone."
+    }
   },
   {
     "name": "a stream that slid to the next page meanwhile is shown twice",
