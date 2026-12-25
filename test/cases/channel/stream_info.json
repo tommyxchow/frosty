@@ -1,0 +1,80 @@
+[
+  {
+    "name": "a live channel shows its name, title, time live, viewers and game",
+    "given": { "live": { "name": "Rowan", "login": "rowan", "title": "Planting a tree", "game": "Gardening", "viewers": 1234, "liveFor": 11045 } },
+    "then": { "shows": ["Rowan", "Planting a tree", "3:04:05", "1,234", "Gardening"], "pictureOf": "rowan" },
+    "note": "liveFor is in seconds."
+  },
+  {
+    "name": "spaces around a title are dropped",
+    "given": { "live": { "name": "Rowan", "login": "rowan", "title": "  Planting a tree \n", "game": "Gardening", "viewers": 5, "liveFor": 60 } },
+    "then": { "shows": ["Rowan", "Planting a tree", "0:01:00", "5", "Gardening"], "pictureOf": "rowan" }
+  },
+  {
+    "name": "a live channel with no title shows only its name on the first line",
+    "given": { "live": { "name": "Rowan", "login": "rowan", "title": " ", "game": "Gardening", "viewers": 5, "liveFor": 60 } },
+    "then": { "shows": ["Rowan", "0:01:00", "5", "Gardening"], "pictureOf": "rowan" }
+  },
+  {
+    "name": "a live channel with no game leaves the game out",
+    "given": { "live": { "name": "Rowan", "login": "rowan", "title": "Planting a tree", "game": "", "viewers": 5, "liveFor": 60 } },
+    "then": { "shows": ["Rowan", "Planting a tree", "0:01:00", "5"], "pictureOf": "rowan" }
+  },
+  {
+    "name": "nobody watching shows as zero",
+    "given": { "live": { "name": "Rowan", "login": "rowan", "title": "Planting a tree", "game": "Gardening", "viewers": 0, "liveFor": 60 } },
+    "then": { "shows": ["Rowan", "Planting a tree", "0:01:00", "0", "Gardening"], "pictureOf": "rowan" }
+  },
+  {
+    "name": "a million viewers get two commas",
+    "given": { "live": { "name": "Rowan", "login": "rowan", "title": "Planting a tree", "game": "Gardening", "viewers": 1234567, "liveFor": 60 } },
+    "then": { "shows": ["Rowan", "Planting a tree", "0:01:00", "1,234,567", "Gardening"], "pictureOf": "rowan" }
+  },
+  {
+    "name": "a live channel with a name in other letters shows its login too",
+    "given": { "live": { "name": "テスト", "login": "rowan", "title": "Planting a tree", "game": "Gardening", "viewers": 5, "liveFor": 60 } },
+    "then": { "shows": ["テスト (rowan)", "Planting a tree", "0:01:00", "5", "Gardening"], "pictureOf": "rowan" }
+  },
+  {
+    "name": "over the video the time and viewers are left out",
+    "given": { "live": { "name": "Rowan", "login": "rowan", "title": "Planting a tree", "game": "Gardening", "viewers": 5, "liveFor": 60 }, "leaveOut": ["time", "viewers"] },
+    "then": { "shows": ["Rowan", "Planting a tree", "Gardening"], "pictureOf": "rowan" },
+    "note": "The video's own controls show both at the bottom."
+  },
+  {
+    "name": "in a list of one game the game is left out",
+    "given": { "live": { "name": "Rowan", "login": "rowan", "title": "Planting a tree", "game": "Gardening", "viewers": 5, "liveFor": 60 }, "leaveOut": ["game"] },
+    "then": { "shows": ["Rowan", "Planting a tree", "0:01:00", "5"], "pictureOf": "rowan" }
+  },
+  {
+    "name": "an offline channel shows its last title and game, and says offline",
+    "given": { "offline": { "name": "Rowan", "login": "rowan", "title": " Planting a tree ", "game": "Gardening" }, "openedAs": "Rowan" },
+    "then": { "shows": ["Rowan", "Planting a tree", "Offline", "Gardening"], "pictureOf": "rowan" }
+  },
+  {
+    "name": "an offline channel that never set a title or a game",
+    "given": { "offline": { "name": "Rowan", "login": "rowan", "title": "", "game": "" }, "openedAs": "Rowan" },
+    "then": { "shows": ["Rowan", "Offline"], "pictureOf": "rowan" }
+  },
+  {
+    "name": "an offline channel with a name in other letters shows its login too",
+    "given": { "offline": { "name": "テスト", "login": "rowan", "title": "", "game": "" }, "openedAs": "テスト" },
+    "then": { "shows": ["テスト (rowan)", "Offline"], "pictureOf": "rowan" }
+  },
+  {
+    "name": "an offline channel sent with no name keeps the name it was opened with",
+    "given": { "offline": { "name": "", "login": "rowan", "title": "", "game": "" }, "openedAs": "Rowan" },
+    "then": { "shows": ["Rowan", "Offline"], "pictureOf": "rowan" }
+  },
+  {
+    "name": "before Twitch answers, the name it was opened with shows",
+    "given": { "offline": null, "openedAs": "Rowan" },
+    "then": { "shows": ["Rowan", "Offline"], "pictureOf": "Rowan" }
+  },
+  {
+    "name": "before Twitch answers, a name in other letters has empty brackets",
+    "given": { "offline": null, "openedAs": "テスト" },
+    "then": { "shows": ["テスト ()", "Offline"], "pictureOf": "テスト" },
+    "bug": "It should show テスト (rowan) and ask for the picture of rowan. The screen knows the login but passes on only the name, and Twitch finds no picture for a name in other letters."
+  }
+]
