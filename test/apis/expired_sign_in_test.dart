@@ -70,6 +70,31 @@ void main() {
       },
     );
   });
+
+  testWidgets("a network's own page in place of the answer doesn't sign anyone "
+      'out', (tester) async {
+    await withApp(tester, secureStorage: {'user_token': 'FAKE-TOKEN'}, (
+      app,
+    ) async {
+      app.http.mock.onGet(
+        'https://id.twitch.tv/oauth2/validate',
+        (server) => server.reply(
+          200,
+          '<html></html>',
+          headers: {
+            Headers.contentTypeHeader: ['text/html'],
+          },
+        ),
+      );
+      app.auth.init().ignore();
+      // Longer than the app keeps trying.
+      for (var i = 0; i < 80; i++) {
+        await tester.pump(const Duration(seconds: 1));
+      }
+
+      expect(app.phone.secureStorage.values['user_token'], 'FAKE-TOKEN');
+    });
+  });
 }
 
 const _titles = ['Session expired', 'Missing permissions'];

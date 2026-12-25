@@ -248,6 +248,16 @@
         "401 asks the user to sign in, whatever the server says": {
           "result": null
         },
+        "the reply is a web page": {
+          "error": {
+            "kind": "unreadable reply"
+          }
+        },
+        "the reply is empty": {
+          "error": {
+            "kind": "unreadable reply"
+          }
+        },
         "the reply is JSON of another shape": {
           "result": {
             "scopes": []
@@ -255,7 +265,7 @@
         }
       }
     },
-    "note": "Being offline must not sign anyone out. A 2xx answer always counts as a good token, even one that says nothing about it."
+    "note": "Being offline must not sign anyone out. A 2xx answer always counts as a good token, even one that says nothing about it. One that can't be read stays an error of another kind, because the app signs people out after five of the usual ones at the start."
   },
   {
     "name": "global emotes: the failure is passed on",
