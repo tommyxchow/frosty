@@ -1,0 +1,175 @@
+[
+  {
+    "name": "leaving the channel pauses the video, shuts the player down and asks for nothing more",
+    "given": { "playing": true, "behind": 10 },
+    "when": [{ "at": 5, "leave": true }],
+    "then": {
+      "asks": [
+        { "at": 5, "ask": "pause" },
+        { "at": 5.1, "ask": "shut down" }
+      ],
+      "checks": [],
+      "until": 100
+    },
+    "note": "The sleep timer leaves the channel too. It doesn't only pause."
+  },
+  {
+    "name": "leaving before the player is ready shuts it down",
+    "given": { "ready": false },
+    "when": [{ "at": 1, "leave": true }],
+    "then": { "asks": [{ "at": 1, "ask": "shut down" }], "checks": [0], "until": 100 }
+  },
+  {
+    "name": "leaving while a refused stream waits for its next try ends the tries",
+    "given": { "permission": "refused" },
+    "when": [{ "at": 2, "leave": true }],
+    "then": {
+      "asks": [
+        { "at": 0, "ask": "permission", "as": "guest" },
+        { "at": 2, "ask": "shut down" }
+      ],
+      "until": 30
+    }
+  },
+  {
+    "name": "leaving during a stall ends the recovery",
+    "given": { "playing": true },
+    "when": [
+      { "at": 5, "player": "buffering" },
+      { "at": 6, "leave": true }
+    ],
+    "then": { "asks": [{ "at": 6, "ask": "shut down" }], "checks": [], "until": 30 }
+  },
+  {
+    "name": "leaving while a stall is being looked into ends the recovery",
+    "given": { "playing": true },
+    "when": [
+      { "at": 5, "player": "buffering" },
+      { "at": 12, "channel": "unreachable" },
+      { "at": 14, "leave": true }
+    ],
+    "then": { "asks": [{ "at": 14, "ask": "shut down" }], "checks": [13, 15], "until": 40 }
+  },
+  {
+    "name": "leaving while an error is being looked into shows and reports nothing",
+    "given": { "playing": true },
+    "when": [
+      { "at": 4, "channel": "unreachable" },
+      { "at": 5, "player": "error", "message": "Broken" },
+      { "at": 6, "leave": true }
+    ],
+    "then": { "shows": [{ "at": 20, "error": null }], "reports": [] }
+  },
+  {
+    "name": "leaving after a quality change leaves nothing behind",
+    "given": { "playing": true, "qualities": ["480p30"] },
+    "when": [
+      { "at": 5, "pick": "480p30" },
+      { "at": 5.5, "leave": true }
+    ],
+    "then": {
+      "asks": [
+        { "at": 5, "ask": "quality", "to": "480p30" },
+        { "at": 5.5, "ask": "pause" },
+        { "at": 5.6, "ask": "shut down" }
+      ],
+      "until": 30
+    }
+  },
+  {
+    "name": "turning the video off shuts the player down and forgets everything about it",
+    "given": {
+      "playing": true,
+      "behind": 10,
+      "qualities": ["480p30"],
+      "subscribersOnly": ["1080p60"],
+      "settings": { "autoSyncChatDelay": true }
+    },
+    "when": [
+      { "at": 5, "pick": "480p30" },
+      { "at": 6, "player": "play" },
+      { "at": 10, "videoOn": false }
+    ],
+    "then": {
+      "asks": [
+        { "at": 5, "ask": "quality", "to": "480p30" },
+        { "at": 10, "ask": "pause" },
+        { "at": 10.1, "ask": "shut down" }
+      ],
+      "checks": [30, 60],
+      "shows": [
+        { "at": 9, "chatDelay": 10, "latency": "10s" },
+        {
+          "at": 10,
+          "loading": false,
+          "paused": true,
+          "covered": true,
+          "latency": null,
+          "chatDelay": 0,
+          "quality": "Auto",
+          "qualities": [],
+          "subscribersOnly": [],
+          "title": "Planting a tree"
+        }
+      ]
+    },
+    "note": "Chat stays open, and the channel is still checked for the info above it."
+  },
+  {
+    "name": "turning the video off during picture in picture ends it",
+    "given": { "playing": true },
+    "when": [
+      { "at": 2, "player": "picture in picture starts" },
+      { "at": 5, "videoOn": false }
+    ],
+    "then": { "shows": [{ "at": 5, "pictureInPicture": false }] }
+  },
+  {
+    "name": "turning the video back on starts a new player from the beginning",
+    "given": { "playing": true },
+    "when": [
+      { "at": 5, "tap": "play or pause" },
+      { "at": 5.1, "player": "pause" },
+      { "at": 6, "videoOn": false },
+      { "at": 10, "videoOn": true },
+      { "at": 11, "player": "play" },
+      { "at": 12, "player": "buffering" }
+    ],
+    "then": {
+      "asks": [
+        { "at": 5, "ask": "pause" },
+        { "at": 6, "ask": "shut down" },
+        { "at": 10, "ask": "permission", "as": "guest" },
+        { "at": 10, "ask": "load" },
+        { "at": 20, "ask": "jump to live" },
+        { "at": 20, "ask": "play" }
+      ],
+      "shows": [
+        { "at": 10, "loading": true, "covered": true },
+        { "at": 11, "loading": false, "paused": false }
+      ]
+    },
+    "note": "The pause from before is forgotten too, so the stall at 12 is dealt with."
+  },
+  {
+    "name": "opening a channel with the video off asks for no video",
+    "given": { "settings": { "showVideo": false } },
+    "then": {
+      "asks": [],
+      "checks": [0, 30],
+      "shows": [{ "at": 0, "loading": false, "title": "Planting a tree" }]
+    }
+  },
+  {
+    "name": "turning the video off while a refused stream waits for its next try ends the tries",
+    "given": { "permission": "refused" },
+    "when": [{ "at": 1, "videoOn": false }],
+    "then": {
+      "asks": [
+        { "at": 0, "ask": "permission", "as": "guest" },
+        { "at": 1, "ask": "shut down" }
+      ],
+      "shows": [{ "at": 20, "loading": false, "error": null }]
+    }
+  }
+]

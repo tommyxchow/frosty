@@ -1,0 +1,229 @@
+[
+  {
+    "name": "opening an offline channel shows it as offline after a second look",
+    "given": { "channel": "offline" },
+    "then": {
+      "asks": [
+        { "at": 0, "ask": "permission", "as": "guest" },
+        { "at": 0, "ask": "load" }
+      ],
+      "checks": [0, 2, 30, 32],
+      "shows": [
+        { "at": 1.9, "loading": true, "offline": false, "player": true },
+        { "at": 2, "loading": false, "offline": true, "player": false, "title": null, "error": null }
+      ],
+      "until": 50
+    }
+  },
+  {
+    "name": "an offline channel's missing stream never shows a message",
+    "given": { "channel": "offline" },
+    "when": [
+      { "at": 0.3, "player": "error", "statusCode": 404 },
+      { "at": 0.6, "player": "error", "statusCode": 404 },
+      { "at": 0.9, "player": "error", "statusCode": 404 },
+      { "at": 1.2, "player": "error", "statusCode": 404, "message": "Not found" }
+    ],
+    "then": {
+      "shows": [{ "at": 2, "offline": true, "loading": false, "error": null }],
+      "reports": [],
+      "until": 20
+    }
+  },
+  {
+    "name": "being refused an offline channel isn't tried again",
+    "given": { "channel": "offline", "permission": "refused" },
+    "then": {
+      "asks": [{ "at": 0, "ask": "permission", "as": "guest" }],
+      "shows": [{ "at": 2, "offline": true, "loading": false, "error": null }],
+      "reports": [],
+      "until": 20
+    }
+  },
+  {
+    "name": "a stream that ends is noticed by the check every 30 seconds",
+    "given": { "playing": true, "behind": 10, "settings": { "autoSyncChatDelay": true } },
+    "when": [{ "at": 29, "channel": "offline" }],
+    "then": {
+      "asks": [],
+      "checks": [30, 32, 60, 62, 90],
+      "shows": [
+        { "at": 31.9, "offline": false, "title": "Planting a tree", "latency": "10s", "chatDelay": 10 },
+        { "at": 32, "offline": true, "title": null, "latency": null, "chatDelay": 0, "player": false },
+        { "at": 90, "offline": true, "latency": null }
+      ]
+    }
+  },
+  {
+    "name": "a player that reaches the end of the stream stops, and the next check shows the channel as offline",
+    "given": { "playing": true },
+    "when": [
+      { "at": 19, "channel": "offline" },
+      { "at": 20, "player": "completed" }
+    ],
+    "then": {
+      "asks": [],
+      "checks": [30, 32],
+      "shows": [
+        { "at": 20, "paused": true, "offline": false },
+        { "at": 32, "offline": true }
+      ]
+    }
+  },
+  {
+    "name": "one missing answer from Twitch doesn't end the stream",
+    "given": { "playing": true, "behind": 10 },
+    "when": [
+      { "at": 29, "channel": "offline" },
+      { "at": 31, "channel": "live" }
+    ],
+    "then": {
+      "asks": [],
+      "checks": [30, 32, 60],
+      "shows": [
+        { "at": 32, "offline": false, "title": "Planting a tree", "latency": "10s", "player": true },
+        { "at": 60, "offline": false, "title": "Planting a tree", "player": true }
+      ]
+    },
+    "note": "Twitch sometimes leaves a live channel out for a moment."
+  },
+  {
+    "name": "when Twitch can't be reached, the stream keeps playing",
+    "given": { "playing": true, "behind": 10 },
+    "when": [{ "at": 29, "channel": "unreachable" }],
+    "then": {
+      "asks": [],
+      "checks": [30, 32, 60, 62],
+      "shows": [{ "at": 62, "offline": false, "title": "Planting a tree", "latency": "10s", "player": true }]
+    }
+  },
+  {
+    "name": "a stall because the stream ended leads to offline, not to reloads",
+    "given": { "playing": true },
+    "when": [
+      { "at": 5, "player": "buffering" },
+      { "at": 6, "channel": "offline" }
+    ],
+    "then": {
+      "asks": [],
+      "checks": [13, 15, 30, 32],
+      "shows": [{ "at": 15, "offline": true, "error": null, "player": false }],
+      "until": 50
+    }
+  },
+  {
+    "name": "a stall that is waiting when the channel turns out offline is dropped",
+    "given": { "playing": true },
+    "when": [
+      { "at": 29, "channel": "offline" },
+      { "at": 31, "player": "buffering" }
+    ],
+    "then": { "asks": [], "checks": [30, 32], "until": 59 }
+  },
+  {
+    "name": "a channel that comes back is loaded by the next check",
+    "given": { "playing": true },
+    "when": [
+      { "at": 29, "channel": "offline" },
+      { "at": 40, "channel": "live" },
+      { "at": 61, "player": "play" }
+    ],
+    "then": {
+      "asks": [
+        { "at": 60, "ask": "permission", "as": "guest" },
+        { "at": 60, "ask": "load" }
+      ],
+      "shows": [
+        { "at": 59, "offline": true },
+        { "at": 60, "offline": false, "title": "Planting a tree", "loading": true, "covered": true, "player": true },
+        { "at": 61, "loading": false, "paused": false }
+      ],
+      "vibrations": [],
+      "until": 119
+    }
+  },
+  {
+    "name": "a channel that comes back while the video is off isn't loaded",
+    "given": { "channel": "offline", "settings": { "showVideo": false } },
+    "when": [{ "at": 10, "channel": "live" }],
+    "then": {
+      "asks": [],
+      "shows": [{ "at": 30, "title": "Planting a tree", "offline": false, "loading": false }],
+      "until": 70
+    }
+  },
+  {
+    "name": "a channel that ended and came back while paused plays its old, ended stream",
+    "given": { "playing": true },
+    "when": [
+      { "at": 5, "tap": "play or pause" },
+      { "at": 5.1, "player": "pause" },
+      { "at": 29, "channel": "offline" },
+      { "at": 40, "channel": "live" },
+      { "at": 70, "tap": "play or pause" }
+    ],
+    "then": {
+      "asks": [
+        { "at": 5, "ask": "pause" },
+        { "at": 70, "ask": "play" }
+      ],
+      "until": 130
+    },
+    "bug": "Play should load the new stream, since the old one is over."
+  },
+  {
+    "name": "tapping the video when the channel is back shows it as live but never loads it",
+    "given": { "playing": true },
+    "when": [
+      { "at": 29, "channel": "offline" },
+      { "at": 40, "channel": "live" },
+      { "at": 45, "tap": "video" }
+    ],
+    "then": {
+      "asks": [],
+      "checks": [30, 32, 45, 60, 90, 120],
+      "shows": [{ "at": 45, "offline": false, "title": "Planting a tree" }]
+    },
+    "bug": "The stream should load as soon as any check finds it live. Only the 30-second check does that, and it no longer sees a change because the tap already learned the channel is live."
+  },
+  {
+    "name": "opening the app again when the channel is back plays the old, ended stream",
+    "given": { "playing": true },
+    "when": [
+      { "at": 29, "channel": "offline" },
+      { "at": 40, "channel": "live" },
+      { "at": 45, "app": "comes back" }
+    ],
+    "then": { "asks": [{ "at": 45, "ask": "play" }], "until": 125 },
+    "bug": "It should load the new stream. It is the same mistake as tapping the video when the channel is back."
+  },
+  {
+    "name": "a stream that plays while Twitch can't be asked about it is hidden",
+    "given": { "channel": "unreachable" },
+    "when": [{ "at": 3, "player": "play" }],
+    "then": {
+      "shows": [
+        { "at": 2.9, "player": true, "loading": true },
+        { "at": 3, "player": false, "loading": false, "paused": false, "offline": false, "error": null }
+      ]
+    },
+    "bug": "The video plays, so it should be on screen. The app shows the offline picture whenever it has no stream details, even if it never learned that the channel is offline."
+  },
+  {
+    "name": "a stream that was playing fine is loaded again when Twitch first answers",
+    "given": { "channel": "unreachable" },
+    "when": [
+      { "at": 3, "player": "play" },
+      { "at": 20, "channel": "live" }
+    ],
+    "then": {
+      "asks": [
+        { "at": 0, "ask": "permission", "as": "guest" },
+        { "at": 0, "ask": "load" },
+        { "at": 30, "ask": "permission", "as": "guest" },
+        { "at": 30, "ask": "load" }
+      ]
+    },
+    "bug": "Nothing was wrong with the stream, so it shouldn't be interrupted. The app takes not knowing for having been offline."
+  }
+]

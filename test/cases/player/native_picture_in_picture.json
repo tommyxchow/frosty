@@ -1,0 +1,173 @@
+[
+  {
+    "name": "on an iPhone, the button starts picture in picture and stops it again",
+    "given": { "playing": true, "phone": "ios" },
+    "when": [
+      { "at": 2, "tap": "picture in picture" },
+      { "at": 3, "player": "picture in picture starts" },
+      { "at": 10, "tap": "picture in picture" },
+      { "at": 11, "player": "picture in picture stops" }
+    ],
+    "then": {
+      "asks": [
+        { "at": 2, "ask": "start picture in picture" },
+        { "at": 10, "ask": "stop picture in picture" }
+      ],
+      "shows": [
+        { "at": 2, "pictureInPicture": false },
+        { "at": 3, "pictureInPicture": true },
+        { "at": 10, "pictureInPicture": true },
+        { "at": 11, "pictureInPicture": false }
+      ]
+    },
+    "note": "The app goes by what the player reports, not by the tap."
+  },
+  {
+    "name": "on Android, the button starts picture in picture, and only closing the window stops it",
+    "given": { "playing": true, "phone": "android" },
+    "when": [
+      { "at": 2, "tap": "picture in picture" },
+      { "at": 3, "android": "picture in picture starts" },
+      { "at": 10, "tap": "picture in picture" },
+      { "at": 11, "android": "picture in picture stops" }
+    ],
+    "then": {
+      "asks": [{ "at": 2, "ask": "start picture in picture" }],
+      "shows": [
+        { "at": 3, "pictureInPicture": true },
+        { "at": 10, "pictureInPicture": true },
+        { "at": 11, "pictureInPicture": false }
+      ]
+    }
+  },
+  {
+    "name": "picture in picture can be used again after it started by itself",
+    "given": { "playing": true, "phone": "ios" },
+    "when": [
+      { "at": 2, "player": "picture in picture starts" },
+      { "at": 5, "player": "picture in picture stops" },
+      { "at": 6, "tap": "picture in picture" }
+    ],
+    "then": { "asks": [{ "at": 6, "ask": "start picture in picture" }] }
+  },
+  {
+    "name": "the controls stay up during picture in picture and hide 5 seconds after it",
+    "given": { "playing": true },
+    "when": [
+      { "at": 2, "player": "picture in picture starts" },
+      { "at": 20, "tap": "video" },
+      { "at": 30, "player": "picture in picture stops" }
+    ],
+    "then": {
+      "shows": [
+        { "at": 19, "controls": true },
+        { "at": 20, "controls": true },
+        { "at": 34.9, "controls": true },
+        { "at": 35, "controls": false }
+      ]
+    }
+  },
+  {
+    "name": "controls that were hidden before picture in picture are hidden after it",
+    "given": { "playing": true },
+    "when": [
+      { "at": 10, "player": "picture in picture starts" },
+      { "at": 11, "player": "picture in picture starts" },
+      { "at": 20, "player": "picture in picture stops" }
+    ],
+    "then": {
+      "shows": [
+        { "at": 9.9, "controls": false },
+        { "at": 10, "controls": true },
+        { "at": 20, "controls": false }
+      ]
+    }
+  },
+  {
+    "name": "loading afresh keeps the small window and its controls",
+    "given": { "playing": true },
+    "when": [
+      { "at": 2, "player": "picture in picture starts" },
+      { "at": 3, "player": "error", "statusCode": 404 }
+    ],
+    "then": {
+      "asks": [
+        { "at": 3, "ask": "permission", "as": "guest" },
+        { "at": 3, "ask": "load" }
+      ],
+      "shows": [{ "at": 20, "pictureInPicture": true, "controls": true }]
+    }
+  },
+  {
+    "name": "building a new player ends picture in picture",
+    "given": { "playing": true },
+    "when": [
+      { "at": 2, "player": "picture in picture starts" },
+      { "at": 3, "player": "error", "code": "mediaServicesWereReset" }
+    ],
+    "then": { "shows": [{ "at": 3, "pictureInPicture": false }], "uncaughtError": true },
+    "bug": "Only the uncaught error is wrong, as in any media reset."
+  },
+  {
+    "name": "Android may start picture in picture by itself only while the video is on",
+    "given": { "phone": "android" },
+    "when": [
+      { "at": 5, "videoOn": false },
+      { "at": 10, "videoOn": true },
+      { "at": 15, "leave": true }
+    ],
+    "then": {
+      "asks": [
+        { "at": 0, "ask": "permission", "as": "guest" },
+        { "at": 0, "ask": "load" },
+        { "at": 0, "ask": "allow automatic picture in picture" },
+        { "at": 5, "ask": "shut down" },
+        { "at": 5, "ask": "forbid automatic picture in picture" },
+        { "at": 10, "ask": "permission", "as": "guest" },
+        { "at": 10, "ask": "load" },
+        { "at": 10, "ask": "allow automatic picture in picture" },
+        { "at": 15, "ask": "shut down" },
+        { "at": 15, "ask": "forbid automatic picture in picture" }
+      ],
+      "until": 30
+    }
+  },
+  {
+    "name": "an Android that can't start picture in picture by itself is never asked to",
+    "given": { "phone": "android", "autoPictureInPicture": false, "qualities": ["audio_only"] },
+    "when": [
+      { "at": 2, "pick": "audio_only" },
+      { "at": 5, "videoOn": false },
+      { "at": 6, "leave": true }
+    ],
+    "then": {
+      "asks": [
+        { "at": 0, "ask": "permission", "as": "guest" },
+        { "at": 0, "ask": "load" },
+        { "at": 2, "ask": "quality", "to": "audio_only" },
+        { "at": 5, "ask": "shut down" }
+      ],
+      "until": 20
+    }
+  },
+  {
+    "name": "the button in Android's small window follows the player",
+    "given": { "phone": "android", "autoPictureInPicture": false },
+    "when": [
+      { "at": 1, "player": "play" },
+      { "at": 2, "player": "pause" },
+      { "at": 3, "player": "play" },
+      { "at": 4, "player": "error", "message": "Broken" }
+    ],
+    "then": {
+      "asks": [
+        { "at": 0, "ask": "permission", "as": "guest" },
+        { "at": 0, "ask": "load" },
+        { "at": 1, "ask": "window button", "to": "pause" },
+        { "at": 2, "ask": "window button", "to": "play" },
+        { "at": 3, "ask": "window button", "to": "pause" },
+        { "at": 4, "ask": "window button", "to": "play" }
+      ]
+    }
+  }
+]

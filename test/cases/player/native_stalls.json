@@ -1,0 +1,427 @@
+[
+  {
+    "name": "a stall gets 8 seconds before the player is told to jump to live",
+    "given": { "playing": true },
+    "when": [{ "at": 5, "player": "buffering" }],
+    "then": {
+      "asks": [
+        { "at": 13, "ask": "jump to live" },
+        { "at": 13, "ask": "play" }
+      ],
+      "checks": [13],
+      "shows": [{ "at": 5, "loading": false, "covered": false, "error": null }],
+      "until": 20.9
+    },
+    "note": "An iPhone's player tries by itself after about 1 second, and Android's after 12, so this comes between them."
+  },
+  {
+    "name": "a stall that ends by itself is left alone",
+    "given": { "playing": true },
+    "when": [
+      { "at": 5, "player": "buffering" },
+      { "at": 12.9, "player": "play" }
+    ],
+    "then": { "asks": [], "until": 40 }
+  },
+  {
+    "name": "each new report of a stall starts the 8 seconds again",
+    "given": { "playing": true },
+    "when": [
+      { "at": 5, "player": "buffering" },
+      { "at": 10, "player": "buffering" }
+    ],
+    "then": {
+      "asks": [
+        { "at": 18, "ask": "jump to live" },
+        { "at": 18, "ask": "play" }
+      ],
+      "until": 25.9
+    }
+  },
+  {
+    "name": "when jumping to live doesn't help, the stream is loaded afresh 8 seconds later",
+    "given": { "playing": true },
+    "when": [{ "at": 5, "player": "buffering" }],
+    "then": {
+      "asks": [
+        { "at": 13, "ask": "jump to live" },
+        { "at": 13, "ask": "play" },
+        { "at": 21, "ask": "permission", "as": "guest" },
+        { "at": 21, "ask": "load" }
+      ],
+      "shows": [{ "at": 21, "loading": true, "paused": true, "covered": true, "error": null }],
+      "vibrations": []
+    }
+  },
+  {
+    "name": "a picture after the jump starts the next stall from the first step",
+    "given": { "playing": true },
+    "when": [
+      { "at": 5, "player": "buffering" },
+      { "at": 14, "player": "play" },
+      { "at": 16, "player": "buffering" }
+    ],
+    "then": {
+      "asks": [
+        { "at": 13, "ask": "jump to live" },
+        { "at": 13, "ask": "play" },
+        { "at": 24, "ask": "jump to live" },
+        { "at": 24, "ask": "play" }
+      ],
+      "until": 31.9
+    }
+  },
+  {
+    "name": "a stream that never recovers is loaded 3 more times before the app gives up",
+    "given": { "playing": true },
+    "when": [
+      { "at": 5, "player": "buffering" },
+      { "at": 22, "player": "buffering" },
+      { "at": 39, "player": "buffering" },
+      { "at": 56, "player": "buffering" }
+    ],
+    "then": {
+      "asks": [
+        { "at": 13, "ask": "jump to live" },
+        { "at": 13, "ask": "play" },
+        { "at": 21, "ask": "permission", "as": "guest" },
+        { "at": 21, "ask": "load" },
+        { "at": 30, "ask": "jump to live" },
+        { "at": 30, "ask": "play" },
+        { "at": 38, "ask": "permission", "as": "guest" },
+        { "at": 38, "ask": "load" },
+        { "at": 47, "ask": "jump to live" },
+        { "at": 47, "ask": "play" },
+        { "at": 55, "ask": "permission", "as": "guest" },
+        { "at": 55, "ask": "load" },
+        { "at": 64, "ask": "jump to live" },
+        { "at": 64, "ask": "play" }
+      ],
+      "shows": [
+        { "at": 71.9, "loading": true, "error": null },
+        {
+          "at": 72,
+          "loading": false,
+          "controls": true,
+          "error": "Stream stalled. Try refreshing or switch to the legacy WebView player in Settings."
+        },
+        { "at": 80, "controls": true }
+      ],
+      "until": 120
+    }
+  },
+  {
+    "name": "10 seconds of good playback forgives the earlier reloads",
+    "given": { "playing": true },
+    "when": [
+      { "at": 2, "player": "error", "statusCode": 404 },
+      { "at": 3, "player": "error", "statusCode": 404 },
+      { "at": 4, "player": "error", "statusCode": 404 },
+      { "at": 5, "player": "play" },
+      { "at": 15, "player": "error", "statusCode": 404 }
+    ],
+    "then": {
+      "asks": [
+        { "at": 2, "ask": "permission", "as": "guest" },
+        { "at": 2, "ask": "load" },
+        { "at": 3, "ask": "permission", "as": "guest" },
+        { "at": 3, "ask": "load" },
+        { "at": 4, "ask": "permission", "as": "guest" },
+        { "at": 4, "ask": "load" },
+        { "at": 15, "ask": "permission", "as": "guest" },
+        { "at": 15, "ask": "load" }
+      ],
+      "shows": [{ "at": 15, "error": null }]
+    }
+  },
+  {
+    "name": "just under 10 seconds of playback forgives nothing",
+    "given": { "playing": true },
+    "when": [
+      { "at": 2, "player": "error", "statusCode": 404 },
+      { "at": 3, "player": "error", "statusCode": 404 },
+      { "at": 4, "player": "error", "statusCode": 404 },
+      { "at": 5, "player": "play" },
+      { "at": 14.9, "player": "error", "statusCode": 404, "message": "Not found" }
+    ],
+    "then": { "shows": [{ "at": 14.9, "error": "Not found" }] }
+  },
+  {
+    "name": "a stall during those 10 seconds means they don't count",
+    "given": { "playing": true },
+    "when": [
+      { "at": 2, "player": "error", "statusCode": 404 },
+      { "at": 3, "player": "error", "statusCode": 404 },
+      { "at": 4, "player": "error", "statusCode": 404 },
+      { "at": 5, "player": "play" },
+      { "at": 14, "player": "buffering" },
+      { "at": 16, "player": "error", "statusCode": 404, "message": "Not found" }
+    ],
+    "then": { "shows": [{ "at": 16, "error": "Not found" }] }
+  },
+  {
+    "name": "a pause during those 10 seconds means they don't count",
+    "given": { "playing": true },
+    "when": [
+      { "at": 2, "player": "error", "statusCode": 404 },
+      { "at": 3, "player": "error", "statusCode": 404 },
+      { "at": 4, "player": "error", "statusCode": 404 },
+      { "at": 5, "player": "play" },
+      { "at": 14, "player": "pause" },
+      { "at": 16, "player": "error", "statusCode": 404, "message": "Not found" }
+    ],
+    "then": { "shows": [{ "at": 16, "error": "Not found" }] }
+  },
+  {
+    "name": "three stalls that each follow a moment of playback blame Twitch when the app gives up",
+    "given": { "playing": true },
+    "when": [
+      { "at": 2, "player": "buffering" },
+      { "at": 3, "player": "play" },
+      { "at": 4, "player": "buffering" },
+      { "at": 5, "player": "play" },
+      { "at": 6, "player": "buffering" },
+      { "at": 7, "player": "error", "statusCode": 404 },
+      { "at": 8, "player": "error", "statusCode": 404 },
+      { "at": 9, "player": "error", "statusCode": 404 },
+      { "at": 10, "player": "buffering" }
+    ],
+    "then": {
+      "shows": [
+        {
+          "at": 26,
+          "error": "Twitch is having trouble with this channel right now. Try again in a moment, or switch to the legacy WebView player in Settings."
+        }
+      ]
+    }
+  },
+  {
+    "name": "two stalls like that aren't enough to blame Twitch",
+    "given": { "playing": true },
+    "when": [
+      { "at": 2, "player": "buffering" },
+      { "at": 3, "player": "play" },
+      { "at": 4, "player": "buffering" },
+      { "at": 7, "player": "error", "statusCode": 404 },
+      { "at": 8, "player": "error", "statusCode": 404 },
+      { "at": 9, "player": "error", "statusCode": 404 },
+      { "at": 10, "player": "buffering" }
+    ],
+    "then": {
+      "shows": [
+        {
+          "at": 26,
+          "error": "Stream stalled. Try refreshing or switch to the legacy WebView player in Settings."
+        }
+      ]
+    }
+  },
+  {
+    "name": "one stall reported three times over counts once",
+    "given": { "playing": true },
+    "when": [
+      { "at": 2, "player": "buffering" },
+      { "at": 3, "player": "buffering" },
+      { "at": 4, "player": "buffering" },
+      { "at": 7, "player": "error", "statusCode": 404 },
+      { "at": 8, "player": "error", "statusCode": 404 },
+      { "at": 9, "player": "error", "statusCode": 404 },
+      { "at": 10, "player": "buffering" }
+    ],
+    "then": {
+      "shows": [
+        {
+          "at": 26,
+          "error": "Stream stalled. Try refreshing or switch to the legacy WebView player in Settings."
+        }
+      ]
+    }
+  },
+  {
+    "name": "10 seconds of good playback forgets the short stalls before it",
+    "given": { "playing": true },
+    "when": [
+      { "at": 2, "player": "buffering" },
+      { "at": 3, "player": "play" },
+      { "at": 4, "player": "buffering" },
+      { "at": 5, "player": "play" },
+      { "at": 16, "player": "buffering" },
+      { "at": 17, "player": "play" },
+      { "at": 18, "player": "buffering" },
+      { "at": 19, "player": "error", "statusCode": 404 },
+      { "at": 20, "player": "error", "statusCode": 404 },
+      { "at": 21, "player": "error", "statusCode": 404 },
+      { "at": 22, "player": "buffering" }
+    ],
+    "then": {
+      "shows": [
+        {
+          "at": 38,
+          "error": "Stream stalled. Try refreshing or switch to the legacy WebView player in Settings."
+        }
+      ]
+    }
+  },
+  {
+    "name": "a stall before the first picture is handled the same way",
+    "given": {},
+    "when": [{ "at": 1, "player": "buffering" }],
+    "then": {
+      "asks": [
+        { "at": 0, "ask": "permission", "as": "guest" },
+        { "at": 0, "ask": "load" },
+        { "at": 9, "ask": "jump to live" },
+        { "at": 9, "ask": "play" },
+        { "at": 17, "ask": "permission", "as": "guest" },
+        { "at": 17, "ask": "load" }
+      ],
+      "shows": [{ "at": 1, "loading": true }]
+    }
+  },
+  {
+    "name": "a player that stops by itself before the first picture is told to play",
+    "given": {},
+    "when": [
+      { "at": 1, "player": "buffering" },
+      { "at": 2, "player": "pause" }
+    ],
+    "then": {
+      "asks": [
+        { "at": 0, "ask": "permission", "as": "guest" },
+        { "at": 0, "ask": "load" },
+        { "at": 2, "ask": "play" },
+        { "at": 10, "ask": "jump to live" },
+        { "at": 10, "ask": "play" }
+      ],
+      "until": 17.9
+    }
+  },
+  {
+    "name": "a player that starts out stopped is given time to begin",
+    "given": {},
+    "when": [{ "at": 1, "player": "pause" }],
+    "then": {
+      "asks": [
+        { "at": 0, "ask": "permission", "as": "guest" },
+        { "at": 0, "ask": "load" }
+      ],
+      "until": 5
+    }
+  },
+  {
+    "name": "a player that says it is loading and then nothing else is waited for without end",
+    "given": {},
+    "when": [{ "at": 1, "player": "loading" }],
+    "then": {
+      "asks": [
+        { "at": 0, "ask": "permission", "as": "guest" },
+        { "at": 0, "ask": "load" }
+      ],
+      "shows": [{ "at": 120, "loading": true, "error": null }]
+    },
+    "bug": "The viewer is left with a spinner until they refresh. The 8-second wait should cover loading too."
+  },
+  {
+    "name": "a player that stops by itself after the first picture is left alone",
+    "given": { "playing": true },
+    "when": [
+      { "at": 5, "player": "buffering" },
+      { "at": 6, "player": "pause" }
+    ],
+    "then": { "asks": [], "shows": [{ "at": 6, "paused": true }], "until": 40 },
+    "note": "A phone call or the lock screen pauses it this way."
+  },
+  {
+    "name": "a stall while the viewer has it paused is left alone",
+    "given": { "playing": true },
+    "when": [
+      { "at": 5, "tap": "play or pause" },
+      { "at": 5.1, "player": "pause" },
+      { "at": 6, "player": "buffering" }
+    ],
+    "then": { "asks": [{ "at": 5, "ask": "pause" }], "until": 40 }
+  },
+  {
+    "name": "pausing during a stall calls off the recovery",
+    "given": { "playing": true },
+    "when": [
+      { "at": 5, "player": "buffering" },
+      { "at": 6, "tap": "play or pause" }
+    ],
+    "then": { "asks": [{ "at": 6, "ask": "pause" }], "until": 40 }
+  },
+  {
+    "name": "pausing while a stall is being looked into doesn't stop the player from being started",
+    "given": { "playing": true },
+    "when": [
+      { "at": 5, "player": "buffering" },
+      { "at": 12, "channel": "unreachable" },
+      { "at": 14, "tap": "play or pause" }
+    ],
+    "then": {
+      "asks": [
+        { "at": 14, "ask": "pause" },
+        { "at": 15, "ask": "jump to live" },
+        { "at": 15, "ask": "play" }
+      ],
+      "until": 22
+    },
+    "bug": "The viewer paused, so the player should stay paused. The app checks for a pause before it asks Twitch about the channel, but not again after the answer."
+  },
+  {
+    "name": "pausing just before a stalled stream is loaded afresh puts that off, and then play does nothing",
+    "given": { "playing": true },
+    "when": [
+      { "at": 5, "player": "buffering" },
+      { "at": 20, "channel": "unreachable" },
+      { "at": 22, "tap": "play or pause" },
+      { "at": 22.1, "player": "pause" },
+      { "at": 40, "tap": "play or pause" }
+    ],
+    "then": {
+      "asks": [
+        { "at": 13, "ask": "jump to live" },
+        { "at": 13, "ask": "play" },
+        { "at": 22, "ask": "pause" }
+      ],
+      "until": 60
+    },
+    "bug": "Play should load the stream afresh. It is the same mistake as when a paused stream is turned away by the server."
+  },
+  {
+    "name": "a stall is still handled when Twitch can't say whether the channel is live",
+    "given": { "playing": true },
+    "when": [
+      { "at": 5, "player": "buffering" },
+      { "at": 6, "channel": "unreachable" }
+    ],
+    "then": {
+      "asks": [
+        { "at": 15, "ask": "jump to live" },
+        { "at": 15, "ask": "play" }
+      ],
+      "checks": [13, 15]
+    }
+  },
+  {
+    "name": "a message about a stall stays up when the video starts again by itself",
+    "given": { "playing": true },
+    "when": [
+      { "at": 2, "player": "error", "statusCode": 404 },
+      { "at": 3, "player": "error", "statusCode": 404 },
+      { "at": 4, "player": "error", "statusCode": 404 },
+      { "at": 5, "player": "buffering" },
+      { "at": 25, "player": "play" }
+    ],
+    "then": {
+      "shows": [
+        {
+          "at": 40,
+          "paused": false,
+          "error": "Stream stalled. Try refreshing or switch to the legacy WebView player in Settings."
+        }
+      ]
+    },
+    "bug": "The message covers a stream that is playing. It should go away when the picture is back."
+  }
+]
