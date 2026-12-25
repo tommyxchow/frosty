@@ -37,7 +37,7 @@ void main() {
         ]);
 
         await tap('Next');
-        expect(find.text('Connect with Twitch'), findsOneWidget);
+        expect(find.text('Log in with Twitch'), findsOneWidget);
 
         await tap('Skip');
         expect(find.text('Setup'), findsOneWidget);
@@ -47,11 +47,11 @@ void main() {
         expect(await _isFirstRun(), isNull);
 
         await tap('Next');
-        expect(find.text('Welcome!'), findsOneWidget);
+        expect(find.text('Welcome'), findsOneWidget);
         expect(find.textContaining('GitHub'), findsOneWidget);
         expect(await _isFirstRun(), isFalse);
 
-        await tap("Let's go!");
+        await tap('Start watching');
         expect(find.text('Top'), findsWidgets);
         expect(find.text('Following'), findsNothing);
         expect(app.phone.system.allowedOrientations, isEmpty);
@@ -85,7 +85,7 @@ void main() {
       await app.show(const OnboardingSetup());
 
       await tester.tap(find.text('Dark'));
-      await tester.tap(find.text('Show historical recent messages'));
+      await tester.tap(find.text('Load recent messages'));
       await tester.pump();
 
       expect(app.settings.themeType, ThemeType.dark);

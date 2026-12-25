@@ -165,7 +165,7 @@
     "then": {
       "pieces": [
         {
-          "icon": "Historical message"
+          "icon": "Sent before you opened this chat"
         },
         {
           "text": " "

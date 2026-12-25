@@ -735,7 +735,7 @@
     },
     "then": {
       "shown": [
-        "[Historical message] Rowan: Good morning"
+        "[Sent before you opened this chat] Rowan: Good morning"
       ],
       "highlighted": false
     }
@@ -754,7 +754,7 @@
     },
     "then": {
       "shown": [
-        "3:05 [Historical message] Rowan: Good morning",
+        "3:05 [Sent before you opened this chat] Rowan: Good morning",
         "Rowan: Hello again"
       ],
       "highlighted": false
@@ -774,7 +774,7 @@
     },
     "then": {
       "shown": [
-        "15:05 [Historical message] Rowan: Good morning"
+        "15:05 [Sent before you opened this chat] Rowan: Good morning"
       ],
       "highlighted": false
     }
@@ -794,7 +794,7 @@
     },
     "then": {
       "shown": [
-        "3:05 [Historical message] Rowan: Good morning"
+        "3:05 [Sent before you opened this chat] Rowan: Good morning"
       ],
       "highlighted": false
     }
@@ -1075,9 +1075,9 @@
     },
     "then": {
       "shown": [
-        "Timed out for 600 seconds",
+        "Timed out for 10 minutes",
         "Rowan: <message deleted>",
-        "Timed out for 600 seconds",
+        "Timed out for 10 minutes",
         "Rowan: <message deleted>",
         "Fern: Hi Rowan"
       ],

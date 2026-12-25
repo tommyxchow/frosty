@@ -509,8 +509,8 @@
     ],
     "then": {
       "shown": [
-        "Reconnected (1 attempt, 0s)",
-        "Welcome to MapleTree's chat!",
+        "Reconnected",
+        "Welcome to MapleTree's chat",
         "Rowan: Good morning"
       ],
       "removed": {},
@@ -549,7 +549,7 @@
     ],
     "then": {
       "shown": [
-        "Welcome to MapleTree's chat!",
+        "Welcome to MapleTree's chat",
         "Rowan: Good morning"
       ],
       "removed": {},

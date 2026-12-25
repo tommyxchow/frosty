@@ -623,7 +623,7 @@
       ],
       "crashReports": [
         {
-          "error": "Service maintenance. Please try again later",
+          "error": "ApiException 503: Twitch has a problem right now. Try again later.",
           "request": "GET https://api.twitch.tv/helix/chat/emotes/user"
         }
       ]

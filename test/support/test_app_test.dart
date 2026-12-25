@@ -120,7 +120,7 @@ void main() {
           throwsA(anything),
         );
         await tester.pumpAndSettle();
-        expect(find.text('Session expired'), findsOneWidget);
+        expect(find.text('Twitch ended your login'), findsOneWidget);
       });
     });
   }

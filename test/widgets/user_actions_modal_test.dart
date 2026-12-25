@@ -88,8 +88,8 @@ void main() {
       await _tap(tester, 'Block Rowan');
       expect(
         find.text(
-          'Are you sure you want to block "Rowan"? This will remove them from '
-          'channel lists, search results, and chat messages.',
+          "You won't see them in channel lists, search results, or chat. "
+          'You still see them in chats you moderate.',
         ),
         findsOneWidget,
       );
@@ -105,7 +105,7 @@ void main() {
     await _withMenu(tester, (app) async {
       app.http.mock.onPut(_blocksUrl, (server) => server.reply(204, null));
       await _tap(tester, 'Block Rowan');
-      await _tap(tester, 'Yes');
+      await _tap(tester, 'Block');
       final request = app.http
           .requestsTo(_blocksUrl)
           .singleWhere((request) => request.method == 'PUT');
@@ -119,7 +119,7 @@ void main() {
     await _withMenu(tester, (app) async {
       app.http.mock.onPut(_blocksUrl, (server) => server.reply(500, null));
       await _tap(tester, 'Block Rowan');
-      await _tap(tester, 'Yes');
+      await _tap(tester, 'Block');
       expect(app.http.requestsTo(_blocksUrl).last.method, 'PUT');
       expect(app.auth.user.blockedUsers, isEmpty);
     });
@@ -133,11 +133,8 @@ void main() {
         ..onGet(_blocksUrl, (server) => server.reply(200, reply([])));
       expect(find.text('Block Rowan'), findsNothing);
       await _tap(tester, 'Unblock Rowan');
-      expect(
-        find.text('Are you sure you want to unblock "Rowan"?'),
-        findsOneWidget,
-      );
-      await _tap(tester, 'Yes');
+      expect(find.text('Unblock Rowan?'), findsOneWidget);
+      await _tap(tester, 'Unblock');
       expect(app.auth.user.blockedUsers, isEmpty);
     });
   });
@@ -268,7 +265,7 @@ void main() {
       await screen.receive([line]);
       await screen.openPersonMenu('owan');
       await screen.tap(find.textContaining('Block '));
-      await screen.tap(find.text('Yes'));
+      await screen.tap(find.text('Block'));
       await screen.tapAway();
       await screen.receive([line.replaceFirst('Good morning', 'Still here')]);
       return [

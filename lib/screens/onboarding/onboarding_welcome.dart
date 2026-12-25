@@ -9,14 +9,14 @@ class OnboardingWelcome extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const text = [
-      'Check out the GitHub repo at the top-right of the settings page to explore Frosty\'s source code, report bugs, make feature requests, and more.',
-      'Links to the full changelog and FAQ are in the settings page under "Other".',
-      'Don\'t forget to leave a rating and/or review on the app store!',
+      'To report a bug, ask for a feature, or see how Frosty is made, tap the GitHub icon at the top right of the settings page.',
+      'To see what changed in each version, tap "Release notes" in settings.',
+      'If you like Frosty, leave a rating or a review in the app store.',
     ];
 
     return OnboardingScaffold(
-      header: 'Welcome!',
-      subtitle: 'Just a few more things...',
+      header: 'Welcome',
+      subtitle: 'A few things before you start',
       content: Opacity(
         opacity: 0.8,
         child: ListView(
@@ -40,7 +40,7 @@ class OnboardingWelcome extends StatelessWidget {
               .toList(),
         ),
       ),
-      buttonText: 'Let\'s go!',
+      buttonText: 'Start watching',
       isLast: true,
       route: const Home(),
     );

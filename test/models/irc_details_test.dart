@@ -38,7 +38,7 @@ List<String?> _sheetText(WidgetTester tester) => [
 ];
 
 const _copyName = 'Copy name';
-const _copyUrl = 'Copy image URL';
+const _copyUrl = 'Copy image link';
 const _open = 'Open in browser';
 
 Future<void> _tapRow(WidgetTester tester, String label) async {

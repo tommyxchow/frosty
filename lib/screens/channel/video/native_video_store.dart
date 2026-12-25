@@ -31,8 +31,13 @@ abstract class NativeVideoStoreBase
     with Store
     implements NativeVideoPlayerInterface {
   static int _nextId = 0;
-  static const _legacyWebViewInSettings =
-      'the legacy WebView player in Settings';
+  static const _orSwitch =
+      "or turn off Frosty's player in Settings, under Video.";
+
+  /// With the controls off there is no button to refresh with.
+  String get _refresh =>
+      settingsStore.showOverlay ? 'Tap refresh' : 'Open the channel again';
+  String get _videoStopped => 'The video stopped. $_refresh, $_orSwitch';
 
   @override
   final String userLogin;
@@ -272,7 +277,7 @@ abstract class NativeVideoStoreBase
       showNativeControls: false,
       mediaInfo: NativeVideoPlayerMediaInfo(
         title: displayName,
-        subtitle: 'Frosty — Twitch',
+        subtitle: 'Twitch',
         artworkUrl: _profileImageUrl,
       ),
     );
@@ -546,9 +551,7 @@ abstract class NativeVideoStoreBase
       // An offline channel is expected to fail here and the overlay handles
       // it.
       if (_isOffline) return;
-      _showErrorOrNoConnection(
-        'Native player failed to load. Try $_legacyWebViewInSettings.',
-      );
+      _showErrorOrNoConnection("The video didn't load. $_refresh, $_orSwitch");
     });
   }
 
@@ -671,9 +674,8 @@ abstract class NativeVideoStoreBase
     _isQualitySwitching = false;
     _stallRecoveryTimer?.cancel();
     _healthyPlaybackTimer?.cancel();
-    final errorMessage =
-        eventData?['message'] as String? ??
-        'Playback error. Try refreshing or switch to $_legacyWebViewInSettings.';
+    // Written for developers, so it goes in the report and not on the screen.
+    final errorMessage = eventData?['message'] as String? ?? 'Playback error';
     final errorCode = eventData?['code'] as String?;
     final statusCode = eventData?['statusCode'] as int?;
 
@@ -683,7 +685,7 @@ abstract class NativeVideoStoreBase
       final controller = _controller;
       scheduleMicrotask(() {
         if (_disposed || !identical(controller, _controller)) return;
-        runInAction(() => _handleMediaServicesReset(errorMessage));
+        runInAction(() => _handleMediaServicesReset());
       });
       return;
     }
@@ -728,7 +730,7 @@ abstract class NativeVideoStoreBase
             ],
           );
         }
-        if (!_isOffline) _showErrorOrNoConnection(errorMessage);
+        if (!_isOffline) _showErrorOrNoConnection(_videoStopped);
       });
     });
   }
@@ -746,7 +748,9 @@ abstract class NativeVideoStoreBase
   void _showErrorOrNoConnection(String message) {
     _reloadWhenLive = _lastCheckFailed;
     _showErrorOverlay(
-      _lastCheckFailed ? "Can't reach Twitch. Check your connection." : message,
+      _lastCheckFailed
+          ? "Couldn't get an answer from Twitch. Frosty will keep trying."
+          : message,
     );
   }
 
@@ -776,10 +780,10 @@ abstract class NativeVideoStoreBase
     }
   }
 
-  void _handleMediaServicesReset(String errorMessage) {
+  void _handleMediaServicesReset() {
     if (_refreshCapReached()) {
       _disposeController();
-      _showErrorOverlay(errorMessage);
+      _showErrorOverlay(_videoStopped);
       return;
     }
 
@@ -932,8 +936,8 @@ abstract class NativeVideoStoreBase
       _loading = false;
       _showErrorOrNoConnection(
         bouncing
-            ? 'Twitch is having trouble with this channel right now. Try again in a moment, or switch to $_legacyWebViewInSettings.'
-            : 'Stream stalled. Try refreshing or switch to $_legacyWebViewInSettings.',
+            ? 'The video keeps stopping. Try again in a moment, $_orSwitch'
+            : 'The video is stuck. $_refresh, $_orSwitch',
       );
     });
   }

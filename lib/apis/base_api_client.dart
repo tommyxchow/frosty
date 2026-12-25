@@ -17,7 +17,8 @@ class ApiException implements Exception {
   const ApiException(this.message, [this.statusCode, this.type]);
 
   @override
-  String toString() => 'ApiException: $message';
+  String toString() =>
+      'ApiException${statusCode == null ? '' : ' $statusCode'}: $message';
 }
 
 class NetworkException extends ApiException {
@@ -64,6 +65,9 @@ abstract class BaseApiClient {
   final String baseUrl;
 
   const BaseApiClient(this._dio, this.baseUrl);
+
+  /// Who answers here, as the messages of an [ApiException] call it.
+  String get service => 'Twitch';
 
   /// Builds the full URL, handling both relative endpoints and full URLs
   String _buildUrl(String endpoint) {
@@ -174,8 +178,8 @@ abstract class BaseApiClient {
     } catch (e, stack) {
       if (kDebugMode) debugPrint('Unreadable reply: $e');
       Error.throwWithStackTrace(
-        const ApiException(
-          'Unexpected reply from the server. Please try again later',
+        ApiException(
+          "Frosty couldn't read $service's answer. Try again later.",
         ),
         stack,
       );
@@ -196,18 +200,19 @@ abstract class BaseApiClient {
       DioExceptionType.sendTimeout ||
       DioExceptionType.receiveTimeout ||
       DioExceptionType.transformTimeout => TimeoutException(
-        _getTimeoutMessage(error.type),
+        'No answer from $service. Try again in a moment.',
       ),
       DioExceptionType.connectionError => NetworkException(
-        'No internet connection. Please check your network.',
+        "Couldn't connect to $service. "
+        'Check your internet connection.',
       ),
       DioExceptionType.badResponse => _handleHttpError(error),
       DioExceptionType.cancel => ApiException('Request was cancelled'),
       DioExceptionType.badCertificate => ApiException(
-        'Security certificate error',
+        "Couldn't connect to $service securely. Try another network.",
       ),
       DioExceptionType.unknown => ApiException(
-        error.message ?? 'An unexpected error occurred',
+        "Couldn't get an answer from $service. Try again.",
       ),
     };
 
@@ -232,22 +237,6 @@ abstract class BaseApiClient {
     return exception;
   }
 
-  /// Gets specific timeout message based on timeout type
-  String _getTimeoutMessage(DioExceptionType type) {
-    switch (type) {
-      case DioExceptionType.connectionTimeout:
-        return 'Connection timeout. Please try again.';
-      case DioExceptionType.sendTimeout:
-        return 'Upload timeout. Please try again.';
-      case DioExceptionType.receiveTimeout:
-        return 'Server response timeout. Please try again.';
-      case DioExceptionType.transformTimeout:
-        return 'Response processing timeout. Please try again.';
-      default:
-        return 'Request timeout. Please try again.';
-    }
-  }
-
   /// Handles HTTP status code errors with specific exception types
   ApiException _handleHttpError(DioException error) {
     final statusCode = error.response?.statusCode;
@@ -263,45 +252,39 @@ abstract class BaseApiClient {
       ].whereType<String>().firstOrNull;
     }
 
+    final refused = '$service refused this without saying why.';
+    final broken = '$service has a problem right now. Try again later.';
+
     switch (statusCode) {
       case 400:
-        return BadRequestException(serverMessage ?? 'Invalid request data');
+        return BadRequestException(serverMessage ?? refused);
       case 401:
-        return UnauthorizedException('Please log in to continue');
+        return UnauthorizedException(
+          "$service didn't allow this. Try again, or log in.",
+        );
       case 403:
-        return ApiException('Access denied. Insufficient permissions');
+        return ApiException("$service says you're not allowed to do this.");
       case 404:
-        return NotFoundException(serverMessage ?? 'Resource not found');
+        return NotFoundException(
+          serverMessage ?? "$service couldn't find this.",
+        );
       case 409:
-        return ApiException('Conflict with current state. Please refresh');
+        return ApiException(
+          'Someone else was changing this at the same time. Try again.',
+        );
       case 422:
-        return ApiException(serverMessage ?? 'Invalid data provided');
+        return ApiException(serverMessage ?? refused);
       case 429:
         return ApiException(
-          'Rate limit exceeded. Please wait before trying again',
+          '$service got too many requests. Try again in a moment.',
         );
-      case 500:
-        return ServerException('Server error. Please try again later', 500);
-      case 502:
-        return ServerException('Service temporarily unavailable', 502);
-      case 503:
-        return ServerException(
-          'Service maintenance. Please try again later',
-          503,
-        );
-      case 504:
-        return ServerException('Server timeout. Please try again', 504);
+      case 500 || 502 || 503 || 504:
+        return ServerException(broken, statusCode!);
       // The rest of the 4xx are about the request too, not a broken server.
       case final int status when status >= 400 && status < 500:
-        return ApiException(
-          serverMessage ?? 'HTTP Error $status occurred',
-          status,
-        );
+        return ApiException(serverMessage ?? refused, status);
       default:
-        return ServerException(
-          serverMessage ?? 'HTTP Error $statusCode occurred',
-          statusCode ?? 500,
-        );
+        return ServerException(serverMessage ?? broken, statusCode ?? 500);
     }
   }
 }

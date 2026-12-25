@@ -351,7 +351,8 @@ class _MyAppState extends State<MyApp> {
   Future<void> handleDeepLink(Uri uri) async {
     final failureSnackbar = SnackBar(
       content: AlertMessage(
-        message: 'Unable to navigate to \'$uri\'',
+        message:
+            'Couldn\'t open $uri in Frosty. Tap the icon to try it as a web page.',
         centered: false,
         trailingIcon: Icons.open_in_browser_rounded,
         // Fallback, allow user to open URL outside app

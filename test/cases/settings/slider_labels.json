@@ -38,7 +38,7 @@
   {
     "name": "an opacity between two steps is rounded to a whole percent",
     "given": {
-      "row": "Overlay chat opacity",
+      "row": "Chat overlay opacity",
       "saved": {
         "fullScreenChatOverlayOpacity": 0.256
       }

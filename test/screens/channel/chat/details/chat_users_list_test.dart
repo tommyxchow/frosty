@@ -43,7 +43,7 @@ void main() {
 
       expect({
         'title': take(
-          (line) => RegExp(r'^\d.* chatters? found$').hasMatch(line),
+          (line) => RegExp(r'^\d.* chatters? so far$').hasMatch(line),
         ),
         'message': take((line) => line.startsWith('No ')),
         'names': shown,
@@ -62,7 +62,7 @@ void main() {
       expect(_shown(), ['rowan']);
 
       await screen.tap(find.byTooltip('Clear'));
-      expect(_shown(), ['2 chatters found', 'fern', 'rowan']);
+      expect(_shown(), ['2 chatters so far', 'fern', 'rowan']);
       expect(tester.testTextInput.isVisible, isTrue);
 
       await screen.tap(find.byTooltip('Cancel'));
@@ -78,12 +78,12 @@ void main() {
     await withChat(tester, (screen) async {
       await _openList(screen, ['Rowan']);
       await screen.receive([chatLine('hi', from: 'Fern', id: 'message-9')]);
-      expect(_shown(), ['1 chatter found', 'rowan']);
+      expect(_shown(), ['1 chatter so far', 'rowan']);
 
       await tester.fling(find.text('rowan'), const Offset(0, 400), 1000);
       await screen.settle();
       await screen.settle();
-      expect(_shown(), containsAllInOrder(['2 chatters found', 'fern']));
+      expect(_shown(), containsAllInOrder(['2 chatters so far', 'fern']));
       expect(screen.app.phone.system.haptics, contains('lightImpact'));
     });
   });
@@ -122,15 +122,15 @@ void main() {
   testWidgets('a button goes back to the top of a long list', (tester) async {
     await withChat(tester, (screen) async {
       await _openList(screen, _crowd);
-      expect(find.text('60 chatters found'), findsOneWidget);
+      expect(find.text('60 chatters so far'), findsOneWidget);
       expect(find.byTooltip('Scroll to top'), findsNothing);
 
       await tester.drag(find.text('guest110'), const Offset(0, -400));
       await screen.settle();
-      expect(find.text('60 chatters found').hitTestable(), findsNothing);
+      expect(find.text('60 chatters so far').hitTestable(), findsNothing);
       await screen.tap(find.byTooltip('Scroll to top'));
       await screen.settle();
-      expect(find.text('60 chatters found').hitTestable(), findsOneWidget);
+      expect(find.text('60 chatters so far').hitTestable(), findsOneWidget);
       expect(find.byTooltip('Scroll to top'), findsNothing);
     });
   });
@@ -149,7 +149,7 @@ void main() {
       await screen.settle();
       expect(_list, findsNothing);
       await screen.tap(find.text('Chatters'));
-      expect(find.text('60 chatters found').hitTestable(), findsOneWidget);
+      expect(find.text('60 chatters so far').hitTestable(), findsOneWidget);
       expect(find.byTooltip('Scroll to top'), findsNothing);
     });
   });

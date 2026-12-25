@@ -186,7 +186,7 @@
         "default_token": "FAKE-GUEST"
       },
       "dialog": [
-        "Twitch didn't accept that login. Please try again."
+        "Twitch didn't accept that login. Try again."
       ]
     }
   },
@@ -270,7 +270,49 @@
         "default_token": "FAKE-GUEST"
       },
       "dialog": [
-        "Couldn't log you in. Check your connection and try again."
+        "Couldn't log you in. Check your internet connection and try again."
+      ]
+    }
+  },
+  {
+    "name": "signing in while Twitch is down says so, and doesn't blame the connection",
+    "given": {
+      "saved": {
+        "default_token": "FAKE-GUEST"
+      },
+      "tokens": {
+        "FAKE-GUEST": {},
+        "FAKE-WILLOW": {
+          "id": "9001",
+          "name": "Willow",
+          "permissions": [
+            "chat:read"
+          ]
+        }
+      }
+    },
+    "when": [
+      {
+        "app": "starts"
+      },
+      {
+        "twitch": "fails",
+        "at": "/validate",
+        "with": 500
+      },
+      {
+        "person": "signs in",
+        "token": "FAKE-WILLOW"
+      }
+    ],
+    "then": {
+      "signedIn": false,
+      "token": "FAKE-GUEST",
+      "saved": {
+        "default_token": "FAKE-GUEST"
+      },
+      "dialog": [
+        "Couldn't log you in. Try again in a moment."
       ]
     }
   },

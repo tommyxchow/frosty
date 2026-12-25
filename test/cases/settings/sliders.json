@@ -246,10 +246,10 @@
     }
   },
   {
-    "name": "\"Overlay chat opacity\" goes from 0% to 100% in steps of 10%",
+    "name": "\"Chat overlay opacity\" goes from 0% to 100% in steps of 10%",
     "given": {
       "page": "Chat",
-      "row": "Overlay chat opacity",
+      "row": "Chat overlay opacity",
       "saved": {
         "fullScreenChatOverlayOpacity": 0.5
       }

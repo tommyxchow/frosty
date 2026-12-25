@@ -7,7 +7,7 @@
     },
     "then": {
       "moderatorTools": false,
-      "message": "Your session has expired. Please log in again to continue."
+      "message": "Twitch does this now and then. Log in again to bring back the channels you follow and to chat."
     }
   },
   {
@@ -24,7 +24,7 @@
     },
     "then": {
       "moderatorTools": false,
-      "message": "Frosty needs additional Twitch permissions:\n\n• View followed channels\n\nLog in again to grant them."
+      "message": "Your Twitch login doesn't cover this yet:\n\n• See the channels you follow\n\nLog in again to allow it."
     }
   },
   {
@@ -35,7 +35,7 @@
     },
     "then": {
       "moderatorTools": false,
-      "message": "Frosty needs additional Twitch permissions:\n\n• Read chat messages\n• Send chat messages\n• View followed channels\n• View blocked users\n• Block and unblock users\n• Change chat name color\n\nLog in again to grant them."
+      "message": "Your Twitch login doesn't cover this yet:\n\n• Read chat messages\n• Send chat messages\n• See the channels you follow\n• View blocked users\n• Block and unblock users\n• Change your username color\n\nLog in again to allow it."
     }
   },
   {
@@ -53,7 +53,7 @@
     },
     "then": {
       "moderatorTools": false,
-      "message": "Your session has expired. Please log in again to continue."
+      "message": "Twitch does this now and then. Log in again to bring back the channels you follow and to chat."
     },
     "note": "Most people don't moderate, so they aren't nagged about permissions they don't need."
   },
@@ -74,7 +74,7 @@
     },
     "then": {
       "moderatorTools": false,
-      "message": "Your session has expired. Please log in again to continue."
+      "message": "Twitch does this now and then. Log in again to bring back the channels you follow and to chat."
     }
   },
   {
@@ -96,7 +96,7 @@
     },
     "then": {
       "moderatorTools": true,
-      "message": "Your session has expired. Please log in again to continue."
+      "message": "Twitch does this now and then. Log in again to bring back the channels you follow and to chat."
     },
     "note": "The order doesn't matter, and neither do permissions the app never asked for."
   },
@@ -117,7 +117,7 @@
     },
     "then": {
       "moderatorTools": true,
-      "message": "Frosty needs additional Twitch permissions:\n\n• Read chat messages\n\nLog in again to grant them."
+      "message": "Your Twitch login doesn't cover this yet:\n\n• Read chat messages\n\nLog in again to allow it."
     }
   }
 ]

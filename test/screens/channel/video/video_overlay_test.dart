@@ -305,7 +305,7 @@ void main() {
       screen,
     ) async {
       for (final (icon, meaning) in [
-        (find.text('—'), 'Latency to broadcaster'),
+        (find.text('—'), 'How far the video is behind live'),
         (find.textContaining(RegExp(r'^\d+:\d\d:\d\d$')), 'Stream uptime'),
       ]) {
         expect(find.text(meaning), findsNothing);

@@ -7,6 +7,9 @@ import 'package:frosty/models/emotes.dart';
 class SevenTVApi extends BaseApiClient {
   SevenTVApi(Dio dio) : super(dio, sevenTVUrl);
 
+  @override
+  String get service => '7TV';
+
   /// Returns a map of global 7TV emotes to their URL.
   Future<List<Emote>> getEmotesGlobal() async {
     final data = await get<JsonMap>('/emote-sets/global');

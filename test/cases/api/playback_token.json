@@ -383,7 +383,7 @@
       ],
       "error": {
         "kind": "other",
-        "message": "Unexpected reply from the server. Please try again later"
+        "message": "Frosty couldn't read Twitch's answer. Try again later."
       }
     },
     "note": "There is no third try."
@@ -498,7 +498,7 @@
       ],
       "error": {
         "kind": "other",
-        "message": "Unexpected reply from the server. Please try again later"
+        "message": "Frosty couldn't read Twitch's answer. Try again later."
       }
     },
     "note": "Asking again wouldn't help, so the app doesn't."
@@ -553,7 +553,7 @@
       ],
       "error": {
         "kind": "signed out",
-        "message": "Please log in to continue",
+        "message": "Twitch didn't allow this. Try again, or log in.",
         "status": 401
       }
     },
@@ -602,7 +602,7 @@
       ],
       "error": {
         "kind": "no network",
-        "message": "No internet connection. Please check your network."
+        "message": "Couldn't connect to Twitch. Check your internet connection."
       }
     },
     "note": "Only a 200 that has errors and no data is tried again."

@@ -248,7 +248,7 @@ void main() {
     testWidgets('that is missing opens the channel instead', (tester) async {
       await withApp(tester, (app) async {
         await _showStream(tester, app, {'name': 'Rowan', 'category': ''});
-        await tester.tapAndWait(find.text('No Category'));
+        await tester.tapAndWait(find.text('No category'));
         expect(tester.openChannel?.login, 'rowan');
       });
     });

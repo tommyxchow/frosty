@@ -4,8 +4,8 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'fake_chat.dart';
 
-const disconnected = 'Chat disconnected. Please check your connection.';
-const refused = 'Twitch refused your login. Please log in again.';
+const disconnected = 'Chat is disconnected. Frosty will keep trying.';
+const refused = "Twitch didn't accept your login. Log in again to use chat.";
 
 void main() {
   /// Long enough for the five quick tries to fail.
@@ -35,7 +35,7 @@ void main() {
       await chat.welcomeLine(2, within: slowWait);
       expect(chat.store.isConnected, isTrue);
       expect(chat.shown, isNot(contains(disconnected)));
-      expect(chat.shown, contains(startsWith('Reconnected (')));
+      expect(chat.shown, contains('Reconnected'));
     });
   });
 

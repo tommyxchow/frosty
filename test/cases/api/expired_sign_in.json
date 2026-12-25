@@ -21,10 +21,10 @@
     ],
     "then": {
       "dialog": {
-        "title": "Session expired",
-        "message": "Your session has expired. Please log in again to continue.",
+        "title": "Twitch ended your login",
+        "message": "Twitch does this now and then. Log in again to bring back the channels you follow and to chat.",
         "buttons": [
-          "Cancel",
+          "Not now",
           "Log in"
         ]
       },
@@ -54,10 +54,10 @@
     ],
     "then": {
       "dialog": {
-        "title": "Missing permissions",
-        "message": "Frosty needs additional Twitch permissions:\n\n• Change chat name color\n\nLog in again to grant them.",
+        "title": "Frosty needs your permission",
+        "message": "Your Twitch login doesn't cover this yet:\n\n• Change your username color\n\nLog in again to allow it.",
         "buttons": [
-          "Cancel",
+          "Not now",
           "Log in"
         ]
       },
@@ -135,10 +135,10 @@
     ],
     "then": {
       "dialog": {
-        "title": "Session expired",
-        "message": "Your session has expired. Please log in again to continue.",
+        "title": "Twitch ended your login",
+        "message": "Twitch does this now and then. Log in again to bring back the channels you follow and to chat.",
         "buttons": [
-          "Cancel",
+          "Not now",
           "Log in"
         ]
       },
@@ -147,7 +147,7 @@
     "note": "The app asks for many things when it opens."
   },
   {
-    "name": "one Cancel is enough for all of them",
+    "name": "one Not now is enough for all of them",
     "given": {
       "permissions": [
         "chat:read",
@@ -168,7 +168,7 @@
         ]
       },
       {
-        "tap": "Cancel"
+        "tap": "Not now"
       }
     ],
     "then": {
@@ -177,7 +177,7 @@
     }
   },
   {
-    "name": "after Cancel, the next failure doesn't ask again",
+    "name": "after Not now, the next failure doesn't ask again",
     "given": {
       "permissions": [
         "chat:read",
@@ -196,7 +196,7 @@
         ]
       },
       {
-        "tap": "Cancel"
+        "tap": "Not now"
       },
       {
         "theAppAsksFor": [
@@ -267,10 +267,10 @@
     ],
     "then": {
       "dialog": {
-        "title": "Session expired",
-        "message": "Your session has expired. Please log in again to continue.",
+        "title": "Twitch ended your login",
+        "message": "Twitch does this now and then. Log in again to bring back the channels you follow and to chat.",
         "buttons": [
-          "Cancel",
+          "Not now",
           "Log in"
         ]
       },
@@ -303,7 +303,7 @@
     "then": {
       "dialog": null,
       "page": {
-        "title": "Connect with Twitch",
+        "title": "Log in with Twitch",
         "asksFor": [
           "chat:read",
           "chat:edit",
@@ -347,7 +347,7 @@
     "then": {
       "dialog": null,
       "page": {
-        "title": "Connect with Twitch",
+        "title": "Log in with Twitch",
         "asksFor": [
           "chat:read",
           "chat:edit",
@@ -391,7 +391,7 @@
     "then": {
       "dialog": null,
       "page": {
-        "title": "Connect with Twitch",
+        "title": "Log in with Twitch",
         "asksFor": [
           "chat:read",
           "chat:edit",
@@ -427,11 +427,11 @@
     ],
     "then": {
       "dialog": {
-        "title": "Enable moderator tools",
-        "message": "Enable moderator tools to manage chat in channels you moderate:\n\n• View channels you moderate\n• Delete chat messages as a moderator\n• Timeout and ban users as a moderator\n\nYou will be asked to authorize these permissions with Twitch.",
+        "title": "Turn on moderator tools",
+        "message": "To moderate chat in Frosty, you need to allow this on Twitch:\n\n• View channels you moderate\n• Delete chat messages as a moderator\n• Time out and ban users as a moderator\n\nTwitch asks you about it next.",
         "buttons": [
-          "Cancel",
-          "Enable"
+          "Not now",
+          "Turn on"
         ]
       },
       "page": null
@@ -459,11 +459,11 @@
     ],
     "then": {
       "dialog": {
-        "title": "Enable moderator tools",
-        "message": "Enable moderator tools to manage chat in channels you moderate:\n\n• View channels you moderate\n• Delete chat messages as a moderator\n• Timeout and ban users as a moderator\n\nYou will be asked to authorize these permissions with Twitch.",
+        "title": "Turn on moderator tools",
+        "message": "To moderate chat in Frosty, you need to allow this on Twitch:\n\n• View channels you moderate\n• Delete chat messages as a moderator\n• Time out and ban users as a moderator\n\nTwitch asks you about it next.",
         "buttons": [
-          "Cancel",
-          "Enable"
+          "Not now",
+          "Turn on"
         ]
       },
       "page": null
@@ -491,11 +491,11 @@
     ],
     "then": {
       "dialog": {
-        "title": "Enable moderator tools",
-        "message": "Enable moderator tools to manage chat in channels you moderate:\n\n• View channels you moderate\n• Delete chat messages as a moderator\n• Timeout and ban users as a moderator\n\nYou will be asked to authorize these permissions with Twitch.",
+        "title": "Turn on moderator tools",
+        "message": "To moderate chat in Frosty, you need to allow this on Twitch:\n\n• View channels you moderate\n• Delete chat messages as a moderator\n• Time out and ban users as a moderator\n\nTwitch asks you about it next.",
         "buttons": [
-          "Cancel",
-          "Enable"
+          "Not now",
+          "Turn on"
         ]
       },
       "page": null
@@ -524,18 +524,18 @@
     ],
     "then": {
       "dialog": {
-        "title": "Enable moderator tools",
-        "message": "Enable moderator tools to manage chat in channels you moderate:\n\n• View channels you moderate\n• Delete chat messages as a moderator\n• Timeout and ban users as a moderator\n\nYou will be asked to authorize these permissions with Twitch.",
+        "title": "Turn on moderator tools",
+        "message": "To moderate chat in Frosty, you need to allow this on Twitch:\n\n• View channels you moderate\n• Delete chat messages as a moderator\n• Time out and ban users as a moderator\n\nTwitch asks you about it next.",
         "buttons": [
-          "Cancel",
-          "Enable"
+          "Not now",
+          "Turn on"
         ]
       },
       "page": null
     }
   },
   {
-    "name": "Enable opens Twitch's page and asks for the moderator permissions too",
+    "name": "Turn on opens Twitch's page and asks for the moderator permissions too",
     "given": {
       "permissions": [
         "chat:read",
@@ -554,13 +554,13 @@
         ]
       },
       {
-        "tap": "Enable"
+        "tap": "Turn on"
       }
     ],
     "then": {
       "dialog": null,
       "page": {
-        "title": "Enable moderator tools",
+        "title": "Turn on moderator tools",
         "asksFor": [
           "chat:read",
           "chat:edit",
@@ -601,10 +601,10 @@
     ],
     "then": {
       "dialog": {
-        "title": "Session expired",
-        "message": "Your session has expired. Please log in again to continue.",
+        "title": "Twitch ended your login",
+        "message": "Twitch does this now and then. Log in again to bring back the channels you follow and to chat.",
         "buttons": [
-          "Cancel",
+          "Not now",
           "Log in"
         ]
       },
@@ -638,10 +638,10 @@
     ],
     "then": {
       "dialog": {
-        "title": "Session expired",
-        "message": "Your session has expired. Please log in again to continue.",
+        "title": "Twitch ended your login",
+        "message": "Twitch does this now and then. Log in again to bring back the channels you follow and to chat.",
         "buttons": [
-          "Cancel",
+          "Not now",
           "Log in"
         ]
       },

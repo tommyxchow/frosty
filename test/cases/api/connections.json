@@ -25,7 +25,7 @@
     "then": {
       "error": {
         "kind": "no network",
-        "message": "No internet connection. Please check your network."
+        "message": "Couldn't connect to Twitch. Check your internet connection."
       },
       "reported": false
     }
@@ -40,7 +40,7 @@
     "then": {
       "error": {
         "kind": "no network",
-        "message": "No internet connection. Please check your network."
+        "message": "Couldn't connect to Twitch. Check your internet connection."
       },
       "reported": false
     }
@@ -55,7 +55,7 @@
     "then": {
       "error": {
         "kind": "other",
-        "message": "An unexpected error occurred"
+        "message": "Couldn't get an answer from Twitch. Try again."
       },
       "reported": true
     }
@@ -70,7 +70,7 @@
     "then": {
       "error": {
         "kind": "timeout",
-        "message": "Server response timeout. Please try again."
+        "message": "No answer from Twitch. Try again in a moment."
       },
       "reported": false
     },
@@ -106,7 +106,7 @@
     "then": {
       "error": {
         "kind": "other",
-        "message": "An unexpected error occurred"
+        "message": "Couldn't get an answer from Twitch. Try again."
       },
       "reported": true
     }

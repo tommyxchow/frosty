@@ -656,8 +656,8 @@ class ChatScript {
     }
     final status = _statuses.lastOrNull ?? '';
     return !status.startsWith('Reconnecting in ') &&
-        !status.startsWith('Chat disconnected') &&
-        !status.startsWith('Twitch refused');
+        !status.startsWith('Chat is disconnected') &&
+        !status.startsWith("Twitch didn't accept your login");
   }
 
   bool get _historyIsPending =>
@@ -727,7 +727,7 @@ class ChatScript {
       await tester.pump(slice);
       final isTrying = _statuses
           .skip(statuses)
-          .any((status) => status.startsWith('Reconnecting... '));
+          .any((status) => status == 'Reconnecting...');
       if (isTrying && !_hasLeft) {
         _silent = false;
         _hasBeenLost = true;
@@ -840,9 +840,9 @@ class ChatScript {
 
   static bool _isStatus(String text) =>
       text.startsWith('Reconnect') ||
-      text.startsWith('Chat disconnected') ||
-      text.startsWith('Twitch refused') ||
-      text.startsWith('Chat will sync');
+      text.startsWith('Chat is disconnected') ||
+      text.startsWith("Twitch didn't accept your login") ||
+      text.startsWith('Chat delay is on');
 
   static String _line(IRCMessage message) {
     final text = message.message;

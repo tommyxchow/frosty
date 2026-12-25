@@ -28,9 +28,9 @@
         "GET /validate as FAKE-GUEST"
       ],
       "dialog": [
-        "Moderator tools not enabled",
-        "Log in first, then enable moderator tools from a channel you moderate.",
-        "OK"
+        "Moderator tools are still off",
+        "Log in first, then turn on moderator tools in a channel you moderate.",
+        "Close"
       ]
     }
   },
@@ -238,9 +238,9 @@
         "last_user_id": "9001"
       },
       "dialog": [
-        "Moderator tools not enabled",
-        "Log in with the same Twitch account to enable moderator tools. Your current session was kept.",
-        "OK"
+        "Moderator tools are still off",
+        "That's another Twitch account. Try again with the one you're logged in with.",
+        "Close"
       ]
     }
   },
@@ -333,9 +333,9 @@
         "last_user_id": "9001"
       },
       "dialog": [
-        "Moderator tools not enabled",
-        "Could not validate the new Twitch permissions. Your current session was kept.",
-        "OK"
+        "Moderator tools are still off",
+        "Twitch didn't accept that login. You're still logged in, so you can try again.",
+        "Close"
       ]
     }
   },
@@ -375,9 +375,9 @@
         "last_user_id": "9001"
       },
       "dialog": [
-        "Moderator tools not enabled",
-        "Could not enable moderator tools. Your current session was kept.",
-        "OK"
+        "Moderator tools are still off",
+        "Something went wrong. You're still logged in, so you can try again.",
+        "Close"
       ]
     }
   }

@@ -103,7 +103,7 @@ void main() {
       await screen.addChat();
       await _addBySearch(screen, '2002', 'MapleTree');
       expect(
-        find.text('Channel already open, switched to it').hitTestable(),
+        find.text('That chat was already open').hitTestable(),
         findsOneWidget,
       );
       expect(_chips(), ['MapleTree', 'Fern']);
@@ -128,7 +128,7 @@ void main() {
         await screen.tap(find.byTooltip('More').hitTestable());
         await screen.tap(find.text('Add chat'));
         expect(
-          find.text('Maximum 10 chats open').hitTestable(),
+          find.text('You can have up to 10 chats open').hitTestable(),
           findsOneWidget,
         );
         expect(find.text('Search for a channel'), findsNothing);
@@ -402,7 +402,7 @@ void main() {
         expect(find.text('Reply in MapleTree'), findsWidgets);
 
         await screen.longPress(screen.message('second'));
-        await screen.tap(find.text('Copy message and paste'));
+        await screen.tap(find.text('Copy message to text box'));
         expect(_selected(tester), 'Fern');
         expect(screen.typed, 'second');
 
@@ -480,7 +480,7 @@ void main() {
         String? shown() => screen.chat.notification;
         await screen.longPress(screen.message('first'));
         await screen.tap(find.text('Ban'));
-        expect(shown(), 'Rowan banned.');
+        expect(shown(), 'Rowan banned');
 
         screen.app.http.mock.onPost(
           url,
@@ -490,7 +490,7 @@ void main() {
         await screen.tapText('Rowan', within: screen.message('first'));
         await screen.tap(find.byTooltip('More').hitTestable());
         await screen.tap(find.text('Ban'));
-        expect(shown(), 'Not this one.');
+        expect(shown(), "Couldn't ban Rowan. Not this one.");
         await screen.tapAway();
         await screen.longPress(screen.message('second'));
         await screen.tap(find.text('Ban'));
@@ -526,7 +526,7 @@ void main() {
         Future<void> tapTheLinkIn(Type sheet) async {
           screen.chat.updateNotification('');
           await screen.tapText('rowan@example.com', within: find.byType(sheet));
-          expect(screen.chat.notification, 'Can\'t open "rowan@example.com"');
+          expect(screen.chat.notification, 'Couldn\'t open "rowan@example.com"');
           await screen.tapAway();
         }
 

@@ -57,8 +57,15 @@ class _SearchResultsChannelsState extends State<SearchResultsChannels> {
       );
     } on ApiException catch (e) {
       debugPrint('Search channels ApiException: $e');
+      // Twitch answers 400 to a name that no channel can have.
+      final isNoChannel = e is BadRequestException || e.statusCode == 404;
       final snackBar = SnackBar(
-        content: AlertMessage(message: e.message, centered: false),
+        content: AlertMessage(
+          message: isNoChannel
+              ? 'There\'s no channel named "$search"'
+              : e.message,
+          centered: false,
+        ),
       );
       if (!context.mounted || _lookingUp != search) return;
       ScaffoldMessenger.of(context).showSnackBar(snackBar);
@@ -66,7 +73,7 @@ class _SearchResultsChannelsState extends State<SearchResultsChannels> {
       debugPrint('Search channels error: $error');
       final snackBar = SnackBar(
         content: AlertMessage(
-          message: 'Unable to find channel',
+          message: 'Couldn\'t look up "$search"',
           centered: false,
         ),
       );
@@ -107,7 +114,7 @@ class _SearchResultsChannelsState extends State<SearchResultsChannels> {
               child: SizedBox(
                 height: 100.0,
                 child: AlertMessage(
-                  message: 'Unable to load channels',
+                  message: "Couldn't load channels",
                   vertical: true,
                 ),
               ),

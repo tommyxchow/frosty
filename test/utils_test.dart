@@ -14,6 +14,10 @@ void main() {
     );
   });
 
+  runCases('format/lengths_of_time', (c) {
+    expect(describeSeconds(c.given['seconds']), c.then['shown']);
+  });
+
   runWidgetCases('format/readable_colors', (tester, c) async {
     await withApp(tester, (app) async {
       late Color shown;

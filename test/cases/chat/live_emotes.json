@@ -698,7 +698,7 @@
     ],
     "then": {
       "shown": [
-        "Reconnected (1 attempt, 0s)"
+        "Reconnected"
       ],
       "emotes": [],
       "sentToSevenTv": [
@@ -1837,8 +1837,8 @@
     ],
     "then": {
       "shown": [
-        "Reconnected (1 attempt, 0s)",
-        "Welcome to MapleTree's chat!"
+        "Reconnected",
+        "Welcome to MapleTree's chat"
       ],
       "emotes": [],
       "sentToSevenTv": [
@@ -2000,7 +2000,7 @@
     ],
     "then": {
       "shown": [
-        "Reconnecting... (attempt 1 of 5)",
+        "Reconnecting...",
         "Rowan added 7TV emote \"treeWave\" to chat"
       ],
       "emotes": [

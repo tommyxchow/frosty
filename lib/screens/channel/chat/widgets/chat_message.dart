@@ -8,6 +8,7 @@ import 'package:frosty/screens/channel/chat/stores/chat_store.dart';
 import 'package:frosty/screens/channel/chat/widgets/chat_user_modal.dart';
 import 'package:frosty/screens/channel/chat/widgets/moderation_actions.dart';
 import 'package:frosty/screens/channel/chat/widgets/reply_thread.dart';
+import 'package:frosty/utils.dart';
 import 'package:frosty/utils/context_extensions.dart';
 import 'package:frosty/utils/modal_bottom_sheet.dart';
 import 'package:material_ui/material_ui.dart';
@@ -103,7 +104,7 @@ class ChatMessage extends StatelessWidget {
     onTapPingedUser: (nickname) => onTapPingedUser(context, nickname: nickname),
     onTapDeletedMessage: onTapDeletedMessage,
     onLinkFailed: (link) =>
-        _effectiveInputStore.updateNotification('Can\'t open "$link"'),
+        _effectiveInputStore.updateNotification('Couldn\'t open "$link"'),
     showTwitchEmotes: chatStore.settings.showTwitchEmotes,
     showMessage: showMessage,
     assetsStore: chatStore.assetsStore,
@@ -186,7 +187,7 @@ class ChatMessage extends StatelessWidget {
                 }
               },
               leading: const Icon(Icons.content_paste),
-              title: const Text('Copy message and paste'),
+              title: const Text('Copy message to text box'),
             ),
             ListTile(
               onTap: () {
@@ -397,7 +398,7 @@ class ChatMessage extends StatelessWidget {
                       )
                   else
                     Text(
-                      'Timed out for $banDuration ${int.parse(banDuration) > 1 ? 'seconds' : 'second'}',
+                      'Timed out for ${describeSeconds(int.parse(banDuration))}',
                       style: const TextStyle(
                         fontWeight: messageHeaderFontWeight,
                       ),

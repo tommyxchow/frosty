@@ -161,9 +161,9 @@ class _ChattersListState extends State<ChattersList> {
                                   child: Text(
                                     Intl.plural(
                                       _chatterCount,
-                                      one: '1 chatter found',
+                                      one: '1 chatter so far',
                                       other:
-                                          '${NumberFormat().format(_chatterCount)} chatters found',
+                                          '${NumberFormat().format(_chatterCount)} chatters so far',
                                     ),
                                     style: const TextStyle(
                                       fontWeight: FontWeight.bold,
@@ -175,9 +175,7 @@ class _ChattersListState extends State<ChattersList> {
                             if (_chatterCount == 0)
                               const SliverFillRemaining(
                                 hasScrollBody: false,
-                                child: AlertMessage(
-                                  message: 'No chatters found',
-                                ),
+                                child: AlertMessage(message: 'No chatters yet'),
                               )
                             else if (_names.isEmpty)
                               const SliverFillRemaining(

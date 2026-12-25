@@ -325,7 +325,7 @@ class IRCMessage {
         WidgetSpan(
           alignment: PlaceholderAlignment.middle,
           child: Tooltip(
-            message: 'Historical message',
+            message: 'Sent before you opened this chat',
             preferBelow: false,
             triggerMode: TooltipTriggerMode.tap,
             child: Icon(
@@ -1091,7 +1091,7 @@ class IRCMessage {
             ),
           ListTile(
             leading: const Icon(Icons.copy_rounded),
-            title: const Text('Copy image URL'),
+            title: const Text('Copy image link'),
             onTap: () {
               Clipboard.setData(ClipboardData(text: imageUrl));
 
