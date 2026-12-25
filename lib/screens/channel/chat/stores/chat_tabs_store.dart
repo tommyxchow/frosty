@@ -298,6 +298,10 @@ abstract class ChatTabsStoreBase with Store {
     return 0;
   }
 
+  /// Drops the user's emotes from every open chat when they sign out, since a
+  /// guest can't send any of them.
+  late final ReactionDisposer _disposeSignOut;
+
   /// Public getter for the tabs list.
   List<ChatTabInfo> get tabs => _tabs;
 
@@ -329,6 +333,13 @@ abstract class ChatTabsStoreBase with Store {
     if (settingsStore.persistChatTabs) {
       _restoreSecondaryTabs(primaryChannelId: primaryChannelId);
     }
+
+    _disposeSignOut = reaction((_) => authStore.isLoggedIn, (isLoggedIn) {
+      if (isLoggedIn) return;
+      for (final tab in _tabs) {
+        tab.chatStore?.assetsStore.clearUserEmotes();
+      }
+    });
 
     // Set up merged scroll listener once (reused across toggle cycles)
     mergedScrollController.addListener(() {
@@ -742,6 +753,7 @@ abstract class ChatTabsStoreBase with Store {
     _mergedRenderTimer?.cancel();
     _mergedRenderTimer = null;
     _interactionPause.reset();
+    _disposeSignOut();
     for (final tab in _tabs) {
       tab.chatStore?.dispose();
     }

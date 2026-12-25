@@ -220,6 +220,18 @@ mixin _$ChatAssetsStore on ChatAssetsStoreBase, Store {
   );
 
   @override
+  void clearUserEmotes() {
+    final _$actionInfo = _$ChatAssetsStoreBaseActionController.startAction(
+      name: 'ChatAssetsStoreBase.clearUserEmotes',
+    );
+    try {
+      return super.clearUserEmotes();
+    } finally {
+      _$ChatAssetsStoreBaseActionController.endAction(_$actionInfo);
+    }
+  }
+
+  @override
   void addChannelEmote(Emote emote) {
     final _$actionInfo = _$ChatAssetsStoreBaseActionController.startAction(
       name: 'ChatAssetsStoreBase.addChannelEmote',

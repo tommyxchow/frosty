@@ -82,6 +82,9 @@ abstract class ChatAssetsStoreBase with Store {
   @observable
   var _userEmoteSets = <String, _UserEmoteSet>{};
 
+  /// Replaced on sign-out, so a late answer about that user's emotes is ignored.
+  var _signIn = Object();
+
   /// The names of the channels behind the user's emotes, by user id.
   final _emoteOwnerNames = <String, Future<String>>{};
 
@@ -313,6 +316,7 @@ abstract class ChatAssetsStoreBase with Store {
     required Map<String, String> headers,
     required Function onError,
   }) async {
+    final signIn = _signIn;
     final loaded = await Future.wait(
       emoteSets.map((setId) async {
         final List<Emote> emotes;
@@ -327,9 +331,18 @@ abstract class ChatAssetsStoreBase with Store {
       }),
     );
 
+    if (signIn != _signIn) return;
+
     _userEmoteSets = {
       for (final (index, setId) in emoteSets.indexed) setId: ?loaded[index],
     };
+  }
+
+  /// Drops the user's own emotes, for when they sign out.
+  @action
+  void clearUserEmotes() {
+    _signIn = Object();
+    _userEmoteSets = {};
   }
 
   /// The menu section for the Twitch emote set that [emote] is in.

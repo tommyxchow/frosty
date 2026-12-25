@@ -314,6 +314,73 @@ void main() {
     });
   });
 
+  testWidgets(
+    "signing out removes the user's own emotes from every open chat",
+    (tester) async {
+      await withApp(tester, (app) async {
+        await app.signIn();
+        answerEmoteSets(
+          app.http,
+          {
+            '11': {
+              'type': 'subscriptions',
+              'owner': '1001',
+              'emotes': ['rowanHi'],
+            },
+          },
+          {'1001': 'Rowan'},
+        );
+        app.http.mock.onPost(
+          'https://id.twitch.tv/oauth2/token',
+          (server) => server.reply(200, {'access_token': 'FAKE-GUEST-TOKEN'}),
+        );
+        final tabs = await _Tabs.open(app, ['Maple', 'Birch']);
+        Future<void> listEmotes(String channel) async {
+          final chat = tabs._connectionOf(channel);
+          chat.send('@emote-sets=11 :tmi.twitch.tv GLOBALUSERSTATE\r\n');
+          await tester.pumpUntilCaughtUp(chat);
+        }
+
+        late List<Map<String, String>> onScreen;
+        app.watch(
+          () => onScreen = [
+            for (final tab in tabs.store.tabs)
+              sources(tab.chatStore!.assetsStore.userEmoteToObject),
+          ],
+        );
+        await listEmotes('Maple');
+        await tester.pump(const Duration(milliseconds: 100));
+        await tester.pump(const Duration(milliseconds: 100));
+        expect(onScreen, [
+          {'rowanHi': 'twitch sub'},
+          <String, String>{},
+        ]);
+
+        // Birch's are still on their way when the user signs out.
+        const late = Duration(seconds: 5);
+        app.http.mock.onGet(
+          'https://api.twitch.tv/helix/chat/emotes/set',
+          queryParameters: {'emote_set_id': '11'},
+          (server) => server.reply(
+            200,
+            reply([
+              {'id': 'rowanHi', 'name': 'rowanHi', 'emote_type': 'globals'},
+            ]),
+            delay: late,
+          ),
+        );
+        await listEmotes('Birch');
+        await tester.pumpThrough(app.auth.logout());
+        await tabs.settle();
+        await tester.pump(late);
+        await tester.pump();
+
+        expect(app.auth.isLoggedIn, isFalse);
+        expect(onScreen, [<String, String>{}, <String, String>{}]);
+      });
+    },
+  );
+
   testWidgets('the screen stays awake until the channel is left', (
     tester,
   ) async {

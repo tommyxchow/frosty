@@ -182,6 +182,44 @@ void answerSharedChat(FakeHttp http, List<String> channelIds) {
   );
 }
 
+/// [sets] are Twitch's emote sets by id, and [owners] the channels behind them
+/// by id. A set or owner that is missing is one Twitch doesn't know.
+void answerEmoteSets(
+  FakeHttp http,
+  Map<String, dynamic> sets,
+  Map<String, dynamic> owners,
+) {
+  sets.forEach((id, set) {
+    http.mock.onGet(
+      'https://api.twitch.tv/helix/chat/emotes/set',
+      queryParameters: {'emote_set_id': id},
+      (server) => server.reply(
+        200,
+        reply([
+          for (final name in set['emotes'])
+            {
+              'id': name,
+              'name': name,
+              'emote_type': set['type'],
+              'owner_id': set['owner'],
+            },
+        ]),
+      ),
+    );
+  });
+  http.mock.onGet(
+    'https://api.twitch.tv/helix/users',
+    (server) => server.reply(200, reply([])),
+  );
+  owners.forEach((id, name) {
+    http.mock.onGet(
+      'https://api.twitch.tv/helix/users',
+      queryParameters: {'id': id},
+      (server) => server.reply(200, reply([userJson(id: id, name: name)])),
+    );
+  });
+}
+
 /// The lists the app asked for, in name order, once per request.
 List<String> asked(Iterable<RequestOptions> requests) => [
   for (final request in requests)

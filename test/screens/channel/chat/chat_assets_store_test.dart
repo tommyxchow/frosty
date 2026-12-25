@@ -92,7 +92,7 @@ void main() {
     await withApp(tester, (app) async {
       final given = c.given;
       offer(app.http, given['offered']);
-      _answerEmoteSets(app, given['sets'], given['owners']);
+      answerEmoteSets(app.http, given['sets'], given['owners']);
       final assets = await app.openAssets();
       var failed = false;
 
@@ -403,49 +403,6 @@ void main() {
     });
   });
 
-  // Bug: they should go, since a guest can't send any of them.
-  testWidgets("signing out leaves the user's own emotes in an open chat", (
-    tester,
-  ) async {
-    await withApp(tester, (app) async {
-      await app.signIn();
-      _answerEmoteSets(
-        app,
-        {
-          '11': {
-            'type': 'subscriptions',
-            'owner': '1001',
-            'emotes': ['rowanHi'],
-          },
-        },
-        {'1001': 'Rowan'},
-      );
-      app.http.mock.onPost(
-        'https://id.twitch.tv/oauth2/token',
-        (server) => server.reply(200, {'access_token': 'FAKE-GUEST-TOKEN'}),
-      );
-      final assets = app.openChat().assetsStore;
-      final server = app.sockets.chat;
-      await tester.pumpUntil(
-        () => server.received.contains('NICK willow'),
-        waitingFor: 'the app to join as Willow',
-      );
-      server.send('@emote-sets=11 :tmi.twitch.tv GLOBALUSERSTATE\r\n');
-      await tester.pumpUntilCaughtUp(server.latest);
-      await tester.pumpSeconds(1);
-      expect(sources(assets.userEmoteToObject), {'rowanHi': 'twitch sub'});
-
-      await tester.pumpThrough(app.auth.logout());
-      await tester.pumpUntil(
-        () => server.received.contains('NICK justinfan888'),
-        waitingFor: 'the app to come back as a guest',
-      );
-
-      expect(app.auth.isLoggedIn, isFalse);
-      expect(sources(assets.userEmoteToObject), {'rowanHi': 'twitch sub'});
-    });
-  });
-
   testWidgets('a recent emote is saved with everything needed to draw it', (
     tester,
   ) async {
@@ -572,44 +529,6 @@ void main() {
 }
 
 List<Emote> _noEmotes(Object _) => [];
-
-/// [sets] are Twitch's emote sets by id, and [owners] the channels behind them
-/// by id. A set or owner that is missing is one Twitch doesn't know.
-void _answerEmoteSets(
-  TestApp app,
-  Map<String, dynamic> sets,
-  Map<String, dynamic> owners,
-) {
-  sets.forEach((id, set) {
-    app.http.mock.onGet(
-      'https://api.twitch.tv/helix/chat/emotes/set',
-      queryParameters: {'emote_set_id': id},
-      (server) => server.reply(
-        200,
-        reply([
-          for (final name in set['emotes'])
-            {
-              'id': name,
-              'name': name,
-              'emote_type': set['type'],
-              'owner_id': set['owner'],
-            },
-        ]),
-      ),
-    );
-  });
-  app.http.mock.onGet(
-    'https://api.twitch.tv/helix/users',
-    (server) => server.reply(200, reply([])),
-  );
-  owners.forEach((id, name) {
-    app.http.mock.onGet(
-      'https://api.twitch.tv/helix/users',
-      queryParameters: {'id': id},
-      (server) => server.reply(200, reply([userJson(id: id, name: name)])),
-    );
-  });
-}
 
 extension on TestApp {
   ChatAssetsStore newAssets() => ChatAssetsStore(
