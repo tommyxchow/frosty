@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:frosty/apis/bttv_api.dart';
 import 'package:frosty/apis/ffz_api.dart';
 import 'package:frosty/apis/seventv_api.dart';
@@ -74,15 +75,35 @@ abstract class ChatAssetsStoreBase with Store {
     return combined;
   }
 
+  /// The channel's own Twitch emotes, or null until they load.
+  @observable
+  List<Emote>? _channelTwitchEmotes;
+
+  /// The user's Twitch emote sets by id, in the order Twitch lists them.
+  @observable
+  var _userEmoteSets = <String, _UserEmoteSet>{};
+
+  /// The names of the channels behind the user's emotes, by user id.
+  final _emoteOwnerNames = <String, Future<String>>{};
+
   /// The emotes that are "owned" and may be used by the current user.
-  @readonly
-  // ignore: prefer_final_fields
-  var _userEmoteToObject = <String, Emote>{};
+  @computed
+  Map<String, Emote> get userEmoteToObject => {
+    for (final set in _userEmoteSets.values)
+      for (final emote in set.emotes) emote.name: emote,
+  };
 
   /// The Twitch emote types mapped to their emotes (i.e., global, specific channels, unlocked).
-  @readonly
-  // ignore: prefer_final_fields
-  var _userEmoteSectionToEmotes = <String, List<Emote>>{};
+  @computed
+  Map<String, List<Emote>> get userEmoteSectionToEmotes {
+    final sections = <String, List<Emote>>{
+      'Channel Emotes': ?_channelTwitchEmotes,
+    };
+    for (final (:title, :emotes) in _userEmoteSets.values) {
+      sections[title] = [...?sections[title], ...emotes];
+    }
+    return sections;
+  }
 
   /// The map of user IDs to their FFZ badges (from global store).
   Map<String, List<ChatBadge>> get userToFFZBadges =>
@@ -158,14 +179,7 @@ abstract class ChatAssetsStoreBase with Store {
             if (showTwitchEmotes)
               twitchApi
                   .getEmotesChannel(id: channelId)
-                  .then((emotes) {
-                    _userEmoteSectionToEmotes.update(
-                      'Channel Emotes',
-                      (existingEmoteSet) => [...existingEmoteSet, ...emotes],
-                      ifAbsent: () => emotes.toList(),
-                    );
-                    return emotes;
-                  })
+                  .then((emotes) => _channelTwitchEmotes = emotes)
                   .catchError(onEmoteError),
             if (show7TVEmotes)
               sevenTVApi
@@ -377,57 +391,55 @@ abstract class ChatAssetsStoreBase with Store {
     }
   }
 
+  /// Loads the emote sets the user may use. Twitch lists them on every
+  /// connection, so what is there now is replaced, except for a set that fails.
   @action
   Future<void> userEmotesFuture({
     required List<String> emoteSets,
     required Map<String, String> headers,
     required Function onError,
   }) async {
-    final userEmotes = await Future.wait(
-      emoteSets.map(
-        (setId) => twitchApi.getEmotesSets(setId: setId).catchError(onError),
-      ),
+    final loaded = await Future.wait(
+      emoteSets.map((setId) async {
+        final List<Emote> emotes;
+        try {
+          emotes = await twitchApi.getEmotesSets(setId: setId);
+        } catch (error) {
+          onError(error);
+          return _userEmoteSets[setId];
+        }
+        if (emotes.isEmpty) return null;
+        return (title: await _sectionOf(emotes.first), emotes: emotes);
+      }),
     );
 
-    for (final emoteSet in userEmotes) {
-      if (emoteSet.isNotEmpty) {
-        if (emoteSet.first.type == EmoteType.twitchSub) {
-          final ownerId = emoteSet.first.ownerId;
+    _userEmoteSets = {
+      for (final (index, setId) in emoteSets.indexed) setId: ?loaded[index],
+    };
+  }
 
-          // Check for tuurbo emote sets (e.g., monkey set).
-          if (ownerId == 'twitch') {
-            _userEmoteSectionToEmotes.update(
-              'Global Emotes',
-              (existingEmoteSet) => [...existingEmoteSet, ...emoteSet],
-              ifAbsent: () => emoteSet,
-            );
-          } else {
-            final owner = await twitchApi.getUser(id: ownerId);
-            _userEmoteSectionToEmotes.update(
-              owner.displayName,
-              (existingEmoteSet) => [...existingEmoteSet, ...emoteSet],
-              ifAbsent: () => emoteSet,
-            );
-          }
-        } else if (emoteSet.first.type == EmoteType.twitchGlobal) {
-          _userEmoteSectionToEmotes.update(
-            'Global Emotes',
-            (existingEmoteSet) => [...existingEmoteSet, ...emoteSet],
-            ifAbsent: () => emoteSet,
-          );
-        } else if (emoteSet.first.type == EmoteType.twitchUnlocked) {
-          _userEmoteSectionToEmotes.update(
-            'Unlocked Emotes',
-            (existingEmoteSet) => [...existingEmoteSet, ...emoteSet],
-            ifAbsent: () => emoteSet,
-          );
-        }
+  /// The menu section for the Twitch emote set that [emote] is in.
+  Future<String> _sectionOf(Emote emote) async {
+    final ownerId = emote.ownerId;
+    if (emote.type == EmoteType.twitchUnlocked) return 'Unlocked Emotes';
+    // Twitch owns some sets itself (e.g., the monkey set).
+    if (emote.type == EmoteType.twitchGlobal || ownerId == 'twitch') {
+      return 'Global Emotes';
+    }
 
-        for (final emote in emoteSet) {
-          _userEmoteToObject[emote.name] = emote;
-        }
+    // Each subscription tier is a set, so one channel can own several.
+    if (ownerId != null) {
+      try {
+        return await (_emoteOwnerNames[ownerId] ??= twitchApi
+            .getUser(id: ownerId)
+            .then((owner) => owner.displayName));
+      } catch (error) {
+        // Left out, so the next connection asks again.
+        _emoteOwnerNames.remove(ownerId)?.ignore();
+        debugPrint('Failed to get the owner of an emote set: $error');
       }
     }
+    return 'Other Emotes';
   }
 
   /// Adds a channel emote (e.g., from a live 7TV event).
@@ -446,3 +458,6 @@ abstract class ChatAssetsStoreBase with Store {
 
   void dispose() {}
 }
+
+/// The emotes of one Twitch emote set, and the menu section they are in.
+typedef _UserEmoteSet = ({String title, List<Emote> emotes});

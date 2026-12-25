@@ -101,6 +101,13 @@ void main() {
           case 'load':
             await tester.pumpThrough(assets.load());
           case 'twitch lists my sets':
+            for (final id in step['down'] as List? ?? const []) {
+              app.http.mock.onGet(
+                'https://api.twitch.tv/helix/chat/emotes/set',
+                queryParameters: {'emote_set_id': id},
+                (server) => server.reply(500, {'message': 'Down'}),
+              );
+            }
             final loading = assets.userEmotesFuture(
               emoteSets: [...step['sets']],
               headers: const {},

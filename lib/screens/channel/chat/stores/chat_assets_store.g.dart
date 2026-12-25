@@ -47,6 +47,24 @@ mixin _$ChatAssetsStore on ChatAssetsStoreBase, Store {
         () => super.twitchBadgesToObject,
         name: 'ChatAssetsStoreBase.twitchBadgesToObject',
       )).value;
+  Computed<Map<String, Emote>>? _$userEmoteToObjectComputed;
+
+  @override
+  Map<String, Emote> get userEmoteToObject =>
+      (_$userEmoteToObjectComputed ??= Computed<Map<String, Emote>>(
+        () => super.userEmoteToObject,
+        name: 'ChatAssetsStoreBase.userEmoteToObject',
+      )).value;
+  Computed<Map<String, List<Emote>>>? _$userEmoteSectionToEmotesComputed;
+
+  @override
+  Map<String, List<Emote>> get userEmoteSectionToEmotes =>
+      (_$userEmoteSectionToEmotesComputed ??=
+              Computed<Map<String, List<Emote>>>(
+                () => super.userEmoteSectionToEmotes,
+                name: 'ChatAssetsStoreBase.userEmoteSectionToEmotes',
+              ))
+          .value;
 
   late final _$_channelEmoteToObjectAtom = Atom(
     name: 'ChatAssetsStoreBase._channelEmoteToObject',
@@ -97,49 +115,44 @@ mixin _$ChatAssetsStore on ChatAssetsStoreBase, Store {
     );
   }
 
-  late final _$_userEmoteToObjectAtom = Atom(
-    name: 'ChatAssetsStoreBase._userEmoteToObject',
+  late final _$_channelTwitchEmotesAtom = Atom(
+    name: 'ChatAssetsStoreBase._channelTwitchEmotes',
     context: context,
   );
 
-  Map<String, Emote> get userEmoteToObject {
-    _$_userEmoteToObjectAtom.reportRead();
-    return super._userEmoteToObject;
+  @override
+  List<Emote>? get _channelTwitchEmotes {
+    _$_channelTwitchEmotesAtom.reportRead();
+    return super._channelTwitchEmotes;
   }
 
   @override
-  Map<String, Emote> get _userEmoteToObject => userEmoteToObject;
-
-  @override
-  set _userEmoteToObject(Map<String, Emote> value) {
-    _$_userEmoteToObjectAtom.reportWrite(value, super._userEmoteToObject, () {
-      super._userEmoteToObject = value;
-    });
-  }
-
-  late final _$_userEmoteSectionToEmotesAtom = Atom(
-    name: 'ChatAssetsStoreBase._userEmoteSectionToEmotes',
-    context: context,
-  );
-
-  Map<String, List<Emote>> get userEmoteSectionToEmotes {
-    _$_userEmoteSectionToEmotesAtom.reportRead();
-    return super._userEmoteSectionToEmotes;
-  }
-
-  @override
-  Map<String, List<Emote>> get _userEmoteSectionToEmotes =>
-      userEmoteSectionToEmotes;
-
-  @override
-  set _userEmoteSectionToEmotes(Map<String, List<Emote>> value) {
-    _$_userEmoteSectionToEmotesAtom.reportWrite(
+  set _channelTwitchEmotes(List<Emote>? value) {
+    _$_channelTwitchEmotesAtom.reportWrite(
       value,
-      super._userEmoteSectionToEmotes,
+      super._channelTwitchEmotes,
       () {
-        super._userEmoteSectionToEmotes = value;
+        super._channelTwitchEmotes = value;
       },
     );
+  }
+
+  late final _$_userEmoteSetsAtom = Atom(
+    name: 'ChatAssetsStoreBase._userEmoteSets',
+    context: context,
+  );
+
+  @override
+  Map<String, ({List<Emote> emotes, String title})> get _userEmoteSets {
+    _$_userEmoteSetsAtom.reportRead();
+    return super._userEmoteSets;
+  }
+
+  @override
+  set _userEmoteSets(Map<String, ({List<Emote> emotes, String title})> value) {
+    _$_userEmoteSetsAtom.reportWrite(value, super._userEmoteSets, () {
+      super._userEmoteSets = value;
+    });
   }
 
   late final _$_userTo7TVBadgesAtom = Atom(
@@ -327,7 +340,9 @@ bttvEmotes: ${bttvEmotes},
 ffzEmotes: ${ffzEmotes},
 sevenTVEmotes: ${sevenTVEmotes},
 emoteToObject: ${emoteToObject},
-twitchBadgesToObject: ${twitchBadgesToObject}
+twitchBadgesToObject: ${twitchBadgesToObject},
+userEmoteToObject: ${userEmoteToObject},
+userEmoteSectionToEmotes: ${userEmoteSectionToEmotes}
     ''';
   }
 }
