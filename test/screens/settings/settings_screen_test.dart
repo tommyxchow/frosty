@@ -236,10 +236,7 @@ void main() {
       });
     });
 
-    // Bug: a reset turns sharing back on, but nothing tells Firebase, so the
-    // switch says on while nothing is shared until the app is started again.
-    // It should do what a tap on the switch does, or leave this choice alone.
-    testWidgets('a reset turns the switch on without sharing anything', (
+    testWidgets('a reset turns the switch on and tells them too', (
       tester,
     ) async {
       await withApp(tester, (app) async {
@@ -253,9 +250,9 @@ void main() {
         final row = switchOf('Share crash logs and analytics');
         expect(tester.widget<Switch>(row).value, isTrue);
         expect(app.phone.firebase.collecting, {
-          'crashlytics': false,
-          'analytics': false,
-          'performance': false,
+          'crashlytics': true,
+          'analytics': true,
+          'performance': true,
         });
       });
     });
