@@ -96,50 +96,44 @@ abstract class VideoStoreBase with Store implements VideoPlayerInterface {
         ..addJavaScriptChannel(
           'Latency',
           onMessageReceived: (message) {
-            final receivedLatency = message.message;
-            _latency = receivedLatency;
+            // The page can still say how far behind it was once the stream is over.
+            if (_offlineChannelInfo != null) return;
+            _latency = message.message;
+            final seconds = _secondsIn(message.message);
+            // A stopped video falls behind for as long as it is stopped.
+            if (seconds == null || _paused || _loading) return;
 
-            // Parse latency from abbreviated format: "5s" -> 5.0
-            final numericPart = receivedLatency.replaceAll(
-              RegExp(r'[^0-9.]'),
-              '',
-            );
-            final latencyAsDouble = double.tryParse(numericPart);
-
-            // Auto-recover when latency climbs too high.
-            // Intentionally skips the chat delay sync — the stale value
-            // would desync chat further. Recovery will restore it.
-            if (latencyAsDouble != null &&
-                latencyAsDouble >=
-                    VideoTimingConstants.highLatencyThresholdSeconds &&
-                !_paused &&
-                !_loading) {
-              _highLatencyCount++;
-              if (_highLatencyCount == 1) {
-                debugPrint(
-                  'VideoStore: high latency (${latencyAsDouble.round()}s), seeking to live edge',
-                );
-                _run('''
-                  (function() {
-                    const v = window._videoEl || document.querySelector("video");
-                    if (v && v.buffered.length > 0) {
-                      v.currentTime = v.buffered.end(v.buffered.length - 1);
-                    }
-                  })();
-                  ''');
-              } else {
-                debugPrint(
-                  'VideoStore: latency still high (${latencyAsDouble.round()}s), refreshing',
-                );
-                _highLatencyCount = 0;
-                handleRefresh();
-              }
+            if (seconds < VideoTimingConstants.highLatencyThresholdSeconds) {
+              _highLatencyCount = 0;
+              _chatLatencySync.report(seconds);
               return;
             }
-            _highLatencyCount = 0;
 
-            if (latencyAsDouble != null) {
-              _chatLatencySync.report(latencyAsDouble);
+            // Too far behind. Chat stays where it was, since this reading is
+            // about to be out of date. A slow phone or a wrong clock never
+            // gets better, so after a few tries the video is left alone.
+            if (_highLatencyCount >=
+                VideoTimingConstants.maxHighLatencyRecoveries) {
+              return;
+            }
+            _highLatencyCount++;
+            if (_highLatencyCount.isOdd) {
+              debugPrint(
+                'VideoStore: high latency (${seconds.round()}s), seeking to live edge',
+              );
+              _run('''
+                (function() {
+                  const v = window._videoEl || document.querySelector("video");
+                  if (v && v.buffered.length > 0) {
+                    v.currentTime = v.buffered.end(v.buffered.length - 1);
+                  }
+                })();
+              ''');
+            } else {
+              debugPrint(
+                'VideoStore: latency still high (${seconds.round()}s), refreshing',
+              );
+              _reload();
             }
           },
         )
@@ -403,11 +397,8 @@ abstract class VideoStoreBase with Store implements VideoPlayerInterface {
           // value (e.g. from showLatency tracking), apply it immediately instead
           // of waiting for the next tracker cycle (up to 60s).
           if (autoSync && _latency != null) {
-            final numericPart = _latency!.replaceAll(RegExp(r'[^0-9.]'), '');
-            final latencyAsDouble = double.tryParse(numericPart);
-            if (latencyAsDouble != null) {
-              _chatLatencySync.report(latencyAsDouble);
-            }
+            final seconds = _secondsIn(_latency!);
+            if (seconds != null && !_paused) _chatLatencySync.report(seconds);
           }
         } else {
           // Stop tracker if both settings are now disabled
@@ -737,6 +728,12 @@ abstract class VideoStoreBase with Store implements VideoPlayerInterface {
     }
   }
 
+  /// The number in a reading like `5s`, or `4,69 Sek.` in another language.
+  static double? _secondsIn(String reading) {
+    final number = RegExp(r'\d+(?:[.,]\d+)?').stringMatch(reading);
+    return number == null ? null : double.parse(number.replaceAll(',', '.'));
+  }
+
   /// Resumes playback when the page paused itself rather than the user doing
   /// it. Safe to call spuriously — `play()` on an already-playing element is
   /// a no-op.
@@ -812,7 +809,11 @@ abstract class VideoStoreBase with Store implements VideoPlayerInterface {
       _streamInfo = null;
       _paused = true;
       _offlineChannelInfo = result.offlineChannel;
-      // Restart overlay timer in chat-only mode even on error
+      // There is no video left for chat to match.
+      _latency = null;
+      _highLatencyCount = 0;
+      _chatLatencySync.reset();
+      // Restart overlay timer in chat-only mode
       if (!settingsStore.showVideo) {
         _scheduleOverlayHide();
       }
@@ -1096,6 +1097,7 @@ const _kLatencyTrackerJs = r'''
     isRunning: false,
     overlayVisible: true,
     isCycling: false,
+    statsWereOn: false,
 
     init() {
       if (this.isRunning) return;
@@ -1136,11 +1138,8 @@ const _kLatencyTrackerJs = r'''
 
         if (!this.isRunning) return;
 
-        // Skip cycle entirely if overlay not visible - major CPU savings
-        if (!this.overlayVisible) {
-          this.timeoutId = setTimeout(() => this._cycle(), 5000);
-          return;
-        }
+        // Rest while the overlay is hidden. setOverlayVisible starts again.
+        if (!this.overlayVisible) return;
 
         // Defer if another operation (e.g., quality selection) is using the settings menu
         if (window._promiseQueueLength > 0) {
@@ -1194,8 +1193,11 @@ const _kLatencyTrackerJs = r'''
           advancedItem.click();
 
           const statsCheckbox = await _asyncQuerySelector('[data-a-target="player-settings-submenu-advanced-video-stats"] input');
-          if (statsCheckbox && statsCheckbox.checked !== enable) {
-            statsCheckbox.click();
+          if (statsCheckbox) {
+            // The viewer can have them on already, and then they stay on.
+            if (enable) this.statsWereOn = statsCheckbox.checked;
+            const shouldBeOn = enable || this.statsWereOn;
+            if (statsCheckbox.checked !== shouldBeOn) statsCheckbox.click();
           }
 
           settingsBtn.click();
@@ -1212,9 +1214,10 @@ const _kLatencyTrackerJs = r'''
           let latencyText = latencyElement.textContent.trim();
 
           // Convert to whole number with abbreviated unit: "4.69 sec." -> "5s"
-          const match = latencyText.match(/([0-9.]+)\s*sec/i);
+          // Some languages write "4,69 sec."
+          const match = latencyText.match(/(\d+(?:[.,]\d+)?)\s*sec/i);
           if (match) {
-            const rounded = Math.round(parseFloat(match[1]));
+            const rounded = Math.round(parseFloat(match[1].replace(',', '.')));
             latencyText = rounded + 's';
             this.hasInitialLatency = true;
           }
