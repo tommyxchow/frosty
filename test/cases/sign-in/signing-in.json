@@ -269,11 +269,13 @@
       "saved": {
         "default_token": "FAKE-GUEST"
       },
-      "dialog": []
+      "dialog": [
+        "Couldn't log you in. Check your connection and try again."
+      ]
     }
   },
   {
-    "name": "signing in when the profile can't load waits for the next open",
+    "name": "signing in when the profile can't load says so and goes on by itself once it can",
     "given": {
       "saved": {
         "default_token": "FAKE-GUEST"
@@ -304,6 +306,9 @@
       }
     ],
     "then": {
+      "dialog": [
+        "Couldn't load your account yet. Frosty will keep trying."
+      ],
       "signedIn": false,
       "user": null,
       "token": "FAKE-WILLOW",
@@ -311,9 +316,50 @@
         "default_token": "FAKE-GUEST",
         "user_token": "FAKE-WILLOW"
       }
+    }
+  },
+  {
+    "name": "a sign-in whose profile couldn't load is there ten seconds later",
+    "given": {
+      "saved": {
+        "default_token": "FAKE-GUEST"
+      },
+      "tokens": {
+        "FAKE-GUEST": {},
+        "FAKE-WILLOW": {
+          "id": "9001",
+          "name": "Willow",
+          "permissions": [
+            "chat:read"
+          ]
+        }
+      }
     },
-    "note": "The token is good and saved, so opening the app again signs Willow in.",
-    "bug": "The page closes as if it had worked, but the app still looks signed out and says nothing, though the sign-in is saved. It should say that it failed and try the profile again by itself."
+    "when": [
+      {
+        "app": "starts"
+      },
+      {
+        "twitch": "fails",
+        "at": "/users",
+        "with": 500
+      },
+      {
+        "person": "signs in",
+        "token": "FAKE-WILLOW"
+      },
+      {
+        "twitch": "recovers"
+      },
+      {
+        "after": 10
+      }
+    ],
+    "then": {
+      "signedIn": true,
+      "user": "9001",
+      "token": "FAKE-WILLOW"
+    }
   },
   {
     "name": "signing in as someone else swaps the person",

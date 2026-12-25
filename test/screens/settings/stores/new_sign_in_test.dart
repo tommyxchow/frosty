@@ -166,8 +166,14 @@ void main() {
 
     expect(app.auth.user.details, isNull);
     expect(app.auth.isLoggedIn, isFalse);
-    // Kept for the next open, like any sign-in whose profile can't load.
     expect(app.saved['user_token'], 'FAKE-HAZEL');
+
+    // Ten seconds later it is tried again.
+    app.held.clear();
+    await tester.pump(const Duration(seconds: 10));
+    await tester.settleRequests();
+    expect(app.auth.user.details?.id, '9002');
+    expect(app.auth.isLoggedIn, isTrue);
   });
 
   testWidgets('signing in after a first open with no connection works, and '

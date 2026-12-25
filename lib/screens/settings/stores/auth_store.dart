@@ -579,6 +579,7 @@ abstract class AuthBase with Store {
     _stopReconnectLoop();
     await _reconnectAttempt;
 
+    var isSaved = false;
     try {
       // Validate the custom token.
       final info = await twitchApi.validateToken(token: token);
@@ -594,7 +595,7 @@ abstract class AuthBase with Store {
       _token = token;
 
       // Store the user token.
-      await _save(_userTokenKey, token);
+      isSaved = await _save(_userTokenKey, token);
       if (_signOuts != signOuts) return;
 
       // Someone else's web session must not play their videos. Nobody is known
@@ -637,8 +638,17 @@ abstract class AuthBase with Store {
       }
     } catch (e) {
       debugPrint('Login failed due to $e');
+      if (_signOuts != signOuts) return;
+      _showMessage(
+        isSaved
+            ? "Couldn't load your account yet. Frosty will keep trying."
+            : "Couldn't log you in. Check your connection and try again.",
+      );
     } finally {
-      if (wasReconnecting && !_isLoggedIn && _signOuts == signOuts) {
+      // The saved one is checked until Twitch answers, also when it is new.
+      if ((wasReconnecting || isSaved) &&
+          !_isLoggedIn &&
+          _signOuts == signOuts) {
         _startReconnectLoop();
       }
     }
