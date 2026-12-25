@@ -141,12 +141,12 @@ void main() {
 
           await screen.receive([_numbered(40)]);
           expect(find.text('1 new message'), findsOneWidget);
-          await screen.receive([_numbered(41), _numbered(42)]);
-          expect(find.text('3 new messages'), findsOneWidget);
+          await screen.receive([_numbered(41)]);
+          expect(find.text('2 new messages'), findsOneWidget);
           expect(screen.messages, before);
 
-          await screen.tap(find.text('3 new messages'));
-          expect(_shows(screen, 'message 42'), isTrue);
+          await screen.tap(find.text('2 new messages'));
+          expect(_shows(screen, 'message 41'), isTrue);
           expect(find.textContaining('new message'), findsNothing);
           expect(find.text('Resume scroll'), findsNothing);
           await screen.receive([_numbered(43)]);
@@ -201,6 +201,24 @@ void main() {
           await screen.tap(find.text('Copy message'));
           expect(screen.app.phone.system.clipboard, 'message 38');
           expect(_shows(screen, 'message 59'), isTrue);
+        });
+      });
+
+      testWidgets('new messages wait for a finger to lift', (tester) async {
+        await withMessages(tester, (screen) async {
+          final newest = find.textContaining('message 40', findRichText: true);
+          final finger = await tester.startGesture(
+            tester.getCenter(screen.message('message 38')),
+          );
+          final server = screen.server..send('${_numbered(40)}\r\n');
+          await tester.pumpUntilCaughtUp(server);
+          // Long enough for a batch, too short to open the menu.
+          await tester.pump(const Duration(milliseconds: 250));
+          expect(newest, findsNothing);
+          await finger.up();
+          await screen.settle();
+          expect(newest, findsOneWidget);
+          expect(find.text('Copy message'), findsNothing);
         });
       });
 
