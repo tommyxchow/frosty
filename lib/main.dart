@@ -59,6 +59,18 @@ bool _isNonFatalError(Object error) {
       (error is DioException && error.type != DioExceptionType.badResponse);
 }
 
+/// The saved settings, or the defaults when there are none or the save is
+/// damaged. The app has to open either way.
+SettingsStore _readSettings(String? saved) {
+  Object? json;
+  try {
+    json = jsonDecode(saved ?? '{}');
+  } on FormatException catch (e) {
+    debugPrint('Saved settings are damaged: $e');
+  }
+  return SettingsStore.fromJson(json is Map<String, dynamic> ? json : {});
+}
+
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
@@ -124,12 +136,7 @@ void main() async {
 
   await initUtils();
 
-  // With the shared preferences instance, obtain the existing user settings if it exists.
-  // If default settings don't exist, use an empty JSON string to use the default values.
-  final userSettings = prefs.getString('settings') ?? '{}';
-
-  // Initialize a settings store from the settings JSON string.
-  final settingsStore = SettingsStore.fromJson(jsonDecode(userSettings));
+  final settingsStore = _readSettings(prefs.getString('settings'));
 
   // Disable Firebase collection in debug builds to avoid polluting production data.
   // In release builds, respect the user's preference.

@@ -346,7 +346,7 @@
     "note": "Not every channel has every quality. Each channel now remembers its own."
   },
   {
-    "name": "settings cut off halfway stop the app from opening",
+    "name": "settings cut off halfway open the app with the defaults",
     "given": {
       "preferences": {
         "first_run": false,
@@ -368,13 +368,13 @@
       }
     },
     "then": {
-      "shows": "nothing",
-      "everOpens": false
-    },
-    "bug": "Nothing ever shows, at this open or any later one, until the app is reinstalled. It should use the defaults."
+      "shows": "home",
+      "signedIn": true,
+      "dark": false
+    }
   },
   {
-    "name": "settings that aren't a set of names and values stop the app from opening",
+    "name": "settings that aren't a set of names and values open the app with the defaults",
     "given": {
       "preferences": {
         "first_run": false,
@@ -396,9 +396,9 @@
       }
     },
     "then": {
-      "shows": "nothing",
-      "everOpens": false
-    },
-    "bug": "Nothing ever shows, at this open or any later one, until the app is reinstalled. It should use the defaults."
+      "shows": "home",
+      "signedIn": true,
+      "dark": false
+    }
   }
 ]
