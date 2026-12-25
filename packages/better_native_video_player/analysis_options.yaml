@@ -1,0 +1,10 @@
+include: package:flutter_lints/flutter.yaml
+
+analyzer:
+  errors:
+    # The player still imports Flutter's own Material library, which Flutter now
+    # marks as deprecated. Remove this once it uses `material_ui`, like the app.
+    deprecated_member_use: ignore
+
+# Additional information about this file can be found at
+# https://dart.dev/guides/language/analysis-options

@@ -6,7 +6,7 @@ Read the one your work needs, first:
 
 - `docs/channel.md` before changing video or chat, in `lib/screens/channel/`.
 - `docs/running.md` before running the app on an emulator or a phone.
-- `docs/native-and-packages.md` before changing `pubspec.yaml`, `android/`, or `ios/`.
+- `docs/native-and-packages.md` before changing `pubspec.yaml`, `android/`, `ios/`, or `packages/`.
 - `docs/release.md` before cutting a store or GitHub release.
 
 ## Never
@@ -34,7 +34,7 @@ Don't run `dart format` on a folder. Many files on `main` aren't formatted, and 
 
 ## Before a pull request
 
-Run `flutter analyze` and the tests for what you changed. CI then runs every test, checks the `.g.dart` files, and builds a release APK, in about 10 minutes. It doesn't check `web/`.
+Run `flutter analyze` and the tests for what you changed. CI then runs every test, checks the `.g.dart` files, and builds a release APK, in about 10 minutes. After a change to `pubspec.*` or an `ios/` folder it also builds the iPhone app. It doesn't check `web/`.
 
 New or changed logic (stores, API clients, parsing, utils) ships with tests, and touching tested code means extending its tests. Pure UI or config may skip them.
 
@@ -43,6 +43,7 @@ New or changed logic (stores, API clients, parsing, utils) ships with tests, and
 - `lib/apis/`: API clients. Each extends `BaseApiClient`, and `main.dart` hands them out, so a widget uses `context.twitchApi`.
 - `lib/models/`: data from Twitch and the emote services.
 - `lib/screens/{feature}/`: screens, with their stores beside them or in `stores/`.
+- `packages/better_native_video_player/`: the native video player, Swift and Kotlin included.
 - `lib/stores/`: only what the whole app shares. Don't add a feature's store here.
 - `test/` mirrors `lib/`, with shared replies in `test/fixtures/`.
 
@@ -68,7 +69,7 @@ gh run watch "$run" --exit-status >/dev/null; gh run download "$run" -D "build/i
 - `flow=home` saves the Top page, and `flow=tour` walks through eight screens and takes about three minutes longer. To check something else, add a flow to `.maestro/` on your branch and name it in `flow`. Start it like `home.yaml`: `start.yaml` gets past the first screens, and `both-looks.yaml` saves a screen in light and dark. After a tap that slides to another screen, add `waitForAnimationToEnd`, since a tap during the slide can do nothing. A flow finds things by the text on screen or a `Semantics` label, never by a widget `Key`, so it still works if the app is rewritten.
 - The repo is public, so anyone can see a run's logs, pictures, and videos. Never sign in to an account in a flow. To check something signed in, use the Android emulator or TestFlight, where Tommy signs in by hand.
 - It's a debug build on a simulator, so judge speed, video playback, and push on a real iPhone. Keep a flow off live channels unless the check needs one: a playing stream makes every step about ten times slower.
-- A change to only Dart code reuses the last native build. After a change to `pubspec.*` or `ios/`, a branch's first run takes about five minutes longer.
+- A change to only Dart code reuses the last native build. After a change to `pubspec.*` or an `ios/` folder, a branch's first run takes about five minutes longer.
 
 `ios-testflight.yml` puts `main`, or a branch named `testflight/<name>` with no other slash, on Tommy's iPhone through TestFlight. It sends a build to Apple, so start it only when Tommy asks. Pushing a `testflight/<name>` branch starts it, and a newer push replaces the older run. `main` is started by hand: `gh workflow run ios-testflight.yml`. By hand, `-f dry_run=true` signs and builds, and sends nothing.
 

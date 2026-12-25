@@ -1,0 +1,44 @@
+name: Check PR (iPhone)
+# Pull requests are otherwise checked on Linux, which can't tell whether Swift
+# code still compiles. This builds the app like the iOS job in ci.yml.
+on:
+  pull_request:
+    branches: [main]
+    paths: ['pubspec.*', 'ios/**', 'packages/*/ios/**', 'packages/*/pubspec.yaml', '.github/workflows/pr-check-ios.yml']
+permissions:
+  contents: read
+concurrency:
+  # A newer push replaces the older run.
+  group: pr-check-ios-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  ios:
+    name: Build iOS
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: maxim-lobanov/setup-xcode@ed7a3b1fda3918c0306d1b724322adc0b8cc0a90 # v1.7.0
+        with:
+          xcode-version: latest-stable
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
+        with:
+          flutter-version-file: pubspec.yaml
+          cache: true
+      - run: echo "XCODE=$(xcodebuild -version | tail -1 | cut -d' ' -f3)" >> "$GITHUB_ENV"
+      # The cache ci.yml saves on main. It's only read here: no other branch could
+      # use one saved by a pull request, and it would crowd out main's.
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            build/ios/SourcePackages
+            ${{ runner.temp }}/xcode-cache
+          key: ios-release-${{ env.XCODE }}-${{ hashFiles('pubspec.lock', 'ios/**/Package.resolved') }}
+          restore-keys: ios-release-${{ env.XCODE }}-
+      - run: flutter pub get --enforce-lockfile
+      - run: flutter build ios --release --no-codesign
+        env:
+          FLUTTER_XCODE_COMPILATION_CACHE_ENABLE_CACHING: 'YES'
+          FLUTTER_XCODE_COMPILATION_CACHE_CAS_PATH: ${{ runner.temp }}/xcode-cache
