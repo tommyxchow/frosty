@@ -66,9 +66,11 @@ jobs:
           allow_fork_prs: ${{ github.event_name == 'issue_comment' }}
           # Keeps the token, which is in the process environment, unreadable.
           settings: '{"permissions": {"blockReadsOutsideWorkingDirectories": true}}'
+          # A pull request with 175 files took 47 turns, and a review that goes
+          # over the limit is thrown away. The timeout above still ends a stuck one.
           claude_args: >-
             --model opus
-            --max-turns 40
+            --max-turns 80
             --tools Read,Grep,Glob
             --permission-mode dontAsk
             --strict-mcp-config
