@@ -5,6 +5,7 @@ import 'package:flutter_colorpicker/flutter_colorpicker.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frosty/screens/settings/settings.dart';
 import 'package:frosty/widgets/accent_color_picker_dialog.dart';
+import 'package:frosty/widgets/accent_color_setting.dart';
 import 'package:frosty/widgets/frosty_cached_network_image.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -426,12 +427,33 @@ void main() {
 
     testWidgets('Cancel goes back to the color from before', (tester) async {
       await withApp(tester, settings: {'accentColor': 0xff00aa55}, (app) async {
-        await openPicker(app);
+        // The whole app, because a new color rebuilds it, the picker included.
+        await app.showWholeApp();
+        final navigator = tester.state<NavigatorState>(find.byType(Navigator));
+        navigator
+            .push(
+              MaterialPageRoute<void>(
+                builder: (context) => Scaffold(
+                  body: AccentColorSetting(settingsStore: app.settings),
+                ),
+              ),
+            )
+            .ignore();
+        Future<void> wait() async {
+          for (var i = 0; i < 5; i++) {
+            await tester.pump(const Duration(milliseconds: 200));
+          }
+        }
+
+        await wait();
+        await tester.tap(find.byType(CircleAvatar));
+        await wait();
         await tester.tap(find.text('Random'));
+        await wait();
         expect(app.settings.accentColor, isNot(0xff00aa55));
 
         await tester.tap(find.text('Cancel'));
-        await tester.pumpAndSettle();
+        await wait();
         expect(find.byType(AccentColorPickerDialog), findsNothing);
         expect(app.settings.accentColor, 0xff00aa55);
       });
