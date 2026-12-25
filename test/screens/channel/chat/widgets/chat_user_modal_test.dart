@@ -94,11 +94,22 @@ void main() {
       await screen.tap(find.byTooltip('Reply'));
       expect(find.byType(ChatUserModal), findsNothing);
       expect(screen.typed, '@rowan ');
-      // Known bug, pinned as is: closing the sheet takes the focus back, so the
-      // keyboard stays away. It should open.
-      expect(screen.isTyping, isFalse);
     });
   });
+
+  runWidgetCase(
+    'chat-screen/known-bugs',
+    'the keyboard stays away when replying from the sheet about a person',
+    (tester, c) async {
+      await withChat(tester, (screen) async {
+        await screen.receive([chatLine('Good morning')]);
+        await screen.tapText('Rowan');
+        await screen.tap(find.byTooltip('Reply'));
+        expect(screen.typed, '@rowan ');
+        expect(screen.isTyping, isFalse);
+      });
+    },
+  );
 
   testWidgets('signed out, a person can only be reported', (tester) async {
     await withChat(tester, signedIn: false, (screen) async {

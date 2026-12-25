@@ -169,13 +169,29 @@ void main() {
         await screen.tap(find.text('Save'));
         expect(screen.asked(_colorUrl).last, 'PUT user_id=9001&color=coral');
         expect(find.text('Save'), findsNothing);
-        // Known bug, pinned as is: the open menu covers this message, and the
-        // one about a color that could not be saved.
-        final message = find.text('Chat color updated successfully!');
-        expect(message, findsOneWidget);
-        expect(message.hitTestable(), findsNothing);
+        expect(find.text('Chat color updated successfully!'), findsOneWidget);
       });
     });
+
+    runWidgetCase(
+      'chat-screen/known-bugs',
+      'the chat menu covers the news that a color was saved',
+      (tester, c) async {
+        await withChat(tester, (screen) async {
+          screen.app.http.mock.onPut(
+            _colorUrl,
+            (server) => server.reply(204, null),
+          );
+          await _openColors(screen, current: '');
+          await screen.tap(find.text('Coral'));
+          await screen.tap(find.text('Save'));
+          final message = find.text('Chat color updated successfully!');
+          expect(message, findsOneWidget);
+          expect(message.hitTestable(), findsNothing);
+          expect(find.text('Reconnect').hitTestable(), findsOneWidget);
+        });
+      },
+    );
 
     testWidgets('a color outside the list ticks nothing', (tester) async {
       await withChat(tester, (screen) async {
@@ -278,8 +294,8 @@ void main() {
         await tester.pump(const Duration(seconds: 298));
         await screen.settle();
         expect(find.byType(Settings), findsOneWidget);
-        // Known bug, pinned as is: it takes one second longer than the time
-        // that was set.
+        // The last second is a bug: sleep_timer.json has it, as "at zero the
+        // menu says nothing more".
         await tester.pump(const Duration(seconds: 1));
         await screen.settle();
         expect(find.byType(Settings), findsNothing);
