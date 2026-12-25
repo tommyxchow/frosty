@@ -90,8 +90,6 @@ jobs:
           # Without a signing key even a debug build stops, unless this is set.
           ALLOW_DEBUG_SIGNED_RELEASE: '1'
       - run: mv build/app/outputs/flutter-apk/app-debug.apk new.apk
-      # The older app, built here too, since Android only updates an app over one
-      # that was signed on the same computer.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         if: inputs.before != ''
         with:
@@ -107,6 +105,17 @@ jobs:
           mv build/app/outputs/flutter-apk/app-debug.apk ../old.apk
         env:
           ALLOW_DEBUG_SIGNED_RELEASE: '1'
+      # Android only updates an app to one with the same signature, and the two
+      # builds came out with different ones. This key is made here and thrown away.
+      - if: inputs.before != ''
+        run: |
+          keytool -genkeypair -keystore walks.jks -storepass walking -alias walks -dname CN=walks -keyalg RSA -validity 30
+          apksigner=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          for apk in old.apk new.apk; do
+            "$apksigner" verify --print-certs "$apk" | grep SHA-256
+            "$apksigner" sign --ks walks.jks --ks-pass pass:walking "$apk"
+          done
+          rm walks.jks
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: test-app
