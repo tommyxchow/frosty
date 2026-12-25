@@ -20,6 +20,7 @@ const BOT = 'github-actions[bot]';
 const marker = (ids) => `<!-- claude-review ${ids.join(' ')} -->`;
 const MARKER = /^<!-- claude-review (\w+)[\w ]* -->/;
 
+// `.lock` covers bun.lock. Older PRs still have a pnpm-lock.yaml.
 const LOCKFILE = /(\.(lock|resolved)|(^|\/)pnpm-lock\.yaml)$/;
 // Docs, generated files, and images.
 const NOTHING_TO_REVIEW =

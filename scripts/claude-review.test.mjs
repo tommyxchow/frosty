@@ -266,6 +266,7 @@ test('names a lockfile or binary nobody looked at, again if it changes', () => {
     chat,
     docs,
     { filename: 'web/pnpm-lock.yaml', status: 'modified', patch, sha: 'aaa1' },
+    { filename: 'web/bun.lock', status: 'modified', patch, sha: 'ccc1' },
     { filename: 'gradle-wrapper.jar', status: 'modified', sha: 'bbb1' },
     { filename: 'lib/moved.dart', status: 'renamed' },
   ];
@@ -274,7 +275,7 @@ test('names a lockfile or binary nobody looked at, again if it changes', () => {
   const first = body([]);
   assert.match(
     first,
-    / Not looked at: `web\/pnpm-lock\.yaml`, `gradle-wrapper\.jar`\.$/,
+    / Not looked at: `web\/pnpm-lock\.yaml`, `web\/bun\.lock`, `gradle-wrapper\.jar`\.$/,
   );
   assert.doesNotMatch(body([{ body: first }]), /Not looked at/);
   const again = files.with(2, { ...files[2], sha: 'aaa2' });
