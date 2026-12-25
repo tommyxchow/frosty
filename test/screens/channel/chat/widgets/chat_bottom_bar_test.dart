@@ -362,11 +362,9 @@ void main() {
       });
     });
 
-    // Known bug, pinned as is: without the video there is no button to send,
-    // only the one on the keyboard.
-    for (final (why, settings, canSend) in [
-      ('in a wider chat', {'chatWidth': 0.3}, true),
-      ('without the video', {'showVideo': false}, false),
+    for (final (why, settings) in [
+      ('in a wider chat', {'chatWidth': 0.3}),
+      ('without the video', {'showVideo': false}),
     ]) {
       testWidgets('$why the text field is there at once', (tester) async {
         await withChat(tester, settings: settings, size: phoneLandscape, (
@@ -375,10 +373,7 @@ void main() {
           expect(find.byType(ChatTextField), findsOneWidget);
           expect(find.byTooltip('Enter a message'), findsNothing);
           await screen.type('hello');
-          expect(
-            find.byTooltip('Send'),
-            canSend ? findsOneWidget : findsNothing,
-          );
+          expect(find.byTooltip('Send'), findsOneWidget);
         });
       });
     }

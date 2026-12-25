@@ -74,6 +74,13 @@ class ChatBottomBar extends StatelessWidget {
         final hasChatDelay =
             chatStore.settings.showVideo && effectiveChatDelay > 0;
 
+        // Beside the video a narrow chat has no room for the text field.
+        final isTooNarrowToType =
+            !chatStore.expandChat &&
+            chatStore.settings.chatWidth < 0.3 &&
+            chatStore.settings.showVideo &&
+            context.isLandscape;
+
         const loginTooltipMessage = 'Log in to chat';
 
         final bottomBarContent = Column(
@@ -219,10 +226,7 @@ class ChatBottomBar extends StatelessWidget {
               padding: const EdgeInsets.only(left: 12, top: 8, bottom: 8),
               child: Row(
                 children: [
-                  if (!chatStore.expandChat &&
-                      chatStore.settings.chatWidth < 0.3 &&
-                      chatStore.settings.showVideo &&
-                      context.isLandscape)
+                  if (isTooNarrowToType)
                     Builder(
                       builder: (context) {
                         final isDisabled = !chatStore.auth.isLoggedIn;
@@ -323,11 +327,7 @@ class ChatBottomBar extends StatelessWidget {
                       ),
                     ),
                   TextFieldTapRegion(
-                    child:
-                        chatStore.showSendButton &&
-                            (chatStore.settings.chatWidth >= 0.3 ||
-                                chatStore.expandChat ||
-                                context.isPortrait)
+                    child: chatStore.showSendButton && !isTooNarrowToType
                         ? Observer(
                             builder: (context) => IconButton(
                               tooltip: chatStore.isWaitingForAck
