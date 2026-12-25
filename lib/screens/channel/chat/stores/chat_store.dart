@@ -1715,12 +1715,19 @@ abstract class ChatStoreBase with Store {
       );
     }
 
+    // Twitch puts the name in front of every reply, and it is left out again
+    // when the message is drawn.
+    final displayName = parent?.tags['display-name'];
+    final parentName = displayName == null || displayName.isEmpty
+        ? parent?.user
+        : displayName;
+    final mention = parentName != null ? '@$parentName ' : '';
+
     if (message == '/me' || message.startsWith('/me ')) {
       userStateString +=
-          ' :\x01ACTION ${message.replaceRange(0, 3, '').trim()}\x01';
+          ' :\x01ACTION $mention${message.replaceRange(0, 3, '').trim()}\x01';
     } else {
-      userStateString +=
-          ' :${parent?.tags['display-name'] != null ? '@${parent.tags['display-name']} ' : ''}${message.trim()}';
+      userStateString += ' :$mention${message.trim()}';
     }
 
     final userChatMessage = IRCMessage.fromString(userStateString);
@@ -1731,8 +1738,9 @@ abstract class ChatStoreBase with Store {
 
     if (parent != null) {
       userChatMessage.tags['reply-parent-msg-id'] = parent.tags['id']!;
-      userChatMessage.tags['reply-parent-display-name'] =
-          parent.tags['display-name'] ?? '';
+      if (parentName != null) {
+        userChatMessage.tags['reply-parent-display-name'] = parentName;
+      }
       userChatMessage.tags['reply-parent-msg-body'] = parent.message ?? '';
     }
 
