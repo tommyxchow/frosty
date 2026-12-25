@@ -118,9 +118,8 @@ void main() {
       app.http.mock
         ..onDelete(_blocksUrl, (server) => server.reply(204, null))
         ..onGet(_blocksUrl, (server) => server.reply(200, reply([])));
-      // Known bug, pinned as is: the menu offers to block someone who already
-      // is. It should say "Unblock Rowan", as the question does.
-      await _tap(tester, 'Block Rowan');
+      expect(find.text('Block Rowan'), findsNothing);
+      await _tap(tester, 'Unblock Rowan');
       expect(
         find.text('Are you sure you want to unblock "Rowan"?'),
         findsOneWidget,
