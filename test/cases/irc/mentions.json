@@ -60,15 +60,54 @@
     }
   },
   {
-    "name": "a longer name that contains mine mentions me",
+    "name": "a longer name that contains mine does not mention me",
     "given": {
       "line": "@id=m1 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :hello willowtree",
       "signedInAs": "willow"
     },
     "then": {
-      "mentioned": true
+      "mentioned": false
+    }
+  },
+  {
+    "name": "a name that ends with mine does not mention me",
+    "given": {
+      "line": "@id=m1 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :hello old_willow",
+      "signedInAs": "willow"
     },
-    "bug": "It is about someone else, so it should not count as a mention."
+    "then": {
+      "mentioned": false
+    }
+  },
+  {
+    "name": "my name after a longer one mentions me",
+    "given": {
+      "line": "@id=m1 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :willowtree and willow",
+      "signedInAs": "willow"
+    },
+    "then": {
+      "mentioned": true
+    }
+  },
+  {
+    "name": "my name next to punctuation mentions me",
+    "given": {
+      "line": "@id=m1 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :(willow!)",
+      "signedInAs": "willow"
+    },
+    "then": {
+      "mentioned": true
+    }
+  },
+  {
+    "name": "my name between Japanese letters mentions me",
+    "given": {
+      "line": "@id=m1 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :ねえwillowさん",
+      "signedInAs": "willow"
+    },
+    "then": {
+      "mentioned": true
+    }
   },
   {
     "name": "writing a message myself does not mention me",

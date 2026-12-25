@@ -28,6 +28,29 @@ const String _twitchIrcServer = 'tmi.twitch.tv';
 const String _emoteModeSuffix = '/default/dark/3.0';
 const double _emojiSizeOffset = 5.0;
 
+/// Whether [login] is in [message] as a whole name, not inside a longer one.
+bool _mentions(String message, String login) {
+  bool isPartOfName(int index) =>
+      index >= 0 &&
+      index < message.length &&
+      _regexNameCharacter.matchAsPrefix(message, index) != null;
+
+  // Few messages have the name at all, so this rarely gets past the search.
+  for (
+    var start = message.indexOf(login);
+    start != -1;
+    start = message.indexOf(login, start + 1)
+  ) {
+    if (!isPartOfName(start - 1) && !isPartOfName(start + login.length)) {
+      return true;
+    }
+  }
+  return false;
+}
+
+/// What a login is made of, in lowercase.
+final _regexNameCharacter = RegExp('[a-z0-9_]');
+
 /// The name in a word that starts with it, like `willow` in `@willow!`.
 final _regexMention = RegExp(r'^@([\p{L}\p{N}_]+)', unicode: true);
 
@@ -1201,7 +1224,7 @@ class IRCMessage {
     if (message != null) {
       // Check if the message mentions the logged-in user
       if (userLogin != null) {
-        mention = message.toLowerCase().contains(userLogin);
+        mention = _mentions(message.toLowerCase(), userLogin);
       }
 
       // Escape the message

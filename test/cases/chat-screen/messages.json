@@ -924,7 +924,7 @@
     }
   },
   {
-    "name": "a message that names them inside a longer word stands out too",
+    "name": "a message that has their name inside a longer word does not stand out",
     "given": {
       "lines": [
         "@display-name=Rowan;id=message-1;room-id=2002;user-id=1001 :rowan!rowan@rowan.tmi.twitch.tv PRIVMSG #mapletree :hello willowtree"
@@ -934,9 +934,8 @@
       "shown": [
         "Rowan: hello willowtree"
       ],
-      "highlighted": true
-    },
-    "bug": "It is about someone else, so it should not stand out."
+      "highlighted": false
+    }
   },
   {
     "name": "no message stands out by name when signed out",
