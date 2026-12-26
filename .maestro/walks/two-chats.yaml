@@ -23,24 +23,36 @@ name: two-chats
     visible: .*The rake is behind the shed.*
     timeout: 10000
 - takeScreenshot: two-chats-first-kept-up
-- runScript:
-    file: parts/tell.js
-    env:
-      ORDER: '{"do": "lose a message"}'
 - tapOn:
     text: Chat
     waitToSettleTimeoutMs: 500
 - inputText: I can help
-- tapOn:
-    text: Send
-    waitToSettleTimeoutMs: 500
-# In ten seconds Frosty says that it's lost, on top of the tabs. An iPhone would still be looking for Rowan's.
-- tapOn:
-    point: "45%,${output.tabs}"
-    waitToSettleTimeoutMs: 500
-- extendedWaitUntil:
-    visible: .*Please stop, Aspen.*
-    timeout: 10000
+# Ten seconds after Send Frosty says that it's lost, on top of the tabs. A slow phone can
+# miss that, and then it sends again. The tap has no time to look for the tab.
+- evalScript: ${output.switched = false}
+- repeat:
+    times: 3
+    while:
+      true: ${!output.switched}
+    commands:
+      - extendedWaitUntil:
+          notVisible: .*Your message wasn't sent.*
+          timeout: 10000
+      - runScript:
+          file: parts/tell.js
+          env:
+            ORDER: '{"do": "lose a message"}'
+      - tapOn:
+          text: Send
+          waitToSettleTimeoutMs: 500
+      - tapOn:
+          point: "45%,${output.tabs}"
+          waitToSettleTimeoutMs: 500
+      - runFlow:
+          when:
+            visible: .*Please stop, Aspen.*
+          commands:
+            - evalScript: ${output.switched = true}
 - extendedWaitUntil:
     visible: 'MapleTree: Your message wasn''t sent.*'
     timeout: 30000
