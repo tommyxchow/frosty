@@ -496,6 +496,10 @@ export function start({ port = 4000, controlPort = port && port + 1 } = {}) {
     silence({ channel, from, seconds }) {
       silence(channel, everybody.find((it) => it.display_name === from)!, seconds);
     },
+    /** Times out the people of the crowd from number `first` to `last`, one after the other. */
+    'silence the crowd'({ channel, first, last, seconds = 600 }) {
+      for (const person of crowd.slice(first - 1, last)) silence(channel, person, seconds);
+    },
     /** A moderator lets people send only emotes in [channel]. */
     'allow only emotes'({ channel }) {
       tellEveryone(channel, lines('emotesOnly', { channel, channelId: channelId(channel) }));

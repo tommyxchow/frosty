@@ -435,6 +435,15 @@
           "pictures": [
             "writing-suggested"
           ]
+        },
+        {
+          "what": "Reading back while people further down are timed out. The lines being read stay where they are.",
+          "walk": "reading-back",
+          "pictures": [
+            "reading-back-before",
+            "reading-back-after"
+          ],
+          "look": "\"Oaks take their time\" is at the same height in both."
         }
       ]
     },
@@ -662,7 +671,8 @@
       "sleep-timer",
       "chatters",
       "video-stopped",
-      "video-breaks"
+      "video-breaks",
+      "reading-back"
     ],
     "lib/screens/channel/video/": [
       "watch",
@@ -693,7 +703,8 @@
       "still-emotes",
       "last-rows",
       "sleep-timer",
-      "chatters"
+      "chatters",
+      "reading-back"
     ],
     "lib/screens/channel/chat/emote_menu/": [
       "every-emote",

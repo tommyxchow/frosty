@@ -504,6 +504,15 @@ describe('a crowd', () => {
     expect((await chat.settle()).length).toBe(after + 1);
   });
 
+  test('a part of it can be timed out at once', async () => {
+    const chat = await openChat('', 'justinfan888');
+    await chat.settle();
+    expect((await tell({ do: 'silence the crowd', channel: 'mapletree', first: 7, last: 9 })).status).toBe(200);
+    const heard = (await chat.settle()).filter((it) => it.includes(' CLEARCHAT '));
+    expect(heard.map((it) => it.split(' :').at(-1))).toEqual(['acorn7', 'acorn8', 'acorn9']);
+    expect(heard[0]).toContain('ban-duration=600;');
+  });
+
   test('everybody in it has a profile', async () => {
     const token = (await signIn()).get('access_token');
     const { data } = await (await get('https://api.twitch.tv/helix/users?id=70001&id=70300', token)).json();
