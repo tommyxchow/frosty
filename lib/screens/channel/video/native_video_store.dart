@@ -80,8 +80,17 @@ abstract class NativeVideoStoreBase
   /// but not while the app is out of sight.
   var _waitsForReturn = false;
 
+  /// Whether the video broke while it was paused from somewhere else, like the
+  /// lock screen or by a call. It goes on once the viewer is back or presses
+  /// play anywhere.
+  var _brokeWhilePaused = false;
+
+  /// When the player last said that it stopped playing.
+  DateTime? _pausedAt;
+
   /// Whether nothing but the viewer may start the video.
-  bool get _staysPaused => _userPaused || _isCovered || _waitsForReturn;
+  bool get _staysPaused =>
+      _userPaused || _isCovered || _waitsForReturn || _brokeWhilePaused;
 
   String? _profileImageUrl;
   var _manualPipRequested = false;
@@ -617,11 +626,13 @@ abstract class NativeVideoStoreBase
       if (!mustStop) {
         _userPaused = false;
         _waitsForReturn = false;
+        _brokeWhilePaused = false;
       }
       _pendingRefreshOnResume = false;
     }
     _loading = false;
     _paused = false;
+    _pausedAt = null;
     _syncPipPlaybackState(isPlaying: true);
     _isStalled = false;
     _hasPlayedOnce = true;
@@ -671,6 +682,15 @@ abstract class NativeVideoStoreBase
     // During a refresh the last stream can still break. It has no say in the
     // new one.
     if (!isReset && _controllerInitialized && !_streamHandedOver) return;
+
+    // It had been stopped from somewhere else, like the lock screen. One that
+    // breaks can also say that it stopped, but only right before.
+    final pausedAt = _pausedAt;
+    _brokeWhilePaused =
+        _paused &&
+        _hasPlayedOnce &&
+        pausedAt != null &&
+        _now().difference(pausedAt) > VideoTimingConstants.pauseOfAnError;
 
     _loading = false;
     _paused = true;
@@ -848,6 +868,7 @@ abstract class NativeVideoStoreBase
 
   void _onPaused() {
     _healthyPlaybackTimer?.cancel();
+    if (!_paused) _pausedAt = _now();
     _paused = true;
     _syncPipPlaybackState(isPlaying: false);
     // A covered video that had stalled still has when the viewer comes back.
@@ -1171,6 +1192,7 @@ abstract class NativeVideoStoreBase
     if (_error != null) _forgetFailures();
     _ranOutAt = null;
     _userPaused = false;
+    _brokeWhilePaused = false;
     _handleRefresh(userInitiated: false);
   }
 
@@ -1492,6 +1514,7 @@ abstract class NativeVideoStoreBase
 
   void _resume() {
     _waitsForReturn = false;
+    _brokeWhilePaused = false;
     _highLatencyCount = 0;
     updateStreamInfo(forceUpdate: true);
     if (_userPaused || _isOffline) return;
@@ -1599,6 +1622,8 @@ abstract class NativeVideoStoreBase
     _hasPlayedOnce = false;
     _streamHandedOver = false;
     _userPaused = false;
+    _brokeWhilePaused = false;
+    _pausedAt = null;
     _pendingRefreshOnResume = false;
     _reloadWhenLive = false;
     _paused = true;

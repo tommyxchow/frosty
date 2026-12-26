@@ -68,7 +68,7 @@ curl localhost:4001/pretend -d '{"do": "drop chat", "seconds": 20}'
 - **Faults:** `go offline` and `go online`, `be a hotel` (wifi whose own page answers everything), `drop chat`, `lose a message`, `be slow`, `fail`, `break video`, `expire sign-ins`, and `leave out` a permission. `behave` ends `be a hotel`, `be slow`, `fail`, `leave out`, and `break video` for the next videos.
 - **People:** `say`, `talk a lot` (a crowd of up to 300) and `be quiet`, `delete`, `silence`, `silence the crowd`, `allow only emotes`, `end stream`, `unfollow`.
 - **Things to see:** `show video`, `have emotes`, `add an emote`.
-- **The rest:** `reset` starts over, `wait for chat`, `wait`. All of them are in `orders` in `server.ts`, with what they take.
+- **The rest:** `reset` starts over, `wait for chat`, `wait for a new video`, `wait`. All of them are in `orders` in `server.ts`, with what they take.
 
 The login page has three answers: the account of Willow, who moderates Rowan's channel, Hazel's account, and no.
 

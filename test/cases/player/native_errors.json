@@ -70,6 +70,74 @@
     }
   },
   {
+    "name": "a video that breaks after a call or the lock screen paused it stays quiet, and play loads it afresh",
+    "given": { "playing": true },
+    "when": [
+      { "at": 5, "player": "pause" },
+      { "at": 20, "player": "error", "message": "Broken" },
+      { "at": 40, "tap": "play or pause" },
+      { "at": 41, "player": "play" }
+    ],
+    "then": {
+      "asks": [
+        { "at": 40, "ask": "permission", "as": "guest" },
+        { "at": 40, "ask": "load" }
+      ],
+      "shows": [
+        { "at": 20, "paused": true, "loading": false, "error": null },
+        { "at": 41, "paused": false, "loading": false, "error": null }
+      ],
+      "until": 60
+    }
+  },
+  {
+    "name": "one that another app paused and that then breaks is loaded afresh once the viewer is back",
+    "given": { "playing": true },
+    "when": [
+      { "at": 5, "player": "pause" },
+      { "at": 20, "player": "error", "message": "Broken", "statusCode": 403 },
+      { "at": 40, "app": "comes back" },
+      { "at": 41, "player": "play" }
+    ],
+    "then": {
+      "asks": [
+        { "at": 40, "ask": "permission", "as": "guest" },
+        { "at": 40, "ask": "load" }
+      ],
+      "shows": [{ "at": 41, "paused": false, "loading": false, "error": null }],
+      "until": 60
+    }
+  },
+  {
+    "name": "one that breaks while the lock screen paused it and then plays from there plays on",
+    "given": { "playing": true },
+    "when": [
+      { "at": 5, "lockScreen": "pause" },
+      { "at": 20, "player": "error", "message": "Broken" },
+      { "at": 40, "lockScreen": "play" }
+    ],
+    "then": {
+      "asks": [],
+      "shows": [{ "at": 40, "paused": false, "loading": false, "error": null }],
+      "until": 60
+    }
+  },
+  {
+    "name": "a player that says it stopped right before it says why is loaded afresh at once",
+    "given": { "playing": true },
+    "when": [
+      { "at": 5, "player": "pause" },
+      { "at": 5.1, "player": "error", "message": "Broken" }
+    ],
+    "then": {
+      "asks": [
+        { "at": 5.1, "ask": "permission", "as": "guest" },
+        { "at": 5.1, "ask": "load" }
+      ],
+      "until": 7
+    }
+  },
+  {
     "name": "a video that plays on by itself before its next try is left alone",
     "given": { "playing": true },
     "when": [

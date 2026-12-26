@@ -112,6 +112,10 @@ export function start({ port = 4000, controlPort = port && port + 1 } = {}) {
   let count = 0;
   /** From which part on each video that was handed out is broken, by its number. */
   let brokenFrom: number[] = [];
+  /** Which number a list of qualities has, by its address. The app asks for each twice. */
+  let videoAt = new Map<string, number>();
+  /** How many videos were handed out when the one that played was last told to break. */
+  let videosBefore = 0;
 
   const newToken = (scopes: string[], clientId: string, person?: Json) => {
     const token = `pretend-${person?.login ?? 'guest'}-${++count}`;
@@ -422,6 +426,8 @@ export function start({ port = 4000, controlPort = port && port + 1 } = {}) {
       blocks = [...blockedAtFirst];
       said = new Map();
       brokenFrom = [];
+      videoAt = new Map();
+      videosBefore = 0;
       stopTalking();
       goOnline();
       for (const socket of sockets) socket.terminate();
@@ -448,7 +454,16 @@ export function start({ port = 4000, controlPort = port && port + 1 } = {}) {
      */
     'break video'({ times = 1 }) {
       mood.breaksLeft = Number(times) - 1;
+      videosBefore = brokenFrom.length;
       if (brokenFrom.length > 0) brokenFrom[brokenFrom.length - 1] = newest(Date.now()) + 1;
+    },
+    /** Answers once the app has asked for a video again after `break video`. */
+    async 'wait for a new video'({ seconds = 60 }) {
+      const end = Date.now() + seconds * 1000;
+      while (brokenFrom.length === videosBefore) {
+        if (Date.now() > end) return Response.json({ ok: false }, { status: 504 });
+        await Bun.sleep(100);
+      }
     },
     /** Like Willow did it on another device, since Frosty can't. */
     unfollow({ channel }) {
@@ -612,9 +627,15 @@ export function start({ port = 4000, controlPort = port && port + 1 } = {}) {
         const isLive = mood.hasVideo && streams.some((it) => path.endsWith(`/${it.user_login}.m3u8`));
         if (!isLive) return error(404, 'Not Found', 'Can not find channel');
         // Each video has a number, so that one can break and the next one plays.
-        brokenFrom.push(mood.breaksLeft > 0 ? newest(Date.now()) + 1 : Infinity);
-        if (mood.breaksLeft > 0) mood.breaksLeft--;
-        return listQualities(`http://${url.host}/${video}/${brokenFrom.length - 1}`);
+        // Each load of the app has a random `p`, and without one every request is a load.
+        const asked = url.searchParams.has('p') ? path + url.search : '';
+        let number = videoAt.get(asked);
+        if (number === undefined) {
+          number = brokenFrom.push(mood.breaksLeft > 0 ? newest(Date.now()) + 1 : Infinity) - 1;
+          if (mood.breaksLeft > 0) mood.breaksLeft--;
+          if (asked) videoAt.set(asked, number);
+        }
+        return listQualities(`http://${url.host}/${video}/${number}`);
       }
       if (host === video) return streamFile(path, brokenFrom[Number(path.split('/')[1])]);
       if (host === 'player.twitch.tv') return webPlayer(`/${video}`);

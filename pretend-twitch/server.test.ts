@@ -620,6 +620,30 @@ describe('the video', () => {
     expect(await breaks(await load())).toBeFalse();
   });
 
+  // The app's player asks twice, once to play it and once for the list of qualities.
+  test('asking twice for one video gives the same one, and it breaks', async () => {
+    await tell({ do: 'show video' });
+    const address = 'https://usher.ttvnw.net/api/v2/channel/hls/mapletree.m3u8?p=';
+    const ask = async (p: number) => (await get(`${address}${p}`)).text();
+    const first = await ask(1);
+    expect(await ask(1)).toBe(first);
+    await tell({ do: 'break video', times: 2 });
+    const waiting = tell({ do: 'wait for a new video' });
+    expect((await tell({ do: 'wait for a new video', seconds: 0 })).status).toBe(504);
+    const second = await ask(2);
+    expect((await waiting).status).toBe(200);
+    expect(second).not.toBe(first);
+    expect(await ask(2)).toBe(second);
+    const breaks = async (list: string) => {
+      const quality = list.split('\n').find((it) => it.startsWith('http'))!;
+      const last = (await (await fetch(quality)).text()).match(/(\d+)\.ts\n*$/)![1];
+      const next = await fetch(new URL(`${Number(last) + 1}.ts`, quality));
+      return new Uint8Array(await next.arrayBuffer())[0] !== 0x47;
+    };
+    expect(await breaks(second)).toBeTrue();
+    expect(await breaks(await ask(3))).toBeFalse();
+  });
+
   // An iPhone stops at a quality that says it's only sound and then has a picture,
   // or that names a group nobody described.
   test('the quality with only the sound has no picture in it', async () => {

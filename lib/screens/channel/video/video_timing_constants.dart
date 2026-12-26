@@ -16,6 +16,10 @@ class VideoTimingConstants {
   static const initRetryDelay = Duration(seconds: 3);
   static const int maxRefreshAttempts = 3;
 
+  /// A player that breaks may say that it stopped this long before the error. A
+  /// longer pause was somebody's own.
+  static const pauseOfAnError = Duration(seconds: 1);
+
   /// Delay between stall-recovery full refreshes, indexed by attempt number
   /// (0 = first attempt). Attempts beyond the list length fall through to
   /// the error path via [maxRefreshAttempts].

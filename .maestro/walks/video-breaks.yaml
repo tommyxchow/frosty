@@ -18,11 +18,15 @@ name: video-breaks
     file: parts/tell.js
     env:
       ORDER: '{"do": "break video"}'
-# It breaks within a few seconds, and then has to play long enough to count as well.
+# It breaks within a few seconds, and the next one has to play long enough to count as well.
 - runScript:
     file: parts/tell.js
     env:
-      ORDER: '{"do": "wait", "seconds": 30}'
+      ORDER: '{"do": "wait for a new video"}'
+- runScript:
+    file: parts/tell.js
+    env:
+      ORDER: '{"do": "wait", "seconds": 20}'
 - runFlow: parts/show-controls.yaml
 - takeScreenshot: video-breaks-plays-on
 - assertVisible: Pause
