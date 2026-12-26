@@ -143,7 +143,7 @@
       "pull": 645,
       "tries": [
         {
-          "what": "Watching a stream, pausing it for 10 seconds and playing on. It is as close to live as before.",
+          "what": "Watching a stream, pausing it for about 10 seconds and playing on. It is as close to live as before.",
           "walk": "watch",
           "pictures": [
             "watch-playing",

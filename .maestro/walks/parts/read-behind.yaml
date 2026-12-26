@@ -15,7 +15,8 @@ appId: com.tommychow.frosty
           point: 25%,18%
           waitToSettleTimeoutMs: 300
       - copyTextFrom:
-          # The iPhone calls it by its name, and Android only says how many seconds.
-          text: .*\d+s|.*How far the video is behind live.*
+          # It's one text with the channel's name and the time live, and on the iPhone
+          # the name comes once more after it.
+          text: (.*\n)?\d+s(\n.*)?
           optional: true
       - evalScript: "${output.behind = /\\d+s/.test(maestro.copiedText) ? maestro.copiedText : ''}"
