@@ -19,11 +19,15 @@ name: merged-chats
     waitToSettleTimeoutMs: 500
 - waitForAnimationToEnd:
     timeout: 3000
+# Beside the menu, which is wide on an iPhone.
 - tapOn:
-    point: "50%,45%"
+    point: "10%,45%"
     waitToSettleTimeoutMs: 500
 - waitForAnimationToEnd:
     timeout: 3000
+- extendedWaitUntil:
+    notVisible: Focus current channel.*
+    timeout: 10000
 - runFlow:
     file: ../both-looks.yaml
     env:
