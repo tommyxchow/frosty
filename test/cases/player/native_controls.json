@@ -68,11 +68,17 @@
   {
     "name": "a message brings the controls back and keeps them",
     "given": { "playing": true },
-    "when": [{ "at": 10, "player": "error", "message": "Broken" }],
+    "when": [
+      { "at": 2, "player": "error", "statusCode": 404 },
+      { "at": 3, "player": "error", "statusCode": 404 },
+      { "at": 4, "player": "error", "statusCode": 404 },
+      { "at": 5, "player": "play" },
+      { "at": 11, "player": "error", "message": "Broken" }
+    ],
     "then": {
       "shows": [
-        { "at": 9.9, "controls": false },
-        { "at": 10, "controls": true },
+        { "at": 10.9, "controls": false },
+        { "at": 11, "controls": true },
         { "at": 60, "controls": true }
       ]
     }

@@ -117,7 +117,7 @@ void main() {
       await screen.open(size: _smallPhone);
       tester.platformDispatcher.textScaleFactorTestValue = _largeText;
       await screen.play();
-      app.phone.player.report('error');
+      await screen.breakForGood();
       await tester.pumpUntil(
         () => screen.seesText(_playerFailed),
         waitingFor: 'the message',

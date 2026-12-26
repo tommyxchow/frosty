@@ -399,6 +399,23 @@
       ]
     },
     {
+      "title": "What a look at the real Twitch found",
+      "pull": 649,
+      "tries": [
+        {
+          "what": "A video that breaks while it plays comes back by itself, without a word. One that keeps breaking ends at the words.",
+          "walk": "video-breaks",
+          "pictures": [
+            "video-breaks-plays-on",
+            "video-breaks-for-good-light",
+            "video-breaks-for-good-dark",
+            "video-breaks-sideways"
+          ],
+          "look": "The words over the last picture are easy to read, upright and on its side."
+        }
+      ]
+    },
+    {
       "title": "The main paths",
       "tries": [
         {
@@ -621,13 +638,15 @@
       "sideways",
       "sleep-timer",
       "chatters",
-      "video-stopped"
+      "video-stopped",
+      "video-breaks"
     ],
     "lib/screens/channel/video/": [
       "watch",
       "web-player",
       "sideways",
-      "video-stopped"
+      "video-stopped",
+      "video-breaks"
     ],
     "lib/screens/channel/chat/": [
       "read-chat",

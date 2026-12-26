@@ -575,6 +575,30 @@ describe('the video', () => {
     }
   });
 
+  test('a video breaks as often as it is told to, each time after a few good seconds', async () => {
+    await tell({ do: 'show video' });
+    const load = async () => (await (await playlist('mapletree')).text()).split('\n').find((it) => it.startsWith('http'))!;
+    const breaks = async (address: string) => {
+      const names = (await (await fetch(address)).text()).split('\n').filter((it) => it.endsWith('.ts'));
+      const next = `${Number(names.at(-1)!.match(/\d+/)![0]) + 1}.ts`;
+      const starts = [names.at(-1)!, next].map(async (name) =>
+        new Uint8Array(await (await fetch(new URL(name, address))).arrayBuffer())[0] === 0x47);
+      const [now, soon] = await Promise.all(starts);
+      expect(now).toBeTrue();
+      return !soon;
+    };
+    const first = await load();
+    expect(await breaks(first)).toBeFalse();
+    await tell({ do: 'break video', times: 2 });
+    expect(await breaks(first)).toBeTrue();
+    expect(await breaks(await load())).toBeTrue();
+    expect(await breaks(await load())).toBeFalse();
+
+    await tell({ do: 'break video', times: 9 });
+    await tell({ do: 'behave' });
+    expect(await breaks(await load())).toBeFalse();
+  });
+
   // An iPhone stops at a quality that says it's only sound and then has a picture,
   // or that names a group nobody described.
   test('the quality with only the sound has no picture in it', async () => {

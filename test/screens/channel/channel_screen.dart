@@ -260,6 +260,27 @@ class ChannelScreen {
         )
       : app.phone.player.report(playing ? 'play' : 'pause');
 
+  /// Has the video break until the app has used up its own tries. The last
+  /// picture is still there then, unless [showsPicture] is false.
+  Future<void> breakForGood({bool showsPicture = true}) async {
+    final player = app.phone.player;
+    for (var tries = 1; tries <= 3; tries++) {
+      final loads = player.callsTo('load').length;
+      player.report('error', {'statusCode': 404});
+      await tester.pumpUntil(
+        () => player.callsTo('load').length > loads,
+        waitingFor: 'try $tries of the app itself',
+      );
+      await settle();
+    }
+    if (showsPicture) {
+      report(playing: true);
+      await tester.pump();
+    }
+    player.report('error', {'message': 'The decoder broke.'});
+    await settle();
+  }
+
   /// Waits until the app is sure that nobody is live. It asks twice, two
   /// seconds apart, before it asks for the offline channel.
   Future<void> waitUntilOffline() async {

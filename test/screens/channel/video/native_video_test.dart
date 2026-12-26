@@ -22,9 +22,10 @@ void _expectNothingBehind(
     matching: find.byType(Icon),
   );
   final middle = screen.tester.getRect(icon);
-  for (final each in find
-      .descendant(of: find.byType(NativeVideo), matching: find.byType(Icon))
-      .evaluate()) {
+  for (final each
+      in find
+          .descendant(of: find.byType(NativeVideo), matching: find.byType(Icon))
+          .evaluate()) {
     final behind = screen.tester.getRect(find.byWidget(each.widget));
     expect(behind.overlaps(middle), isFalse, reason: '${each.widget}');
   }
@@ -78,14 +79,16 @@ void main() {
     },
   );
 
-  testWidgets('a player that fails says why, until a refresh', (tester) async {
+  testWidgets('a player that keeps failing says why, until a refresh', (
+    tester,
+  ) async {
     await withApp(tester, (app) async {
       final screen = ChannelScreen(tester, app);
       answerChannelInfo(app, stream: streamJson());
       await screen.open();
       await screen.play();
 
-      app.phone.player.report('error', {'message': 'The picture is stuck.'});
+      await screen.breakForGood();
       const reason = 'The video stopped. Tap refresh, $_useTheOtherPlayer';
       await tester.pumpUntil(
         () => screen.seesText(reason),
@@ -102,24 +105,6 @@ void main() {
       expect(screen.seesText(reason), isFalse);
       screen.report(playing: true);
       await tester.pump();
-    });
-  });
-
-  testWidgets('a failure with no reason points to the other player', (
-    tester,
-  ) async {
-    await withApp(tester, (app) async {
-      final screen = ChannelScreen(tester, app);
-      answerChannelInfo(app, stream: streamJson());
-      await screen.open();
-      await screen.play();
-
-      app.phone.player.report('error');
-      const reason = 'The video stopped. Tap refresh, $_useTheOtherPlayer';
-      await tester.pumpUntil(
-        () => screen.seesText(reason),
-        waitingFor: 'the reason',
-      );
     });
   });
 

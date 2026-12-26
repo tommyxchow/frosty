@@ -12,7 +12,7 @@ import chat from './data/chat.json';
 import otherServices from './data/other-services.json';
 import signIn from './data/sign-in.json';
 import twitchApi from './data/twitch-api.json';
-import { listQualities, streamFile, webPlayer } from './stream.ts';
+import { listQualities, newest, streamFile, webPlayer } from './stream.ts';
 
 type Json = Record<string, any>;
 
@@ -70,6 +70,8 @@ const wellBehaved = {
   leavesOut: '',
   /** A live channel has a video. Without one it looks like a stream that just ended. */
   hasVideo: false,
+  /** How many more streams break after a few seconds, the one that plays included. */
+  breaksLeft: 0,
   /** Channels whose stream is over, by login. */
   ended: [] as string[],
   /** Channels that Willow doesn't follow anymore, by login. */
@@ -108,6 +110,8 @@ export function start({ port = 4000, controlPort = port && port + 1 } = {}) {
   const unknown = new Set<string>();
   const sockets = new Set<Socket>();
   let count = 0;
+  /** From which part on each video that was handed out is broken, by its number. */
+  let brokenFrom: number[] = [];
 
   const newToken = (scopes: string[], clientId: string, person?: Json) => {
     const token = `pretend-${person?.login ?? 'guest'}-${++count}`;
@@ -417,6 +421,7 @@ export function start({ port = 4000, controlPort = port && port + 1 } = {}) {
       moderation = [];
       blocks = [...blockedAtFirst];
       said = new Map();
+      brokenFrom = [];
       stopTalking();
       goOnline();
       for (const socket of sockets) socket.terminate();
@@ -436,6 +441,14 @@ export function start({ port = 4000, controlPort = port && port + 1 } = {}) {
     },
     'show video'() {
       mood.hasVideo = true;
+    },
+    /**
+     * The video that plays breaks, and so do the next ones until it was `times`. What is
+     * already there still plays, so each of them has a picture first.
+     */
+    'break video'({ times = 1 }) {
+      mood.breaksLeft = Number(times) - 1;
+      if (brokenFrom.length > 0) brokenFrom[brokenFrom.length - 1] = newest(Date.now()) + 1;
     },
     /** Like Willow did it on another device, since Frosty can't. */
     unfollow({ channel }) {
@@ -512,7 +525,7 @@ export function start({ port = 4000, controlPort = port && port + 1 } = {}) {
     },
     /** Does everything right again, and keeps the sign-ins and the chats. */
     behave() {
-      mood = { ...mood, trouble: [], isHotel: false, leavesOut: '' };
+      mood = { ...mood, trouble: [], isHotel: false, leavesOut: '', breaksLeft: 0 };
     },
   };
 
@@ -589,9 +602,13 @@ export function start({ port = 4000, controlPort = port && port + 1 } = {}) {
       // public says what this one answers then. The app only looks at the status.
       if (host === 'usher.ttvnw.net') {
         const isLive = mood.hasVideo && streams.some((it) => path.endsWith(`/${it.user_login}.m3u8`));
-        return isLive ? listQualities(`http://${url.host}/${video}`) : error(404, 'Not Found', 'Can not find channel');
+        if (!isLive) return error(404, 'Not Found', 'Can not find channel');
+        // Each video has a number, so that one can break and the next one plays.
+        brokenFrom.push(mood.breaksLeft > 0 ? newest(Date.now()) + 1 : Infinity);
+        if (mood.breaksLeft > 0) mood.breaksLeft--;
+        return listQualities(`http://${url.host}/${video}/${brokenFrom.length - 1}`);
       }
-      if (host === video) return streamFile(path);
+      if (host === video) return streamFile(path, brokenFrom[Number(path.split('/')[1])]);
       if (host === 'player.twitch.tv') return webPlayer(`/${video}`);
 
       return pointedHere(await answer(request, url, real), url.host);
