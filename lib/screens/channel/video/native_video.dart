@@ -57,6 +57,7 @@ class NativeVideo extends StatelessWidget {
                 _BelowPlayButton(
                   error,
                   color: context.frostyColors.overlayOnSurface,
+                  weight: FontWeight.w500,
                 ),
               ] else if (isAudioOnly)
                 const _BelowPlayButton('Audio Only', color: Colors.white60),
@@ -73,8 +74,9 @@ class NativeVideo extends StatelessWidget {
 class _BelowPlayButton extends StatelessWidget {
   final String text;
   final Color color;
+  final FontWeight? weight;
 
-  const _BelowPlayButton(this.text, {required this.color});
+  const _BelowPlayButton(this.text, {required this.color, this.weight});
 
   @override
   Widget build(BuildContext context) => Align(
@@ -86,6 +88,7 @@ class _BelowPlayButton extends StatelessWidget {
         style: TextStyle(
           color: color,
           fontSize: 13,
+          fontWeight: weight,
           height: 1.4,
           shadows: kOverlayShadow,
         ),
