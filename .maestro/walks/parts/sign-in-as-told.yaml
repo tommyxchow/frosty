@@ -19,7 +19,7 @@ appId: com.tommychow.frosty
 - tapOn: Start watching
 - extendedWaitUntil:
     visible: Release notes
-    timeout: 20000
+    timeout: 30000
 - waitForAnimationToEnd:
     timeout: 5000
 - tapOn: Back

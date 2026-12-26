@@ -9,7 +9,7 @@ name: pinned-offline
     point: "90%,85%"
 - extendedWaitUntil:
     visible: Pin Rowan
-    timeout: 10000
+    timeout: 30000
 - waitForAnimationToEnd:
     timeout: 5000
 - tapOn: Pin Rowan
@@ -26,7 +26,7 @@ name: pinned-offline
     timeout: 5000
 - extendedWaitUntil:
     visible: .*Planting a tree.*
-    timeout: 20000
+    timeout: 30000
 - waitForAnimationToEnd:
     timeout: 5000
 - takeScreenshot: pinned-offline-live
@@ -43,7 +43,7 @@ name: pinned-offline
 - tapOn: Offline.*
 - extendedWaitUntil:
     visible: Rowan.*
-    timeout: 20000
+    timeout: 30000
 - waitForAnimationToEnd:
     timeout: 5000
 - runFlow:

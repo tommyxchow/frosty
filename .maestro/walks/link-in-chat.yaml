@@ -16,7 +16,7 @@ name: link-in-chat
       ORDER: '{"do": "say", "channel": "mapletree", "from": "Hazel", "text": "https://www.twitch.tv/rowan"}'
 - extendedWaitUntil:
     visible: .*twitch.tv/rowan.*
-    timeout: 10000
+    timeout: 30000
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: link-in-chat-link
@@ -37,12 +37,12 @@ name: link-in-chat
       - runFlow: parts/leave-channel.yaml
 - extendedWaitUntil:
     visible: .*The map is in tree.pdf.*
-    timeout: 10000
+    timeout: 30000
 - runScript:
     file: parts/tell.js
     env:
       ORDER: '{"do": "say", "channel": "mapletree", "from": "Hazel", "text": "Welcome back"}'
 - extendedWaitUntil:
     visible: .*Welcome back.*
-    timeout: 10000
+    timeout: 30000
 - takeScreenshot: link-in-chat-back

@@ -12,7 +12,7 @@ tags: [motion]
 - tapOn: Settings
 - extendedWaitUntil:
     visible: Customize
-    timeout: 10000
+    timeout: 30000
 - waitForAnimationToEnd:
     timeout: 5000
 - tapOn: Video

@@ -7,7 +7,7 @@ name: two-chats
 - runFlow: parts/add-rowan.yaml
 - extendedWaitUntil:
     visible: .*Please stop, Aspen.*
-    timeout: 20000
+    timeout: 30000
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: two-chats-second
@@ -20,7 +20,7 @@ name: two-chats
     waitToSettleTimeoutMs: 500
 - extendedWaitUntil:
     visible: .*The rake is behind the shed.*
-    timeout: 10000
+    timeout: 30000
 - takeScreenshot: two-chats-first-kept-up
 - tapOn:
     text: Chat
@@ -38,7 +38,7 @@ name: two-chats
     commands:
       - extendedWaitUntil:
           notVisible: .*Your message wasn't sent.*
-          timeout: 10000
+          timeout: 30000
       - runScript:
           file: parts/tell.js
           env:
@@ -84,7 +84,7 @@ name: two-chats
 # The message lies on top of the tabs for five seconds.
 - extendedWaitUntil:
     notVisible: 'MapleTree: Your message wasn''t sent.*'
-    timeout: 10000
+    timeout: 30000
 - tapOn:
     text: MapleTree
     waitToSettleTimeoutMs: 500

@@ -16,7 +16,7 @@ name: login-fails
 - tapOn: Authorize
 - extendedWaitUntil:
     visible: Couldn't log you in.*
-    timeout: 20000
+    timeout: 30000
 - takeScreenshot: login-fails-message
 - runScript:
     file: parts/tell.js

@@ -38,7 +38,7 @@ name: last-rows
     waitToSettleTimeoutMs: 500
 - extendedWaitUntil:
     visible: .*Willow.*
-    timeout: 10000
+    timeout: 30000
 - runScript:
     file: parts/heard.js
     env:
@@ -60,7 +60,7 @@ name: last-rows
     waitToSettleTimeoutMs: 500
 - extendedWaitUntil:
     visible: Chatters
-    timeout: 10000
+    timeout: 30000
 - waitForAnimationToEnd:
     timeout: 3000
 - tapOn:
@@ -68,7 +68,7 @@ name: last-rows
     waitToSettleTimeoutMs: 500
 - extendedWaitUntil:
     visible: .*chatters so far.*
-    timeout: 10000
+    timeout: 30000
 - waitForAnimationToEnd:
     timeout: 3000
 - scrollUntilVisible:

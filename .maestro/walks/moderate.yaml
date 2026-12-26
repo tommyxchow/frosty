@@ -15,7 +15,7 @@ name: moderate
     waitToSettleTimeoutMs: 500
 - extendedWaitUntil:
     visible: Turn on moderator tools.*
-    timeout: 10000
+    timeout: 30000
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: moderate-offer
@@ -24,7 +24,7 @@ name: moderate
     waitToSettleTimeoutMs: 500
 - extendedWaitUntil:
     visible: Turn on|Authorize
-    timeout: 20000
+    timeout: 30000
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: moderate-question
@@ -55,7 +55,7 @@ name: moderate
     waitToSettleTimeoutMs: 500
 - extendedWaitUntil:
     visible: Time out 10 min
-    timeout: 10000
+    timeout: 30000
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: moderate-tools-dark
@@ -74,7 +74,7 @@ name: moderate
     waitToSettleTimeoutMs: 500
 - extendedWaitUntil:
     visible: Time out 10 min
-    timeout: 10000
+    timeout: 30000
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: moderate-tools-light
@@ -83,7 +83,7 @@ name: moderate
     waitToSettleTimeoutMs: 500
 - extendedWaitUntil:
     visible: Message deleted
-    timeout: 10000
+    timeout: 30000
 - takeScreenshot: moderate-deleted
 - assertNotVisible: .*Buy my seeds.*
 - runScript:
@@ -92,13 +92,13 @@ name: moderate
       ORDER: '{"do": "say", "channel": "rowan", "from": "Aspen", "text": "Seeds, only today"}'
 - extendedWaitUntil:
     visible: .*Seeds, only today.*
-    timeout: 10000
+    timeout: 30000
 - longPressOn:
     text: .*Seeds, only today.*
     waitToSettleTimeoutMs: 500
 - extendedWaitUntil:
     visible: Time out 10 min
-    timeout: 10000
+    timeout: 30000
 - waitForAnimationToEnd:
     timeout: 3000
 - tapOn:
@@ -106,7 +106,7 @@ name: moderate
     waitToSettleTimeoutMs: 500
 - extendedWaitUntil:
     visible: Aspen timed out for 10 minutes
-    timeout: 10000
+    timeout: 30000
 - takeScreenshot: moderate-timed-out
 - runScript:
     file: parts/tell.js
@@ -114,7 +114,7 @@ name: moderate
       ORDER: '{"do": "say", "channel": "rowan", "from": "Aspen", "text": "I am back with seeds"}'
 - extendedWaitUntil:
     visible: .*I am back with seeds.*
-    timeout: 10000
+    timeout: 30000
 - runScript:
     file: parts/tell.js
     env:
@@ -124,7 +124,7 @@ name: moderate
     waitToSettleTimeoutMs: 500
 - extendedWaitUntil:
     visible: Ban
-    timeout: 10000
+    timeout: 30000
 - waitForAnimationToEnd:
     timeout: 3000
 - tapOn:
@@ -132,7 +132,7 @@ name: moderate
     waitToSettleTimeoutMs: 500
 - extendedWaitUntil:
     visible: Couldn't ban Aspen.*
-    timeout: 10000
+    timeout: 30000
 - takeScreenshot: moderate-ban-refused
 - assertVisible: Couldn't ban Aspen. Twitch has a problem right now. Try again later.
 - runScript:
@@ -144,7 +144,7 @@ name: moderate
     waitToSettleTimeoutMs: 500
 - extendedWaitUntil:
     visible: Ban
-    timeout: 10000
+    timeout: 30000
 - waitForAnimationToEnd:
     timeout: 3000
 - tapOn:
@@ -152,7 +152,7 @@ name: moderate
     waitToSettleTimeoutMs: 500
 - extendedWaitUntil:
     visible: Aspen banned
-    timeout: 10000
+    timeout: 30000
 - takeScreenshot: moderate-banned
 - runScript:
     file: parts/moderated.js

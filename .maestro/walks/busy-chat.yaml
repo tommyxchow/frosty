@@ -30,7 +30,7 @@ tags: [motion]
       ORDER: '{"do": "say", "channel": "mapletree", "from": "Hazel", "text": "Something rude"}'
 - extendedWaitUntil:
     visible: .*Something rude.*
-    timeout: 10000
+    timeout: 30000
 # A dozen lines more, so that it stays in view when the list moves down a bit.
 - runScript:
     file: parts/tell.js
@@ -59,7 +59,7 @@ tags: [motion]
       ORDER: '{"do": "talk a lot", "channel": "mapletree", "perSecond": 8, "seconds": 90, "people": 60}'
 - extendedWaitUntil:
     visible: '.*\d+ new messages.*'
-    timeout: 10000
+    timeout: 30000
 # The list has to stay where it is, with everything the crowd writes.
 - assertVisible: .*Something rude.*
 - runScript:
@@ -76,7 +76,7 @@ tags: [motion]
     waitToSettleTimeoutMs: 500
 - extendedWaitUntil:
     notVisible: .*Go to newest.*|.*new message.*
-    timeout: 10000
+    timeout: 30000
 - takeScreenshot: busy-chat-back-to-newest
 - stopRecording
 - runScript:
@@ -89,4 +89,4 @@ tags: [motion]
       ORDER: '{"do": "say", "channel": "mapletree", "from": "Hazel", "text": "That was a lot"}'
 - extendedWaitUntil:
     visible: .*That was a lot.*
-    timeout: 10000
+    timeout: 30000

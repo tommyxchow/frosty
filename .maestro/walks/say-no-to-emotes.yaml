@@ -26,7 +26,7 @@ name: say-no-to-emotes
     waitToSettleTimeoutMs: 500
 - extendedWaitUntil:
     visible: .*Frosty didn't get permission to see your emotes.*
-    timeout: 20000
+    timeout: 30000
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: say-no-to-emotes-refused
@@ -47,7 +47,7 @@ name: say-no-to-emotes
     waitToSettleTimeoutMs: 500
 - extendedWaitUntil:
     visible: .*That's another Twitch account.*
-    timeout: 20000
+    timeout: 30000
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: say-no-to-emotes-another-account

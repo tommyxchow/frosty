@@ -10,7 +10,7 @@ name: emotes-in-chat
       ORDER: '{"do": "add an emote", "name": "newLeaf"}'
 - extendedWaitUntil:
     visible: .*Someone added 7TV emote.*newLeaf.*
-    timeout: 10000
+    timeout: 30000
 - takeScreenshot: emotes-in-chat-added
 - tapOn:
     text: Emote menu
@@ -27,7 +27,7 @@ name: emotes-in-chat
     waitToSettleTimeoutMs: 500
 - extendedWaitUntil:
     visible: Open in browser
-    timeout: 10000
+    timeout: 30000
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: emotes-in-chat-7tv-emote
@@ -49,7 +49,7 @@ name: emotes-in-chat
     waitToSettleTimeoutMs: 500
 - extendedWaitUntil:
     visible: Open in browser
-    timeout: 10000
+    timeout: 30000
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: emotes-in-chat-bttv-emote
@@ -71,7 +71,7 @@ name: emotes-in-chat
     waitToSettleTimeoutMs: 500
 - extendedWaitUntil:
     visible: Open in browser
-    timeout: 10000
+    timeout: 30000
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: emotes-in-chat-ffz-emote

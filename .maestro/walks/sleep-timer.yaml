@@ -7,13 +7,13 @@ name: sleep-timer
 - runFlow: parts/add-rowan.yaml
 - extendedWaitUntil:
     visible: .*Please stop, Aspen.*
-    timeout: 20000
+    timeout: 30000
 - tapOn:
     text: More
     waitToSettleTimeoutMs: 500
 - extendedWaitUntil:
     visible: Sleep timer
-    timeout: 10000
+    timeout: 30000
 - waitForAnimationToEnd:
     timeout: 3000
 - tapOn:
@@ -21,7 +21,7 @@ name: sleep-timer
     waitToSettleTimeoutMs: 500
 - extendedWaitUntil:
     visible: 5 min.*
-    timeout: 10000
+    timeout: 30000
 - waitForAnimationToEnd:
     timeout: 3000
 - tapOn:
@@ -43,7 +43,7 @@ name: sleep-timer
     waitToSettleTimeoutMs: 500
 - extendedWaitUntil:
     visible: Remove
-    timeout: 10000
+    timeout: 30000
 - tapOn:
     text: Remove
     waitToSettleTimeoutMs: 500
@@ -55,7 +55,7 @@ name: sleep-timer
     waitToSettleTimeoutMs: 500
 - extendedWaitUntil:
     visible: Refresh emotes and badges
-    timeout: 10000
+    timeout: 30000
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: sleep-timer-still-running

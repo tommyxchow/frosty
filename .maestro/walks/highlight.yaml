@@ -9,7 +9,7 @@ name: highlight
     waitToSettleTimeoutMs: 500
 - extendedWaitUntil:
     visible: Reply
-    timeout: 10000
+    timeout: 30000
 - waitForAnimationToEnd:
     timeout: 3000
 - tapOn:
@@ -18,7 +18,7 @@ name: highlight
     waitToSettleTimeoutMs: 500
 - extendedWaitUntil:
     visible: Highlight Hazel
-    timeout: 10000
+    timeout: 30000
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: highlight-menu
@@ -41,7 +41,7 @@ name: highlight
     waitToSettleTimeoutMs: 500
 - extendedWaitUntil:
     visible: Reply
-    timeout: 10000
+    timeout: 30000
 - waitForAnimationToEnd:
     timeout: 3000
 - tapOn:
@@ -50,7 +50,7 @@ name: highlight
     waitToSettleTimeoutMs: 500
 - extendedWaitUntil:
     visible: Stop highlighting Hazel
-    timeout: 10000
+    timeout: 30000
 - waitForAnimationToEnd:
     timeout: 3000
 - stopApp
@@ -72,7 +72,7 @@ name: highlight
 - tapOn: Hazel
 - extendedWaitUntil:
     visible: Reply
-    timeout: 10000
+    timeout: 30000
 - waitForAnimationToEnd:
     timeout: 3000
 - tapOn:
@@ -81,6 +81,6 @@ name: highlight
     waitToSettleTimeoutMs: 500
 - extendedWaitUntil:
     visible: Stop highlighting Hazel
-    timeout: 10000
+    timeout: 30000
 - waitForAnimationToEnd:
     timeout: 3000

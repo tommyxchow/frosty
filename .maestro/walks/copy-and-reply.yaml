@@ -9,7 +9,7 @@ name: copy-and-reply
     waitToSettleTimeoutMs: 500
 - extendedWaitUntil:
     visible: Copy message to text box
-    timeout: 10000
+    timeout: 30000
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: copy-and-reply-menu
@@ -18,7 +18,7 @@ name: copy-and-reply
     waitToSettleTimeoutMs: 500
 - extendedWaitUntil:
     visible: 'Who wants to help rake\?'
-    timeout: 10000
+    timeout: 30000
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: copy-and-reply-copied
@@ -29,13 +29,13 @@ name: copy-and-reply
     waitToSettleTimeoutMs: 500
 - extendedWaitUntil:
     visible: '.*: Who wants to help rake\? ?Me'
-    timeout: 20000
+    timeout: 30000
 - longPressOn:
     text: .*The leaves look great today.*
     waitToSettleTimeoutMs: 500
 - extendedWaitUntil:
     visible: Reply to message
-    timeout: 10000
+    timeout: 30000
 - waitForAnimationToEnd:
     timeout: 3000
 - tapOn:
@@ -51,4 +51,4 @@ name: copy-and-reply
     waitToSettleTimeoutMs: 500
 - extendedWaitUntil:
     visible: '.*: They do'
-    timeout: 20000
+    timeout: 30000

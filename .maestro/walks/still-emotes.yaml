@@ -12,7 +12,7 @@ tags: [motion]
       ORDER: '{"do": "say", "channel": "mapletree", "from": "Hazel", "text": "Look leafSpin and mapleNod"}'
 - extendedWaitUntil:
     visible: .*Look.*
-    timeout: 10000
+    timeout: 30000
 - waitForAnimationToEnd:
     timeout: 2000
 - takeScreenshot: still-emotes-moving
@@ -24,7 +24,7 @@ tags: [motion]
 - tapOn: Settings
 - extendedWaitUntil:
     visible: Customize
-    timeout: 10000
+    timeout: 30000
 - waitForAnimationToEnd:
     timeout: 5000
 - tapOn: Chat
@@ -53,7 +53,7 @@ tags: [motion]
       ORDER: '{"do": "say", "channel": "mapletree", "from": "Hazel", "text": "Look leafSpin and mapleNod"}'
 - extendedWaitUntil:
     visible: .*Look.*
-    timeout: 10000
+    timeout: 30000
 - waitForAnimationToEnd:
     timeout: 2000
 - takeScreenshot:

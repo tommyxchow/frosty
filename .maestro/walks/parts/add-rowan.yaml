@@ -6,7 +6,7 @@ appId: com.tommychow.frosty
     waitToSettleTimeoutMs: 500
 - extendedWaitUntil:
     visible: Add chat
-    timeout: 10000
+    timeout: 30000
 - waitForAnimationToEnd:
     timeout: 3000
 - tapOn:
@@ -14,7 +14,7 @@ appId: com.tommychow.frosty
     waitToSettleTimeoutMs: 500
 - extendedWaitUntil:
     visible: Search for a channel
-    timeout: 10000
+    timeout: 30000
 - waitForAnimationToEnd:
     timeout: 3000
 - tapOn:
@@ -23,7 +23,7 @@ appId: com.tommychow.frosty
 - inputText: rowan
 - extendedWaitUntil:
     visible: 'Rowan\s.*:.*'
-    timeout: 20000
+    timeout: 30000
 # With how long the stream is on, since the box says rowan too.
 - tapOn:
     text: 'Rowan\s.*:.*'

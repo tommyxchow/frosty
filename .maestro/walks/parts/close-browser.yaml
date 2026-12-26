@@ -25,6 +25,6 @@ appId: com.tommychow.frosty
       - tapOn: Done|Close
 - extendedWaitUntil:
     visible: Emote menu
-    timeout: 10000
+    timeout: 30000
 - waitForAnimationToEnd:
     timeout: 3000

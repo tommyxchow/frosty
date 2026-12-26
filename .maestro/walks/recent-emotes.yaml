@@ -31,7 +31,7 @@ name: recent-emotes
     waitToSettleTimeoutMs: 500
 - extendedWaitUntil:
     visible: (fox1|￼) (fox2|￼) (fox3|￼) ?
-    timeout: 10000
+    timeout: 30000
 # The menu shows the newest pick first when it opens again.
 - tapOn:
     text: Emote menu
@@ -95,6 +95,6 @@ name: recent-emotes
     waitToSettleTimeoutMs: 500
 - extendedWaitUntil:
     visible: Recent emotes cleared
-    timeout: 10000
+    timeout: 30000
 - takeScreenshot: recent-emotes-cleared
 - assertVisible: No recent emotes

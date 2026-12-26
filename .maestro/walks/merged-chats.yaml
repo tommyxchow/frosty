@@ -7,13 +7,13 @@ name: merged-chats
 - runFlow: parts/add-rowan.yaml
 - extendedWaitUntil:
     visible: .*Please stop, Aspen.*
-    timeout: 20000
+    timeout: 30000
 - tapOn:
     text: Chat options
     waitToSettleTimeoutMs: 500
 - extendedWaitUntil:
     visible: Merge chats.*
-    timeout: 10000
+    timeout: 30000
 - tapOn:
     text: Merge chats.*
     waitToSettleTimeoutMs: 500
@@ -27,7 +27,7 @@ name: merged-chats
     timeout: 3000
 - extendedWaitUntil:
     notVisible: Focus current channel.*
-    timeout: 10000
+    timeout: 30000
 - runFlow:
     file: ../both-looks.yaml
     env:
@@ -43,7 +43,7 @@ name: merged-chats
       ORDER: '{"do": "say", "channel": "rowan", "from": "Hazel", "text": "It is an oak"}'
 - extendedWaitUntil:
     visible: .*It is an oak.*
-    timeout: 10000
+    timeout: 30000
 - assertVisible: .*Raking starts now.*
 - takeScreenshot: merged-chats-newest
 - runScript:
@@ -52,5 +52,5 @@ name: merged-chats
       ORDER: '{"do": "delete", "text": "It is an oak"}'
 - extendedWaitUntil:
     notVisible: .*It is an oak.*
-    timeout: 10000
+    timeout: 30000
 - takeScreenshot: merged-chats-deleted

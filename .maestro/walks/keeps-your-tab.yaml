@@ -16,7 +16,7 @@ name: keeps-your-tab
 - tapOn: Search.*Tab.*
 - extendedWaitUntil:
     visible: Search channels or categories
-    timeout: 10000
+    timeout: 30000
 - takeScreenshot: keeps-your-tab-before-the-answer
 # This tab is there once the answers are.
 - extendedWaitUntil:

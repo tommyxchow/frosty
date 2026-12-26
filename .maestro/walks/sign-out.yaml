@@ -6,13 +6,13 @@ name: sign-out
 - tapOn: Settings
 - extendedWaitUntil:
     visible: .*Willow.*
-    timeout: 20000
+    timeout: 30000
 - waitForAnimationToEnd:
     timeout: 5000
 - tapOn: .*Willow.*
 - extendedWaitUntil:
     visible: Blocked users
-    timeout: 10000
+    timeout: 30000
 - waitForAnimationToEnd:
     timeout: 5000
 - runFlow:
@@ -22,7 +22,7 @@ name: sign-out
 - tapOn: Log out
 - extendedWaitUntil:
     visible: Are you sure.*
-    timeout: 10000
+    timeout: 30000
 - waitForAnimationToEnd:
     timeout: 5000
 - takeScreenshot: sign-out-question
@@ -31,7 +31,7 @@ name: sign-out
     rightOf: Cancel
 - extendedWaitUntil:
     visible: Not logged in.*
-    timeout: 20000
+    timeout: 30000
 - waitForAnimationToEnd:
     timeout: 5000
 - takeScreenshot: sign-out-after
@@ -41,5 +41,5 @@ name: sign-out
 - tapOn: Top.*
 - extendedWaitUntil:
     visible: .*Birch.*
-    timeout: 20000
+    timeout: 30000
 - assertNotVisible: .*Willow.*

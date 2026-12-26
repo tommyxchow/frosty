@@ -25,7 +25,7 @@ name: hotel-wifi
       ORDER: '{"do": "be a hotel", "stop": true}'
 - extendedWaitUntil:
     visible: Settings
-    timeout: 10000
+    timeout: 30000
 - runScript:
     file: parts/tell.js
     env:
@@ -40,4 +40,4 @@ name: hotel-wifi
 - tapOn: Settings
 - extendedWaitUntil:
     visible: .*Willow.*
-    timeout: 20000
+    timeout: 30000

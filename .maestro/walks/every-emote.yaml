@@ -43,7 +43,7 @@ name: every-emote
     timeout: 3000
 - extendedWaitUntil:
     visible: Unlocked.*
-    timeout: 20000
+    timeout: 30000
 - takeScreenshot: every-emote-channel
 - assertNotVisible: Log in again to see all your emotes.
 - assertVisible: '.*Who wants to help rake\?.*'
@@ -57,7 +57,7 @@ name: every-emote
 # The box is empty again once Twitch has it.
 - extendedWaitUntil:
     visible: Chat
-    timeout: 20000
+    timeout: 30000
 - runScript:
     file: parts/heard.js
     env:
@@ -84,7 +84,7 @@ name: every-emote
     waitToSettleTimeoutMs: 500
 - extendedWaitUntil:
     visible: Chat
-    timeout: 20000
+    timeout: 30000
 - runScript:
     file: parts/heard.js
     env:

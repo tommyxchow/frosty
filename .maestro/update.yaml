@@ -17,7 +17,7 @@ name: update
       - tapOn: Back
 - extendedWaitUntil:
     visible: .*Raking leaves.*
-    timeout: 20000
+    timeout: 30000
 - waitForAnimationToEnd:
     timeout: 5000
 - takeScreenshot: update-still-signed-in

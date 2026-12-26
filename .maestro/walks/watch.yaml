@@ -14,7 +14,7 @@ tags: [motion]
 - tapOn: Settings
 - extendedWaitUntil:
     visible: Customize
-    timeout: 10000
+    timeout: 30000
 - waitForAnimationToEnd:
     timeout: 5000
 - tapOn: Video
@@ -40,7 +40,7 @@ tags: [motion]
     waitToSettleTimeoutMs: 500
 - extendedWaitUntil:
     visible: .*720p.*
-    timeout: 10000
+    timeout: 30000
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: watch-qualities

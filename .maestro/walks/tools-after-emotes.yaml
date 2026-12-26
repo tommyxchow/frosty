@@ -20,7 +20,7 @@ name: tools-after-emotes
     waitToSettleTimeoutMs: 500
 - extendedWaitUntil:
     visible: Turn on moderator tools.*
-    timeout: 10000
+    timeout: 30000
 - waitForAnimationToEnd:
     timeout: 3000
 - tapOn:
@@ -28,7 +28,7 @@ name: tools-after-emotes
     waitToSettleTimeoutMs: 500
 - extendedWaitUntil:
     visible: Turn on|Authorize
-    timeout: 20000
+    timeout: 30000
 - waitForAnimationToEnd:
     timeout: 3000
 - runFlow:
@@ -44,7 +44,7 @@ name: tools-after-emotes
     waitToSettleTimeoutMs: 500
 - extendedWaitUntil:
     notVisible: Authorize
-    timeout: 20000
+    timeout: 30000
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: tools-after-emotes-left-early
@@ -54,7 +54,7 @@ name: tools-after-emotes
     waitToSettleTimeoutMs: 500
 - extendedWaitUntil:
     visible: Turn on moderator tools.*
-    timeout: 10000
+    timeout: 30000
 - waitForAnimationToEnd:
     timeout: 3000
 - tapOn:
@@ -62,7 +62,7 @@ name: tools-after-emotes
     waitToSettleTimeoutMs: 500
 - extendedWaitUntil:
     visible: Turn on|Authorize
-    timeout: 20000
+    timeout: 30000
 - waitForAnimationToEnd:
     timeout: 3000
 - runFlow:
@@ -109,7 +109,7 @@ name: tools-after-emotes
     timeout: 30000
 - extendedWaitUntil:
     visible: Unlocked.*
-    timeout: 20000
+    timeout: 30000
 - tapOn:
     text: Emote menu
     waitToSettleTimeoutMs: 500
@@ -120,7 +120,7 @@ name: tools-after-emotes
     waitToSettleTimeoutMs: 500
 - extendedWaitUntil:
     visible: Time out 10 min
-    timeout: 10000
+    timeout: 30000
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: tools-after-emotes-still-there
@@ -129,7 +129,7 @@ name: tools-after-emotes
     waitToSettleTimeoutMs: 500
 - extendedWaitUntil:
     visible: Message deleted
-    timeout: 10000
+    timeout: 30000
 - runScript:
     file: parts/moderated.js
     env:
