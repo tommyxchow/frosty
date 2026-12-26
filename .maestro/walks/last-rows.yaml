@@ -20,26 +20,12 @@ name: last-rows
     waitToSettleTimeoutMs: 500
 - waitForAnimationToEnd:
     timeout: 3000
+# From an emote, since the bottom of the screen is the phone's own on some.
 - swipe:
-    start: 50%,93%
-    end: 50%,79%
-    duration: 150
-- swipe:
-    start: 50%,93%
-    end: 50%,79%
-    duration: 150
-- swipe:
-    start: 50%,93%
-    end: 50%,79%
-    duration: 150
-- swipe:
-    start: 50%,93%
-    end: 50%,79%
-    duration: 150
-- swipe:
-    start: 50%,93%
-    end: 50%,79%
-    duration: 150
+    from:
+      text: fox9
+    direction: UP
+    duration: 400
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: last-rows-emotes

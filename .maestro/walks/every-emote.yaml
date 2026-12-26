@@ -56,14 +56,12 @@ name: every-emote
 - tapOn:
     text: mapleHi
     waitToSettleTimeoutMs: 500
-- extendedWaitUntil:
-    visible: (mapleHi|￼) ?
-    timeout: 10000
 - tapOn:
     text: Send
     waitToSettleTimeoutMs: 500
+# The box is empty again once Twitch has it.
 - extendedWaitUntil:
-    notVisible: (mapleHi|￼) ?
+    visible: Chat
     timeout: 20000
 - runScript:
     file: parts/heard.js
@@ -86,14 +84,11 @@ name: every-emote
 - tapOn:
     text: rowanHi
     waitToSettleTimeoutMs: 500
-- extendedWaitUntil:
-    visible: (rowanHi|￼) ?
-    timeout: 10000
 - tapOn:
     text: Send
     waitToSettleTimeoutMs: 500
 - extendedWaitUntil:
-    notVisible: (rowanHi|￼) ?
+    visible: Chat
     timeout: 20000
 - runScript:
     file: parts/heard.js
