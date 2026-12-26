@@ -10,6 +10,30 @@ import '../channel_screen.dart';
 const _useTheOtherPlayer =
     "or turn off Frosty's player in Settings, under Video.";
 
+/// The button in the middle of the video has nothing behind it but the black, and
+/// [words] are below it.
+void _expectNothingBehind(
+  String button,
+  ChannelScreen screen, {
+  required String words,
+}) {
+  final icon = find.descendant(
+    of: find.byTooltip(button),
+    matching: find.byType(Icon),
+  );
+  final middle = screen.tester.getRect(icon);
+  for (final each in find
+      .descendant(of: find.byType(NativeVideo), matching: find.byType(Icon))
+      .evaluate()) {
+    final behind = screen.tester.getRect(find.byWidget(each.widget));
+    expect(behind.overlaps(middle), isFalse, reason: '${each.widget}');
+  }
+  // The arrow and the bars fill the middle two thirds of the icon.
+  final drawn = middle.deflate(middle.height / 6);
+  final text = screen.tester.getRect(find.text(words));
+  expect(text.top, greaterThanOrEqualTo(drawn.bottom));
+}
+
 void main() {
   testWidgets('a live channel plays, with nothing over the picture', (
     tester,
@@ -67,8 +91,8 @@ void main() {
         () => screen.seesText(reason),
         waitingFor: 'the reason',
       );
-      expect(find.byIcon(Icons.error_outline_rounded), findsOneWidget);
       expect(screen.hasControls, isTrue);
+      _expectNothingBehind('Play', screen, words: reason);
       // The reason stays, and so does the way to try again.
       await tester.pump(const Duration(seconds: 20));
       expect(screen.seesText(reason), isTrue);
@@ -125,6 +149,7 @@ void main() {
         }
         expect(player.callsTo('load'), hasLength(4));
         expect(screen.hasControls, isTrue);
+        _expectNothingBehind('Play', screen, words: reason);
       });
     },
   );
@@ -163,6 +188,7 @@ void main() {
 
       await pick('Audio Only');
       expect(find.text('Audio Only'), findsOneWidget);
+      _expectNothingBehind('Pause', screen, words: 'Audio Only');
       await pick('720p60');
       expect(find.text('Audio Only'), findsNothing);
 

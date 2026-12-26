@@ -50,6 +50,12 @@ class UnauthorizedException extends ApiException {
     : super(message, 401, DioExceptionType.badResponse);
 }
 
+/// Twitch refused a request because the login it came with has ended. A dialog
+/// already says so, so whoever asked needs no message of their own.
+class LoginEndedException extends UnauthorizedException {
+  const LoginEndedException() : super('Twitch ended your login.');
+}
+
 /// The part of an address that is safe to put in a report. What comes after it
 /// can hold the client secret, a token or who someone is.
 Uri withoutQuery(Uri uri) => Uri(
@@ -195,6 +201,8 @@ abstract class BaseApiClient {
 
   /// Converts DioException to appropriate ApiException subtype
   ApiException _handleError(DioException error) {
+    if (error.error case final LoginEndedException ended) return ended;
+
     final exception = switch (error.type) {
       DioExceptionType.connectionTimeout ||
       DioExceptionType.sendTimeout ||

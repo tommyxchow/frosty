@@ -365,6 +365,40 @@
       ]
     },
     {
+      "title": "What the walks found",
+      "pull": 648,
+      "tries": [
+        {
+          "what": "A live channel whose video doesn't come says so, upright and on its side. After Refresh it plays, and Audio Only leaves just the sound.",
+          "walk": "video-stopped",
+          "pictures": [
+            "video-stopped-light",
+            "video-stopped-dark",
+            "video-stopped-sideways",
+            "video-stopped-only-sound"
+          ],
+          "look": "Nothing lies behind the play button or the pause button, and the words are below it."
+        },
+        {
+          "what": "With two chats open, the message about one that got lost is right below the tabs. Tapping a tab works while it's there.",
+          "walk": "two-chats",
+          "pictures": [
+            "two-chats-lost"
+          ],
+          "look": "The names on both tabs can be read, and the message starts right below them."
+        },
+        {
+          "what": "When a login ran out, only the dialog says so. Not now leaves them on the live channels, logged out.",
+          "walk": "not-now",
+          "pictures": [
+            "not-now",
+            "not-now-top"
+          ],
+          "look": "Only the dialog tells them. There is no message at the bottom, on this picture or on `expired-sign-in`."
+        }
+      ]
+    },
+    {
       "title": "The main paths",
       "tries": [
         {
@@ -509,6 +543,7 @@
       "pinned-offline",
       "keeps-your-tab",
       "expired-sign-in",
+      "not-now",
       "hotel-wifi"
     ],
     "lib/screens/home/search/": [
@@ -544,6 +579,7 @@
     "lib/screens/settings/stores/auth_store": [
       "sign-in",
       "expired-sign-in",
+      "not-now",
       "login-fails",
       "hotel-wifi",
       "keeps-your-tab",
@@ -584,12 +620,14 @@
       "web-player",
       "sideways",
       "sleep-timer",
-      "chatters"
+      "chatters",
+      "video-stopped"
     ],
     "lib/screens/channel/video/": [
       "watch",
       "web-player",
-      "sideways"
+      "sideways",
+      "video-stopped"
     ],
     "lib/screens/channel/chat/": [
       "read-chat",

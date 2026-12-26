@@ -461,6 +461,24 @@ mixin _$ListStore on ListStoreBase, Store {
     });
   }
 
+  late final _$_hasLoginEndedAtom = Atom(
+    name: 'ListStoreBase._hasLoginEnded',
+    context: context,
+  );
+
+  @override
+  bool get _hasLoginEnded {
+    _$_hasLoginEndedAtom.reportRead();
+    return super._hasLoginEnded;
+  }
+
+  @override
+  set _hasLoginEnded(bool value) {
+    _$_hasLoginEndedAtom.reportWrite(value, super._hasLoginEnded, () {
+      super._hasLoginEnded = value;
+    });
+  }
+
   late final _$getStreamsAsyncAction = AsyncAction(
     'ListStoreBase.getStreams',
     context: context,

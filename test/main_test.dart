@@ -200,6 +200,43 @@ void main() {
     );
   });
 
+  testWidgets('a link opened after the login has ended shows only the dialog', (
+    tester,
+  ) async {
+    await withApp(
+      tester,
+      startUp: false,
+      secureStorage: {
+        'default_token': 'FAKE-GUEST',
+        'user_token': 'FAKE-WILLOW',
+      },
+      preferences: _usedBefore,
+      (app) async {
+        final twitch = FakeTwitch(
+          app.http,
+          accounts: {
+            'FAKE-GUEST': <String, dynamic>{},
+            'FAKE-WILLOW': {
+              'id': '9001',
+              'name': 'Willow',
+              'permissions': <String>[],
+            },
+          },
+          channels: {'rowan': 'Rowan'},
+        );
+        final whole = await startWholeApp(tester, app, twitch);
+        await tester.pumpAndSettle();
+        expect(whole.auth.isLoggedIn, isTrue);
+
+        twitch.revoke('FAKE-WILLOW');
+        app.phone.links.tapLink('https://www.twitch.tv/rowan');
+        await tester.pumpAndSettle();
+        expect(find.text('Twitch ended your login'), findsOneWidget);
+        expect(find.byType(SnackBar), findsNothing);
+      },
+    );
+  });
+
   runWidgetCases('sign-in/crashes', (tester, c) async {
     final error = _errors[c.given['error']]!;
     await withApp(

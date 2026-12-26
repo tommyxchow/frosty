@@ -7,6 +7,7 @@ import 'package:frosty/screens/channel/chat/chat.dart';
 import 'package:frosty/screens/channel/chat/stores/chat_tabs_store.dart';
 import 'package:frosty/screens/channel/chat/widgets/add_chat_dialog.dart';
 import 'package:frosty/utils.dart';
+import 'package:frosty/widgets/frosty_notification.dart';
 import 'package:frosty/widgets/profile_picture.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -226,12 +227,36 @@ class ChatTabs extends StatelessWidget {
                     ),
                   ),
                 ),
+              // Below the tabs, so that they can still be read and tapped.
+              Positioned(
+                top: topInset + tabBarHeight,
+                left: 0,
+                right: 0,
+                child: _buildNotification(),
+              ),
             ],
           ),
         );
       },
     );
   }
+
+  Widget _buildNotification() => Observer(
+    builder: (_) {
+      final chatStore = chatTabsStore.activeChatStore;
+      return AnimatedSwitcher(
+        duration: const Duration(milliseconds: 200),
+        switchInCurve: Curves.easeOut,
+        switchOutCurve: Curves.easeIn,
+        child: chatStore.notification != null
+            ? FrostyNotification(
+                message: chatStore.notification!,
+                onDismissed: chatStore.clearNotification,
+              )
+            : null,
+      );
+    },
+  );
 
   Widget _buildMoreActionsMenu(BuildContext context) {
     final settings = chatTabsStore.activeChatStore.settings;

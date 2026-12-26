@@ -187,6 +187,8 @@ class ModerationActions extends StatelessWidget {
     Navigator.pop(context);
     try {
       _notify(await action() ? done : failed);
+    } on LoginEndedException {
+      // The dialog says so.
     } on ApiException catch (e) {
       _notify('$failed. ${e.message}');
     }

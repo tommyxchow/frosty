@@ -64,9 +64,9 @@ class _CategoriesState extends State<Categories>
       edgeOffset: topPadding,
       onRefresh: () async {
         HapticFeedback.lightImpact();
-        await _categoriesStore.refreshCategories();
+        final error = await _categoriesStore.refreshCategories();
 
-        if (_categoriesStore.error case final error? when context.mounted) {
+        if (error != null && context.mounted) {
           showLoadError(context, error);
         }
       },

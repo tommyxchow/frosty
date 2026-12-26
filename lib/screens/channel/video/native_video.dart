@@ -21,6 +21,7 @@ class NativeVideo extends StatelessWidget {
             !nativeVideoStore.loading &&
             nativeVideoStore.offlineChannelInfo != null &&
             error == null;
+        final isAudioOnly = nativeVideoStore.isAudioOnlyMode && !isOffline;
 
         return ColoredBox(
           color: Colors.black,
@@ -35,33 +36,6 @@ class NativeVideo extends StatelessWidget {
                   !nativeVideoStore.hasPlayedOnce &&
                   !isOffline)
                 const ColoredBox(color: Colors.black, child: SizedBox.expand()),
-              if (error != null)
-                Align(
-                  alignment: const Alignment(0, 0.3),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 32),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          Icons.error_outline_rounded,
-                          color: Colors.amber.withValues(alpha: 0.7),
-                          size: 32,
-                        ),
-                        const SizedBox(height: 10),
-                        Text(
-                          error,
-                          style: const TextStyle(
-                            color: Colors.white60,
-                            fontSize: 13,
-                            height: 1.4,
-                          ),
-                          textAlign: TextAlign.center,
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
               if (isOffline)
                 const Center(
                   child: Icon(
@@ -70,36 +44,38 @@ class NativeVideo extends StatelessWidget {
                     size: 32,
                   ),
                 ),
-              if (nativeVideoStore.isAudioOnlyMode && !isOffline)
-                const ColoredBox(
-                  color: Colors.black,
-                  child: SizedBox.expand(
-                    child: Center(
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            Icons.headphones_rounded,
-                            color: Colors.white24,
-                            size: 32,
-                          ),
-                          SizedBox(height: 8),
-                          Text(
-                            'Audio Only',
-                            style: TextStyle(
-                              color: Colors.white24,
-                              fontSize: 13,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
+              if (isAudioOnly)
+                const ColoredBox(color: Colors.black, child: SizedBox.expand()),
+              if (error != null)
+                _BelowPlayButton(error, color: Colors.white60)
+              else if (isAudioOnly)
+                const _BelowPlayButton('Audio Only', color: Colors.white24),
             ],
           ),
         );
       },
     );
   }
+}
+
+/// Words on the black where a picture would be. The play button lies over the
+/// middle of the video, so nothing belongs there.
+class _BelowPlayButton extends StatelessWidget {
+  final String text;
+  final Color color;
+
+  const _BelowPlayButton(this.text, {required this.color});
+
+  @override
+  Widget build(BuildContext context) => Align(
+    alignment: const Alignment(0, 0.3),
+    child: Padding(
+      padding: const EdgeInsets.fromLTRB(32, 42, 32, 0),
+      child: Text(
+        text,
+        style: TextStyle(color: color, fontSize: 13, height: 1.4),
+        textAlign: TextAlign.center,
+      ),
+    ),
+  );
 }

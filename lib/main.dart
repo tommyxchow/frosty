@@ -13,7 +13,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_mobx/flutter_mobx.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
-import 'package:frosty/apis/base_api_client.dart' show ApiException;
+import 'package:frosty/apis/base_api_client.dart'
+    show ApiException, LoginEndedException;
 import 'package:frosty/apis/bttv_api.dart';
 import 'package:frosty/apis/dio_client.dart';
 import 'package:frosty/apis/ffz_api.dart';
@@ -402,6 +403,8 @@ class _MyAppState extends State<MyApp> {
         );
 
         navigatorKey.currentState?.push(route);
+      } on LoginEndedException {
+        // The dialog says so.
       } catch (e) {
         // If we get here, there was most likely an error with the Twitch API call and/or this isn't really a channel link
         debugPrint('Failed to open link $uri due to error: $e');

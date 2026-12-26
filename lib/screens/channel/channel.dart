@@ -17,7 +17,6 @@ import 'package:frosty/theme.dart';
 import 'package:frosty/utils/context_extensions.dart';
 import 'package:frosty/widgets/blurred_container.dart';
 import 'package:frosty/widgets/draggable_divider.dart';
-import 'package:frosty/widgets/frosty_notification.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:simple_pip_mode/actions/pip_actions_layout.dart';
 import 'package:simple_pip_mode/simple_pip.dart';
@@ -540,38 +539,13 @@ class _VideoChatState extends State<VideoChat>
       builder: (context) {
         final bool chatOnly = !settingsStore.showVideo;
 
-        return Stack(
-          children: [
-            ChatTabs(
-              key: _chatKey,
-              chatTabsStore: _chatTabsStore,
-              // In chat-only mode, account for the blurred AppBar height
-              listPadding: chatOnly
-                  ? EdgeInsets.only(top: context.safePaddingTop)
-                  : null,
-            ),
-            Observer(
-              builder: (_) => AnimatedSwitcher(
-                duration: const Duration(milliseconds: 200),
-                switchInCurve: Curves.easeOut,
-                switchOutCurve: Curves.easeIn,
-                child: _chatStore.notification != null
-                    ? Align(
-                        alignment: Alignment.topCenter,
-                        child: Padding(
-                          padding: EdgeInsets.only(
-                            top: chatOnly ? context.safePaddingTop : 0,
-                          ),
-                          child: FrostyNotification(
-                            message: _chatStore.notification!,
-                            onDismissed: _chatStore.clearNotification,
-                          ),
-                        ),
-                      )
-                    : null,
-              ),
-            ),
-          ],
+        return ChatTabs(
+          key: _chatKey,
+          chatTabsStore: _chatTabsStore,
+          // In chat-only mode, account for the blurred AppBar height
+          listPadding: chatOnly
+              ? EdgeInsets.only(top: context.safePaddingTop)
+              : null,
         );
       },
     );
