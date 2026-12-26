@@ -1,10 +1,11 @@
 # Presses the button in the middle of the video, BUTTON, until it has turned into
-# THEN. On a slow phone the controls can be gone again before the tap.
+# THEN. A slow phone takes so long to find it that the controls are gone again, so
+# after a try by name come two quick taps: one for the controls, one on the button.
 appId: com.tommychow.frosty
 ---
 - evalScript: ${output.pressed = false}
 - repeat:
-    times: 4
+    times: 3
     while:
       true: ${!output.pressed}
     commands:
@@ -13,10 +14,26 @@ appId: com.tommychow.frosty
           text: ${BUTTON}
           optional: true
           waitToSettleTimeoutMs: 500
-      - runFlow: show-controls.yaml
+      - runFlow:
+          file: has-turned.yaml
+          env:
+            THEN: ${THEN}
       - runFlow:
           when:
-            visible: ${THEN}
+            true: ${!output.pressed}
           commands:
-            - evalScript: ${output.pressed = true}
+            # Until the controls are gone, or the first tap would hide them.
+            - runScript:
+                file: tell.js
+                env:
+                  ORDER: '{"do": "wait", "seconds": 6}'
+            - tapOn:
+                point: 50%,19%
+                repeat: 2
+                delay: 800
+                waitToSettleTimeoutMs: 500
+            - runFlow:
+                file: has-turned.yaml
+                env:
+                  THEN: ${THEN}
 - assertTrue: ${output.pressed}
