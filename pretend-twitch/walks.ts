@@ -88,9 +88,10 @@ async function tellWhatWasOnScreen(folder: string) {
     ...new Set([attributes.text, attributes.accessibilityText, attributes.hintText].filter(Boolean)),
     ...children.flatMap(wordsIn),
   ] as string[];
-  // Maestro says what a script threw only in its log.
+  // Maestro says what a script threw only in its log. Scrolling until something
+  // is there leaves "not found" lines too, also when it works.
   for (const file of new Glob('**/maestro.log').scanSync(folder)) {
-    const thrown = (await Bun.file(join(folder, file)).text()).match(/Error: .{0,600}/g);
+    const thrown = (await Bun.file(join(folder, file)).text()).match(/Error: (?!.*ElementNotFound).{0,600}/g);
     if (thrown) console.log(`Errors in ${file}:\n${[...new Set(thrown)].slice(0, 8).map((it) => `  ${it}`).join('\n')}`);
   }
   // Maestro keeps the screen only for a step that failed.
