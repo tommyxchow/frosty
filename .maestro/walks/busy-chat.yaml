@@ -19,7 +19,7 @@ tags: [motion]
 - waitForAnimationToEnd:
     timeout: 5000
 - takeScreenshot: busy-chat-newest
-# The crowd waits for this one, which would be gone again before a slow phone has looked.
+# The crowd pauses, or a slow phone would lose this one before it has looked.
 - runScript:
     file: parts/tell.js
     env:
@@ -31,30 +31,37 @@ tags: [motion]
 - extendedWaitUntil:
     visible: .*Something rude.*
     timeout: 10000
+# A dozen lines more, so that it stays in view when the list moves down a bit.
 - runScript:
     file: parts/tell.js
     env:
-      ORDER: '{"do": "talk a lot", "channel": "mapletree", "perSecond": 8, "seconds": 90, "people": 60}'
+      ORDER: '{"do": "talk a lot", "channel": "mapletree", "perSecond": 12, "seconds": 1, "people": 60}'
+- waitForAnimationToEnd:
+    timeout: 5000
 # A busy emulator can swallow a swipe. A person would swipe again too.
 - repeat:
     times: 3
     while:
-      notVisible: .*Go to newest.*|.*new message.*
+      notVisible: .*Go to newest.*
     commands:
       - swipe:
           start: 50%,45%
-          end: 50%,80%
-          duration: 400
+          end: 50%,65%
+          duration: 1000
       - extendedWaitUntil:
-          visible: .*Go to newest.*|.*new message.*
+          visible: .*Go to newest.*
           timeout: 5000
           optional: true
-- assertVisible: .*Go to newest.*|.*new message.*
-# On a slow phone the crowd has already pushed it out.
-- scrollUntilVisible:
-    element: .*Something rude.*
-    direction: UP
-    timeout: 30000
+- assertVisible: .*Something rude.*
+- runScript:
+    file: parts/tell.js
+    env:
+      ORDER: '{"do": "talk a lot", "channel": "mapletree", "perSecond": 8, "seconds": 90, "people": 60}'
+- extendedWaitUntil:
+    visible: '.*\d+ new messages.*'
+    timeout: 10000
+# The list has to stay where it is, with everything the crowd writes.
+- assertVisible: .*Something rude.*
 - runScript:
     file: parts/tell.js
     env:
