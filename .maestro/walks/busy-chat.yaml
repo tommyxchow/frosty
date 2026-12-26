@@ -19,6 +19,11 @@ tags: [motion]
 - waitForAnimationToEnd:
     timeout: 5000
 - takeScreenshot: busy-chat-newest
+# The crowd waits for this one, which would be gone again before a slow phone has looked.
+- runScript:
+    file: parts/tell.js
+    env:
+      ORDER: '{"do": "be quiet"}'
 - runScript:
     file: parts/tell.js
     env:
@@ -26,6 +31,10 @@ tags: [motion]
 - extendedWaitUntil:
     visible: .*Something rude.*
     timeout: 10000
+- runScript:
+    file: parts/tell.js
+    env:
+      ORDER: '{"do": "talk a lot", "channel": "mapletree", "perSecond": 8, "seconds": 90, "people": 60}'
 - swipe:
     start: 50%,45%
     end: 50%,80%
