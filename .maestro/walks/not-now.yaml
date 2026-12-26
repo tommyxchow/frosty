@@ -15,12 +15,13 @@ name: not-now
     visible: .*Twitch ended your login.*
     timeout: 20000
 - tapOn: Not now
-- takeScreenshot: not-now
-# Checking that it isn't there would wait until it's gone, so this looks for it.
+# Checking that it isn't there would wait until it's gone, so this looks for it,
+# and before the picture, since a message goes away in a few seconds.
 - runFlow:
     when:
       visible: .*didn't allow this.*
     commands:
       - assertTrue: ${false}
+- takeScreenshot: not-now
 - assertVisible: .*Rowan.*
 - takeScreenshot: not-now-top

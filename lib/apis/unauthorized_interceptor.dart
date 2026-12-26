@@ -51,6 +51,26 @@ class UnauthorizedInterceptor extends Interceptor {
         return;
       }
 
+      // Getting a guest's token is part of the check below, which would wait
+      // for itself here.
+      if (!'${err.requestOptions.uri}'.startsWith(twitchHelixUrl)) {
+        handler.reject(err);
+        return;
+      }
+
+      // Others can be refused before this one. Then the login may already be
+      // known to have ended, or somebody is asking Twitch about it now.
+      final sentWith = err.requestOptions.headers['Authorization'];
+      final running = _runningCheck;
+      var check = running != null && running.login == sentWith
+          ? await running.result
+          : null;
+      if (check == SignInCheck.ended ||
+          sentWith != null && sentWith == _endedLogin) {
+        handler.reject(err.copyWith(error: const LoginEndedException()));
+        return;
+      }
+
       // Moderator actions without scopes → opt-in Enable flow, not a generic
       // "missing permissions" re-login for core scopes.
       if (isTwitchModeratorActionPath(path) &&
@@ -66,21 +86,14 @@ class UnauthorizedInterceptor extends Interceptor {
         return;
       }
 
-      // Getting a guest's token is part of the check below, which would wait
-      // for itself here.
-      if (!'${err.requestOptions.uri}'.startsWith(twitchHelixUrl)) {
-        handler.reject(err);
-        return;
-      }
-
       // Refused with a token that is no longer the current one, like a list that
       // was still loading when they signed out.
-      final sentWith = err.requestOptions.headers['Authorization'];
-      final isCurrent = sentWith == _authStore.headersTwitch['Authorization'];
-      final check = isCurrent ? await _checkSignIn() : null;
+      if (sentWith == _authStore.headersTwitch['Authorization']) {
+        check ??= await _checkSignIn();
+      }
 
       handler.reject(
-        sentWith != null && sentWith == _endedLogin
+        check == SignInCheck.ended
             ? err.copyWith(error: const LoginEndedException())
             : err,
       );
@@ -101,11 +114,21 @@ class UnauthorizedInterceptor extends Interceptor {
   /// that were sent with it can still be refused later.
   String? _endedLogin;
 
+  /// The login Twitch is being asked about, until they are logged out if it has
+  /// ended.
+  ({Object? login, Future<SignInCheck> result})? _runningCheck;
+
   Future<SignInCheck> _checkSignIn() async {
     final login = _authStore.headersTwitch['Authorization'];
-    final check = await _authStore.checkSignIn();
-    if (check == SignInCheck.ended) _endedLogin = login;
-    return check;
+    final result = _authStore.checkSignIn();
+    _runningCheck = (login: login, result: result);
+    try {
+      final check = await result;
+      if (check == SignInCheck.ended) _endedLogin = login;
+      return check;
+    } finally {
+      _runningCheck = null;
+    }
   }
 
   /// Says that the sign-in ended if the [check] found that. It also signed them

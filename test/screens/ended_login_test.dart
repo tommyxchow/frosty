@@ -3,7 +3,6 @@ import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:frosty/apis/base_api_client.dart';
 import 'package:frosty/screens/channel/chat/widgets/chat_tabs.dart';
 import 'package:frosty/screens/home/home.dart';
 import 'package:frosty/screens/home/home_store.dart';
@@ -161,6 +160,7 @@ void main() {
       WidgetTester tester, {
       required bool hasEnded,
       required void Function(TestApp app) then,
+      Duration? behind,
     }) => place.ask(tester, (body) {
       return withApp(tester, (app) async {
         await app.signIn(moderator: true, moderates: ['2002']);
@@ -168,8 +168,11 @@ void main() {
           app.http.dio.httpClientAdapter = _Refusing(
             app.http.dio.httpClientAdapter,
             hasEnded: hasEnded,
+            behind: behind,
           );
+          if (behind != null) app.twitchApi.getTopCategories().ignore();
         });
+        await tester.after(5);
         await tester.settle();
         then(app);
         // Notices go away by themselves, and those timers have to end.
@@ -178,25 +181,31 @@ void main() {
       });
     });
 
-    testWidgets('$what after the login has ended shows only the dialog', (
-      tester,
-    ) async {
-      await refused(
-        tester,
-        hasEnded: true,
-        then: (app) {
-          expect(app.auth.isLoggedIn, isFalse);
-          expect(dialog.hitTestable(), findsOneWidget);
-          expect(find.byType(SnackBar), findsNothing);
-          expect(find.byType(FrostyNotification), findsNothing);
-          expect(find.textContaining("didn't allow this"), findsNothing);
-          for (final chat in find.byType(ChatTabs).evaluate()) {
-            final tabs = (chat.widget as ChatTabs).chatTabsStore;
-            expect(tabs.activeChatStore.notification, isNull);
-          }
-        },
-      );
-    });
+    for (final (moment, behind) in [
+      ('after the login has ended', null),
+      // Going on as a guest takes a while too.
+      ('while they are being logged out', const Duration(milliseconds: 600)),
+      ('when the dialog is already there', const Duration(seconds: 2)),
+    ]) {
+      testWidgets('$what $moment shows only the dialog', (tester) async {
+        await refused(
+          tester,
+          hasEnded: true,
+          behind: behind,
+          then: (app) {
+            expect(app.auth.isLoggedIn, isFalse);
+            expect(dialog.hitTestable(), findsOneWidget);
+            expect(find.byType(SnackBar), findsNothing);
+            expect(find.byType(FrostyNotification), findsNothing);
+            expect(find.textContaining("didn't allow this"), findsNothing);
+            for (final chat in find.byType(ChatTabs).evaluate()) {
+              final tabs = (chat.widget as ChatTabs).chatTabsStore;
+              expect(tabs.activeChatStore.notification, isNull);
+            }
+          },
+        );
+      });
+    }
 
     testWidgets('$what while logged in says that Twitch refused it', (
       tester,
@@ -232,30 +241,38 @@ void main() {
     });
   });
 
-  testWidgets('what was still on its way when the login ended is quiet too', (
-    tester,
-  ) async {
-    await withApp(tester, (app) async {
-      await app.signIn();
-      await app.show(const Text('Home'));
-      app.http.dio.httpClientAdapter = _Refusing(
-        app.http.dio.httpClientAdapter,
-        hasEnded: true,
-        slow: '/helix/games/top',
-      );
-      Object? late;
-      app.twitchApi.getTopCategories().then<void>(
-        (_) {},
-        onError: (Object e) => late = e,
-      );
-      app.twitchApi.getTopStreams().ignore();
-      await tester.after(1);
-      expect(dialog, findsOneWidget);
-      expect(late, isNull, reason: 'it is still on its way');
+  testWidgets('colors that are still open after the login has ended can be '
+      'closed with Save', (tester) async {
+    await places['saving a color for the name']!.ask(tester, (body) {
+      return withApp(tester, (app) async {
+        await app.signIn();
+        await body(app, () {
+          app.http.dio.httpClientAdapter = _Refusing(
+            app.http.dio.httpClientAdapter,
+            hasEnded: true,
+            behind: const Duration(seconds: 5),
+            guestTakes: const Duration(seconds: 3),
+          );
+          app.twitchApi.getTopCategories().ignore();
+        });
+        // Going on as a guest takes a while, and the user is gone by then.
+        await tester.pumpUntil(
+          () => app.auth.user.details == null,
+          waitingFor: 'the logout to begin',
+        );
+        expect(app.auth.isLoggedIn, isTrue);
+        await tester.tap(find.text('Coral').last);
+        await tester.pump();
+        expect(tester.takeException(), isNull);
 
-      await tester.after(5);
-      expect(late, isA<LoginEndedException>());
-      expect(dialog, findsOneWidget);
+        await tester.after(8);
+        await tester.tapAndWait(find.text('Not now'));
+        await tester.tapAndWait(find.text('Coral').last);
+        await tester.tapAndWait(find.text('Save'));
+        await tester.settle();
+        expect(find.text('Save'), findsNothing);
+        expect(find.byType(SnackBar), findsNothing);
+      });
     });
   });
 
@@ -353,15 +370,24 @@ Future<void> _comeBackTo(
 /// Twitch, once it refuses whatever comes with the login. A guest still gets
 /// answers from [_others].
 class _Refusing implements HttpClientAdapter {
-  _Refusing(this._others, {required this.hasEnded, this.slow});
+  _Refusing(
+    this._others, {
+    required this.hasEnded,
+    this.behind,
+    this.guestTakes = const Duration(milliseconds: 400),
+  });
 
   final HttpClientAdapter _others;
 
   /// Whether the login is no good anymore, or only not good enough for this.
   final bool hasEnded;
 
-  /// Where the answer takes five seconds.
-  final String? slow;
+  /// How long after the first refused request the others are. Checking the login
+  /// takes 400 milliseconds then, and going on as a guest [guestTakes].
+  final Duration? behind;
+  final Duration guestTakes;
+
+  var _isFirst = true;
 
   @override
   Future<ResponseBody> fetch(
@@ -369,12 +395,24 @@ class _Refusing implements HttpClientAdapter {
     Stream<Uint8List>? requestStream,
     Future<void>? cancelFuture,
   ) async {
+    final behind = this.behind;
+    if (behind != null) {
+      final isCheck = options.uri.path == '/oauth2/validate';
+      if (isCheck) {
+        final isGuest = !'${options.headers['Authorization']}'.endsWith(
+          ' FAKE-TOKEN',
+        );
+        await Future<void>.delayed(
+          isGuest ? guestTakes : const Duration(milliseconds: 400),
+        );
+      } else if (!_isFirst) {
+        await Future<void>.delayed(behind);
+      }
+      _isFirst = false;
+    }
     final header = '${options.headers['Authorization']}';
     if (!header.endsWith(' FAKE-TOKEN')) {
       return _others.fetch(options, requestStream, cancelFuture);
-    }
-    if (options.uri.path == slow) {
-      await Future<void>.delayed(const Duration(seconds: 5));
     }
     final isCheck = options.uri.path == '/oauth2/validate';
     return ResponseBody.fromString(

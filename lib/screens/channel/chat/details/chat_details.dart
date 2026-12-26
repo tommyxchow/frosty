@@ -218,17 +218,28 @@ class _ChatDetailsState extends State<ChatDetails> {
     return null;
   }
 
+  /// Closes the colors and the menu under them, or it covers the message. A
+  /// dialog on top of them stays.
+  void _closeMenus(BuildContext context) => Navigator.of(
+    context,
+  ).popUntil((route) => route is! ModalBottomSheetRoute);
+
   Future<void> _handleColorUpdate(BuildContext context, String color) async {
+    final user = widget.chatStore.auth.user.details;
+    if (user == null) {
+      // Their login ended while the colors were open.
+      _closeMenus(context);
+      return;
+    }
     final success = await widget.chatStore.twitchApi.updateUserChatColor(
-      userId: widget.chatStore.auth.user.details!.id,
+      userId: user.id,
       color: color,
     );
 
     if (!context.mounted) return;
     final messenger = ScaffoldMessenger.of(context);
 
-    // Close the menu under the colors too, or it covers the message.
-    Navigator.of(context).popUntil((route) => route is! PopupRoute);
+    _closeMenus(context);
 
     // Their login ended, and a dialog says so.
     if (!success && !widget.chatStore.auth.isLoggedIn) return;
@@ -483,7 +494,9 @@ class _ChatColorPickerModalState extends State<_ChatColorPickerModal> {
   }
 
   Widget _buildPreview() {
-    if (selectedColor == null) return const SizedBox.shrink();
+    if (selectedColor == null || widget.chatStore.auth.user.details == null) {
+      return const SizedBox.shrink();
+    }
 
     // Create a realistic preview using the current user's chat state and badges
     return Padding(
