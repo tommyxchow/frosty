@@ -116,6 +116,8 @@ function logUntil(end: number): string[] {
       .split('\n')
       .filter((line) => Number(line.trim().split(/\s/)[0]) < end);
   }
+  // Without --app this may be an Android phone, and only a Mac has an iPhone's log.
+  if (process.platform !== 'darwin') return [];
   // Runner is the app. Only Flutter and the video player say what matters here.
   const { stdout, stderr } = Bun.spawnSync([
     'xcrun', 'simctl', 'spawn', process.env.DEVICE ?? 'booted', 'log', 'show', '--style', 'compact',
