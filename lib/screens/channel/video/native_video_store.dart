@@ -688,14 +688,15 @@ abstract class NativeVideoStoreBase
 
     // It had been stopped from somewhere else, like the lock screen. One that
     // breaks can also say that it stopped, but only right before. One that
-    // breaks once more was told to play again.
+    // breaks once more was told to play again, unless the phone reset it.
     final pausedAt = _pausedAt;
     _brokeWhilePaused =
-        _paused &&
-        _hasPlayedOnce &&
-        !_staysPaused &&
-        pausedAt != null &&
-        _now().difference(pausedAt) > VideoTimingConstants.pauseOfAnError;
+        (isReset && _brokeWhilePaused) ||
+        (_paused &&
+            _hasPlayedOnce &&
+            !_staysPaused &&
+            pausedAt != null &&
+            _now().difference(pausedAt) > VideoTimingConstants.pauseOfAnError);
 
     _loading = false;
     _paused = true;

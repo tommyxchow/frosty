@@ -131,6 +131,26 @@
     "note": "Its lock screen says that it plays, whether the player can or not."
   },
   {
+    "name": "a media reset after a video broke during a call doesn't start it, and coming back does",
+    "given": { "playing": true, "phone": "ios" },
+    "when": [
+      { "at": 5, "player": "pause" },
+      { "at": 20, "player": "error", "message": "Broken" },
+      { "at": 30, "player": "error", "code": "mediaServicesWereReset", "message": "Reset" },
+      { "at": 40, "app": "comes back" },
+      { "at": 41, "player": "play" }
+    ],
+    "then": {
+      "asks": [
+        { "at": 30, "ask": "shut down" },
+        { "at": 40, "ask": "permission", "as": "guest" },
+        { "at": 40, "ask": "load" }
+      ],
+      "shows": [{ "at": 41, "paused": false, "loading": false, "error": null }],
+      "until": 60
+    }
+  },
+  {
     "name": "Android's player that tries again from the lock screen and breaks again is loaded afresh",
     "given": { "playing": true, "phone": "android" },
     "when": [
