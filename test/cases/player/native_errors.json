@@ -151,6 +151,63 @@
     }
   },
   {
+    "name": "a video that keeps breaking after 14 seconds is brought back 3 times and then says so",
+    "given": { "playing": true },
+    "when": [
+      { "at": 14, "player": "error", "message": "Broken" },
+      { "at": 15, "player": "play" },
+      { "at": 29, "player": "error", "message": "Broken" },
+      { "at": 30, "player": "play" },
+      { "at": 44, "player": "error", "message": "Broken" },
+      { "at": 45, "player": "play" },
+      { "at": 59, "player": "error", "message": "Broken" }
+    ],
+    "then": {
+      "asks": [
+        { "at": 14, "ask": "permission", "as": "guest" },
+        { "at": 14, "ask": "load" },
+        { "at": 29, "ask": "permission", "as": "guest" },
+        { "at": 29, "ask": "load" },
+        { "at": 44, "ask": "permission", "as": "guest" },
+        { "at": 44, "ask": "load" }
+      ],
+      "shows": [
+        { "at": 44, "error": null },
+        { "at": 59, "loading": false, "error": "The video stopped. Tap refresh, or turn off Frosty's player in Settings, under Video." }
+      ],
+      "until": 90
+    },
+    "note": "An iPhone plays what it has for that long before it says that a video broke."
+  },
+  {
+    "name": "a minute of good playback forgives the breaks before it",
+    "given": { "playing": true },
+    "when": [
+      { "at": 14, "player": "error", "message": "Broken" },
+      { "at": 15, "player": "play" },
+      { "at": 29, "player": "error", "message": "Broken" },
+      { "at": 30, "player": "play" },
+      { "at": 44, "player": "error", "message": "Broken" },
+      { "at": 45, "player": "play" },
+      { "at": 105, "player": "buffering" },
+      { "at": 106, "player": "play" },
+      { "at": 120, "player": "error", "message": "Broken" }
+    ],
+    "then": {
+      "asks": [
+        { "at": 14, "ask": "permission", "as": "guest" },
+        { "at": 14, "ask": "load" },
+        { "at": 29, "ask": "permission", "as": "guest" },
+        { "at": 29, "ask": "load" },
+        { "at": 44, "ask": "permission", "as": "guest" },
+        { "at": 44, "ask": "load" },
+        { "at": 120, "ask": "permission", "as": "guest" },
+        { "at": 120, "ask": "load" }
+      ],
+      "shows": [{ "at": 120, "error": null }]
+    }
+  },
+  {
     "name": "Android's player that tries again from the lock screen and breaks again is loaded afresh",
     "given": { "playing": true, "phone": "android" },
     "when": [

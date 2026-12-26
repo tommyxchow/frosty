@@ -110,6 +110,14 @@ abstract class NativeVideoStoreBase
   /// then, what it says is about the last one.
   var _streamHandedOver = false;
   var _totalRefreshAttempts = 0;
+
+  /// How often a player that broke was loaded afresh. An iPhone can play for more
+  /// than [VideoTimingConstants.shortPlayWindow] before it says that a stream is
+  /// broken, so these are only forgiven after a longer time.
+  var _breaks = 0;
+
+  /// Since when the stream plays without a break.
+  DateTime? _playsSince;
   var _highLatencyCount = 0;
 
   /// Timestamp of the most recent transition into `_onPlaying`. A subsequent
@@ -649,6 +657,7 @@ abstract class NativeVideoStoreBase
       _scheduleOverlayHide();
     }
     _lastPlayingStart = _now();
+    _playsSince ??= _lastPlayingStart;
     _scheduleHealthyPlaybackRecoveryReset(_lastPlayingStart!);
     if (_pendingQuality case final quality?) setStreamQuality(quality);
     _updateLatency();
@@ -705,7 +714,7 @@ abstract class NativeVideoStoreBase
     _initializing = false;
     _isQualitySwitching = false;
     _stallRecoveryTimer?.cancel();
-    _healthyPlaybackTimer?.cancel();
+    _endGoodPlayback();
     // Written for developers, so it goes in the report and not on the screen.
     final errorMessage = eventData?['message'] as String? ?? 'Playback error';
     final statusCode = eventData?['statusCode'] as int?;
@@ -746,7 +755,7 @@ abstract class NativeVideoStoreBase
     // What the player holds is of no use anymore. A play press loads it afresh.
     _pendingRefreshOnResume = true;
     // No words while the app still tries by itself.
-    _loading = !_staysPaused && !_refreshCapReached();
+    _loading = !_staysPaused && !_hasBrokenTooOften;
 
     // Check stream liveness before doing anything about it — an offline channel
     // is expected to 404 and the overlay handles it.
@@ -768,7 +777,7 @@ abstract class NativeVideoStoreBase
           );
         }
         if (_isOffline) return;
-        if (_lastCheckFailed || _refreshCapReached()) {
+        if (_lastCheckFailed || _hasBrokenTooOften) {
           _loading = false;
           _showErrorOrNoConnection(_videoStopped);
         } else if (!_staysPaused) {
@@ -788,9 +797,10 @@ abstract class NativeVideoStoreBase
       if (_disposed || generation != _initGeneration) return;
       if (!_paused || _staysPaused) return;
       _totalRefreshAttempts++;
+      _breaks++;
       debugPrint(
         'NativeVideoStore: player error, refreshing '
-        '(attempt $_totalRefreshAttempts/${VideoTimingConstants.maxRefreshAttempts})',
+        '(attempt $_breaks/${VideoTimingConstants.maxRefreshAttempts})',
       );
       _handleRefresh(userInitiated: false);
     }
@@ -872,8 +882,12 @@ abstract class NativeVideoStoreBase
   bool _refreshCapReached() =>
       _totalRefreshAttempts >= VideoTimingConstants.maxRefreshAttempts;
 
+  bool get _hasBrokenTooOften =>
+      _refreshCapReached() ||
+      _breaks >= VideoTimingConstants.maxRefreshAttempts;
+
   void _onPaused() {
-    _healthyPlaybackTimer?.cancel();
+    _endGoodPlayback();
     if (!_paused) _pausedAt = _now();
     _paused = true;
     _syncPipPlaybackState(isPlaying: false);
@@ -1012,7 +1026,7 @@ abstract class NativeVideoStoreBase
   /// count it as a bounce. Three bounces in a row flips the stall-error
   /// message to the CDN-trouble variant.
   void _recordShortPlayBounceIfNeeded() {
-    _healthyPlaybackTimer?.cancel();
+    _endGoodPlayback();
     final start = _lastPlayingStart;
     if (start == null) return;
     final elapsed = _now().difference(start);
@@ -1030,9 +1044,20 @@ abstract class NativeVideoStoreBase
       if (_disposed || _isStalled || _lastPlayingStart != playingStartedAt) {
         return;
       }
-      _forgetFailures();
+      _totalRefreshAttempts = 0;
+      _shortPlayBounceCount = 0;
       _lastPlayingStart = null;
     });
+  }
+
+  void _endGoodPlayback() {
+    _healthyPlaybackTimer?.cancel();
+    final since = _playsSince;
+    _playsSince = null;
+    if (since == null) return;
+    if (_now().difference(since) >= VideoTimingConstants.forgivesBreaks) {
+      _breaks = 0;
+    }
   }
 
   /// How long to wait before the next stall-recovery full refresh, based on
@@ -1205,6 +1230,7 @@ abstract class NativeVideoStoreBase
   void _forgetFailures() {
     _totalRefreshAttempts = 0;
     _shortPlayBounceCount = 0;
+    _breaks = 0;
   }
 
   /// Plays a paused stream from live, not from where the pause began. Android's

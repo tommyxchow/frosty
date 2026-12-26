@@ -33,6 +33,9 @@ class VideoTimingConstants {
   /// treated as a failed-recovery bounce rather than a fresh successful start.
   static const shortPlayWindow = Duration(seconds: 10);
 
+  /// How long a stream has to play on for the times it broke not to count anymore.
+  static const forgivesBreaks = Duration(minutes: 1);
+
   /// Number of short-play bounces required before surfacing a tailored error.
   static const int shortPlayLoopThreshold = 3;
 
