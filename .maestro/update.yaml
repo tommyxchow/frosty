@@ -5,8 +5,19 @@ name: update
 ---
 - launchApp
 - extendedWaitUntil:
-    visible: .*Raking leaves.*
+    visible: .*Raking leaves.*|Release notes
     timeout: 60000
+- waitForAnimationToEnd:
+    timeout: 5000
+# An iPhone forgets that they were read, if the update comes seconds after that.
+- runFlow:
+    when:
+      visible: Release notes
+    commands:
+      - tapOn: Back
+- extendedWaitUntil:
+    visible: .*Raking leaves.*
+    timeout: 20000
 - waitForAnimationToEnd:
     timeout: 5000
 - takeScreenshot: update-still-signed-in
