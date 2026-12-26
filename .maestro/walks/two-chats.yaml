@@ -26,7 +26,7 @@ name: two-chats
     text: Chat
     waitToSettleTimeoutMs: 500
 - inputText: I can help
-# Ten seconds after Send Frosty says that it's lost, on top of the tabs. A slow phone can
+# Ten seconds after Send Frosty says that it's lost, for five seconds. A slow phone can
 # miss that, and then it sends again. Looking for the tab can take longer than that, so
 # the first tap goes where it usually is. An Android of another shape looks for it next.
 - evalScript: ${output.switched = false}
@@ -76,15 +76,12 @@ name: two-chats
           commands:
             - evalScript: ${output.switched = true}
       - evalScript: ${output.missed = !output.missed}
+- assertVisible: .*Please stop, Aspen.*
 - extendedWaitUntil:
     visible: 'MapleTree: Your message wasn''t sent.*'
     timeout: 30000
 - takeScreenshot: two-chats-lost
-- assertVisible: .*Please stop, Aspen.*
-# The message lies on top of the tabs for five seconds.
-- extendedWaitUntil:
-    notVisible: 'MapleTree: Your message wasn''t sent.*'
-    timeout: 30000
+# The message is below the tabs, so they can be tapped while it's there.
 - tapOn:
     text: MapleTree
     waitToSettleTimeoutMs: 500

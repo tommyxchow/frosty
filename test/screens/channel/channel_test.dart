@@ -1,11 +1,15 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:frosty/screens/channel/chat/stores/chat_tabs_store.dart';
 import 'package:frosty/screens/channel/chat/widgets/chat_bottom_bar.dart';
 import 'package:frosty/screens/channel/chat/widgets/chat_message.dart';
+import 'package:frosty/screens/channel/chat/widgets/chat_tabs.dart';
 import 'package:frosty/screens/channel/video/stream_info_bar.dart';
 import 'package:frosty/widgets/chat_input/chat_text_field.dart';
+import 'package:frosty/widgets/frosty_notification.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../support/cases.dart';
+import '../../support/fake_emotes.dart';
 import '../../support/fake_player.dart';
 import '../../support/fake_web_view.dart';
 import '../../support/records.dart';
@@ -822,6 +826,97 @@ void main() {
         expect(close, findsOneWidget);
         await screen.wait(const Duration(milliseconds: 5300));
         expect(close, findsNothing);
+      });
+    });
+
+    group('a notice', () {
+      const notSent = "Your message wasn't sent. It's still in the text box.";
+
+      ChatTabsStore storeOf(WidgetTester tester) =>
+          tester.widget<ChatTabs>(find.byType(ChatTabs)).chatTabsStore;
+
+      Future<Rect> show(WidgetTester tester, ChannelScreen screen) async {
+        storeOf(tester).activeChatStore.updateNotification(notSent);
+        await screen.wait(const Duration(milliseconds: 300));
+        return tester.getRect(find.byType(FrostyNotification));
+      }
+
+      for (final MapEntry(key: where, value: size) in {
+        'upright': phonePortrait,
+        'sideways': phoneLandscape,
+      }.entries) {
+        for (final showVideo in [true, false]) {
+          final settings = {'showVideo': showVideo};
+          final how = '$where with the video ${showVideo ? 'on' : 'off'}';
+
+          testWidgets('is right below the tabs of two chats, $how', (
+            tester,
+          ) async {
+            await _opened(tester, size: size, settings: settings, (
+              app,
+              screen,
+            ) async {
+              storeOf(tester).addTab(
+                channelId: '1002',
+                channelLogin: 'fern',
+                displayName: 'Fern',
+              );
+              await screen.settle();
+              final notice = await show(tester, screen);
+
+              final tabs = tester.getRect(find.byType(ReorderableListView));
+              expect(notice.top, tabs.bottom);
+              await tester.tap(find.widgetWithText(InputChip, 'Rowan'));
+              expect(storeOf(tester).activeTabIndex, 0);
+              await screen.settle();
+            });
+          });
+
+          testWidgets('is at the top of a chat on its own, $how', (
+            tester,
+          ) async {
+            tester.view.padding = const FakeViewPadding(top: 44);
+            await _opened(tester, size: size, settings: settings, (
+              app,
+              screen,
+            ) async {
+              final notice = await show(tester, screen);
+              final chat = tester.getRect(screen.chat);
+              final title = !showVideo && size == phonePortrait
+                  ? 44 + kToolbarHeight
+                  : 0;
+              expect(notice.top, chat.top + title);
+            });
+          });
+        }
+      }
+
+      testWidgets('is right below the channels of a shared chat', (
+        tester,
+      ) async {
+        await withApp(tester, (app) async {
+          final screen = ChannelScreen(tester, app);
+          answerChannelInfo(app, stream: streamJson());
+          answerChannelInfo(
+            app,
+            channel: channelJson(),
+            login: 'fern',
+            id: '1002',
+          );
+          answerSharedChat(app.http, ['1001', '1002']);
+          await screen.open();
+          await screen.connectChat();
+          app.sockets.chat.latest.send(
+            '${chatLine('hello', channel: 'rowan', tags: {'source-room-id': '1001'})}\r\n',
+          );
+          await tester.pumpUntil(
+            () => find.byType(InputChip).evaluate().length == 2,
+            waitingFor: 'the channels',
+          );
+          final notice = await show(tester, screen);
+          final tabs = tester.getRect(find.byType(ReorderableListView));
+          expect(notice.top, tabs.bottom);
+        });
       });
     });
 

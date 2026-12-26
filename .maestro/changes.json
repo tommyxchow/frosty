@@ -377,6 +377,14 @@
             "video-stopped-only-sound"
           ],
           "look": "Nothing lies behind the play button or the pause button, and the words are below it."
+        },
+        {
+          "what": "With two chats open, the message about one that got lost is right below the tabs. Tapping a tab works while it's there.",
+          "walk": "two-chats",
+          "pictures": [
+            "two-chats-lost"
+          ],
+          "look": "The names on both tabs can be read, and the message starts right below them."
         }
       ]
     },
