@@ -8,8 +8,11 @@ name: reading-back
     file: parts/tell.js
     env:
       ORDER: '{"do": "talk a lot", "channel": "mapletree", "perSecond": 30, "seconds": 1, "people": 60}'
-- waitForAnimationToEnd:
-    timeout: 3000
+# Until the crowd is quiet, or what it still says pushes the next line away.
+- runScript:
+    file: parts/tell.js
+    env:
+      ORDER: '{"do": "wait", "seconds": 3}'
 - runScript:
     file: parts/tell.js
     env:
@@ -21,8 +24,10 @@ name: reading-back
     file: parts/tell.js
     env:
       ORDER: '{"do": "talk a lot", "channel": "mapletree", "perSecond": 12, "seconds": 1, "people": 60, "startAt": 40}'
-- waitForAnimationToEnd:
-    timeout: 5000
+- runScript:
+    file: parts/tell.js
+    env:
+      ORDER: '{"do": "wait", "seconds": 3}'
 # A busy emulator can swallow a swipe. A person would swipe again too.
 - repeat:
     times: 3
