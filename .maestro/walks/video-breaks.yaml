@@ -22,13 +22,14 @@ name: video-breaks
 - runScript:
     file: parts/tell.js
     env:
-      ORDER: '{"do": "wait for a new video"}'
+      ORDER: '{"do": "wait", "seconds": 30}'
+- runFlow: parts/show-controls.yaml
+- takeScreenshot: video-breaks-plays-on
+# Later than the picture, since an older app never asks for another one.
 - runScript:
     file: parts/tell.js
     env:
-      ORDER: '{"do": "wait", "seconds": 20}'
-- runFlow: parts/show-controls.yaml
-- takeScreenshot: video-breaks-plays-on
+      ORDER: '{"do": "wait for a new video", "seconds": 1}'
 - assertVisible: Pause
 - assertNotVisible: The video .*
 - runScript:

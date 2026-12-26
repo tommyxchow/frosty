@@ -411,6 +411,8 @@
             "video-breaks-for-good-dark",
             "video-breaks-sideways"
           ],
+          "before": "video-breaks-plays-on",
+          "beforeShows": ".*rror.*",
           "look": "The words over the last picture are easy to read, upright and on its side."
         },
         {
@@ -418,7 +420,9 @@
           "walk": "search-and-setting",
           "pictures": [
             "search-and-setting-exact"
-          ]
+          ],
+          "before": "search-and-setting-exact",
+          "beforeShows": "Hazelnut.*"
         },
         {
           "what": "In merged chats, a line about a room starts with the picture of its channel.",
@@ -427,6 +431,8 @@
             "merged-chats-room-light",
             "merged-chats-room-dark"
           ],
+          "before": "merged-chats-room-light",
+          "beforeShows": ".*This room is now in emote-only mode.*",
           "look": "The two lines about emote-only mode have different pictures, the same ones as the messages."
         },
         {
@@ -443,6 +449,8 @@
             "reading-back-before",
             "reading-back-after"
           ],
+          "before": "reading-back-after",
+          "beforeShows": ".*Timed out for.*",
           "look": "\"Oaks take their time\" is at the same height in both."
         }
       ]
