@@ -74,19 +74,22 @@ class RecentEmotesPanel extends StatelessWidget {
                 child: Padding(
                   padding: const EdgeInsets.all(8),
                   child: Center(
-                    child: FrostyCachedNetworkImage(
-                      imageUrl: matchingEmotes.isNotEmpty
-                          ? matchingEmotes.first.url
-                          : emote.url,
-                      color: matchingEmotes.isNotEmpty
-                          ? null
-                          : const Color.fromRGBO(255, 255, 255, 0.5),
-                      colorBlendMode: matchingEmotes.isNotEmpty
-                          ? null
-                          : BlendMode.modulate,
-                      height:
-                          emote.height?.toDouble() ?? defaultEmoteSize,
-                      width: emote.width?.toDouble(),
+                    child: Semantics(
+                      label: emote.name,
+                      child: FrostyCachedNetworkImage(
+                        imageUrl: matchingEmotes.isNotEmpty
+                            ? matchingEmotes.first.url
+                            : emote.url,
+                        color: matchingEmotes.isNotEmpty
+                            ? null
+                            : const Color.fromRGBO(255, 255, 255, 0.5),
+                        colorBlendMode: matchingEmotes.isNotEmpty
+                            ? null
+                            : BlendMode.modulate,
+                        height:
+                            emote.height?.toDouble() ?? defaultEmoteSize,
+                        width: emote.width?.toDouble(),
+                      ),
                     ),
                   ),
                 ),

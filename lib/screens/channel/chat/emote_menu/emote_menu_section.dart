@@ -71,14 +71,17 @@ class _EmoteMenuSectionState extends State<EmoteMenuSection>
                 child: Padding(
                   padding: const EdgeInsets.all(5.0),
                   child: Center(
-                    child: FrostyCachedNetworkImage(
-                      imageUrl: emote.url,
-                      height: emote.height?.toDouble() ?? defaultEmoteSize,
-                      width: emote.width?.toDouble(),
-                      color: isUsable
-                          ? null
-                          : const Color.fromRGBO(255, 255, 255, 0.5),
-                      colorBlendMode: isUsable ? null : BlendMode.modulate,
+                    child: Semantics(
+                      label: emote.name,
+                      child: FrostyCachedNetworkImage(
+                        imageUrl: emote.url,
+                        height: emote.height?.toDouble() ?? defaultEmoteSize,
+                        width: emote.width?.toDouble(),
+                        color: isUsable
+                            ? null
+                            : const Color.fromRGBO(255, 255, 255, 0.5),
+                        colorBlendMode: isUsable ? null : BlendMode.modulate,
+                      ),
                     ),
                   ),
                 ),

@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frosty/models/emotes.dart';
 import 'package:frosty/screens/channel/chat/emote_menu/emote_menu_section.dart';
@@ -84,6 +85,26 @@ void main() {
 
       await _toggle(screen);
       expect(find.text('Recent'), findsNothing);
+    });
+  });
+
+  testWidgets('a screen reader can say the name of an emote', (tester) async {
+    await withChat(tester, answers: _everyKind, (screen) async {
+      SemanticsData said() =>
+          tester.getSemantics(_tapArea('sevenChannel')).getSemanticsData();
+
+      await _toggle(screen);
+      await _openTab(screen, '7TV');
+      expect(said().label, 'sevenChannel');
+      expect(said().hasAction(SemanticsAction.tap), isTrue);
+
+      // The menu shows what was just picked when it opens again.
+      await screen.tap(_tapArea('sevenChannel'));
+      await _toggle(screen);
+      await _toggle(screen);
+      expect(find.byType(RecentEmotesPanel), findsOneWidget);
+      expect(said().label, 'sevenChannel');
+      expect(said().hasAction(SemanticsAction.tap), isTrue);
     });
   });
 
