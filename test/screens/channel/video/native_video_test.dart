@@ -35,6 +35,29 @@ void _expectNothingBehind(
   expect(text.top, greaterThanOrEqualTo(drawn.bottom));
 }
 
+/// How far [words] stand out with [picture] in the video. From 4.5 on, small
+/// ones are easy to read.
+double _contrast(WidgetTester tester, Finder words, Color picture) {
+  var behind = picture;
+  // What lies between the picture and the words, from the back to the front.
+  for (final each
+      in find
+          .descendant(
+            of: find.byType(NativeVideo),
+            matching: find.byType(ColoredBox),
+          )
+          .evaluate()
+          .skip(1)) {
+    behind = Color.alphaBlend((each.widget as ColoredBox).color, behind);
+  }
+  final color = tester.widget<Text>(words).style!.color!;
+  final light = [
+    Color.alphaBlend(color, behind).computeLuminance(),
+    behind.computeLuminance(),
+  ]..sort();
+  return (light.last + 0.05) / (light.first + 0.05);
+}
+
 void main() {
   testWidgets('a live channel plays, with nothing over the picture', (
     tester,
@@ -108,6 +131,27 @@ void main() {
     });
   });
 
+  testWidgets('the words over a stopped video read on any picture', (
+    tester,
+  ) async {
+    await withApp(tester, (app) async {
+      final screen = ChannelScreen(tester, app);
+      answerChannelInfo(app, stream: streamJson());
+      await screen.open();
+      await screen.play();
+      await screen.breakForGood();
+
+      final words = find.textContaining('The video stopped.');
+      for (final picture in [Colors.white, Colors.grey, Colors.black]) {
+        expect(
+          _contrast(tester, words, picture),
+          greaterThanOrEqualTo(4.5),
+          reason: '$picture',
+        );
+      }
+    });
+  });
+
   testWidgets(
     'a stream that will not load is tried three more times, then says '
     'so',
@@ -174,6 +218,10 @@ void main() {
       await pick('Audio Only');
       expect(find.text('Audio Only'), findsOneWidget);
       _expectNothingBehind('Pause', screen, words: 'Audio Only');
+      expect(
+        _contrast(tester, find.text('Audio Only'), Colors.white),
+        greaterThanOrEqualTo(4.5),
+      );
       await pick('720p60');
       expect(find.text('Audio Only'), findsNothing);
 
