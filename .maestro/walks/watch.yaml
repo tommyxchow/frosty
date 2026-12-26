@@ -72,11 +72,11 @@ tags: [motion]
 - waitForAnimationToEnd:
     timeout: 4000
 - runFlow: parts/show-controls.yaml
-- stopRecording
-- takeScreenshot: watch-back-to-live
+# The controls stay for five seconds, so nothing slow comes before this.
 - copyTextFrom:
-    # The iPhone calls it by its name, and Android only says how many seconds.
     text: .*\d+s|.*How far the video is behind live.*
+- takeScreenshot: watch-back-to-live
+- stopRecording
 - runScript:
     file: parts/near-live.js
     env:
