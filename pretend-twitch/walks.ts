@@ -141,6 +141,8 @@ async function walk(name: string, files: Record<string, string>) {
       ...(message ? { message: message.trim() } : {}),
     });
   }
+  // After each, since a run that takes too long is stopped.
+  await Bun.write(join(output, 'results.json'), JSON.stringify({ walks: results, unknown: [...server.unknown] } satisfies Saved, null, 1));
   return folder;
 }
 
@@ -179,7 +181,6 @@ for (let time = 1; time <= times; time++) {
   }
 }
 await server.stop();
-await Bun.write(join(output, 'results.json'), JSON.stringify({ walks: results, unknown: [...server.unknown] } satisfies Saved, null, 1));
 
 const counted = results.filter(({ run }) => !run.includes('before'));
 const lines = ['| Walk | Passed | Seconds |', '| --- | --- | --- |'];

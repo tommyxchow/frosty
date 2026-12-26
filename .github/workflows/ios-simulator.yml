@@ -227,17 +227,32 @@ jobs:
           path: pictures
           if-no-files-found: ignore
           retention-days: 14
-  walks:
-    name: Build and walk
+  # The walks. The app is built once, and then several simulators share them.
+  walks-app:
+    name: Build the test app
     if: inputs.walks != ''
     runs-on: xcode-27
-    timeout-minutes: 90
+    timeout-minutes: 45
+    outputs:
+      walks: ${{ steps.pick.outputs.walks }}
+      parts: ${{ steps.pick.outputs.parts }}
     # No step here may use a secret, and the build needs none.
     steps:
       - *checkout
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
           bun-version: 1.5.0
+      # A simulator takes about 13 walks in half an hour.
+      - name: Pick the walks
+        id: pick
+        run: |
+          [ "$WALKS" = all ] && WALKS=
+          walks=$(bun pretend-twitch/walks.ts --list "$WALKS")
+          phones=$(( ($(wc -w <<< "$walks") + 12) / 13 ))
+          echo "walks=$walks" >> "$GITHUB_OUTPUT"
+          echo "parts=$(seq "$phones" | jq -Rnc --arg all "$phones" '[inputs + "/" + $all]')" >> "$GITHUB_OUTPUT"
+        env:
+          WALKS: ${{ inputs.walks }}
       - *flutter
       - *trim
       - *keys
@@ -247,7 +262,6 @@ jobs:
       - *device-cache
       - *new-device
       - *save-device
-      - *start
       - *native
       - *save-native
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -256,23 +270,6 @@ jobs:
           ref: ${{ inputs.before }}
           path: older
           persist-credentials: false
-      # Nothing on this phone may reach the real Twitch, whatever a walk taps. The
-      # simulator asks this Mac where a name is. Everything else is still there.
-      - name: Take the real Twitch off the network
-        run: |
-          hosts=$(grep -ohE '\}[a-z0-9.-]+\.[a-z]+' lib/addresses.dart | tr -d '}'
-            printf '%s\n' m.twitch.tv passport.twitch.tv clips.twitch.tv static.twitchcdn.net \
-              www.7tv.app cdn.7tv.app www.betterttv.com cdn.frankerfacez.com)
-          # An iPhone asks for the newer kind of address too.
-          for host in $hosts; do printf '0.0.0.0 %s\n:: %s\n' "$host" "$host"; done | sudo tee -a /etc/hosts
-          sudo dscacheutil -flushcache
-          for host in $hosts; do
-            found=$(dscacheutil -q host -a name "$host" | awk '/address:/ { print $2 }' | sort -u | tr '\n' ' ')
-            case "$found" in
-              '0.0.0.0 ' | '0.0.0.0 :: ' | ':: 0.0.0.0 ') ;;
-              *) echo "::error::This phone may reach the real $host, at: $found"; exit 1 ;;
-            esac
-          done
       - name: Build the Dart code for the pretend Twitch and add it to the app
         run: |
           define() { printf '%s' "$1" | base64; }
@@ -297,31 +294,80 @@ jobs:
             (cd older && flutter pub get --enforce-lockfile)
             make_app older Old
           fi
-      - name: Walk
+          # An artifact on its own drops which files are programs.
+          cd "$RUNNER_TEMP" && tar -cf "$GITHUB_WORKSPACE/test-app.tar" *.app
+      # Unlike the app of the job above, this one was built without a secret.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: test-app
+          path: test-app.tar
+          retention-days: 1
+  walk:
+    name: Walk ${{ matrix.part }}
+    needs: walks-app
+    runs-on: xcode-27
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        part: ${{ fromJSON(needs.walks-app.outputs.parts) }}
+    steps:
+      - *checkout
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: 1.5.0
+      - *keys
+      - *device-cache
+      - *new-device
+      - *start
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: test-app
+      # Nothing on this phone may reach the real Twitch, whatever a walk taps. The
+      # simulator asks this Mac where a name is. Everything else is still there.
+      - name: Take the real Twitch off the network
         run: |
+          hosts=$(grep -ohE '\}[a-z0-9.-]+\.[a-z]+' lib/addresses.dart | tr -d '}'
+            printf '%s\n' m.twitch.tv passport.twitch.tv clips.twitch.tv static.twitchcdn.net \
+              www.7tv.app cdn.7tv.app www.betterttv.com cdn.frankerfacez.com)
+          # An iPhone asks for the newer kind of address too.
+          for host in $hosts; do printf '0.0.0.0 %s\n:: %s\n' "$host" "$host"; done | sudo tee -a /etc/hosts
+          sudo dscacheutil -flushcache
+          for host in $hosts; do
+            found=$(dscacheutil -q host -a name "$host" | awk '/address:/ { print $2 }' | sort -u | tr '\n' ' ')
+            case "$found" in
+              '0.0.0.0 ' | '0.0.0.0 :: ' | ':: 0.0.0.0 ') ;;
+              *) echo "::error::This phone may reach the real $host, at: $found"; exit 1 ;;
+            esac
+          done
+      - name: Walk
+        # Shorter than the job's, which would throw away what was tried until then.
+        timeout-minutes: 75
+        run: |
+          tar -xf test-app.tar -C "$RUNNER_TEMP"
           for _ in {1..90}; do [ -f "$RUNNER_TEMP/maestro.zip" ] && break; sleep 2; done
           [ -f "$RUNNER_TEMP/maestro.zip" ] || { cat "$RUNNER_TEMP/curl.log"; exit 1; }
           echo "$MAESTRO_SHA256  $RUNNER_TEMP/maestro.zip" | shasum -a 256 -c
           unzip -q "$RUNNER_TEMP/maestro.zip" -d "$RUNNER_TEMP"
           xcrun simctl bootstatus "$DEVICE" -b
-          [ "$WALKS" = all ] && WALKS=
           [ -d "$RUNNER_TEMP/Old.app" ] && older=(--old-app "$RUNNER_TEMP/Old.app")
           MAESTRO="$RUNNER_TEMP/maestro/bin/maestro" \
-            bun pretend-twitch/walks.ts --app "$RUNNER_TEMP/New.app" ${older[@]+"${older[@]}"} --times "$TIMES" "$WALKS"
+            bun pretend-twitch/walks.ts --app "$RUNNER_TEMP/New.app" ${older[@]+"${older[@]}"} --times "$TIMES" --part "$PART" "$WALKS"
         env:
-          WALKS: ${{ inputs.walks }}
+          PART: ${{ matrix.part }}
           TIMES: ${{ inputs.times }}
+          WALKS: ${{ needs.walks-app.outputs.walks }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}
         with:
-          name: walks
+          name: walks-${{ strategy.job-index }}
           path: build/walks
           if-no-files-found: ignore
           retention-days: 14
   report:
     name: Report
-    needs: walks
-    if: ${{ !cancelled() && inputs.walks != '' }}
+    needs: [walks-app, walk]
+    if: ${{ !cancelled() && needs.walks-app.outputs.walks != '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -333,20 +379,17 @@ jobs:
           bun-version: 1.5.0
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          pattern: walks
+          pattern: walks-*
           path: walked
       - name: Make the page
         run: |
           # Makes the recordings small.
           sudo apt-get install -y --no-install-recommends ffmpeg > /dev/null
-          [ "$WALKS" = all ] && WALKS=
-          walks="$(bun pretend-twitch/walks.ts --list "$WALKS")${BEFORE:+ update}"
-          bun pretend-twitch/report.ts --phone 'an iPhone' --expect "$walks" ${PRINT:+--print} walked
+          bun pretend-twitch/report.ts --phone 'an iPhone' --expect "$WALKS" ${PRINT:+--print} walked
           cat build/report/report.md >> "$GITHUB_STEP_SUMMARY"
         env:
-          BEFORE: ${{ inputs.before }}
           PRINT: ${{ inputs.print && '1' || '' }}
-          WALKS: ${{ inputs.walks }}
+          WALKS: ${{ needs.walks-app.outputs.walks }}${{ inputs.before && ' update' || '' }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: report

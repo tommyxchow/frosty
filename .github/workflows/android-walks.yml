@@ -186,6 +186,8 @@ jobs:
           "$adb" logcat -G 16M
           echo "ADB=$adb" >> "$GITHUB_ENV"
       - name: Walk
+        # Shorter than the job's, which would throw away what was tried until then.
+        timeout-minutes: 45
         run: |
           [ -f old.apk ] && older=(--old-app old.apk)
           bun pretend-twitch/walks.ts --app new.apk "${older[@]}" --times "${TIMES:-1}" --part "$PART" "$WALKS"

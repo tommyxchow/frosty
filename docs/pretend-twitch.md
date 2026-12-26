@@ -24,7 +24,7 @@ A walk takes a picture before it checks what's on it, so one that stops still sh
 
 The branch has to be pushed. Which walks run:
 
-- **All of them:** as above. Android shares them between phones and takes about 20 minutes. The one Mac takes about an hour, so use it once Android is green.
+- **All of them:** as above. Both build the app once and share the walks between phones. Android takes about 20 minutes. The iPhone takes three Macs, and longer, so use it once Android is green.
 - **One or a few:** `-f walks="read-chat moderate"`, on either.
 - **Only those a change touches:** a pull request that touches the app does this on Android by itself. For an iPhone, ask which they are first:
 
