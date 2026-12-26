@@ -31,12 +31,7 @@ name: every-emote
     file: parts/tell.js
     env:
       ORDER: '{"do": "behave"}'
-- tapOn:
-    text: Log in
-    waitToSettleTimeoutMs: 500
-- extendedWaitUntil:
-    visible: Authorize
-    timeout: 60000
+- runFlow: parts/log-in-again.yaml
 - takeScreenshot: every-emote-login-page
 - tapOn:
     text: Authorize

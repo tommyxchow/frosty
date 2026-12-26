@@ -20,12 +20,7 @@ name: say-no-to-emotes
     waitToSettleTimeoutMs: 500
 - waitForAnimationToEnd:
     timeout: 3000
-- tapOn:
-    text: Log in
-    waitToSettleTimeoutMs: 500
-- extendedWaitUntil:
-    visible: Refuse
-    timeout: 60000
+- runFlow: parts/log-in-again.yaml
 - tapOn:
     text: Refuse
     waitToSettleTimeoutMs: 500
@@ -46,12 +41,7 @@ name: say-no-to-emotes
 - waitForAnimationToEnd:
     timeout: 3000
 - assertVisible: Log in again to see all your emotes.
-- tapOn:
-    text: Log in
-    waitToSettleTimeoutMs: 500
-- extendedWaitUntil:
-    visible: Authorize
-    timeout: 60000
+- runFlow: parts/log-in-again.yaml
 - tapOn:
     text: Use Hazel's account
     waitToSettleTimeoutMs: 500
