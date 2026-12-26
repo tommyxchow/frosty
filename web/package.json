@@ -11,10 +11,11 @@
     "upload": "opennextjs-cloudflare build && opennextjs-cloudflare upload",
     "cf-typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts",
     "lint": "eslint",
-    "typecheck": "tsc --noEmit",
-    "format": "prettier . --write",
+    "typecheck": "bun check",
+    "format": "bun fmt",
+    "format:check": "bun fmt --check",
     "clean": "node -e \"['.next','.open-next','node_modules'].forEach(p=>require('fs').rmSync(p,{recursive:true,force:true}))\"",
-    "nuke": "node -e \"['.next','.open-next','node_modules','pnpm-lock.yaml'].forEach(p=>require('fs').rmSync(p,{recursive:true,force:true}))\""
+    "nuke": "node -e \"['.next','.open-next','node_modules','bun.lock'].forEach(p=>require('fs').rmSync(p,{recursive:true,force:true}))\""
   },
   "dependencies": {
     "@base-ui/react": "^1.10.0",
@@ -46,14 +47,21 @@
     "eslint-plugin-react-you-might-not-need-an-effect": "^1.4.1",
     "next-devtools-mcp": "^0.4.2",
     "postcss": "^8.5.35",
-    "prettier": "^3.10.3",
-    "prettier-plugin-organize-imports": "^4.3.0",
-    "prettier-plugin-tailwindcss": "^0.8.1",
     "shadcn": "^4.24.1",
     "tailwindcss": "^4.3.5",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.77.0",
     "wrangler": "^4.177.0"
   },
-  "packageManager": "pnpm@10.34.10"
+  "overrides": {
+    "next-devtools-mcp>@modelcontextprotocol/sdk": "^1.32.0"
+  },
+  "trustedDependencies": [
+    "esbuild",
+    "msw",
+    "sharp",
+    "unrs-resolver",
+    "workerd"
+  ],
+  "packageManager": "bun@1.5.0"
 }

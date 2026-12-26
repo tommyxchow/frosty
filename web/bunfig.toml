@@ -1,0 +1,8 @@
+[install]
+# Bun takes a release the minute it's published, which is when a hijacked package does its harm.
+# Three days, in seconds. Versions already in bun.lock are left alone.
+minimumReleaseAge = 259200
+# `bun add` writes `1.2.3`, not `^1.2.3`.
+exact = true
+# Only packages listed in package.json can be imported. Bun's default for a single package is hoisted.
+linker = "isolated"

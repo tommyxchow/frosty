@@ -42,3 +42,22 @@ updates:
     ignore:
       - dependency-name: "*"
         update-types: ["version-update:semver-major"]
+
+  # Keep the website's packages up to date. Dependabot has no security updates for
+  # Bun, and this covers only what web/package.json names. CI doesn't check web/, so
+  # run the checks in web/AGENTS.md before merging one.
+  - package-ecosystem: "bun"
+    directory: "/web"
+    schedule:
+      interval: "weekly"
+    cooldown:
+      default-days: 7
+    groups:
+      web:
+        update-types:
+          - "minor"
+          - "patch"
+    ignore:
+      # typescript-eslint and eslint-config-next need it below 6.1.
+      - dependency-name: "typescript"
+        versions: [">=6.1.0"]
