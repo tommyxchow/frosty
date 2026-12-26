@@ -1,5 +1,6 @@
 // The live video of the pretend Twitch: twenty seconds with a counter in the
-// picture, over and over. video/ holds it cut in ten parts, and once in one piece.
+// picture, over and over. video/ holds it cut in ten parts, those again with only
+// the sound, and once in one piece.
 import { join } from 'node:path';
 
 const parts = 10;
@@ -28,13 +29,13 @@ export const listQualities = (address: string) =>
       `#EXT-X-STREAM-INF:BANDWIDTH=${bandwidth},RESOLUTION=${size},CODECS="avc1.42C01E,mp4a.40.2",FRAME-RATE=${rate}.000`,
       `${address}/${name}.m3u8`,
     ]),
-    // Only the sound, which has no size. The parts still have the picture in them.
-    '#EXT-X-STREAM-INF:BANDWIDTH=160000,CODECS="mp4a.40.2",VIDEO="audio_only"',
+    // Only the sound, which has no size.
+    '#EXT-X-STREAM-INF:BANDWIDTH=160000,CODECS="mp4a.40.2"',
     `${address}/audio_only.m3u8`,
   ]);
 
 /** The last half minute of the stream, which players ask for again and again. */
-export function listParts(now = Date.now()) {
+export function listParts(now = Date.now(), kind = '') {
   const last = newest(now);
   const first = last - 14;
   return playlist([
@@ -48,17 +49,18 @@ export function listParts(now = Date.now()) {
       ...(part % parts === 0 && part !== first ? ['#EXT-X-DISCONTINUITY'] : []),
       `#EXT-X-PROGRAM-DATE-TIME:${new Date(part * secondsEach * 1000).toISOString()}`,
       `#EXTINF:${secondsEach}.000,live`,
-      `${part}.ts`,
+      `${part}${kind}.ts`,
     ]),
   ]);
 }
 
 /** Answers for everything under [path] of the stream's own address. */
 export function streamFile(path: string): Response {
-  if (path.endsWith('.m3u8')) return listParts();
-  const part = Number(path.match(/(\d+)\.ts$/)?.[1]);
+  if (path.endsWith('.m3u8')) return listParts(Date.now(), path.endsWith('/audio_only.m3u8') ? '-sound' : '');
+  const [, number, kind = ''] = path.match(/(\d+)(-sound)?\.ts$/) ?? [];
+  const part = Number(number);
   if (path.endsWith('/clip.mp4')) return file('clip.mp4');
-  return Number.isInteger(part) ? file(`${part % parts}.ts`) : new Response(null, { status: 404 });
+  return Number.isInteger(part) ? file(`${part % parts}${kind}.ts`) : new Response(null, { status: 404 });
 }
 
 /**

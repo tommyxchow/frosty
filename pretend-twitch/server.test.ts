@@ -536,6 +536,21 @@ describe('emotes', () => {
   });
 });
 
+/** The kinds of stream in a part of an MPEG-TS video, from its program map. */
+function kindsIn(part: Uint8Array): number[] {
+  for (let at = 0; at < part.length; at += 188) {
+    const id = ((part[at + 1] & 0x1f) << 8) | part[at + 2];
+    if (id !== 0x1000) continue;
+    const table = at + 5 + part[at + 4];
+    const end = table + 3 + (((part[table + 1] & 0x0f) << 8) | part[table + 2]) - 4;
+    const kinds: number[] = [];
+    let entry = table + 12 + (((part[table + 10] & 0x0f) << 8) | part[table + 11]);
+    for (; entry < end; entry += 5 + (((part[entry + 3] & 0x0f) << 8) | part[entry + 4])) kinds.push(part[entry]);
+    return kinds;
+  }
+  return [];
+}
+
 describe('the video', () => {
   const playlist = (channel: string) => get(`https://usher.ttvnw.net/api/channel/hls/${channel}.m3u8`);
 
@@ -557,6 +572,23 @@ describe('the video', () => {
     for (const name of [names[0], names[14]]) {
       const part = await fetch(new URL(name, qualities[0]));
       expect(new Uint8Array(await part.arrayBuffer())[0]).toBe(0x47);
+    }
+  });
+
+  // An iPhone stops at a quality that says it's only sound and then has a picture,
+  // or that names a group nobody described.
+  test('the quality with only the sound has no picture in it', async () => {
+    await tell({ do: 'show video' });
+    const list = await (await playlist('mapletree')).text();
+    expect(list).not.toContain('VIDEO=');
+    const address = list.trim().split('\n').at(-1)!;
+    expect(address).toEndWith('/audio_only.m3u8');
+    const names = (await (await fetch(address)).text()).split('\n').filter((it) => it.endsWith('.ts'));
+    expect(names).toHaveLength(15);
+    for (const name of names) {
+      const part = new Uint8Array(await (await fetch(new URL(name, address))).arrayBuffer());
+      // 0x1B would be a picture, and 0x0F is sound.
+      expect(kindsIn(part), name).toEqual([0x0f]);
     }
   });
 
