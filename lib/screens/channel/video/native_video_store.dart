@@ -619,6 +619,9 @@ abstract class NativeVideoStoreBase
     // During a refresh the last stream can still speak up. It isn't the first
     // picture of the new one.
     if (!_streamHandedOver) return;
+    // The lock screen of an iPhone says this for a player that broke too, which
+    // can't play again.
+    if (_isIOS && _brokeWhilePaused && !mustStop) return _reloadToPlay();
     // It had stopped and plays again, so it was started from somewhere else,
     // like the lock screen. A player that hadn't stopped yet only says once
     // more that it plays, and is about to do as the viewer asked.
@@ -684,11 +687,13 @@ abstract class NativeVideoStoreBase
     if (!isReset && _controllerInitialized && !_streamHandedOver) return;
 
     // It had been stopped from somewhere else, like the lock screen. One that
-    // breaks can also say that it stopped, but only right before.
+    // breaks can also say that it stopped, but only right before. One that
+    // breaks once more was told to play again.
     final pausedAt = _pausedAt;
     _brokeWhilePaused =
         _paused &&
         _hasPlayedOnce &&
+        !_staysPaused &&
         pausedAt != null &&
         _now().difference(pausedAt) > VideoTimingConstants.pauseOfAnError;
 

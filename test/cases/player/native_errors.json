@@ -109,15 +109,60 @@
     }
   },
   {
-    "name": "one that breaks while the lock screen paused it and then plays from there plays on",
-    "given": { "playing": true },
+    "name": "an iPhone's video that breaks while the lock screen paused it is loaded afresh by play there",
+    "given": { "playing": true, "phone": "ios" },
+    "when": [
+      { "at": 5, "lockScreen": "pause" },
+      { "at": 20, "player": "error", "message": "Broken" },
+      { "at": 40, "lockScreen": "play" },
+      { "at": 41, "player": "play" }
+    ],
+    "then": {
+      "asks": [
+        { "at": 40, "ask": "permission", "as": "guest" },
+        { "at": 40, "ask": "load" }
+      ],
+      "shows": [
+        { "at": 40, "loading": true, "error": null },
+        { "at": 41, "paused": false, "loading": false, "error": null }
+      ],
+      "until": 60
+    },
+    "note": "Its lock screen says that it plays, whether the player can or not."
+  },
+  {
+    "name": "Android's player that tries again from the lock screen and breaks again is loaded afresh",
+    "given": { "playing": true, "phone": "android" },
+    "when": [
+      { "at": 5, "lockScreen": "pause" },
+      { "at": 20, "player": "error", "message": "Broken" },
+      { "at": 40, "player": "error", "message": "Broken" }
+    ],
+    "then": {
+      "asks": [
+        { "at": 5, "ask": "window button", "to": "play" },
+        { "at": 20, "ask": "window button", "to": "play" },
+        { "at": 40, "ask": "permission", "as": "guest" },
+        { "at": 40, "ask": "load" },
+        { "at": 40, "ask": "window button", "to": "play" }
+      ],
+      "until": 42
+    }
+  },
+  {
+    "name": "one that breaks while Android's lock screen paused it and then plays from there plays on",
+    "given": { "playing": true, "phone": "android" },
     "when": [
       { "at": 5, "lockScreen": "pause" },
       { "at": 20, "player": "error", "message": "Broken" },
       { "at": 40, "lockScreen": "play" }
     ],
     "then": {
-      "asks": [],
+      "asks": [
+        { "at": 5, "ask": "window button", "to": "play" },
+        { "at": 20, "ask": "window button", "to": "play" },
+        { "at": 40, "ask": "window button", "to": "pause" }
+      ],
       "shows": [{ "at": 40, "paused": false, "loading": false, "error": null }],
       "until": 60
     }
