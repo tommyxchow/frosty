@@ -386,7 +386,7 @@ void main() {
       await tester.tapAndWait(_tab('Search'));
       expect(find.text('row'), findsOneWidget);
       expect(find.text('Go to channel "row"'), findsNothing);
-      expect(find.text('Unable to load channels'), findsOneWidget);
+      expect(find.text("Couldn't load channels"), findsOneWidget);
     });
   });
 

@@ -1,4 +1,4 @@
-# Finding a channel by a part of its name, and a setting that is still on after
+# Finding a channel by a part of its name, a name that nobody has, and a setting that is still on after
 # the app was closed.
 appId: com.tommychow.frosty
 name: search-and-setting
@@ -17,6 +17,11 @@ name: search-and-setting
 - takeScreenshot: search-and-setting
 # Enter puts the keyboard away.
 - pressKey: Enter
+- tapOn: Go to channel "birc"
+- extendedWaitUntil:
+    visible: There's no channel named "birc"
+    timeout: 20000
+- takeScreenshot: search-and-setting-nobody
 - tapOn: Settings
 - extendedWaitUntil:
     visible: Customize

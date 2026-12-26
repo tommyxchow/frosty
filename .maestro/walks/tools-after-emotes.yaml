@@ -1,0 +1,137 @@
+# Leaving the login page early changes nothing. Then turning on moderator tools, and
+# after that logging in again for the emotes. The tools are still there.
+appId: com.tommychow.frosty
+name: tools-after-emotes
+---
+- runFlow: parts/fresh.yaml
+- runScript:
+    file: parts/tell.js
+    env:
+      ORDER: '{"do": "leave out", "permission": "user:read:emotes"}'
+- runFlow: parts/sign-in-as-told.yaml
+- tapOn:
+    text: .*Planting a tree.*
+    waitToSettleTimeoutMs: 500
+- extendedWaitUntil:
+    visible: .*Buy my seeds, very cheap.*
+    timeout: 30000
+- longPressOn:
+    text: .*Buy my seeds, very cheap.*
+    waitToSettleTimeoutMs: 500
+- extendedWaitUntil:
+    visible: Turn on moderator tools.*
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: Turn on moderator tools.*
+    waitToSettleTimeoutMs: 500
+- extendedWaitUntil:
+    visible: Turn on|Authorize
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 3000
+- runFlow:
+    when:
+      visible: Turn on
+    commands:
+      - tapOn: Turn on
+- extendedWaitUntil:
+    visible: Authorize
+    timeout: 60000
+- tapOn:
+    text: Back
+    waitToSettleTimeoutMs: 500
+- extendedWaitUntil:
+    notVisible: Authorize
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: tools-after-emotes-left-early
+- assertVisible: .*Buy my seeds, very cheap.*
+- longPressOn:
+    text: .*Buy my seeds, very cheap.*
+    waitToSettleTimeoutMs: 500
+- extendedWaitUntil:
+    visible: Turn on moderator tools.*
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: Turn on moderator tools.*
+    waitToSettleTimeoutMs: 500
+- extendedWaitUntil:
+    visible: Turn on|Authorize
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 3000
+- runFlow:
+    when:
+      visible: Turn on
+    commands:
+      - tapOn: Turn on
+- extendedWaitUntil:
+    visible: Authorize
+    timeout: 60000
+- tapOn:
+    text: Authorize
+    waitToSettleTimeoutMs: 500
+- extendedWaitUntil:
+    notVisible: Authorize
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 3000
+- runScript:
+    file: parts/tell.js
+    env:
+      ORDER: '{"do": "behave"}'
+- tapOn:
+    text: Emote menu
+    waitToSettleTimeoutMs: 500
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: Twitch.*
+    waitToSettleTimeoutMs: 500
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: Log in
+    waitToSettleTimeoutMs: 500
+- extendedWaitUntil:
+    visible: Authorize
+    timeout: 60000
+- tapOn:
+    text: Authorize
+    waitToSettleTimeoutMs: 500
+- extendedWaitUntil:
+    notVisible: Authorize
+    timeout: 30000
+- extendedWaitUntil:
+    visible: Unlocked.*
+    timeout: 30000
+- tapOn:
+    text: Emote menu
+    waitToSettleTimeoutMs: 500
+- waitForAnimationToEnd:
+    timeout: 3000
+- longPressOn:
+    text: .*Buy my seeds, very cheap.*
+    waitToSettleTimeoutMs: 500
+- extendedWaitUntil:
+    visible: Time out 10 min
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: tools-after-emotes-still-there
+- tapOn:
+    text: Delete
+    waitToSettleTimeoutMs: 500
+- extendedWaitUntil:
+    visible: Message deleted
+    timeout: 30000
+- runScript:
+    file: parts/moderated.js
+    env:
+      ACTIONS: |
+        delete Buy my seeds, very cheap

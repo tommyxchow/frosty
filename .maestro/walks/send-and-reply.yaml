@@ -27,7 +27,7 @@ name: send-and-reply
     waitToSettleTimeoutMs: 500
 - waitForAnimationToEnd:
     timeout: 5000
-# The keyboard doesn't open by itself yet, which is in the cases' known-bugs.json.
+# copy-and-reply checks that the keyboard opens by itself. This is for a slow phone.
 - tapOn:
     text: Reply
     waitToSettleTimeoutMs: 500

@@ -36,7 +36,7 @@
     "when": [{ "at": 5, "player": "error", "message": "Gone" }, { "at": 29, "channel": "offline" }],
     "then": {
       "shows": [
-        { "at": 31.9, "error": "Gone" },
+        { "at": 31.9, "error": "The video stopped. Tap refresh, or turn off Frosty's player in Settings, under Video." },
         { "at": 32, "error": null, "offline": true, "player": false }
       ]
     }
@@ -216,7 +216,7 @@
         { "at": 33.9, "error": null, "loading": true },
         {
           "at": 34,
-          "error": "Native player failed to load. Try the legacy WebView player in Settings."
+          "error": "The video didn't load. Tap refresh, or turn off Frosty's player in Settings, under Video."
         }
       ]
     }

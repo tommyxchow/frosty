@@ -75,7 +75,7 @@
     "then": {
       "shown": [
         "Connecting to chat...",
-        "Welcome to MapleTree's chat!"
+        "Welcome to MapleTree's chat"
       ],
       "connected": true
     },

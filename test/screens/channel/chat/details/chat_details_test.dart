@@ -170,7 +170,7 @@ void main() {
         expect(screen.asked(_colorUrl).last, 'PUT user_id=9001&color=coral');
         expect(find.text('Save'), findsNothing);
         expect(
-          find.text('Chat color updated successfully!').hitTestable(),
+          find.text('Username color changed').hitTestable(),
           findsOneWidget,
         );
       });
@@ -188,7 +188,7 @@ void main() {
         await screen.tap(find.text('Save'));
         expect(
           find
-              .text('Failed to update chat color. Please try again.')
+              .text("Couldn't change your username color. Try again.")
               .hitTestable(),
           findsOneWidget,
         );
@@ -229,7 +229,7 @@ void main() {
         await screen.tap(find.text('Blue'));
         await screen.tap(find.text('Save'));
         expect(
-          find.text('Failed to update chat color. Please try again.'),
+          find.text("Couldn't change your username color. Try again."),
           findsOneWidget,
         );
       });

@@ -112,7 +112,7 @@ class _AddChatSheetState extends State<AddChatSheet> {
           setState(() {
             _results = [];
             _isLoading = false;
-            _errorMessage = 'Failed to search channels';
+            _errorMessage = "Couldn't search for channels";
           });
         }
       }
@@ -138,7 +138,7 @@ class _AddChatSheetState extends State<AddChatSheet> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const SectionHeader('Add Chat', isFirst: true),
+            const SectionHeader('Add chat', isFirst: true),
             Padding(
               padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
               child: TextField(

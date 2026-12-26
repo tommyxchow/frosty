@@ -1,0 +1,32 @@
+# Twitch answers slowly when the app opens. Somebody goes to Search meanwhile,
+# and the app doesn't pull them away when the answers come.
+appId: com.tommychow.frosty
+name: keeps-your-tab
+---
+- runFlow: parts/signed-in.yaml
+- runScript:
+    file: parts/tell.js
+    env:
+      ORDER: '{"do": "be slow", "call": "oauth2/validate", "seconds": 8}'
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible: Search.*Tab.*
+    timeout: 60000
+- tapOn: Search.*Tab.*
+- extendedWaitUntil:
+    visible: Search channels or categories
+    timeout: 30000
+- takeScreenshot: keeps-your-tab-before-the-answer
+# This tab is there once the answers are.
+- extendedWaitUntil:
+    visible: Following.*Tab.*
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: keeps-your-tab-after-the-answer
+- assertVisible: Search channels or categories
+- tapOn: Following.*
+- extendedWaitUntil:
+    visible: .*Raking leaves.*
+    timeout: 30000

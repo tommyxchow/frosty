@@ -1,0 +1,70 @@
+# Refusing on that login page, or picking another account there, keeps the login
+# and says what happened.
+appId: com.tommychow.frosty
+name: say-no-to-emotes
+---
+- runFlow: parts/fresh.yaml
+- runScript:
+    file: parts/tell.js
+    env:
+      ORDER: '{"do": "leave out", "permission": "user:read:emotes"}'
+- runFlow: parts/sign-in-as-told.yaml
+- runFlow: parts/open-maple.yaml
+- tapOn:
+    text: Emote menu
+    waitToSettleTimeoutMs: 500
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: Twitch.*
+    waitToSettleTimeoutMs: 500
+- waitForAnimationToEnd:
+    timeout: 3000
+- runFlow: parts/log-in-again.yaml
+- tapOn:
+    text: Refuse
+    waitToSettleTimeoutMs: 500
+- extendedWaitUntil:
+    visible: .*Frosty didn't get permission to see your emotes.*
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: say-no-to-emotes-refused
+- tapOn:
+    text: Close
+    waitToSettleTimeoutMs: 500
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: Back
+    waitToSettleTimeoutMs: 500
+- waitForAnimationToEnd:
+    timeout: 3000
+- assertVisible: Log in again to see all your emotes.
+- runFlow: parts/log-in-again.yaml
+- tapOn:
+    text: Use Hazel's account
+    waitToSettleTimeoutMs: 500
+- extendedWaitUntil:
+    visible: .*That's another Twitch account.*
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: say-no-to-emotes-another-account
+- tapOn:
+    text: Close
+    waitToSettleTimeoutMs: 500
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: Back
+    waitToSettleTimeoutMs: 500
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: Don't show this again
+    waitToSettleTimeoutMs: 500
+- waitForAnimationToEnd:
+    timeout: 3000
+- assertNotVisible: Log in again to see all your emotes.
+- takeScreenshot: say-no-to-emotes-put-away

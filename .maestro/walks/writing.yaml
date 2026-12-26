@@ -1,0 +1,18 @@
+# A long message shows how much room is left and stops at 500 characters.
+appId: com.tommychow.frosty
+name: writing
+---
+- runFlow: parts/in-chat.yaml
+- tapOn:
+    text: Chat
+    waitToSettleTimeoutMs: 500
+- inputText: 'abcdefghi abcdefghi abcdefghi abcdefghi abcdefghi abcdefghi abcdefghi abcdefghi abcdefghi '
+- inputText: 'abcdefghi abcdefghi abcdefghi abcdefghi abcdefghi abcdefghi abcdefghi abcdefghi abcdefghi '
+- inputText: 'abcdefghi abcdefghi abcdefghi abcdefghi abcdefghi abcdefghi abcdefghi abcdefghi abcdefghi '
+- inputText: 'abcdefghi abcdefghi abcdefghi abcdefghi abcdefghi abcdefghi abcdefghi abcdefghi abcdefghi '
+- inputText: 'abcdefghi abcdefghi abcdefghi abcdefghi abcdefghi abcdefghi abcdefghi abcdefghi abcdefghi '
+- assertVisible: 450 of 500 characters
+- takeScreenshot: writing-450
+- inputText: 123456789 123456789 123456789 123456789 123456789 and too much
+- assertVisible: 500 of 500 characters
+- takeScreenshot: writing-500

@@ -1,0 +1,52 @@
+# Pinning a channel, and then not following it anymore. It's still there, and also
+# under Offline when its stream ends.
+appId: com.tommychow.frosty
+name: pinned-offline
+---
+- runFlow: parts/signed-in.yaml
+- longPressOn:
+    text: .*Planting a tree.*
+    point: "90%,85%"
+- extendedWaitUntil:
+    visible: Pin Rowan
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn: Pin Rowan
+- waitForAnimationToEnd:
+    timeout: 5000
+- runScript:
+    file: parts/tell.js
+    env:
+      ORDER: '{"do": "unfollow", "channel": "rowan"}'
+- swipe:
+    start: 50%,30%
+    end: 50%,80%
+- waitForAnimationToEnd:
+    timeout: 5000
+- extendedWaitUntil:
+    visible: .*Planting a tree.*
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: pinned-offline-live
+- assertVisible: Pinned.*
+- runScript:
+    file: parts/tell.js
+    env:
+      ORDER: '{"do": "end stream", "channel": "rowan"}'
+- swipe:
+    start: 50%,30%
+    end: 50%,80%
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn: Offline.*
+- extendedWaitUntil:
+    visible: Rowan.*
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 5000
+- runFlow:
+    file: ../both-looks.yaml
+    env:
+      NAME: pinned-offline-offline

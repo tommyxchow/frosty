@@ -485,7 +485,7 @@
     },
     "then": {
       "shown": [],
-      "message": "No internet connection. Please check your network.",
+      "message": "Couldn't connect to Twitch. Check your internet connection.",
       "loading": false,
       "more": false,
       "asked": [
@@ -506,7 +506,7 @@
     },
     "then": {
       "shown": [],
-      "message": "No internet connection. Please check your network.",
+      "message": "Couldn't connect to Twitch. Check your internet connection.",
       "loading": false,
       "more": false,
       "asked": [
@@ -527,7 +527,7 @@
     },
     "then": {
       "shown": [],
-      "message": "Server error. Please try again later",
+      "message": "Twitch has a problem right now. Try again later.",
       "loading": false,
       "more": false,
       "asked": [
@@ -548,7 +548,7 @@
     },
     "then": {
       "shown": [],
-      "message": "Server error. Please try again later",
+      "message": "Twitch has a problem right now. Try again later.",
       "loading": false,
       "more": false,
       "asked": [
@@ -569,7 +569,7 @@
     },
     "then": {
       "shown": [],
-      "message": "Unexpected reply from the server. Please try again later",
+      "message": "Frosty couldn't read Twitch's answer. Try again later.",
       "loading": false,
       "more": false,
       "asked": [
@@ -590,7 +590,7 @@
     },
     "then": {
       "shown": [],
-      "message": "Unexpected reply from the server. Please try again later",
+      "message": "Frosty couldn't read Twitch's answer. Try again later.",
       "loading": false,
       "more": false,
       "asked": [
@@ -629,7 +629,7 @@
         "Rowan",
         "Maple"
       ],
-      "message": "Server error. Please try again later",
+      "message": "Twitch has a problem right now. Try again later.",
       "loading": false,
       "more": true,
       "asked": [
@@ -1001,7 +1001,7 @@
         "Rowan",
         "Maple"
       ],
-      "message": "Server error. Please try again later",
+      "message": "Twitch has a problem right now. Try again later.",
       "loading": false,
       "more": true,
       "asked": [
@@ -1043,7 +1043,7 @@
       "shown": [
         "Gardening"
       ],
-      "message": "Server error. Please try again later",
+      "message": "Twitch has a problem right now. Try again later.",
       "loading": false,
       "more": true,
       "asked": [

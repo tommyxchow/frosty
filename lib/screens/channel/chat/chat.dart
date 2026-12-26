@@ -303,7 +303,7 @@ class Chat extends StatelessWidget {
                         label: Text(
                           bufferCount > 0
                               ? '$bufferCount new ${bufferCount == 1 ? 'message' : 'messages'}'
-                              : 'Resume scroll',
+                              : 'Go to newest',
                           style: const TextStyle(
                             fontFeatures: [FontFeature.tabularFigures()],
                           ),

@@ -1,0 +1,60 @@
+# The list of a big chat's people, near its end, while 150 more write for the first
+# time. The names stay where they are, so the one somebody taps is the one that opens.
+appId: com.tommychow.frosty
+name: chatters
+---
+- runFlow: parts/in-chat.yaml
+- runScript:
+    file: parts/tell.js
+    env:
+      ORDER: '{"do": "talk a lot", "channel": "mapletree", "perSecond": 60, "seconds": 4, "people": 150}'
+- runScript:
+    file: parts/tell.js
+    env:
+      ORDER: '{"do": "wait", "seconds": 5}'
+- tapOn:
+    text: More
+    waitToSettleTimeoutMs: 500
+- extendedWaitUntil:
+    visible: Chatters
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: Chatters
+    waitToSettleTimeoutMs: 500
+- extendedWaitUntil:
+    visible: .*chatters so far.*
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: chatters-top
+- scrollUntilVisible:
+    element: acorn99
+    speed: 90
+    timeout: 60000
+- takeScreenshot: chatters-far-down
+# In the alphabet all of them come before acorn99, so they would push it away.
+- runScript:
+    file: parts/tell.js
+    env:
+      ORDER: '{"do": "talk a lot", "channel": "mapletree", "perSecond": 60, "seconds": 4, "startAt": 150}'
+- runScript:
+    file: parts/tell.js
+    env:
+      ORDER: '{"do": "wait", "seconds": 5}'
+- assertVisible: acorn99
+- takeScreenshot: chatters-more-came
+# On the name itself: "Scroll to top" can lie over the middle of the row.
+- tapOn:
+    text: acorn99
+    point: "8%,50%"
+    waitToSettleTimeoutMs: 500
+# Only the page about somebody has this. Their name would also match the one in the list.
+- extendedWaitUntil:
+    visible: Reply
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: chatters-person
+- assertVisible: Acorn99

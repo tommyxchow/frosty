@@ -116,10 +116,10 @@
     }
   },
   {
-    "name": "\"Native player\" shows it was left off, and each tap flips it",
+    "name": "\"Use Frosty's player\" shows it was left off, and each tap flips it",
     "given": {
       "page": "Video",
-      "row": "Native player",
+      "row": "Use Frosty's player",
       "saved": {
         "useNativePlayer": false,
         "nativePlayerV52Migrated": true
@@ -176,10 +176,10 @@
     }
   },
   {
-    "name": "\"Use custom video overlay\" shows it was left off, and each tap flips it",
+    "name": "\"Show Frosty's video controls\" shows it was left off, and each tap flips it",
     "given": {
       "page": "Video",
-      "row": "Use custom video overlay",
+      "row": "Show Frosty's video controls",
       "saved": {
         "showOverlay": false
       }
@@ -205,10 +205,10 @@
     }
   },
   {
-    "name": "\"Toggle overlay on long-press\" shows it was left on, and each tap flips it",
+    "name": "\"Hold to show or hide controls\" shows it was left on, and each tap flips it",
     "given": {
       "page": "Video",
-      "row": "Toggle overlay on long-press",
+      "row": "Hold to show or hide controls",
       "saved": {
         "toggleableOverlay": true
       }
@@ -408,10 +408,10 @@
     }
   },
   {
-    "name": "\"Show timestamps on historical messages\" shows it was left on, and each tap flips it",
+    "name": "\"Show timestamps on recent messages\" shows it was left on, and each tap flips it",
     "given": {
       "page": "Chat",
-      "row": "Show timestamps on historical messages",
+      "row": "Show timestamps on recent messages",
       "saved": {
         "showHistoricalTimestamps": true
       }
@@ -466,10 +466,10 @@
     }
   },
   {
-    "name": "\"Auto-sync chat delay\" shows it was left on, and each tap flips it",
+    "name": "\"Match chat delay to the video\" shows it was left on, and each tap flips it",
     "given": {
       "page": "Chat",
-      "row": "Auto-sync chat delay",
+      "row": "Match chat delay to the video",
       "saved": {
         "autoSyncChatDelay": true
       }
@@ -896,6 +896,35 @@
         },
         {
           "showFFZBadges": false
+        }
+      ]
+    }
+  },
+  {
+    "name": "\"Animated emotes\" shows it was left off, and each tap flips it",
+    "given": {
+      "page": "Chat",
+      "row": "Animated emotes",
+      "saved": {
+        "animateEmotes": false
+      }
+    },
+    "when": [
+      "tap",
+      "tap"
+    ],
+    "then": {
+      "shown": [
+        "off",
+        "on",
+        "off"
+      ],
+      "saves": [
+        {
+          "animateEmotes": true
+        },
+        {
+          "animateEmotes": false
         }
       ]
     }

@@ -11,6 +11,7 @@ import 'package:frosty/widgets/chat_input/chat_text_field.dart';
 import 'package:frosty/widgets/chat_input/emote_text_span_builder.dart';
 import 'package:frosty/widgets/frosty_cached_network_image.dart';
 import 'package:frosty/widgets/measure_size.dart';
+import 'package:frosty/widgets/named_button.dart';
 import 'package:material_ui/material_ui.dart';
 
 class ChatBottomBar extends StatelessWidget {
@@ -39,9 +40,8 @@ class ChatBottomBar extends StatelessWidget {
         chatStore.settings.showFFZEmotes;
 
     final emoteMenuButton = isEmotesEnabled
-        ? Tooltip(
-            message: 'Emote menu',
-            preferBelow: false,
+        ? NamedButton(
+            name: 'Emote menu',
             child: IconButton(
               color: chatStore.assetsStore.showEmoteMenu
                   ? Theme.of(context).colorScheme.secondary

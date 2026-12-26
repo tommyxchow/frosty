@@ -1,0 +1,93 @@
+# Somebody signed in before Frosty asked for all their emotes. The emote menu
+# offers to log in again, and after that the unlocked ones are there without
+# leaving the chat. A follower's emote can be sent.
+appId: com.tommychow.frosty
+name: every-emote
+---
+- runFlow: parts/fresh.yaml
+- runScript:
+    file: parts/tell.js
+    env:
+      ORDER: '{"do": "leave out", "permission": "user:read:emotes"}'
+- runFlow: parts/sign-in-as-told.yaml
+- runFlow: parts/open-maple.yaml
+- tapOn:
+    text: Emote menu
+    waitToSettleTimeoutMs: 500
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: Twitch.*
+    waitToSettleTimeoutMs: 500
+- waitForAnimationToEnd:
+    timeout: 3000
+- runFlow:
+    file: ../both-looks.yaml
+    env:
+      NAME: every-emote-offer
+- assertVisible: Log in again to see all your emotes.
+- assertVisible: Log in
+- runScript:
+    file: parts/tell.js
+    env:
+      ORDER: '{"do": "behave"}'
+- runFlow: parts/log-in-again.yaml
+- takeScreenshot: every-emote-login-page
+- tapOn:
+    text: Authorize
+    waitToSettleTimeoutMs: 500
+- extendedWaitUntil:
+    notVisible: Authorize
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 3000
+- extendedWaitUntil:
+    visible: Unlocked.*
+    timeout: 30000
+- takeScreenshot: every-emote-channel
+- assertNotVisible: Log in again to see all your emotes.
+- assertVisible: '.*Who wants to help rake\?.*'
+# The one for MapleTree's followers.
+- tapOn:
+    text: mapleHi
+    waitToSettleTimeoutMs: 500
+- tapOn:
+    text: Send
+    waitToSettleTimeoutMs: 500
+# The box is empty again once Twitch has it.
+- extendedWaitUntil:
+    visible: Chat
+    timeout: 30000
+- runScript:
+    file: parts/heard.js
+    env:
+      LINES: |
+        PRIVMSG #mapletree :mapleHi
+- tapOn:
+    text: Unlocked.*
+    waitToSettleTimeoutMs: 500
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: every-emote-unlocked
+# Willow subscribes to Rowan, so the one for Rowan's followers works here too.
+- tapOn:
+    text: Rowan.*Tab.*
+    waitToSettleTimeoutMs: 500
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: every-emote-another-channel
+- tapOn:
+    text: rowanHi
+    waitToSettleTimeoutMs: 500
+- tapOn:
+    text: Send
+    waitToSettleTimeoutMs: 500
+- extendedWaitUntil:
+    visible: Chat
+    timeout: 30000
+- runScript:
+    file: parts/heard.js
+    env:
+      LINES: |
+        PRIVMSG #mapletree :mapleHi
+        PRIVMSG #mapletree :rowanHi

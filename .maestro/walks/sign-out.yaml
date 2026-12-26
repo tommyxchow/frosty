@@ -1,0 +1,45 @@
+# Signing out: it asks first, and then the app is a guest again.
+appId: com.tommychow.frosty
+name: sign-out
+---
+- runFlow: parts/signed-in.yaml
+- tapOn: Settings
+- extendedWaitUntil:
+    visible: .*Willow.*
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn: .*Willow.*
+- extendedWaitUntil:
+    visible: Blocked users
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 5000
+- runFlow:
+    file: ../both-looks.yaml
+    env:
+      NAME: sign-out-account
+- tapOn: Log out
+- extendedWaitUntil:
+    visible: Are you sure.*
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: sign-out-question
+- tapOn:
+    text: Log out
+    rightOf: Cancel
+- extendedWaitUntil:
+    visible: Not logged in.*
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: sign-out-after
+- tapOn: Back
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn: Top.*
+- extendedWaitUntil:
+    visible: .*Birch.*
+    timeout: 30000
+- assertNotVisible: .*Willow.*

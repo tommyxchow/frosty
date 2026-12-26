@@ -77,9 +77,9 @@ class ModerationActions extends StatelessWidget {
             openAllowFeature(auth, TwitchFeature.moderatorTools);
           },
           leading: const Icon(Icons.shield_outlined),
-          title: const Text('Enable moderator tools…'),
+          title: const Text('Turn on moderator tools'),
           subtitle: const Text(
-            'Authorize Twitch permissions to delete, timeout, and ban.',
+            'Twitch asks if Frosty may delete messages, and time out and ban users.',
           ),
         ),
       ],
@@ -101,7 +101,12 @@ class ModerationActions extends StatelessWidget {
                   child: _button(
                     Icons.delete_outline,
                     'Delete',
-                    () => _run(context, _delete),
+                    () => _run(
+                      context,
+                      _delete,
+                      done: 'Message deleted',
+                      failed: "Couldn't delete $targetName's message",
+                    ),
                   ),
                 ),
                 const SizedBox(width: 8),
@@ -109,8 +114,13 @@ class ModerationActions extends StatelessWidget {
               Expanded(
                 child: _button(
                   Icons.timer_outlined,
-                  'Timeout 10min',
-                  () => _run(context, _timeout),
+                  'Time out 10 min',
+                  () => _run(
+                    context,
+                    _timeout,
+                    done: '$targetName timed out for 10 minutes',
+                    failed: "Couldn't time out $targetName",
+                  ),
                 ),
               ),
               const SizedBox(width: 8),
@@ -118,7 +128,12 @@ class ModerationActions extends StatelessWidget {
                 child: _button(
                   Icons.block,
                   'Ban',
-                  () => _run(context, _ban),
+                  () => _run(
+                    context,
+                    _ban,
+                    done: '$targetName banned',
+                    failed: "Couldn't ban $targetName",
+                  ),
                 ),
               ),
             ],
@@ -128,7 +143,12 @@ class ModerationActions extends StatelessWidget {
         // only shown when the user is actually banned/timed-out.
         if (chatStore.isUserBannedOrTimedOut(targetUserId))
           ListTile(
-            onTap: () => _run(context, _unban),
+            onTap: () => _run(
+              context,
+              _unban,
+              done: "Removed $targetName's ban or timeout",
+              failed: "Couldn't remove $targetName's ban or timeout",
+            ),
             leading: const Icon(Icons.lock_open_rounded),
             title: const Text('Remove ban or timeout'),
           ),
@@ -157,65 +177,46 @@ class ModerationActions extends StatelessWidget {
     );
   }
 
-  /// Closes the sheet, then runs [action], surfacing Twitch's reason on failure.
+  /// Closes the sheet, runs [action], and says [done], or [failed] and why.
   Future<void> _run(
     BuildContext context,
-    Future<void> Function() action,
-  ) async {
+    Future<bool> Function() action, {
+    required String done,
+    required String failed,
+  }) async {
     Navigator.pop(context);
     try {
-      await action();
+      _notify(await action() ? done : failed);
     } on ApiException catch (e) {
-      _notify(e.message);
+      _notify('$failed. ${e.message}');
     }
   }
 
   void _notify(String message) =>
       (inputChatStore ?? chatStore).updateNotification(message);
 
-  Future<void> _delete() async {
-    final success = await chatStore.auth.user.deleteMessage(
-      broadcasterId: chatStore.channelId,
-      messageId: messageId!,
-    );
-    _notify(
-      success ? 'Message deleted' : 'Failed to delete message',
-    );
-  }
+  Future<bool> _delete() => chatStore.auth.user.deleteMessage(
+    broadcasterId: chatStore.channelId,
+    messageId: messageId!,
+  );
 
-  Future<void> _timeout() async {
-    final success = await chatStore.auth.user.banOrTimeoutUser(
-      broadcasterId: chatStore.channelId,
-      userIdToBan: targetUserId,
-      duration: 600, // 10 minutes
-    );
-    _notify(
-      success
-          ? '$targetName timed out for 10 minutes.'
-          : 'Failed to timeout user',
-    );
-  }
+  Future<bool> _timeout() => chatStore.auth.user.banOrTimeoutUser(
+    broadcasterId: chatStore.channelId,
+    userIdToBan: targetUserId,
+    duration: 600, // 10 minutes
+  );
 
-  Future<void> _ban() async {
-    final success = await chatStore.auth.user.banOrTimeoutUser(
-      broadcasterId: chatStore.channelId,
-      userIdToBan: targetUserId,
-    );
-    _notify(
-      success ? '$targetName banned.' : 'Failed to ban user',
-    );
-  }
+  Future<bool> _ban() => chatStore.auth.user.banOrTimeoutUser(
+    broadcasterId: chatStore.channelId,
+    userIdToBan: targetUserId,
+  );
 
-  Future<void> _unban() async {
+  Future<bool> _unban() async {
     final success = await chatStore.auth.user.unbanUser(
       broadcasterId: chatStore.channelId,
       userIdToUnban: targetUserId,
     );
     if (success) chatStore.clearUserBanState(targetUserId);
-    _notify(
-      success
-          ? 'Removed ban/timeout for $targetName.'
-          : 'Failed to remove ban or timeout',
-    );
+    return success;
   }
 }

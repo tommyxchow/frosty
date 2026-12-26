@@ -14,6 +14,7 @@ import 'package:frosty/utils.dart';
 import 'package:frosty/utils/context_extensions.dart';
 import 'package:frosty/utils/modal_bottom_sheet.dart';
 import 'package:frosty/widgets/live_indicator.dart';
+import 'package:frosty/widgets/named_button.dart';
 import 'package:frosty/widgets/section_header.dart';
 import 'package:frosty/widgets/uptime.dart';
 import 'package:intl/intl.dart';
@@ -142,9 +143,8 @@ class VideoOverlay extends StatelessWidget {
       },
     );
 
-    final refreshButton = Tooltip(
-      message: 'Refresh',
-      preferBelow: false,
+    final refreshButton = NamedButton(
+      name: 'Refresh',
       child: IconButton(
         icon: Icon(
           Icons.refresh_rounded,
@@ -156,11 +156,10 @@ class VideoOverlay extends StatelessWidget {
     );
 
     final fullScreenButton = Observer(
-      builder: (_) => Tooltip(
-        message: videoStore.settingsStore.fullScreen
+      builder: (_) => NamedButton(
+        name: videoStore.settingsStore.fullScreen
             ? 'Exit fullscreen mode'
             : 'Enter fullscreen mode',
-        preferBelow: false,
         child: IconButton(
           icon: Icon(
             videoStore.settingsStore.fullScreen
@@ -175,11 +174,10 @@ class VideoOverlay extends StatelessWidget {
       ),
     );
 
-    final rotateButton = Tooltip(
-      message: context.isPortrait
+    final rotateButton = NamedButton(
+      name: context.isPortrait
           ? 'Enter landscape mode'
           : 'Exit landscape mode',
-      preferBelow: false,
       child: IconButton(
         icon: Icon(
           Icons.screen_rotation_rounded,
@@ -369,9 +367,8 @@ class VideoOverlay extends StatelessWidget {
                 ),
                 if (!videoStore.loading)
                   Center(
-                    child: Tooltip(
-                      message: videoStore.paused ? 'Play' : 'Pause',
-                      preferBelow: false,
+                    child: NamedButton(
+                      name: videoStore.paused ? 'Play' : 'Pause',
                       child: IconButton(
                         iconSize: 56,
                         icon: Icon(
@@ -476,7 +473,7 @@ class VideoOverlay extends StatelessWidget {
                                 ),
                                 if (settingsStore.showLatency)
                                   Tooltip(
-                                    message: 'Latency to broadcaster',
+                                    message: 'How far the video is behind live',
                                     preferBelow: false,
                                     triggerMode: TooltipTriggerMode.tap,
                                     child: Row(
@@ -516,11 +513,10 @@ class VideoOverlay extends StatelessWidget {
                             final isIOS = Platform.isIOS;
                             final showExitState = isIOS && videoStore.isInPipMode;
 
-                            return Tooltip(
-                              message: showExitState
+                            return NamedButton(
+                              name: showExitState
                                   ? 'Exit picture-in-picture'
                                   : 'Enter picture-in-picture',
-                              preferBelow: false,
                               child: IconButton(
                                 icon: Icon(
                                   showExitState

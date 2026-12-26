@@ -215,7 +215,7 @@ abstract class AuthBase with Store {
         if (adds != null) {
           _showNotAllowed(
             adds,
-            '${adds.notGranted} Your current session was kept.',
+            "${adds.notGranted} You're still logged in.",
           );
         } else if (error == 'access_denied') {
           _showMessage("Twitch login canceled. Frosty wasn't given access.");
@@ -357,10 +357,12 @@ abstract class AuthBase with Store {
         .where((blockedUser) => blockedUser.userId == targetUserId)
         .isNotEmpty;
 
-    final title = isBlocked ? 'Unblock' : 'Block';
+    final action = isBlocked ? 'Unblock' : 'Block';
 
-    final message =
-        'Are you sure you want to ${isBlocked ? 'unblock "$targetUser"?' : 'block "$targetUser"? This will remove them from channel lists, search results, and chat messages.'}';
+    final message = isBlocked
+        ? "You'll see them again in channel lists, search results, and chat."
+        : "You won't see them in channel lists, search results, or chat. "
+              'You still see them in chats you moderate.';
 
     void onPressed() {
       if (isBlocked) {
@@ -374,14 +376,14 @@ abstract class AuthBase with Store {
     return showDialog(
       context: context,
       builder: (context) => FrostyDialog(
-        title: title,
+        title: '$action $targetUser?',
         message: message,
         actions: [
           TextButton(
             onPressed: Navigator.of(context).pop,
             child: const Text('Cancel'),
           ),
-          FilledButton(onPressed: onPressed, child: const Text('Yes')),
+          FilledButton(onPressed: onPressed, child: Text(action)),
         ],
       ),
     );
@@ -729,7 +731,9 @@ abstract class AuthBase with Store {
       _showMessage(
         isSaved
             ? "Couldn't load your account yet. Frosty will keep trying."
-            : "Couldn't log you in. Check your connection and try again.",
+            : e is NetworkException
+            ? "Couldn't log you in. Check your internet connection and try again."
+            : "Couldn't log you in. Try again in a moment.",
       );
     } finally {
       // The saved one is checked until Twitch answers, also when it is new.
@@ -744,7 +748,7 @@ abstract class AuthBase with Store {
   /// A snack bar and not a dialog, because the login page closes itself around
   /// the same time and would close a dialog instead.
   void _showLoginRefused() =>
-      _showMessage("Twitch didn't accept that login. Please try again.");
+      _showMessage("Twitch didn't accept that login. Try again.");
 
   void _showMessage(String message) {
     final context = navigatorKey.currentContext;
@@ -771,7 +775,7 @@ abstract class AuthBase with Store {
     if (currentUserId == null || !_isLoggedIn) {
       _showNotAllowed(
         feature,
-        'Log in first, then ${feature.goal} from ${feature.place}.',
+        'Log in first, then ${feature.goal} in ${feature.place}.',
       );
       return false;
     }
@@ -784,7 +788,7 @@ abstract class AuthBase with Store {
       if (info == null) {
         _showNotAllowed(
           feature,
-          'Could not validate the new Twitch permissions. Your current session was kept.',
+          "Twitch didn't accept that login. You're still logged in, so you can try again.",
         );
         return false;
       }
@@ -795,7 +799,7 @@ abstract class AuthBase with Store {
         if (_signOuts != signOuts) return false;
         _showNotAllowed(
           feature,
-          'Log in with the same Twitch account to ${feature.goal}. Your current session was kept.',
+          "That's another Twitch account. Try again with the one you're logged in with.",
         );
         return false;
       }
@@ -807,7 +811,7 @@ abstract class AuthBase with Store {
       if (missing.isNotEmpty) {
         _showNotAllowed(
           feature,
-          '${feature.notGranted} Your current session was kept.',
+          "${feature.notGranted} You're still logged in.",
         );
         return false;
       }
@@ -834,7 +838,7 @@ abstract class AuthBase with Store {
       debugPrint('Allowing ${feature.name} failed due to $e');
       _showNotAllowed(
         feature,
-        'Could not ${feature.goal}. Your current session was kept.',
+        "Something went wrong. You're still logged in, so you can try again.",
       );
       return false;
     }
@@ -851,7 +855,7 @@ abstract class AuthBase with Store {
         actions: [
           TextButton(
             onPressed: Navigator.of(dialogContext).pop,
-            child: const Text('OK'),
+            child: const Text('Close'),
           ),
         ],
       ),

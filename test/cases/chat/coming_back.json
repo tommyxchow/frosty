@@ -17,7 +17,7 @@
         "JOIN #mapletree"
       ],
       "shown": [
-        "Reconnecting... (attempt 1 of 5)"
+        "Reconnecting..."
       ],
       "typed": ""
     }
@@ -47,7 +47,7 @@
       ],
       "shown": [
         "Rowan: Last words",
-        "Reconnecting... (attempt 1 of 5)"
+        "Reconnecting..."
       ],
       "typed": ""
     }
@@ -79,8 +79,8 @@
         "JOIN #mapletree"
       ],
       "shown": [
-        "Reconnected (1 attempt, 0s)",
-        "Welcome to MapleTree's chat!",
+        "Reconnected",
+        "Welcome to MapleTree's chat",
         "Rowan: Still here"
       ],
       "typed": ""
@@ -117,7 +117,7 @@
         "JOIN #mapletree"
       ],
       "shown": [
-        "Reconnecting... (attempt 1 of 5)"
+        "Reconnecting..."
       ],
       "typed": "Hello"
     },

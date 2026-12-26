@@ -131,11 +131,11 @@
       "timeline": [
         [
           0,
-          "Chat will sync in 5s..."
+          "Chat delay is on. New messages show in 5s..."
         ],
         [
           1,
-          "Chat will sync in 4s..."
+          "Chat delay is on. New messages show in 4s..."
         ]
       ]
     }

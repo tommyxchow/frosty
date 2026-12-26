@@ -1,0 +1,22 @@
+# Reads how far the video is behind live into output.behind. The controls that say
+# it go away after five seconds, and a phone that plays a video is slow to look, so
+# this reads right after the tap that shows them, and taps again if it missed it.
+appId: com.tommychow.frosty
+---
+- evalScript: ${output.behind = ''}
+# Takes the last number away, which would count again.
+- copyTextFrom: Chat
+- repeat:
+    times: 6
+    while:
+      true: ${!output.behind}
+    commands:
+      - tapOn:
+          point: 25%,18%
+          waitToSettleTimeoutMs: 300
+      - copyTextFrom:
+          # It's one text with the channel's name and the time live, and on the iPhone
+          # the name comes once more after it.
+          text: (.*\n)?\d+s(\n.*)?
+          optional: true
+      - evalScript: "${output.behind = /\\d+s/.test(maestro.copiedText) ? maestro.copiedText : ''}"

@@ -90,13 +90,13 @@ class ChatModes extends StatelessWidget {
         if (roomState.r9k != '0') {
           activeModes.add(
             MapEntry(
-              'Unique mode',
+              'Unique chat',
               _buildModeChip(
                 context: context,
                 icon: Icons.quiz_outlined,
                 activeIcon: Icons.quiz_rounded,
-                label: 'Unique mode',
-                activeLabel: 'Unique mode',
+                label: 'Unique chat',
+                activeLabel: 'Unique chat',
                 isActive: true,
                 activeColor: context.frostyColors.uniqueMode,
               ),

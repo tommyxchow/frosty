@@ -1,0 +1,100 @@
+# Tapping one spot among the recent emotes types the same emote each time. It moves
+# to the front only when the menu opens again.
+appId: com.tommychow.frosty
+name: recent-emotes
+---
+- runFlow: parts/fresh.yaml
+- runScript:
+    file: parts/tell.js
+    env:
+      ORDER: '{"do": "have emotes", "count": 200}'
+- runFlow: parts/sign-in-as-told.yaml
+- runFlow: parts/open-maple.yaml
+- tapOn:
+    text: Emote menu
+    waitToSettleTimeoutMs: 500
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: 7TV.*
+    waitToSettleTimeoutMs: 500
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: fox1
+    waitToSettleTimeoutMs: 500
+- tapOn:
+    text: fox2
+    waitToSettleTimeoutMs: 500
+- tapOn:
+    text: fox3
+    waitToSettleTimeoutMs: 500
+- extendedWaitUntil:
+    visible: (fox1|￼) (fox2|￼) (fox3|￼) ?
+    timeout: 30000
+# The menu shows the newest pick first when it opens again.
+- tapOn:
+    text: Emote menu
+    waitToSettleTimeoutMs: 500
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: Emote menu
+    waitToSettleTimeoutMs: 500
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: recent-emotes-three
+# fox1 is the last of the three, and stays there however often it's picked.
+- tapOn:
+    text: fox1
+    waitToSettleTimeoutMs: 500
+- assertVisible:
+    text: fox1
+    rightOf: fox2
+- tapOn:
+    text: fox1
+    waitToSettleTimeoutMs: 500
+- assertVisible:
+    text: fox1
+    rightOf: fox2
+- tapOn:
+    text: fox1
+    waitToSettleTimeoutMs: 500
+- assertVisible:
+    text: fox1
+    rightOf: fox2
+- takeScreenshot: recent-emotes-same-spot
+- assertVisible: (fox1|￼) (fox2|￼) (fox3|￼) (fox1|￼) (fox1|￼) (fox1|￼) ?
+- tapOn:
+    text: Emote menu
+    waitToSettleTimeoutMs: 500
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: Emote menu
+    waitToSettleTimeoutMs: 500
+- waitForAnimationToEnd:
+    timeout: 3000
+- assertVisible:
+    text: fox1
+    leftOf: fox3
+- tapOn:
+    text: fox1
+    waitToSettleTimeoutMs: 500
+- assertVisible: (fox1|￼) (fox2|￼) (fox3|￼) (fox1|￼) (fox1|￼) (fox1|￼) (fox1|￼) ?
+- tapOn:
+    text: Send
+    waitToSettleTimeoutMs: 500
+- runScript:
+    file: parts/heard.js
+    env:
+      LINES: |
+        PRIVMSG #mapletree :fox1 fox2 fox3 fox1 fox1 fox1 fox1
+- tapOn:
+    text: Clear recent emotes
+    waitToSettleTimeoutMs: 500
+- extendedWaitUntil:
+    visible: Recent emotes cleared
+    timeout: 30000
+- takeScreenshot: recent-emotes-cleared
+- assertVisible: No recent emotes

@@ -1,0 +1,46 @@
+# Watching in Twitch's own player: there is one play button, Frosty's, and it works.
+appId: com.tommychow.frosty
+name: web-player
+tags: [motion]
+---
+- runFlow: parts/fresh.yaml
+- runScript:
+    file: parts/tell.js
+    env:
+      ORDER: '{"do": "show video"}'
+- runFlow: parts/sign-in-as-told.yaml
+- tapOn: Settings
+- extendedWaitUntil:
+    visible: Customize
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn: Video
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn: Use Frosty's player.*
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: web-player-setting
+- tapOn: Back
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn: Back
+- waitForAnimationToEnd:
+    timeout: 5000
+- runFlow: parts/open-maple.yaml
+- waitForAnimationToEnd:
+    timeout: 8000
+- runFlow: parts/show-controls.yaml
+- takeScreenshot: web-player-playing
+- runFlow:
+    file: parts/press-play-or-pause.yaml
+    env:
+      BUTTON: Pause
+      THEN: Play
+- takeScreenshot: web-player-one-button
+- runFlow:
+    file: parts/press-play-or-pause.yaml
+    env:
+      BUTTON: Play
+      THEN: Pause

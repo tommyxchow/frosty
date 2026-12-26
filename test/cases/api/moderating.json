@@ -293,7 +293,7 @@
       ],
       "error": {
         "kind": "no network",
-        "message": "No internet connection. Please check your network."
+        "message": "Couldn't connect to Twitch. Check your internet connection."
       }
     },
     "note": "Part of the list would look as if they were no longer a moderator of the others."

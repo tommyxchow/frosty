@@ -34,6 +34,7 @@ import 'package:frosty/stores/global_assets_store.dart';
 import 'package:frosty/theme.dart';
 import 'package:frosty/utils.dart';
 import 'package:frosty/widgets/alert_message.dart';
+import 'package:frosty/widgets/still_pictures.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mobx/mobx.dart';
 import 'package:provider/provider.dart';
@@ -317,7 +318,10 @@ class _MyAppState extends State<MyApp> {
 
         return MaterialApp(
           title: 'Frosty',
-          builder: buildWithLegacyMaterial,
+          builder: (context, child) => buildWithLegacyMaterial(
+            context,
+            StillPictures(child: child!),
+          ),
           theme: themes.light,
           darkTheme: themes.dark,
           themeMode: settingsStore.themeType == ThemeType.system
@@ -347,7 +351,8 @@ class _MyAppState extends State<MyApp> {
   Future<void> handleDeepLink(Uri uri) async {
     final failureSnackbar = SnackBar(
       content: AlertMessage(
-        message: 'Unable to navigate to \'$uri\'',
+        message:
+            'Couldn\'t open $uri in Frosty. Tap the icon to try it as a web page.',
         centered: false,
         trailingIcon: Icons.open_in_browser_rounded,
         // Fallback, allow user to open URL outside app

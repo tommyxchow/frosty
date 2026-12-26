@@ -1,0 +1,21 @@
+# Shows Frosty's controls over the video, which go away by themselves after five
+# seconds.
+appId: com.tommychow.frosty
+---
+- evalScript: ${output.controls = false}
+# A tap hides controls that are still there, and then the next one brings them back.
+# This stops at the first look that finds them, since a second look takes a while.
+- repeat:
+    times: 4
+    while:
+      true: ${!output.controls}
+    commands:
+      - tapOn:
+          point: 25%,18%
+          waitToSettleTimeoutMs: 300
+      - runFlow:
+          when:
+            visible: Play|Pause
+          commands:
+            - evalScript: ${output.controls = true}
+- assertTrue: ${output.controls}

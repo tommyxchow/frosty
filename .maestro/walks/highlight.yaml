@@ -1,0 +1,86 @@
+# Highlighting somebody in chat. Their messages have a colored edge, also in another
+# channel and after the app was closed.
+appId: com.tommychow.frosty
+name: highlight
+---
+- runFlow: parts/in-chat.yaml
+- tapOn:
+    text: Hazel
+    waitToSettleTimeoutMs: 500
+- extendedWaitUntil:
+    visible: Reply
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: More
+    rightOf: Reply
+    waitToSettleTimeoutMs: 500
+- extendedWaitUntil:
+    visible: Highlight Hazel
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: highlight-menu
+- tapOn:
+    text: Highlight Hazel
+    waitToSettleTimeoutMs: 500
+- waitForAnimationToEnd:
+    timeout: 3000
+- swipe:
+    start: 50%,55%
+    end: 50%,98%
+- waitForAnimationToEnd:
+    timeout: 3000
+- runFlow:
+    file: ../both-looks.yaml
+    env:
+      NAME: highlight-here
+- tapOn:
+    text: Hazel
+    waitToSettleTimeoutMs: 500
+- extendedWaitUntil:
+    visible: Reply
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: More
+    rightOf: Reply
+    waitToSettleTimeoutMs: 500
+- extendedWaitUntil:
+    visible: Stop highlighting Hazel
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 3000
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible: .*Planting a tree.*
+    timeout: 60000
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn:
+    text: .*Planting a tree.*
+    waitToSettleTimeoutMs: 500
+- extendedWaitUntil:
+    visible: .*Please stop, Aspen.*
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: highlight-another-channel
+- tapOn: Hazel
+- extendedWaitUntil:
+    visible: Reply
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: More
+    rightOf: Reply
+    waitToSettleTimeoutMs: 500
+- extendedWaitUntil:
+    visible: Stop highlighting Hazel
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 3000

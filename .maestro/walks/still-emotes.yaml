@@ -1,0 +1,69 @@
+# The switch "Animated emotes" stops the emotes that move, in chat and in the emote
+# menu, without a gap where one was.
+appId: com.tommychow.frosty
+name: still-emotes
+tags: [motion]
+---
+- runFlow: parts/signed-in.yaml
+- runFlow: parts/open-maple.yaml
+- runScript:
+    file: parts/tell.js
+    env:
+      ORDER: '{"do": "say", "channel": "mapletree", "from": "Hazel", "text": "Look leafSpin and mapleNod"}'
+- extendedWaitUntil:
+    visible: .*Look.*
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: still-emotes-moving
+- startRecording: still-emotes-moving
+- waitForAnimationToEnd:
+    timeout: 3000
+- stopRecording
+- runFlow: parts/leave-channel.yaml
+- tapOn: Settings
+- extendedWaitUntil:
+    visible: Customize
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn: Chat
+- waitForAnimationToEnd:
+    timeout: 5000
+- scrollUntilVisible:
+    element: Animated emotes.*
+    timeout: 30000
+- tapOn: Animated emotes.*
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: still-emotes-switch
+- assertVisible:
+    text: Animated emotes.*
+    checked: false
+- tapOn: Back
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn: Back
+- waitForAnimationToEnd:
+    timeout: 5000
+- runFlow: parts/open-maple.yaml
+- runScript:
+    file: parts/tell.js
+    env:
+      ORDER: '{"do": "say", "channel": "mapletree", "from": "Hazel", "text": "Look leafSpin and mapleNod"}'
+- extendedWaitUntil:
+    visible: .*Look.*
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot:
+    path: still-emotes-one-moment
+    cropOn: .*Look.*
+- repeat:
+    times: 5
+    commands:
+      - assertScreenshot:
+          path: still-emotes-one-moment
+          cropOn: .*Look.*
+          thresholdPercentage: 99.9
+- takeScreenshot: still-emotes-still

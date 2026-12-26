@@ -1,0 +1,80 @@
+# Watching a stream in Frosty's player: the picture runs, there are qualities to pick,
+# and after a pause of about 10 seconds it goes back to live. The number in the picture
+# counts the seconds.
+appId: com.tommychow.frosty
+name: watch
+tags: [motion]
+---
+- runFlow: parts/fresh.yaml
+- runScript:
+    file: parts/tell.js
+    env:
+      ORDER: '{"do": "show video"}'
+- runFlow: parts/sign-in-as-told.yaml
+- tapOn: Settings
+- extendedWaitUntil:
+    visible: Customize
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn: Video
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn: Show latency.*
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn: Back
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn: Back
+- waitForAnimationToEnd:
+    timeout: 5000
+- runFlow: parts/open-maple.yaml
+- waitForAnimationToEnd:
+    timeout: 8000
+- runFlow: parts/show-controls.yaml
+- takeScreenshot: watch-playing
+- runFlow: parts/show-controls.yaml
+- tapOn:
+    text: Video settings
+    waitToSettleTimeoutMs: 500
+- extendedWaitUntil:
+    visible: .*720p.*
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: watch-qualities
+- tapOn:
+    text: .*480p.*
+    waitToSettleTimeoutMs: 500
+- waitForAnimationToEnd:
+    timeout: 5000
+- startRecording: watch-pause
+- runFlow: parts/read-behind.yaml
+- evalScript: ${output.before = output.behind}
+- runFlow: parts/show-controls.yaml
+- tapOn:
+    text: Pause
+    waitToSettleTimeoutMs: 500
+# The steps around this take a while too. 30 seconds behind live, Frosty would go
+# back to it by itself.
+- runScript:
+    file: parts/tell.js
+    env:
+      ORDER: '{"do": "wait", "seconds": 6}'
+- runFlow: parts/show-controls.yaml
+- takeScreenshot: watch-paused
+- runFlow: parts/show-controls.yaml
+- tapOn:
+    text: Play
+    waitToSettleTimeoutMs: 500
+- waitForAnimationToEnd:
+    timeout: 4000
+- runFlow: parts/read-behind.yaml
+- takeScreenshot: watch-back-to-live
+- stopRecording
+- runScript:
+    file: parts/near-live.js
+    env:
+      BEFORE: ${output.before}
+      NOW: ${output.behind}

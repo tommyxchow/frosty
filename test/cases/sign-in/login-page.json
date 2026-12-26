@@ -536,7 +536,7 @@
       "saved": {
         "default_token": "FAKE-GUEST"
       },
-      "shows": "Twitch didn't accept that login. Please try again."
+      "shows": "Twitch didn't accept that login. Try again."
     }
   },
   {
@@ -654,7 +654,7 @@
         "user_token": "FAKE-WILLOW",
         "last_user_id": "9001"
       },
-      "shows": "Moderator permissions were not granted. Your current session was kept."
+      "shows": "Frosty didn't get permission to moderate. You're still logged in."
     }
   },
   {

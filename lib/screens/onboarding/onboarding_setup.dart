@@ -33,11 +33,11 @@ class OnboardingSetup extends StatelessWidget {
               ThemeSelectionSetting(settingsStore: settingsStore),
               AccentColorSetting(settingsStore: settingsStore),
               SettingsListSwitch(
-                title: 'Show historical recent messages',
+                title: 'Load recent messages',
                 subtitle: Text.rich(
                   TextSpan(
                     text:
-                        'Loads historical recent messages in chat through a third-party API service at ',
+                        'Shows messages from before you opened a chat, using a service outside Twitch: ',
                     children: [
                       TextSpan(
                         text: 'https://recent-messages.robotty.de/',
@@ -64,7 +64,7 @@ class OnboardingSetup extends StatelessWidget {
               SettingsListSwitch(
                 title: 'Share crash logs and analytics',
                 subtitle: const Text(
-                  'Help improve Frosty by sending anonymous crash logs and analytics through Firebase.',
+                  'Helps improve Frosty. They go through Google\'s Firebase, and crash logs include your Twitch user ID if you\'re logged in.',
                 ),
                 value: settingsStore.shareCrashLogsAndAnalytics,
                 onChanged: (newValue) {

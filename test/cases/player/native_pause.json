@@ -1,6 +1,6 @@
 [
   {
-    "name": "tapping the button pauses, and tapping it again plays on from the same spot",
+    "name": "tapping the button pauses, and tapping it again goes back to live",
     "given": { "playing": true },
     "when": [
       { "at": 5, "tap": "play or pause" },
@@ -11,6 +11,7 @@
     "then": {
       "asks": [
         { "at": 5, "ask": "pause" },
+        { "at": 20, "ask": "jump to live" },
         { "at": 20, "ask": "play" }
       ],
       "shows": [
@@ -21,25 +22,24 @@
       ],
       "until": 29.9
     },
-    "note": "The button follows what the player reports, not the tap. Nothing jumps to live."
+    "note": "The button follows what the player reports, not the tap. Playing on from where the pause began would stay that far behind live from then on."
   },
   {
-    "name": "a paused stream is never caught up to live, and a long pause is caught up after play",
+    "name": "a paused stream isn't caught up to live until the viewer plays it",
     "given": { "playing": true, "behind": 10 },
     "when": [
       { "at": 5, "tap": "play or pause" },
       { "at": 5.1, "player": "pause" },
       { "at": 5.2, "behind": 90 },
       { "at": 40, "tap": "play or pause" },
-      { "at": 40.1, "player": "play" },
-      { "at": 40.2, "behind": 10 }
+      { "at": 40, "behind": 10 },
+      { "at": 40.1, "player": "play" }
     ],
     "then": {
       "asks": [
         { "at": 5, "ask": "pause" },
-        { "at": 40, "ask": "play" },
-        { "at": 40.1, "ask": "jump to live" },
-        { "at": 40.1, "ask": "play" }
+        { "at": 40, "ask": "jump to live" },
+        { "at": 40, "ask": "play" }
       ],
       "shows": [{ "at": 39, "latency": "90s" }],
       "until": 60
@@ -59,13 +59,13 @@
     "note": "Until something plays, the button shows play."
   },
   {
-    "name": "coming back to the app plays a stream the phone had paused",
+    "name": "coming back to the app plays a stream the phone had paused, from live",
     "given": { "playing": true },
     "when": [
       { "at": 5, "player": "pause" },
       { "at": 10, "app": "comes back" }
     ],
-    "then": { "asks": [{ "at": 10, "ask": "play" }], "checks": [10] }
+    "then": { "asks": [{ "at": 10, "ask": "jump to live" }, { "at": 10, "ask": "play" }], "checks": [10] }
   },
   {
     "name": "coming back to the app leaves a stream paused if the viewer paused it",
@@ -76,6 +76,12 @@
       { "at": 10, "app": "comes back" }
     ],
     "then": { "asks": [{ "at": 5, "ask": "pause" }], "checks": [10], "until": 25 }
+  },
+  {
+    "name": "coming back to the app while the stream still plays doesn't jump, which would only load it again",
+    "given": { "playing": true, "behind": 10 },
+    "when": [{ "at": 10, "app": "comes back" }],
+    "then": { "asks": [{ "at": 10, "ask": "play" }], "until": 20 }
   },
   {
     "name": "coming back to the app after an error while paused leaves it paused",
@@ -99,7 +105,7 @@
     "name": "coming back to the app after pausing from the lock screen plays the stream",
     "given": { "playing": true },
     "when": [{ "at": 5, "lockScreen": "pause" }, { "at": 60, "app": "comes back" }],
-    "then": { "asks": [{ "at": 60, "ask": "play" }] },
+    "then": { "asks": [{ "at": 60, "ask": "jump to live" }, { "at": 60, "ask": "play" }] },
     "bug": "The viewer paused it, so it should stay paused. To the app, the lock screen's pause looks the same as one by the phone, like a call, because the player doesn't say which it was."
   },
   {

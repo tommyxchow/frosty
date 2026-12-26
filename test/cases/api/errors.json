@@ -54,7 +54,7 @@
       ],
       "error": {
         "kind": "other",
-        "message": "Invalid request data"
+        "message": "Twitch refused this without saying why."
       }
     }
   },
@@ -177,7 +177,7 @@
       ],
       "error": {
         "kind": "signed out",
-        "message": "Please log in to continue",
+        "message": "Twitch didn't allow this. Try again, or log in.",
         "status": 401
       }
     }
@@ -210,7 +210,7 @@
       ],
       "error": {
         "kind": "other",
-        "message": "Access denied. Insufficient permissions"
+        "message": "Twitch says you're not allowed to do this."
       }
     }
   },
@@ -270,7 +270,7 @@
       ],
       "error": {
         "kind": "not found",
-        "message": "Resource not found",
+        "message": "Twitch couldn't find this.",
         "status": 404
       }
     }
@@ -303,7 +303,7 @@
       ],
       "error": {
         "kind": "other",
-        "message": "Conflict with current state. Please refresh"
+        "message": "Someone else was changing this at the same time. Try again."
       }
     }
   },
@@ -362,7 +362,7 @@
       ],
       "error": {
         "kind": "other",
-        "message": "Invalid data provided"
+        "message": "Twitch refused this without saying why."
       }
     }
   },
@@ -394,7 +394,7 @@
       ],
       "error": {
         "kind": "other",
-        "message": "Rate limit exceeded. Please wait before trying again"
+        "message": "Twitch got too many requests. Try again in a moment."
       }
     },
     "note": "The app never retries a request by itself, and doesn't read when the server would allow the next one."
@@ -427,12 +427,12 @@
       ],
       "error": {
         "kind": "server error",
-        "message": "Server error. Please try again later",
+        "message": "Twitch has a problem right now. Try again later.",
         "status": 500
       },
       "crashReports": [
         {
-          "error": "Server error. Please try again later",
+          "error": "ApiException 500: Twitch has a problem right now. Try again later.",
           "request": "GET https://api.twitch.tv/helix/streams"
         }
       ]
@@ -461,12 +461,12 @@
       ],
       "error": {
         "kind": "server error",
-        "message": "Service temporarily unavailable",
+        "message": "Twitch has a problem right now. Try again later.",
         "status": 502
       },
       "crashReports": [
         {
-          "error": "Service temporarily unavailable",
+          "error": "ApiException 502: Twitch has a problem right now. Try again later.",
           "request": "GET https://api.twitch.tv/helix/streams"
         }
       ]
@@ -495,12 +495,12 @@
       ],
       "error": {
         "kind": "server error",
-        "message": "Service maintenance. Please try again later",
+        "message": "Twitch has a problem right now. Try again later.",
         "status": 503
       },
       "crashReports": [
         {
-          "error": "Service maintenance. Please try again later",
+          "error": "ApiException 503: Twitch has a problem right now. Try again later.",
           "request": "GET https://api.twitch.tv/helix/streams"
         }
       ]
@@ -529,12 +529,12 @@
       ],
       "error": {
         "kind": "server error",
-        "message": "Server timeout. Please try again",
+        "message": "Twitch has a problem right now. Try again later.",
         "status": 504
       },
       "crashReports": [
         {
-          "error": "Server timeout. Please try again",
+          "error": "ApiException 504: Twitch has a problem right now. Try again later.",
           "request": "GET https://api.twitch.tv/helix/streams"
         }
       ]
@@ -565,12 +565,12 @@
       ],
       "error": {
         "kind": "server error",
-        "message": "Server error. Please try again later",
+        "message": "Twitch has a problem right now. Try again later.",
         "status": 500
       },
       "crashReports": [
         {
-          "error": "Server error. Please try again later",
+          "error": "ApiException 500: Twitch has a problem right now. Try again later.",
           "request": "GET https://api.twitch.tv/helix/streams"
         }
       ]
@@ -633,12 +633,12 @@
       ],
       "error": {
         "kind": "server error",
-        "message": "HTTP Error 507 occurred",
+        "message": "Twitch has a problem right now. Try again later.",
         "status": 507
       },
       "crashReports": [
         {
-          "error": "HTTP Error 507 occurred",
+          "error": "ApiException 507: Twitch has a problem right now. Try again later.",
           "request": "GET https://api.twitch.tv/helix/streams"
         }
       ]
@@ -667,7 +667,7 @@
       ],
       "error": {
         "kind": "no network",
-        "message": "No internet connection. Please check your network."
+        "message": "Couldn't connect to Twitch. Check your internet connection."
       }
     }
   },
@@ -694,7 +694,7 @@
       ],
       "error": {
         "kind": "timeout",
-        "message": "Connection timeout. Please try again."
+        "message": "No answer from Twitch. Try again in a moment."
       }
     }
   },
@@ -721,7 +721,7 @@
       ],
       "error": {
         "kind": "timeout",
-        "message": "Upload timeout. Please try again."
+        "message": "No answer from Twitch. Try again in a moment."
       }
     }
   },
@@ -748,7 +748,7 @@
       ],
       "error": {
         "kind": "timeout",
-        "message": "Server response timeout. Please try again."
+        "message": "No answer from Twitch. Try again in a moment."
       }
     }
   },
@@ -775,11 +775,11 @@
       ],
       "error": {
         "kind": "other",
-        "message": "Security certificate error"
+        "message": "Couldn't connect to Twitch securely. Try another network."
       },
       "crashReports": [
         {
-          "error": "Security certificate error",
+          "error": "Couldn't connect to Twitch securely. Try another network.",
           "request": "GET https://api.twitch.tv/helix/streams"
         }
       ]
@@ -809,11 +809,11 @@
       ],
       "error": {
         "kind": "other",
-        "message": "An unexpected error occurred"
+        "message": "Couldn't get an answer from Twitch. Try again."
       },
       "crashReports": [
         {
-          "error": "An unexpected error occurred",
+          "error": "Couldn't get an answer from Twitch. Try again.",
           "request": "GET https://api.twitch.tv/helix/streams"
         }
       ]
@@ -844,7 +844,7 @@
       ],
       "error": {
         "kind": "other",
-        "message": "Unexpected reply from the server. Please try again later"
+        "message": "Frosty couldn't read Twitch's answer. Try again later."
       }
     },
     "note": "Hotel and airport networks answer like this until someone signs in to them."
@@ -872,7 +872,7 @@
       ],
       "error": {
         "kind": "other",
-        "message": "Unexpected reply from the server. Please try again later"
+        "message": "Frosty couldn't read Twitch's answer. Try again later."
       }
     }
   },
@@ -906,7 +906,7 @@
       ],
       "error": {
         "kind": "other",
-        "message": "Unexpected reply from the server. Please try again later"
+        "message": "Frosty couldn't read Twitch's answer. Try again later."
       }
     }
   },
@@ -938,7 +938,7 @@
       ],
       "error": {
         "kind": "other",
-        "message": "Invalid request data"
+        "message": "Twitch refused this without saying why."
       }
     }
   }

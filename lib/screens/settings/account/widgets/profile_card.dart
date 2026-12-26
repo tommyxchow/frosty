@@ -32,10 +32,10 @@ class ProfileCard extends StatelessWidget {
               Icons.error_outline_rounded,
               color: Theme.of(context).colorScheme.error,
             ),
-            title: const Text('Unable to connect to Twitch'),
+            title: const Text("Couldn't get an answer from Twitch"),
             trailing: FilledButton.tonal(
               onPressed: authStore.init,
-              child: const Text('Reconnect'),
+              child: const Text('Try again'),
             ),
           );
         }
@@ -60,17 +60,17 @@ class ProfileCard extends StatelessWidget {
                         showDialog(
                           context: context,
                           builder: (dialogContext) => FrostyDialog(
-                            title: 'Web session',
+                            title: 'Ads and subscriptions',
                             message: hasToken
-                                ? 'Your Twitch web session is linked. When using the native player, ads will be avoided on channels where you have a subscription or Twitch Turbo.'
-                                : 'Your Twitch web session is not linked. Log in again to avoid ads when using the native player on channels where you have a subscription or Twitch Turbo.',
+                                ? "Frosty's player is logged in to Twitch too, so your subscriptions and Turbo keep ads away like they do on Twitch."
+                                : "Frosty's player isn't logged in to Twitch, so you may see ads even with a subscription or Turbo. Log in again to fix that.",
                             actions: hasToken
                                 ? [
                                     TextButton(
                                       onPressed: Navigator.of(
                                         dialogContext,
                                       ).pop,
-                                      child: const Text('OK'),
+                                      child: const Text('Close'),
                                     ),
                                   ]
                                 : [
@@ -120,9 +120,9 @@ class ProfileCard extends StatelessWidget {
         }
         return ListTile(
           leading: const Icon(Icons.no_accounts_rounded),
-          title: const Text('Anonymous'),
+          title: const Text('Not logged in'),
           subtitle: const Text(
-            'Log in to chat, view followed streams, and more.',
+            'Log in to chat and see the channels you follow.',
           ),
           trailing: const SizedBox(
             height: double.infinity,

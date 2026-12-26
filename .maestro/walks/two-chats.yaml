@@ -1,0 +1,95 @@
+# A second chat in a tab of its own. Both keep up while the other one is open, and a
+# message that gets lost while somebody switches is still in its box.
+appId: com.tommychow.frosty
+name: two-chats
+---
+- runFlow: parts/in-chat.yaml
+- runFlow: parts/add-rowan.yaml
+- extendedWaitUntil:
+    visible: .*Please stop, Aspen.*
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: two-chats-second
+- runScript:
+    file: parts/tell.js
+    env:
+      ORDER: '{"do": "say", "channel": "mapletree", "from": "Hazel", "text": "The rake is behind the shed"}'
+- tapOn:
+    text: MapleTree
+    waitToSettleTimeoutMs: 500
+- extendedWaitUntil:
+    visible: .*The rake is behind the shed.*
+    timeout: 30000
+- takeScreenshot: two-chats-first-kept-up
+- tapOn:
+    text: Chat
+    waitToSettleTimeoutMs: 500
+- inputText: I can help
+# Ten seconds after Send Frosty says that it's lost, on top of the tabs. A slow phone can
+# miss that, and then it sends again. Looking for the tab can take longer than that, so
+# the first tap goes where it usually is. An Android of another shape looks for it next.
+- evalScript: ${output.switched = false}
+- evalScript: ${output.missed = false}
+- repeat:
+    times: 3
+    while:
+      true: ${!output.switched}
+    commands:
+      - extendedWaitUntil:
+          notVisible: .*Your message wasn't sent.*
+          timeout: 30000
+      - runScript:
+          file: parts/tell.js
+          env:
+            ORDER: '{"do": "lose a message"}'
+      - tapOn:
+          text: Send
+          waitToSettleTimeoutMs: 500
+      - runFlow:
+          when:
+            platform: Android
+            true: ${!output.missed}
+          commands:
+            - tapOn:
+                point: 45%,32%
+                waitToSettleTimeoutMs: 500
+      - runFlow:
+          when:
+            platform: Android
+            true: ${output.missed}
+          commands:
+            - tapOn:
+                text: Rowan
+                index: 0
+                waitToSettleTimeoutMs: 500
+      - runFlow:
+          when:
+            platform: iOS
+          commands:
+            - tapOn:
+                point: 45%,36%
+                waitToSettleTimeoutMs: 500
+      - runFlow:
+          when:
+            visible: .*Please stop, Aspen.*
+          commands:
+            - evalScript: ${output.switched = true}
+      - evalScript: ${output.missed = !output.missed}
+- extendedWaitUntil:
+    visible: 'MapleTree: Your message wasn''t sent.*'
+    timeout: 30000
+- takeScreenshot: two-chats-lost
+- assertVisible: .*Please stop, Aspen.*
+# The message lies on top of the tabs for five seconds.
+- extendedWaitUntil:
+    notVisible: 'MapleTree: Your message wasn''t sent.*'
+    timeout: 30000
+- tapOn:
+    text: MapleTree
+    waitToSettleTimeoutMs: 500
+- waitForAnimationToEnd:
+    timeout: 3000
+- assertVisible: I can help
+- assertNotVisible: '.*: I can help'
+- takeScreenshot: two-chats-still-in-the-box

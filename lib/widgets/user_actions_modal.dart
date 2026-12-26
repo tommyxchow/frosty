@@ -1,4 +1,5 @@
 import 'package:flutter_mobx/flutter_mobx.dart';
+import 'package:frosty/addresses.dart';
 import 'package:frosty/screens/settings/stores/auth_store.dart';
 import 'package:frosty/screens/settings/stores/settings_store.dart';
 import 'package:frosty/theme.dart';
@@ -14,6 +15,10 @@ class UserActionsModal extends StatelessWidget {
   final String userId;
   final bool showPinOption;
   final bool? isPinned;
+  final bool isHighlighted;
+
+  /// Offers to highlight this person's messages. Only chat does.
+  final VoidCallback? onHighlightToggle;
 
   /// Optional moderation actions (shown at the top) for chat contexts. Kept as
   /// an injected widget so this generic modal stays chat-agnostic.
@@ -27,6 +32,8 @@ class UserActionsModal extends StatelessWidget {
     required this.userId,
     this.showPinOption = false,
     this.isPinned,
+    this.isHighlighted = false,
+    this.onHighlightToggle,
     this.moderationActions,
   });
 
@@ -54,6 +61,17 @@ class UserActionsModal extends StatelessWidget {
                 ];
               }
 
+              Navigator.pop(context);
+            },
+          ),
+        if (onHighlightToggle != null)
+          ListTile(
+            leading: const Icon(Icons.highlight_rounded),
+            title: Text(
+              '${isHighlighted ? 'Stop highlighting' : 'Highlight'} $name',
+            ),
+            onTap: () {
+              onHighlightToggle!();
               Navigator.pop(context);
             },
           ),
@@ -120,7 +138,7 @@ class UserActionsModal extends StatelessWidget {
                               ..setJavaScriptMode(JavaScriptMode.unrestricted)
                               ..loadRequest(
                                 Uri.parse(
-                                  'https://www.twitch.tv/$userLogin/report',
+                                  '$twitchPagesUrl/$userLogin/report',
                                 ),
                               )
                               ..setNavigationDelegate(

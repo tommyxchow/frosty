@@ -256,7 +256,16 @@ async function main() {
         body: { error: '', status: 401, message: '' },
       }),
   ]);
-  for (const name of ['whoYouAre', 'youInTheChannel', 'theChannel', 'message', 'messageArrived'] as const) {
+  for (const name of [
+    'whoYouAre',
+    'youInTheChannel',
+    'theChannel',
+    'message',
+    'messageArrived',
+    'deleted',
+    'timedOut',
+    'banned',
+  ] as const) {
     const [url] = chat[name].source.split('#');
     checks.push([`chat, ${chat[name].lines[0].split(' ')[2]}`, async () => compareTags(chat[name].lines[0], await doc(url))]);
   }

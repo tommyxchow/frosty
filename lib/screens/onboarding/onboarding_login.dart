@@ -11,11 +11,10 @@ class OnboardingLogin extends StatelessWidget {
   Widget build(BuildContext context) {
     return OnboardingScaffold(
       header: 'Log in',
-      subtitle:
-          'Frosty needs permission to chat, view followed streams, and more.',
+      subtitle: 'Log in to chat and see the channels you follow.',
       disclaimer:
-          'Frosty only asks for the necessary permissions through the official Twitch API. You\'ll be able to review them before authorizing.',
-      buttonText: 'Connect with Twitch',
+          'You log in on Twitch\'s own page. It shows what Frosty may do before you agree.',
+      buttonText: 'Log in with Twitch',
       buttonIcon: const Icon(SimpleIcons.twitch),
       skipRoute: const OnboardingSetup(),
       route: LoginWebView(routeAfter: const OnboardingSetup()),

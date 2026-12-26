@@ -26,9 +26,9 @@ class VideoSettings extends StatelessWidget {
           ),
           if (settingsStore.showVideo)
             SettingsListSwitch(
-              title: 'Native player',
+              title: 'Use Frosty\'s player',
               subtitle: const Text(
-                'Picture-in-Picture, quality selection, and lower latency. Turn off to use the legacy WebView player.',
+                'Closer to live, with quality choices and picture-in-picture. Turn it off to use Twitch\'s player the next time you open a channel.',
               ),
               value: settingsStore.useNativePlayer,
               onChanged: (newValue) =>
@@ -45,25 +45,25 @@ class VideoSettings extends StatelessWidget {
             SettingsListSwitch(
               title: 'Use fast video rendering',
               subtitle: const Text(
-                'Uses a faster WebView rendering method. Disable if you experience crashes while watching streams.',
+                'A faster way to show Twitch\'s player. Turn it off if Frosty crashes while you watch.',
               ),
               value: settingsStore.useTextureRendering,
               onChanged: (newValue) =>
                   settingsStore.useTextureRendering = newValue,
             ),
-          const SectionHeader('Overlay'),
+          const SectionHeader('Controls'),
           SettingsListSwitch(
-            title: 'Use custom video overlay',
+            title: 'Show Frosty\'s video controls',
             subtitle: const Text(
-              'Replaces Twitch\'s default web overlay with a mobile-friendly version.',
+              'Made for phones. When off, Twitch\'s player shows its own controls, and Frosty\'s player shows none.',
             ),
             value: settingsStore.showOverlay,
             onChanged: (newValue) => settingsStore.showOverlay = newValue,
           ),
           SettingsListSwitch(
-            title: 'Toggle overlay on long-press',
+            title: 'Hold to show or hide controls',
             subtitle: const Text(
-              'Switch between Twitch\'s overlay and the custom overlay.',
+              'Hold a finger on the video to turn Frosty\'s controls on or off.',
             ),
             value: settingsStore.toggleableOverlay,
             onChanged: (newValue) =>
@@ -72,7 +72,7 @@ class VideoSettings extends StatelessWidget {
           SettingsListSwitch(
             title: 'Show latency',
             subtitle: const Text(
-              'Displays the stream latency in the video overlay.',
+              'Shows how far the video is behind live.',
             ),
             value: settingsStore.showLatency,
             onChanged: (newValue) => settingsStore.showLatency = newValue,

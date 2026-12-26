@@ -17,7 +17,7 @@ appId: com.tommychow.frosty
 - tapOn: Next
 - waitForAnimationToEnd:
     timeout: 5000
-- tapOn: Let's go!
+- tapOn: Start watching
 - extendedWaitUntil:
     visible: Release notes
     timeout: 20000

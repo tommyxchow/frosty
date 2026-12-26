@@ -1,0 +1,660 @@
+{
+  "changes": [
+    {
+      "title": "All your emotes",
+      "pull": 644,
+      "tries": [
+        {
+          "what": "Updating the app over the one from `main` while signed in. It stays signed in, and the emote menu offers the rest with one line.",
+          "walk": "update",
+          "pictures": [
+            "update-still-signed-in",
+            "update-emote-menu"
+          ]
+        },
+        {
+          "what": "Logging in again from that line. The chat stays open, the unlocked emotes are there, and an emote for followers can be sent. So can one for the followers of another channel that Willow subscribes to.",
+          "walk": "every-emote",
+          "pictures": [
+            "every-emote-offer-light",
+            "every-emote-offer-dark",
+            "every-emote-channel",
+            "every-emote-unlocked",
+            "every-emote-another-channel"
+          ]
+        },
+        {
+          "what": "Refusing on Twitch's page, and picking another account there. Both say so, and the login is kept.",
+          "walk": "say-no-to-emotes",
+          "pictures": [
+            "say-no-to-emotes-refused",
+            "say-no-to-emotes-another-account",
+            "say-no-to-emotes-put-away"
+          ]
+        },
+        {
+          "what": "Turning on moderator tools, deleting a message, a timeout, and a ban that Twitch refuses first.",
+          "walk": "moderate",
+          "pictures": [
+            "moderate-offer",
+            "moderate-tools-light",
+            "moderate-tools-dark",
+            "moderate-deleted",
+            "moderate-timed-out",
+            "moderate-ban-refused",
+            "moderate-banned"
+          ]
+        },
+        {
+          "what": "Leaving the login page early changes nothing. After turning on moderator tools and then logging in again for the emotes, the tools are still there.",
+          "walk": "tools-after-emotes",
+          "pictures": [
+            "tools-after-emotes-left-early",
+            "tools-after-emotes-still-there"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Clearer words",
+      "pull": 646,
+      "tries": [
+        {
+          "what": "The first start as a guest, page by page.",
+          "walk": "first-start",
+          "pictures": [
+            "first-start-welcome-dark",
+            "first-start-log-in",
+            "first-start-setup-dark",
+            "first-start-last-page",
+            "first-start-release-notes-light",
+            "first-start-guest",
+            "first-start-guest-chat"
+          ],
+          "before": "first-start-setup-light",
+          "beforeShows": "Share crash logs and analytics.*"
+        },
+        {
+          "what": "Every settings page.",
+          "walk": "settings-pages",
+          "pictures": [
+            "settings-pages-all-light",
+            "settings-pages-all-dark",
+            "settings-pages-general-light",
+            "settings-pages-general-dark",
+            "settings-pages-video-dark",
+            "settings-pages-chat-dark",
+            "settings-pages-chat-2",
+            "settings-pages-chat-3",
+            "settings-pages-chat-4",
+            "settings-pages-muted-words"
+          ],
+          "before": "settings-pages-video-light",
+          "beforeShows": "Native player.*"
+        },
+        {
+          "what": "No connection, then a problem at Twitch. Both say what happened and have a button to try again.",
+          "walk": "no-connection",
+          "pictures": [
+            "no-connection-while-reading",
+            "no-connection-offline-dark",
+            "no-connection-twitch-problem"
+          ],
+          "before": "no-connection-offline-light",
+          "beforeShows": "No top categories"
+        },
+        {
+          "what": "Blocking somebody asks with their name, and they can be unblocked in the settings.",
+          "walk": "block-someone",
+          "pictures": [
+            "block-someone-list",
+            "block-someone-unblock"
+          ],
+          "before": "block-someone-question",
+          "beforeShows": "Are you sure you want to block.*"
+        },
+        {
+          "what": "Looking for a channel that isn't there says that there is none.",
+          "walk": "search-and-setting",
+          "pictures": [
+            "search-and-setting-nobody"
+          ]
+        },
+        {
+          "what": "A login that ran out says so, and logging in again brings everything back.",
+          "walk": "expired-sign-in",
+          "pictures": [
+            "expired-sign-in"
+          ]
+        },
+        {
+          "what": "Signing out asks first.",
+          "walk": "sign-out",
+          "pictures": [
+            "sign-out-account-light",
+            "sign-out-question",
+            "sign-out-after"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "What outside contributors sent",
+      "pull": 645,
+      "tries": [
+        {
+          "what": "Watching a stream, pausing it for about 10 seconds and playing on. It is as close to live as before.",
+          "walk": "watch",
+          "pictures": [
+            "watch-playing",
+            "watch-qualities",
+            "watch-paused",
+            "watch-back-to-live"
+          ],
+          "video": "watch-pause"
+        },
+        {
+          "what": "Watching in Twitch's own player: pausing and playing on with Frosty's button.",
+          "walk": "web-player",
+          "pictures": [
+            "web-player-setting",
+            "web-player-playing",
+            "web-player-one-button"
+          ],
+          "look": "In the last picture there is one play button. Twitch's own one is purple."
+        },
+        {
+          "what": "\"Open in browser\" on a 7TV, a BTTV and an FFZ emote opens its page.",
+          "walk": "emotes-in-chat",
+          "pictures": [
+            "emotes-in-chat-7tv-emote",
+            "emotes-in-chat-7tv-page",
+            "emotes-in-chat-bttv-page",
+            "emotes-in-chat-ffz-page"
+          ]
+        },
+        {
+          "what": "A random accent color, and back to Frosty's own with Reset.",
+          "walk": "accent-reset",
+          "pictures": [
+            "accent-reset-random"
+          ],
+          "before": "accent-reset-reset",
+          "beforeShows": "Accent color"
+        },
+        {
+          "what": "Turning \"Animated emotes\" off. The emote that went through four colors holds still.",
+          "walk": "still-emotes",
+          "pictures": [
+            "still-emotes-moving",
+            "still-emotes-switch",
+            "still-emotes-still"
+          ],
+          "video": "still-emotes-moving",
+          "look": "In the last picture there are two emotes in what Hazel wrote, and no gap."
+        },
+        {
+          "what": "Highlighting somebody. Their messages have an edge there, in another channel, and after a restart.",
+          "walk": "highlight",
+          "pictures": [
+            "highlight-menu",
+            "highlight-here-light",
+            "highlight-here-dark",
+            "highlight-another-channel"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "What was left over",
+      "pull": 641,
+      "tries": [
+        {
+          "what": "A message that gets lost while somebody switches chats is still in its box, and the open chat says so.",
+          "walk": "two-chats",
+          "pictures": [
+            "two-chats-lost",
+            "two-chats-still-in-the-box"
+          ]
+        },
+        {
+          "what": "Two chats merged into one list, which follows both and shows what a moderator deleted.",
+          "walk": "merged-chats",
+          "pictures": [
+            "merged-chats-both-light",
+            "merged-chats-both-dark",
+            "merged-chats-newest",
+            "merged-chats-deleted"
+          ]
+        },
+        {
+          "what": "Typing shows a count from 450 characters and stops at 500.",
+          "walk": "writing",
+          "pictures": [
+            "writing-450",
+            "writing-500"
+          ]
+        },
+        {
+          "what": "Copying a message into the box and answering one. The keyboard is open both times.",
+          "walk": "copy-and-reply",
+          "pictures": [
+            "copy-and-reply-menu",
+            "copy-and-reply-copied",
+            "copy-and-reply-reply"
+          ]
+        },
+        {
+          "what": "A 7TV emote that somebody added, when 7TV doesn't say who.",
+          "walk": "emotes-in-chat",
+          "pictures": [
+            "emotes-in-chat-added"
+          ]
+        },
+        {
+          "what": "Opening the app on hotel wifi. It stays signed in and comes back by itself.",
+          "walk": "hotel-wifi",
+          "pictures": [
+            "hotel-wifi-online"
+          ],
+          "before": "hotel-wifi-hotel",
+          "beforeShows": "Following.*|Top.*"
+        },
+        {
+          "what": "A login that Twitch can't finish says so, and the next try works.",
+          "walk": "login-fails",
+          "pictures": [
+            "login-fails-message",
+            "login-fails-second-try"
+          ]
+        },
+        {
+          "what": "Twitch answers slowly at the start, and somebody goes to Search. They stay there.",
+          "walk": "keeps-your-tab",
+          "pictures": [
+            "keeps-your-tab-before-the-answer",
+            "keeps-your-tab-after-the-answer"
+          ]
+        },
+        {
+          "what": "A pinned channel that Willow doesn't follow anymore is still there when its stream ends.",
+          "walk": "pinned-offline",
+          "pictures": [
+            "pinned-offline-live",
+            "pinned-offline-offline-dark"
+          ],
+          "before": "pinned-offline-offline-light",
+          "beforeShows": "Hazel.*"
+        }
+      ]
+    },
+    {
+      "title": "Reported bugs",
+      "pull": 640,
+      "tries": [
+        {
+          "what": "Tapping one spot in Recent three times types the same emote each time. It's first when the menu opens again.",
+          "walk": "recent-emotes",
+          "pictures": [
+            "recent-emotes-three",
+            "recent-emotes-same-spot",
+            "recent-emotes-cleared"
+          ]
+        },
+        {
+          "what": "The last of 100 emotes can be tapped, and the last name of a big chat can be reached.",
+          "walk": "last-rows",
+          "pictures": [
+            "last-rows-emotes",
+            "last-rows-chatters"
+          ],
+          "look": "The last row is above the bar at the bottom.",
+          "note": "This Android phone is one with Android 14. On Android 15 the app also draws under that bar."
+        }
+      ]
+    },
+    {
+      "title": "Crashes, heat and data",
+      "pull": 635,
+      "tries": [
+        {
+          "what": "A busy chat with 60 emotes: reading back, a message that is deleted meanwhile, and one tap to the newest.",
+          "walk": "busy-chat",
+          "pictures": [
+            "busy-chat-newest",
+            "busy-chat-reading-back",
+            "busy-chat-back-to-newest"
+          ],
+          "video": "busy-chat-scrolling"
+        },
+        {
+          "what": "A second chat tab. Both are up to date after switching.",
+          "walk": "two-chats",
+          "pictures": [
+            "two-chats-second",
+            "two-chats-first-kept-up"
+          ]
+        },
+        {
+          "what": "A sleep timer set in the second tab, which is then closed. The first one still shows it.",
+          "walk": "sleep-timer",
+          "pictures": [
+            "sleep-timer-still-running"
+          ]
+        },
+        {
+          "what": "The names in a big chat, near the end, while 150 more people write. They stay where they are, and the one somebody taps is the one that opens.",
+          "walk": "chatters",
+          "pictures": [
+            "chatters-top",
+            "chatters-far-down",
+            "chatters-more-came",
+            "chatters-person"
+          ]
+        },
+        {
+          "what": "A link in chat opens the other channel, and going back leads to the same chat.",
+          "walk": "link-in-chat",
+          "pictures": [
+            "link-in-chat-link",
+            "link-in-chat-opened",
+            "link-in-chat-back"
+          ],
+          "androidOnly": true
+        }
+      ]
+    },
+    {
+      "title": "The main paths",
+      "tries": [
+        {
+          "what": "Signing in, and still being signed in after a restart.",
+          "walk": "sign-in",
+          "pictures": [
+            "sign-in"
+          ]
+        },
+        {
+          "what": "Home: who is live, and who isn't.",
+          "walk": "followed-channels",
+          "pictures": [
+            "followed-channels"
+          ]
+        },
+        {
+          "what": "Search by a part of a name.",
+          "walk": "search-and-setting",
+          "pictures": [
+            "search-and-setting"
+          ]
+        },
+        {
+          "what": "Reading a chat.",
+          "walk": "read-chat",
+          "pictures": [
+            "read-chat"
+          ]
+        },
+        {
+          "what": "Sending a message and answering one.",
+          "walk": "send-and-reply",
+          "pictures": [
+            "send-and-reply"
+          ]
+        },
+        {
+          "what": "Chat goes away and comes back.",
+          "walk": "chat-drops",
+          "pictures": [
+            "chat-drops"
+          ]
+        },
+        {
+          "what": "A message that never arrives stays in the box.",
+          "walk": "message-not-sent",
+          "pictures": [
+            "message-not-sent"
+          ]
+        },
+        {
+          "what": "The phone on its side.",
+          "walk": "sideways",
+          "pictures": [
+            "sideways-beside-chat"
+          ]
+        }
+      ]
+    }
+  ],
+  "left": [
+    {
+      "what": "The real Twitch: its login page with a password, a code or Google, real emotes, and a real moderator's channel. A made-up one answers here, with what Twitch's own pages say it answers.",
+      "pull": 644
+    },
+    {
+      "what": "Logging in with a username and a password on the Android phones that got Twitch's message about it, and going back from Google's page.",
+      "pull": 640
+    },
+    {
+      "what": "The real pages of 7TV, BTTV and FFZ behind \"Open in browser\".",
+      "pull": 645
+    },
+    {
+      "what": "A link to a Twitch channel in chat on an iPhone. It opens in a browser, on the real Twitch.",
+      "pull": 635
+    },
+    {
+      "what": "The last rows on a phone with Android 15 or later, and those of Add chat, Blocked users and the release notes.",
+      "pull": 640
+    },
+    {
+      "what": "Pressing play in Twitch's own player on a phone that blocks autoplay.",
+      "pull": 645
+    },
+    {
+      "what": "What Frosty says after a ban, a timeout or a delete in merged chats.",
+      "pull": 641
+    },
+    {
+      "what": "Sound, from a stream or a Bluetooth speaker, and that it stops when Android's small window closes.",
+      "pull": 641
+    },
+    {
+      "what": "Picture in picture, and a stream on a locked phone.",
+      "pull": 641
+    },
+    {
+      "what": "Heat, battery and how smooth it is, in a real busy chat for a few minutes.",
+      "pull": 635
+    },
+    {
+      "what": "The screen staying on by itself after coming back from a link.",
+      "pull": 635
+    },
+    {
+      "what": "A sleep timer that runs out. The shortest is five minutes, so the walk only looks at the clock.",
+      "pull": 635
+    },
+    {
+      "what": "Connecting and disconnecting a Bluetooth keyboard or a mouse during a stream.",
+      "pull": 640
+    },
+    {
+      "what": "The themed icon on an Android home screen.",
+      "pull": 645
+    },
+    {
+      "what": "Playing a channel in Android's release build. The walks use a debug build.",
+      "pull": 635
+    },
+    {
+      "what": "A pause of a minute on a real iPhone, with a real stream's delay.",
+      "pull": 645
+    },
+    {
+      "what": "Ad-free video for subscribers, which needs the real login page."
+    }
+  ],
+  "touches": {
+    "lib/screens/onboarding/": [
+      "first-start",
+      "login-fails",
+      "sign-in"
+    ],
+    "lib/screens/home/": [
+      "first-start",
+      "followed-channels",
+      "search-and-setting",
+      "no-connection",
+      "pinned-offline",
+      "keeps-your-tab",
+      "expired-sign-in",
+      "hotel-wifi"
+    ],
+    "lib/screens/home/search/": [
+      "search-and-setting",
+      "keeps-your-tab"
+    ],
+    "lib/screens/settings/": [
+      "settings-pages",
+      "search-and-setting",
+      "accent-reset",
+      "still-emotes",
+      "web-player",
+      "watch",
+      "sign-out"
+    ],
+    "lib/screens/settings/stores/settings_store": [
+      "settings-pages",
+      "search-and-setting",
+      "accent-reset",
+      "still-emotes",
+      "web-player",
+      "watch",
+      "highlight",
+      "pinned-offline",
+      "two-chats",
+      "merged-chats"
+    ],
+    "lib/screens/settings/account/": [
+      "sign-out",
+      "block-someone",
+      "settings-pages"
+    ],
+    "lib/screens/settings/stores/auth_store": [
+      "sign-in",
+      "expired-sign-in",
+      "login-fails",
+      "hotel-wifi",
+      "keeps-your-tab",
+      "sign-out",
+      "every-emote",
+      "say-no-to-emotes",
+      "moderate",
+      "tools-after-emotes"
+    ],
+    "lib/screens/settings/stores/user_store": [
+      "block-someone",
+      "moderate",
+      "every-emote",
+      "tools-after-emotes"
+    ],
+    "lib/screens/channel/": [
+      "read-chat",
+      "send-and-reply",
+      "chat-drops",
+      "message-not-sent",
+      "busy-chat",
+      "two-chats",
+      "merged-chats",
+      "writing",
+      "copy-and-reply",
+      "link-in-chat",
+      "highlight",
+      "moderate",
+      "tools-after-emotes",
+      "block-someone",
+      "every-emote",
+      "say-no-to-emotes",
+      "emotes-in-chat",
+      "recent-emotes",
+      "still-emotes",
+      "last-rows",
+      "watch",
+      "web-player",
+      "sideways",
+      "sleep-timer",
+      "chatters"
+    ],
+    "lib/screens/channel/video/": [
+      "watch",
+      "web-player",
+      "sideways"
+    ],
+    "lib/screens/channel/chat/": [
+      "read-chat",
+      "send-and-reply",
+      "chat-drops",
+      "message-not-sent",
+      "busy-chat",
+      "two-chats",
+      "merged-chats",
+      "writing",
+      "copy-and-reply",
+      "link-in-chat",
+      "highlight",
+      "moderate",
+      "tools-after-emotes",
+      "block-someone",
+      "every-emote",
+      "say-no-to-emotes",
+      "emotes-in-chat",
+      "recent-emotes",
+      "still-emotes",
+      "last-rows",
+      "sleep-timer",
+      "chatters"
+    ],
+    "lib/screens/channel/chat/emote_menu/": [
+      "every-emote",
+      "say-no-to-emotes",
+      "emotes-in-chat",
+      "recent-emotes",
+      "still-emotes",
+      "last-rows"
+    ],
+    "lib/screens/channel/chat/details/": [
+      "sleep-timer",
+      "chatters",
+      "two-chats",
+      "last-rows"
+    ],
+    "lib/widgets/accent": [
+      "accent-reset"
+    ],
+    "lib/widgets/chat_input/": [
+      "writing",
+      "copy-and-reply",
+      "send-and-reply",
+      "message-not-sent",
+      "recent-emotes",
+      "every-emote",
+      "two-chats"
+    ],
+    "assets/release-notes.md": [
+      "first-start"
+    ],
+    ".maestro/home.yaml": [],
+    ".maestro/start.yaml": [],
+    ".maestro/tour.yaml": [],
+    ".maestro/changes.json": [],
+    ".maestro/update.yaml": [],
+    "pretend-twitch/drift": [],
+    "pretend-twitch/report": [],
+    "pretend-twitch/from-log": [],
+    "pretend-twitch/server.test": [],
+    "pretend-twitch/walk-files.test": [],
+    "pretend-twitch/point-at": [],
+    "pretend-twitch/old-words": []
+  }
+}

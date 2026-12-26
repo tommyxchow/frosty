@@ -1,0 +1,25 @@
+# Opens the login page from the emote menu. Android sometimes shows the page and
+# tells Maestro that nothing is on it, so then it's opened once more.
+appId: com.tommychow.frosty
+---
+- tapOn:
+    text: Log in
+    waitToSettleTimeoutMs: 500
+- extendedWaitUntil:
+    visible: Authorize
+    timeout: 30000
+    optional: true
+- runFlow:
+    when:
+      platform: Android
+      notVisible: Authorize
+    commands:
+      - tapOn: Back
+      - waitForAnimationToEnd:
+          timeout: 3000
+      - tapOn:
+          text: Log in
+          waitToSettleTimeoutMs: 500
+- extendedWaitUntil:
+    visible: Authorize
+    timeout: 60000

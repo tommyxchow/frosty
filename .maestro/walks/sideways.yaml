@@ -1,0 +1,20 @@
+# A stream with the phone on its side: next to the chat, and upright again.
+appId: com.tommychow.frosty
+name: sideways
+---
+- runFlow: parts/fresh.yaml
+- runScript:
+    file: parts/tell.js
+    env:
+      ORDER: '{"do": "show video"}'
+- runFlow: parts/sign-in-as-told.yaml
+- runFlow: parts/open-maple.yaml
+- setOrientation: LANDSCAPE_LEFT
+- waitForAnimationToEnd:
+    timeout: 8000
+- takeScreenshot: sideways-beside-chat
+- assertVisible: '.*Who wants to help rake\?.*'
+- setOrientation: PORTRAIT
+- waitForAnimationToEnd:
+    timeout: 5000
+- assertVisible: '.*Who wants to help rake\?.*'

@@ -1,6 +1,6 @@
 [
   {
-    "name": "a reset puts every setting back, and the pinned channels, muted keywords and chat tabs are gone",
+    "name": "a reset puts every setting back, and the pinned channels, muted words and chat tabs are gone",
     "given": {
       "saved": {
         "themeType": "dark",
@@ -34,6 +34,7 @@
         "showBTTVBadges": false,
         "showFFZEmotes": false,
         "showFFZBadges": false,
+        "animateEmotes": false,
         "emoteMenuButtonOnLeft": true,
         "persistChatTabs": false,
         "secondaryTabs": [
@@ -55,6 +56,9 @@
         "chatDelay": 5.0,
         "mutedWords": [
           "apples"
+        ],
+        "highlightedChatters": [
+          "1001"
         ],
         "matchWholeWord": false,
         "shareCrashLogsAndAnalytics": false,
@@ -102,6 +106,7 @@
         "showBTTVBadges": true,
         "showFFZEmotes": true,
         "showFFZBadges": true,
+        "animateEmotes": true,
         "emoteMenuButtonOnLeft": false,
         "persistChatTabs": true,
         "secondaryTabs": [],
@@ -116,6 +121,7 @@
         "autoSyncChatDelay": false,
         "chatDelay": 0.0,
         "mutedWords": [],
+        "highlightedChatters": [],
         "matchWholeWord": true,
         "shareCrashLogsAndAnalytics": true,
         "fullScreen": false,

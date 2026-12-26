@@ -23,6 +23,11 @@ void main() {
         ),
       );
       expect(find.text('Row 0'), findsNothing);
+      // What a screen reader says for it.
+      expect(
+        tester.getSemantics(find.byType(FilledButton)).tooltip,
+        'Scroll to top',
+      );
       await tester.tap(find.byTooltip('Scroll to top'));
       await tester.pumpAndSettle();
       expect(find.text('Row 0'), findsOneWidget);

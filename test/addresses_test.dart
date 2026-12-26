@@ -38,6 +38,10 @@ const _real = [
   'https://api.frankerfacez.com/v1',
   'https://7tv.io/v3',
   'wss://events.7tv.io/v3',
+  'https://7tv.app/emotes',
+  'https://betterttv.com/emotes',
+  'https://www.frankerfacez.com/emoticon',
+  'https://www.twitch.tv',
   'https:',
 ];
 
@@ -79,7 +83,6 @@ void main() {
       r'https://recent-messages.robotty.de/',
       r'https://tommychow.com',
       r'https://www.buymeacoffee.com/tommychow',
-      r'https://www.twitch.tv/$userLogin/report',
     };
     final address = RegExp(r'''(?:https?|wss?)://\w[^'"]*|host: ['"][^'"]*''');
     final found = <String>{

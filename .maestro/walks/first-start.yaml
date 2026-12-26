@@ -1,0 +1,72 @@
+# Somebody's first minute with the app, without signing in: every page of the
+# start, what a guest sees, and the box that says why they can't write.
+appId: com.tommychow.frosty
+name: first-start
+---
+- runFlow: parts/fresh.yaml
+- setDarkMode: disabled
+- runFlow: parts/open-fresh.yaml
+- waitForAnimationToEnd:
+    timeout: 5000
+- runFlow:
+    file: ../both-looks.yaml
+    env:
+      NAME: first-start-welcome
+- assertVisible: .*Watch Twitch on your phone.*
+- tapOn: Next
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: first-start-log-in
+- assertVisible: .*Log in to chat and see the channels you follow.*
+- tapOn: Skip
+- waitForAnimationToEnd:
+    timeout: 5000
+- runFlow:
+    file: ../both-looks.yaml
+    env:
+      NAME: first-start-setup
+- assertVisible: Load recent messages.*
+- tapOn: Next
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: first-start-last-page
+- tapOn: Start watching
+- extendedWaitUntil:
+    visible: Release notes
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 5000
+- runFlow:
+    file: ../both-looks.yaml
+    env:
+      NAME: first-start-release-notes
+- tapOn: Back
+- extendedWaitUntil:
+    visible: .*viewers.*
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 5000
+- runFlow:
+    file: ../both-looks.yaml
+    env:
+      NAME: first-start-top
+- assertVisible: .*Birch.*
+- tapOn: Settings
+- extendedWaitUntil:
+    visible: Customize
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: first-start-guest
+- assertVisible: Not logged in.*
+- tapOn: Back
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn:
+    text: .*Raking leaves.*
+    waitToSettleTimeoutMs: 500
+- extendedWaitUntil:
+    visible: '.*Who wants to help rake\?.*'
+    timeout: 30000
+- takeScreenshot: first-start-guest-chat
+- assertVisible: Log in to chat

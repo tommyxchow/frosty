@@ -1,0 +1,62 @@
+# A sleep timer set in the second chat tab. The first tab shows it too, also after
+# the second one is closed.
+appId: com.tommychow.frosty
+name: sleep-timer
+---
+- runFlow: parts/in-chat.yaml
+- runFlow: parts/add-rowan.yaml
+- extendedWaitUntil:
+    visible: .*Please stop, Aspen.*
+    timeout: 30000
+- tapOn:
+    text: More
+    waitToSettleTimeoutMs: 500
+- extendedWaitUntil:
+    visible: Sleep timer
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: Sleep timer
+    waitToSettleTimeoutMs: 500
+- extendedWaitUntil:
+    visible: 5 min.*
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: 5 min.*
+    waitToSettleTimeoutMs: 500
+- waitForAnimationToEnd:
+    timeout: 3000
+- runFlow:
+    when:
+      visible: Refresh emotes and badges
+    commands:
+      - swipe:
+          start: 50%,45%
+          end: 50%,98%
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: Tab options
+    waitToSettleTimeoutMs: 500
+- extendedWaitUntil:
+    visible: Remove
+    timeout: 30000
+- tapOn:
+    text: Remove
+    waitToSettleTimeoutMs: 500
+- waitForAnimationToEnd:
+    timeout: 3000
+- assertVisible: '.*Who wants to help rake\?.*'
+- tapOn:
+    text: More
+    waitToSettleTimeoutMs: 500
+- extendedWaitUntil:
+    visible: Refresh emotes and badges
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: sleep-timer-still-running
+- assertNotVisible: Sleep timer

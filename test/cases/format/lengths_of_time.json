@@ -1,0 +1,37 @@
+[
+  {
+    "name": "one second",
+    "given": { "seconds": 1 },
+    "then": { "shown": "1 second" }
+  },
+  {
+    "name": "under a minute stays in seconds",
+    "given": { "seconds": 59 },
+    "then": { "shown": "59 seconds" }
+  },
+  {
+    "name": "one minute",
+    "given": { "seconds": 60 },
+    "then": { "shown": "1 minute" }
+  },
+  {
+    "name": "what is left over is said too",
+    "given": { "seconds": 90 },
+    "then": { "shown": "1 minute 30 seconds" }
+  },
+  {
+    "name": "the ten minutes a moderator picks most",
+    "given": { "seconds": 600 },
+    "then": { "shown": "10 minutes" }
+  },
+  {
+    "name": "a part that is zero is left out",
+    "given": { "seconds": 3601 },
+    "then": { "shown": "1 hour 1 second" }
+  },
+  {
+    "name": "Twitch's longest timeout",
+    "given": { "seconds": 1209600 },
+    "then": { "shown": "14 days" }
+  }
+]

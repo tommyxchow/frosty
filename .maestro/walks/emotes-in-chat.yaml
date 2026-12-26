@@ -1,0 +1,85 @@
+# A new 7TV emote says so, also when 7TV doesn't tell who added it. Holding an emote
+# opens what it is, and "Open in browser" its page on 7TV, BTTV and FFZ.
+appId: com.tommychow.frosty
+name: emotes-in-chat
+---
+- runFlow: parts/in-chat.yaml
+- runScript:
+    file: parts/tell.js
+    env:
+      ORDER: '{"do": "add an emote", "name": "newLeaf"}'
+- extendedWaitUntil:
+    visible: .*Someone added 7TV emote.*newLeaf.*
+    timeout: 30000
+- takeScreenshot: emotes-in-chat-added
+- tapOn:
+    text: Emote menu
+    waitToSettleTimeoutMs: 500
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: 7TV.*
+    waitToSettleTimeoutMs: 500
+- waitForAnimationToEnd:
+    timeout: 3000
+- longPressOn:
+    text: foxHello
+    waitToSettleTimeoutMs: 500
+- extendedWaitUntil:
+    visible: Open in browser
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: emotes-in-chat-7tv-emote
+- tapOn:
+    text: Open in browser
+    waitToSettleTimeoutMs: 500
+- extendedWaitUntil:
+    visible: Pretend 7TV
+    timeout: 30000
+- takeScreenshot: emotes-in-chat-7tv-page
+- runFlow: parts/close-browser.yaml
+- tapOn:
+    text: BTTV.*
+    waitToSettleTimeoutMs: 500
+- waitForAnimationToEnd:
+    timeout: 3000
+- longPressOn:
+    text: mapleNod
+    waitToSettleTimeoutMs: 500
+- extendedWaitUntil:
+    visible: Open in browser
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: emotes-in-chat-bttv-emote
+- tapOn:
+    text: Open in browser
+    waitToSettleTimeoutMs: 500
+- extendedWaitUntil:
+    visible: Pretend BetterTTV
+    timeout: 30000
+- takeScreenshot: emotes-in-chat-bttv-page
+- runFlow: parts/close-browser.yaml
+- tapOn:
+    text: FFZ.*
+    waitToSettleTimeoutMs: 500
+- waitForAnimationToEnd:
+    timeout: 3000
+- longPressOn:
+    text: mapleDance
+    waitToSettleTimeoutMs: 500
+- extendedWaitUntil:
+    visible: Open in browser
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: emotes-in-chat-ffz-emote
+- tapOn:
+    text: Open in browser
+    waitToSettleTimeoutMs: 500
+- extendedWaitUntil:
+    visible: Pretend FrankerFaceZ
+    timeout: 30000
+- takeScreenshot: emotes-in-chat-ffz-page
+- runFlow: parts/close-browser.yaml

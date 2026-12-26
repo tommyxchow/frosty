@@ -45,5 +45,15 @@ const ffzUrl = '${_https}api.frankerfacez.com/v1';
 const sevenTVUrl = '${_https}7tv.io/v3';
 const sevenTVEventsUrl = '${_wss}events.7tv.io/v3';
 
+/// Pages a person opens, each followed by an emote's id or a channel's login.
+const sevenTVEmotePagesUrl = '${_https}7tv.app/emotes';
+const bttvEmotePagesUrl = '${_https}betterttv.com/emotes';
+const ffzEmotePagesUrl = '${_https}www.frankerfacez.com/emoticon';
+const twitchPagesUrl = '${_https}www.twitch.tv';
+
 /// 7TV gives the address of a picture without this part.
 const sevenTVPictureScheme = _testServer == '' ? 'https:' : 'http:';
+
+/// How many parts of a path are not the service's own: the real host, for a
+/// test server.
+const pathPartsBefore = _testServer == '' ? 0 : 1;

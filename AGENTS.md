@@ -8,7 +8,7 @@ Read the one your work needs, first:
 - `docs/running.md` before running the app on an emulator or a phone.
 - `docs/native-and-packages.md` before changing `pubspec.yaml`, `android/`, or `ios/`.
 - `docs/release.md` before cutting a store or GitHub release.
-- `docs/pretend-twitch.md` before changing sign-in, `lib/addresses.dart`, `pretend-twitch/`, or `.maestro/walks/`.
+- `docs/pretend-twitch.md` before changing sign-in, `lib/addresses.dart`, `pretend-twitch/`, or `.maestro/walks/`, and to see any change to the app working on a phone screen without an account.
 
 ## Never
 

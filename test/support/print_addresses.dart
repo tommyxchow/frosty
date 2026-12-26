@@ -24,6 +24,10 @@ void main() => stdout.write(
     ffzUrl,
     sevenTVUrl,
     sevenTVEventsUrl,
+    sevenTVEmotePagesUrl,
+    bttvEmotePagesUrl,
+    ffzEmotePagesUrl,
+    twitchPagesUrl,
     sevenTVPictureScheme,
   ]),
 );

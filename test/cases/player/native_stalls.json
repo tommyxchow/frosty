@@ -103,7 +103,7 @@
           "at": 72,
           "loading": false,
           "controls": true,
-          "error": "Stream stalled. Try refreshing or switch to the legacy WebView player in Settings."
+          "error": "The video is stuck. Tap refresh, or turn off Frosty's player in Settings, under Video."
         },
         { "at": 80, "controls": true }
       ],
@@ -144,7 +144,7 @@
       { "at": 5, "player": "play" },
       { "at": 14.9, "player": "error", "statusCode": 404, "message": "Not found" }
     ],
-    "then": { "shows": [{ "at": 14.9, "error": "Not found" }] }
+    "then": { "shows": [{ "at": 14.9, "error": "The video stopped. Tap refresh, or turn off Frosty's player in Settings, under Video." }] }
   },
   {
     "name": "a stall during those 10 seconds means they don't count",
@@ -157,7 +157,7 @@
       { "at": 14, "player": "buffering" },
       { "at": 16, "player": "error", "statusCode": 404, "message": "Not found" }
     ],
-    "then": { "shows": [{ "at": 16, "error": "Not found" }] }
+    "then": { "shows": [{ "at": 16, "error": "The video stopped. Tap refresh, or turn off Frosty's player in Settings, under Video." }] }
   },
   {
     "name": "a stall during an ad in those 10 seconds means they don't count",
@@ -171,7 +171,7 @@
       { "at": 14, "player": "buffering" },
       { "at": 16, "player": "error", "statusCode": 404, "message": "Not found" }
     ],
-    "then": { "shows": [{ "at": 16, "error": "Not found" }] }
+    "then": { "shows": [{ "at": 16, "error": "The video stopped. Tap refresh, or turn off Frosty's player in Settings, under Video." }] }
   },
   {
     "name": "a stream that ends during those 10 seconds means they don't count",
@@ -190,7 +190,7 @@
       "shows": [
         { "at": 9, "offline": true },
         { "at": 30, "offline": false, "loading": true },
-        { "at": 32, "error": "Not found" }
+        { "at": 32, "error": "The video stopped. Tap refresh, or turn off Frosty's player in Settings, under Video." }
       ]
     }
   },
@@ -214,7 +214,7 @@
         { "at": 4, "ask": "permission", "as": "guest" },
         { "at": 4, "ask": "load" }
       ],
-      "shows": [{ "at": 16, "error": "Not found", "loading": false }]
+      "shows": [{ "at": 16, "error": "The video stopped. Tap refresh, or turn off Frosty's player in Settings, under Video.", "loading": false }]
     }
   },
   {
@@ -228,7 +228,7 @@
       { "at": 14, "player": "pause" },
       { "at": 16, "player": "error", "statusCode": 404, "message": "Not found" }
     ],
-    "then": { "shows": [{ "at": 16, "error": "Not found" }] }
+    "then": { "shows": [{ "at": 16, "error": "The video stopped. Tap refresh, or turn off Frosty's player in Settings, under Video." }] }
   },
   {
     "name": "three stalls that each follow a moment of playback blame Twitch when the app gives up",
@@ -248,7 +248,7 @@
       "shows": [
         {
           "at": 26,
-          "error": "Twitch is having trouble with this channel right now. Try again in a moment, or switch to the legacy WebView player in Settings."
+          "error": "The video keeps stopping. Try again in a moment, or turn off Frosty's player in Settings, under Video."
         }
       ]
     }
@@ -269,7 +269,7 @@
       "shows": [
         {
           "at": 26,
-          "error": "Stream stalled. Try refreshing or switch to the legacy WebView player in Settings."
+          "error": "The video is stuck. Tap refresh, or turn off Frosty's player in Settings, under Video."
         }
       ]
     }
@@ -290,7 +290,7 @@
       "shows": [
         {
           "at": 26,
-          "error": "Stream stalled. Try refreshing or switch to the legacy WebView player in Settings."
+          "error": "The video is stuck. Tap refresh, or turn off Frosty's player in Settings, under Video."
         }
       ]
     }
@@ -314,7 +314,7 @@
       "shows": [
         {
           "at": 27,
-          "error": "Stream stalled. Try refreshing or switch to the legacy WebView player in Settings."
+          "error": "The video is stuck. Tap refresh, or turn off Frosty's player in Settings, under Video."
         }
       ]
     }
@@ -337,7 +337,7 @@
       "shows": [
         {
           "at": 53,
-          "error": "Twitch is having trouble with this channel right now. Try again in a moment, or switch to the legacy WebView player in Settings."
+          "error": "The video keeps stopping. Try again in a moment, or turn off Frosty's player in Settings, under Video."
         }
       ]
     }
@@ -362,7 +362,7 @@
       "shows": [
         {
           "at": 38,
-          "error": "Stream stalled. Try refreshing or switch to the legacy WebView player in Settings."
+          "error": "The video is stuck. Tap refresh, or turn off Frosty's player in Settings, under Video."
         }
       ]
     }
@@ -596,7 +596,7 @@
       "shows": [
         {
           "at": 24.9,
-          "error": "Stream stalled. Try refreshing or switch to the legacy WebView player in Settings.",
+          "error": "The video is stuck. Tap refresh, or turn off Frosty's player in Settings, under Video.",
           "controls": true
         },
         { "at": 25, "paused": false, "error": null, "controls": true },
@@ -628,7 +628,7 @@
         { "at": 13, "ask": "play" }
       ],
       "shows": [
-        { "at": 23, "error": "Can't reach Twitch. Check your connection.", "controls": true },
+        { "at": 23, "error": "Couldn't get an answer from Twitch. Frosty will keep trying.", "controls": true },
         { "at": 41, "error": null }
       ],
       "until": 120

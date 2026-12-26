@@ -1,0 +1,30 @@
+# Adds Rowan's chat as a second tab to the open channel.
+appId: com.tommychow.frosty
+---
+- tapOn:
+    text: More
+    waitToSettleTimeoutMs: 500
+- extendedWaitUntil:
+    visible: Add chat
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: Add chat
+    waitToSettleTimeoutMs: 500
+- extendedWaitUntil:
+    visible: Search for a channel
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: Search for a channel
+    waitToSettleTimeoutMs: 500
+- inputText: rowan
+- extendedWaitUntil:
+    visible: 'Rowan\s.*:.*'
+    timeout: 30000
+# With how long the stream is on, since the box says rowan too.
+- tapOn:
+    text: 'Rowan\s.*:.*'
+    waitToSettleTimeoutMs: 500

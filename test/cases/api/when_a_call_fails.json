@@ -7,7 +7,7 @@
     "then": {
       "everyFailure": "is passed on"
     },
-    "note": "Passed on means the error is the one errors.json gives for that failure, after a single request."
+    "note": "Passed on means the error is the one errors.json gives for that failure, after a single request. \"saysWho\" is the service it names in place of Twitch."
   },
   {
     "name": "followed streams: the failure is passed on",
@@ -505,7 +505,8 @@
       "call": "BetterTTV global emotes"
     },
     "then": {
-      "everyFailure": "is passed on"
+      "everyFailure": "is passed on",
+      "saysWho": "BetterTTV"
     }
   },
   {
@@ -517,7 +518,8 @@
       }
     },
     "then": {
-      "everyFailure": "is passed on"
+      "everyFailure": "is passed on",
+      "saysWho": "BetterTTV"
     }
   },
   {
@@ -526,7 +528,8 @@
       "call": "BetterTTV badges"
     },
     "then": {
-      "everyFailure": "is passed on"
+      "everyFailure": "is passed on",
+      "saysWho": "BetterTTV"
     }
   },
   {
@@ -535,7 +538,8 @@
       "call": "FrankerFaceZ global emotes"
     },
     "then": {
-      "everyFailure": "is passed on"
+      "everyFailure": "is passed on",
+      "saysWho": "FrankerFaceZ"
     }
   },
   {
@@ -547,7 +551,8 @@
       }
     },
     "then": {
-      "everyFailure": "is passed on"
+      "everyFailure": "is passed on",
+      "saysWho": "FrankerFaceZ"
     }
   },
   {
@@ -556,7 +561,8 @@
       "call": "FrankerFaceZ badges"
     },
     "then": {
-      "everyFailure": "is passed on"
+      "everyFailure": "is passed on",
+      "saysWho": "FrankerFaceZ"
     }
   },
   {
@@ -565,7 +571,8 @@
       "call": "7TV global emotes"
     },
     "then": {
-      "everyFailure": "is passed on"
+      "everyFailure": "is passed on",
+      "saysWho": "7TV"
     }
   },
   {
@@ -578,6 +585,7 @@
     },
     "then": {
       "everyFailure": "is passed on",
+      "saysWho": "7TV",
       "except": {
         "the reply is JSON of another shape": {
           "result": {

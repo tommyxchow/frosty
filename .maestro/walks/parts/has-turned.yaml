@@ -1,0 +1,20 @@
+# Whether the button in the middle of the video is THEN now, in output.pressed. It
+# reads the button once each time, since a second look can come too late.
+appId: com.tommychow.frosty
+---
+- repeat:
+    times: 3
+    while:
+      true: ${!output.pressed}
+    commands:
+      - copyTextFrom:
+          text: Play|Pause
+          optional: true
+      - evalScript: ${output.pressed = maestro.copiedText == THEN}
+      - runFlow:
+          when:
+            true: ${!output.pressed}
+          commands:
+            - tapOn:
+                point: 25%,18%
+                waitToSettleTimeoutMs: 300

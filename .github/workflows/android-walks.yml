@@ -10,40 +10,71 @@ on:
       - 'android/**'
       - 'pubspec.*'
       - 'pretend-twitch/**'
-      - '.maestro/walks/**'
+      - '.maestro/**'
       - '.github/workflows/android-walks.yml'
   workflow_dispatch:
     inputs:
       walks:
         description: The walks to run, with spaces between them, or nothing for all
         default: ''
+      before:
+        description: A branch to take the same pictures of first, like main, and to update from
+        default: ''
       times:
         description: How many times in a row
         default: '1'
+      image:
+        description: The Android to walk on, like system-images;android-36;google_apis;x86_64
+        default: system-images;android-34;default;x86_64
+      print:
+        description: Write the pictures to the log too, for somebody who can't download them
+        type: boolean
+        default: false
 permissions:
   contents: read
 concurrency:
-  group: android-walks-${{ github.ref }}-${{ inputs.walks }}-${{ inputs.times }}
+  group: android-walks-${{ github.ref }}-${{ inputs.walks }}-${{ inputs.times }}-${{ inputs.before }}-${{ inputs.image }}
   cancel-in-progress: true
 env:
   BUN_VERSION: 1.5.0
   MAESTRO_VERSION: 2.14.0
   MAESTRO_SHA256: 8ec4d45b57d8fe1cabac5063fba93fe8badd1b0768a01918be2c192b28b96500
   MAESTRO_CLI_NO_ANALYTICS: 1
-  IMAGE: system-images;android-34;default;x86_64
+  IMAGE: ${{ inputs.image || 'system-images;android-34;default;x86_64' }}
 jobs:
   build:
     name: Build the test app
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    outputs:
+      walks: ${{ steps.pick.outputs.walks }}
+      parts: ${{ steps.pick.outputs.parts }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          # All commits, to see what a pull request changes. Files come when needed.
+          fetch-depth: 0
+          filter: blob:none
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
           bun-version: ${{ env.BUN_VERSION }}
       - run: bun test pretend-twitch
+      # A pull request runs the walks that go through what it changes. One phone
+      # takes about ten of them in ten minutes.
+      - name: Pick the walks
+        id: pick
+        run: |
+          walks=$(bun pretend-twitch/walks.ts --list ${BASE:+--touched "origin/$BASE"} "$WALKS")
+          case "$walks" in *'nothing to walk'*) walks= ;; esac
+          count=$(wc -w <<< "$walks")
+          phones=$(( (count + 9) / 10 ))
+          echo "walks=$walks" >> "$GITHUB_OUTPUT"
+          echo "parts=$(seq "$phones" | jq -Rnc --arg all "$phones" '[inputs + "/" + $all]')" >> "$GITHUB_OUTPUT"
+          echo "$count walks on $phones phones: $walks"
+        env:
+          BASE: ${{ github.base_ref }}
+          WALKS: ${{ inputs.walks }}
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
@@ -61,21 +92,49 @@ jobs:
         env:
           # Without a signing key even a debug build stops, unless this is set.
           ALLOW_DEBUG_SIGNED_RELEASE: '1'
+      - run: mv build/app/outputs/flutter-apk/app-debug.apk new.apk
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: inputs.before != ''
+        with:
+          ref: ${{ inputs.before }}
+          path: older
+          persist-credentials: false
+      - if: inputs.before != ''
+        run: |
+          bun pretend-twitch/point-at-server.ts older 10.0.2.2:4000
+          cd older
+          flutter pub get --enforce-lockfile
+          flutter build apk --debug --target-platform android-x64 \
+            --dart-define=TEST_SERVER=10.0.2.2:4000 --dart-define=CLIENT_ID=pretend
+          mv build/app/outputs/flutter-apk/app-debug.apk ../old.apk
+        env:
+          ALLOW_DEBUG_SIGNED_RELEASE: '1'
+      # Android only updates an app to one with the same signature, and the two
+      # builds came out with different ones. This key is made here and thrown away.
+      - if: inputs.before != ''
+        run: |
+          keytool -genkeypair -keystore walks.jks -storepass walking -alias walks -dname CN=walks -keyalg RSA -validity 30
+          apksigner=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          for apk in old.apk new.apk; do
+            "$apksigner" verify --print-certs "$apk" | grep SHA-256
+            "$apksigner" sign --ks walks.jks --ks-pass pass:walking "$apk"
+          done
+          rm walks.jks
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: test-app
-          path: build/app/outputs/flutter-apk/app-debug.apk
+          path: '*.apk'
           retention-days: 1
   walk:
     name: Walk ${{ matrix.part }}
     needs: build
+    if: needs.build.outputs.walks != ''
     runs-on: ubuntu-latest
     timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
-        # Two phones at once, unless somebody asked for a walk by name.
-        part: ${{ fromJSON(inputs.walks && '["1/1"]' || '["1/2", "2/2"]') }}
+        part: ${{ fromJSON(needs.build.outputs.parts) }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -95,7 +154,9 @@ jobs:
           echo no | "$tools/avdmanager" create avd --name walks --package "$IMAGE" --device pixel_6
           # The keyboard on screen is a lot to look at, and makes each step slower.
           sed -i 's/^hw.keyboard=.*/hw.keyboard=yes/' "$ANDROID_AVD_HOME/walks.avd/config.ini"
-          nohup "$ANDROID_HOME/emulator/emulator" -avd walks -no-window -no-audio -no-boot-anim -no-snapshot \
+          # Nothing on this phone may reach the real Twitch, whatever a walk taps. The
+          # pretend one has no name, only a number, so the phone can do without names.
+          nohup "$ANDROID_HOME/emulator/emulator" -avd walks -dns-server 127.0.0.1 -no-window -no-audio -no-boot-anim -no-snapshot \
             -gpu swiftshader_indirect -memory 4096 -cores 4 > "$RUNNER_TEMP/emulator.log" 2>&1 &
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
@@ -109,7 +170,7 @@ jobs:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: test-app
-      - name: Wait for the emulator and install the app
+      - name: Wait for the emulator
         run: |
           adb="$ANDROID_HOME/platform-tools/adb"
           timeout 240 "$adb" wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 1; done' ||
@@ -117,20 +178,61 @@ jobs:
           for scale in window_animation_scale transition_animation_scale animator_duration_scale; do
             "$adb" shell settings put global "$scale" 0
           done
+          # Only this answer proves it. A ping that gets no reply proves nothing.
+          for host in www.twitch.tv cdn.7tv.app; do
+            "$adb" shell "ping -c 1 -W 3 $host 2>&1" | grep "unknown host $host" ||
+              { echo "::error::This phone may reach the real $host."; exit 1; }
+          done
           # The same layout with a ninth of the pixels, since the processor draws them.
           "$adb" shell wm size 360x800
           "$adb" shell wm density 140
-          "$adb" install app-debug.apk
+          "$adb" logcat -G 16M
+          echo "ADB=$adb" >> "$GITHUB_ENV"
       - name: Walk
-        run: bun pretend-twitch/walks.ts --times "${TIMES:-1}" --part "$PART" "$WALKS"
+        # Shorter than the job's, which would throw away what was tried until then.
+        timeout-minutes: 45
+        run: |
+          [ -f old.apk ] && older=(--old-app old.apk)
+          bun pretend-twitch/walks.ts --app new.apk "${older[@]}" --times "${TIMES:-1}" --part "$PART" "$WALKS"
         env:
           PART: ${{ matrix.part }}
           TIMES: ${{ inputs.times }}
-          WALKS: ${{ inputs.walks }}
+          WALKS: ${{ needs.build.outputs.walks }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}
         with:
           name: walks-${{ strategy.job-index }}
           path: build/walks
           if-no-files-found: ignore
+          retention-days: 14
+  report:
+    name: Report
+    needs: [build, walk]
+    if: ${{ !cancelled() && needs.build.outputs.walks != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: 1.5.0
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: walks-*
+          path: walked
+      - name: Make the page
+        run: |
+          # Makes the recordings small.
+          sudo apt-get install -y --no-install-recommends ffmpeg > /dev/null
+          bun pretend-twitch/report.ts --phone 'an Android phone' --expect "$WALKS" ${PRINT:+--print} walked
+          cat build/report/report.md >> "$GITHUB_STEP_SUMMARY"
+        env:
+          PRINT: ${{ inputs.print && '1' || '' }}
+          WALKS: ${{ needs.build.outputs.walks }}${{ inputs.before && ' update' || '' }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: report
+          path: build/report
           retention-days: 14

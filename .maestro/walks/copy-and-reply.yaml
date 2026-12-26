@@ -1,0 +1,54 @@
+# "Copy message to text box" and "Reply to message" put the words or the name where
+# somebody writes, with the keyboard open.
+appId: com.tommychow.frosty
+name: copy-and-reply
+---
+- runFlow: parts/in-chat.yaml
+- longPressOn:
+    text: '.*Who wants to help rake\?.*'
+    waitToSettleTimeoutMs: 500
+- extendedWaitUntil:
+    visible: Copy message to text box
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: copy-and-reply-menu
+- tapOn:
+    text: Copy message to text box
+    waitToSettleTimeoutMs: 500
+- extendedWaitUntil:
+    visible: 'Who wants to help rake\?'
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: copy-and-reply-copied
+- inputText: ' Me'
+- assertVisible: 'Who wants to help rake\? ?Me'
+- tapOn:
+    text: Send
+    waitToSettleTimeoutMs: 500
+- extendedWaitUntil:
+    visible: '.*: Who wants to help rake\? ?Me'
+    timeout: 30000
+- longPressOn:
+    text: .*The leaves look great today.*
+    waitToSettleTimeoutMs: 500
+- extendedWaitUntil:
+    visible: Reply to message
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: Reply to message
+    waitToSettleTimeoutMs: 500
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: copy-and-reply-reply
+# Without a tap on the box: it already has the keyboard.
+- inputText: They do
+- tapOn:
+    text: Send
+    waitToSettleTimeoutMs: 500
+- extendedWaitUntil:
+    visible: '.*: They do'
+    timeout: 30000

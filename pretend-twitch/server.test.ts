@@ -4,6 +4,7 @@ import { afterAll, beforeEach, describe, expect, test } from 'bun:test';
 import { Glob } from 'bun';
 import { join } from 'node:path';
 import { start } from './server.ts';
+import { listParts } from './stream.ts';
 
 const cases = join(import.meta.dir, '../test/cases');
 const read = (file: string) => Bun.file(join(cases, file)).json();
@@ -12,7 +13,7 @@ const server = start({ port: 0 });
 const host = `localhost:${server.port}`;
 const at = (real: string) => real.replace(/^(http|ws)s?:\//, `$1://${host}`);
 const tell = (order: object) =>
-  fetch(`http://${host}/pretend`, { method: 'POST', body: JSON.stringify(order) });
+  fetch(`http://localhost:${server.controlPort}/pretend`, { method: 'POST', body: JSON.stringify(order) });
 
 beforeEach(async () => {
   await tell({ do: 'reset' });
@@ -254,7 +255,7 @@ describe('chat', () => {
     const confirmed = (await willow.settle()).filter((line) => /;id=[^;]+;.* USERSTATE /.test(line));
     expect(confirmed).toHaveLength(1);
     expect((await guest.settle()).at(-2)).toEndWith('PRIVMSG #mapletree :Hello');
-    const { heard } = (await (await fetch(`http://${host}/pretend`)).json()) as any;
+    const { heard } = (await (await fetch(`http://localhost:${server.controlPort}/pretend`)).json()) as any;
     expect(heard).toEqual(['@reply-parent-msg-id=m1 PRIVMSG #mapletree :Hello']);
   });
 
@@ -329,6 +330,28 @@ describe('misbehaving', () => {
     expect(Date.now() - from).toBeGreaterThanOrEqual(200);
   });
 
+  test('a stream can end, and somebody can be blocked and unblocked', async () => {
+    const token = (await signIn()).get('access_token');
+    const names = async (url: string, field: string) =>
+      (await (await get(url, token)).json()).data.map((it: any) => it[field]);
+    const streams = 'https://api.twitch.tv/helix/streams';
+    expect(await names(streams, 'user_login')).toContain('birch');
+    await tell({ do: 'end stream', channel: 'birch' });
+    expect(await names(streams, 'user_login')).not.toContain('birch');
+
+    const list = 'https://api.twitch.tv/helix/users/blocks';
+    await get(`${list}?target_user_id=1002`, token, { method: 'PUT' });
+    expect(await names(`${list}?broadcaster_id=9001`, 'display_name')).toEqual(['Hazel', 'Nettle']);
+    await get(`${list}?target_user_id=1002`, token, { method: 'DELETE' });
+    expect(await names(`${list}?broadcaster_id=9001`, 'display_name')).toEqual(['Nettle']);
+  });
+
+  test("an emote's page is there for each service", async () => {
+    for (const address of ['7tv.app/emotes', 'betterttv.com/emotes', 'www.frankerfacez.com/emoticon']) {
+      expect(await (await get(`https://${address}/77`)).text()).toContain('The page of emote 77');
+    }
+  });
+
   test('somebody can be made to talk', async () => {
     const chat = await openChat('', 'justinfan888');
     await chat.settle();
@@ -336,7 +359,219 @@ describe('misbehaving', () => {
     expect((await chat.settle()).at(-2)).toEndWith('PRIVMSG #mapletree :Still here');
   });
 
+  test('offline, nothing answers and chat is gone, until it comes back at the same address', async () => {
+    const chat = await openChat('', 'justinfan888');
+    await tell({ do: 'go offline' });
+    await chat.closed;
+    await expect(get('https://api.betterttv.net/3/cached/badges')).rejects.toBeDefined();
+    await tell({ do: 'go online' });
+    expect((await get('https://api.betterttv.net/3/cached/badges')).status).toBe(200);
+  });
+
+  test('on hotel wifi every answer is a page, and chat does not open', async () => {
+    await tell({ do: 'be a hotel' });
+    const answer = await get('https://api.twitch.tv/helix/users');
+    expect(answer.status).toBe(200);
+    expect(await answer.text()).toContain('Agree to our terms');
+    await expect(openChat('', 'justinfan888')).rejects.toBeDefined();
+    await tell({ do: 'be a hotel', stop: true });
+    expect((await get('https://api.betterttv.net/3/cached/badges')).headers.get('content-type')).toContain('json');
+  });
+
+  test('a sign-in can miss a permission, and the next one has it', async () => {
+    const emotes = 'https://api.twitch.tv/helix/chat/emotes/user?user_id=9001';
+    await tell({ do: 'leave out', permission: 'user:read:emotes' });
+    const before = (await signIn()).get('access_token');
+    await tell({ do: 'behave' });
+    const after = (await signIn()).get('access_token');
+    expect((await get(emotes, before)).status).toBe(401);
+    expect((await get(emotes, after)).status).toBe(200);
+  });
+
+  test('a channel adds the emotes for following it to your own', async () => {
+    const emotes = 'https://api.twitch.tv/helix/chat/emotes/user?user_id=9001';
+    const token = (await signIn()).get('access_token');
+    const namesAt = async (url: string) => {
+      const { data } = await (await get(url, token)).json();
+      return data.map((it: { name: string }) => it.name);
+    };
+    expect(await namesAt(emotes)).toEqual(['treeWave', 'rowanLove', 'rowanHype']);
+    expect(await namesAt(`${emotes}&broadcaster_id=2002`)).toEqual(['treeWave', 'rowanLove', 'rowanHype', 'mapleHi']);
+    expect(await namesAt(`${emotes}&broadcaster_id=1001`)).toEqual(['treeWave', 'rowanLove', 'rowanHype', 'rowanHi']);
+    expect(await namesAt(`${emotes}&broadcaster_id=1002`)).toEqual(['treeWave', 'rowanLove', 'rowanHype']);
+  });
+
+  test('a channel that is not followed anymore is gone from both lists', async () => {
+    const token = (await signIn()).get('access_token');
+    const lists = ['streams/followed?user_id=9001', 'channels/followed?user_id=9001'];
+    const isIn = async (list: string) => {
+      const { data } = await (await get(`https://api.twitch.tv/helix/${list}`, token)).json();
+      return data.some((it: Record<string, string>) => (it.user_login ?? it.broadcaster_login) === 'rowan');
+    };
+    expect(await Promise.all(lists.map(isIn))).toEqual([true, true]);
+    await tell({ do: 'unfollow', channel: 'rowan' });
+    expect(await Promise.all(lists.map(isIn))).toEqual([false, false]);
+  });
+
+  test('everything that was wrong is right again after behave, and who is signed in stays', async () => {
+    const token = (await signIn()).get('access_token');
+    await tell({ do: 'fail', call: 'helix' });
+    await tell({ do: 'behave' });
+    expect((await get('https://api.twitch.tv/helix/users', token)).status).toBe(200);
+  });
+
   test('an order it does not know is refused', async () => {
     expect((await tell({ do: 'explode' })).status).toBe(400);
+  });
+});
+
+describe('a second account', () => {
+  test('it signs in as somebody else, who is told so everywhere', async () => {
+    const token = (await signIn("Use Hazel's account")).get('access_token')!;
+    const answer = await (await get('https://id.twitch.tv/oauth2/validate', token)).json();
+    expect(answer).toMatchObject({ user_id: '1002', login: 'hazel' });
+    const users = await (await get('https://api.twitch.tv/helix/users', token)).json();
+    expect(users.data.map((it: any) => it.login)).toEqual(['hazel']);
+    expect((await (await openChat(token, 'hazel')).settle()).join()).toContain('display-name=Hazel');
+  });
+});
+
+describe('moderating', () => {
+  const ban = (token: string, data: object) =>
+    fetch(at('https://api.twitch.tv/helix/moderation/bans?broadcaster_id=1001&moderator_id=9001'), {
+      method: 'POST',
+      headers: { authorization: `Bearer ${token}`, 'client-id': 'frosty' },
+      body: JSON.stringify({ data }),
+    });
+
+  test('Willow moderates Rowan and nobody else', async () => {
+    const token = (await signIn()).get('access_token')!;
+    const role = async (channel: string) =>
+      (await (await openChat(token, 'willow', channel)).settle()).find((it) => it.includes(' USERSTATE '))!;
+    expect(await role('rowan')).toContain('mod=1');
+    expect(await role('mapletree')).toContain('mod=0');
+  });
+
+  test('chat hears about a deleted message, a timeout and a ban, and it is all written down', async () => {
+    const token = (await signIn()).get('access_token')!;
+    const chat = await openChat(token, 'willow', 'rowan');
+    const line = (await chat.settle()).find((it) => it.endsWith('Buy my seeds, very cheap'))!;
+    const id = line.match(/;id=([^;]+)/)![1];
+    const call = `https://api.twitch.tv/helix/moderation/chat?broadcaster_id=1001&moderator_id=9001&message_id=${id}`;
+    expect((await get(call, token, { method: 'DELETE' })).status).toBe(204);
+    await ban(token, { user_id: '1003', duration: 600 });
+    await ban(token, { user_id: '1003' });
+    const heard = (await chat.settle()).slice(-4, -1);
+    expect(heard[0]).toMatch(new RegExp(`target-msg-id=${id};.* CLEARMSG #rowan :Buy my seeds, very cheap$`));
+    expect(heard[1]).toMatch(/ban-duration=600;.*target-user-id=1003;.* CLEARCHAT #rowan :aspen$/);
+    expect(heard[2]).toMatch(/^@room-id=1001;target-user-id=1003;.* CLEARCHAT #rowan :aspen$/);
+    const { moderation } = await (await fetch(`http://localhost:${server.controlPort}/pretend`)).json();
+    expect(moderation).toEqual(['delete Buy my seeds, very cheap', 'time out Aspen', 'ban Aspen']);
+  });
+
+  test('somebody else can delete a message, and it says when there is none', async () => {
+    const chat = await openChat('', 'justinfan888');
+    await chat.settle();
+    expect((await tell({ do: 'delete', text: 'Good morning' })).status).toBe(200);
+    expect((await chat.settle()).at(-2)).toEndWith('CLEARMSG #mapletree :Good morning everyone');
+    expect((await tell({ do: 'delete', text: 'Nobody said this' })).status).toBe(404);
+  });
+});
+
+describe('a crowd', () => {
+  test('it writes until it is told to be quiet', async () => {
+    const chat = await openChat('', 'justinfan888');
+    const before = (await chat.settle()).length;
+    await tell({ do: 'talk a lot', channel: 'mapletree', perSecond: 100 });
+    await Bun.sleep(300);
+    await tell({ do: 'be quiet' });
+    const after = (await chat.settle()).length;
+    expect(after - before).toBeGreaterThan(10);
+    expect(chat.lines.at(-2)).toContain('display-name=Acorn');
+    await Bun.sleep(50);
+    expect((await chat.settle()).length).toBe(after + 1);
+  });
+
+  test('everybody in it has a profile', async () => {
+    const token = (await signIn()).get('access_token');
+    const { data } = await (await get('https://api.twitch.tv/helix/users?id=70001&id=70300', token)).json();
+    expect(data.map((it: any) => it.display_name)).toEqual(['Acorn1', 'Acorn300']);
+  });
+});
+
+describe('emotes', () => {
+  test('MapleTree can have as many as somebody asks for, each with its own name and picture', async () => {
+    const url = 'https://7tv.io/v3/users/twitch/2002';
+    await tell({ do: 'have emotes', count: 200 });
+    const { emote_set } = await (await get(url)).json();
+    expect(emote_set.emotes).toHaveLength(200);
+    expect(new Set(emote_set.emotes.map((it: any) => it.name + it.id)).size).toBe(200);
+    expect(emote_set.emotes[199].data.host.url).toEndWith(`${emote_set.emotes[199].id}`);
+  });
+
+  test('a new one is told like the shared record of it, with and without who added it', async () => {
+    const [record] = (await read('records/seven-tv-events.json')).filter(
+      (it: any) => JSON.stringify(it).includes('emote_set.update') && JSON.stringify(it).includes('pushed'),
+    );
+    expect(record).toBeDefined();
+    const events = new WebSocket(at('wss://events.7tv.io/v3'));
+    const heard: any[] = [];
+    events.addEventListener('message', ({ data }) => heard.push(JSON.parse(`${data}`)));
+    await new Promise((done) => events.addEventListener('open', done));
+    const object_id = '01J0000000000000000MAP1E00';
+    events.send(JSON.stringify({ op: 35, d: { type: 'emote_set.update', condition: { object_id } } }));
+    await Bun.sleep(50);
+    await tell({ do: 'add an emote', name: 'newLeaf', by: 'Rowan' });
+    await tell({ do: 'add an emote', name: 'oldLeaf' });
+    await Bun.sleep(50);
+    const [, known, unknown] = heard;
+    expect(known.d.body).toMatchObject({ id: object_id, actor: { display_name: 'Rowan' } });
+    expect(known.d.body.pushed[0].value).toMatchObject({ name: 'newLeaf', data: { name: 'newLeaf' } });
+    expect(unknown.d.body).not.toHaveProperty('actor');
+  });
+
+  test('one emote moves', async () => {
+    const answer = await get('https://cdn.betterttv.net/emote/5b0000000000000000000103/3x');
+    expect(Buffer.from(await answer.arrayBuffer()).toString('latin1', 0, 6)).toBe('GIF89a');
+  });
+});
+
+describe('the video', () => {
+  const playlist = (channel: string) => get(`https://usher.ttvnw.net/api/channel/hls/${channel}.m3u8`);
+
+  test('there is none until somebody asks, and then only for live channels', async () => {
+    expect((await playlist('mapletree')).status).toBe(404);
+    await tell({ do: 'show video' });
+    expect((await playlist('mapletree')).status).toBe(200);
+    expect((await playlist('hazel')).status).toBe(404);
+  });
+
+  test('each quality lists parts that are there', async () => {
+    await tell({ do: 'show video' });
+    const list = await (await playlist('mapletree')).text();
+    const qualities = list.split('\n').filter((it) => it.startsWith('http'));
+    expect(qualities).toHaveLength(3);
+    const parts = await (await fetch(qualities[0])).text();
+    const names = parts.split('\n').filter((it) => it.endsWith('.ts'));
+    expect(names).toHaveLength(15);
+    for (const name of [names[0], names[14]]) {
+      const part = await fetch(new URL(name, qualities[0]));
+      expect(new Uint8Array(await part.arrayBuffer())[0]).toBe(0x47);
+    }
+  });
+
+  test('the list moves on by one part each two seconds, and says where the picture starts over', () => {
+    const at = (seconds: number) => listParts(seconds * 1000).text();
+    const number = (list: string, name: string) => Number(list.match(new RegExp(`${name}:(\\d+)`))![1]);
+    return Promise.all([at(100_000), at(100_002), at(100_020)]).then(([now, next, later]) => {
+      expect(number(next, 'MEDIA-SEQUENCE')).toBe(number(now, 'MEDIA-SEQUENCE') + 1);
+      expect(number(later, 'DISCONTINUITY-SEQUENCE')).toBe(number(now, 'DISCONTINUITY-SEQUENCE') + 1);
+      expect(now).toMatch(/9\.ts\n#EXT-X-DISCONTINUITY\n#EXT-X-PROGRAM-DATE-TIME:\S+\n#EXTINF:2\.000,live\n\d*0\.ts/);
+    });
+  });
+
+  test("Twitch's own player has the button the app hides", async () => {
+    const page = await (await get('https://player.twitch.tv/?channel=mapletree')).text();
+    expect(page).toContain('data-a-target="player-overlay-play-button"');
   });
 });

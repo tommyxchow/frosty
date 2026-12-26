@@ -8,8 +8,8 @@ import 'settings_pages.dart';
 
 /// What is opened from a page, by the row that opens it.
 const _openedFrom = {
-  'Muted keywords': 'Chat',
-  'Reset settings': 'Settings',
+  'Muted words': 'Chat',
+  'Reset all settings': 'Settings',
   'Accent color': 'General',
 };
 

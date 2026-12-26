@@ -36,7 +36,7 @@
   "youInTheChannel": {
     "source": "https://dev.twitch.tv/docs/chat/irc.md#userstate-tags",
     "lines": [
-      "@badge-info=;badges=;color=#1E90FF;display-name={name};emote-sets=0,602;mod=0;subscriber=0;user-type= :tmi.twitch.tv USERSTATE #{channel}"
+      "@badge-info=;badges={badges};color=#1E90FF;display-name={name};emote-sets=0,602;mod={mod};subscriber=0;user-type={type} :tmi.twitch.tv USERSTATE #{channel}"
     ]
   },
   "theChannel": {
@@ -54,7 +54,25 @@
   "messageArrived": {
     "source": "https://dev.twitch.tv/docs/chat/irc.md#userstate-tags",
     "lines": [
-      "@badge-info=;badges=;color=#1E90FF;display-name={name};emote-sets=0,602;id={messageId};mod=0;subscriber=0;user-type= :tmi.twitch.tv USERSTATE #{channel}"
+      "@badge-info=;badges={badges};color=#1E90FF;display-name={name};emote-sets=0,602;id={messageId};mod={mod};subscriber=0;user-type={type} :tmi.twitch.tv USERSTATE #{channel}"
+    ]
+  },
+  "deleted": {
+    "source": "https://dev.twitch.tv/docs/chat/irc.md#clearmsg-tags",
+    "lines": [
+      "@login={login};room-id={channelId};target-msg-id={id};tmi-sent-ts={now} :tmi.twitch.tv CLEARMSG #{channel} :{text}"
+    ]
+  },
+  "timedOut": {
+    "source": "https://dev.twitch.tv/docs/chat/irc.md#clearchat-tags",
+    "lines": [
+      "@ban-duration={seconds};room-id={channelId};target-user-id={id};tmi-sent-ts={now} :tmi.twitch.tv CLEARCHAT #{channel} :{login}"
+    ]
+  },
+  "banned": {
+    "source": "https://dev.twitch.tv/docs/chat/irc.md#clearchat-tags",
+    "lines": [
+      "@room-id={channelId};target-user-id={id};tmi-sent-ts={now} :tmi.twitch.tv CLEARCHAT #{channel} :{login}"
     ]
   },
   "pong": {
@@ -67,6 +85,11 @@
       {"from": "Hazel", "color": "#2E8B57", "badges": "vip/1", "text": "The leaves look great today"},
       {"from": "Aspen", "color": "#8A2BE2", "emotes": "11:14-21", "text": "Hello from me treeWave"},
       {"from": "Rowan", "color": "#B22222", "text": "Who wants to help rake?", "messageId": "who-wants-to-help"}
+    ],
+    "rowan": [
+      {"from": "Hazel", "color": "#2E8B57", "text": "What kind of tree is it?"},
+      {"from": "Aspen", "color": "#8A2BE2", "text": "Buy my seeds, very cheap"},
+      {"from": "Hazel", "color": "#2E8B57", "text": "Please stop, Aspen"}
     ]
   }
 }

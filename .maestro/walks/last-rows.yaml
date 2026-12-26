@@ -1,0 +1,81 @@
+# The last row of two long lists can be reached and isn't under the phone's own bar at
+# the bottom: 100 emotes, and everybody in a big chat.
+appId: com.tommychow.frosty
+name: last-rows
+---
+- runFlow: parts/fresh.yaml
+- runScript:
+    file: parts/tell.js
+    env:
+      ORDER: '{"do": "have emotes", "count": 100}'
+- runFlow: parts/sign-in-as-told.yaml
+- runFlow: parts/open-maple.yaml
+- tapOn:
+    text: Emote menu
+    waitToSettleTimeoutMs: 500
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: 7TV.*
+    waitToSettleTimeoutMs: 500
+- waitForAnimationToEnd:
+    timeout: 3000
+# From an emote, since the bottom of the screen is the phone's own on some.
+- swipe:
+    from:
+      text: fox9
+    direction: UP
+    duration: 400
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: last-rows-emotes
+# The last of them.
+- tapOn:
+    text: fox100
+    waitToSettleTimeoutMs: 500
+- tapOn:
+    text: Send
+    waitToSettleTimeoutMs: 500
+- extendedWaitUntil:
+    visible: .*Willow.*
+    timeout: 30000
+- runScript:
+    file: parts/heard.js
+    env:
+      LINES: |
+        PRIVMSG #mapletree :fox100
+- tapOn:
+    text: Emote menu
+    waitToSettleTimeoutMs: 500
+- waitForAnimationToEnd:
+    timeout: 3000
+- runScript:
+    file: parts/tell.js
+    env:
+      ORDER: '{"do": "talk a lot", "channel": "mapletree", "perSecond": 60, "seconds": 3}'
+- waitForAnimationToEnd:
+    timeout: 4000
+- tapOn:
+    text: More
+    waitToSettleTimeoutMs: 500
+- extendedWaitUntil:
+    visible: Chatters
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: Chatters
+    waitToSettleTimeoutMs: 500
+- extendedWaitUntil:
+    visible: .*chatters so far.*
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 3000
+- scrollUntilVisible:
+    element: rowan
+    speed: 90
+    timeout: 60000
+    visibilityPercentage: 100
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: last-rows-chatters

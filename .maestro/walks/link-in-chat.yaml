@@ -1,0 +1,48 @@
+# A link to another channel in chat. A name like tree.pdf is no link. Android hands
+# the link to Frosty, once somebody has allowed that in the phone's settings, and
+# going back leads to the same chat. An iPhone would open the real Twitch in a
+# browser, so nobody taps it there.
+appId: com.tommychow.frosty
+name: link-in-chat
+---
+- runFlow: parts/in-chat.yaml
+- runScript:
+    file: parts/tell.js
+    env:
+      ORDER: '{"do": "say", "channel": "mapletree", "from": "Hazel", "text": "The map is in tree.pdf"}'
+- runScript:
+    file: parts/tell.js
+    env:
+      ORDER: '{"do": "say", "channel": "mapletree", "from": "Hazel", "text": "https://www.twitch.tv/rowan"}'
+- extendedWaitUntil:
+    visible: .*twitch.tv/rowan.*
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: link-in-chat-link
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - tapOn:
+          text: .*https://www.twitch.tv/rowan
+          point: "60%,50%"
+          waitToSettleTimeoutMs: 500
+      - extendedWaitUntil:
+          visible: .*Please stop, Aspen.*
+          timeout: 30000
+      - waitForAnimationToEnd:
+          timeout: 3000
+      - takeScreenshot: link-in-chat-opened
+      - runFlow: parts/leave-channel.yaml
+- extendedWaitUntil:
+    visible: .*The map is in tree.pdf.*
+    timeout: 30000
+- runScript:
+    file: parts/tell.js
+    env:
+      ORDER: '{"do": "say", "channel": "mapletree", "from": "Hazel", "text": "Welcome back"}'
+- extendedWaitUntil:
+    visible: .*Welcome back.*
+    timeout: 30000
+- takeScreenshot: link-in-chat-back

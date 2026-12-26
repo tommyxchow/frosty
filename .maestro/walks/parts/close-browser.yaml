@@ -1,0 +1,30 @@
+# Closes the browser that the app opened, the way each phone does it.
+appId: com.tommychow.frosty
+---
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      # Chrome has a button for it, and a browser without one goes back.
+      - evalScript: ${output.closed = false}
+      - runFlow:
+          when:
+            visible: Close tab
+          commands:
+            - tapOn: Close tab
+            - evalScript: ${output.closed = true}
+      - runFlow:
+          when:
+            true: ${!output.closed}
+          commands:
+            - back
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn: Done|Close
+- extendedWaitUntil:
+    visible: Emote menu
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 3000

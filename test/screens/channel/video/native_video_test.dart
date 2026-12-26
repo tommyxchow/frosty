@@ -7,7 +7,8 @@ import '../../../support/records.dart';
 import '../../../support/test_app.dart';
 import '../channel_screen.dart';
 
-const _useTheOtherPlayer = 'the legacy WebView player in Settings';
+const _useTheOtherPlayer =
+    "or turn off Frosty's player in Settings, under Video.";
 
 void main() {
   testWidgets('a live channel plays, with nothing over the picture', (
@@ -61,19 +62,20 @@ void main() {
       await screen.play();
 
       app.phone.player.report('error', {'message': 'The picture is stuck.'});
+      const reason = 'The video stopped. Tap refresh, $_useTheOtherPlayer';
       await tester.pumpUntil(
-        () => screen.seesText('The picture is stuck.'),
+        () => screen.seesText(reason),
         waitingFor: 'the reason',
       );
       expect(find.byIcon(Icons.error_outline_rounded), findsOneWidget);
       expect(screen.hasControls, isTrue);
       // The reason stays, and so does the way to try again.
       await tester.pump(const Duration(seconds: 20));
-      expect(screen.seesText('The picture is stuck.'), isTrue);
+      expect(screen.seesText(reason), isTrue);
       expect(screen.hasControls, isTrue);
 
       await screen.tapButton('Refresh');
-      expect(screen.seesText('The picture is stuck.'), isFalse);
+      expect(screen.seesText(reason), isFalse);
       screen.report(playing: true);
       await tester.pump();
     });
@@ -89,8 +91,7 @@ void main() {
       await screen.play();
 
       app.phone.player.report('error');
-      const reason =
-          'Playback error. Try refreshing or switch to $_useTheOtherPlayer.';
+      const reason = 'The video stopped. Tap refresh, $_useTheOtherPlayer';
       await tester.pumpUntil(
         () => screen.seesText(reason),
         waitingFor: 'the reason',
@@ -111,7 +112,8 @@ void main() {
         await tester.pump(const Duration(milliseconds: 10));
         player.report('isInitialized');
 
-        const reason = 'Native player failed to load. Try $_useTheOtherPlayer.';
+        const reason =
+            "The video didn't load. Tap refresh, $_useTheOtherPlayer";
         for (var tries = 1; tries <= 4; tries++) {
           await tester.pumpUntil(
             () => player.callsTo('load').length == tries,
