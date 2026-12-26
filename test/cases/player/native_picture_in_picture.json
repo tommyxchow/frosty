@@ -205,6 +205,8 @@
         { "at": 1, "ask": "window button", "to": "pause" },
         { "at": 2, "ask": "window button", "to": "play" },
         { "at": 3, "ask": "window button", "to": "pause" },
+        { "at": 4, "ask": "permission", "as": "guest" },
+        { "at": 4, "ask": "load" },
         { "at": 4, "ask": "window button", "to": "play" }
       ]
     }
@@ -614,7 +616,6 @@
       "asks": [
         { "at": 3, "ask": "load" },
         { "at": 10, "ask": "permission", "as": "guest" },
-        { "at": 11, "ask": "window button", "to": "play" },
         { "at": 12, "ask": "pause" },
         { "at": 13, "ask": "load" },
         { "at": 14, "ask": "pause" },

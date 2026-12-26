@@ -12,7 +12,7 @@ import chat from './data/chat.json';
 import otherServices from './data/other-services.json';
 import signIn from './data/sign-in.json';
 import twitchApi from './data/twitch-api.json';
-import { listQualities, streamFile, webPlayer } from './stream.ts';
+import { listQualities, newest, streamFile, webPlayer } from './stream.ts';
 
 type Json = Record<string, any>;
 
@@ -70,6 +70,8 @@ const wellBehaved = {
   leavesOut: '',
   /** A live channel has a video. Without one it looks like a stream that just ended. */
   hasVideo: false,
+  /** How many more streams break after a few seconds, the one that plays included. */
+  breaksLeft: 0,
   /** Channels whose stream is over, by login. */
   ended: [] as string[],
   /** Channels that Willow doesn't follow anymore, by login. */
@@ -108,6 +110,12 @@ export function start({ port = 4000, controlPort = port && port + 1 } = {}) {
   const unknown = new Set<string>();
   const sockets = new Set<Socket>();
   let count = 0;
+  /** From which part on each video that was handed out is broken, by its number. */
+  let brokenFrom: number[] = [];
+  /** Which number a list of qualities has, by its address. The app asks for each twice. */
+  let videoAt = new Map<string, number>();
+  /** How many videos were handed out when the one that played was last told to break. */
+  let videosBefore = 0;
 
   const newToken = (scopes: string[], clientId: string, person?: Json) => {
     const token = `pretend-${person?.login ?? 'guest'}-${++count}`;
@@ -417,6 +425,9 @@ export function start({ port = 4000, controlPort = port && port + 1 } = {}) {
       moderation = [];
       blocks = [...blockedAtFirst];
       said = new Map();
+      brokenFrom = [];
+      videoAt = new Map();
+      videosBefore = 0;
       stopTalking();
       goOnline();
       for (const socket of sockets) socket.terminate();
@@ -436,6 +447,23 @@ export function start({ port = 4000, controlPort = port && port + 1 } = {}) {
     },
     'show video'() {
       mood.hasVideo = true;
+    },
+    /**
+     * The video that plays breaks, and so do the next ones until it was `times`. What is
+     * already there still plays, so each of them has a picture first.
+     */
+    'break video'({ times = 1 }) {
+      mood.breaksLeft = Number(times) - 1;
+      videosBefore = brokenFrom.length;
+      if (brokenFrom.length > 0) brokenFrom[brokenFrom.length - 1] = newest(Date.now()) + 1;
+    },
+    /** Answers once the app has asked for a video again after `break video`. */
+    async 'wait for a new video'({ seconds = 60 }) {
+      const end = Date.now() + seconds * 1000;
+      while (brokenFrom.length === videosBefore) {
+        if (Date.now() > end) return Response.json({ ok: false }, { status: 504 });
+        await Bun.sleep(100);
+      }
     },
     /** Like Willow did it on another device, since Frosty can't. */
     unfollow({ channel }) {
@@ -483,6 +511,14 @@ export function start({ port = 4000, controlPort = port && port + 1 } = {}) {
     silence({ channel, from, seconds }) {
       silence(channel, everybody.find((it) => it.display_name === from)!, seconds);
     },
+    /** Times out the people of the crowd from number `first` to `last`, one after the other. */
+    'silence the crowd'({ channel, first, last, seconds = 600 }) {
+      for (const person of crowd.slice(first - 1, last)) silence(channel, person, seconds);
+    },
+    /** A moderator lets people send only emotes in [channel]. */
+    'allow only emotes'({ channel }) {
+      tellEveryone(channel, lines('emotesOnly', { channel, channelId: channelId(channel) }));
+    },
     /** MapleTree gets a new 7TV emote, and 7TV doesn't always say who added it. */
     'add an emote'({ name, by }) {
       const emoteSet = sevenTV.emote_set_id;
@@ -512,7 +548,7 @@ export function start({ port = 4000, controlPort = port && port + 1 } = {}) {
     },
     /** Does everything right again, and keeps the sign-ins and the chats. */
     behave() {
-      mood = { ...mood, trouble: [], isHotel: false, leavesOut: '' };
+      mood = { ...mood, trouble: [], isHotel: false, leavesOut: '', breaksLeft: 0 };
     },
   };
 
@@ -589,9 +625,23 @@ export function start({ port = 4000, controlPort = port && port + 1 } = {}) {
       // public says what this one answers then. The app only looks at the status.
       if (host === 'usher.ttvnw.net') {
         const isLive = mood.hasVideo && streams.some((it) => path.endsWith(`/${it.user_login}.m3u8`));
-        return isLive ? listQualities(`http://${url.host}/${video}`) : error(404, 'Not Found', 'Can not find channel');
+        if (!isLive) return error(404, 'Not Found', 'Can not find channel');
+        // Each video has a number, so that one can break and the next one plays.
+        // Each load of the app has a random `p`, and without one every request is a load.
+        const asked = url.searchParams.has('p') ? path + url.search : '';
+        let number = videoAt.get(asked);
+        if (number === undefined) {
+          number = brokenFrom.push(mood.breaksLeft > 0 ? newest(Date.now()) + 1 : Infinity) - 1;
+          if (mood.breaksLeft > 0) {
+            mood.breaksLeft--;
+            // In the log of a walk, this tells how soon the app asks for the next one.
+            console.log(`${new Date().toISOString()} Video ${number} is asked for, and will break.`);
+          }
+          if (asked) videoAt.set(asked, number);
+        }
+        return listQualities(`http://${url.host}/${video}/${number}`);
       }
-      if (host === video) return streamFile(path);
+      if (host === video) return streamFile(path, brokenFrom[Number(path.split('/')[1])]);
       if (host === 'player.twitch.tv') return webPlayer(`/${video}`);
 
       return pointedHere(await answer(request, url, real), url.host);

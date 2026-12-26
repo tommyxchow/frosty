@@ -8,7 +8,27 @@ import plan from '../.maestro/changes.json';
 import { filesInLog } from './from-log.ts';
 import { pointAt, pointFolderAt, realAddresses } from './point-at-server.ts';
 import { filesIn, phonesIn, writeReport, type Plan, type Result } from './report.ts';
-import { allWalks, forOlderApp, pathOf, root, touchedBy } from './walk-files.ts';
+import { allWalks, forOlderApp, pathOf, root, share, touchedBy } from './walk-files.ts';
+
+describe('the walks that phones share', () => {
+  test('each walk is on one phone', () => {
+    for (const phones of [1, 2, 5, 14]) {
+      expect(share(allWalks, phones).flat().sort()).toEqual(allWalks);
+    }
+  });
+
+  test('the slow ones are on different phones, with fewer others beside them', () => {
+    expect(share(['a', 'b', 'c', 'd', 'long', 'longer'], 3, { long: 150, longer: 225 })).toEqual([
+      ['longer'],
+      ['c', 'long'],
+      ['a', 'b', 'd'],
+    ]);
+  });
+
+  test('every phone has one while there are enough', () => {
+    expect(share(allWalks, allWalks.length).every((it) => it.length === 1)).toBe(true);
+  });
+});
 
 describe('which walks a change touches', () => {
   const touches = { 'lib/chat/': ['a', 'b'], 'lib/chat/menu/': ['c'], 'lib/tool': [] };
@@ -77,8 +97,8 @@ describe('an older app', () => {
 
   test('it has the words of then, and a longer text wins over a piece of it', () => {
     expect(forOlderApp([{ tapOn: 'Chat menu' }, { tapOn: { text: 'Chat', index: 1 } }], words)).toEqual([
-      { tapOn: { text: 'Old menu', optional: true } },
-      { tapOn: { text: 'Talk', index: 1, optional: true } },
+      { tapOn: { text: '(Chat menu|Old menu)', optional: true } },
+      { tapOn: { text: '(Chat|Talk)', index: 1, optional: true } },
     ]);
   });
 
@@ -91,7 +111,7 @@ describe('an older app', () => {
       'back',
     ];
     expect(forOlderApp(steps, words)).toEqual([
-      { runFlow: { when: { visible: 'Talk' }, commands: [{ tapOn: { text: 'Talk', optional: true } }] } },
+      { runFlow: { when: { visible: '(Chat|Talk)' }, commands: [{ tapOn: { text: '(Chat|Talk)', optional: true } }] } },
       { takeScreenshot: 'Chat-menu' },
       'back',
     ]);

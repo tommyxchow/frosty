@@ -44,6 +44,9 @@ class ChannelQuery {
     required this.startedAt,
   });
 
+  /// What somebody may type to find this channel.
+  List<String> get names => [broadcasterLogin, displayName];
+
   factory ChannelQuery.fromJson(Map<String, dynamic> json) =>
       _$ChannelQueryFromJson(json);
 }

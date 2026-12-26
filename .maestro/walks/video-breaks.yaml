@@ -1,0 +1,70 @@
+# A video that breaks while it plays comes back by itself. One that keeps breaking
+# ends at the words, which read over the last picture.
+appId: com.tommychow.frosty
+name: video-breaks
+---
+- runFlow: parts/fresh.yaml
+- runScript:
+    file: parts/tell.js
+    env:
+      ORDER: '{"do": "show video"}'
+- runFlow: parts/sign-in-as-told.yaml
+- runFlow: parts/open-maple.yaml
+- waitForAnimationToEnd:
+    timeout: 8000
+- runFlow: parts/show-controls.yaml
+- assertVisible: Pause
+- runScript:
+    file: parts/tell.js
+    env:
+      ORDER: '{"do": "break video"}'
+# It breaks within a few seconds, and the next one has to play long enough to count as well.
+- runScript:
+    file: parts/tell.js
+    env:
+      ORDER: '{"do": "wait", "seconds": 30}'
+- runFlow: parts/show-controls.yaml
+- takeScreenshot: video-breaks-plays-on
+# Later than the picture, since an older app never asks for another one.
+- runScript:
+    file: parts/tell.js
+    env:
+      ORDER: '{"do": "wait for a new video", "seconds": 1}'
+- assertVisible: Pause
+- assertNotVisible: The video .*
+- runScript:
+    file: parts/tell.js
+    env:
+      ORDER: '{"do": "break video", "times": 20}'
+- extendedWaitUntil:
+    visible: The video (stopped|is stuck|keeps stopping).*
+    timeout: 150000
+# Like both-looks.yaml, with a longer wait. The change of look is a return to the app for
+# a phone, and then the app tries the video a few times more before the words are back.
+- setDarkMode: enabled
+- extendedWaitUntil:
+    visible: Nothing is called this
+    timeout: 8000
+    optional: true
+- extendedWaitUntil:
+    visible: The video (stopped|is stuck|keeps stopping).*
+    timeout: 150000
+- takeScreenshot: video-breaks-for-good-dark
+- setDarkMode: disabled
+- extendedWaitUntil:
+    visible: Nothing is called this
+    timeout: 8000
+    optional: true
+- extendedWaitUntil:
+    visible: The video (stopped|is stuck|keeps stopping).*
+    timeout: 150000
+- takeScreenshot: video-breaks-for-good-light
+- setOrientation: LANDSCAPE_LEFT
+- waitForAnimationToEnd:
+    timeout: 5000
+- extendedWaitUntil:
+    visible: The video (stopped|is stuck|keeps stopping).*
+    timeout: 150000
+- takeScreenshot: video-breaks-sideways
+- assertVisible: The video (stopped|is stuck|keeps stopping).*
+- setOrientation: PORTRAIT

@@ -155,6 +155,65 @@ void main() {
         });
       });
 
+      testWidgets('what is being read stays while lines below it change', (
+        tester,
+      ) async {
+        await withMessages(tester, count: 80, (screen) async {
+          await _scroll(screen, 300);
+          double bottomOf(int i) =>
+              tester.getBottomLeft(screen.message('message $i')).dy;
+          final shown = [
+            for (final lines in screen.messages)
+              int.parse(lines.last.split(' ').last),
+          ];
+          // The top line may be cut off, and the last ones make room.
+          final read = shown[2];
+          final newer = shown[4];
+          final readAt = bottomOf(read);
+          final newerAt = bottomOf(newer);
+
+          // Two in view, and then two that are still below it.
+          for (final i in [newer, read + 1, shown.last + 1, 79]) {
+            await screen.receive([
+              '@login=rowan;target-msg-id=numbered-$i '
+                  ':tmi.twitch.tv CLEARMSG #mapletree :message $i',
+            ]);
+            expect(bottomOf(read), readAt, reason: 'message $i was deleted');
+          }
+          expect(find.text('Message deleted'), findsWidgets);
+          expect(bottomOf(newer + 1), greaterThan(newerAt));
+
+          await screen.tap(find.text('Go to newest'));
+          await screen.receive([_numbered(80)]);
+          expect(_shows(screen, 'message 80'), isTrue);
+        });
+      });
+
+      testWidgets('a wall of text deleted below does not go to the newest', (
+        tester,
+      ) async {
+        await withMessages(tester, count: 80, (screen) async {
+          await screen.receive([
+            chatLine(
+              'spam ' * 90,
+              id: 'wall',
+              tags: {'tmi-sent-ts': '4102444800080'},
+            ),
+          ]);
+          // Further than the bar at the bottom is high, and no further than the
+          // wall is.
+          await _scroll(screen, 100);
+          expect(find.text('Go to newest'), findsOneWidget);
+          await screen.receive([
+            '@login=rowan;target-msg-id=wall '
+                ':tmi.twitch.tv CLEARMSG #mapletree :spam',
+          ]);
+          expect(find.text('Go to newest'), findsOneWidget);
+          await screen.receive([_numbered(81)]);
+          expect(find.text('1 new message'), findsOneWidget);
+        });
+      });
+
       testWidgets('scrolling back down by hand resumes too', (tester) async {
         await withMessages(tester, (screen) async {
           await _scroll(screen, 300);

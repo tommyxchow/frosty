@@ -22,9 +22,10 @@ void _expectNothingBehind(
     matching: find.byType(Icon),
   );
   final middle = screen.tester.getRect(icon);
-  for (final each in find
-      .descendant(of: find.byType(NativeVideo), matching: find.byType(Icon))
-      .evaluate()) {
+  for (final each
+      in find
+          .descendant(of: find.byType(NativeVideo), matching: find.byType(Icon))
+          .evaluate()) {
     final behind = screen.tester.getRect(find.byWidget(each.widget));
     expect(behind.overlaps(middle), isFalse, reason: '${each.widget}');
   }
@@ -32,6 +33,29 @@ void _expectNothingBehind(
   final drawn = middle.deflate(middle.height / 6);
   final text = screen.tester.getRect(find.text(words));
   expect(text.top, greaterThanOrEqualTo(drawn.bottom));
+}
+
+/// How far [words] stand out with [picture] in the video. From 4.5 on, small
+/// ones are easy to read.
+double _contrast(WidgetTester tester, Finder words, Color picture) {
+  var behind = picture;
+  // What lies between the picture and the words, from the back to the front.
+  for (final each
+      in find
+          .descendant(
+            of: find.byType(NativeVideo),
+            matching: find.byType(ColoredBox),
+          )
+          .evaluate()
+          .skip(1)) {
+    behind = Color.alphaBlend((each.widget as ColoredBox).color, behind);
+  }
+  final color = tester.widget<Text>(words).style!.color!;
+  final light = [
+    Color.alphaBlend(color, behind).computeLuminance(),
+    behind.computeLuminance(),
+  ]..sort();
+  return (light.last + 0.05) / (light.first + 0.05);
 }
 
 void main() {
@@ -78,14 +102,16 @@ void main() {
     },
   );
 
-  testWidgets('a player that fails says why, until a refresh', (tester) async {
+  testWidgets('a player that keeps failing says why, until a refresh', (
+    tester,
+  ) async {
     await withApp(tester, (app) async {
       final screen = ChannelScreen(tester, app);
       answerChannelInfo(app, stream: streamJson());
       await screen.open();
       await screen.play();
 
-      app.phone.player.report('error', {'message': 'The picture is stuck.'});
+      await screen.breakForGood();
       const reason = 'The video stopped. Tap refresh, $_useTheOtherPlayer';
       await tester.pumpUntil(
         () => screen.seesText(reason),
@@ -105,7 +131,7 @@ void main() {
     });
   });
 
-  testWidgets('a failure with no reason points to the other player', (
+  testWidgets('the words over a stopped video read on any picture', (
     tester,
   ) async {
     await withApp(tester, (app) async {
@@ -113,13 +139,16 @@ void main() {
       answerChannelInfo(app, stream: streamJson());
       await screen.open();
       await screen.play();
+      await screen.breakForGood();
 
-      app.phone.player.report('error');
-      const reason = 'The video stopped. Tap refresh, $_useTheOtherPlayer';
-      await tester.pumpUntil(
-        () => screen.seesText(reason),
-        waitingFor: 'the reason',
-      );
+      final words = find.textContaining('The video stopped.');
+      for (final picture in [Colors.white, Colors.grey, Colors.black]) {
+        expect(
+          _contrast(tester, words, picture),
+          greaterThanOrEqualTo(4.5),
+          reason: '$picture',
+        );
+      }
     });
   });
 
@@ -189,6 +218,10 @@ void main() {
       await pick('Audio Only');
       expect(find.text('Audio Only'), findsOneWidget);
       _expectNothingBehind('Pause', screen, words: 'Audio Only');
+      expect(
+        _contrast(tester, find.text('Audio Only'), Colors.white),
+        greaterThanOrEqualTo(4.5),
+      );
       await pick('720p60');
       expect(find.text('Audio Only'), findsNothing);
 

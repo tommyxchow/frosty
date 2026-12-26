@@ -358,6 +358,20 @@
         },
         {
           "broadcaster_language": "en",
+          "broadcaster_login": "hazelnut",
+          "display_name": "Hazelnut",
+          "game_id": "501",
+          "game_name": "Gardening",
+          "id": "1004",
+          "is_live": true,
+          "tag_ids": [],
+          "tags": ["English"],
+          "thumbnail_url": "https://static-cdn.jtvnw.net/jtv_user_pictures/hazelnut-profile_image-300x300.png",
+          "title": "Cracking on",
+          "started_at": "{1 hours ago}"
+        },
+        {
+          "broadcaster_language": "en",
           "broadcaster_login": "hazel",
           "display_name": "Hazel",
           "game_id": "501",

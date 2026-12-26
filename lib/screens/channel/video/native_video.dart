@@ -1,6 +1,8 @@
 import 'package:better_native_video_player/better_native_video_player.dart';
 import 'package:flutter_mobx/flutter_mobx.dart';
 import 'package:frosty/screens/channel/video/native_video_store.dart';
+import 'package:frosty/theme.dart';
+import 'package:frosty/utils/context_extensions.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Native video player widget backed by AVPlayerViewController (iOS)
@@ -46,10 +48,19 @@ class NativeVideo extends StatelessWidget {
                 ),
               if (isAudioOnly)
                 const ColoredBox(color: Colors.black, child: SizedBox.expand()),
-              if (error != null)
-                _BelowPlayButton(error, color: Colors.white60)
-              else if (isAudioOnly)
-                const _BelowPlayButton('Audio Only', color: Colors.white24),
+              if (error != null) ...[
+                // The last picture can still be there, and as bright as white.
+                ColoredBox(
+                  color: Colors.black.withValues(alpha: 0.6),
+                  child: const SizedBox.expand(),
+                ),
+                _BelowPlayButton(
+                  error,
+                  color: context.frostyColors.overlayOnSurface,
+                  weight: FontWeight.w500,
+                ),
+              ] else if (isAudioOnly)
+                const _BelowPlayButton('Audio Only', color: Colors.white60),
             ],
           ),
         );
@@ -58,13 +69,14 @@ class NativeVideo extends StatelessWidget {
   }
 }
 
-/// Words on the black where a picture would be. The play button lies over the
-/// middle of the video, so nothing belongs there.
+/// Words over the video. The play button lies over the middle of it, so nothing
+/// belongs there.
 class _BelowPlayButton extends StatelessWidget {
   final String text;
   final Color color;
+  final FontWeight? weight;
 
-  const _BelowPlayButton(this.text, {required this.color});
+  const _BelowPlayButton(this.text, {required this.color, this.weight});
 
   @override
   Widget build(BuildContext context) => Align(
@@ -73,7 +85,13 @@ class _BelowPlayButton extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(32, 42, 32, 0),
       child: Text(
         text,
-        style: TextStyle(color: color, fontSize: 13, height: 1.4),
+        style: TextStyle(
+          color: color,
+          fontSize: 13,
+          fontWeight: weight,
+          height: 1.4,
+          shadows: kOverlayShadow,
+        ),
         textAlign: TextAlign.center,
       ),
     ),

@@ -12,7 +12,7 @@ const playlist = (lines: string[]) =>
   });
 
 /** The number of the newest part at [now]. It counts from 1970, so every start of the server agrees. */
-const newest = (now: number) => Math.floor(now / 1000 / secondsEach) - 1;
+export const newest = (now: number) => Math.floor(now / 1000 / secondsEach) - 1;
 
 /** What Twitch calls a quality, all with the same picture here. */
 const qualities = [
@@ -54,12 +54,16 @@ export function listParts(now = Date.now(), kind = '') {
   ]);
 }
 
-/** Answers for everything under [path] of the stream's own address. */
-export function streamFile(path: string): Response {
+/**
+ * Answers for everything under [path] of the stream's own address. The parts from
+ * [brokenFrom] on have the right length and nothing in them that a player knows.
+ */
+export function streamFile(path: string, brokenFrom = Infinity): Response {
   if (path.endsWith('.m3u8')) return listParts(Date.now(), path.endsWith('/audio_only.m3u8') ? '-sound' : '');
   const [, number, kind = ''] = path.match(/(\d+)(-sound)?\.ts$/) ?? [];
   const part = Number(number);
   if (path.endsWith('/clip.mp4')) return file('clip.mp4');
+  if (part >= brokenFrom) return new Response(new Uint8Array(188 * 64).fill(0x2a));
   return Number.isInteger(part) ? file(`${part % parts}${kind}.ts`) : new Response(null, { status: 404 });
 }
 

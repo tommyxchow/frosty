@@ -24,7 +24,7 @@ A walk takes a picture before it checks what's on it, so one that stops still sh
 
 The branch has to be pushed. Which walks run:
 
-- **All of them:** as above. Both build the app once and share the walks between phones. Android takes about 20 minutes. The iPhone takes three Macs, and longer, so use it once Android is green.
+- **All of them:** as above. Both build the app once and share the walks between phones. Android takes about 13 minutes. The iPhone takes three Macs, and longer, so use it once Android is green.
 - **One or a few:** `-f walks="read-chat moderate"`, on either.
 - **Only those a change touches:** a pull request that touches the app does this on Android by itself. For an iPhone, ask which they are first:
 
@@ -65,10 +65,10 @@ A walk, or you in a second window, can tell the server what to do. It listens fo
 curl localhost:4001/pretend -d '{"do": "drop chat", "seconds": 20}'
 ```
 
-- **Faults:** `go offline` and `go online`, `be a hotel` (wifi whose own page answers everything), `drop chat`, `lose a message`, `be slow`, `fail`, `expire sign-ins`, and `leave out` a permission. `behave` ends `be a hotel`, `be slow`, `fail` and `leave out`.
-- **People:** `say`, `talk a lot` (a crowd of up to 300) and `be quiet`, `delete`, `silence`, `end stream`, `unfollow`.
+- **Faults:** `go offline` and `go online`, `be a hotel` (wifi whose own page answers everything), `drop chat`, `lose a message`, `be slow`, `fail`, `break video`, `expire sign-ins`, and `leave out` a permission. `behave` ends `be a hotel`, `be slow`, `fail`, `leave out`, and `break video` for the next videos.
+- **People:** `say`, `talk a lot` (a crowd of up to 300) and `be quiet`, `delete`, `silence`, `silence the crowd`, `allow only emotes`, `end stream`, `unfollow`.
 - **Things to see:** `show video`, `have emotes`, `add an emote`.
-- **The rest:** `reset` starts over, `wait for chat`, `wait`. All of them are in `orders` in `server.ts`, with what they take.
+- **The rest:** `reset` starts over, `wait for chat`, `wait for a new video`, `wait`. All of them are in `orders` in `server.ts`, with what they take.
 
 The login page has three answers: the account of Willow, who moderates Rowan's channel, Hazel's account, and no.
 

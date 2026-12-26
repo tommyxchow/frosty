@@ -16,6 +16,10 @@ class VideoTimingConstants {
   static const initRetryDelay = Duration(seconds: 3);
   static const int maxRefreshAttempts = 3;
 
+  /// A player that breaks may say that it stopped this long before the error. A
+  /// longer pause was somebody's own.
+  static const pauseOfAnError = Duration(seconds: 1);
+
   /// Delay between stall-recovery full refreshes, indexed by attempt number
   /// (0 = first attempt). Attempts beyond the list length fall through to
   /// the error path via [maxRefreshAttempts].
@@ -28,6 +32,9 @@ class VideoTimingConstants {
   /// A "play" event arriving within this window after a previous one is
   /// treated as a failed-recovery bounce rather than a fresh successful start.
   static const shortPlayWindow = Duration(seconds: 10);
+
+  /// How long a stream has to play on for the times it broke not to count anymore.
+  static const forgivesBreaks = Duration(minutes: 1);
 
   /// Number of short-play bounces required before surfacing a tailored error.
   static const int shortPlayLoopThreshold = 3;

@@ -60,15 +60,15 @@ jobs:
         with:
           bun-version: ${{ env.BUN_VERSION }}
       - run: bun test pretend-twitch
-      # A pull request runs the walks that go through what it changes. One phone
-      # takes about ten of them in ten minutes.
+      # A pull request runs the walks that go through what it changes. A phone takes
+      # about a minute and a half to start and four for three walks.
       - name: Pick the walks
         id: pick
         run: |
           walks=$(bun pretend-twitch/walks.ts --list ${BASE:+--touched "origin/$BASE"} "$WALKS")
           case "$walks" in *'nothing to walk'*) walks= ;; esac
           count=$(wc -w <<< "$walks")
-          phones=$(( (count + 9) / 10 ))
+          phones=$(( (count + 2) / 3 ))
           echo "walks=$walks" >> "$GITHUB_OUTPUT"
           echo "parts=$(seq "$phones" | jq -Rnc --arg all "$phones" '[inputs + "/" + $all]')" >> "$GITHUB_OUTPUT"
           echo "$count walks on $phones phones: $walks"

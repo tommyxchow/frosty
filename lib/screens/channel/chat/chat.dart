@@ -3,8 +3,10 @@ import 'package:frosty/models/irc.dart';
 import 'package:frosty/screens/channel/chat/emote_menu/emote_menu.dart';
 import 'package:frosty/screens/channel/chat/stores/chat_store.dart';
 import 'package:frosty/screens/channel/chat/stores/chat_tabs_store.dart';
+import 'package:frosty/screens/channel/chat/stores/following_scroll_controller.dart';
 import 'package:frosty/screens/channel/chat/widgets/chat_bottom_bar.dart';
 import 'package:frosty/screens/channel/chat/widgets/chat_message.dart';
+import 'package:frosty/screens/channel/chat/widgets/steady_list_view.dart';
 import 'package:frosty/utils.dart';
 import 'package:frosty/utils/context_extensions.dart';
 import 'package:frosty/widgets/frosty_scrollbar.dart';
@@ -171,14 +173,14 @@ class Chat extends StatelessWidget {
   }
 
   Widget _buildNormalList(
-    ScrollController scrollController,
+    FollowingScrollController scrollController,
     double bottomPadding,
   ) {
     final messages = chatStore.renderMessages.toList(growable: false);
     final last = messages.length - 1;
 
-    return ListView.builder(
-      reverse: true,
+    return SteadyListView.builder(
+      isReadingBack: () => !scrollController.isFollowing(),
       padding: (listPadding ?? EdgeInsets.zero).add(
         EdgeInsets.only(bottom: chatStore.bottomBarHeight + bottomPadding),
       ),
@@ -210,7 +212,7 @@ class Chat extends StatelessWidget {
   }
 
   Widget _buildMergedList(
-    ScrollController scrollController,
+    FollowingScrollController scrollController,
     double bottomPadding,
   ) {
     final mergedMessages = chatTabsStore!.mergedMessages;
@@ -218,8 +220,8 @@ class Chat extends StatelessWidget {
     final currentChannelId = chatTabsStore!.activeTab.channelId;
     final last = mergedMessages.length - 1;
 
-    return ListView.builder(
-      reverse: true,
+    return SteadyListView.builder(
+      isReadingBack: () => !scrollController.isFollowing(),
       padding: (listPadding ?? EdgeInsets.zero).add(
         EdgeInsets.only(bottom: chatStore.bottomBarHeight + bottomPadding),
       ),

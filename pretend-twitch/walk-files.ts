@@ -11,6 +11,32 @@ const folder = join(flows, 'walks');
 /** Every walk by name, without the ones that need more than the new app. */
 export const allWalks = [...new Glob('*.yaml').scanSync(folder)].map((file) => file.replace('.yaml', '')).sort();
 
+/** About how many seconds the slow walks take on GitHub's Android phone. Most others take 75. */
+const slow: Record<string, number> = {
+  'video-breaks': 190,
+  writing: 195,
+  'emotes-in-chat': 140,
+  'say-no-to-emotes': 110,
+  'recent-emotes': 105,
+  'tools-after-emotes': 105,
+  'last-rows': 105,
+  moderate: 105,
+  watch: 105,
+};
+
+/** Shares [walks] between [phones], so that all of them are done at about the same time. */
+export function share(walks: string[], phones: number, seconds: Record<string, number> = slow): string[][] {
+  const time = (walk: string) => seconds[walk] ?? 75;
+  const shares = Array.from({ length: phones }, () => ({ walks: [] as string[], seconds: 0 }));
+  // The longest first, each to the phone that has the least to do.
+  for (const walk of [...walks].sort((a, b) => time(b) - time(a))) {
+    const least = shares.reduce((some, it) => (it.seconds < some.seconds ? it : some));
+    least.walks.push(walk);
+    least.seconds += time(walk);
+  }
+  return shares.map((it) => walks.filter((walk) => it.walks.includes(walk)));
+}
+
 type Touches = Record<string, string[]>;
 
 /**
@@ -52,7 +78,8 @@ type Command = string | Record<string, any>;
 
 /**
  * [commands] for an older app, which only has to get to the pictures. So the new
- * words turn into the ones of then, nothing is checked, and a step that can't be
+ * words turn into either those or the ones of then, since it may be from between
+ * the two. Nothing is checked, and a step that can't be
  * done there is passed over. That can lead to a wrong screen, so [shows] has the
  * words that have to be there for a picture that counts, by its name.
  */
@@ -63,9 +90,10 @@ export function forOlderApp(
   shows: Record<string, string> = {},
 ): Command[] {
   // The longest first, since a short one can be a piece of it.
-  const words = Object.entries(oldWords).sort(([a], [b]) => b.length - a.length);
+  const now = Object.keys(oldWords).sort((a, b) => b.length - a.length);
+  const words = new RegExp(now.join('|') || '$^', 'g');
   const old = (value: any): any => {
-    if (typeof value === 'string') return words.reduce((text, [now, then]) => text.replaceAll(now, then), value);
+    if (typeof value === 'string') return value.replace(words, (it) => `(${it}|${oldWords[it]})`);
     if (Array.isArray(value)) return value.map(old);
     if (value && typeof value === 'object') {
       return Object.fromEntries(Object.entries(value).map(([key, it]) => [key, old(it)]));

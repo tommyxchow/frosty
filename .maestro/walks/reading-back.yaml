@@ -1,0 +1,59 @@
+# Reading back while a moderator times out a dozen people further down. Each of their
+# messages gets a line taller, and the one being read stays where it is.
+appId: com.tommychow.frosty
+name: reading-back
+---
+- runFlow: parts/in-chat.yaml
+- runScript:
+    file: parts/tell.js
+    env:
+      ORDER: '{"do": "talk a lot", "channel": "mapletree", "perSecond": 30, "seconds": 1, "people": 60}'
+# Until the crowd is quiet, or what it still says pushes the next line away.
+- runScript:
+    file: parts/tell.js
+    env:
+      ORDER: '{"do": "wait", "seconds": 3}'
+- runScript:
+    file: parts/tell.js
+    env:
+      ORDER: '{"do": "say", "channel": "mapletree", "from": "Hazel", "text": "Oaks take their time"}'
+- extendedWaitUntil:
+    visible: .*Oaks take their time.*
+    timeout: 30000
+- runScript:
+    file: parts/tell.js
+    env:
+      ORDER: '{"do": "talk a lot", "channel": "mapletree", "perSecond": 12, "seconds": 1, "people": 60, "startAt": 40}'
+- runScript:
+    file: parts/tell.js
+    env:
+      ORDER: '{"do": "wait", "seconds": 3}'
+# A busy emulator can swallow a swipe. A person would swipe again too.
+- repeat:
+    times: 3
+    while:
+      notVisible: .*Go to newest.*
+    commands:
+      - swipe:
+          start: 50%,45%
+          end: 50%,65%
+          duration: 1000
+      - extendedWaitUntil:
+          visible: .*Go to newest.*
+          timeout: 5000
+          optional: true
+- extendedWaitUntil:
+    visible: .*Oaks take their time.*
+    timeout: 5000
+- takeScreenshot: reading-back-before
+- runScript:
+    file: parts/tell.js
+    env:
+      ORDER: '{"do": "silence the crowd", "channel": "mapletree", "first": 41, "last": 60}'
+- extendedWaitUntil:
+    visible: .*Timed out for.*
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: reading-back-after
+- assertVisible: .*Oaks take their time.*

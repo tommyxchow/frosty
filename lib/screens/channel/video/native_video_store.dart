@@ -80,8 +80,17 @@ abstract class NativeVideoStoreBase
   /// but not while the app is out of sight.
   var _waitsForReturn = false;
 
+  /// Whether the video broke while it was paused from somewhere else, like the
+  /// lock screen or by a call. It goes on once the viewer is back or presses
+  /// play anywhere.
+  var _brokeWhilePaused = false;
+
+  /// When the player last said that it stopped playing.
+  DateTime? _pausedAt;
+
   /// Whether nothing but the viewer may start the video.
-  bool get _staysPaused => _userPaused || _isCovered || _waitsForReturn;
+  bool get _staysPaused =>
+      _userPaused || _isCovered || _waitsForReturn || _brokeWhilePaused;
 
   String? _profileImageUrl;
   var _manualPipRequested = false;
@@ -101,6 +110,14 @@ abstract class NativeVideoStoreBase
   /// then, what it says is about the last one.
   var _streamHandedOver = false;
   var _totalRefreshAttempts = 0;
+
+  /// How often a player that broke was loaded afresh. An iPhone can play for more
+  /// than [VideoTimingConstants.shortPlayWindow] before it says that a stream is
+  /// broken, so these are only forgiven after a longer time.
+  var _breaks = 0;
+
+  /// Since when the stream plays without a break.
+  DateTime? _playsSince;
   var _highLatencyCount = 0;
 
   /// Timestamp of the most recent transition into `_onPlaying`. A subsequent
@@ -610,6 +627,9 @@ abstract class NativeVideoStoreBase
     // During a refresh the last stream can still speak up. It isn't the first
     // picture of the new one.
     if (!_streamHandedOver) return;
+    // The lock screen of an iPhone says this for a player that broke too, which
+    // can't play again.
+    if (_isIOS && _brokeWhilePaused && !mustStop) return _reloadToPlay();
     // It had stopped and plays again, so it was started from somewhere else,
     // like the lock screen. A player that hadn't stopped yet only says once
     // more that it plays, and is about to do as the viewer asked.
@@ -617,11 +637,13 @@ abstract class NativeVideoStoreBase
       if (!mustStop) {
         _userPaused = false;
         _waitsForReturn = false;
+        _brokeWhilePaused = false;
       }
       _pendingRefreshOnResume = false;
     }
     _loading = false;
     _paused = false;
+    _pausedAt = null;
     _syncPipPlaybackState(isPlaying: true);
     _isStalled = false;
     _hasPlayedOnce = true;
@@ -635,6 +657,7 @@ abstract class NativeVideoStoreBase
       _scheduleOverlayHide();
     }
     _lastPlayingStart = _now();
+    _playsSince ??= _lastPlayingStart;
     _scheduleHealthyPlaybackRecoveryReset(_lastPlayingStart!);
     if (_pendingQuality case final quality?) setStreamQuality(quality);
     _updateLatency();
@@ -666,6 +689,24 @@ abstract class NativeVideoStoreBase
   }
 
   void _onPlayerError(Map<String, dynamic>? eventData) {
+    final errorCode = eventData?['code'] as String?;
+    final isReset = errorCode == 'mediaServicesWereReset';
+    // During a refresh the last stream can still break. It has no say in the
+    // new one.
+    if (!isReset && _controllerInitialized && !_streamHandedOver) return;
+
+    // It had been stopped from somewhere else, like the lock screen. One that
+    // breaks can also say that it stopped, but only right before. One that
+    // breaks once more was told to play again, unless the phone reset it.
+    final pausedAt = _pausedAt;
+    _brokeWhilePaused =
+        (isReset && _brokeWhilePaused) ||
+        (_paused &&
+            _hasPlayedOnce &&
+            !_staysPaused &&
+            pausedAt != null &&
+            _now().difference(pausedAt) > VideoTimingConstants.pauseOfAnError);
+
     _loading = false;
     _paused = true;
     _syncPipPlaybackState(isPlaying: false);
@@ -673,13 +714,12 @@ abstract class NativeVideoStoreBase
     _initializing = false;
     _isQualitySwitching = false;
     _stallRecoveryTimer?.cancel();
-    _healthyPlaybackTimer?.cancel();
+    _endGoodPlayback();
     // Written for developers, so it goes in the report and not on the screen.
     final errorMessage = eventData?['message'] as String? ?? 'Playback error';
-    final errorCode = eventData?['code'] as String?;
     final statusCode = eventData?['statusCode'] as int?;
 
-    if (errorCode == 'mediaServicesWereReset') {
+    if (isReset) {
       // The player is still telling its listeners about this, and it throws
       // when one of them is taken away before it is done.
       final controller = _controller;
@@ -712,11 +752,17 @@ abstract class NativeVideoStoreBase
       return;
     }
 
-    // Check stream liveness before showing the error — an offline channel
+    // What the player holds is of no use anymore. A play press loads it afresh.
+    _pendingRefreshOnResume = true;
+    // No words while the app still tries by itself.
+    _loading = !_staysPaused && !_hasBrokenTooOften;
+
+    // Check stream liveness before doing anything about it — an offline channel
     // is expected to 404 and the overlay handles it.
     final generation = _initGeneration;
     updateStreamInfo(forceUpdate: true).then((_) {
-      if (_disposed || generation != _initGeneration) return;
+      // It may play again by now.
+      if (_disposed || generation != _initGeneration || !_paused) return;
       runInAction(() {
         if (_streamInfo != null) {
           _recordNativePlaybackError(
@@ -730,9 +776,38 @@ abstract class NativeVideoStoreBase
             ],
           );
         }
-        if (!_isOffline) _showErrorOrNoConnection(_videoStopped);
+        if (_isOffline) return;
+        if (_lastCheckFailed || _hasBrokenTooOften) {
+          _loading = false;
+          _showErrorOrNoConnection(_videoStopped);
+        } else if (!_staysPaused) {
+          _refreshAfterError(generation);
+        }
       });
     });
+  }
+
+  /// Loads a stream that broke afresh, at once the first time and later each
+  /// time after that.
+  void _refreshAfterError(int generation) {
+    // A load that failed as well has its next try on the way.
+    if (_initRetryTimer?.isActive ?? false) return;
+
+    void refresh() {
+      if (_disposed || generation != _initGeneration) return;
+      if (!_paused || _staysPaused) return;
+      _totalRefreshAttempts++;
+      _breaks++;
+      debugPrint(
+        'NativeVideoStore: player error, refreshing '
+        '(attempt $_breaks/${VideoTimingConstants.maxRefreshAttempts})',
+      );
+      _handleRefresh(userInitiated: false);
+    }
+
+    final wait = _backoffDelayRemaining();
+    if (wait == Duration.zero) return refresh();
+    _initRetryTimer = Timer(wait, refresh);
   }
 
   /// Whether a failed request was turned away (4xx). An iPhone gives AVPlayer's
@@ -807,8 +882,13 @@ abstract class NativeVideoStoreBase
   bool _refreshCapReached() =>
       _totalRefreshAttempts >= VideoTimingConstants.maxRefreshAttempts;
 
+  bool get _hasBrokenTooOften =>
+      _refreshCapReached() ||
+      _breaks >= VideoTimingConstants.maxRefreshAttempts;
+
   void _onPaused() {
-    _healthyPlaybackTimer?.cancel();
+    _endGoodPlayback();
+    if (!_paused) _pausedAt = _now();
     _paused = true;
     _syncPipPlaybackState(isPlaying: false);
     // A covered video that had stalled still has when the viewer comes back.
@@ -818,7 +898,7 @@ abstract class NativeVideoStoreBase
 
     // If the player auto-paused during startup/buffering before playing once,
     // and the user didn't explicitly pause it, force resume and trigger recovery.
-    if (!_staysPaused && !_hasPlayedOnce && _error == null) {
+    if (!_staysPaused && !_hasPlayedOnce && !_needsReloadToPlay) {
       if (!_initializing) {
         debugPrint(
           'NativeVideoStore: auto-paused before first play, triggering play',
@@ -946,7 +1026,7 @@ abstract class NativeVideoStoreBase
   /// count it as a bounce. Three bounces in a row flips the stall-error
   /// message to the CDN-trouble variant.
   void _recordShortPlayBounceIfNeeded() {
-    _healthyPlaybackTimer?.cancel();
+    _endGoodPlayback();
     final start = _lastPlayingStart;
     if (start == null) return;
     final elapsed = _now().difference(start);
@@ -964,9 +1044,20 @@ abstract class NativeVideoStoreBase
       if (_disposed || _isStalled || _lastPlayingStart != playingStartedAt) {
         return;
       }
-      _forgetFailures();
+      _totalRefreshAttempts = 0;
+      _shortPlayBounceCount = 0;
       _lastPlayingStart = null;
     });
+  }
+
+  void _endGoodPlayback() {
+    _healthyPlaybackTimer?.cancel();
+    final since = _playsSince;
+    _playsSince = null;
+    if (since == null) return;
+    if (_now().difference(since) >= VideoTimingConstants.forgivesBreaks) {
+      _breaks = 0;
+    }
   }
 
   /// How long to wait before the next stall-recovery full refresh, based on
@@ -1132,12 +1223,14 @@ abstract class NativeVideoStoreBase
     if (_error != null) _forgetFailures();
     _ranOutAt = null;
     _userPaused = false;
+    _brokeWhilePaused = false;
     _handleRefresh(userInitiated: false);
   }
 
   void _forgetFailures() {
     _totalRefreshAttempts = 0;
     _shortPlayBounceCount = 0;
+    _breaks = 0;
   }
 
   /// Plays a paused stream from live, not from where the pause began. Android's
@@ -1453,6 +1546,7 @@ abstract class NativeVideoStoreBase
 
   void _resume() {
     _waitsForReturn = false;
+    _brokeWhilePaused = false;
     _highLatencyCount = 0;
     updateStreamInfo(forceUpdate: true);
     if (_userPaused || _isOffline) return;
@@ -1560,6 +1654,8 @@ abstract class NativeVideoStoreBase
     _hasPlayedOnce = false;
     _streamHandedOver = false;
     _userPaused = false;
+    _brokeWhilePaused = false;
+    _pausedAt = null;
     _pendingRefreshOnResume = false;
     _reloadWhenLive = false;
     _paused = true;

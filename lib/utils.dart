@@ -109,6 +109,23 @@ String getReadableName(String displayName, String username) {
   return '$displayName ($username)';
 }
 
+/// [found] with what is called exactly [query] first, whatever its capitals. The
+/// rest keeps its order. [namesOf] says what something is called.
+List<T> exactNameFirst<T>(
+  Iterable<T> found,
+  String query,
+  Iterable<String> Function(T) namesOf,
+) {
+  final wanted = query.trim().toLowerCase();
+  final exact = <T>[];
+  final rest = <T>[];
+  for (final each in found) {
+    final isExact = namesOf(each).any((name) => name.toLowerCase() == wanted);
+    (isExact ? exact : rest).add(each);
+  }
+  return [...exact, ...rest];
+}
+
 /// How long [seconds] is in words, like `10 minutes` or `1 hour 30 minutes`.
 String describeSeconds(int seconds) {
   final time = Duration(seconds: seconds);

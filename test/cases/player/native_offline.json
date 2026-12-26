@@ -33,7 +33,13 @@
   {
     "name": "a message goes away once the channel turns out to have ended",
     "given": { "playing": true },
-    "when": [{ "at": 5, "player": "error", "message": "Gone" }, { "at": 29, "channel": "offline" }],
+    "when": [
+      { "at": 2, "player": "error", "statusCode": 404 },
+      { "at": 3, "player": "error", "statusCode": 404 },
+      { "at": 4, "player": "error", "statusCode": 404 },
+      { "at": 5, "player": "error", "message": "Gone" },
+      { "at": 29, "channel": "offline" }
+    ],
     "then": {
       "shows": [
         { "at": 31.9, "error": "The video stopped. Tap refresh, or turn off Frosty's player in Settings, under Video." },

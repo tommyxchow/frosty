@@ -1,5 +1,303 @@
 [
   {
+    "name": "a decoder that breaks is loaded afresh at once, without a message",
+    "given": { "playing": true, "phone": "android" },
+    "when": [
+      { "at": 30, "player": "error", "message": "MediaCodecVideoRenderer error, index=0" },
+      { "at": 32, "player": "play" }
+    ],
+    "then": {
+      "asks": [
+        { "at": 30, "ask": "permission", "as": "guest" },
+        { "at": 30, "ask": "load" },
+        { "at": 30, "ask": "window button", "to": "play" },
+        { "at": 32, "ask": "window button", "to": "pause" }
+      ],
+      "shows": [
+        { "at": 30, "loading": true, "covered": true, "error": null },
+        { "at": 32, "loading": false, "paused": false, "covered": false, "error": null }
+      ],
+      "vibrations": [],
+      "reports": ["Native video player error"],
+      "until": 60
+    }
+  },
+  {
+    "name": "a video that keeps breaking is loaded afresh 3 times, longer apart each time, and then shows a message",
+    "given": { "playing": true },
+    "when": [
+      { "at": 5, "player": "error", "message": "Broken" },
+      { "at": 6, "player": "error", "message": "Broken" },
+      { "at": 9, "player": "error", "message": "Broken" },
+      { "at": 17, "player": "error", "message": "Broken" }
+    ],
+    "then": {
+      "asks": [
+        { "at": 5, "ask": "permission", "as": "guest" },
+        { "at": 5, "ask": "load" },
+        { "at": 8, "ask": "permission", "as": "guest" },
+        { "at": 8, "ask": "load" },
+        { "at": 16, "ask": "permission", "as": "guest" },
+        { "at": 16, "ask": "load" }
+      ],
+      "shows": [
+        { "at": 6, "loading": true, "error": null },
+        { "at": 9, "loading": true, "error": null },
+        { "at": 17, "loading": false, "controls": true, "error": "The video stopped. Tap refresh, or turn off Frosty's player in Settings, under Video." }
+      ],
+      "until": 90
+    }
+  },
+  {
+    "name": "a video that breaks while paused says nothing, and then play loads it afresh",
+    "given": { "playing": true },
+    "when": [
+      { "at": 5, "tap": "play or pause" },
+      { "at": 5.1, "player": "pause" },
+      { "at": 8, "player": "error", "message": "Broken" },
+      { "at": 20, "tap": "play or pause" }
+    ],
+    "then": {
+      "asks": [
+        { "at": 5, "ask": "pause" },
+        { "at": 20, "ask": "permission", "as": "guest" },
+        { "at": 20, "ask": "load" }
+      ],
+      "shows": [
+        { "at": 8, "paused": true, "loading": false, "error": null },
+        { "at": 20, "loading": true }
+      ]
+    }
+  },
+  {
+    "name": "a video that breaks after a call or the lock screen paused it stays quiet, and play loads it afresh",
+    "given": { "playing": true },
+    "when": [
+      { "at": 5, "player": "pause" },
+      { "at": 20, "player": "error", "message": "Broken" },
+      { "at": 40, "tap": "play or pause" },
+      { "at": 41, "player": "play" }
+    ],
+    "then": {
+      "asks": [
+        { "at": 40, "ask": "permission", "as": "guest" },
+        { "at": 40, "ask": "load" }
+      ],
+      "shows": [
+        { "at": 20, "paused": true, "loading": false, "error": null },
+        { "at": 41, "paused": false, "loading": false, "error": null }
+      ],
+      "until": 60
+    }
+  },
+  {
+    "name": "one that another app paused and that then breaks is loaded afresh once the viewer is back",
+    "given": { "playing": true },
+    "when": [
+      { "at": 5, "player": "pause" },
+      { "at": 20, "player": "error", "message": "Broken", "statusCode": 403 },
+      { "at": 40, "app": "comes back" },
+      { "at": 41, "player": "play" }
+    ],
+    "then": {
+      "asks": [
+        { "at": 40, "ask": "permission", "as": "guest" },
+        { "at": 40, "ask": "load" }
+      ],
+      "shows": [{ "at": 41, "paused": false, "loading": false, "error": null }],
+      "until": 60
+    }
+  },
+  {
+    "name": "an iPhone's video that breaks while the lock screen paused it is loaded afresh by play there",
+    "given": { "playing": true, "phone": "ios" },
+    "when": [
+      { "at": 5, "lockScreen": "pause" },
+      { "at": 20, "player": "error", "message": "Broken" },
+      { "at": 40, "lockScreen": "play" },
+      { "at": 41, "player": "play" }
+    ],
+    "then": {
+      "asks": [
+        { "at": 40, "ask": "permission", "as": "guest" },
+        { "at": 40, "ask": "load" }
+      ],
+      "shows": [
+        { "at": 40, "loading": true, "error": null },
+        { "at": 41, "paused": false, "loading": false, "error": null }
+      ],
+      "until": 60
+    },
+    "note": "Its lock screen says that it plays, whether the player can or not."
+  },
+  {
+    "name": "a media reset after a video broke during a call doesn't start it, and coming back does",
+    "given": { "playing": true, "phone": "ios" },
+    "when": [
+      { "at": 5, "player": "pause" },
+      { "at": 20, "player": "error", "message": "Broken" },
+      { "at": 30, "player": "error", "code": "mediaServicesWereReset", "message": "Reset" },
+      { "at": 40, "app": "comes back" },
+      { "at": 41, "player": "play" }
+    ],
+    "then": {
+      "asks": [
+        { "at": 30, "ask": "shut down" },
+        { "at": 40, "ask": "permission", "as": "guest" },
+        { "at": 40, "ask": "load" }
+      ],
+      "shows": [{ "at": 41, "paused": false, "loading": false, "error": null }],
+      "until": 60
+    }
+  },
+  {
+    "name": "a video that keeps breaking after 14 seconds is brought back 3 times and then says so",
+    "given": { "playing": true },
+    "when": [
+      { "at": 14, "player": "error", "message": "Broken" },
+      { "at": 15, "player": "play" },
+      { "at": 29, "player": "error", "message": "Broken" },
+      { "at": 30, "player": "play" },
+      { "at": 44, "player": "error", "message": "Broken" },
+      { "at": 45, "player": "play" },
+      { "at": 59, "player": "error", "message": "Broken" }
+    ],
+    "then": {
+      "asks": [
+        { "at": 14, "ask": "permission", "as": "guest" },
+        { "at": 14, "ask": "load" },
+        { "at": 29, "ask": "permission", "as": "guest" },
+        { "at": 29, "ask": "load" },
+        { "at": 44, "ask": "permission", "as": "guest" },
+        { "at": 44, "ask": "load" }
+      ],
+      "shows": [
+        { "at": 44, "error": null },
+        { "at": 59, "loading": false, "error": "The video stopped. Tap refresh, or turn off Frosty's player in Settings, under Video." }
+      ],
+      "until": 90
+    },
+    "note": "An iPhone plays what it has for that long before it says that a video broke."
+  },
+  {
+    "name": "a minute of good playback forgives the breaks before it",
+    "given": { "playing": true },
+    "when": [
+      { "at": 14, "player": "error", "message": "Broken" },
+      { "at": 15, "player": "play" },
+      { "at": 29, "player": "error", "message": "Broken" },
+      { "at": 30, "player": "play" },
+      { "at": 44, "player": "error", "message": "Broken" },
+      { "at": 45, "player": "play" },
+      { "at": 105, "player": "buffering" },
+      { "at": 106, "player": "play" },
+      { "at": 120, "player": "error", "message": "Broken" }
+    ],
+    "then": {
+      "asks": [
+        { "at": 14, "ask": "permission", "as": "guest" },
+        { "at": 14, "ask": "load" },
+        { "at": 29, "ask": "permission", "as": "guest" },
+        { "at": 29, "ask": "load" },
+        { "at": 44, "ask": "permission", "as": "guest" },
+        { "at": 44, "ask": "load" },
+        { "at": 120, "ask": "permission", "as": "guest" },
+        { "at": 120, "ask": "load" }
+      ],
+      "shows": [{ "at": 120, "error": null }]
+    }
+  },
+  {
+    "name": "Android's player that tries again from the lock screen and breaks again is loaded afresh",
+    "given": { "playing": true, "phone": "android" },
+    "when": [
+      { "at": 5, "lockScreen": "pause" },
+      { "at": 20, "player": "error", "message": "Broken" },
+      { "at": 40, "player": "error", "message": "Broken" }
+    ],
+    "then": {
+      "asks": [
+        { "at": 5, "ask": "window button", "to": "play" },
+        { "at": 20, "ask": "window button", "to": "play" },
+        { "at": 40, "ask": "permission", "as": "guest" },
+        { "at": 40, "ask": "load" },
+        { "at": 40, "ask": "window button", "to": "play" }
+      ],
+      "until": 42
+    }
+  },
+  {
+    "name": "one that breaks while Android's lock screen paused it and then plays from there plays on",
+    "given": { "playing": true, "phone": "android" },
+    "when": [
+      { "at": 5, "lockScreen": "pause" },
+      { "at": 20, "player": "error", "message": "Broken" },
+      { "at": 40, "lockScreen": "play" }
+    ],
+    "then": {
+      "asks": [
+        { "at": 5, "ask": "window button", "to": "play" },
+        { "at": 20, "ask": "window button", "to": "play" },
+        { "at": 40, "ask": "window button", "to": "pause" }
+      ],
+      "shows": [{ "at": 40, "paused": false, "loading": false, "error": null }],
+      "until": 60
+    }
+  },
+  {
+    "name": "a player that says it stopped right before it says why is loaded afresh at once",
+    "given": { "playing": true },
+    "when": [
+      { "at": 5, "player": "pause" },
+      { "at": 5.1, "player": "error", "message": "Broken" }
+    ],
+    "then": {
+      "asks": [
+        { "at": 5.1, "ask": "permission", "as": "guest" },
+        { "at": 5.1, "ask": "load" }
+      ],
+      "until": 7
+    }
+  },
+  {
+    "name": "a video that plays on by itself before its next try is left alone",
+    "given": { "playing": true },
+    "when": [
+      { "at": 5, "player": "error", "message": "Broken" },
+      { "at": 6, "player": "error", "message": "Broken" },
+      { "at": 7, "player": "play" }
+    ],
+    "then": {
+      "asks": [
+        { "at": 5, "ask": "permission", "as": "guest" },
+        { "at": 5, "ask": "load" }
+      ],
+      "shows": [{ "at": 7, "loading": false, "paused": false, "error": null }],
+      "until": 30
+    }
+  },
+  {
+    "name": "a video that broke in Android's small window isn't loaded again once that window is closed",
+    "given": { "playing": true, "phone": "android" },
+    "when": [
+      { "at": 3, "android": "picture in picture starts" },
+      { "at": 5, "player": "error", "message": "Broken" },
+      { "at": 6, "player": "error", "message": "Broken" },
+      { "at": 7, "android": "picture in picture is closed" }
+    ],
+    "then": {
+      "asks": [
+        { "at": 5, "ask": "permission", "as": "guest" },
+        { "at": 5, "ask": "load" },
+        { "at": 5, "ask": "window button", "to": "play" },
+        { "at": 6, "ask": "window button", "to": "play" },
+        { "at": 7, "ask": "pause" }
+      ],
+      "shows": [{ "at": 7, "loading": false, "paused": true, "error": null }],
+      "until": 30
+    }
+  },
+  {
     "name": "a stream the server turns away is loaded afresh at once, without a message",
     "given": { "playing": true },
     "when": [{ "at": 5, "player": "error", "statusCode": 403, "message": "Forbidden" }],
@@ -38,10 +336,17 @@
     }
   },
   {
-    "name": "status 399 shows a message instead",
+    "name": "status 399 is a break and not a refusal, so it is reported too",
     "given": { "playing": true },
     "when": [{ "at": 5, "player": "error", "statusCode": 399, "message": "Redirected" }],
-    "then": { "asks": [], "shows": [{ "at": 5, "error": "The video stopped. Tap refresh, or turn off Frosty's player in Settings, under Video." }], "until": 25 }
+    "then": {
+      "asks": [
+        { "at": 5, "ask": "permission", "as": "guest" },
+        { "at": 5, "ask": "load" }
+      ],
+      "reports": ["Native video player error"],
+      "until": 25
+    }
   },
   {
     "name": "an iPhone's own code for a refused stream loads it afresh",
@@ -62,21 +367,39 @@
     "note": "AVPlayer's numbers for HTTP 403 and 404."
   },
   {
-    "name": "another of an iPhone's own codes shows a message",
+    "name": "another of an iPhone's own codes is a break too",
     "given": { "playing": true },
     "when": [
       { "at": 5, "player": "error", "statusCode": -12661, "message": "Service unavailable" }
     ],
-    "then": { "asks": [], "shows": [{ "at": 5, "error": "The video stopped. Tap refresh, or turn off Frosty's player in Settings, under Video." }], "until": 25 },
+    "then": {
+      "asks": [
+        { "at": 5, "ask": "permission", "as": "guest" },
+        { "at": 5, "ask": "load" }
+      ],
+      "reports": ["Native video player error"],
+      "until": 25
+    },
     "note": "AVPlayer's number for HTTP 503."
   },
   {
-    "name": "a server failure shows a message and is left for the viewer to refresh",
+    "name": "a break after the 3 automatic tries shows a message and is left for the viewer to refresh",
     "given": { "playing": true },
-    "when": [{ "at": 5, "player": "error", "statusCode": 500, "message": "Server failed" }],
+    "when": [
+      { "at": 2, "player": "error", "statusCode": 404 },
+      { "at": 3, "player": "error", "statusCode": 404 },
+      { "at": 4, "player": "error", "statusCode": 404 },
+      { "at": 5, "player": "error", "statusCode": 500, "message": "Server failed" }
+    ],
     "then": {
-      "asks": [],
-      "checks": [5, 30, 60],
+      "asks": [
+        { "at": 2, "ask": "permission", "as": "guest" },
+        { "at": 2, "ask": "load" },
+        { "at": 3, "ask": "permission", "as": "guest" },
+        { "at": 3, "ask": "load" },
+        { "at": 4, "ask": "permission", "as": "guest" },
+        { "at": 4, "ask": "load" }
+      ],
       "shows": [
         { "at": 5, "loading": false, "paused": true, "controls": true, "error": "The video stopped. Tap refresh, or turn off Frosty's player in Settings, under Video." },
         { "at": 60, "controls": true, "error": "The video stopped. Tap refresh, or turn off Frosty's player in Settings, under Video." }
@@ -85,29 +408,19 @@
     }
   },
   {
-    "name": "an error with the controls off doesn't ask for a refresh, which has no button then",
+    "name": "the message with the controls off doesn't ask for a refresh, which has no button then",
     "given": { "playing": true, "settings": { "showOverlay": false } },
-    "when": [{ "at": 5, "player": "error" }],
+    "when": [
+      { "at": 2, "player": "error", "statusCode": 404 },
+      { "at": 3, "player": "error", "statusCode": 404 },
+      { "at": 4, "player": "error", "statusCode": 404 },
+      { "at": 5, "player": "error" }
+    ],
     "then": {
-      "asks": [],
       "shows": [
         {
           "at": 5,
           "error": "The video stopped. Open the channel again, or turn off Frosty's player in Settings, under Video."
-        }
-      ]
-    }
-  },
-  {
-    "name": "an error without a message gets a general one",
-    "given": { "playing": true },
-    "when": [{ "at": 5, "player": "error" }],
-    "then": {
-      "asks": [],
-      "shows": [
-        {
-          "at": 5,
-          "error": "The video stopped. Tap refresh, or turn off Frosty's player in Settings, under Video."
         }
       ]
     }
@@ -151,7 +464,7 @@
     "note": "Android's player gives up after about 6 seconds without a connection."
   },
   {
-    "name": "an error is shown when Twitch answers again before the app has asked twice",
+    "name": "an error is no reason for a message when Twitch answers again before the app has asked twice",
     "given": { "channel": "unreachable" },
     "when": [
       { "at": 3, "player": "play" },
@@ -159,87 +472,122 @@
       { "at": 6, "channel": "live" }
     ],
     "then": {
-      "asks": [{ "at": 0, "ask": "permission", "as": "guest" }, { "at": 0, "ask": "load" }],
-      "shows": [{ "at": 7, "error": "The video stopped. Tap refresh, or turn off Frosty's player in Settings, under Video.", "controls": true }],
-      "until": 40
+      "asks": [
+        { "at": 0, "ask": "permission", "as": "guest" },
+        { "at": 0, "ask": "load" },
+        { "at": 7, "ask": "permission", "as": "guest" },
+        { "at": 7, "ask": "load" }
+      ],
+      "shows": [{ "at": 7, "error": null, "loading": true }],
+      "until": 14
     }
   },
   {
-    "name": "an error during a stall calls off the recovery",
+    "name": "an error during a stall calls off jumping to live",
     "given": { "playing": true },
     "when": [
       { "at": 5, "player": "buffering" },
-      { "at": 6, "player": "error", "message": "Broken" }
+      { "at": 6, "player": "error", "message": "Broken" },
+      { "at": 7, "player": "play" }
     ],
-    "then": { "asks": [], "shows": [{ "at": 25, "error": "The video stopped. Tap refresh, or turn off Frosty's player in Settings, under Video." }] }
+    "then": {
+      "asks": [
+        { "at": 6, "ask": "permission", "as": "guest" },
+        { "at": 6, "ask": "load" }
+      ],
+      "until": 30
+    }
   },
   {
-    "name": "a message that comes up while the stream is loaded afresh goes away once it has loaded",
+    "name": "what the last stream breaks on while a new one is on its way changes nothing",
     "given": { "permissionTakes": 3 },
     "when": [
       { "at": 4, "player": "play" },
       { "at": 10, "tap": "refresh" },
-      { "at": 11, "player": "error", "statusCode": 500, "message": "Broken" }
+      { "at": 11, "player": "error", "statusCode": 500, "message": "Broken" },
+      { "at": 12, "player": "error", "statusCode": 404, "message": "Not found" },
+      { "at": 14, "player": "play" }
     ],
     "then": {
+      "asks": [
+        { "at": 0, "ask": "permission", "as": "guest" },
+        { "at": 3, "ask": "load" },
+        { "at": 10, "ask": "permission", "as": "guest" },
+        { "at": 13, "ask": "load" }
+      ],
       "shows": [
-        { "at": 11, "error": "The video stopped. Tap refresh, or turn off Frosty's player in Settings, under Video." },
-        { "at": 12.9, "error": "The video stopped. Tap refresh, or turn off Frosty's player in Settings, under Video." },
-        { "at": 13, "error": null }
-      ]
+        { "at": 11, "error": null, "loading": true },
+        { "at": 12, "error": null, "loading": true }
+      ],
+      "until": 30
     }
   },
   {
     "name": "refreshing takes a message away at once, even while Twitch is slow",
-    "given": { "permissionTakes": 3 },
-    "when": [
-      { "at": 4, "player": "play" },
-      { "at": 5, "player": "error", "statusCode": 500, "message": "Broken" },
-      { "at": 10, "tap": "refresh" }
-    ],
-    "then": { "shows": [{ "at": 9.9, "error": "The video stopped. Tap refresh, or turn off Frosty's player in Settings, under Video." }, { "at": 10, "error": null, "loading": true }] }
+    "given": { "permissionTakes": 3, "loads": "fail" },
+    "when": [{ "at": 50, "tap": "refresh" }],
+    "then": {
+      "shows": [
+        { "at": 49.9, "error": "The video didn't load. Tap refresh, or turn off Frosty's player in Settings, under Video." },
+        { "at": 50, "error": null, "loading": true }
+      ]
+    }
   },
   {
     "name": "a player that carries on after an error before the first picture shows as loading again",
     "given": {},
-    "when": [{ "at": 2, "player": "error", "statusCode": 500 }, { "at": 5, "player": "buffering" }],
-    "then": { "shows": [{ "at": 2, "loading": false }, { "at": 5, "loading": true }] }
+    "when": [
+      { "at": 2, "player": "error", "statusCode": 404 },
+      { "at": 3, "player": "error", "statusCode": 404 },
+      { "at": 4, "player": "error", "statusCode": 404 },
+      { "at": 5, "player": "error", "statusCode": 500 },
+      { "at": 7, "player": "buffering" }
+    ],
+    "then": { "shows": [{ "at": 5, "loading": false }, { "at": 7, "loading": true }] }
   },
   {
-    "name": "coming back to the app after an error loads the stream afresh",
-    "given": {},
-    "when": [{ "at": 2, "player": "error", "statusCode": 500 }, { "at": 5, "app": "comes back" }],
+    "name": "coming back to the app after a message loads the stream afresh",
+    "given": { "playing": true },
+    "when": [
+      { "at": 2, "player": "error", "statusCode": 404 },
+      { "at": 3, "player": "error", "statusCode": 404 },
+      { "at": 4, "player": "error", "statusCode": 404 },
+      { "at": 5, "player": "error", "statusCode": 500 },
+      { "at": 8, "app": "comes back" }
+    ],
     "then": {
       "asks": [
-        { "at": 0, "ask": "permission", "as": "guest" },
-        { "at": 0, "ask": "load" },
-        { "at": 5, "ask": "permission", "as": "guest" },
-        { "at": 5, "ask": "load" }
+        { "at": 2, "ask": "permission", "as": "guest" },
+        { "at": 2, "ask": "load" },
+        { "at": 3, "ask": "permission", "as": "guest" },
+        { "at": 3, "ask": "load" },
+        { "at": 4, "ask": "permission", "as": "guest" },
+        { "at": 4, "ask": "load" },
+        { "at": 8, "ask": "permission", "as": "guest" },
+        { "at": 8, "ask": "load" }
       ],
-      "until": 7,
+      "until": 10,
       "shows": [
-        {
-          "at": 4.9,
-          "error": "The video stopped. Tap refresh, or turn off Frosty's player in Settings, under Video."
-        },
-        { "at": 5, "error": null, "loading": true }
+        { "at": 7.9, "error": "The video stopped. Tap refresh, or turn off Frosty's player in Settings, under Video." },
+        { "at": 8, "error": null, "loading": true }
       ]
     }
   },
   {
     "name": "a player that stops after an error isn't started again",
-    "given": {},
+    "given": { "channelTakes": 3 },
     "when": [
       { "at": 1, "player": "buffering" },
-      { "at": 2, "player": "error", "message": "Broken" },
-      { "at": 3, "player": "pause" }
+      { "at": 5, "player": "error", "message": "Broken" },
+      { "at": 6, "player": "pause" }
     ],
     "then": {
       "asks": [
         { "at": 0, "ask": "permission", "as": "guest" },
         { "at": 0, "ask": "load" }
       ],
-      "shows": [{ "at": 20, "error": "The video stopped. Tap refresh, or turn off Frosty's player in Settings, under Video.", "covered": true }]
+      "shows": [{ "at": 7, "error": null, "loading": true, "covered": true }],
+      "until": 7.9
     }
   },
   {

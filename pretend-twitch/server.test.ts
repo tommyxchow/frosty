@@ -469,6 +469,18 @@ describe('moderating', () => {
     expect(moderation).toEqual(['delete Buy my seeds, very cheap', 'time out Aspen', 'ban Aspen']);
   });
 
+  test('a room that goes to emotes only says so, and only there', async () => {
+    const mapletree = await openChat('', 'justinfan888');
+    const rowan = await openChat('', 'justinfan777', 'rowan');
+    await Promise.all([mapletree.settle(), rowan.settle()]);
+    expect((await tell({ do: 'allow only emotes', channel: 'rowan' })).status).toBe(200);
+    expect((await rowan.settle()).slice(-3, -1)).toEqual([
+      '@msg-id=emote_only_on :tmi.twitch.tv NOTICE #rowan :This room is now in emote-only mode.',
+      '@emote-only=1;room-id=1001 :tmi.twitch.tv ROOMSTATE #rowan',
+    ]);
+    expect((await mapletree.settle()).join()).not.toContain('NOTICE');
+  });
+
   test('somebody else can delete a message, and it says when there is none', async () => {
     const chat = await openChat('', 'justinfan888');
     await chat.settle();
@@ -490,6 +502,15 @@ describe('a crowd', () => {
     expect(chat.lines.at(-2)).toContain('display-name=Acorn');
     await Bun.sleep(50);
     expect((await chat.settle()).length).toBe(after + 1);
+  });
+
+  test('a part of it can be timed out at once', async () => {
+    const chat = await openChat('', 'justinfan888');
+    await chat.settle();
+    expect((await tell({ do: 'silence the crowd', channel: 'mapletree', first: 7, last: 9 })).status).toBe(200);
+    const heard = (await chat.settle()).filter((it) => it.includes(' CLEARCHAT '));
+    expect(heard.map((it) => it.split(' :').at(-1))).toEqual(['acorn7', 'acorn8', 'acorn9']);
+    expect(heard[0]).toContain('ban-duration=600;');
   });
 
   test('everybody in it has a profile', async () => {
@@ -573,6 +594,54 @@ describe('the video', () => {
       const part = await fetch(new URL(name, qualities[0]));
       expect(new Uint8Array(await part.arrayBuffer())[0]).toBe(0x47);
     }
+  });
+
+  test('a video breaks as often as it is told to, each time after a few good seconds', async () => {
+    await tell({ do: 'show video' });
+    const load = async () => (await (await playlist('mapletree')).text()).split('\n').find((it) => it.startsWith('http'))!;
+    const breaks = async (address: string) => {
+      const names = (await (await fetch(address)).text()).split('\n').filter((it) => it.endsWith('.ts'));
+      const next = `${Number(names.at(-1)!.match(/\d+/)![0]) + 1}.ts`;
+      const starts = [names.at(-1)!, next].map(async (name) =>
+        new Uint8Array(await (await fetch(new URL(name, address))).arrayBuffer())[0] === 0x47);
+      const [now, soon] = await Promise.all(starts);
+      expect(now).toBeTrue();
+      return !soon;
+    };
+    const first = await load();
+    expect(await breaks(first)).toBeFalse();
+    await tell({ do: 'break video', times: 2 });
+    expect(await breaks(first)).toBeTrue();
+    expect(await breaks(await load())).toBeTrue();
+    expect(await breaks(await load())).toBeFalse();
+
+    await tell({ do: 'break video', times: 9 });
+    await tell({ do: 'behave' });
+    expect(await breaks(await load())).toBeFalse();
+  });
+
+  // The app's player asks twice, once to play it and once for the list of qualities.
+  test('asking twice for one video gives the same one, and it breaks', async () => {
+    await tell({ do: 'show video' });
+    const address = 'https://usher.ttvnw.net/api/v2/channel/hls/mapletree.m3u8?p=';
+    const ask = async (p: number) => (await get(`${address}${p}`)).text();
+    const first = await ask(1);
+    expect(await ask(1)).toBe(first);
+    await tell({ do: 'break video', times: 2 });
+    const waiting = tell({ do: 'wait for a new video' });
+    expect((await tell({ do: 'wait for a new video', seconds: 0 })).status).toBe(504);
+    const second = await ask(2);
+    expect((await waiting).status).toBe(200);
+    expect(second).not.toBe(first);
+    expect(await ask(2)).toBe(second);
+    const breaks = async (list: string) => {
+      const quality = list.split('\n').find((it) => it.startsWith('http'))!;
+      const last = (await (await fetch(quality)).text()).match(/(\d+)\.ts\n*$/)![1];
+      const next = await fetch(new URL(`${Number(last) + 1}.ts`, quality));
+      return new Uint8Array(await next.arrayBuffer())[0] !== 0x47;
+    };
+    expect(await breaks(second)).toBeTrue();
+    expect(await breaks(await ask(3))).toBeFalse();
   });
 
   // An iPhone stops at a quality that says it's only sound and then has a picture,

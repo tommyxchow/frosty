@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frosty/screens/channel/chat/widgets/chat_bottom_bar.dart';
 import 'package:frosty/widgets/chat_input/chat_text_field.dart';
+import 'package:frosty/widgets/frosty_cached_network_image.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../chat_screen.dart';
@@ -79,6 +80,54 @@ void main() {
       );
       expect(tester.getSemantics(button).tooltip, 'Emote menu');
     });
+  });
+
+  testWidgets('a screen reader can say the name of each emote it can tap', (
+    tester,
+  ) async {
+    await withChat(
+      tester,
+      answers: (app) {
+        answerEmotes(app, {
+          'BTTV channel': ['treeWave', 'TreeHug'],
+          '7TV channel': [
+            'oakDance',
+            {'name': 'rain', 'overlay': true},
+          ],
+        });
+        answerBadges(app, {
+          'Twitch': {'moderator/1': 'Moderator'},
+        });
+      },
+      (screen) async {
+        void expectNamed(Finder place, List<String> names) {
+          final pictures = find.descendant(
+            of: place,
+            matching: find.byType(FrostyCachedNetworkImage),
+          );
+          final tappable = {
+            for (final picture in pictures.evaluate())
+              picture.findAncestorWidgetOfExactType<InkWell>()!,
+          };
+          expect([
+            for (final it in tappable)
+              tester.getSemantics(find.byWidget(it)).label,
+          ], names);
+        }
+
+        await screen.receive([
+          chatLine('oakDance rain hi TreeHug', tags: {'badges': 'moderator/1'}),
+        ]);
+        expectNamed(screen.message('hi'), [
+          'Moderator',
+          'oakDance with rain',
+          'TreeHug',
+        ]);
+
+        await screen.type('hi tree');
+        expectNamed(find.byType(ChatBottomBar), ['treeWave', 'TreeHug']);
+      },
+    );
   });
 
   testWidgets('signed out, tapping the field says to log in', (tester) async {

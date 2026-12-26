@@ -102,7 +102,7 @@ class _AddChatSheetState extends State<AddChatSheet> {
         final channels = await widget.twitchApi.searchChannels(query: query);
         if (mounted && search == _latestSearch) {
           setState(() {
-            _results = channels;
+            _results = exactNameFirst(channels, query, (it) => it.names);
             _isLoading = false;
             _errorMessage = null;
           });

@@ -5,6 +5,7 @@ import 'package:frosty/apis/twitch_api.dart';
 import 'package:frosty/models/category.dart';
 import 'package:frosty/models/channel.dart';
 import 'package:frosty/screens/settings/stores/auth_store.dart';
+import 'package:frosty/utils.dart';
 import 'package:mobx/mobx.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -149,28 +150,26 @@ abstract class SearchStoreBase with Store {
     // Futures are now pending, so isSearching can be cleared.
     _isSearching = false;
 
-    // Fetch the matching channels and put the live ones first.
+    // Fetch the matching channels and put the live ones first, after one with
+    // exactly that name.
     _channelFuture = twitchApi.searchChannels(query: query).then((channels) {
       // Twitch puts the best match first, so each group keeps its order.
-      return [
-        ...channels.where((channel) => channel.isLive),
-        ...channels.where((channel) => !channel.isLive),
-      ];
+      return exactNameFirst(
+        [
+          ...channels.where((channel) => channel.isLive),
+          ...channels.where((channel) => !channel.isLive),
+        ],
+        query,
+        (channel) => channel.names,
+      );
     }).asObservable();
 
     // Fetch and set the categories that match the query.
     _categoryFuture = twitchApi.searchCategories(query: query).then((
       categories,
     ) {
-      // Move exact matches to the first result
-      final matchingIndex = categories.data.indexWhere(
-        (c) => c.name.toLowerCase() == query.toLowerCase(),
-      );
-      if (matchingIndex >= 1) {
-        final matchingCategory = categories.data.removeAt(matchingIndex);
-        categories.data.insert(0, matchingCategory);
-      }
-      return categories;
+      final sorted = exactNameFirst(categories.data, query, (c) => [c.name]);
+      return CategoriesTwitch(sorted, categories.pagination);
     }).asObservable();
   }
 

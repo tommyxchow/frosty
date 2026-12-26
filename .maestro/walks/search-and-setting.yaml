@@ -1,11 +1,26 @@
-# Finding a channel by a part of its name, a name that nobody has, and a setting that is still on after
-# the app was closed.
+# Finding a channel by its whole name and by a part of it, a name that nobody has, and a setting that
+# is still on after the app was closed.
 appId: com.tommychow.frosty
 name: search-and-setting
 ---
 - runFlow: parts/signed-in.yaml
 - tapOn: Search.*
 - tapOn: Search channels or categories
+- inputText: hazel
+- extendedWaitUntil:
+    visible: Hazelnut.*
+    timeout: 20000
+# Hazelnut is live and Hazel isn't, but Hazel is who was asked for. The capital keeps the
+# words that were typed out of it.
+- assertVisible:
+    text: (?-i)Hazel\s*
+    above: Hazelnut.*
+- takeScreenshot: search-and-setting-exact
+# Erasing five letters now and then leaves one.
+- tapOn: Clear
+- extendedWaitUntil:
+    visible: Search channels or categories
+    timeout: 20000
 - inputText: birc
 - extendedWaitUntil:
     visible: Go to channel "birc"
