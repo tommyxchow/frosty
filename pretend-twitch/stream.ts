@@ -28,6 +28,9 @@ export const listQualities = (address: string) =>
       `#EXT-X-STREAM-INF:BANDWIDTH=${bandwidth},RESOLUTION=${size},CODECS="avc1.42C01E,mp4a.40.2",FRAME-RATE=${rate}.000`,
       `${address}/${name}.m3u8`,
     ]),
+    // Only the sound, which has no size. The parts still have the picture in them.
+    '#EXT-X-STREAM-INF:BANDWIDTH=160000,CODECS="mp4a.40.2",VIDEO="audio_only"',
+    `${address}/audio_only.m3u8`,
   ]);
 
 /** The last half minute of the stream, which players ask for again and again. */

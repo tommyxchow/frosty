@@ -1,0 +1,51 @@
+# A video that doesn't come, and then one with only the sound. Both say so below the
+# play button, with nothing behind it.
+appId: com.tommychow.frosty
+name: video-stopped
+---
+# Without being told to show a video, the pretend Twitch has none for a live channel.
+- runFlow: parts/in-chat.yaml
+- extendedWaitUntil:
+    visible: The video (stopped|didn't load).*
+    timeout: 60000
+- runFlow:
+    file: ../both-looks.yaml
+    env:
+      NAME: video-stopped
+- setOrientation: LANDSCAPE_LEFT
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: video-stopped-sideways
+- assertVisible: The video (stopped|didn't load).*
+- setOrientation: PORTRAIT
+- waitForAnimationToEnd:
+    timeout: 5000
+- runScript:
+    file: parts/tell.js
+    env:
+      ORDER: '{"do": "show video"}'
+- tapOn:
+    text: Refresh
+    waitToSettleTimeoutMs: 500
+- extendedWaitUntil:
+    notVisible: The video (stopped|didn't load).*
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 8000
+- runFlow: parts/show-controls.yaml
+- tapOn:
+    text: Video settings
+    waitToSettleTimeoutMs: 500
+- extendedWaitUntil:
+    visible: .*Audio Only.*
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: .*Audio Only.*
+    waitToSettleTimeoutMs: 500
+- waitForAnimationToEnd:
+    timeout: 5000
+- runFlow: parts/show-controls.yaml
+- takeScreenshot: video-stopped-only-sound
+- assertVisible: Audio Only

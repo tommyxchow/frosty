@@ -550,7 +550,7 @@ describe('the video', () => {
     await tell({ do: 'show video' });
     const list = await (await playlist('mapletree')).text();
     const qualities = list.split('\n').filter((it) => it.startsWith('http'));
-    expect(qualities).toHaveLength(3);
+    expect(qualities).toHaveLength(4);
     const parts = await (await fetch(qualities[0])).text();
     const names = parts.split('\n').filter((it) => it.endsWith('.ts'));
     expect(names).toHaveLength(15);
