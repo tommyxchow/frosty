@@ -252,10 +252,21 @@ abstract class ListStoreBase with Store {
   @readonly
   var _nextPageFailed = false;
 
+  /// Whether the streams failed because the login ended. A dialog says so, and
+  /// a message about them would come on top of it.
+  @observable
+  var _hasLoginEnded = false;
+
   /// The error message to show if any. Will be non-null if there is an error.
   @computed
-  String? get error =>
-      _streamsError ?? _pinnedStreamsError ?? _offlineChannelsError;
+  String? get error => _hasLoginEnded
+      ? null
+      : _streamsError ?? _pinnedStreamsError ?? _offlineChannelsError;
+
+  /// Whose channels to ask for. A request before this one can have found out
+  /// that the login ended.
+  String get _userId =>
+      authStore.user.details?.id ?? (throw const LoginEndedException());
 
   ReactionDisposer? _pinnedStreamsReactionDisposer;
   ReactionDisposer? _offlineChannelsExpansionDisposer;
@@ -328,7 +339,8 @@ abstract class ListStoreBase with Store {
   }
 
   /// Fetches the next page of streams, or the first one [fromStart]. Returns
-  /// what went wrong, unless a newer request has taken the place of this one.
+  /// what went wrong, unless a newer request has taken the place of this one or
+  /// a dialog already says it.
   @action
   Future<String?> getStreams({bool fromStart = false}) async {
     final cursor = fromStart ? null : _streamsCursor;
@@ -340,7 +352,7 @@ abstract class ListStoreBase with Store {
       switch (listType) {
         case ListType.followed:
           newStreams = await twitchApi.getFollowedStreams(
-            id: authStore.user.details!.id,
+            id: _userId,
             cursor: cursor,
           );
           break;
@@ -377,15 +389,17 @@ abstract class ListStoreBase with Store {
       _hasLoadedStreams = true;
       if (cursor == null) lastTimeRefreshed = now();
       _streamsError = null;
+      _hasLoginEnded = false;
       _nextPageFailed = false;
     } catch (e) {
       if (request != _streamsRequest) return null;
       _streamsError = describeLoadError(e, 'streams');
+      _hasLoginEnded = e is LoginEndedException;
     }
 
     if (_streamsError != null && cursor != null) _nextPageFailed = true;
     _isAllStreamsLoading = false;
-    return _streamsError;
+    return _hasLoginEnded ? null : _streamsError;
   }
 
   @action
@@ -426,7 +440,7 @@ abstract class ListStoreBase with Store {
 
     try {
       final followedChannels = await twitchApi.getFollowedChannels(
-        userId: authStore.user.details!.id,
+        userId: _userId,
         cursor: cursor,
       );
 

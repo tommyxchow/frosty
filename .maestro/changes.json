@@ -385,6 +385,15 @@
             "two-chats-lost"
           ],
           "look": "The names on both tabs can be read, and the message starts right below them."
+        },
+        {
+          "what": "When a login ran out, only the dialog says so. Not now leaves them on the live channels, logged out.",
+          "walk": "not-now",
+          "pictures": [
+            "not-now",
+            "not-now-top"
+          ],
+          "look": "Only the dialog tells them. There is no message at the bottom, on this picture or on `expired-sign-in`."
         }
       ]
     },
@@ -533,6 +542,7 @@
       "pinned-offline",
       "keeps-your-tab",
       "expired-sign-in",
+      "not-now",
       "hotel-wifi"
     ],
     "lib/screens/home/search/": [
@@ -568,6 +578,7 @@
     "lib/screens/settings/stores/auth_store": [
       "sign-in",
       "expired-sign-in",
+      "not-now",
       "login-fails",
       "hotel-wifi",
       "keeps-your-tab",

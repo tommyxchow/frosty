@@ -11,6 +11,8 @@ String describeLoadError(Object error, String what) {
     SocketException() =>
       "Couldn't connect to Twitch. "
           'Check your internet connection.',
+    // The dialog says why.
+    LoginEndedException() => "Couldn't load $what",
     ApiException(:final message) => message,
     _ => "Couldn't load $what",
   };

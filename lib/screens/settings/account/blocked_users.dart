@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_mobx/flutter_mobx.dart';
-import 'package:frosty/apis/base_api_client.dart' show ApiException;
+import 'package:frosty/apis/base_api_client.dart'
+    show ApiException, LoginEndedException;
 import 'package:frosty/screens/settings/stores/auth_store.dart';
 import 'package:frosty/utils.dart';
 import 'package:frosty/widgets/alert_message.dart';
@@ -16,6 +17,8 @@ class BlockedUsers extends StatelessWidget {
     HapticFeedback.lightImpact();
     try {
       await authStore.user.refreshBlockedUsers();
+    } on LoginEndedException {
+      // The dialog says so.
     } on ApiException catch (e) {
       debugPrint('Refreshing the block list failed: $e');
       if (!context.mounted) return;

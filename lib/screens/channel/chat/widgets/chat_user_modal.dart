@@ -47,6 +47,9 @@ class ChatUserModal extends StatefulWidget {
     final UserTwitch user;
     try {
       user = await context.read<TwitchApi>().getUser(userLogin: login);
+    } on LoginEndedException {
+      // The dialog says so.
+      return;
     } on ApiException catch (e) {
       if (!context.mounted) return;
       onFailed(

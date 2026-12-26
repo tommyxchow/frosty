@@ -188,13 +188,14 @@ class TestApp {
 
   /// Signs in as [user] with `FAKE-TOKEN`, through the app's own sign-in. An
   /// [old] one is from before the app asked for the permission to see every
-  /// emote.
+  /// emote. [withoutScope] is a permission this one doesn't have.
   Future<void> signIn({
     Json? user,
     List<Json> blocked = const [],
     bool moderator = false,
     bool old = false,
     List<String> moderates = const [],
+    String? withoutScope,
   }) async {
     final me = user ?? userJson(id: '9001', name: 'Willow');
     http.mock
@@ -206,7 +207,8 @@ class TestApp {
             for (final scope in twitchSignInScopes(
               extra: {if (moderator) TwitchFeature.moderatorTools},
             ))
-              if (!old || !TwitchFeature.everyEmote.scopes.contains(scope))
+              if (scope != withoutScope &&
+                  (!old || !TwitchFeature.everyEmote.scopes.contains(scope)))
                 scope,
           ],
         }),

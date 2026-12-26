@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:frosty/addresses.dart';
+import 'package:frosty/apis/base_api_client.dart';
 import 'package:frosty/main.dart';
 import 'package:frosty/screens/onboarding/login_webview.dart';
 import 'package:frosty/screens/settings/stores/auth_store.dart';
@@ -22,13 +23,16 @@ class UnauthorizedInterceptor extends Interceptor {
   ) {
     if (_authStore.isSignInCheckDue &&
         _isTwitchHelixOrOAuth(response.requestOptions.uri)) {
-      _askAboutSignIn(wasRefused: false);
+      _checkSignIn().then((check) => _askAboutSignIn(check, wasRefused: false));
     }
     handler.next(response);
   }
 
   @override
-  void onError(DioException err, ErrorInterceptorHandler handler) {
+  Future<void> onError(
+    DioException err,
+    ErrorInterceptorHandler handler,
+  ) async {
     // Check if this is a 401 Unauthorized error on a Twitch Helix/OAuth request
     if (err.response?.statusCode == 401 &&
         _isTwitchHelixOrOAuth(err.requestOptions.uri)) {
@@ -62,14 +66,30 @@ class UnauthorizedInterceptor extends Interceptor {
         return;
       }
 
+      // Getting a guest's token is part of the check below, which would wait
+      // for itself here.
+      if (!'${err.requestOptions.uri}'.startsWith(twitchHelixUrl)) {
+        handler.reject(err);
+        return;
+      }
+
       // Refused with a token that is no longer the current one, like a list that
       // was still loading when they signed out.
-      final headers = err.requestOptions.headers;
-      if (headers['Authorization'] ==
-          _authStore.headersTwitch['Authorization']) {
-        _askAboutSignIn(wasRefused: true);
-      }
-      handler.reject(err);
+      final sentWith = err.requestOptions.headers['Authorization'];
+      final isCurrent = sentWith == _authStore.headersTwitch['Authorization'];
+      final check = isCurrent ? await _checkSignIn() : null;
+
+      handler.reject(
+        sentWith != null && sentWith == _endedLogin
+            ? err.copyWith(error: const LoginEndedException())
+            : err,
+      );
+      if (check == null) return;
+
+      // Whoever asked gets to close their own menus first. They would close the
+      // dialog too.
+      await Future<void>.delayed(Duration.zero);
+      await _askAboutSignIn(check, wasRefused: true);
       return;
     }
 
@@ -77,11 +97,25 @@ class UnauthorizedInterceptor extends Interceptor {
     handler.next(err);
   }
 
-  /// Finds out whether the sign-in ended, and only then says so. Signing them
-  /// out keeps the next refused request from asking again. A sign-in that lacks
-  /// permissions still works, so that is only said when Twitch refused something.
-  Future<void> _askAboutSignIn({required bool wasRefused}) async {
+  /// What requests had as their `Authorization` when their login ended. Others
+  /// that were sent with it can still be refused later.
+  String? _endedLogin;
+
+  Future<SignInCheck> _checkSignIn() async {
+    final login = _authStore.headersTwitch['Authorization'];
     final check = await _authStore.checkSignIn();
+    if (check == SignInCheck.ended) _endedLogin = login;
+    return check;
+  }
+
+  /// Says that the sign-in ended if the [check] found that. It also signed them
+  /// out, which keeps the next refused request from asking again. A sign-in that
+  /// lacks permissions still works, so that is only said when Twitch refused
+  /// something.
+  Future<void> _askAboutSignIn(
+    SignInCheck check, {
+    required bool wasRefused,
+  }) async {
     final missingCore = missingTwitchScopes(granted: _authStore.grantedScopes);
     final hasEnded = check == SignInCheck.ended;
     final isMissingPermissions =

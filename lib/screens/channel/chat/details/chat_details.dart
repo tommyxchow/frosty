@@ -230,6 +230,9 @@ class _ChatDetailsState extends State<ChatDetails> {
     // Close the menu under the colors too, or it covers the message.
     Navigator.of(context).popUntil((route) => route is! PopupRoute);
 
+    // Their login ended, and a dialog says so.
+    if (!success && !widget.chatStore.auth.isLoggedIn) return;
+
     final message = success
         ? 'Username color changed'
         : "Couldn't change your username color. Try again.";

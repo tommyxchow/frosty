@@ -55,6 +55,8 @@ class _SearchResultsChannelsState extends State<SearchResultsChannels> {
           ),
         ),
       );
+    } on LoginEndedException {
+      // The dialog says so.
     } on ApiException catch (e) {
       debugPrint('Search channels ApiException: $e');
       // Twitch answers 400 to a name that no channel can have.

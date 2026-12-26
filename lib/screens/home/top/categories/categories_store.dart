@@ -1,3 +1,4 @@
+import 'package:frosty/apis/base_api_client.dart';
 import 'package:frosty/apis/twitch_api.dart';
 import 'package:frosty/models/category.dart';
 import 'package:frosty/screens/home/load_error.dart';
@@ -63,12 +64,13 @@ abstract class CategoriesStoreBase with Store {
 
   /// Fetches the next page of top categories, or the first one [fromStart].
   /// Returns what went wrong, unless a newer request has taken the place of this
-  /// one.
+  /// one or a dialog already says it.
   @action
   Future<String?> getCategories({bool fromStart = false}) async {
     final cursor = fromStart ? null : _categoriesCursor;
     final request = ++_request;
     _isLoading = true;
+    var hasLoginEnded = false;
 
     try {
       final result = await twitchApi.getTopCategories(cursor: cursor);
@@ -92,12 +94,13 @@ abstract class CategoriesStoreBase with Store {
       _nextPageFailed = false;
     } catch (e) {
       if (request != _request) return null;
+      hasLoginEnded = e is LoginEndedException;
       _error = describeLoadError(e, 'categories');
     }
 
     if (_error != null && cursor != null) _nextPageFailed = true;
     _isLoading = false;
-    return _error;
+    return hasLoginEnded ? null : _error;
   }
 
   /// Tries again to load the next page if it failed, after a person scrolled.
