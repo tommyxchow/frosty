@@ -13,7 +13,7 @@ export const allWalks = [...new Glob('*.yaml').scanSync(folder)].map((file) => f
 
 /** About how many seconds the slow walks take on GitHub's Android phone. Most others take 75. */
 const slow: Record<string, number> = {
-  'video-breaks': 250,
+  'video-breaks': 190,
   writing: 195,
   'emotes-in-chat': 140,
   'say-no-to-emotes': 110,
@@ -78,7 +78,8 @@ type Command = string | Record<string, any>;
 
 /**
  * [commands] for an older app, which only has to get to the pictures. So the new
- * words turn into the ones of then, nothing is checked, and a step that can't be
+ * words turn into either those or the ones of then, since it may be from between
+ * the two. Nothing is checked, and a step that can't be
  * done there is passed over. That can lead to a wrong screen, so [shows] has the
  * words that have to be there for a picture that counts, by its name.
  */
@@ -89,9 +90,10 @@ export function forOlderApp(
   shows: Record<string, string> = {},
 ): Command[] {
   // The longest first, since a short one can be a piece of it.
-  const words = Object.entries(oldWords).sort(([a], [b]) => b.length - a.length);
+  const now = Object.keys(oldWords).sort((a, b) => b.length - a.length);
+  const words = new RegExp(now.join('|') || '$^', 'g');
   const old = (value: any): any => {
-    if (typeof value === 'string') return words.reduce((text, [now, then]) => text.replaceAll(now, then), value);
+    if (typeof value === 'string') return value.replace(words, (it) => `(${it}|${oldWords[it]})`);
     if (Array.isArray(value)) return value.map(old);
     if (value && typeof value === 'object') {
       return Object.fromEntries(Object.entries(value).map(([key, it]) => [key, old(it)]));

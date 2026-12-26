@@ -412,7 +412,7 @@
             "video-breaks-sideways"
           ],
           "before": "video-breaks-plays-on",
-          "beforeShows": ".*rror.*",
+          "beforeShows": "The video .*",
           "look": "The words over the last picture are easy to read, upright and on its side."
         },
         {

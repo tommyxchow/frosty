@@ -97,8 +97,8 @@ describe('an older app', () => {
 
   test('it has the words of then, and a longer text wins over a piece of it', () => {
     expect(forOlderApp([{ tapOn: 'Chat menu' }, { tapOn: { text: 'Chat', index: 1 } }], words)).toEqual([
-      { tapOn: { text: 'Old menu', optional: true } },
-      { tapOn: { text: 'Talk', index: 1, optional: true } },
+      { tapOn: { text: '(Chat menu|Old menu)', optional: true } },
+      { tapOn: { text: '(Chat|Talk)', index: 1, optional: true } },
     ]);
   });
 
@@ -111,7 +111,7 @@ describe('an older app', () => {
       'back',
     ];
     expect(forOlderApp(steps, words)).toEqual([
-      { runFlow: { when: { visible: 'Talk' }, commands: [{ tapOn: { text: 'Talk', optional: true } }] } },
+      { runFlow: { when: { visible: '(Chat|Talk)' }, commands: [{ tapOn: { text: '(Chat|Talk)', optional: true } }] } },
       { takeScreenshot: 'Chat-menu' },
       'back',
     ]);
