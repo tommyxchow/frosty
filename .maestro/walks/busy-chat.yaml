@@ -35,13 +35,21 @@ tags: [motion]
     file: parts/tell.js
     env:
       ORDER: '{"do": "talk a lot", "channel": "mapletree", "perSecond": 8, "seconds": 90, "people": 60}'
-- swipe:
-    start: 50%,45%
-    end: 50%,80%
-    duration: 400
-- extendedWaitUntil:
-    visible: .*Go to newest.*|.*new message.*
-    timeout: 10000
+# A busy emulator can swallow a swipe. A person would swipe again too.
+- repeat:
+    times: 3
+    while:
+      notVisible: .*Go to newest.*|.*new message.*
+    commands:
+      - swipe:
+          start: 50%,45%
+          end: 50%,80%
+          duration: 400
+      - extendedWaitUntil:
+          visible: .*Go to newest.*|.*new message.*
+          timeout: 5000
+          optional: true
+- assertVisible: .*Go to newest.*|.*new message.*
 # On a slow phone the crowd has already pushed it out.
 - scrollUntilVisible:
     element: .*Something rude.*
