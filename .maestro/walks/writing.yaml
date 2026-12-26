@@ -1,4 +1,5 @@
-# A long message shows how much room is left and stops at 500 characters.
+# An emote is suggested while its name is typed, and has a name to be found by. A long
+# message shows how much room is left and stops at 500 characters.
 appId: com.tommychow.frosty
 name: writing
 ---
@@ -6,6 +7,21 @@ name: writing
 - tapOn:
     text: Chat
     waitToSettleTimeoutMs: 500
+- inputText: fox
+- extendedWaitUntil:
+    visible: foxHello
+    timeout: 30000
+- takeScreenshot: writing-suggested
+- tapOn:
+    text: foxHello
+    waitToSettleTimeoutMs: 500
+- extendedWaitUntil:
+    visible: (foxHello|￼) ?
+    timeout: 30000
+- eraseText: 9
+- extendedWaitUntil:
+    visible: Chat
+    timeout: 30000
 - inputText: 'abcdefghi abcdefghi abcdefghi abcdefghi abcdefghi abcdefghi abcdefghi abcdefghi abcdefghi '
 - inputText: 'abcdefghi abcdefghi abcdefghi abcdefghi abcdefghi abcdefghi abcdefghi abcdefghi abcdefghi '
 - inputText: 'abcdefghi abcdefghi abcdefghi abcdefghi abcdefghi abcdefghi abcdefghi abcdefghi abcdefghi '

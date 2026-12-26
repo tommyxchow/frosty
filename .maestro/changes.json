@@ -428,6 +428,13 @@
             "merged-chats-room-dark"
           ],
           "look": "The two lines about emote-only mode have different pictures, the same ones as the messages."
+        },
+        {
+          "what": "Typing a part of an emote's name suggests it, and its name is there for a screen reader.",
+          "walk": "writing",
+          "pictures": [
+            "writing-suggested"
+          ]
         }
       ]
     },

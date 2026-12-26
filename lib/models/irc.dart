@@ -700,7 +700,7 @@ class IRCMessage {
       ),
     ];
 
-    // Create the message for the tooltip
+    // What to call them, for the sheet and for screen readers.
     final names = emoteStack.reversed.map((emote) => emote.name);
     final namesOnTop = nextWordIsEmoji ? names : names.skip(1);
     final emoji = words[index];
@@ -732,9 +732,16 @@ class IRCMessage {
                 : Text('with ${namesOnTop.join(' + ')}'),
             launchExternal: launchExternal,
           ),
-          child: Stack(
-            alignment: AlignmentDirectional.center,
-            children: children,
+          child: Semantics(
+            label: [
+              nextWordIsEmoji ? emoji : emoteStack.last.name,
+              if (namesOnTop.isNotEmpty) 'with ${namesOnTop.join(' + ')}',
+            ].join(' '),
+            excludeSemantics: true,
+            child: Stack(
+              alignment: AlignmentDirectional.center,
+              children: children,
+            ),
           ),
         ),
       ),
@@ -902,11 +909,14 @@ class IRCMessage {
           launchExternal: launchExternal,
           showCopyName: false,
         ),
-        child: _createBadgeWidget(
-          badge: badge,
-          size: size,
-          backgroundColor: backgroundColor,
-          isSvg: isSvg,
+        child: Semantics(
+          label: badge.name,
+          child: _createBadgeWidget(
+            badge: badge,
+            size: size,
+            backgroundColor: backgroundColor,
+            isSvg: isSvg,
+          ),
         ),
       ),
     );
@@ -927,12 +937,15 @@ class IRCMessage {
           emote: emote,
           launchExternal: launchExternal,
         ),
-        child: FrostyCachedNetworkImage(
-          imageUrl: emote.url,
-          height: height,
-          width: width,
-          useFade: false,
-          placeholder: (context, url) => const SizedBox(),
+        child: Semantics(
+          label: emote.name,
+          child: FrostyCachedNetworkImage(
+            imageUrl: emote.url,
+            height: height,
+            width: width,
+            useFade: false,
+            placeholder: (context, url) => const SizedBox(),
+          ),
         ),
       ),
     );

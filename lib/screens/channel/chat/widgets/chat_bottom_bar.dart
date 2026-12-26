@@ -173,13 +173,16 @@ class ChatBottomBar extends StatelessWidget {
                       child: Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 8),
                         child: Center(
-                          child: FrostyCachedNetworkImage(
-                            imageUrl: matchingEmotes[index].url,
-                            useFade: false,
-                            height:
-                                matchingEmotes[index].height?.toDouble() ??
-                                defaultEmoteSize,
-                            width: matchingEmotes[index].width?.toDouble(),
+                          child: Semantics(
+                            label: matchingEmotes[index].name,
+                            child: FrostyCachedNetworkImage(
+                              imageUrl: matchingEmotes[index].url,
+                              useFade: false,
+                              height:
+                                  matchingEmotes[index].height?.toDouble() ??
+                                  defaultEmoteSize,
+                              width: matchingEmotes[index].width?.toDouble(),
+                            ),
                           ),
                         ),
                       ),
