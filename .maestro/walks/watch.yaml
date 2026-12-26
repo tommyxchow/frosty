@@ -50,11 +50,8 @@ tags: [motion]
 - waitForAnimationToEnd:
     timeout: 5000
 - startRecording: watch-pause
-- runFlow: parts/show-controls.yaml
-- copyTextFrom:
-    # The iPhone calls it by its name, and Android only says how many seconds.
-    text: .*\d+s|.*How far the video is behind live.*
-- evalScript: ${output.before = maestro.copiedText}
+- runFlow: parts/read-behind.yaml
+- evalScript: ${output.before = output.behind}
 - runFlow: parts/show-controls.yaml
 - tapOn:
     text: Pause
@@ -72,14 +69,11 @@ tags: [motion]
     waitToSettleTimeoutMs: 500
 - waitForAnimationToEnd:
     timeout: 4000
-- runFlow: parts/show-controls.yaml
-# The controls stay for five seconds, so nothing slow comes before this.
-- copyTextFrom:
-    text: .*\d+s|.*How far the video is behind live.*
+- runFlow: parts/read-behind.yaml
 - takeScreenshot: watch-back-to-live
 - stopRecording
 - runScript:
     file: parts/near-live.js
     env:
       BEFORE: ${output.before}
-      NOW: ${maestro.copiedText}
+      NOW: ${output.behind}

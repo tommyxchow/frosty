@@ -33,6 +33,11 @@ tags: [motion]
 - extendedWaitUntil:
     visible: .*Go to newest.*|.*new message.*
     timeout: 10000
+# On a slow phone the crowd has already pushed it out.
+- scrollUntilVisible:
+    element: .*Something rude.*
+    direction: UP
+    timeout: 30000
 - runScript:
     file: parts/tell.js
     env:

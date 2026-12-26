@@ -33,7 +33,6 @@ tags: [motion]
 - scrollUntilVisible:
     element: Animated emotes.*
     timeout: 30000
-    centerElement: true
 - tapOn: Animated emotes.*
 - waitForAnimationToEnd:
     timeout: 3000
