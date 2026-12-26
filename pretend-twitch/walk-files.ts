@@ -11,6 +11,32 @@ const folder = join(flows, 'walks');
 /** Every walk by name, without the ones that need more than the new app. */
 export const allWalks = [...new Glob('*.yaml').scanSync(folder)].map((file) => file.replace('.yaml', '')).sort();
 
+/** About how many seconds the slow walks take on GitHub's Android phone. Most others take 75. */
+const slow: Record<string, number> = {
+  'video-breaks': 250,
+  writing: 195,
+  'emotes-in-chat': 140,
+  'say-no-to-emotes': 110,
+  'recent-emotes': 105,
+  'tools-after-emotes': 105,
+  'last-rows': 105,
+  moderate: 105,
+  watch: 105,
+};
+
+/** Shares [walks] between [phones], so that all of them are done at about the same time. */
+export function share(walks: string[], phones: number, seconds: Record<string, number> = slow): string[][] {
+  const time = (walk: string) => seconds[walk] ?? 75;
+  const shares = Array.from({ length: phones }, () => ({ walks: [] as string[], seconds: 0 }));
+  // The longest first, each to the phone that has the least to do.
+  for (const walk of [...walks].sort((a, b) => time(b) - time(a))) {
+    const least = shares.reduce((some, it) => (it.seconds < some.seconds ? it : some));
+    least.walks.push(walk);
+    least.seconds += time(walk);
+  }
+  return shares.map((it) => walks.filter((walk) => it.walks.includes(walk)));
+}
+
 type Touches = Record<string, string[]>;
 
 /**

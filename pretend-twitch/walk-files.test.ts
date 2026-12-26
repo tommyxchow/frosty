@@ -8,7 +8,27 @@ import plan from '../.maestro/changes.json';
 import { filesInLog } from './from-log.ts';
 import { pointAt, pointFolderAt, realAddresses } from './point-at-server.ts';
 import { filesIn, phonesIn, writeReport, type Plan, type Result } from './report.ts';
-import { allWalks, forOlderApp, pathOf, root, touchedBy } from './walk-files.ts';
+import { allWalks, forOlderApp, pathOf, root, share, touchedBy } from './walk-files.ts';
+
+describe('the walks that phones share', () => {
+  test('each walk is on one phone', () => {
+    for (const phones of [1, 2, 5, 14]) {
+      expect(share(allWalks, phones).flat().sort()).toEqual(allWalks);
+    }
+  });
+
+  test('the slow ones are on different phones, with fewer others beside them', () => {
+    expect(share(['a', 'b', 'c', 'd', 'long', 'longer'], 3, { long: 150, longer: 225 })).toEqual([
+      ['longer'],
+      ['c', 'long'],
+      ['a', 'b', 'd'],
+    ]);
+  });
+
+  test('every phone has one while there are enough', () => {
+    expect(share(allWalks, allWalks.length).every((it) => it.length === 1)).toBe(true);
+  });
+});
 
 describe('which walks a change touches', () => {
   const touches = { 'lib/chat/': ['a', 'b'], 'lib/chat/menu/': ['c'], 'lib/tool': [] };

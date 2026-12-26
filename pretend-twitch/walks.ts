@@ -4,7 +4,7 @@
 //   bun pretend-twitch/walks.ts                          every walk, once
 //   bun pretend-twitch/walks.ts --times 10 sign-in       one walk, ten times in a row
 //   bun pretend-twitch/walks.ts --touched origin/main    what this branch could have changed
-//   bun pretend-twitch/walks.ts --part 1/2               every second walk
+//   bun pretend-twitch/walks.ts --part 1/2               half of the walks, for the first of two phones
 //   bun pretend-twitch/walks.ts --app new.apk --old-app old.apk
 //       the same pictures of an older app first, then an update over it
 //
@@ -20,7 +20,7 @@ import changes from '../.maestro/changes.json';
 import oldWords from './old-words.json';
 import type { Plan, Result, Saved } from './report.ts';
 import { start } from './server.ts';
-import { allWalks, changedSince, exists, pathOf, root, touchedBy, writeOldWalks } from './walk-files.ts';
+import { allWalks, changedSince, exists, pathOf, root, share, touchedBy, writeOldWalks } from './walk-files.ts';
 
 const { values, positionals } = parseArgs({
   args: Bun.argv.slice(2),
@@ -44,7 +44,7 @@ for (const walk of asked) {
 }
 const wanted = asked.length ? asked : values.touched ? touchedBy(changedSince(values.touched), changes.touches) : allWalks;
 const [part, parts] = values.part.split('/').map(Number);
-const walks = wanted.filter((_, index) => index % parts === part - 1);
+const walks = share(wanted, parts)[part - 1];
 if (values.list || !walks.length) {
   console.log(walks.join(' ') || 'There is nothing to walk.');
   process.exit(0);
