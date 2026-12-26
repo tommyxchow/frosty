@@ -33,6 +33,7 @@ tags: [motion]
     timeout: 8000
 - runFlow: parts/show-controls.yaml
 - takeScreenshot: web-player-playing
+- runFlow: parts/show-controls.yaml
 - runFlow:
     when:
       visible: Pause
@@ -44,6 +45,7 @@ tags: [motion]
     timeout: 2000
 - runFlow: parts/show-controls.yaml
 - takeScreenshot: web-player-one-button
+- runFlow: parts/show-controls.yaml
 - tapOn:
     text: Play
     waitToSettleTimeoutMs: 500

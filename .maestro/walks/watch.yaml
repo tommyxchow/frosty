@@ -66,6 +66,7 @@ tags: [motion]
       ORDER: '{"do": "wait", "seconds": 10}'
 - runFlow: parts/show-controls.yaml
 - takeScreenshot: watch-paused
+- runFlow: parts/show-controls.yaml
 - tapOn:
     text: Play
     waitToSettleTimeoutMs: 500
