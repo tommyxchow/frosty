@@ -45,8 +45,10 @@ name: chatters
       ORDER: '{"do": "wait", "seconds": 5}'
 - assertVisible: acorn99
 - takeScreenshot: chatters-more-came
+# On the name itself: "Scroll to top" can lie over the middle of the row.
 - tapOn:
     text: acorn99
+    point: "8%,50%"
     waitToSettleTimeoutMs: 500
 - extendedWaitUntil:
     visible: Acorn99.*
