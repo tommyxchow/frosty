@@ -43,9 +43,9 @@ name: last-rows
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: last-rows-emotes
-# 100 emotes end in the fourth place of the thirteenth row.
+# The last of them.
 - tapOn:
-    point: "44%,93%"
+    text: fox100
     waitToSettleTimeoutMs: 500
 - tapOn:
     text: Send

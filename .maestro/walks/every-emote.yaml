@@ -11,7 +11,6 @@ name: every-emote
       ORDER: '{"do": "leave out", "permission": "user:read:emotes"}'
 - runFlow: parts/sign-in-as-told.yaml
 - runFlow: parts/open-maple.yaml
-- runScript: parts/places.js
 - tapOn:
     text: Emote menu
     waitToSettleTimeoutMs: 500
@@ -53,9 +52,9 @@ name: every-emote
 - takeScreenshot: every-emote-channel
 - assertNotVisible: Log in again to see all your emotes.
 - assertVisible: '.*Who wants to help rake\?.*'
-# The first one under Channel is the follower's, mapleHi.
+# The one for MapleTree's followers.
 - tapOn:
-    point: "6%,${output.emotes}"
+    text: mapleHi
     waitToSettleTimeoutMs: 500
 - extendedWaitUntil:
     visible: (mapleHi|￼) ?
@@ -77,7 +76,7 @@ name: every-emote
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: every-emote-unlocked
-# Willow subscribes to Rowan, so the one for Rowan's followers works here too. It comes second.
+# Willow subscribes to Rowan, so the one for Rowan's followers works here too.
 - tapOn:
     text: Rowan.*Tab.*
     waitToSettleTimeoutMs: 500
@@ -85,7 +84,7 @@ name: every-emote
     timeout: 3000
 - takeScreenshot: every-emote-another-channel
 - tapOn:
-    point: "18%,${output.emotes}"
+    text: rowanHi
     waitToSettleTimeoutMs: 500
 - extendedWaitUntil:
     visible: (rowanHi|￼) ?

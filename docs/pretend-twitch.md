@@ -33,6 +33,9 @@ The branch has to be pushed. Which walks run:
   ```
 
 - **With a before and an after:** add `-f before=main`. The same steps first take pictures of `main`'s app, and then the new app goes over it while somebody is signed in. `beforeShows` has the words that have to be on such a picture, so one of a wrong screen is never shown.
+- **On another Android:** `-f image="system-images;android-36;google_apis;x86_64"`. Without it, it's Android 14 without Chrome.
+
+A walk finds what it taps by its words or its name, so it works on a phone of any size. Something without either is missing a name for people who use a screen reader too, so give it one in the app.
 
 For a walk you added or changed, use `-f times=10`: one that fails now and then is worse than none. Add it to `.maestro/changes.json` too, or `bun test pretend-twitch` fails.
 

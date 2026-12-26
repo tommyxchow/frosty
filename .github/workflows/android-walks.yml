@@ -23,6 +23,9 @@ on:
       times:
         description: How many times in a row
         default: '1'
+      image:
+        description: The Android to walk on, like system-images;android-36;google_apis;x86_64
+        default: system-images;android-34;default;x86_64
       print:
         description: Write the pictures to the log too, for somebody who can't download them
         type: boolean
@@ -30,14 +33,14 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: android-walks-${{ github.ref }}-${{ inputs.walks }}-${{ inputs.times }}-${{ inputs.before }}
+  group: android-walks-${{ github.ref }}-${{ inputs.walks }}-${{ inputs.times }}-${{ inputs.before }}-${{ inputs.image }}
   cancel-in-progress: true
 env:
   BUN_VERSION: 1.5.0
   MAESTRO_VERSION: 2.14.0
   MAESTRO_SHA256: 8ec4d45b57d8fe1cabac5063fba93fe8badd1b0768a01918be2c192b28b96500
   MAESTRO_CLI_NO_ANALYTICS: 1
-  IMAGE: system-images;android-34;default;x86_64
+  IMAGE: ${{ inputs.image || 'system-images;android-34;default;x86_64' }}
 jobs:
   build:
     name: Build the test app

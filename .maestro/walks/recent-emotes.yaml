@@ -10,7 +10,6 @@ name: recent-emotes
       ORDER: '{"do": "have emotes", "count": 200}'
 - runFlow: parts/sign-in-as-told.yaml
 - runFlow: parts/open-maple.yaml
-- runScript: parts/places.js
 - tapOn:
     text: Emote menu
     waitToSettleTimeoutMs: 500
@@ -22,13 +21,13 @@ name: recent-emotes
 - waitForAnimationToEnd:
     timeout: 3000
 - tapOn:
-    point: "6%,${output.emotes}"
+    text: fox1
     waitToSettleTimeoutMs: 500
 - tapOn:
-    point: "18%,${output.emotes}"
+    text: fox2
     waitToSettleTimeoutMs: 500
 - tapOn:
-    point: "31%,${output.emotes}"
+    text: fox3
     waitToSettleTimeoutMs: 500
 - extendedWaitUntil:
     visible: (fox1|￼) (fox2|￼) (fox3|￼) ?
@@ -45,15 +44,25 @@ name: recent-emotes
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: recent-emotes-three
+# fox1 is the last of the three, and stays there however often it's picked.
 - tapOn:
-    point: "31%,${output.recent}"
+    text: fox1
     waitToSettleTimeoutMs: 500
+- assertVisible:
+    text: fox1
+    rightOf: fox2
 - tapOn:
-    point: "31%,${output.recent}"
+    text: fox1
     waitToSettleTimeoutMs: 500
+- assertVisible:
+    text: fox1
+    rightOf: fox2
 - tapOn:
-    point: "31%,${output.recent}"
+    text: fox1
     waitToSettleTimeoutMs: 500
+- assertVisible:
+    text: fox1
+    rightOf: fox2
 - takeScreenshot: recent-emotes-same-spot
 - assertVisible: (fox1|￼) (fox2|￼) (fox3|￼) (fox1|￼) (fox1|￼) (fox1|￼) ?
 - tapOn:
@@ -66,8 +75,11 @@ name: recent-emotes
     waitToSettleTimeoutMs: 500
 - waitForAnimationToEnd:
     timeout: 3000
+- assertVisible:
+    text: fox1
+    leftOf: fox3
 - tapOn:
-    point: "6%,${output.recent}"
+    text: fox1
     waitToSettleTimeoutMs: 500
 - assertVisible: (fox1|￼) (fox2|￼) (fox3|￼) (fox1|￼) (fox1|￼) (fox1|￼) (fox1|￼) ?
 - tapOn:

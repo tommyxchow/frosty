@@ -12,7 +12,6 @@ name: emotes-in-chat
     visible: .*Someone added 7TV emote.*newLeaf.*
     timeout: 10000
 - takeScreenshot: emotes-in-chat-added
-- runScript: parts/places.js
 - tapOn:
     text: Emote menu
     waitToSettleTimeoutMs: 500
@@ -24,7 +23,7 @@ name: emotes-in-chat
 - waitForAnimationToEnd:
     timeout: 3000
 - longPressOn:
-    point: "6%,${output.emotes}"
+    text: foxHello
     waitToSettleTimeoutMs: 500
 - extendedWaitUntil:
     visible: Open in browser
@@ -46,7 +45,7 @@ name: emotes-in-chat
 - waitForAnimationToEnd:
     timeout: 3000
 - longPressOn:
-    point: "6%,${output.emotes}"
+    text: mapleNod
     waitToSettleTimeoutMs: 500
 - extendedWaitUntil:
     visible: Open in browser
@@ -68,7 +67,7 @@ name: emotes-in-chat
 - waitForAnimationToEnd:
     timeout: 3000
 - longPressOn:
-    point: "6%,${output.emotes}"
+    text: mapleDance
     waitToSettleTimeoutMs: 500
 - extendedWaitUntil:
     visible: Open in browser

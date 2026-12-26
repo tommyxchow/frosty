@@ -4,7 +4,6 @@ appId: com.tommychow.frosty
 name: two-chats
 ---
 - runFlow: parts/in-chat.yaml
-- runScript: parts/places.js
 - runFlow: parts/add-rowan.yaml
 - extendedWaitUntil:
     visible: .*Please stop, Aspen.*
@@ -28,7 +27,8 @@ name: two-chats
     waitToSettleTimeoutMs: 500
 - inputText: I can help
 # Ten seconds after Send Frosty says that it's lost, on top of the tabs. A slow phone can
-# miss that, and then it sends again. The tap has no time to look for the tab.
+# miss that, and then it sends again. An iPhone has no time to look for the tab, which is
+# at about the same height on each of them.
 - evalScript: ${output.switched = false}
 - repeat:
     times: 3
@@ -45,9 +45,21 @@ name: two-chats
       - tapOn:
           text: Send
           waitToSettleTimeoutMs: 500
-      - tapOn:
-          point: "45%,${output.tabs}"
-          waitToSettleTimeoutMs: 500
+      - runFlow:
+          when:
+            platform: Android
+          commands:
+            - tapOn:
+                text: Rowan
+                index: 0
+                waitToSettleTimeoutMs: 500
+      - runFlow:
+          when:
+            platform: iOS
+          commands:
+            - tapOn:
+                point: 45%,36%
+                waitToSettleTimeoutMs: 500
       - runFlow:
           when:
             visible: .*Please stop, Aspen.*

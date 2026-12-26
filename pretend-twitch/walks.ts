@@ -73,6 +73,12 @@ function install(path: string) {
     adb('shell', 'pm set-app-links-user-selection --user 0 --package com.tommychow.frosty true all');
     // The phone's own hint about full screen lies on top of the first one.
     adb('shell', 'settings put secure immersive_mode_confirmations confirmed');
+    // Chrome welcomes somebody before it shows its first page. It reads this file only
+    // while it's the app to debug, which is nothing to change on somebody's own phone.
+    if (adb('shell', 'getprop ro.boot.qemu').trim() === '1') {
+      adb('shell', 'am set-debug-app --persistent com.android.chrome');
+      adb('shell', "echo 'chrome --disable-fre --no-first-run' > /data/local/tmp/chrome-command-line");
+    }
   }
 }
 
