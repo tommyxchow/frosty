@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
@@ -81,8 +83,13 @@ class _RenderSteadySliverList extends RenderSliverList {
     if (before == null || geometry!.scrollOffsetCorrection != null) return;
 
     final after = read!.parent == this ? childScrollOffset(read) : null;
-    if (after == null || (after - before).abs() < 0.01) return;
+    if (after == null) return;
+    var moved = after - before;
+    // A long message shrinks once it's deleted. Following that all the way down
+    // would end the reading back, so it stops short of the newest message.
+    if (moved < 0) moved = min(0, max(moved, 1 - constraints.scrollOffset));
+    if (moved.abs() < 0.01) return;
     // The list is laid out once more, from where this puts it.
-    geometry = SliverGeometry(scrollOffsetCorrection: after - before);
+    geometry = SliverGeometry(scrollOffsetCorrection: moved);
   }
 }

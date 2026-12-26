@@ -189,6 +189,31 @@ void main() {
         });
       });
 
+      testWidgets('a wall of text deleted below does not go to the newest', (
+        tester,
+      ) async {
+        await withMessages(tester, count: 80, (screen) async {
+          await screen.receive([
+            chatLine(
+              'spam ' * 90,
+              id: 'wall',
+              tags: {'tmi-sent-ts': '4102444800080'},
+            ),
+          ]);
+          // Further than the bar at the bottom is high, and no further than the
+          // wall is.
+          await _scroll(screen, 100);
+          expect(find.text('Go to newest'), findsOneWidget);
+          await screen.receive([
+            '@login=rowan;target-msg-id=wall '
+                ':tmi.twitch.tv CLEARMSG #mapletree :spam',
+          ]);
+          expect(find.text('Go to newest'), findsOneWidget);
+          await screen.receive([_numbered(81)]);
+          expect(find.text('1 new message'), findsOneWidget);
+        });
+      });
+
       testWidgets('scrolling back down by hand resumes too', (tester) async {
         await withMessages(tester, (screen) async {
           await _scroll(screen, 300);
