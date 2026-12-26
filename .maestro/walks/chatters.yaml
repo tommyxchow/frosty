@@ -50,8 +50,9 @@ name: chatters
     text: acorn99
     point: "8%,50%"
     waitToSettleTimeoutMs: 500
+# Only the page about somebody has this. Their name would also match the one in the list.
 - extendedWaitUntil:
-    visible: Acorn99.*
+    visible: Reply
     timeout: 10000
 - waitForAnimationToEnd:
     timeout: 3000
