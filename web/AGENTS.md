@@ -30,6 +30,6 @@ Bun installs packages and runs scripts, and Next.js itself runs on Node. Write `
 - Cloudflare builds this folder with commands saved in its dashboard, not here. It picks Bun because `bun.lock` is here, and the version from `packageManager` in `package.json`, the only place that's pinned. A dashboard command that starts with `pnpm` fails.
 - `bun fmt` formats with the options in `.prettierrc.json`. The two plugins named there are built into Bun and not installed, so an editor that runs Prettier itself can't load them.
 - Lint stays on ESLint. `bun lint` 1.5.0 can't run two of our `@eslint-react` rules and misses type-only imports that ESLint reports.
-- `bunfig.toml` makes a new release wait a day before it can be installed. `trustedDependencies` in `package.json` is the full list of packages that may run install scripts.
+- `bunfig.toml` makes a new release wait three days before it can be installed. `trustedDependencies` in `package.json` is the full list of packages that may run install scripts.
 - The `overrides` entry in `package.json` is there because `next-devtools-mcp` pins an old MCP SDK with open high alerts. Remove it once a newer `next-devtools-mcp` asks for 1.32.0 or later itself.
 - Dependabot doesn't open security fixes for Bun projects. Its weekly PR covers only the packages in `package.json`, so run `bun audit` for the ones they pull in. A green check on that PR says nothing about the site, since CI doesn't look at `web/`: run the checks above before merging it.
