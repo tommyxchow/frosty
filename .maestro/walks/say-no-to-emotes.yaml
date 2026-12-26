@@ -16,7 +16,7 @@ name: say-no-to-emotes
 - waitForAnimationToEnd:
     timeout: 3000
 - tapOn:
-    text: Twitch.*
+    text: 'Twitch(\sTab.*)?'
     waitToSettleTimeoutMs: 500
 - waitForAnimationToEnd:
     timeout: 3000

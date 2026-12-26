@@ -18,7 +18,7 @@ name: emotes-in-chat
 - waitForAnimationToEnd:
     timeout: 3000
 - tapOn:
-    text: 7TV.*
+    text: '7TV(\sTab.*)?'
     waitToSettleTimeoutMs: 500
 - waitForAnimationToEnd:
     timeout: 3000
@@ -40,7 +40,7 @@ name: emotes-in-chat
 - takeScreenshot: emotes-in-chat-7tv-page
 - runFlow: parts/close-browser.yaml
 - tapOn:
-    text: BTTV.*
+    text: 'BTTV(\sTab.*)?'
     waitToSettleTimeoutMs: 500
 - waitForAnimationToEnd:
     timeout: 3000
@@ -62,7 +62,7 @@ name: emotes-in-chat
 - takeScreenshot: emotes-in-chat-bttv-page
 - runFlow: parts/close-browser.yaml
 - tapOn:
-    text: FFZ.*
+    text: 'FFZ(\sTab.*)?'
     waitToSettleTimeoutMs: 500
 - waitForAnimationToEnd:
     timeout: 3000
