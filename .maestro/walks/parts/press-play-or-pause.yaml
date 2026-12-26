@@ -1,0 +1,22 @@
+# Presses the button in the middle of the video, BUTTON, until it has turned into
+# THEN. On a slow phone the controls can be gone again before the tap.
+appId: com.tommychow.frosty
+---
+- evalScript: ${output.pressed = false}
+- repeat:
+    times: 4
+    while:
+      true: ${!output.pressed}
+    commands:
+      - runFlow: show-controls.yaml
+      - tapOn:
+          text: ${BUTTON}
+          optional: true
+          waitToSettleTimeoutMs: 500
+      - runFlow: show-controls.yaml
+      - runFlow:
+          when:
+            visible: ${THEN}
+          commands:
+            - evalScript: ${output.pressed = true}
+- assertTrue: ${output.pressed}

@@ -33,23 +33,14 @@ tags: [motion]
     timeout: 8000
 - runFlow: parts/show-controls.yaml
 - takeScreenshot: web-player-playing
-- runFlow: parts/show-controls.yaml
 - runFlow:
-    when:
-      visible: Pause
-    commands:
-      - tapOn:
-          text: Pause
-          waitToSettleTimeoutMs: 500
-- waitForAnimationToEnd:
-    timeout: 2000
-- runFlow: parts/show-controls.yaml
+    file: parts/press-play-or-pause.yaml
+    env:
+      BUTTON: Pause
+      THEN: Play
 - takeScreenshot: web-player-one-button
-- runFlow: parts/show-controls.yaml
-- tapOn:
-    text: Play
-    waitToSettleTimeoutMs: 500
-- waitForAnimationToEnd:
-    timeout: 3000
-- runFlow: parts/show-controls.yaml
-- assertVisible: Pause
+- runFlow:
+    file: parts/press-play-or-pause.yaml
+    env:
+      BUTTON: Play
+      THEN: Pause
