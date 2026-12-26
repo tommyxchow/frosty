@@ -632,7 +632,11 @@ export function start({ port = 4000, controlPort = port && port + 1 } = {}) {
         let number = videoAt.get(asked);
         if (number === undefined) {
           number = brokenFrom.push(mood.breaksLeft > 0 ? newest(Date.now()) + 1 : Infinity) - 1;
-          if (mood.breaksLeft > 0) mood.breaksLeft--;
+          if (mood.breaksLeft > 0) {
+            mood.breaksLeft--;
+            // In the log of a walk, this tells how soon the app asks for the next one.
+            console.log(`${new Date().toISOString()} Video ${number} is asked for, and will break.`);
+          }
           if (asked) videoAt.set(asked, number);
         }
         return listQualities(`http://${url.host}/${video}/${number}`);

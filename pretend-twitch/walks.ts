@@ -104,14 +104,25 @@ async function tellWhatWasOnScreen(folder: string) {
   for (const file of new Glob('**/screen-hierarchy/*.json').scanSync(folder)) {
     const words = wordsIn(await Bun.file(join(folder, file)).json());
     console.log(`On screen at ${file}:\n${words.map((it) => `  ${JSON.stringify(it)}`).join('\n')}`);
-    if (!isAndroid) continue;
-    // What the app and the phone said in the two minutes before that.
-    const end = statSync(join(folder, file)).mtimeMs / 1000;
-    const said = adb('logcat', '-d', '-v', 'epoch', '-T', `${end - 120}`, '-s', 'flutter:V', 'ActivityManager:I', 'AndroidRuntime:E', 'ActivityTaskManager:I')
-      .split('\n')
-      .filter((line) => Number(line.trim().split(/\s/)[0]) < end);
+    const said = logUntil(statSync(join(folder, file)).mtimeMs / 1000);
     console.log(`Its log before that:\n${said.slice(-60).map((it) => `  ${it.slice(0, 200)}`).join('\n')}`);
   }
+}
+
+/** What the app and the phone said in the two minutes before [end], in seconds since 1970. */
+function logUntil(end: number): string[] {
+  if (isAndroid) {
+    return adb('logcat', '-d', '-v', 'epoch', '-T', `${end - 120}`, '-s', 'flutter:V', 'ActivityManager:I', 'AndroidRuntime:E', 'ActivityTaskManager:I')
+      .split('\n')
+      .filter((line) => Number(line.trim().split(/\s/)[0]) < end);
+  }
+  // Runner is the app. Only Flutter and the video player say what matters here.
+  const { stdout, stderr } = Bun.spawnSync([
+    'xcrun', 'simctl', 'spawn', process.env.DEVICE ?? 'booted', 'log', 'show', '--style', 'compact',
+    '--start', `@${Math.floor(end - 120)}`, '--end', `@${Math.floor(end)}`,
+    '--predicate', 'process == "Runner" AND (eventMessage CONTAINS "flutter:" OR eventMessage CONTAINS "[VideoPlayer]" OR eventMessage CONTAINS "NativeVideoStore")',
+  ]);
+  return `${stdout}${stderr}`.split('\n').filter((line) => line && !/#\d+ |asynchronous suspension/.test(line));
 }
 
 /** Runs the flows at [files], with everything they save in [name] of build/walks. */
