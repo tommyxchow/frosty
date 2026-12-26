@@ -50,6 +50,18 @@
     }
   },
   {
+    "name": "an emote named exactly like the word is offered first",
+    "given": { "signedInAs": "willow", "emotes": ["bigTree", "treeWave", "Tree"], "chatters": [] },
+    "when": [{ "userTypes": "hi tree" }],
+    "then": { "emoteChoices": ["Tree", "bigTree", "treeWave"], "chatterChoices": [] }
+  },
+  {
+    "name": "somebody named exactly like the word is offered first",
+    "given": { "signedInAs": "willow", "emotes": [], "chatters": ["Bigrowan", "Rowan", "Rowanberry"] },
+    "when": [{ "userTypes": "@rowan" }],
+    "then": { "emoteChoices": [], "chatterChoices": ["rowan", "bigrowan", "rowanberry"] }
+  },
+  {
     "name": "only the last word counts",
     "given": {
       "signedInAs": "willow",

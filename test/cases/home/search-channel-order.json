@@ -72,6 +72,25 @@
     "note": "Twitch puts the best match first."
   },
   {
+    "name": "a channel named exactly like the search comes first, live or not",
+    "given": [
+      { "name": "Treetop", "live": true },
+      { "name": "Treehouse", "live": false },
+      { "name": "Tree", "live": false }
+    ],
+    "then": ["Tree", "Treetop", "Treehouse"],
+    "note": "The search in all of these is \"tree\"."
+  },
+  {
+    "name": "a login that is exactly the search counts too",
+    "given": [
+      { "name": "Treetop", "live": true },
+      { "name": "テスト", "login": "tree", "live": true }
+    ],
+    "then": ["テスト (tree)", "Treetop"],
+    "note": "A name in other letters says nothing about what somebody would type."
+  },
+  {
     "name": "a single channel is shown alone",
     "given": [
       {

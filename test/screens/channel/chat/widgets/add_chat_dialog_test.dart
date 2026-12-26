@@ -94,6 +94,23 @@ void main() {
     });
   });
 
+  testWidgets('a channel named exactly like the search comes first', (
+    tester,
+  ) async {
+    await withChat(tester, (screen) async {
+      _answer(screen, 'fern', [
+        _found('1003', 'Fernando', live: true),
+        _found('1002', 'Fern'),
+      ]);
+      await _openSearch(screen);
+      await _search(tester, 'fern');
+      await screen.settle();
+      double top(String name) =>
+          tester.getTopLeft(find.widgetWithText(ListTile, name)).dy;
+      expect(top('Fern'), lessThan(top('Fernando')));
+    });
+  });
+
   testWidgets('choosing a channel opens its chat', (tester) async {
     await withChat(tester, (screen) async {
       _answer(screen, 'fern', [_found('1002', 'Fern')]);

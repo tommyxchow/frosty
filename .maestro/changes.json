@@ -412,6 +412,13 @@
             "video-breaks-sideways"
           ],
           "look": "The words over the last picture are easy to read, upright and on its side."
+        },
+        {
+          "what": "Typing the whole name of a channel puts it first, above longer names that are live.",
+          "walk": "search-and-setting",
+          "pictures": [
+            "search-and-setting-exact"
+          ]
         }
       ]
     },

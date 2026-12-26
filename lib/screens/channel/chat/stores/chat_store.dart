@@ -537,12 +537,13 @@ abstract class ChatStoreBase with Store {
     final searchTerm = _emoteSearch.value.toLowerCase();
     if (searchTerm.isEmpty) return const [];
 
-    return [
+    final emotes = [
       ...assetsStore.userEmoteToObject.values,
       ...assetsStore.bttvEmotes,
       ...assetsStore.ffzEmotes,
       ...assetsStore.sevenTVEmotes,
-    ].where((emote) => emote.name.toLowerCase().contains(searchTerm)).toList();
+    ].where((emote) => emote.name.toLowerCase().contains(searchTerm));
+    return exactNameFirst(emotes, searchTerm, (emote) => [emote.name]);
   }
 
   /// Chatters matching the current mention autocomplete search term. None while
@@ -555,9 +556,11 @@ abstract class ChatStoreBase with Store {
         .last
         .replaceFirst('@', '')
         .toLowerCase();
-    return chatDetailsStore.chatUsers
-        .where((chatter) => chatter.contains(searchTerm))
-        .toList();
+    return exactNameFirst(
+      chatDetailsStore.chatUsers.where((it) => it.contains(searchTerm)),
+      searchTerm,
+      (chatter) => [chatter],
+    );
   }
 
   /// Measured height of the rendered bottom bar (input plus any reply or
