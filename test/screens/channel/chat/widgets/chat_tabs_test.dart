@@ -349,6 +349,45 @@ void main() {
       });
     });
 
+    for (final (what, line, words) in [
+      (
+        'what changes in a room',
+        '@msg-id=emote_only_on :tmi.twitch.tv NOTICE #{channel} '
+            ':This room is now in emote-only mode.',
+        'This room is now in emote-only mode.',
+      ),
+      (
+        'a sub without a message',
+        '@msg-id=sub;room-id={id};system-msg=Rowan\\ssubscribed.;'
+            'tmi-sent-ts=4000000000000;user-id=1001 '
+            ':tmi.twitch.tv USERNOTICE #{channel}',
+        'Rowan subscribed.',
+      ),
+    ]) {
+      testWidgets('$what says which chat it is about', (tester) async {
+        await withMerged(tester, (screen, fern) async {
+          String from(String channel, String id) => line
+              .replaceAll('{channel}', channel)
+              .replaceAll('{id}', id);
+          List<String> shown() => [
+            for (final lines in screen.messages)
+              if (lines.join(' ').contains(words)) lines.join(' '),
+          ];
+
+          await screen.receive([from('mapletree', '2002')]);
+          await screen.receive([from('fern', '1002')], from: fern);
+          expect(shown(), [
+            '[Sent from MapleTree] $words',
+            '[Sent from Fern (current channel)] $words',
+          ]);
+
+          // Alone, a chat has nothing to tell apart.
+          await screen.toggleOption('Merge chats');
+          expect(shown(), [words]);
+        });
+      });
+    }
+
     testWidgets('the chat that is picked is the one written to', (
       tester,
     ) async {

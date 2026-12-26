@@ -1,5 +1,5 @@
-# Two chats merged into one list. It follows the newest message of both and shows a
-# deleted message as deleted.
+# Two chats merged into one list. It follows the newest message of both, shows a deleted
+# message as deleted, and says which of them now lets people send only emotes.
 appId: com.tommychow.frosty
 name: merged-chats
 ---
@@ -54,3 +54,24 @@ name: merged-chats
     notVisible: .*It is an oak.*
     timeout: 30000
 - takeScreenshot: merged-chats-deleted
+# Said in both, so the pictures have one of each channel.
+- runScript:
+    file: parts/tell.js
+    env:
+      ORDER: '{"do": "allow only emotes", "channel": "mapletree"}'
+- extendedWaitUntil:
+    visible: .*This room is now in emote-only mode.*
+    timeout: 30000
+- runScript:
+    file: parts/tell.js
+    env:
+      ORDER: '{"do": "allow only emotes", "channel": "rowan"}'
+- extendedWaitUntil:
+    visible:
+      text: .*This room is now in emote-only mode.*
+      index: 1
+    timeout: 30000
+- runFlow:
+    file: ../both-looks.yaml
+    env:
+      NAME: merged-chats-room

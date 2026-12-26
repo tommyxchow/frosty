@@ -75,6 +75,13 @@
       "@room-id={channelId};target-user-id={id};tmi-sent-ts={now} :tmi.twitch.tv CLEARCHAT #{channel} :{login}"
     ]
   },
+  "emotesOnly": {
+    "source": "https://dev.twitch.tv/docs/chat/irc.md#notice-tags",
+    "lines": [
+      "@msg-id=emote_only_on :tmi.twitch.tv NOTICE #{channel} :This room is now in emote-only mode.",
+      "@emote-only=1;room-id={channelId} :tmi.twitch.tv ROOMSTATE #{channel}"
+    ]
+  },
   "pong": {
     "source": "No page of Twitch's has this. A real answer from irc-ws.chat.twitch.tv on 12/25/2026.",
     "lines": [":tmi.twitch.tv PONG tmi.twitch.tv :{text}"]

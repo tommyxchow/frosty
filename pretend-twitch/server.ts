@@ -496,6 +496,10 @@ export function start({ port = 4000, controlPort = port && port + 1 } = {}) {
     silence({ channel, from, seconds }) {
       silence(channel, everybody.find((it) => it.display_name === from)!, seconds);
     },
+    /** A moderator lets people send only emotes in [channel]. */
+    'allow only emotes'({ channel }) {
+      tellEveryone(channel, lines('emotesOnly', { channel, channelId: channelId(channel) }));
+    },
     /** MapleTree gets a new 7TV emote, and 7TV doesn't always say who added it. */
     'add an emote'({ name, by }) {
       const emoteSet = sevenTV.emote_set_id;

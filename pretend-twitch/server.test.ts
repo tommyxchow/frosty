@@ -469,6 +469,18 @@ describe('moderating', () => {
     expect(moderation).toEqual(['delete Buy my seeds, very cheap', 'time out Aspen', 'ban Aspen']);
   });
 
+  test('a room that goes to emotes only says so, and only there', async () => {
+    const mapletree = await openChat('', 'justinfan888');
+    const rowan = await openChat('', 'justinfan777', 'rowan');
+    await Promise.all([mapletree.settle(), rowan.settle()]);
+    expect((await tell({ do: 'allow only emotes', channel: 'rowan' })).status).toBe(200);
+    expect((await rowan.settle()).slice(-3, -1)).toEqual([
+      '@msg-id=emote_only_on :tmi.twitch.tv NOTICE #rowan :This room is now in emote-only mode.',
+      '@emote-only=1;room-id=1001 :tmi.twitch.tv ROOMSTATE #rowan',
+    ]);
+    expect((await mapletree.settle()).join()).not.toContain('NOTICE');
+  });
+
   test('somebody else can delete a message, and it says when there is none', async () => {
     const chat = await openChat('', 'justinfan888');
     await chat.settle();

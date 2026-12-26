@@ -8,6 +8,7 @@ import 'package:frosty/screens/channel/chat/stores/chat_store.dart';
 import 'package:frosty/screens/channel/chat/widgets/chat_user_modal.dart';
 import 'package:frosty/screens/channel/chat/widgets/moderation_actions.dart';
 import 'package:frosty/screens/channel/chat/widgets/reply_thread.dart';
+import 'package:frosty/screens/channel/chat/widgets/source_channel_picture.dart';
 import 'package:frosty/utils.dart';
 import 'package:frosty/utils/context_extensions.dart';
 import 'package:frosty/utils/modal_bottom_sheet.dart';
@@ -114,11 +115,34 @@ class ChatMessage extends StatelessWidget {
     timestamp: chatStore.settings.timestampType,
     forceTimestamp: forceTimestamp,
     showHistoricalTimestamps: chatStore.settings.showHistoricalTimestamps,
-    channelIdToUserTwitch:
-        overrideChannelIdToUserTwitch ??
-        chatStore.assetsStore.channelIdToUserTwitch,
-    currentChannelId: overrideCurrentChannelId ?? chatStore.channelId,
+    channelIdToUserTwitch: _channelIdToUserTwitch,
+    currentChannelId: _currentChannelId,
   );
+
+  Map<String, UserTwitch> get _channelIdToUserTwitch =>
+      overrideChannelIdToUserTwitch ??
+      chatStore.assetsStore.channelIdToUserTwitch;
+
+  String get _currentChannelId =>
+      overrideCurrentChannelId ?? chatStore.channelId;
+
+  /// The picture that [_spans] starts with, for a line that isn't one of those.
+  List<InlineSpan> _sourcePicture(String? channelId) {
+    final channel = _channelIdToUserTwitch[channelId];
+    return [
+      if (channel != null) ...[
+        WidgetSpan(
+          alignment: PlaceholderAlignment.middle,
+          child: SourceChannelPicture(
+            channel: channel,
+            isCurrent: channelId == _currentChannelId,
+            size: defaultBadgeSize * chatStore.settings.badgeScale,
+          ),
+        ),
+        const TextSpan(text: ' '),
+      ],
+    ];
+  }
 
   /// The store to use for notifications and emote menu in merged mode.
   ChatStore get _effectiveInputStore => inputChatStore ?? chatStore;
@@ -432,15 +456,17 @@ class ChatMessage extends StatelessWidget {
               color: messageHeaderTextColor,
               fontFeatures: const [FontFeature.tabularFigures()],
             );
-            if (ircMessage.actionCallback != null &&
-                ircMessage.actionLabel != null) {
-              renderMessage = Text.rich(
-                TextSpan(
-                  children: [
-                    TextSpan(
-                      text: ircMessage.message ?? '',
-                      style: noticeStyle,
-                    ),
+            final hasAction =
+                ircMessage.actionCallback != null &&
+                ircMessage.actionLabel != null;
+            renderMessage = Text.rich(
+              TextSpan(
+                children: [
+                  // Twitch doesn't tell the room, but each chat only gets its own.
+                  if (overrideChannelIdToUserTwitch != null)
+                    ..._sourcePicture(chatStore.channelId),
+                  TextSpan(text: ircMessage.message ?? '', style: noticeStyle),
+                  if (hasAction) ...[
                     TextSpan(text: ' '),
                     TextSpan(
                       text: ircMessage.actionLabel!,
@@ -454,14 +480,9 @@ class ChatMessage extends StatelessWidget {
                         ..onTap = ircMessage.actionCallback,
                     ),
                   ],
-                ),
-              );
-            } else {
-              renderMessage = Text.rich(
-                TextSpan(text: ircMessage.message),
-                style: noticeStyle,
-              );
-            }
+                ],
+              ),
+            );
             break;
           case Command.userNotice:
             if (chatStore.settings.showUserNotices) {
@@ -496,8 +517,15 @@ class ChatMessage extends StatelessWidget {
                   );
                 }
 
-                messageHeader = Text(
-                  ircMessage.tags['system-msg']!,
+                messageHeader = Text.rich(
+                  TextSpan(
+                    children: [
+                      // A message below it starts with the picture.
+                      if (ircMessage.message == null)
+                        ..._sourcePicture(ircMessage.sourceChannelId),
+                      TextSpan(text: ircMessage.tags['system-msg']),
+                    ],
+                  ),
                   style: TextStyle(
                     fontWeight: messageHeaderFontWeight,
                     color: messageHeaderTextColor,

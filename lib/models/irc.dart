@@ -1,15 +1,14 @@
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:collection/collection.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:frosty/addresses.dart';
-import 'package:frosty/cache_manager.dart';
 import 'package:frosty/constants.dart';
 import 'package:frosty/models/badges.dart';
 import 'package:frosty/models/emotes.dart';
 import 'package:frosty/models/user.dart';
 import 'package:frosty/screens/channel/chat/stores/chat_assets_store.dart';
+import 'package:frosty/screens/channel/chat/widgets/source_channel_picture.dart';
 import 'package:frosty/screens/settings/stores/settings_store.dart';
 import 'package:frosty/utils.dart' as utils;
 import 'package:frosty/utils/modal_bottom_sheet.dart';
@@ -343,59 +342,15 @@ class IRCMessage {
       span.add(const TextSpan(text: ' '));
     }
 
-    final sourceChannelUser = channelIdToUserTwitch?[sourceChannelId];
-    if (sourceChannelUser != null) {
-      final isCurrentChannel = sourceChannelId == currentChannelId;
-
+    final source = channelIdToUserTwitch?[sourceChannelId];
+    if (source != null) {
       span.add(
         WidgetSpan(
           alignment: PlaceholderAlignment.middle,
-          child: Tooltip(
-            triggerMode: TooltipTriggerMode.tap,
-            preferBelow: false,
-            message: isCurrentChannel
-                ? 'Sent from ${sourceChannelUser.displayName} (current channel)'
-                : 'Sent from ${sourceChannelUser.displayName}',
-            child: CachedNetworkImage(
-              cacheManager: CustomCacheManager.instance,
-              imageUrl: sourceChannelUser.profileImageUrl,
-              imageBuilder: (context, imageProvider) => Container(
-                width: badgeSize,
-                height: badgeSize,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  border: isCurrentChannel
-                      ? Border.all(
-                          color: Theme.of(context).colorScheme.primary,
-                          width: 1.5,
-                        )
-                      : null,
-                ),
-                child: Container(
-                  margin: isCurrentChannel ? const EdgeInsets.all(1.5) : null,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    image: DecorationImage(
-                      image: imageProvider,
-                      fit: BoxFit.cover,
-                    ),
-                  ),
-                ),
-              ),
-              placeholder: (context, url) => Container(
-                width: badgeSize,
-                height: badgeSize,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  border: isCurrentChannel
-                      ? Border.all(
-                          color: Theme.of(context).colorScheme.primary,
-                          width: 1.5,
-                        )
-                      : null,
-                ),
-              ),
-            ),
+          child: SourceChannelPicture(
+            channel: source,
+            isCurrent: sourceChannelId == currentChannelId,
+            size: badgeSize,
           ),
         ),
       );

@@ -419,6 +419,15 @@
           "pictures": [
             "search-and-setting-exact"
           ]
+        },
+        {
+          "what": "In merged chats, a line about a room starts with the picture of its channel.",
+          "walk": "merged-chats",
+          "pictures": [
+            "merged-chats-room-light",
+            "merged-chats-room-dark"
+          ],
+          "look": "The two lines about emote-only mode have different pictures, the same ones as the messages."
         }
       ]
     },
