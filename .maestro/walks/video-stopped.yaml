@@ -5,19 +5,27 @@ name: video-stopped
 ---
 # Without being told to show a video, the pretend Twitch has none for a live channel.
 - runFlow: parts/in-chat.yaml
-# The app tries three times by itself, and the words come and go meanwhile. Then
-# they stay.
+# Like both-looks.yaml, with a longer wait. The change of look is a return to the app
+# for a phone, and then the app tries the video again, a few times. The words come and
+# go until it gives up.
+- setDarkMode: enabled
 - extendedWaitUntil:
     visible: Nothing is called this
-    timeout: 15000
+    timeout: 18000
     optional: true
 - extendedWaitUntil:
     visible: The video (stopped|didn't load).*
     timeout: 60000
-- runFlow:
-    file: ../both-looks.yaml
-    env:
-      NAME: video-stopped
+- takeScreenshot: video-stopped-dark
+- setDarkMode: disabled
+- extendedWaitUntil:
+    visible: Nothing is called this
+    timeout: 18000
+    optional: true
+- extendedWaitUntil:
+    visible: The video (stopped|didn't load).*
+    timeout: 60000
+- takeScreenshot: video-stopped-light
 - setOrientation: LANDSCAPE_LEFT
 - waitForAnimationToEnd:
     timeout: 5000
