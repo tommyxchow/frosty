@@ -11,7 +11,7 @@ name: every-emote
       ORDER: '{"do": "leave out", "permission": "user:read:emotes"}'
 - runFlow: parts/sign-in-as-told.yaml
 - runFlow: parts/open-maple.yaml
-- runScript: parts/emote-places.js
+- runScript: parts/places.js
 - tapOn:
     text: Emote menu
     waitToSettleTimeoutMs: 500

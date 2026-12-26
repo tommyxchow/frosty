@@ -4,6 +4,7 @@ appId: com.tommychow.frosty
 name: two-chats
 ---
 - runFlow: parts/in-chat.yaml
+- runScript: parts/places.js
 - runFlow: parts/add-rowan.yaml
 - extendedWaitUntil:
     visible: .*Please stop, Aspen.*
@@ -33,9 +34,9 @@ name: two-chats
 - tapOn:
     text: Send
     waitToSettleTimeoutMs: 500
+# In ten seconds Frosty says that it's lost, on top of the tabs. An iPhone would still be looking for Rowan's.
 - tapOn:
-    text: Rowan
-    leftOf: Tab options
+    point: "45%,${output.tabs}"
     waitToSettleTimeoutMs: 500
 - extendedWaitUntil:
     visible: .*Please stop, Aspen.*

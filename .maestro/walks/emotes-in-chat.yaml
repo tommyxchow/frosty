@@ -12,7 +12,7 @@ name: emotes-in-chat
     visible: .*Someone added 7TV emote.*newLeaf.*
     timeout: 10000
 - takeScreenshot: emotes-in-chat-added
-- runScript: parts/emote-places.js
+- runScript: parts/places.js
 - tapOn:
     text: Emote menu
     waitToSettleTimeoutMs: 500
